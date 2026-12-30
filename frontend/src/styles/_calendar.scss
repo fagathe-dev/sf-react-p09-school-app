@@ -1,0 +1,470 @@
+@use 'sass:list';
+@use 'variables' as *;
+
+// ───────────── Planning en calendrier (vues mois / semaine) ─────────────
+// Couleurs par type de session, partagées par les pastilles (mois), les blocs (semaine) et la légende.
+$kinds: (
+  'study': ($indigo, $indigo-subtle, $indigo),
+  'quiz': ($emerald, $emerald-subtle, $emerald-dark),
+  'retake': ($warning, $warning-subtle, $warning-strong),
+);
+$slot-hatch: repeating-linear-gradient(-45deg, alpha($emerald, 0.16) 0 6px, alpha($emerald, 0.05) 6px 12px);
+
+@mixin kind-colors {
+  @each $kind, $c in $kinds {
+    &.kind-#{$kind} {
+      border-left-color: list.nth($c, 1);
+      background: list.nth($c, 2);
+      color: list.nth($c, 3);
+    }
+  }
+}
+
+// Boutons du kit accolés (précédent / aujourd'hui / suivant). Sélecteurs > * : les boutons du kit n'ont pas de classe .btn.
+.btn-group {
+  display: inline-flex;
+
+  // :nth-child(n) donne la spécificité nécessaire pour passer après le rayon posé par le kit
+  > :nth-child(n) {
+    border-radius: 0;
+  }
+  > :first-child {
+    border-radius: $radius-sm 0 0 $radius-sm;
+  }
+  > :last-child {
+    border-radius: 0 $radius-sm $radius-sm 0;
+  }
+  > * + * {
+    margin-left: -1px;
+  }
+}
+
+.calendar-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  .calendar-title {
+    flex: 1;
+    margin: 0;
+    font-size: 1.15rem;
+    text-align: center;
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+}
+
+.planning-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: 1rem;
+
+  &.is-loading .calendar {
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  // Vue semaine : la grille prend toute la largeur, le détail du jour passe dessous.
+  &.is-week {
+    grid-template-columns: minmax(0, 1fr);
+
+    .planning-day-panel {
+      position: static;
+    }
+  }
+  @include media-down($breakpoint-lg) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.calendar {
+  overflow: hidden;
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  background: $surface;
+}
+
+// ── Vue mois
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-bottom: 1px solid $border-color;
+  background: $gray-50;
+
+  span {
+    padding: 0.45rem 0.5rem;
+    color: $gray-500;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    @include mono;
+  }
+}
+
+.calendar-month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    min-width: 0;
+    border-right: 1px solid $border-color;
+    border-bottom: 1px solid $border-color;
+
+    &:nth-child(7n) {
+      border-right: 0;
+    }
+    &:nth-last-child(-n + 7) {
+      border-bottom: 0;
+    }
+  }
+}
+
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  min-height: 6.5rem;
+  padding: 0.35rem 0.4rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $gray-50;
+  }
+  &:focus-visible {
+    position: relative;
+    z-index: 1;
+    @include focus-ring;
+  }
+  &.has-availability {
+    background-image: $slot-hatch;
+    background-size: 100% 4px;
+    background-repeat: no-repeat;
+    background-position: bottom;
+  }
+  &.is-outside {
+    background-color: $gray-50;
+    .calendar-day-number {
+      color: $gray-400;
+    }
+  }
+  &.is-selected {
+    box-shadow: inset 0 0 0 2px $indigo;
+  }
+  &.is-today .calendar-day-number {
+    background: $indigo-solid;
+    color: $white;
+  }
+}
+
+.calendar-day-number {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  min-width: 1.7rem;
+  height: 1.7rem;
+  border-radius: $radius-pill;
+  color: $ink;
+  font-size: 0.82rem;
+  font-weight: 700;
+  @include mono;
+}
+
+.calendar-events {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.calendar-event {
+  display: block;
+  overflow: hidden;
+  padding: 1px 5px;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  @include mono;
+  @include kind-colors;
+
+  &.is-done {
+    opacity: 0.55;
+  }
+  &.is-missed {
+    opacity: 0.7;
+    text-decoration: line-through;
+  }
+}
+
+.calendar-event-time {
+  font-weight: 700;
+}
+
+.calendar-more {
+  padding-left: 5px;
+  color: $gray-500;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.calendar-dots {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+}
+
+.calendar-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+
+  @each $kind, $c in $kinds {
+    &.kind-#{$kind} {
+      background: list.nth($c, 1);
+    }
+  }
+}
+
+@include media-down($breakpoint-md) {
+  .calendar-day {
+    align-items: center;
+    min-height: 3.6rem;
+    padding: 0.25rem;
+  }
+  .calendar-day-number {
+    align-self: center;
+  }
+  .calendar-event,
+  .calendar-more {
+    display: none;
+  }
+  .calendar-dots {
+    display: flex;
+  }
+}
+
+// ── Vue semaine
+.calendar-week-view {
+  overflow-x: auto;
+}
+
+// Les 7 jours tiennent toujours dans la largeur ; seul le mobile garde un défilement horizontal.
+.calendar-week-head,
+.calendar-week-body {
+  display: grid;
+  grid-template-columns: 3.25rem repeat(7, minmax(0, 1fr));
+
+  @include media-down($breakpoint-md) {
+    min-width: 46rem;
+  }
+}
+
+.calendar-week-head {
+  border-bottom: 1px solid $border-color;
+  background: $gray-50;
+}
+
+.calendar-week-day {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0;
+  border: 0;
+  border-left: 1px solid $border-color;
+  background: transparent;
+  color: $gray-600;
+  font: inherit;
+  cursor: pointer;
+
+  &:hover {
+    background: $gray-100;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+  &.is-selected {
+    color: $ink;
+    box-shadow: inset 0 -3px 0 $indigo;
+  }
+  &.is-today .calendar-week-date {
+    background: $indigo-solid;
+    color: $white;
+  }
+}
+
+.calendar-week-weekday {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  @include mono;
+}
+
+.calendar-week-date {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: $radius-pill;
+  color: $ink;
+  font-weight: 700;
+  @include mono;
+}
+
+.calendar-hours {
+  position: relative;
+
+  span {
+    position: absolute;
+    right: 0.4rem;
+    color: $gray-400;
+    font-size: 0.68rem;
+    transform: translateY(-50%);
+    @include mono;
+
+    &:first-child {
+      transform: none;
+    }
+  }
+}
+
+// --hour-px est calculé par WeekView pour que la plage horaire tienne dans la fenêtre.
+.calendar-column {
+  position: relative;
+  border-left: 1px solid $border-color;
+  background-image: linear-gradient(to bottom, $gray-200 1px, transparent 1px), linear-gradient(to bottom, $gray-100 1px, transparent 1px);
+  background-size:
+    100% var(--hour-px, 48px),
+    100% calc(var(--hour-px, 48px) / 2);
+
+  &.is-selected {
+    background-color: alpha($indigo, 0.03);
+  }
+}
+
+.calendar-slot {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-left: 2px solid alpha($emerald, 0.5);
+  background: $slot-hatch;
+}
+
+.calendar-block {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 3px 6px;
+  border-left: 3px solid transparent;
+  border-radius: $radius-sm;
+  font-size: 0.72rem;
+  line-height: 1.25;
+  text-decoration: none;
+  box-shadow: $shadow-sm;
+  @include kind-colors;
+
+  &:hover {
+    filter: brightness(0.97);
+    text-decoration: none;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+  &.is-done {
+    opacity: 0.55;
+  }
+  &.is-missed .calendar-block-title {
+    text-decoration: line-through;
+  }
+  &.is-short {
+    justify-content: center;
+    padding-block: 0;
+
+    .calendar-block-title {
+      display: none;
+    }
+  }
+}
+
+.calendar-block-time {
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  @include mono;
+}
+
+.calendar-block-kind {
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.calendar-block-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+// ── Légende et panneau du jour
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+}
+
+.calendar-legend-slot {
+  display: inline-block;
+  width: 1rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: repeating-linear-gradient(-45deg, alpha($emerald, 0.4) 0 3px, alpha($emerald, 0.1) 3px 6px);
+}
+
+.planning-day-panel {
+  position: sticky;
+  top: calc(#{$topbar-height} + 1rem);
+
+  .planning-day-title {
+    margin: 0;
+    font-size: 1.05rem;
+    &::first-letter {
+      text-transform: uppercase;
+    }
+  }
+  @include media-down($breakpoint-lg) {
+    position: static;
+  }
+}

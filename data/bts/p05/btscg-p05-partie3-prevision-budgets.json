@@ -1,0 +1,1136 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P5 (Analyse et prévision de l'activité)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 5 — Analyse et prévision de l'activité)",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p05-analyse-prevision-activite",
+  "ue_code": "P5",
+  "ue_title": "Analyse et prévision de l'activité",
+  "statut": "obligatoire",
+  "pole": "Contrôle de gestion",
+  "file_name": "btscg-p05-partie3-prevision-budgets.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu : gammes Tables Chêne et Bureaux Modulaires)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration)"
+  },
+  "partie": {
+    "slug": "btscg-p05-p03",
+    "order": 3,
+    "title": "Partie 3 — Prévision de l'activité et construction des budgets",
+    "description": "Prévision statistique des ventes (moindres carrés, corrélation, coefficients saisonniers), gestion des approvisionnements (modèle de Wilson, stock de sécurité, stock d'alerte) et articulation budgétaire (ventes, production sous contraintes / programmation linéaire, frais généraux / BBZ).",
+    "chapters": [
+      {
+        "slug": "btscg-p05-p03-c08",
+        "code": "Chapitre 8",
+        "title": "Outils statistiques de prévision des ventes (ajustement linéaire, moindres carrés, coefficients saisonniers)",
+        "order": 8,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Prévision statistique des ventes)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 8 — Pour construire le budget 2027 de la SAS Atelier Nova, la direction commerciale vous confie l'historique trimestriel des ventes de Tables Chêne sur les 4 dernières années. Les ventes suivent une tendance haussière régulière mais subissent une forte saisonnalité (pics aux T2 et T4). Vous devez modéliser la tendance par la méthode des moindres carrés et calculer les coefficients saisonniers.",
+          "objectives": [
+            "Déterminer la droite d'ajustement linéaire (`y = a x + b`) par la méthode des moindres carrés ordinaires et par la méthode des points extrêmes / Mayer.",
+            "Évaluer la qualité d'un ajustement linéaire à l'aide du coefficient de corrélation linéaire `r`.",
+            "Calculer et appliquer des coefficients saisonniers pour établir une prévision des ventes trimestrielle ou mensuelle."
+          ],
+          "prerequisites": [
+            "Coûts complets et coûts partiels (P5 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "La construction des budgets (ventes, approvisionnements Wilson, production) est un pilier de l'épreuve E5 du BTS CG.",
+          "plan": [
+            "1. Ajustement linéaire par la méthode des moindres carrés",
+            "2. Prise en compte de la saisonnalité (coefficients saisonniers)"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "moindres-carres-p05",
+            "term": "Méthode des moindres carrés",
+            "simple_definition": "Méthode statistique déterminant la droite d'ajustement linéaire `y = a x + b` qui minimise la somme des carrés des écarts entre observations réelles et valeurs ajustées.",
+            "dcg_definition": "Méthode statistique déterminant la droite d'ajustement linéaire `y = a x + b` qui minimise la somme des carrés des écarts entre observations réelles et valeurs ajustées.",
+            "example": "`y = 130 x + 1 075` pour les ventes annuelles d'Atelier Nova.",
+            "confusion_a_eviter": "La droite passe toujours par le point moyen `G(x_moy ; y_moy)`."
+          },
+          {
+            "slug": "coefficient-saisonnier-p05",
+            "term": "Coefficient saisonnier (CS)",
+            "simple_definition": "Rapport moyen entre les ventes réelles d'une sous-période (mois, trimestre) et la tendance générale, utilisé pour désaisonnaliser puis resaisonnaliser les prévisions.",
+            "dcg_definition": "Rapport moyen entre les ventes réelles d'une sous-période (mois, trimestre) et la tendance générale, utilisé pour désaisonnaliser puis resaisonnaliser les prévisions.",
+            "example": "CS T4 = 1,20 signifie que les ventes du 4e trimestre sont supérieures de 20 % à la tendance moyenne.",
+            "confusion_a_eviter": "La somme des CS trimestriels doit toujours égaler 4 (et 12 pour les mensuels)."
+          },
+          {
+            "slug": "coefficient-correlation-r-p05",
+            "term": "Coefficient de corrélation linéaire (r)",
+            "simple_definition": "Indicateur compris entre -1 et +1 mesurant l'intensité de la liaison linéaire entre deux variables ; un ajustement est jugé fiable lorsque `|r|` est proche de 1.",
+            "dcg_definition": "Indicateur compris entre -1 et +1 mesurant l'intensité de la liaison linéaire entre deux variables ; un ajustement est jugé fiable lorsque `|r|` est proche de 1.",
+            "example": "`r = 0,98` valide l'ajustement linéaire.",
+            "confusion_a_eviter": "Corrélation ne signifie pas automatiquement causalité ; `r` proche de 0 invalide la droite."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Ajustement linéaire par la méthode des moindres carrés",
+              "level": "Débutant → Examen",
+              "explanation": "Lorsque l'évolution des ventes `y` en fonction du rang temporel `x` (1, 2, 3...) suit une tendance quasi-rectiligne, on cherche la droite `y = a × x + b` qui minimise la somme des carrés des écarts :\n\n- **Coefficient directeur `a`** = `Somme((x_i - x_moy)(y_i - y_moy)) / Somme((x_i - x_moy)^2)` (ou `Cov(x, y) / Var(x)`).\n- **Ordonnée à l'origine `b`** = `y_moy - a × x_moy` (la droite passe toujours par le point moyen `G(x_moy ; y_moy)`).\n- **Coefficient de corrélation linéaire `r`** (compris entre `-1` et `+1`) : plus `|r|` est proche de `1` (ex. `r >= 0,95`), plus l'ajustement linéaire est pertinent et fiable pour extrapoler.\n*Alternative rapide* : la **méthode de Mayer** (double moyenne) partage la série en deux groupes égaux, calcule les points moyens `G1` et `G2` et trace la droite `(G1 G2)`.",
+              "method_steps": [
+                "Étape 1 : Poser le modèle de prévision ou d'optimisation (1. Ajustement linéaire par la méthode des moindres carrés).",
+                "Étape 2 : Vérifier la cohérence des hypothèses (saisonnalité, capacité, délais) et chiffrer le budget."
+              ],
+              "pitfalls": [
+                "Oublier de vérifier que la somme des 4 coefficients saisonniers est égale à 4 (ou 12 pour des mois) : un décalage fausserait le CA annuel total !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Prise en compte de la saisonnalité (coefficients saisonniers)",
+              "level": "Débutant → Examen",
+              "explanation": "Les ventes réelles fluctuent autour de la tendance selon les saisons :\n1. **Calcul des rapports saisonniers** : pour chaque trimestre (ou mois) passé, `Rapport = Vente réelle / Vente ajustée par la tendance`.\n2. **Coefficient saisonnier (`CS`)** : moyenne des rapports observés pour chaque trimestre (ex. T1, T2, T3, T4). **Propriété de contrôle** : la somme des 4 coefficients saisonniers trimestriels doit égaler **4** (moyenne = 1) ; la somme des 12 coefficients mensuels doit égaler **12**.\n3. **Prévision saisonnalisée** :\n\n> **Formule** : `Vente prévisionnelle = Vente ajustée par la tendance (a × x + b) × Coefficient saisonnier (CS)`",
+              "method_steps": [
+                "Étape 1 : Poser le modèle de prévision ou d'optimisation (2. Prise en compte de la saisonnalité (coefficients saisonniers)).",
+                "Étape 2 : Vérifier la cohérence des hypothèses (saisonnalité, capacité, délais) et chiffrer le budget."
+              ],
+              "pitfalls": [
+                "Oublier de vérifier que la somme des 4 coefficients saisonniers est égale à 4 (ou 12 pour des mois) : un décalage fausserait le CA annuel total !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Moindres carrés : `y = a x + b`, avec `a = Cov(x,y) / Var(x)` et `b = y_moy - a × x_moy` ; la droite passe toujours par le point moyen `G(x_moy ; y_moy)`.",
+            "Qualité de l'ajustement : `|r|` proche de 1 confirme une forte corrélation linéaire.",
+            "Coefficients saisonniers : leur somme vaut 4 (pour 4 trimestres) ou 12 (pour 12 mois) ; `Prévision = Tendance × CS`."
+          ],
+          "common_pitfalls": [
+            "Oublier de vérifier que la somme des 4 coefficients saisonniers est égale à 4 (ou 12 pour des mois) : un décalage fausserait le CA annuel total !",
+            "Confondre le rang `x` de l'année N+1 (par exemple, si 2023–2026 correspondent aux trimestres `x = 1` à `16`, le T1 2027 a le rang `x = 17`, pas `x = 1` !).",
+            "Extrapoler mécaniquement une tendance linéaire alors que le coefficient de corrélation `r` est faible (ex. `0,45`) ou que la tendance est manifestement exponentielle."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Moindres carrés : `y = a x + b`, avec `a = Cov(x,y) / Var(x)` et `b = y_moy - a × x_moy` ; la droite passe toujours par le point moyen `G(x_moy ; y_moy)`.",
+            "Qualité de l'ajustement : `|r|` proche de 1 confirme une forte corrélation linéaire.",
+            "Coefficients saisonniers : leur somme vaut 4 (pour 4 trimestres) ou 12 (pour 12 mois) ; `Prévision = Tendance × CS`."
+          ],
+          "exam_tips": [
+            "Oublier de vérifier que la somme des 4 coefficients saisonniers est égale à 4 (ou 12 pour des mois) : un décalage fausserait le CA annuel total !",
+            "Confondre le rang `x` de l'année N+1 (par exemple, si 2023–2026 correspondent aux trimestres `x = 1` à `16`, le T1 2027 a le rang `x = 17`, pas `x = 1` !).",
+            "Extrapoler mécaniquement une tendance linéaire alors que le coefficient de corrélation `r` est faible (ex. `0,45`) ou que la tendance est manifestement exponentielle."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p03-c08",
+          "title": "Quiz de validation — Outils statistiques de prévision des ventes (ajustement linéaire, moindres carrés, coefficients saisonniers)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p03-c08-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Somme des coefficients saisonniers",
+              "prompt": "Quelle doit être la somme des 4 coefficients saisonniers d'une série trimestrielle ?",
+              "choices": [
+                "A. 1",
+                "B. 4",
+                "C. 12",
+                "D. 100"
+              ],
+              "answer": "B",
+              "explanation_correct": "La moyenne des coefficients saisonniers vaut 1, donc leur somme vaut 4 pour 4 trimestres (et 12 pour 12 mois).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Point moyen droite ajustement",
+              "prompt": "Par quel point passe obligatoirement la droite d'ajustement obtenue par la méthode des moindres carrés ?",
+              "choices": [
+                "A. L'origine (0 ; 0).",
+                "B. Le premier point observé.",
+                "C. Le point moyen G(x_moy ; y_moy).",
+                "D. Le dernier point observé."
+              ],
+              "answer": "C",
+              "explanation_correct": "Par construction (`b = y_moy - a × x_moy`), la droite des moindres carrés passe toujours par le point moyen G.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "B": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Interprétation coefficient r",
+              "prompt": "Entre quelles bornes se situe toujours le coefficient de corrélation linéaire `r` ?",
+              "choices": [
+                "A. Entre 0 et 1",
+                "B. Entre -1 et +1",
+                "C. Entre 0 et 100",
+                "D. Entre -infini et +infini"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le coefficient de corrélation `r` varie entre -1 (corrélation négative parfaite) et +1 (corrélation positive parfaite).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Signification CS = 1,25",
+              "prompt": "Un coefficient saisonnier de 1,25 au 4e trimestre signifie que les ventes du T4 sont :",
+              "choices": [
+                "A. Inférieures de 25 % à la tendance.",
+                "B. Supérieures de 25 % à la tendance moyenne.",
+                "C. Multipliées par 125.",
+                "D. Constantes toute l'année."
+              ],
+              "answer": "B",
+              "explanation_correct": "CS = 1,25 traduit une activité saisonnière supérieure de +25 % à la tendance.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Formule prévision saisonnalisée",
+              "prompt": "Pour obtenir une prévision trimestrielle saisonnalisée, on multiplie la valeur donnée par la droite de tendance par le coefficient saisonnier du trimestre.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : Prévision = (a × x + b) × CS (dans le modèle multiplicatif).",
+              "distractor_explanations": {
+                "Faux": "Oui : Prévision = (a × x + b) × CS (dans le modèle multiplicatif)."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Fiabilité si r = 0,35",
+              "prompt": "Un coefficient de corrélation linéaire `r = 0,35` indique que l'ajustement linéaire est très fiable pour prévoir les ventes.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Un `r` de 0,35 traduit une corrélation linéaire faible ; il faut rechercher un autre modèle d'ajustement.",
+              "distractor_explanations": {
+                "Vrai": "Un `r` de 0,35 traduit une corrélation linéaire faible ; il faut rechercher un autre modèle d'ajustement."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Méthode de Mayer",
+              "prompt": "La méthode de Mayer (double moyenne) consiste à diviser la série en deux sous-groupes égaux et à relier leurs deux points moyens G1 et G2.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, c'est une méthode d'ajustement linéaire simplifiée.",
+              "distractor_explanations": {
+                "Faux": "Oui, c'est une méthode d'ajustement linéaire simplifiée."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Prévision droite ajustement",
+              "prompt": "La droite de tendance annuelle est `y = 150 x + 1 200`. Quelle est la prévision pour l'année de rang `x = 6` (en unités) ?",
+              "formula_config": {
+                "formula": "150 * x + 1200",
+                "variables": {
+                  "x": 6
+                },
+                "tolerance": 0.01,
+                "unit": "unités"
+              },
+              "answer": 2100.0,
+              "explanation_correct": "150 × 6 + 1 200 = 900 + 1 200 = 2 100 unités."
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Prévision avec coefficient saisonnier",
+              "prompt": "Pour le T2 (`x = 18`), la tendance donne 500 unités et le coefficient saisonnier du T2 est 1,15. Calculez la prévision saisonnalisée (en unités).",
+              "formula_config": {
+                "formula": "tend * cs",
+                "variables": {
+                  "tend": 500,
+                  "cs": 1.15
+                },
+                "tolerance": 0.01,
+                "unit": "unités"
+              },
+              "answer": 575.0,
+              "explanation_correct": "Prévision = 500 × 1,15 = 575 unités."
+            },
+            {
+              "slug": "q-btscg-p05-p03-c08-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Équation et prévision",
+              "prompt": "On donne `x_moy = 3`, `y_moy = 800`, `a = 50`. Calculez `b` et la prévision pour `x = 7`.",
+              "table_config": {
+                "title": "Droite des moindres carrés",
+                "columns": [
+                  "Paramètre",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "Ordonnée à l'origine b (y_moy - a × x_moy)",
+                    "editable": true,
+                    "expected": 650
+                  },
+                  {
+                    "label": "Prévision pour x = 7 (a × 7 + b)",
+                    "editable": true,
+                    "expected": 1000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 650,
+                "row_1": 1000
+              },
+              "explanation_correct": "b = 800 - 50 × 3 = 650 ; y(7) = 50 × 7 + 650 = 1 000."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p03-c08-g",
+            "title": "Exercice 8.1 — Droite des moindres carrés et prévision (Atelier Nova)",
+            "enonce": "Sur les 4 années 2023 à 2026 (`x = 1, 2, 3, 4`), les ventes annuelles de Tables Chêne sont : 1 200, 1 350, 1 450, 1 600 unités (`x_moy = 2,5`, `y_moy = 1 400`, `Somme(x_i - x_moy)^2 = 5`, `Somme(x_i - x_moy)(y_i - y_moy) = 650`). Déterminez l'équation de la droite et prévoyez les ventes 2027 (`x = 5`).",
+            "expected_method": "Poser la formule mathématique et détailler chaque étape de calcul.",
+            "detailed_correction": "- `a = 650 / 5` = **130**.\n- `b = 1 400 - (130 × 2,5)` = `1 400 - 325` = **1 075**.\n- Équation : **`y = 130 x + 1 075`**.\n- Prévision 2027 (`x = 5`) : `130 × 5 + 1 075` = **1 725 tables**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p03-c08-e",
+            "title": "Exercice 8.2 — Application de coefficients saisonniers trimestriels",
+            "enonce": "La tendance trimestrielle des ventes est `y = 20 x + 300`. Les coefficients saisonniers sont : T1 = 0,80 ; T2 = 1,10 ; T3 = 0,90 ; T4 = 1,20. Calculez les ventes prévisionnelles du T1 (`x = 17`) et du T4 (`x = 20`).",
+            "expected_method": "Structurer le tableau budgétaire et vérifier l'absence de rupture ou de dépassement.",
+            "detailed_correction": "- Vérification somme CS : `0,80 + 1,10 + 0,90 + 1,20 = 4,00` (valide).\n- **T1 (`x = 17`)** : tendance = `20 × 17 + 300 = 640` ; prévision = `640 × 0,80` = **512 unités**.\n- **T4 (`x = 20`)** : tendance = `20 × 20 + 300 = 700` ; prévision = `700 × 1,20` = **840 unités**."
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p03-c08-t",
+            "title": "Exercice 8.3 — Interprétation du coefficient de corrélation",
+            "enonce": "Deux séries d'ajustement donnent respectivement `r = 0,98` et `r = 0,52`. Laquelle justifie une prévision par droite des moindres carrés ?",
+            "questions": [
+              "Résoudre le problème de prévision et rédiger la synthèse budgétaire."
+            ],
+            "detailed_correction": "Seule la première (`r = 0,98`, très proche de 1) atteste d'une liaison linéaire forte permettant une extrapolation fiable ; `r = 0,52` est trop faible (corrélation médiocre)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p05-p03-c09",
+        "code": "Chapitre 9",
+        "title": "Gestion des approvisionnements (modèle de Wilson, stock de sécurité) et budget des achats",
+        "order": 9,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Modèle de Wilson et budgétisation des approvisionnements)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 9 — SAS Atelier Nova consomme 3 600 panneaux de chêne par an (prix unitaire 50 €). Chaque commande coûte 100 € en frais administratifs et de réception, et le taux annuel de possession du stock est de 8 %. Vous devez optimiser la politique d'approvisionnement (modèle de Wilson), intégrer un stock de sécurité et bâtir le budget des achats.",
+          "objectives": [
+            "Calculer le lot économique `Q*`, la cadence optimale `N*` et le coût total de gestion des stocks selon le modèle de Wilson.",
+            "Déterminer le stock d'alerte (point de commande) en intégrant le délai de livraison et le stock de sécurité.",
+            "Construire un budget des approvisionnements (par quantités constantes ou périodes constantes) sans rupture de stock."
+          ],
+          "prerequisites": [
+            "Coûts complets et coûts partiels (P5 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "La construction des budgets (ventes, approvisionnements Wilson, production) est un pilier de l'épreuve E5 du BTS CG.",
+          "plan": [
+            "1. Le modèle de Wilson (quantité économique et cadence optimale)",
+            "2. Stock de sécurité, stock d'alerte et budget des approvisionnements"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "modele-wilson-p05",
+            "term": "Modèle de Wilson",
+            "simple_definition": "Modèle mathématique d'optimisation des approvisionnements déterminant la quantité économique `Q* = racine((2 D C_l) / (C_u t))` qui minimise la somme des coûts de passation et de possession.",
+            "dcg_definition": "Modèle mathématique d'optimisation des approvisionnements déterminant la quantité économique `Q* = racine((2 D C_l) / (C_u t))` qui minimise la somme des coûts de passation et de possession.",
+            "example": "`Q* = 400` unités et `N* = 5` commandes pour un coût minimal de 800 €.",
+            "confusion_a_eviter": "Suppose une demande régulière et l'absence de remises sur quantité (tarifs dégressifs)."
+          },
+          {
+            "slug": "stock-alerte-point-commande-p05",
+            "term": "Stock d'alerte (point de commande)",
+            "simple_definition": "Niveau de stock déclenchant l'émission d'une commande : `Consommation pendant le délai de livraison + Stock de sécurité`.",
+            "dcg_definition": "Niveau de stock déclenchant l'émission d'une commande : `Consommation pendant le délai de livraison + Stock de sécurité`.",
+            "example": "170 panneaux pour 12 jours de délai (120) + 50 de sécurité.",
+            "confusion_a_eviter": "Supérieur au stock de sécurité (qui ne sert qu'en cas d'aléa)."
+          },
+          {
+            "slug": "stock-de-securite-p05",
+            "term": "Stock de sécurité",
+            "simple_definition": "Quantité minimale conservée en stock pour absorber les aléas de consommation ou de retard fournisseur sans subir de rupture de stock.",
+            "dcg_definition": "Quantité minimale conservée en stock pour absorber les aléas de consommation ou de retard fournisseur sans subir de rupture de stock.",
+            "example": "50 panneaux chez Atelier Nova.",
+            "confusion_a_eviter": "Augmente le coût de possession mais évite le coût de pénurie/rupture."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Le modèle de Wilson (quantité économique et cadence optimale)",
+              "level": "Débutant → Examen",
+              "explanation": "La gestion des stocks arbitre entre **deux coûts antagonistes** :\n- **Coût de passation (lancement) des commandes** = `N × C_l` (augmente si l'on commande souvent en petites quantités) ;\n- **Coût de possession (stockage)** = `(Q / 2) × C_u × t` (augmente si l'on commande rarement en grosses quantités).\n\nSoient `D` la consommation annuelle en quantité, `C_l` le coût de lancement d'une commande, `C_u` le coût d'achat unitaire et `t` le taux annuel de possession (`C_p = C_u × t`) :\n\n> **Lot économique de Wilson** : `Q* = racine((2 × D × C_l) / (C_u × t))`\n> **Nombre optimal de commandes** : `N* = D / Q* = racine((D × C_u × t) / (2 × C_l))`\n> **Propriété remarquable à l'optimum** : `Coût de passation = Coût de possession` !\n> **Coût total minimal de gestion du stock** = `2 × N* × C_l` = `racine(2 × D × C_l × C_u × t)`.",
+              "method_steps": [
+                "Étape 1 : Poser le modèle de prévision ou d'optimisation (1. Le modèle de Wilson (quantité économique et cadence optimale)).",
+                "Étape 2 : Vérifier la cohérence des hypothèses (saisonnalité, capacité, délais) et chiffrer le budget."
+              ],
+              "pitfalls": [
+                "Confondre le taux de possession `t` (ex. 8 % = 0,08) et le coût unitaire de possession `C_p = C_u × t` (ex. 50 × 0,08 = 4 €/unité/an) dans le dénominateur de Wilson !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Stock de sécurité, stock d'alerte et budget des approvisionnements",
+              "level": "Débutant → Examen",
+              "explanation": "- **Stock de sécurité (`SS`)** : matelas destiné à parer les retards de livraison ou pics imprévus de consommation.\n- **Stock d'alerte (ou stock critique / point de commande)** : niveau de stock qui déclenche immédiatement une nouvelle commande :\n\n> **Formule** : `Stock d'alerte = (Consommation pendant le délai de livraison) + Stock de sécurité`\n\n- **Budget des approvisionnements** : tableau mensuel présentant le stock initial, les consommations prévues, les livraisons, le stock final (`SI + Livraisons - Consommations >= SS`) et les dates de passation de commandes (décalées du délai de livraison). Deux méthodes : **périodes constantes et quantités variables** ou **quantités constantes (`Q*`) et périodes variables**.",
+              "method_steps": [
+                "Étape 1 : Poser le modèle de prévision ou d'optimisation (2. Stock de sécurité, stock d'alerte et budget des approvisionnements).",
+                "Étape 2 : Vérifier la cohérence des hypothèses (saisonnalité, capacité, délais) et chiffrer le budget."
+              ],
+              "pitfalls": [
+                "Confondre le taux de possession `t` (ex. 8 % = 0,08) et le coût unitaire de possession `C_p = C_u × t` (ex. 50 × 0,08 = 4 €/unité/an) dans le dénominateur de Wilson !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Wilson : `Q* = racine((2 × D × C_l) / (C_u × t))` et `N* = D / Q*` ; à l'optimum, `Coût de passation = Coût de possession`.",
+            "`Stock d'alerte = Consommation durant le délai de livraison + Stock de sécurité`.",
+            "Dans un budget des approvisionnements, on déclenche une livraison dès que le stock prévisionnel risque de passer sous le stock de sécurité, et on passe la commande en reculant du délai de livraison."
+          ],
+          "common_pitfalls": [
+            "Confondre le taux de possession `t` (ex. 8 % = 0,08) et le coût unitaire de possession `C_p = C_u × t` (ex. 50 × 0,08 = 4 €/unité/an) dans le dénominateur de Wilson !",
+            "Oublier de diviser `Q` par 2 pour calculer le stock moyen (`Q / 2`) dans le coût de possession.",
+            "Confondre la date de LIVRAISON (qui évite la rupture) et la date de COMMANDE (antérieure du délai de livraison)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Wilson : `Q* = racine((2 × D × C_l) / (C_u × t))` et `N* = D / Q*` ; à l'optimum, `Coût de passation = Coût de possession`.",
+            "`Stock d'alerte = Consommation durant le délai de livraison + Stock de sécurité`.",
+            "Dans un budget des approvisionnements, on déclenche une livraison dès que le stock prévisionnel risque de passer sous le stock de sécurité, et on passe la commande en reculant du délai de livraison."
+          ],
+          "exam_tips": [
+            "Confondre le taux de possession `t` (ex. 8 % = 0,08) et le coût unitaire de possession `C_p = C_u × t` (ex. 50 × 0,08 = 4 €/unité/an) dans le dénominateur de Wilson !",
+            "Oublier de diviser `Q` par 2 pour calculer le stock moyen (`Q / 2`) dans le coût de possession.",
+            "Confondre la date de LIVRAISON (qui évite la rupture) et la date de COMMANDE (antérieure du délai de livraison)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p03-c09",
+          "title": "Quiz de validation — Gestion des approvisionnements (modèle de Wilson, stock de sécurité) et budget des achats",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p03-c09-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Propriété optimum Wilson",
+              "prompt": "À l'optimum du modèle de Wilson, quelle relation lie le coût de passation et le coût de possession ?",
+              "choices": [
+                "A. Le coût de passation est nul.",
+                "B. Le coût de passation est exactement égal au coût de possession.",
+                "C. Le coût de possession est le double du coût de passation.",
+                "D. Ils sont tous deux égaux au chiffre d'affaires."
+              ],
+              "answer": "B",
+              "explanation_correct": "À la quantité économique Q*, le coût de passation des commandes égale exactement le coût de possession du stock.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Formule stock d'alerte",
+              "prompt": "Comment calcule-t-on le stock d'alerte (point de commande) ?",
+              "choices": [
+                "A. Consommation pendant le délai de livraison - Stock de sécurité.",
+                "B. Consommation pendant le délai de livraison + Stock de sécurité.",
+                "C. Lot économique Q* / 2.",
+                "D. Stock initial + Entrées."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le stock d'alerte doit couvrir la consommation durant le délai de livraison plus le matelas du stock de sécurité.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Impact hausse coût de lancement",
+              "prompt": "Dans le modèle de Wilson, si le coût de passation d'une commande (C_l) augmente, comment évolue le lot économique Q* ?",
+              "choices": [
+                "A. Q* augmente (on commande plus gros et moins souvent).",
+                "B. Q* diminue (on commande plus souvent).",
+                "C. Q* reste inchangé.",
+                "D. Q* devient nul."
+              ],
+              "answer": "A",
+              "explanation_correct": "C_l étant au numérateur de `racine((2 D C_l) / C_p)`, sa hausse augmente Q* pour réduire le nombre de commandes.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Hypothèse Wilson",
+              "prompt": "Laquelle de ces hypothèses est requise par le modèle classique de Wilson ?",
+              "choices": [
+                "A. Demande régulière connue à l'avance et prix unitaire fixe (sans remise par palier).",
+                "B. Forte saisonnalité aléatoire.",
+                "C. Délais de livraison inconnus.",
+                "D. Stock de sécurité infini."
+              ],
+              "answer": "A",
+              "explanation_correct": "Le modèle de base de Wilson suppose une consommation régulière, sans pénurie et à prix d'achat constant.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Stock moyen sans SS",
+              "prompt": "En l'absence de stock de sécurité et pour une consommation régulière par lots de taille Q, le stock moyen est égal à Q / 2.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : le stock varie linéairement de Q à 0, donc sa moyenne vaut Q / 2.",
+              "distractor_explanations": {
+                "Faux": "Oui : le stock varie linéairement de Q à 0, donc sa moyenne vaut Q / 2."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Coûts antagonistes",
+              "prompt": "Augmenter la fréquence des commandes réduit le coût de possession mais augmente le coût de passation.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : plus de commandes = stock moyen plus faible (moins de stockage), mais plus de frais administratifs/réception.",
+              "distractor_explanations": {
+                "Faux": "Oui : plus de commandes = stock moyen plus faible (moins de stockage), mais plus de frais administratifs/réception."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Stock final budgété",
+              "prompt": "Dans un budget des approvisionnements, `Stock final = Stock initial + Livraisons - Consommations`.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, c'est l'identité comptable de tout suivi de stock.",
+              "distractor_explanations": {
+                "Faux": "Oui, c'est l'identité comptable de tout suivi de stock."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul stock d'alerte",
+              "prompt": "Consommation = 20 unités/jour, délai de livraison = 8 jours, stock de sécurité = 40 unités. Quel est le stock d'alerte (en unités) ?",
+              "formula_config": {
+                "formula": "c * d + ss",
+                "variables": {
+                  "c": 20,
+                  "d": 8,
+                  "ss": 40
+                },
+                "tolerance": 0.01,
+                "unit": "unités"
+              },
+              "answer": 200.0,
+              "explanation_correct": "Stock d'alerte = (20 × 8) + 40 = 160 + 40 = 200 unités."
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul lot économique Wilson",
+              "prompt": "D = 5 000 unités/an, C_l = 90 €/commande, coût de possession unitaire C_p = 4 €/unité/an. Calculez le lot économique Q* (en unités).",
+              "formula_config": {
+                "formula": "((2 * d * cl) / cp) ** 0.5",
+                "variables": {
+                  "d": 5000,
+                  "cl": 90,
+                  "cp": 4
+                },
+                "tolerance": 0.5,
+                "unit": "unités"
+              },
+              "answer": 474.34,
+              "explanation_correct": "Q* = racine((2 × 5 000 × 90) / 4) = racine(225 000) = 474,34 unités."
+            },
+            {
+              "slug": "q-btscg-p05-p03-c09-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Optimum Wilson exact",
+              "prompt": "D = 3 200 unités/an, C_l = 100 €, C_p = 4 €/unité/an. Calculez Q*, N* et le coût total minimal de gestion (en €).",
+              "table_config": {
+                "title": "Optimisation Wilson",
+                "columns": [
+                  "Indicateur",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "Lot économique Q* (unités)",
+                    "editable": true,
+                    "expected": 400
+                  },
+                  {
+                    "label": "Nombre optimal de commandes N*",
+                    "editable": true,
+                    "expected": 8
+                  },
+                  {
+                    "label": "Coût total minimal de gestion (en €)",
+                    "editable": true,
+                    "expected": 1600
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 400,
+                "row_1": 8,
+                "row_2": 1600
+              },
+              "explanation_correct": "Q* = racine(640 000 / 4) = 400 ; N* = 3 200 / 400 = 8 ; Coût total = 2 × (8 × 100) = 1 600 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p03-c09-g",
+            "title": "Exercice 9.1 — Modèle de Wilson (SAS Atelier Nova)",
+            "enonce": "Consommation annuelle `D = 3 600` panneaux, prix unitaire `C_u = 50 €`, coût de passation `C_l = 100 €/commande`, taux de possession `t = 8 %`. Calculez `Q*`, `N*` et le coût minimal annuel de gestion du stock.",
+            "expected_method": "Poser la formule mathématique et détailler chaque étape de calcul.",
+            "detailed_correction": "- Coût unitaire de possession `C_p = 50 × 8 % = 4 €/panneau/an`.\n- **Lot économique `Q*`** = `racine((2 × 3 600 × 100) / 4)` = `racine(180 000)` ≈ **424,26 panneaux** (soit **424 panneaux**, ou avec `D = 3 200` -> 400 panneaux exacts).\n- **Cadence `N*`** = `3 600 / 424,26` ≈ **8,49 commandes/an** (soit 8 ou 9 commandes).\n- **Coût total minimal** = `racine(2 × 3 600 × 100 × 4)` = `racine(2 880 000)` = **1 697,06 €** (848,53 € passation + 848,53 € possession)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p03-c09-e",
+            "title": "Exercice 9.2 — Stock d'alerte avec délai et stock de sécurité",
+            "enonce": "La consommation moyenne est de 300 panneaux par mois (30 jours), le délai de livraison est de 12 jours et le stock de sécurité est fixé à 50 panneaux. Quel est le stock d'alerte ?",
+            "expected_method": "Structurer le tableau budgétaire et vérifier l'absence de rupture ou de dépassement.",
+            "detailed_correction": "- Consommation journalière = `300 / 30` = **10 panneaux/jour**.\n- Consommation pendant le délai de 12 jours = `12 × 10` = **120 panneaux**.\n- **Stock d'alerte** = `120 + 50` = **170 panneaux**."
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p03-c09-t",
+            "title": "Exercice 9.3 — Vérification d'un coût total de gestion",
+            "enonce": "Une entreprise consomme `D = 2 000` unités/an (`C_l = 80 €`, `C_p = 2 €/unité/an`). Calculez `Q*`, `N*` et vérifiez que coût de passation = coût de possession.",
+            "questions": [
+              "Résoudre le problème de prévision et rédiger la synthèse budgétaire."
+            ],
+            "detailed_correction": "- `Q* = racine((2 × 2 000 × 80) / 2)` = `racine(160 000)` = **400 unités**.\n- `N* = 2 000 / 400` = **5 commandes/an**.\n- Coût de passation = `5 × 80` = **400 €** ; Coût de possession = `(400 / 2) × 2` = **400 €** -> égalité vérifiée (coût total = **800 €**)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p05-p03-c10",
+        "code": "Chapitre 10",
+        "title": "Budget des ventes, budget de production (contraintes et programmation linéaire simple) et budget des frais généraux",
+        "order": 10,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Articulation budgétaire et programmation linéaire)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 10 — Pour 2027, SAS Atelier Nova doit articuler son budget des ventes (Tables T et Bureaux B) avec les capacités limitées de ses ateliers Usinage (1 200 h max) et Finition (900 h max). Vous devez déterminer le programme de production qui maximise la MCV globale (programmation linéaire) et bâtir le budget des frais généraux.",
+          "objectives": [
+            "Situer l'architecture et la hiérarchie des budgets (budget des ventes = budget déterminant -> production -> approvisionnements -> investissements -> trésorerie).",
+            "Résoudre un programme de production sous contraintes de capacité (goulot d'étranglement et programmation linéaire simple à 2 produits).",
+            "Établir un budget des ventes et un budget des frais généraux (budget flexible / budget base zéro)."
+          ],
+          "prerequisites": [
+            "Coûts complets et coûts partiels (P5 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "La construction des budgets (ventes, approvisionnements Wilson, production) est un pilier de l'épreuve E5 du BTS CG.",
+          "plan": [
+            "1. Hiérarchie et articulation du système budgétaire",
+            "2. Budget de production sous contraintes : goulot et programmation linéaire"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "goulot-etranglement-p05",
+            "term": "Goulot d'étranglement (facteur rare)",
+            "simple_definition": "Ressource productive (atelier, machine, MOD qualifiée) dont la capacité disponible est insuffisante pour satisfaire toute la demande ; impose de maximiser la MCV par unité de facteur rare.",
+            "dcg_definition": "Ressource productive (atelier, machine, MOD qualifiée) dont la capacité disponible est insuffisante pour satisfaire toute la demande ; impose de maximiser la MCV par unité de facteur rare.",
+            "example": "Atelier Usinage limité à 1 000 heures-machine.",
+            "confusion_a_eviter": "Ne pas prioriser la plus forte MCV unitaire sans la diviser par le temps consommé dans le goulot."
+          },
+          {
+            "slug": "programmation-lineaire-p05",
+            "term": "Programmation linéaire",
+            "simple_definition": "Méthode mathématique d'optimisation d'une fonction objectif linéaire (`MAX MCV`) sous un système d'inéquations linéaires représentant les contraintes de capacité et de marché.",
+            "dcg_definition": "Méthode mathématique d'optimisation d'une fonction objectif linéaire (`MAX MCV`) sous un système d'inéquations linéaires représentant les contraintes de capacité et de marché.",
+            "example": "Intersection de `2x + y = 1 000` et `x + 2y = 1 100` -> `x = 300, y = 400`.",
+            "confusion_a_eviter": "Toujours vérifier que la solution respecte les demandes maximales du marché."
+          },
+          {
+            "slug": "budget-base-zero-bbz-p05",
+            "term": "Budget Base Zéro (BBZ)",
+            "simple_definition": "Méthode budgétaire (souvent appliquée aux frais généraux) consistant à justifier chaque poste de dépense à partir de zéro plutôt que de reconduire les budgets de N-1.",
+            "dcg_definition": "Méthode budgétaire (souvent appliquée aux frais généraux) consistant à justifier chaque poste de dépense à partir de zéro plutôt que de reconduire les budgets de N-1.",
+            "example": "Remise à plat annuelle des budgets marketing, honoraires et informatique.",
+            "confusion_a_eviter": "Plus lourd à déployer qu'un budget incrémental, donc souvent utilisé par cycles pluriannuels."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Hiérarchie et articulation du système budgétaire",
+              "level": "Débutant → Examen",
+              "explanation": "Les budgets sont interdépendants et s'enchaînent dans un ordre logique :\n1. **Budget des ventes** (budget déterminant, en quantités, CA HT et CA TTC) + budget des frais commerciaux ;\n2. **Budget de production** (vérification de l'adéquation entre les ventes prévues, les stocks souhaités et les capacités des ateliers) ;\n3. **Budget des approvisionnements** (déduit des besoins de production) ;\n4. **Budget des frais généraux** (services administratifs, direction, informatique — souvent gérés par **Budget Base Zéro / BBZ**) et **budget des investissements** ;\n5. **Budgets de synthèse** : **budget de TVA**, **budget de trésorerie** (étudiés en P6) et **documents de synthèse prévisionnels** (compte de résultat et bilan prévisionnels).",
+              "method_steps": [
+                "Étape 1 : Poser le modèle de prévision ou d'optimisation (1. Hiérarchie et articulation du système budgétaire).",
+                "Étape 2 : Vérifier la cohérence des hypothèses (saisonnalité, capacité, délais) et chiffrer le budget."
+              ],
+              "pitfalls": [
+                "Classer les produits selon leur MCV par UNITÉ produite au lieu de leur MCV par HEURE de goulot : un produit à 100 € de MCV qui consomme 4 h rapporte 25 €/h, moins qu'un produit à 60 € qui ne consomme que 2 h (30 €/h) !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Budget de production sous contraintes : goulot et programmation linéaire",
+              "level": "Débutant → Examen",
+              "explanation": "### A. Cas d'une contrainte unique (un seul goulot d'étranglement)\nSi un atelier est saturé, on ne classe pas les produits selon leur MCV unitaire, mais selon leur **MCV par unité de facteur rare** (ex. **MCV par heure-machine** dans l'atelier goulot) : on produit en priorité le produit offrant la plus forte MCV par heure de goulot !\n\n### B. Cas de deux contraintes (programmation linéaire à 2 produits `x` et `y`)\nOn formalise le programme :\n- **Contraintes techniques** : `a1 x + b1 y <= Capacité 1` ; `a2 x + b2 y <= Capacité 2` ;\n- **Contraintes commerciales et logiques** : `0 <= x <= Max_x` ; `0 <= y <= Max_y` ;\n- **Fonction économique à maximiser** : `MAX Z = MCV_x × x + MCV_y × y`.\nL'optimum se situe toujours à un **sommet du polygone d'acceptabilité** (souvent l'intersection des deux droites de contraintes saturées, résolue par un système d'équations).",
+              "method_steps": [
+                "Étape 1 : Poser le modèle de prévision ou d'optimisation (2. Budget de production sous contraintes : goulot et programmation linéaire).",
+                "Étape 2 : Vérifier la cohérence des hypothèses (saisonnalité, capacité, délais) et chiffrer le budget."
+              ],
+              "pitfalls": [
+                "Classer les produits selon leur MCV par UNITÉ produite au lieu de leur MCV par HEURE de goulot : un produit à 100 € de MCV qui consomme 4 h rapporte 25 €/h, moins qu'un produit à 60 € qui ne consomme que 2 h (30 €/h) !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Le budget des ventes est le budget déterminant qui conditionne les budgets de production, d'approvisionnements et de trésorerie.",
+            "En présence d'un seul goulot d'étranglement, on maximise la MCV en priorisant le produit ayant la plus forte **MCV par unité de facteur rare** (et non la plus forte MCV unitaire !).",
+            "En programmation linéaire (2 produits, 2 contraintes), la solution optimale se trouve à un sommet du domaine réalisable (intersection des contraintes saturées).",
+            "Les frais généraux (charges discrétionnaires) peuvent être rationalisés par la méthode du Budget Base Zéro (BBZ)."
+          ],
+          "common_pitfalls": [
+            "Classer les produits selon leur MCV par UNITÉ produite au lieu de leur MCV par HEURE de goulot : un produit à 100 € de MCV qui consomme 4 h rapporte 25 €/h, moins qu'un produit à 60 € qui ne consomme que 2 h (30 €/h) !",
+            "Oublier de vérifier les contraintes commerciales maximales (`x <= Demande max`) après avoir résolu l'intersection des deux ateliers.",
+            "Confondre CA HT (compte de résultat prévisionnel) et CA TTC (budget de trésorerie)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Le budget des ventes est le budget déterminant qui conditionne les budgets de production, d'approvisionnements et de trésorerie.",
+            "En présence d'un seul goulot d'étranglement, on maximise la MCV en priorisant le produit ayant la plus forte **MCV par unité de facteur rare** (et non la plus forte MCV unitaire !).",
+            "En programmation linéaire (2 produits, 2 contraintes), la solution optimale se trouve à un sommet du domaine réalisable (intersection des contraintes saturées).",
+            "Les frais généraux (charges discrétionnaires) peuvent être rationalisés par la méthode du Budget Base Zéro (BBZ)."
+          ],
+          "exam_tips": [
+            "Classer les produits selon leur MCV par UNITÉ produite au lieu de leur MCV par HEURE de goulot : un produit à 100 € de MCV qui consomme 4 h rapporte 25 €/h, moins qu'un produit à 60 € qui ne consomme que 2 h (30 €/h) !",
+            "Oublier de vérifier les contraintes commerciales maximales (`x <= Demande max`) après avoir résolu l'intersection des deux ateliers.",
+            "Confondre CA HT (compte de résultat prévisionnel) et CA TTC (budget de trésorerie)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p03-c10",
+          "title": "Quiz de validation — Budget des ventes, budget de production (contraintes et programmation linéaire simple) et budget des frais généraux",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p03-c10-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Budget déterminant",
+              "prompt": "Quel budget constitue généralement le point de départ (budget déterminant) de la construction budgétaire ?",
+              "choices": [
+                "A. Le budget de trésorerie.",
+                "B. Le budget des ventes.",
+                "C. Le budget des frais généraux.",
+                "D. Le bilan prévisionnel."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le budget des ventes détermine le niveau d'activité dont découlent les budgets de production, d'approvisionnements et de trésorerie.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Critère choix goulot unique",
+              "prompt": "En présence d'un seul atelier saturé (goulot d'étranglement), quel produit faut-il fabriquer en priorité ?",
+              "choices": [
+                "A. Celui qui a le prix de vente le plus élevé.",
+                "B. Celui qui a la MCV unitaire la plus élevée.",
+                "C. Celui qui dégage la MCV par unité de facteur rare (heure de goulot) la plus élevée.",
+                "D. Celui dont le coût fixe est le plus faible."
+              ],
+              "answer": "C",
+              "explanation_correct": "La maximisation du profit sous contrainte unique exige de classer les produits par MCV par heure de facteur rare décroissante.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "B": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Principe du BBZ",
+              "prompt": "En quoi consiste la méthode du Budget Base Zéro (BBZ) ?",
+              "choices": [
+                "A. Reconduire les dépenses N-1 augmentées de l'inflation.",
+                "B. Justifier chaque dépense dès le premier euro sans référence automatique au budget N-1.",
+                "C. Supprimer tous les frais généraux.",
+                "D. Calculer un résultat nul."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le BBZ repart de zéro pour remettre en cause les dépenses reconduites par habitude.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Équation production et stocks",
+              "prompt": "Comment calcule-t-on les quantités à produire à partir des ventes prévues et des stocks ?",
+              "choices": [
+                "A. Ventes + Stock initial - Stock final.",
+                "B. Ventes + Stock final souhaité - Stock initial.",
+                "C. Ventes - Stock initial - Stock final.",
+                "D. Stock final - Stock initial."
+              ],
+              "answer": "B",
+              "explanation_correct": "Production = Ventes prévues + Stock final souhaité - Stock initial disponible.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de gestion budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de gestion budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Sommet polygone PL",
+              "prompt": "En programmation linéaire à deux produits, l'optimum économique se situe toujours à un sommet du polygone des contraintes.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, c'est un théorème fondamental de la programmation linéaire.",
+              "distractor_explanations": {
+                "Faux": "Oui, c'est un théorème fondamental de la programmation linéaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Budget trésorerie en dernier",
+              "prompt": "Le budget de trésorerie est un budget de synthèse établi en dernier après les budgets d'exploitation et d'investissement.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, il traduit en encaissements et décaissements TTC l'ensemble des autres budgets.",
+              "distractor_explanations": {
+                "Faux": "Oui, il traduit en encaissements et décaissements TTC l'ensemble des autres budgets."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Facteur rare et MCVu",
+              "prompt": "Le produit ayant la plus forte MCV unitaire est toujours celui qui a la plus forte MCV par heure de goulot.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Non, s'il consomme beaucoup plus d'heures de goulot qu'un autre produit, sa MCV par heure peut être inférieure.",
+              "distractor_explanations": {
+                "Vrai": "Non, s'il consomme beaucoup plus d'heures de goulot qu'un autre produit, sa MCV par heure peut être inférieure."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul quantités à produire",
+              "prompt": "Ventes prévues = 600 unités, Stock initial = 90 unités, Stock final souhaité = 120 unités. Combien d'unités faut-il produire ?",
+              "formula_config": {
+                "formula": "v + sf - si",
+                "variables": {
+                  "v": 600,
+                  "sf": 120,
+                  "si": 90
+                },
+                "tolerance": 0.01,
+                "unit": "unités"
+              },
+              "answer": 630.0,
+              "explanation_correct": "Production = 600 + 120 - 90 = 630 unités."
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "MCV par heure de goulot",
+              "prompt": "Un produit dégage une MCV unitaire de 126 € et consomme 3,5 heures dans l'atelier goulot. Quelle est sa MCV par heure de goulot (en €/h) ?",
+              "formula_config": {
+                "formula": "mcv / h",
+                "variables": {
+                  "mcv": 126,
+                  "h": 3.5
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 36.0,
+              "explanation_correct": "126 / 3,5 = 36 €/heure de goulot."
+            },
+            {
+              "slug": "q-btscg-p05-p03-c10-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Programme optimal sous contrainte",
+              "prompt": "Atelier limité à 500 h. Produit A : MCVu = 60 €, 2 h/u, demande max 150. Produit B : MCVu = 75 €, 3 h/u, demande max 200. Complétez les MCV/h et les quantités optimales.",
+              "table_config": {
+                "title": "Optimisation sous contrainte unique (500 h)",
+                "columns": [
+                  "Indicateur",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "MCV par heure du Produit A (€/h)",
+                    "editable": true,
+                    "expected": 30
+                  },
+                  {
+                    "label": "MCV par heure du Produit B (€/h)",
+                    "editable": true,
+                    "expected": 25
+                  },
+                  {
+                    "label": "Quantité optimale de A (unités)",
+                    "editable": true,
+                    "expected": 150
+                  },
+                  {
+                    "label": "Quantité optimale de B (heures restantes = 200 h, en unités entières)",
+                    "editable": true,
+                    "expected": 66
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 30,
+                "row_1": 25,
+                "row_2": 150,
+                "row_3": 66
+              },
+              "explanation_correct": "A = 30 €/h > B = 25 €/h -> 150 A (300 h), reste 200 h -> 200 / 3 = 66 unités entières de B."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p03-c10-g",
+            "title": "Exercice 10.1 — Choix de production avec un seul goulot d'étranglement",
+            "enonce": "Atelier Nova dispose de 1 000 h-machine en Usinage. Tables T : MCVu = 90 €, temps = 3 h/table, demande max = 250. Bureaux B : MCVu = 80 €, temps = 2 h/bureau, demande max = 300. Déterminez le programme optimal et la MCV maximale.",
+            "expected_method": "Poser la formule mathématique et détailler chaque étape de calcul.",
+            "detailed_correction": "- **MCV par heure de goulot** : Tables = `90 / 3` = **30 €/h** ; Bureaux = `80 / 2` = **40 €/h** -> **priorité aux Bureaux B** !\n- Production Bureaux = **300 unités** (demande max), consommant `300 × 2` = 600 h.\n- Heures restantes = `1 000 - 600` = 400 h -> Tables = `400 / 3` = **133 tables** (entier inférieur).\n- **MCV maximale** = `(300 × 80) + (133 × 90)` = `24 000 + 11 970` = **35 970 €**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p03-c10-e",
+            "title": "Exercice 10.2 — Programmation linéaire à 2 contraintes",
+            "enonce": "Contraintes de production pour `x` (Tables) et `y` (Bureaux) : Usinage `2x + y <= 1 000` ; Finition `x + 2y <= 1 100`. Fonction objectif : `MAX Z = 100x + 80y`. Calculez le programme saturant les deux ateliers et la MCV obtenue.",
+            "expected_method": "Structurer le tableau budgétaire et vérifier l'absence de rupture ou de dépassement.",
+            "detailed_correction": "- Système : `2x + y = 1 000` (soit `y = 1 000 - 2x`) et `x + 2(1 000 - 2x) = 1 100` -> `2 000 - 3x = 1 100` -> `3x = 900` -> **`x = 300`**.\n- **`y = 1 000 - 600 = 400`**.\n- **MCV maximale** = `(100 × 300) + (80 × 400)` = `30 000 + 32 000` = **62 000 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p03-c10-t",
+            "title": "Exercice 10.3 — Quantités à produire en tenant compte des stocks",
+            "enonce": "Ventes prévues en janvier : 420 tables. Stock initial de tables au 1er janvier : 60 tables. Stock final souhaité au 31 janvier : 80 tables. Combien de tables faut-il produire ?",
+            "questions": [
+              "Résoudre le problème de prévision et rédiger la synthèse budgétaire."
+            ],
+            "detailed_correction": "`Production = Ventes + Stock final souhaité - Stock initial` = `420 + 80 - 60` = **440 tables**."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p05-p03",
+      "title": "Cas de synthèse Partie 3 — Prévision des ventes, approvisionnements Wilson et programme de production 2027 (SAS Atelier Nova)",
+      "duree_indicative": "50 min",
+      "contexte": "Pour préparer le budget 2027 de **SAS Atelier Nova**, vous disposez de trois dossiers :\n1. **Ventes** : droite de tendance trimestrielle `y = 25 x + 400` ; au T4 2027 (`x = 20`), le coefficient saisonnier est `1,20` (prix de vente unitaire = 300 € HT).\n2. **Approvisionnements bois** : besoin annuel `D = 4 500` unités, coût de passation `C_l = 120 €`, coût de possession unitaire `C_p = 3 €/unité/an`.\n3. **Production** : contraintes sur Tables (`x`, MCVu = 110 €) et Bureaux (`y`, MCVu = 90 €) : Usinage `2x + y <= 1 400` et Finition `x + y <= 900`.",
+      "annexes": [],
+      "questions": [
+        "1. Calculez les ventes prévisionnelles (quantités et CA HT) du T4 2027.",
+        "2. Calculez le lot économique Q*, la cadence N* et le coût minimal annuel de gestion du stock de bois (Wilson).",
+        "3. Résolvez le programme de production saturant les deux ateliers et calculez la MCV totale maximale."
+      ],
+      "detailed_correction": "1. **Ventes T4 2027 (`x = 20`)** : tendance = `25 × 20 + 400 = 900` ; prévision saisonnalisée = `900 × 1,20` = **1 080 unités**, soit un CA HT de `1 080 × 300` = **324 000 €**.\n2. **Approvisionnements (Wilson)** :\n   - `Q* = racine((2 × 4 500 × 120) / 3)` = `racine(360 000)` = **600 unités**.\n   - `N* = 4 500 / 600` = **7,5 commandes/an** (7 ou 8 commandes).\n   - Coût minimal = `2 × 7,5 × 120` = **1 800 €** (900 € passation + 900 € possession).\n3. **Programme de production (PL)** :\n   - `2x + y = 1 400` et `x + y = 900` -> par soustraction : **`x = 500` Tables** et **`y = 400` Bureaux**.\n   - **MCV maximale** = `(500 × 110) + (400 × 90)` = `55 000 + 36 000` = **91 000 €**."
+    }
+  }
+}

@@ -1,0 +1,2746 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "business-analyst",
+    "chef-de-projet"
+  ],
+  "module_slug": "mod-backlog-specifications",
+  "module_code": "Module BA3 / PM4",
+  "module_title": "Spécifications fonctionnelles, User Stories, Gherkin & Backlog Agile",
+  "statut": "obligatoire",
+  "pole": "Business Analysis & Produit",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, catalogue de 4 200 références, 12 magasins physiques + site web + app mobile)",
+    "project_context": "Spécification et priorisation du nouveau portail de commande et de gestion des factures/avoirs B2B, avec circuits d'approbation multi-rôles et exigences de sécurité/RGPD.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Sponsor produit)",
+      "Karim Benali (Product Owner / Responsable Relation Client B2B)",
+      "Sophie Laurent (Directrice Administrative et Financière — Règles de facturation & seuils)",
+      "Thomas Girard (Lead Tech / Data Engineer — Exigences techniques, API & sécurité)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-backlog-specifications-c01",
+      "code": "Chapitre 1",
+      "title": "Recueil et formalisation des exigences fonctionnelles et non fonctionnelles",
+      "order": 1,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-11",
+      "source_reference": "BABOK Guide v3 (IIBA — Requirements Analysis and Design Definition), norme ISO/IEC 25010 (modèle de qualité logicielle), RGPD (UE 2016/679 — Privacy by Design).",
+      "introduction": {
+        "position_dans_module": "Module Spécifications & Backlog / Chapitre 1 — Traduire un besoin métier cadré en exigences claires, vérifiables et non ambiguës, en accordant autant d'attention au « quoi » (fonctionnel) qu'au « comment le système doit se comporter » (non fonctionnel).",
+        "objectives": [
+          "Sélectionner la technique de recueil d'exigences adaptée au contexte (entretien, atelier, shadowing, analyse documentaire, prototypage).",
+          "Distinguer exigences métier, fonctionnelles (EF) et non fonctionnelles (ENF : performance, sécurité, disponibilité, accessibilité, RGPD).",
+          "Éliminer les ambiguïtés rédactionnelles pour rendre chaque exigence testable et mesurable.",
+          "Construire une matrice de traçabilité des exigences (RTM) reliant besoin source, spécification et test."
+        ],
+        "prerequisites": [
+          "Module 1 : Cadrage métier, KPI, 5 Pourquoi et conformité RGPD."
+        ],
+        "utilite_pratique_et_metier": "Une exigence vague (« le site doit être rapide et sécurisé ») déclenche presque toujours des litiges en recette et des surcoûts d'architecture. Poser tôt les exigences non fonctionnelles évite de devoir réécrire la plateforme à la veille de la mise en production.",
+        "plan": [
+          "1. Techniques de recueil (élicitation) et typologie des exigences (BABOK)",
+          "2. Les exigences non fonctionnelles clés (ISO/IEC 25010, SLA, sécurité, RGPD)",
+          "3. Qualité rédactionnelle et matrice de traçabilité (RTM)"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "exigence-fonctionnelle-ef",
+          "term": "Exigence fonctionnelle (EF)",
+          "en": "Functional Requirement (FR)",
+          "simple_definition": "Description de ce que le système doit FAIRE pour l'utilisateur : une action, un calcul, un écran, un flux ou un rapport.",
+          "technical_definition": "Spécification d'un comportement, d'une capacité ou d'un service offert par une solution en réponse à une entrée ou à un événement métier (ex. création d'un devis, calcul de TVA, export PDF, envoi de notification).",
+          "example": "« Le portail B2B doit permettre à un acheteur authentifié de télécharger ses factures émises au format PDF sur les 24 derniers mois. »",
+          "confusion_a_eviter": "Ne pas confondre exigence fonctionnelle (le comportement attendu) et solution technique d'implémentation (ex. imposer une bibliothèque PDF précise alors que seul le rendu et le poids comptent)."
+        },
+        {
+          "slug": "exigence-non-fonctionnelle-enf",
+          "term": "Exigence non fonctionnelle (ENF / NFR)",
+          "en": "Non-Functional Requirement (NFR)",
+          "simple_definition": "Description de la QUALITÉ et des CONTRAINTES sous lesquelles le système fonctionne : vitesse, disponibilité, sécurité, ergonomie, conformité légale ou maintenabilité.",
+          "technical_definition": "Contrainte transversale ou attribut de qualité (référentiel **ISO/IEC 25010**) encadrant l'exécution de la solution : efficacité/performance (latence p95, débit), fiabilité/disponibilité (SLA, RPO/RTO), sécurité (chiffrement, authentification), utilisabilité/accessibilité (RGAA/WCAG), compatibilité, maintenabilité et conformité (RGPD).",
+          "example": "« La page Historique des factures doit répondre en moins de 500 ms au 95e percentile (p95) pour 300 utilisateurs simultanés, avec une disponibilité mensuelle cible de 99,9 %. »",
+          "confusion_a_eviter": "Reléguer les ENF en annexe ou les traiter après le développement : la performance, la sécurité et la conformité RGPD structurent directement l'architecture."
+        },
+        {
+          "slug": "elicitation-shadowing",
+          "term": "Élicitation & observation terrain (Shadowing)",
+          "en": "Requirements Elicitation & Job Shadowing",
+          "simple_definition": "Ensemble des méthodes pour faire émerger les vrais besoins — notamment l'observation silencieuse d'un utilisateur sur son poste pour voir ce qu'il fait vraiment, pas seulement ce qu'il dit faire.",
+          "technical_definition": "Activité du BABOK visant à extraire des informations explicites et **tacites** auprès des parties prenantes en croisant entretiens individuels, ateliers collaboratifs, questionnaires quantitatifs, analyse de données/documents existants, maquettage exploratoire et observation directe (*shadowing*).",
+          "example": "En observant une conseillère SAV NovaShop pendant 1 heure (*shadowing*), le BA découvre qu'elle maintient un fichier Excel parallèle avec des codes transporteurs non présents dans l'ERP — un besoin qu'elle n'avait jamais mentionné en entretien.",
+          "confusion_a_eviter": "Un recueil passif (« preneur de notes ») rate souvent les exceptions et contournements quotidiens : il faut croiser ce que disent les managers et ce que font les opérationnels."
+        },
+        {
+          "slug": "matrice-tracabilite-rtm",
+          "term": "Matrice de traçabilité des exigences (RTM)",
+          "en": "Requirements Traceability Matrix (RTM)",
+          "simple_definition": "Tableau de suivi qui relie chaque exigence identifiée (`EX-01`) à son origine métier, à la User Story qui la réalise et au cas de test qui la vérifie.",
+          "technical_definition": "Grille bidirectionnelle assurant la **traçabilité aval** (chaque exigence est-elle bien conçue, développée et testée ?) et la **traçabilité amont** (chaque développement répond-il bien à un besoin validé, sans fonctionnalité superflue / *gold plating* ?). Indispensable sur les projets réglementaires ou forfaitaires.",
+          "example": "`EX-F12 (Export PDF)` ← Source : DAF → Story : `US-02` → Règle : `RG-04` → Test UAT : `TC-09` → Statut : Validé.",
+          "confusion_a_eviter": "Sur un produit agile simple, inutile de maintenir un tableur manuel lourd : les liens natifs entre Epics, Stories, commits et tests dans Jira/GitHub remplissent le même rôle."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-backlog-specifications-c01",
+        "title": "Quiz de validation — Exigences EF / ENF & Traçabilité",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bs-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Distinction EF vs ENF",
+            "prompt": "Parmi les exigences suivantes, laquelle est une **exigence non fonctionnelle (ENF)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le temps de réponse de l'API de recherche catalogue doit rester inférieur à 300 ms au 95e percentile pour 200 requêtes/seconde"
+              },
+              {
+                "key": "B",
+                "label": "L'acheteur peut filtrer les commandes par statut (en cours, livrée, annulée)"
+              },
+              {
+                "key": "C",
+                "label": "Le système calcule automatiquement la TVA à 20 % sur les articles standards"
+              },
+              {
+                "key": "D",
+                "label": "Un responsable financier peut exporter la liste des avoirs au format CSV"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le temps de réponse sous charge mesure un attribut de qualité (performance / efficacité, ISO/IEC 25010), donc une ENF.",
+            "distractor_explanations": {
+              "B": "C'est une action utilisateur : exigence fonctionnelle.",
+              "C": "C'est un calcul métier : exigence fonctionnelle / règle de gestion.",
+              "D": "C'est une fonctionnalité d'export : exigence fonctionnelle."
+            }
+          },
+          {
+            "slug": "q-bs-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Testabilité d'une exigence",
+            "prompt": "Quelle formulation d'exigence est **non ambiguë et objectivement testable** en recette ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Après 5 tentatives de connexion échouées consécutives, le compte est temporairement verrouillé pendant 15 minutes et l'événement est journalisé"
+              },
+              {
+                "key": "B",
+                "label": "La page de connexion doit être très sécurisée et moderne"
+              },
+              {
+                "key": "C",
+                "label": "L'application doit répondre rapidement dans la plupart des cas"
+              },
+              {
+                "key": "D",
+                "label": "Le formulaire doit être intuitif pour tous les utilisateurs"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Seuils chiffrés (5 tentatives, 15 minutes) et comportement observable précis (verrouillage + log) : un testeur peut répondre objectivement OK ou KO.",
+            "distractor_explanations": {
+              "B": "« Très sécurisée » et « moderne » sont subjectifs et impossibles à recetter.",
+              "C": "« Rapidement » et « la plupart » laissent place à des interprétations contradictoires.",
+              "D": "« Intuitif » n'est pas mesurable sans critère d'utilisabilité précis."
+            }
+          },
+          {
+            "slug": "q-bs-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Technique du shadowing",
+            "prompt": "Quelle technique d'élicitation est la plus efficace pour découvrir les **contournements manuels** (ex. fichiers Excel parallèles, copier-coller cachés) que les opérationnels oublient de mentionner en réunion ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'observation directe en situation de travail (shadowing)"
+              },
+              {
+                "key": "B",
+                "label": "Un questionnaire à choix multiples envoyé uniquement aux directeurs"
+              },
+              {
+                "key": "C",
+                "label": "La lecture d'un organigramme datant de 3 ans"
+              },
+              {
+                "key": "D",
+                "label": "La rédaction des spécifications seul dans son bureau"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le shadowing révèle le travail *réel* par opposition au travail *prescrit* et expose les besoins tacites difficiles à verbaliser.",
+            "distractor_explanations": {
+              "B": "Les directeurs connaissent souvent mal les micro-contournements quotidiens.",
+              "C": "Ne montre pas les usages logiciels réels.",
+              "D": "Garantit presque des angles morts métier."
+            }
+          },
+          {
+            "slug": "q-bs-c01-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Rôle amont de la RTM (Gold plating)",
+            "prompt": "Vrai ou Faux : Une matrice de traçabilité des exigences (RTM) permet aussi de détecter le *gold plating* (fonctionnalités développées sans qu'aucun besoin métier validé ne les justifie).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est l'intérêt de la traçabilité *amont* : toute fonctionnalité orpheline (sans lien vers une exigence validée) signale une dérive ou un ajout non demandé.",
+            "distractor_explanations": {
+              "faux": "La traçabilité bidirectionnelle couvre à la fois les oublis (aval) et les ajouts non justifiés (amont)."
+            }
+          },
+          {
+            "slug": "q-bs-c01-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "RPO vs RTO (continuité d'activité)",
+            "prompt": "Dans les exigences non fonctionnelles de fiabilité/continuité d'activité, que mesure le **RPO (Recovery Point Objective)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La perte maximale de données acceptable en cas d'incident (ex. 1 heure → sauvegardes au moins horaires)"
+              },
+              {
+                "key": "B",
+                "label": "La durée maximale d'interruption de service tolérée"
+              },
+              {
+                "key": "C",
+                "label": "Le prix annuel de l'hébergement cloud"
+              },
+              {
+                "key": "D",
+                "label": "Le nombre maximum de colonnes dans une table SQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "RPO = *Recovery Point Objective* (jusqu'où accepte-t-on de remonter dans le temps → perte de données max). RTO = *Recovery Time Objective* (temps max de remise en route).",
+            "distractor_explanations": {
+              "B": "C'est la définition du RTO (Recovery Time Objective).",
+              "C": "Relève du budget OPEX.",
+              "D": "Contrainte technique SGBD sans lien avec la continuité."
+            }
+          },
+          {
+            "slug": "q-bs-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Latence p95 vs moyenne",
+            "prompt": "Pourquoi spécifie-t-on généralement une exigence de performance en **95e percentile (p95 < 500 ms)** plutôt qu'en temps de réponse moyen ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce que la moyenne masque les expériences très lentes subies par une partie des utilisateurs (distribution asymétrique avec pics)"
+              },
+              {
+                "key": "B",
+                "label": "Parce que le p95 est toujours plus bas que la moyenne"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'il est impossible de calculer une moyenne en informatique"
+              },
+              {
+                "key": "D",
+                "label": "Pour ignorer les 95 % de requêtes les plus lentes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Dire `p95 < 500 ms` garantit que 95 % des requêtes s'exécutent en moins de 500 ms, ce qui contrôle bien mieux la « longue traîne » ressentie par les clients.",
+            "distractor_explanations": {
+              "B": "Sur des temps de réponse, le p95 est généralement nettement *supérieur* à la moyenne.",
+              "C": "La moyenne est triviale à calculer mais trompeuse sur les latences.",
+              "D": "C'est l'inverse : il ne laisse que les 5 % les plus extrêmes au-dessus du seuil."
+            }
+          },
+          {
+            "slug": "q-bs-c01-007",
+            "order": 7,
+            "difficulty": "avance",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Budget d'indisponibilité SLA (99,9 %)",
+            "prompt": "Une exigence non fonctionnelle fixe une disponibilité mensuelle (SLA) de **99,9 %** sur un mois de 30 jours (24 h/jour, 60 min/heure). Combien de minutes d'indisponibilité maximale cela autorise-t-il sur le mois (arrondi à 0,1 min près) ?",
+            "formula_config": {
+              "formula": "(1 - sla) * jours * 24 * 60",
+              "variables": {
+                "sla": 0.999,
+                "jours": 30
+              },
+              "unit": "minutes",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 43.2,
+            "explanation_correct": "Minutes dans 30 jours = 30 × 24 × 60 = 43 200 min. Indisponibilité tolérée = 0,001 × 43 200 = **43,2 minutes** par mois."
+          },
+          {
+            "slug": "q-bs-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Taux de couverture de la RTM",
+            "prompt": "La matrice de traçabilité du portail B2B recense 40 exigences validées. À 1 semaine de la recette, 34 exigences sont déjà liées à au moins un cas de test. Quel est le taux de couverture en tests (en %) ?",
+            "formula_config": {
+              "formula": "couvertes / total * 100",
+              "variables": {
+                "couvertes": 34,
+                "total": 40
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 85.0,
+            "explanation_correct": "34 / 40 × 100 = 85,0 % (il reste 6 exigences orphelines de test à couvrir avant d'ouvrir la recette)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Techniques d'élicitation et pyramide des exigences",
+            "level": "Fondamentaux — Business Analysis",
+            "explanation": "Recueillir les exigences (*élicitation*) ne consiste pas à envoyer un email demandant « Dites-moi ce que vous voulez ». Les utilisateurs connaissent parfaitement leurs problèmes, mais peinent à formuler leurs besoins implicites. Le Business Analyst croise plusieurs techniques (**{{terme:elicitation-shadowing|élicitation et shadowing}}**) :\n- **Entretiens 1-to-1 :** approfondir la vision d'un sponsor ou d'un expert métier sur un sujet sensible.\n- **Ateliers collaboratifs :** aligner rapidement des services aux intérêts divergents (ex. Commercial vs Finance).\n- **Observation terrain (*Shadowing*) :** repérer les gestes réels, doubles saisies et fichiers Excel cachés.\n- **Analyse de l'existant :** inspecter logs, base SQL, tickets SAV et exports actuels pour fonder les besoins sur des faits.\n- **Prototypage / Wireframes :** montrer un écran basse fidélité déclenche des retours beaucoup plus précis que 20 pages de texte.\n\n**La pyramide des exigences (BABOK) :**\n1. **Exigences métier (*Business*) :** pourquoi on agit (ex. *réduire de 30 % les appels SAV sur les factures*).\n2. **Exigences parties prenantes (*Stakeholder*) :** ce dont chaque profil a besoin (ex. *un comptable client veut retrouver ses PDF seul*).\n3. **Exigences solution :** scindées en **{{terme:exigence-fonctionnelle-ef|exigences fonctionnelles (EF)}}** (ce que le système fait) et **{{terme:exigence-non-fonctionnelle-enf|exigences non fonctionnelles (ENF)}}** (qualités et contraintes).\n4. **Exigences de transition :** temporaires pour passer de l'ancien au nouveau monde (reprise de données, formation, double run).",
+            "linked_chapters": [
+              "mod-backlog-specifications-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Les exigences non fonctionnelles (ENF) à ne jamais oublier",
+            "level": "Qualité système — ISO/IEC 25010",
+            "explanation": "En entretien comme sur projet réel, oublier les ENF est un marqueur classique de profil junior. Utilisez cette grille dérivée d'**ISO/IEC 25010** et du **RGPD** dès le cadrage avec le Lead Tech :",
+            "table": {
+              "title": "Les 6 grandes familles d'exigences non fonctionnelles (exemples mesurables)",
+              "headers": [
+                "Famille ENF",
+                "Indicateurs clés",
+                "Exemple testable (NovaShop)"
+              ],
+              "rows": [
+                [
+                  "Performance",
+                  "Latence p95, débit (req/s), volumétrie",
+                  "Recherche factures p95 < 500 ms sur 2 M de lignes avec 300 utilisateurs simultanés"
+                ],
+                [
+                  "Disponibilité / Continuité",
+                  "SLA (%), RPO (perte data), RTO (reprise)",
+                  "SLA 99,9 % (~43,2 min/mois max), RPO ≤ 1 h, RTO ≤ 4 h"
+                ],
+                [
+                  "Sécurité",
+                  "Auth, chiffrement, brute-force, OWASP",
+                  "HTTPS TLS 1.3, mots de passe hashés, blocage 15 min après 5 échecs"
+                ],
+                [
+                  "RGPD / Conformité",
+                  "Minimisation, purge, export, journalisation",
+                  "Purge automatique des prospects inactifs > 3 ans ; logs d'accès conservés 12 mois"
+                ],
+                [
+                  "Accessibilité / UX",
+                  "RGAA / WCAG, responsive, navigateurs",
+                  "Contraste WCAG AA (≥ 4,5:1), utilisable mobile ≥ 360 px et Edge/Chrome/Firefox"
+                ],
+                [
+                  "Maintenabilité",
+                  "Couverture tests, observabilité, logs",
+                  "Logs JSON structurés, temps de déploiement rollback < 10 min"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Exiger « 99,999 % de disponibilité » par confort sans en mesurer le coût : passer de 99,9 % (43 min/mois) à 99,999 % (26 secondes/mois) peut multiplier le coût d'infrastructure par 5 à 10."
+            ],
+            "linked_chapters": [
+              "mod-backlog-specifications-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Rédiger sans ambiguïté et assurer la traçabilité (RTM)",
+            "level": "Pratique — Rédaction & Contrôle",
+            "explanation": "Une bonne exigence respecte 5 critères : **Atomique** (une seule idée par ligne), **Claire** (bannir les mots flous : *rapide, simple, moderne, etc., si possible, au besoin, optimal*), **Cohérente** (aucune contradiction avec une autre exigence), **Réalisable** et **Vérifiable**.\n\nChaque exigence reçoit un **identifiant stable** (`EX-F-001`, `EX-NF-004`) suivi dans une **{{terme:matrice-tracabilite-rtm|matrice de traçabilité (RTM)}}**. Dans les équipes agiles outillées (Jira, Linear, Azure DevOps), on évite le double travail en maintenant cette traçabilité par liens directs entre tickets.",
+            "code_block": {
+              "language": "bash",
+              "caption": "Extrait de Matrice de Traçabilité des Exigences (RTM) — NovaShop",
+              "code": "ID        | Type | Libellé synthétique              | Source | Story | Règle | Test  | Statut\n----------+------+----------------------------------+--------+-------+-------+-------+--------\nEX-F-001  | EF   | Lister les factures B2B (24 m.)  | DAF    | US-01 | RG-01 | TC-01 | Validé\nEX-F-002  | EF   | Télécharger PDF unitaire         | Client | US-02 | RG-02 | TC-04 | Validé\nEX-NF-001 | ENF  | Temps réponse liste p95 < 500 ms | Tech   | US-01 | -     | TP-01 | À test.\nEX-TR-001 | Tran | Reprise 24 mois de PDF existants | DAF    | US-09 | RG-08 | TC-18 | En dev"
+            },
+            "case_study": {
+              "title": "Application guidée — Réécrire 3 exigences ambiguës",
+              "enonce": "Corrigez ces 3 phrases issues d'un compte rendu d'atelier NovaShop :\n1. « L'export CSV doit être rapide même avec beaucoup de commandes. »\n2. « Le client peut annuler sa commande facilement et recevoir un mail, etc. »\n3. « Le portail doit respecter le RGPD. »",
+              "correction_detaillee": "1. « L'export CSV jusqu'à 10 000 lignes doit être généré en moins de 5 secondes (p95) ; au-delà, la génération est asynchrone avec notification de disponibilité. »\n2. *(Scindée en 2 exigences atomiques, sans « etc. »)* : `EX-F-10` : « Le client peut annuler une commande tant que son statut est `En attente` ou `Confirmée` (avant passage à `En préparation`). » `EX-F-11` : « Toute annulation déclenche un e-mail de confirmation contenant le numéro de commande et le délai de remboursement. »\n3. *(Traduite en contrôles vérifiables)* : « Aucune donnée bancaire en clair n'est stockée ; l'utilisateur peut télécharger ses données personnelles (portabilité) et les comptes inactifs depuis 3 ans sont anonymisés selon la politique de purge. »"
+            },
+            "linked_chapters": [
+              "mod-backlog-specifications-c02",
+              "mod-backlog-specifications-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Croiser plusieurs techniques d'élicitation, dont le {{secret:shadowing}} (observation terrain) pour capter les contournements et besoins tacites.",
+          "Distinguer exigences {{secret:fonctionnelles (EF — ce que le système fait)}} et {{secret:non fonctionnelles (ENF — performance, sécurité, SLA, RGPD, accessibilité)}}.",
+          "Une exigence de performance s'exprime plutôt en {{secret:95e percentile (p95)}} qu'en moyenne pour maîtriser les temps longs.",
+          "Le {{secret:RPO}} fixe la perte de données maximale acceptable ; le {{secret:RTO}} fixe la durée maximale d'interruption tolérée.",
+          "La {{secret:matrice de traçabilité (RTM)}} vérifie en aval la couverture de tests et en amont l'absence de {{secret:gold plating}}."
+        ],
+        "rules_to_remember": [
+          "Bannir les adjectifs flous (*rapide, simple, sécurisé, etc.*) : toute exigence doit être {{secret:atomique et testable}}.",
+          "Cadrer les {{secret:ENF dès le début}} car elles conditionnent l'architecture et le budget d'infrastructure."
+        ],
+        "method_steps": [
+          "1. Combiner entretiens, ateliers, analyse de données et shadowing.",
+          "2. Séparer clairement EF, ENF (grille ISO 25010) et exigences de transition.",
+          "3. Attribuer un ID stable et relier chaque exigence à sa source, sa Story et son test (RTM)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Type d'exigence",
+            "Objet",
+            "Exemple"
+          ],
+          "rows": [
+            [
+              "Métier (Business)",
+              "{{secret:Objectif économique / stratégique}}",
+              "Réduire de 30 % les appels SAV factures"
+            ],
+            [
+              "Fonctionnelle (EF)",
+              "{{secret:Action, calcul, écran, flux}}",
+              "Filtrer les factures par statut et date"
+            ],
+            [
+              "Non fonctionnelle (ENF)",
+              "{{secret:Qualité et contraintes d'exécution}}",
+              "Latence p95 < 500 ms ; SLA 99,9 %"
+            ],
+            [
+              "Transition",
+              "{{secret:Passage temporaire ancien → nouveau}}",
+              "Reprise historique 24 mois + formation"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "RPO (perte de données maximale tolérée) ≠ RTO (durée d'interruption maximale tolérée).",
+          "Exigence fonctionnelle (le quoi) ≠ choix d'implémentation technique (le comment)."
+        ],
+        "professional_expectations": "Rédiger des exigences précises, mesurables et complètes sur le volet non fonctionnel (sécurité, performance, RGPD)."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Exigences EF/ENF & SLA",
+        "usage_note": "Repères rapides pour conduire vos ateliers et relire une spécification.",
+        "formulas_or_rules": [
+          "Indisponibilité mensuelle max (30 j) = (1 − SLA) × 43 200 minutes",
+          "99 % = 7h12/mois  |  99,9 % = 43,2 min/mois  |  99,95 % = 21,6 min/mois  |  99,99 % = 4,3 min/mois",
+          "Couverture tests RTM (%) = (Exigences liées à ≥ 1 test / Total exigences) × 100"
+        ],
+        "procedures_checklists": [
+          "Chasse aux mots flous avant validation : supprimer ou quantifier « rapide, fluide, intuitif, sécurisé, ergonomique, robuste, beaucoup, etc., au besoin, si possible »."
+        ],
+        "thresholds_deadlines": [
+          "Contraste accessibilité texte standard WCAG AA / RGAA : ratio minimum 4,5:1."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin d'élicitation",
+            "Technique à privilégier"
+          ],
+          "rows": [
+            [
+              "Consensus entre 4 services divergents",
+              "Atelier collaboratif facilité"
+            ],
+            [
+              "Comprendre les bugs/contournements réels",
+              "Shadowing + analyse des logs/tickets SAV"
+            ],
+            [
+              "Valider un futur écran avant codage",
+              "Wireframe / prototype basse fidélité"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bs-c01-guided",
+          "title": "Exercice guidé — Classer et quantifier 4 exigences",
+          "enonce": "Classez chaque demande en **EF, ENF ou Transition**, puis réécrivez les formulations floues :\n1. « Migrer les 12 000 comptes clients B2B avant l'ouverture. »\n2. « L'app doit être dispo quasiment tout le temps. »\n3. « Le commercial peut appliquer un code promo valide sur un devis. »\n4. « Il faut que les pages se chargent vite. »",
+          "hints": [
+            "Indice 1 : Une migration ponctuelle disparaît une fois le système lancé → exigence de transition.",
+            "Indice 2 : Remplacez « quasiment tout le temps » par un SLA chiffré (ex. 99,9 %)."
+          ],
+          "expected_method": "Classification → Identification du mot flou → Réécriture testable.",
+          "detailed_correction": "1. **Transition :** « 100 % des comptes clients B2B actifs (estimés à 12 000) sont migrés sans doublon SIRET avant J-1, avec rapport de réconciliation. »\n2. **ENF (Disponibilité) :** « Disponibilité cible de 99,9 % du lundi au vendredi (8h–20h), hors maintenances planifiées annoncées 72 h à l'avance. »\n3. **EF :** déjà claire et testable (préciser les conditions de validité en règle de gestion).\n4. **ENF (Performance) :** « Temps de chargement complet des pages catalogue < 1,5 s au p95 sur connexion 4G standard. »"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bs-c01-auto",
+          "title": "Exercice autonome — Calculer le coût caché d'un SLA excessif",
+          "enonce": "Calculez l'indisponibilité maximale autorisée sur une année de 365 jours (en heures puis en minutes) pour un SLA de **99,5 %** vs **99,99 %**. Pour le portail B2B interne de NovaShop (utilisé du lundi au vendredi de 8h à 19h), lequel semble plus proportionné et pourquoi ?",
+          "detailed_correction": "- Minutes/an = `365 × 24 × 60 = 525 600 min` (`8 760 h`).\n- **99,5 % :** `0,005 × 8 760 =` **43,8 heures/an** (`2 628 min`).\n- **99,99 % :** `0,0001 × 525 600 =` **52,6 minutes/an** (`0,88 h`).\n- **Recommandation :** 99,99 % impose une architecture multi-région active/active et une astreinte 24/7 très coûteuses. Un SLA de **99,5 % à 99,9 % sur la plage ouvrée (lun–ven 8h–19h)** suffit largement et autorise des maintenances sereines le soir ou le week-end."
+        },
+        "off_app_tp": {
+          "slug": "tp-bs-c01-dossier-enf-rtm",
+          "title": "TP Hors-Appli — Rédiger la grille ENF et la mini-RTM du portail B2B",
+          "tools_required": [
+            "Excel / Notion / Markdown"
+          ],
+          "dataset_filename": "cr_atelier_portail_b2b_novashop.txt",
+          "business_brief": "À partir d'un brief de lancement de l'espace factures & réclamations B2B NovaShop, produisez 6 exigences fonctionnelles testables, 6 exigences non fonctionnelles (1 par famille ISO 25010/RGPD), 2 exigences de transition et la matrice de traçabilité vierge prête pour la recette.",
+          "deliverables": [
+            "1. Tableau de 14 exigences codifiées (`EX-F`, `EX-NF`, `EX-TR`), source et critère de mesure.",
+            "2. Un bloc de 3 questions ouvertes à poser en séance de *shadowing* auprès des conseillers SAV."
+          ],
+          "audit_checklist": [
+            "Aucun mot flou non quantifié (« rapide », « sécurisé », « etc. »).",
+            "Chaque ENF possède un seuil chiffré ou une norme explicite."
+          ],
+          "solution_code": "ID        | Cat. | Exigence mesurable                                      | Vérification\nEX-NF-001 | Perf | Liste factures p95 < 500 ms (300 users simultanés)      | Test de charge k6\nEX-NF-002 | Sécu | Blocage 15 min après 5 échecs de connexion + log JSON   | Test sécu auto\nEX-NF-003 | RGPD | Purge comptes B2B inactifs > 3 ans (hors obligation 10a)| Audit batch purge",
+          "storytelling_restitution": "Chiffrer tôt les ENF (en particulier la distinction purge RGPD 3 ans vs conservation légale des factures 10 ans !) évite une non-conformité majeure et stabilise le budget technique."
+        }
+      }
+    },
+    {
+      "slug": "mod-backlog-specifications-c02",
+      "code": "Chapitre 2",
+      "title": "Découpage produit : Epics, Features, User Stories et critères INVEST",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "User Stories Applied (Mike Cohn, 2004), modèle des 3C (Ron Jeffries, 2001), critères INVEST (Bill Wake, 2003), patterns SPIDR de découpage (Mike Cohn), User Story Mapping (Jeff Patton).",
+      "introduction": {
+        "position_dans_module": "Module Spécifications & Backlog / Chapitre 2 — Passer des exigences générales à un Product Backlog structuré et exploitable par une équipe technique, avec des User Stories taillées pour livrer vite de la valeur.",
+        "objectives": [
+          "Structurer la hiérarchie agile : Objectif produit → Epic → Feature → User Story → Sous-tâches techniques.",
+          "Rédiger une User Story centrée sur la valeur utilisateur (format Connextra + règle des 3C de Ron Jeffries).",
+          "Auditer et corriger la qualité d'une User Story à l'aide des 6 critères INVEST.",
+          "Découper une Story trop volumineuse (≥ 13 SP) en tranches verticales fines grâce aux patterns SPIDR."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Exigences fonctionnelles et non fonctionnelles."
+        ],
+        "utilite_pratique_et_metier": "Une User Story mal découpée bloque un Sprint entier ; une User Story centrée sur une couche technique (« En tant que base de données... ») fait perdre de vue la valeur métier. Le découpage vertical fin est la compétence quotidienne n°1 du BA / PO.",
+        "plan": [
+          "1. Hiérarchie du backlog (Epic → Feature → User Story → Task) et les 3C",
+          "2. Auditer une User Story avec les 6 critères INVEST",
+          "3. Découper une grosse Story verticalement : les 5 leviers SPIDR et le Story Mapping"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "hierarchie-epic-feature-story",
+          "term": "Hiérarchie Epic → Feature → User Story → Task",
+          "en": "Backlog Hierarchy",
+          "simple_definition": "Système de poupées russes permettant de ranger le travail du plus gros (un projet ou thème sur plusieurs mois) au plus fin (une tâche technique de quelques heures).",
+          "technical_definition": "Décomposition multi-horizons du Product Backlog : **Epic** (grande initiative métier s'étalant sur plusieurs Sprints ou un trimestre), **Feature** (fonctionnalité cohérente livrable en quelques semaines/Sprints), **User Story** (incrément de valeur exprimé du point de vue utilisateur, réalisable dans *un seul* Sprint) et **Task** (sous-tâche technique créée par les Developers pour réaliser la Story).",
+          "example": "Epic `E1 — Facturation autonome B2B` → Feature `Consultation des factures` → Story `US-01 Lister mes 24 dernières factures` → Tasks `Créer endpoint GET /invoices`, `Composant tableau React`, `Test E2E`.",
+          "confusion_a_eviter": "Toutes les organisations ne nomment pas le niveau intermédiaire pareil (parfois *Initiative → Epic → Story* dans Jira standard). L'essentiel est d'aligner le vocabulaire de l'équipe."
+        },
+        {
+          "slug": "user-story-trois-c",
+          "term": "User Story et règle des 3C (Card, Conversation, Confirmation)",
+          "en": "User Story & 3C Model",
+          "simple_definition": "Courte description d'un besoin exprimée du point de vue de l'utilisateur (« En tant que... je veux... afin de... »), servant avant tout de point de départ à une discussion.",
+          "technical_definition": "Format Connextra : **« En tant que [persona précis], je veux [action/capacité], afin de [bénéfice métier mesurable] »**. Ron Jeffries (2001) rappelle les **3C** : **Card** (le résumé court qui tient sur une carte), **Conversation** (les échanges collaboratifs BA/PO/Dev/QA pour lever les zones d'ombre) et **Confirmation** (les critères d'acceptation testables validant la livraison).",
+          "example": "« En tant que comptable client B2B, je veux télécharger une facture au format PDF depuis mon historique, afin de l'intégrer dans ma comptabilité sans contacter le SAV. »",
+          "confusion_a_eviter": "Écrire « En tant qu'utilisateur... afin de pouvoir utiliser la fonctionnalité » : un persona générique et un bénéfice circulaire n'aident ni à prioriser ni à concevoir."
+        },
+        {
+          "slug": "criteres-invest",
+          "term": "Critères INVEST (Bill Wake)",
+          "en": "INVEST Criteria",
+          "simple_definition": "Checklist en 6 lettres permettant de vérifier qu'une User Story est bien écrite, autonome, raisonnablement petite et testable avant d'entrer en Sprint.",
+          "technical_definition": "Acronyme de qualité d'une User Story : **I**ndependent (couplage minimal avec d'autres Stories), **N**egotiable (ouverte à la discussion sur le *comment*, pas un contrat rigide), **V**aluable (apporte une valeur tangible à l'utilisateur/métier), **E**stimable (assez claire pour être chiffrée par l'équipe), **S**mall (réalisable confortablement en 1 Sprint, idéalement quelques jours) et **T**estable (critères d'acceptation objectifs).",
+          "example": "Une Story de 21 SP échoue sur **S** (Small) et souvent sur **E** (Estimable) ; une Story « Créer la table SQL `invoices` » échoue sur **V** (Valuable pour l'utilisateur final).",
+          "confusion_a_eviter": "INVEST est une boussole, pas une loi physique : l'indépendance parfaite (**I**) est parfois impossible, on cherche simplement à *réduire* les dépendances bloquantes."
+        },
+        {
+          "slug": "patterns-spidr-decoupage",
+          "term": "Patterns de découpage SPIDR (Mike Cohn)",
+          "en": "SPIDR Story Splitting Patterns",
+          "simple_definition": "Boîte à outils de 5 techniques concrètes pour couper une grosse User Story en plusieurs petites Stories toutes utilisables.",
+          "technical_definition": "Cinq axes de découpage vertical : **S**pikes (isoler une courte recherche technique timeboxée pour lever une inconnue), **P**aths (séparer le cas nominal des chemins alternatifs / paiements), **I**nterfaces (démarrer sur web simple avant mobile ou export avancé), **D**ata (commencer avec un sous-ensemble de données/formats, ex. PDF avant XML/ZIP) et **R**ules (livrer d'abord les règles métier essentielles puis ajouter les cas d'exception).",
+          "example": "Découper « Payer une commande B2B par CB, virement, SEPA et chèque différé » via **Paths** : US-1 paiement virement/CB, US-2 mandat SEPA, US-3 encours différé 30 jours.",
+          "confusion_a_eviter": "Ne jamais confondre un **Spike** (exploration timeboxée produisant de la *connaissance*, pas du code prod) avec une tâche de développement classique."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-backlog-specifications-c02",
+        "title": "Quiz d'audit — User Stories, INVEST & SPIDR",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bs-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Les 6 lettres d'INVEST",
+            "prompt": "Que signifie l'acronyme **INVEST** utilisé pour auditer la qualité d'une User Story ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Independent, Negotiable, Valuable, Estimable, Small, Testable"
+              },
+              {
+                "key": "B",
+                "label": "Iterative, Normalized, Validated, Exact, Structured, Timed"
+              },
+              {
+                "key": "C",
+                "label": "Incremental, Necessary, Visible, Executed, Shared, Tracked"
+              },
+              {
+                "key": "D",
+                "label": "Integrated, New, Verified, Efficient, Simple, Technical"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Bill Wake (2003) définit ces 6 qualités pour qu'une User Story soit prête à être priorisée, estimée et livrée sereinement en un Sprint.",
+            "distractor_explanations": {
+              "B": "Acronyme inexact.",
+              "C": "Acronyme inexact.",
+              "D": "Acronyme inexact."
+            }
+          },
+          {
+            "slug": "q-bs-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Audit d'une mauvaise User Story",
+            "prompt": "Examinez cette User Story : « En tant que développeur, je veux créer une table MySQL `retours_b2b` avec 8 colonnes afin de stocker les retours. » Quel critère INVEST est le plus directement en défaut ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Valuable (V) : c'est une sous-tâche technique horizontale sans valeur directe pour un utilisateur métier"
+              },
+              {
+                "key": "B",
+                "label": "Small (S) : elle durerait 6 mois"
+              },
+              {
+                "key": "C",
+                "label": "Estimable (E) : impossible à estimer"
+              },
+              {
+                "key": "D",
+                "label": "Testable (T) : on ne peut pas vérifier qu'une table existe"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La création d'une table est une **Task** technique rattachée à une vraie User Story (ex. « En tant que client B2B, je veux déclarer un retour article... »).",
+            "distractor_explanations": {
+              "B": "Créer une table est au contraire rapide.",
+              "C": "C'est facilement estimable par l'équipe.",
+              "D": "C'est vérifiable techniquement, mais sans valeur métier autonome."
+            }
+          },
+          {
+            "slug": "q-bs-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Les 3C de Ron Jeffries",
+            "prompt": "Dans le modèle des **3C** (Card, Conversation, Confirmation), à quoi correspond le « C » de **Confirmation** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Aux critères d'acceptation objectifs qui permettent de vérifier que la Story fonctionne comme convenu"
+              },
+              {
+                "key": "B",
+                "label": "À l'e-mail de bienvenue envoyé aux nouveaux clients"
+              },
+              {
+                "key": "C",
+                "label": "À la signature d'un contrat annuel"
+              },
+              {
+                "key": "D",
+                "label": "À la validation du congé du Product Owner"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Card = texte court ; Conversation = échanges PO/BA/Dev/QA ; Confirmation = critères d'acceptation (souvent rédigés en Gherkin).",
+            "distractor_explanations": {
+              "B": "Sans rapport avec le modèle 3C.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-bs-c02-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Rôle du « Afin de... »",
+            "prompt": "Pourquoi la clause **« afin de [bénéfice] »** d'une User Story ne doit-elle jamais être bâclée ni supprimée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Elle explique le POURQUOI, permettant à l'équipe de prioriser et parfois de proposer une solution technique plus simple atteignant le même résultat"
+              },
+              {
+                "key": "B",
+                "label": "Uniquement pour respecter une contrainte de longueur dans Jira"
+              },
+              {
+                "key": "C",
+                "label": "Pour imposer la couleur des boutons aux développeurs"
+              },
+              {
+                "key": "D",
+                "label": "Pour remplacer intégralement les tests de recette"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Comprendre l'intention métier donne de l'intelligence à l'équipe technique (ex. remplacer un moteur d'export complexe par un lien direct vers une vue filtrée).",
+            "distractor_explanations": {
+              "B": "Jira n'impose aucun format textuel.",
+              "C": "Relève des maquettes UX/UI.",
+              "D": "Les tests découlent des critères d'acceptation."
+            }
+          },
+          {
+            "slug": "q-bs-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Patterns SPIDR — Spike",
+            "prompt": "L'équipe refuse d'estimer une User Story d'intégration avec une nouvelle API gouvernementale de facturation électronique car personne ne sait comment fonctionne son authentification OAuth2 mTLS. Quel levier **SPIDR** appliquez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Spike : créer une courte tâche d'exploration timeboxée (ex. 1 à 2 jours) pour tester la connexion et rendre la Story estimable"
+              },
+              {
+                "key": "B",
+                "label": "Interfaces : changer la police de caractères"
+              },
+              {
+                "key": "C",
+                "label": "Forcer l'équipe à voter 3 SP arbitrairement"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer la fonctionnalité réglementaire du backlog"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un Spike est un investissement court et borné dans le temps destiné à lever une incertitude technique ou fonctionnelle précise.",
+            "distractor_explanations": {
+              "B": "Ne lève pas le blocage d'authentification.",
+              "C": "Une estimation forcée masque le risque et brise l'empirisme.",
+              "D": "Une exigence légale ne peut pas être supprimée."
+            }
+          },
+          {
+            "slug": "q-bs-c02-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Patterns SPIDR — Data vs Rules",
+            "prompt": "Vous découpez « Importer le catalogue fournisseurs aux formats CSV, Excel XLSX, JSON et XML » en commençant par « Importer le catalogue au format CSV uniquement » puis les autres formats plus tard. Quel axe **SPIDR** utilisez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Data (restreindre les types/formats de données traités en premier)"
+              },
+              {
+                "key": "B",
+                "label": "Spike (recherche exploratoire)"
+              },
+              {
+                "key": "C",
+                "label": "Découpage horizontal par couche SQL"
+              },
+              {
+                "key": "D",
+                "label": "Gold plating"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Commencer par un sous-ensemble simple de formats ou de volumes de données (ex. CSV avant XML) relève du levier **Data** de SPIDR.",
+            "distractor_explanations": {
+              "B": "Pas d'inconnue technique exploratoire ici.",
+              "C": "L'import CSV complet est bien une tranche verticale utilisable.",
+              "D": "C'est l'inverse : on réduit au plus utile."
+            }
+          },
+          {
+            "slug": "q-bs-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "User Story Mapping (Jeff Patton)",
+            "prompt": "Vrai ou Faux : Le *User Story Mapping* organise les Stories en deux dimensions : le parcours utilisateur chronologique sur l'axe horizontal et la priorité (releases / MVP) sur l'axe vertical.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Contrairement à un backlog plat (une longue liste difficile à lire), le Story Mapping montre l'histoire complète de l'utilisateur et permet de tracer une ligne horizontale délimitant le MVP.",
+            "distractor_explanations": {
+              "faux": "Horizontal = étapes du parcours (squelette / *backbone*) ; vertical = niveau de priorité (du haut vers le bas)."
+            }
+          },
+          {
+            "slug": "q-bs-c02-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "User Story ≠ ticket technique obligatoire",
+            "prompt": "Vrai ou Faux : Un bug critique en production ou une mise à jour de sécurité de Symfony doit obligatoirement être réécrit sous la forme artificielle « En tant que développeur, je veux... ».",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Le Product Backlog contient plusieurs types d'items (User Stories, Bugs, Technical Enablers / Dette technique, Spikes). Utiliser le format Connextra artificiellement pour un correctif technique n'apporte aucune valeur.",
+            "distractor_explanations": {
+              "vrai": "Le format Connextra est un outil pensé pour les besoins utilisateurs, pas un dogme rigide."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Hiérarchie du backlog et règle des 3C",
+            "level": "Fondamentaux — Produit",
+            "explanation": "Un backlog exploitable fonctionne comme un zoom progressif : on détaille finement ce qui va être développé dans les 1 à 2 prochains Sprints, tout en gardant un grain large pour ce qui aura lieu dans 3 mois (**affinement progressif / *backlog DEEP*** : *Detailed appropriately, Estimated, Emergent, Prioritized*).\n\nLa **{{terme:hierarchie-epic-feature-story|hiérarchie Epic → Feature → User Story → Task}}** relie la stratégie au quotidien technique. Au cœur du backlog, la **{{terme:user-story-trois-c|User Story}}** suit la formule Connextra :\n> *« En tant que **[persona précis]**, je veux **[action / capacité]**, afin de **[bénéfice métier concret] ».***\n\nRappel de Ron Jeffries (**3C**) : la **Card** (l'énoncé court) ne remplace jamais la **Conversation** (atelier des *3 Amigos* : PO/BA + Dev + QA) ni la **Confirmation** (critères d'acceptation mesurables, objet du chapitre 3).",
+            "code_block": {
+              "language": "bash",
+              "caption": "Zoom progressif du backlog NovaShop (de la stratégie à la tâche)",
+              "code": "Objectif Produit : Réduire de 40 % les appels SAV liés aux factures B2B\n  └── Epic [E1] : Gestion autonome des factures & avoirs B2B (~1 trimestre)\n        └── Feature [F1.1] : Consultation & téléchargement PDF (~2 Sprints)\n              ├── US-01 : Lister les 24 dernières factures (5 SP — 1 Sprint)\n              │     ├── Task : Endpoint GET /api/b2b/invoices\n              │     ├── Task : Tableau React filtrable + pagination\n              │     └── Task : Tests unitaires & QA recette\n              └── US-02 : Télécharger une facture PDF unitaire (3 SP — 1 Sprint)"
+            },
+            "linked_chapters": [
+              "mod-backlog-specifications-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Auditer une User Story avec les 6 critères INVEST",
+            "level": "Qualité — Backlog Refinement",
+            "explanation": "Avant qu'une User Story n'entre en Sprint, le BA/PO et l'équipe la passent au filtre **{{terme:criteres-invest|INVEST}}** :",
+            "table": {
+              "title": "Grille d'audit INVEST (signaux d'alerte et correctifs)",
+              "headers": [
+                "Lettre",
+                "Signification",
+                "Signal d'alerte",
+                "Action corrective"
+              ],
+              "rows": [
+                [
+                  "I",
+                  "Independent",
+                  "« Ne peut être testée qu'après US-12, 13 et 14 »",
+                  "Recombiner ou réordonner pour limiter le couplage"
+                ],
+                [
+                  "N",
+                  "Negotiable",
+                  "Impose une table SQL et un composant JS précis",
+                  "Revenir au besoin utilisateur ; discuter le *comment* avec les Devs"
+                ],
+                [
+                  "V",
+                  "Valuable",
+                  "« En tant que base de données / dev, créer une table »",
+                  "Fusionner en tranche verticale ou classer en *Technical Enabler*"
+                ],
+                [
+                  "E",
+                  "Estimable",
+                  "L'équipe hésite entre 2 SP et 40 SP",
+                  "Clarifier le métier ou lancer un *Spike* timeboxé"
+                ],
+                [
+                  "S",
+                  "Small",
+                  "Estimée ≥ 13 SP (dépasse un Sprint)",
+                  "Redécouper avec les patterns SPIDR"
+                ],
+                [
+                  "T",
+                  "Testable",
+                  "« L'affichage doit être agréable et complet »",
+                  "Écrire des critères d'acceptation objectifs (Gherkin)"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Oublier de nommer un vrai persona : « En tant que client B2B acheteur » et « En tant que comptable B2B » n'ont ni les mêmes droits ni les mêmes objectifs sur NovaShop."
+            ],
+            "linked_chapters": [
+              "mod-backlog-specifications-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Découper verticalement avec SPIDR et visualiser avec le Story Mapping",
+            "level": "Pratique — Découpage fin",
+            "explanation": "Quand une Story dépasse 8 SP (ou 3–5 jours de traversée), appliquez l'un des 5 leviers **{{terme:patterns-spidr-decoupage|SPIDR}}** de Mike Cohn pour la couper **verticalement** (jamais en « Story Front » + « Story Back ») :\n- **S — Spikes :** sortir une courte exploration technique/UX timeboxée (ex. 1 jour) avant d'estimer.\n- **P — Paths (Chemins) :** séparer le parcours nominal (*happy path*) des variantes (ex. paiement CB puis virement SEPA ; validation simple puis multi-niveaux).\n- **I — Interfaces :** livrer d'abord une interface sobre / un navigateur ou un canal (web desktop avant app mobile ; formulaire avant glisser-déposer).\n- **D — Data (Données) :** commencer par un seul format ou sous-ensemble (factures des 12 mois avant l'archive 10 ans ; CSV avant XLSX/PDF).\n- **R — Rules (Règles) :** livrer avec des règles simplifiées acceptables puis ajouter les remises progressives, multi-devises ou cas particuliers.\n\n**User Story Mapping (Jeff Patton) :** au lancement d'un produit ou d'une Epic, disposez horizontalement les grandes étapes du parcours utilisateur (le *backbone* : `Se connecter → Rechercher → Commander → Suivre → Facturer`) et empilez verticalement les Stories par priorité décroissante. La première bande horizontale forme un **MVP cohérent de bout en bout**.",
+            "case_study": {
+              "title": "Application guidée — Découper une Epic « Demande d'avoir B2B » avec SPIDR",
+              "enonce": "Story initiale (estimée **21 SP**, trop grosse) : *« En tant que client B2B, je veux déclarer un litige sur une commande avec upload de photos ou PDF, demander un remboursement ou un échange, suivre la validation automatique (< 100 €) ou managériale (≥ 100 €) et recevoir des notifications email et SMS. »*\nDécoupez-la en **4 Stories verticales** ≤ 5 SP en nommant le levier SPIDR utilisé.",
+              "correction_detaillee": "1. **US-A (Rules + Paths — MVP nominal) :** Déclarer un litige simple (motif + commentaire) pour demande de **remboursement**, transmis manuellement au SAV.\n2. **US-B (Data) :** Joindre jusqu'à 3 pièces justificatives (JPG/PNG/PDF, max 5 Mo).\n3. **US-C (Rules) :** Appliquer l'approbation **automatique** pour les litiges < 100 € HT et routage manager ≥ 100 € HT.\n4. **US-D (Paths + Interfaces) :** Ajouter l'option **échange produit** et les notifications SMS (en plus de l'email initial)."
+            },
+            "linked_chapters": [
+              "mod-backlog-specifications-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Hiérarchie agile classique : Objectif produit → {{secret:Epic → Feature → User Story → Task}}.",
+          "Une User Story suit la règle des {{secret:3C : Card, Conversation, Confirmation}} et le format « En tant que / Je veux / Afin de ».",
+          "Les 6 critères de qualité d'une Story sont {{secret:INVEST : Independent, Negotiable, Valuable, Estimable, Small, Testable}}.",
+          "Les 5 leviers de découpage vertical {{secret:SPIDR}} sont : {{secret:Spikes, Paths, Interfaces, Data, Rules}}.",
+          "Le {{secret:User Story Mapping}} organise le parcours utilisateur à l'horizontal et la priorité (MVP / releases) à la verticale."
+        ],
+        "rules_to_remember": [
+          "Toujours découper une Story {{secret:verticalement}} (tranche de valeur bout en bout) et jamais en « Story Back » + « Story Front ».",
+          "Ne pas forcer le format User Story pour un {{secret:bug}} ou une tâche pure de {{secret:dette technique}}."
+        ],
+        "method_steps": [
+          "1. Cartographier le parcours global (Story Mapping) et isoler le MVP.",
+          "2. Rédiger les User Stories du haut du backlog avec persona précis et bénéfice clair.",
+          "3. Passer au filtre INVEST et découper tout item ≥ 13 SP avec SPIDR en atelier 3 Amigos."
+        ],
+        "summary_table": {
+          "headers": [
+            "Levier SPIDR",
+            "Question à se poser",
+            "Exemple"
+          ],
+          "rows": [
+            [
+              "Spike",
+              "{{secret:Y a-t-il une inconnue bloquante ?}}",
+              "POC OAuth2 timeboxé 1 j"
+            ],
+            [
+              "Paths",
+              "{{secret:Y a-t-il plusieurs scénarios/chemins ?}}",
+              "CB d'abord, SEPA ensuite"
+            ],
+            [
+              "Interfaces",
+              "{{secret:Peut-on simplifier l'UI initiale ?}}",
+              "Formulaire avant drag & drop"
+            ],
+            [
+              "Data",
+              "{{secret:Peut-on limiter les formats/données ?}}",
+              "CSV d'abord, XLSX/ZIP ensuite"
+            ],
+            [
+              "Rules",
+              "{{secret:Peut-on différer des règles d'exception ?}}",
+              "TVA FR avant multi-pays"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "User Story (besoin utilisateur) ≠ cahier des charges complet (elle déclenche la Conversation).",
+          "Spike (exploration timeboxée générant de la connaissance) ≠ User Story livrable en production."
+        ],
+        "professional_expectations": "Maintenir un backlog DEEP et savoir découper en direct une grosse fonctionnalité en tranches verticales livrables en quelques jours."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — User Stories, INVEST & SPIDR",
+        "usage_note": "Antisèche pour vos ateliers de Backlog Refinement et 3 Amigos.",
+        "formulas_or_rules": [
+          "Connextra : En tant que [persona], je veux [action], afin de [bénéfice métier]",
+          "3C : Card (résumé) + Conversation (3 Amigos) + Confirmation (critères d'acceptation)",
+          "INVEST : Independent | Negotiable | Valuable | Estimable | Small | Testable",
+          "SPIDR : Spikes | Paths | Interfaces | Data | Rules"
+        ],
+        "procedures_checklists": [
+          "Atelier 3 Amigos (PO/BA + Dev + QA, ~15 min/Story) : [1] Aligner sur le *Pourquoi* → [2] Identifier les cas limites → [3] Découper si trop grosse (SPIDR) → [4] Valider les critères d'acceptation."
+        ],
+        "thresholds_deadlines": [
+          "Taille cible usuelle d'une User Story prête pour un Sprint de 2 semaines : 1 à 8 SP (tout item ≥ 13 SP est redécoupé)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Type d'élément du backlog",
+            "Format recommandé"
+          ],
+          "rows": [
+            [
+              "Nouveau besoin utilisateur",
+              "User Story (Connextra) + critères Gherkin"
+            ],
+            [
+              "Anomalie constatée",
+              "Fiche Bug (étapes, attendu, observé, sévérité)"
+            ],
+            [
+              "Inconnue technique forte",
+              "Spike timeboxé (question précise + durée max)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bs-c02-guided",
+          "title": "Exercice guidé — Corriger 3 User Stories défectueuses",
+          "enonce": "Identifiez le défaut INVEST principal et réécrivez chaque Story :\n1. « En tant qu'utilisateur, je veux un bouton bleu Exporter afin d'exporter. »\n2. « En tant que client B2B, je veux gérer tout mon compte (profil, adresses, utilisateurs, cartes bancaires, préférences, factures, retours). »\n3. « Mettre à jour les index sur la table `orders`. »",
+          "hints": [
+            "Indice 1 : Vérifiez persona, bénéfice réel (« afin de... ») et caractère négociable (bouton bleu).",
+            "Indice 2 : La Story 2 est en réalité une Epic."
+          ],
+          "expected_method": "Diagnostic INVEST → Requalification / Réécriture Connextra.",
+          "detailed_correction": "1. **Défauts : N (impose « bleu »), V/T (bénéfice circulaire, persona vague).** → *« En tant que comptable B2B, je veux exporter mes commandes facturées du mois au format CSV, afin de réaliser mon rapprochement bancaire sans ressaisie. »*\n2. **Défaut : S (Small — c'est une Epic !).** → Découper en Stories dédiées (ex. gérer les adresses de livraison, inviter un acheteur, consulter les factures...).\n3. **Défaut : V (Valuable — tâche technique).** → Requalifier en *Technical Enabler* relié à l'ENF de performance (`p95 < 500 ms`), sans format Connextra artificiel."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bs-c02-auto",
+          "title": "Exercice autonome — Appliquer 3 leviers SPIDR sur un moteur de recherche",
+          "enonce": "Epic : « Moteur de recherche produit intelligent avec autocomplétion, tolérance aux fautes de frappe, filtres multi-critères (prix, stock, catégorie, marque, note), tri et recherche vocale sur mobile ». Proposez 4 User Stories incrémentales en précisant le levier SPIDR utilisé.",
+          "detailed_correction": "1. **US-1 (Interfaces + Rules — MVP) :** Recherche exacte par mot-clé/référence SKU et nom produit sur desktop/mobile avec pagination.\n2. **US-2 (Rules) :** Ajout des filtres principaux (catégorie et disponibilité en stock) et tri par prix croissant/décroissant.\n3. **US-3 (Data / Rules) :** Tolérance aux fautes d'orthographe (1–2 caractères) et autocomplétion des 5 premiers résultats.\n4. **US-4 (Interfaces) :** Recherche vocale sur application mobile *(après évaluation de la valeur réelle)*."
+        },
+        "off_app_tp": {
+          "slug": "tp-bs-c02-story-map",
+          "title": "TP Hors-Appli — Construire un User Story Map (MVP vs V2) sur Miro / Draw.io",
+          "tools_required": [
+            "Miro, FigJam ou Draw.io (ou Excel)"
+          ],
+          "dataset_filename": "parcours_commande_b2b_novashop.txt",
+          "business_brief": "Cartographiez le parcours d'un acheteur B2B NovaShop qui passe une commande récurrente : `S'authentifier → Parcourir le catalogue → Constituer un panier / devis → Faire approuver → Payer & suivre → Récupérer la facture`.",
+          "deliverables": [
+            "1. Une ligne *backbone* (6 étapes) + au moins 12 cartes User Stories réparties dessous.",
+            "2. Une ligne horizontale séparant clairement **Release 1 (MVP)** et **Release 2**.",
+            "3. 3 Stories de la Release 1 rédigées intégralement au format Connextra."
+          ],
+          "audit_checklist": [
+            "La Release 1 traverse bien les 6 étapes du parcours (tranche verticale jouable de bout en bout).",
+            "Aucune Story de la Release 1 n'est une couche purement technique."
+          ],
+          "solution_code": "Étape         | MVP (Release 1)              | Release 2\n--------------+------------------------------+---------------------------------\nAuth          | Login email/mdp + rôle       | SSO SAML entreprise\nCatalogue     | Recherche SKU + tarifs B2B   | Liste favoris / réachat 1 clic\nPanier/Devis  | Panier + génération devis PDF| Import panier par CSV\nApprobation   | Validation manager > 2 000 € | Circuit multi-niveaux par entité\nPaiement      | Virement / CB                | Encours différé 30/60 jours\nFacture       | Téléchargement PDF unitaire  | Export ZIP mensuel + relance",
+          "storytelling_restitution": "Le Story Map aligne instantanément sponsor, métiers et développeurs : la V2 n'est pas « perdue », elle est simplement reportée pour mettre un parcours complet entre les mains des clients beaucoup plus tôt."
+        }
+      }
+    },
+    {
+      "slug": "mod-backlog-specifications-c03",
+      "code": "Chapitre 3",
+      "title": "Critères d'acceptation au format Gherkin (Given / When / Then) et gestion des cas limites",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "BDD in Action (John Ferguson Smart), Specification by Example (Gojko Adzic), documentation officielle Cucumber / Gherkin.",
+      "introduction": {
+        "position_dans_module": "Module Spécifications & Backlog / Chapitre 3 — Transformer l'intention d'une User Story en exemples concrets et exécutables grâce au langage Gherkin (Given / When / Then), en couvrant systématiquement les cas d'erreur et valeurs aux bornes.",
+        "objectives": [
+          "Expliquer le principe du BDD (Behavior-Driven Development) et de la spécification par l'exemple.",
+          "Rédiger des scénarios Gherkin déclaratifs propres en français (`Étant donné / Quand / Alors`) et en anglais (`Given / When / Then`).",
+          "Factoriser plusieurs jeux de données avec `Scenario Outline` / `Plan du scénario` et `Examples`.",
+          "Identifier systématiquement les cas nominaux, alternatifs, d'erreur et valeurs aux bornes (*edge cases*)."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : User Stories et modèle des 3C (Confirmation)."
+        ],
+        "utilite_pratique_et_metier": "La majorité des bugs remontés en recette ne sont pas des erreurs de programmation, mais des cas limites jamais spécifiés (que se passe-t-il si le panier vaut 0 €, si le code promo expire aujourd'hui à minuit, ou si la session tombe pendant le paiement ?). Gherkin met tout le monde d'accord avant la première ligne de code.",
+        "plan": [
+          "1. BDD, critères d'acceptation et syntaxe Gherkin (`Given / When / Then`)",
+          "2. Style déclaratif vs impératif et factorisation (`Scenario Outline`)",
+          "3. Chasser systématiquement les cas limites (partitions & valeurs aux bornes)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "criteres-acceptation-ac",
+          "term": "Critères d'acceptation (AC)",
+          "en": "Acceptance Criteria (AC)",
+          "simple_definition": "Conditions précises et propres à UNE User Story qui doivent toutes être vraies pour que le Product Owner l'accepte comme fonctionnellement conforme.",
+          "technical_definition": "Ensemble d'énoncés vérifiables délimitant le périmètre comportemental d'une User Story (cas nominaux, règles de validation, messages d'erreur et cas limites). Ils peuvent s'écrire en liste à puces (*rule-oriented*) ou en scénarios **Gherkin** (*scenario-oriented*).",
+          "example": "Pour `US-02 (Téléchargement PDF)` : le PDF porte le nom `FAC-YYYY-XXXX.pdf`, téléchargeable uniquement par un membre de la même entreprise, et un message explicite s'affiche si le fichier est temporairement indisponible.",
+          "confusion_a_eviter": "Les critères d'acceptation sont spécifiques à *une* Story ; la Definition of Done (DoD) s'applique à *toutes* les Stories du produit."
+        },
+        {
+          "slug": "gherkin-bdd",
+          "term": "Syntaxe Gherkin & BDD (Given / When / Then)",
+          "en": "Gherkin Syntax & Behavior-Driven Development",
+          "simple_definition": "Format structuré en langage naturel simple décrivant un scénario de test en 3 temps : le contexte de départ, l'action effectuée et le résultat attendu.",
+          "technical_definition": "Langage métier structuré issu du **BDD** (*Behavior-Driven Development*, Dan North) utilisable directement par des outils d'automatisation (Cucumber, Behat en PHP/Symfony, Playwright-BDD). Mots-clés principaux : `Feature` (`Fonctionnalité`), `Background` (`Contexte`), `Scenario` (`Scénario`), **`Given`** (`Étant donné` — précondition), **`When`** (`Quand` — événement/action unique), **`Then`** (`Alors` — résultat observable) et `And`/`But` (`Et`/`Mais`).",
+          "example": "`Étant donné` un panier B2B de 2 500 € HT / `Quand` l'acheteur valide la commande / `Alors` la commande passe au statut `En attente d'approbation` et un e-mail est envoyé au responsable.",
+          "confusion_a_eviter": "Enchaîner plusieurs `When → Then → When → Then` dans un même scénario : chaque scénario doit vérifier **un seul comportement métier**."
+        },
+        {
+          "slug": "scenario-outline-exemples",
+          "term": "Plan du scénario (Scenario Outline / Examples)",
+          "en": "Scenario Outline & Examples Table",
+          "simple_definition": "Modèle de scénario Gherkin relié à un tableau de données permettant de tester 5 ou 10 cas similaires sans copier-coller le texte.",
+          "technical_definition": "Directive Gherkin utilisant des variables entre chevrons (`<montant>`, `<statut_attendu>`) alimentées ligne par ligne par un bloc `Examples:` (`Exemples:`). Idéal pour tester des barèmes de remises, des seuils d'approbation, des droits par rôle ou des valeurs aux bornes.",
+          "example": "Tester un seuil d'approbation à `2 000 €` avec 3 lignes : `1999.99 → Confirmée`, `2000.00 → Confirmée`, `2000.01 → En attente d'approbation`.",
+          "confusion_a_eviter": "Ne pas mettre 50 combinaisons redondantes dans `Examples:` : ne garder que les valeurs représentatives et les bornes exactes."
+        },
+        {
+          "slug": "analyse-valeurs-aux-bornes",
+          "term": "Analyse des valeurs aux bornes (BVA) & cas limites",
+          "en": "Boundary Value Analysis & Edge Cases",
+          "simple_definition": "Technique de test consistant à cibler les frontières exactes d'une règle (juste en dessous, pile dessus, juste au-dessus), là où se cachent la majorité des bugs (`<` vs `<=`).",
+          "technical_definition": "Couplée aux **classes d'équivalence** (regrouper les entrées traitées de manière identique), l'**analyse des valeurs aux bornes** vérifie les transitions exactes (`borne − ε`, `borne`, `borne + ε`) ainsi que les cas limites classiques : valeur nulle/vide, zéro, nombre négatif, liste vide, caractères spéciaux/accents, double-clic et expiration de session.",
+          "example": "Pour la règle « livraison offerte strictement au-dessus de 500 € HT », tester `499,99 €` (payante), `500,00 €` (payante !) et `500,01 €` (gratuite) tranche immédiatement l'ambiguïté entre `>` et `>=`.",
+          "confusion_a_eviter": "Tester uniquement `100 €` et `1 000 €` laisse passer une inversion `>` / `>=` sur le seuil exact de `500 €`."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-backlog-specifications-c03",
+        "title": "Quiz d'audit — Gherkin & Valeurs aux bornes",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bs-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle des 3 mots-clés Gherkin",
+            "prompt": "Dans un scénario Gherkin, que décrit strictement la clause **When (`Quand`)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'action ou l'événement déclencheur principal testé dans le scénario"
+              },
+              {
+                "key": "B",
+                "label": "L'état initial du système avant l'action"
+              },
+              {
+                "key": "C",
+                "label": "La vérification du résultat final obtenu"
+              },
+              {
+                "key": "D",
+                "label": "La configuration de la base de données PostgreSQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Given = contexte initial ; When = action/événement déclencheur ; Then = résultat observable attendu.",
+            "distractor_explanations": {
+              "B": "C'est le rôle de Given (Étant donné).",
+              "C": "C'est le rôle de Then (Alors).",
+              "D": "C'est un détail technique hors scénario métier."
+            }
+          },
+          {
+            "slug": "q-bs-c03-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Audit Gherkin — Style impératif vs déclaratif",
+            "prompt": "Quel défaut présente cet extrait Gherkin ?",
+            "code_snippet": {
+              "language": "gherkin",
+              "code": "Given je suis sur https://b2b.novashop.fr/login\nWhen je clique sur #input-email et je tape 'a@b.fr'\nAnd je clique sur #input-pwd et je tape 'Secret1!'\nAnd je clique sur le bouton bleu .btn-submit-lg\nThen la div .toast-success apparaît en haut à droite"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "Style trop impératif et couplé à l'UI (sélecteurs CSS, URL, couleur) : le scénario casse au moindre changement graphique"
+              },
+              {
+                "key": "B",
+                "label": "Il manque des requêtes SQL dans le Then"
+              },
+              {
+                "key": "C",
+                "label": "Le mot-clé And est interdit en Gherkin"
+              },
+              {
+                "key": "D",
+                "label": "Un scénario ne peut pas être écrit en français"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "On préfère un style **déclaratif** orienté métier (`Quand l'acheteur se connecte avec des identifiants valides / Alors il accède à son tableau de bord B2B`).",
+            "distractor_explanations": {
+              "B": "Les scénarios métier restent agnostiques aux détails SQL.",
+              "C": "And (Et) est un mot-clé standard Gherkin.",
+              "D": "Gherkin supporte nativement le français via `# language: fr`."
+            }
+          },
+          {
+            "slug": "q-bs-c03-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Audit Gherkin — Ambiguïté aux bornes",
+            "prompt": "La règle métier indique : « Une remise fidélité de 5 % s'applique **à partir de 1 000 € HT inclus**. » Quel trio de valeurs applique rigoureusement l'analyse des valeurs aux bornes (à 0,01 € près) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "999,99 € (pas de remise), 1 000,00 € (remise 5 %), 1 000,01 € (remise 5 %)"
+              },
+              {
+                "key": "B",
+                "label": "100 €, 500 €, 2 500 €"
+              },
+              {
+                "key": "C",
+                "label": "1 000 €, 2 000 €, 3 000 €"
+              },
+              {
+                "key": "D",
+                "label": "0 €, 10 000 €, 50 000 €"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Tester `borne − 0,01`, `borne` et `borne + 0,01` détecte immédiatement une erreur `>` au lieu de `>=`.",
+            "distractor_explanations": {
+              "B": "Ne teste pas la frontière exacte de 1 000 €.",
+              "C": "Aucun cas juste en dessous du seuil (faux positif non détecté).",
+              "D": "Trop éloigné de la frontière."
+            }
+          },
+          {
+            "slug": "q-bs-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Mot-clé Scenario Outline",
+            "prompt": "Quel mot-clé Gherkin permet d'exécuter un même scénario sur 6 jeux de données différents regroupés dans un tableau `Examples` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Scenario Outline (Plan du scénario)"
+              },
+              {
+                "key": "B",
+                "label": "Background (Contexte)"
+              },
+              {
+                "key": "C",
+                "label": "Loop For Each"
+              },
+              {
+                "key": "D",
+                "label": "Dataframe"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`Scenario Outline` (avec variables `<colonne>` et tableau `Examples:`) évite la duplication de scénarios identiques.",
+            "distractor_explanations": {
+              "B": "`Background` factorise des préconditions `Given` communes à tous les scénarios d'un fichier.",
+              "C": "Il n'y a pas de boucle impérative en Gherkin.",
+              "D": "Terme Pandas, pas Gherkin."
+            }
+          },
+          {
+            "slug": "q-bs-c03-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Audit Gherkin — Absence d'assertion dans Then",
+            "prompt": "Pourquoi le `Then` suivant est-il insuffisant ?",
+            "code_snippet": {
+              "language": "gherkin",
+              "code": "Scenario: Mot de passe expiré\n  Given le mot de passe de l'acheteur a expiré\n  When il tente de se connecter\n  Then la connexion est gérée proprement"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "« Gérée proprement » n'est pas un résultat observable et vérifiable (il faut préciser : accès refusé + message + redirection réinitialisation)"
+              },
+              {
+                "key": "B",
+                "label": "Il faut utiliser When à la place de Then"
+              },
+              {
+                "key": "C",
+                "label": "Le titre du scénario est trop court"
+              },
+              {
+                "key": "D",
+                "label": "On ne teste jamais les cas d'erreur en Gherkin"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque `Then` doit décrire un état final précis, observable par l'utilisateur ou le système.",
+            "distractor_explanations": {
+              "B": "Then est bien le bon mot-clé pour le résultat attendu.",
+              "C": "Un titre court et explicite est une bonne pratique.",
+              "D": "Les cas d'erreur et de refus sont essentiels en Gherkin."
+            }
+          },
+          {
+            "slug": "q-bs-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Rôle du Background Gherkin",
+            "prompt": "Vrai ou Faux : Le bloc `Background` (`Contexte`) d'un fichier `.feature` s'exécute automatiquement avant **chacun** des scénarios définis dans ce fichier.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Il sert à factoriser les préconditions partagées (ex. connexion d'un acheteur B2B rattaché à une entreprise active) sans les répéter dans chaque scénario.",
+            "distractor_explanations": {
+              "faux": "Il n'est pas exécuté une seule fois : il remet chaque scénario dans un état initial indépendant."
+            }
+          },
+          {
+            "slug": "q-bs-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Décompte de cas d'un Scenario Outline",
+            "prompt": "Une règle de frais de port croise 3 pays (`FR`, `BE`, `DE`), 2 types de livraison (`Standard`, `Express`) et 2 tranches de poids (`≤ 15 kg`, `> 15 kg`). Combien de lignes contient la table `Examples` pour couvrir exhaustivement toutes ces combinaisons ?",
+            "formula_config": {
+              "formula": "pays * modes * poids",
+              "variables": {
+                "pays": 3,
+                "modes": 2,
+                "poids": 2
+              },
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 12,
+            "explanation_correct": "Produit cartésien : 3 × 2 × 2 = 12 combinaisons exhaustives."
+          },
+          {
+            "slug": "q-bs-c03-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Indépendance des scénarios",
+            "prompt": "Vrai ou Faux : Il est recommandé de faire dépendre le Scénario 2 des données créées en base par l'exécution préalable du Scénario 1 pour raccourcir les fichiers Gherkin.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Des scénarios couplés provoquent des échecs en cascade et empêchent l'exécution isolée ou en parallèle. Chaque scénario doit poser son propre contexte (`Given` / `Background`).",
+            "distractor_explanations": {
+              "vrai": "L'indépendance est une règle d'or des spécifications exécutables et de la recette."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. BDD, critères d'acceptation et syntaxe Gherkin",
+            "level": "Fondamentaux — Specification by Example",
+            "explanation": "Des **{{terme:criteres-acceptation-ac|critères d'acceptation}}** bien écrits éliminent l'effet « je pensais que c'était évident ». Le **{{terme:gherkin-bdd|langage Gherkin}}** formalise la *Confirmation* des 3C sous forme d'exemples concrets compréhensibles à la fois par le métier (Claire, Karim, Sophie), les développeurs et la QA — et directement automatisables si besoin (ex. Behat sur Symfony, Cucumber/Playwright-BDD).\n\n**Anatomie d'un scénario :**\n- **`Fonctionnalité:` (`Feature:`)** — le thème métier et la User Story.\n- **`Contexte:` (`Background:`)** — préconditions communes réexécutées avant *chaque* scénario.\n- **`Scénario:` (`Scenario:`)** — 1 comportement précis, titre explicite.\n- **`Étant donné` (`Given`)** — état initial / préconditions (au présent ou passé composé).\n- **`Quand` (`When`)** — *l'unique* action utilisateur ou événement déclencheur.\n- **`Alors` (`Then`)** — les résultats observables et mesurables (ce qui change à l'écran, en statut, en notification).\n- **`Et` / `Mais` (`And` / `But`)** — enchaîner deux clauses de même nature sans répéter le mot-clé.",
+            "linked_chapters": [
+              "mod-backlog-specifications-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Style déclaratif vs impératif et factorisation (Scenario Outline)",
+            "level": "Pratique — Écriture propre",
+            "explanation": "Privilégiez toujours le **style déclaratif** (décrire l'intention et la règle métier) au **style impératif** (décrire chaque clic souris et sélecteur CSS). Le premier survit aux refontes graphiques et reste lisible en 10 secondes par un métier.\n\nPour éviter de copier-coller 5 fois la même structure sur des seuils numériques, utilisez **`{{terme:scenario-outline-exemples|Plan du scénario (Scenario Outline)}}`** :",
+            "code_block": {
+              "language": "gherkin",
+              "caption": "Exemple Gherkin en français — Validation de commande B2B NovaShop",
+              "code": "# language: fr\nFonctionnalité: Approbation des commandes B2B selon le montant HT\n\n  Contexte:\n    Étant donné une entreprise cliente active avec un seuil d'approbation à 2 000,00 € HT\n    Et un utilisateur connecté avec le rôle \"Acheteur\"\n\n  Plan du scénario: Routage de la commande aux bornes du seuil d'approbation\n    Étant donné un panier validable d'un montant total de <montant_ht> € HT\n    Quand l'acheteur soumet sa commande\n    Alors la commande est créée avec le statut \"<statut_attendu>\"\n    Et une demande d'approbation par e-mail est envoyée : <email_manager>\n\n    Exemples:\n      | montant_ht | statut_attendu          | email_manager |\n      | 1999.99    | Confirmée               | non           |\n      | 2000.00    | Confirmée               | non           |\n      | 2000.01    | En attente approbation  | oui           |\n\n  Scénario: Refus de soumission sur un panier contenant un article en rupture\n    Étant donné un panier contenant 10 unités de \"SKU-402\" dont le stock disponible est 4\n    Quand l'acheteur soumet sa commande\n    Alors la commande n'est pas créée\n    Et un message indique \"Stock insuffisant pour SKU-402 (4 disponibles)\""
+            },
+            "pitfalls": [
+              "Écrire un seul scénario « fleuve » de 25 lignes qui teste à la fois la connexion, la recherche, le panier, le paiement et la facture : dès qu'il échoue, on ne sait plus quelle règle est cassée."
+            ],
+            "linked_chapters": [
+              "mod-backlog-specifications-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. La checklist anti-oubli des cas limites (Edge Cases)",
+            "level": "Rigueur — Qualité fonctionnelle",
+            "explanation": "Un bon BA ne s'arrête jamais au *happy path* (cas nominal). Lors de l'atelier 3 Amigos, appliquez systématiquement l'**{{terme:analyse-valeurs-aux-bornes|analyse des valeurs aux bornes}}** et parcourez ces 6 catégories d'edge cases :",
+            "table": {
+              "title": "Checklist des 6 familles de cas limites à vérifier sur chaque Story",
+              "headers": [
+                "Famille",
+                "Questions réflexes",
+                "Exemple NovaShop"
+              ],
+              "rows": [
+                [
+                  "Bornes numériques",
+                  "`<` vs `<=` ? `0` ? négatif ? arrondis centimes ?",
+                  "Seuil 2 000,00 € ; remise 100 % ; quantité = 0"
+                ],
+                [
+                  "États vides / volumétrie",
+                  "0 résultat ? 1 résultat ? 10 000 résultats ?",
+                  "Nouveau client avec 0 facture ; panier de 200 lignes"
+                ],
+                [
+                  "Dates & temps",
+                  "Fuseau horaire ? minuit ? fin de mois (29/02) ? expiré ?",
+                  "Code promo valable jusqu'au 31/12 à 23h59 CET"
+                ],
+                [
+                  "Textes & fichiers",
+                  "Champs vides/espaces ? accents ? taille max ? mauvais MIME ?",
+                  "PDF > 5 Mo ; fichier `.exe` renommé en `.pdf`"
+                ],
+                [
+                  "Concurrence & réseau",
+                  "Double-clic bouton Payer ? 2 acheteurs sur le dernier stock ?",
+                  "Idempotence de la soumission commande"
+                ],
+                [
+                  "Droits & sécurité",
+                  "Non connecté ? mauvais rôle ? ID d'une *autre* entreprise ?",
+                  "Modifier `/invoices/999` dans l'URL (faille IDOR)"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-backlog-specifications-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Les {{secret:critères d'acceptation}} définissent les conditions de conformité propres à une User Story (distincts de la DoD globale).",
+          "Gherkin structure chaque scénario en 3 temps : {{secret:Given (contexte), When (action unique), Then (résultat observable)}}.",
+          "Privilégier un style {{secret:déclaratif}} orienté métier (jamais couplé aux sélecteurs CSS ou couleurs de boutons).",
+          "{{secret:Scenario Outline + Examples}} factorise les tests paramétrés ; {{secret:Background}} factorise les préconditions communes.",
+          "L'{{secret:analyse des valeurs aux bornes}} teste `borne − ε`, `borne` et `borne + ε` pour lever toute ambiguïté `<` vs `<=`."
+        ],
+        "rules_to_remember": [
+          "Un scénario Gherkin = {{secret:un seul comportement métier}}, indépendant de l'ordre d'exécution des autres scénarios.",
+          "Toujours couvrir les {{secret:cas alternatifs, refus de droits (IDOR) et valeurs aux bornes}}, pas seulement le happy path."
+        ],
+        "method_steps": [
+          "1. Commencer par le scénario nominal (*happy path*).",
+          "2. Transformer chaque seuil numérique ou combinatoire en `Scenario Outline` aux bornes.",
+          "3. Passer la checklist des 6 familles d'edge cases (vide, dates, fichiers, double-clic, sécurité)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Mot-clé EN",
+            "Mot-clé FR",
+            "Fonction"
+          ],
+          "rows": [
+            [
+              "`Background`",
+              "{{secret:`Contexte`}}",
+              "Préconditions exécutées avant chaque scénario"
+            ],
+            [
+              "`Given`",
+              "{{secret:`Étant donné`}}",
+              "État initial / données de départ"
+            ],
+            [
+              "`When`",
+              "{{secret:`Quand`}}",
+              "Action ou événement unique déclencheur"
+            ],
+            [
+              "`Then`",
+              "{{secret:`Alors`}}",
+              "Résultat final observable et testable"
+            ],
+            [
+              "`Scenario Outline`",
+              "{{secret:`Plan du scénario`}}",
+              "Scénario paramétré relié à `Exemples:`"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Style déclaratif (règle métier stable) ≠ style impératif (suite de clics fragile).",
+          "Critères d'acceptation (spécifiques à 1 Story) ≠ Definition of Done (transverse à tout le produit)."
+        ],
+        "professional_expectations": "Rédiger des scénarios Gherkin limpides, directement exploitables par les développeurs et réutilisables comme base du cahier de recette UAT."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Syntaxe Gherkin & Edge Cases",
+        "usage_note": "Gabarit de rédaction rapide et checklist de relecture 3 Amigos.",
+        "formulas_or_rules": [
+          "En-tête français obligatoire pour l'automatisation : # language: fr",
+          "Valeurs aux bornes pour un seuil S : tester S − ε, S et S + ε",
+          "Structure saine : 1 Feature → 3 à 7 Scénarios indépendants → 3 à 7 lignes par scénario"
+        ],
+        "procedures_checklists": [
+          "Relecture express Gherkin : [1] Aucun sélecteur CSS/XPath ? → [2] Un seul `When` par scénario ? → [3] `Then` observable et sans mot flou ? → [4] Au moins 1 cas limite et 1 cas d'erreur / sécurité inclus ?"
+        ],
+        "thresholds_deadlines": [
+          "Penser au test IDOR (accès à l'ID d'un autre client) sur chaque Story de consultation, téléchargement ou modification."
+        ],
+        "decision_table": {
+          "headers": [
+            "Nature du critère",
+            "Format conseillé"
+          ],
+          "rows": [
+            [
+              "Simple validation visuelle ou liste statique",
+              "Critères à puces (rule-oriented)"
+            ],
+            [
+              "Règle conditionnelle, workflow, seuil ou droit",
+              "Scénario Gherkin / Scenario Outline"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bs-c03-guided",
+          "title": "Exercice guidé — Écrire un Scenario Outline sur un code promo",
+          "enonce": "Règle NovaShop : le code `BIENVENUE10` offre −10 % pour une **première commande** d'un montant **≥ 100,00 € HT**, tant que la date du jour est **≤ 31/12/2026**. Écrivez un `Plan du scénario` testant les bornes du montant (`99.99`, `100.00`) + 2 scénarios d'erreur (client ayant déjà commandé ; code expiré au `01/01/2027`).",
+          "hints": [
+            "Indice 1 : Utilisez `# language: fr` et les colonnes `<montant_ht>`, `<remise>`, `<total_net>`.",
+            "Indice 2 : Précisez le message d'erreur dans le `Alors` des scénarios de refus."
+          ],
+          "expected_method": "Contexte commun → Plan du scénario aux bornes → 2 scénarios de refus.",
+          "detailed_correction": "```gherkin\n# language: fr\nFonctionnalité: Application du code promo BIENVENUE10\n\n  Plan du scénario: Bornes de montant pour une première commande valide\n    Étant donné un client B2B sans commande précédente le 15/12/2026\n    Et un panier de <montant_ht> € HT\n    Quand il applique le code \"BIENVENUE10\"\n    Alors le statut d'application est \"<statut>\" et le total HT vaut <total_net> €\n\n    Exemples:\n      | montant_ht | statut  | total_net |\n      | 99.99      | refusé  | 99.99     |\n      | 100.00     | appliqué| 90.00     |\n      | 100.01     | appliqué| 90.01     |\n\n  Scénario: Refus pour un client ayant déjà commandé\n    Étant donné un client ayant déjà 1 commande confirmée le 15/12/2026\n    Quand il applique le code \"BIENVENUE10\" sur un panier de 150,00 € HT\n    Alors le code est refusé avec le message \"Offre réservée à la première commande\"\n\n  Scénario: Refus pour code expiré\n    Étant donné un client sans commande précédente le 01/01/2027\n    Quand il applique le code \"BIENVENUE10\" sur un panier de 150,00 € HT\n    Alors le code est refusé avec le message \"Ce code promotionnel a expiré\"\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bs-c03-auto",
+          "title": "Exercice autonome — Lister 6 edge cases sur l'annulation de commande",
+          "enonce": "User Story : *« En tant qu'acheteur B2B, je veux annuler une commande en attente afin d'éviter la livraison d'une erreur de saisie. »* Listez 6 cas limites ou de sécurité à couvrir en atelier 3 Amigos.",
+          "detailed_correction": "1. **Transition concurrente :** l'entrepôt passe la commande en `En préparation` 2 secondes avant le clic d'annulation.\n2. **Double-clic :** l'acheteur clique deux fois sur « Confirmer l'annulation » (ne pas générer 2 avoirs ni 2 e-mails !).\n3. **Sécurité / IDOR :** un acheteur de l'entreprise A tente d'annuler une commande appartenant à l'entreprise B.\n4. **Rôle insuffisant :** un utilisateur en lecture seule (« Comptable ») tente d'appeler l'endpoint d'annulation.\n5. **Commande déjà annulée :** message idempotent clair sans erreur serveur 500.\n6. **Impact stock / code promo :** les quantités réservées sont bien recréditées au stock et un code promo à usage unique redevient utilisable."
+        },
+        "off_app_tp": {
+          "slug": "tp-bs-c03-fichier-feature",
+          "title": "TP Hors-Appli — Rédiger un fichier `.feature` Gherkin complet",
+          "tools_required": [
+            "VS Code (avec extension Cucumber/Gherkin)"
+          ],
+          "dataset_filename": "spec_telechargement_factures_novashop.txt",
+          "business_brief": "Rédigez le fichier `telechargement_factures.feature` couvrant la consultation paginée (20 par page), le filtrage par statut, le téléchargement PDF unitaire et les cas d'erreur/sécurité (aucune facture, facture d'une autre entreprise, fichier absent).",
+          "deliverables": [
+            "1. Un fichier `.feature` syntaxiquement valide en français (`# language: fr`).",
+            "2. Au moins 1 `Contexte`, 1 `Plan du scénario` avec `Exemples:` et 3 `Scénarios` d'erreur / sécurité."
+          ],
+          "audit_checklist": [
+            "Style 100 % déclaratif (aucune mention de classe CSS ou d'URL brute).",
+            "Test IDOR (accès interdit HTTP 403 / message de refus) explicitement écrit."
+          ],
+          "solution_code": "# language: fr\nFonctionnalité: Téléchargement sécurisé des factures B2B\n  Contexte:\n    Étant donné un comptable connecté rattaché à \"Entreprise Alpha\"\n  Scénario: Refus d'accès à la facture d'une autre entreprise (IDOR)\n    Étant donné une facture \"FAC-2026-0412\" appartenant à \"Entreprise Beta\"\n    Quand le comptable tente de télécharger \"FAC-2026-0412\"\n    Alors l'accès est refusé (403) et aucun fichier n'est retourné",
+          "storytelling_restitution": "Ce fichier `.feature` sert de contrat vivant unique entre le métier, le développeur Symfony/React et la QA : zéro traduction perdue entre spécification et cahier de test."
+        }
+      }
+    },
+    {
+      "slug": "mod-backlog-specifications-c04",
+      "code": "Chapitre 4",
+      "title": "Formalisation des règles de gestion métier, tables de décision et matrices d'autorisations (RBAC)",
+      "order": 4,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "BABOK Guide v3 (Business Rules Analysis & Decision Tables), modèle RBAC (NIST / Ferraiolo & Kuhn), principe du moindre privilège (ANSSI / OWASP).",
+      "introduction": {
+        "position_dans_module": "Module Spécifications & Backlog / Chapitre 4 — Certaines logiques (barèmes de remises, droits d'accès, cycles de vie d'une commande) deviennent illisibles si on les écrit en paragraphes ou en dizaines de User Stories. On les formalise dans des artefacts dédiés : référentiel de règles de gestion, tables de décision et matrice RBAC.",
+        "objectives": [
+          "Rédiger et codifier des règles de gestion métier (RG-01, RG-02...) indépendantes des écrans et réutilisables.",
+          "Construire une table de décision exhaustive pour vérifier qu'aucune combinaison de conditions n'est oubliée ni contradictoire.",
+          "Concevoir une matrice d'autorisations RBAC (rôles × ressources × actions CRUD) en respectant le principe du moindre privilège.",
+          "Spécifier les statuts et transitions autorisées d'une entité métier (cycle de vie / machine à états)."
+        ],
+        "prerequisites": [
+          "Chapitre 3 : Critères d'acceptation et valeurs aux bornes."
+        ],
+        "utilite_pratique_et_metier": "Une règle de gestion noyée dans un commentaire Jira d'il y a 6 mois finit implémentée différemment sur le site web, sur mobile et dans Power BI. Un référentiel centralisé de RG et une matrice RBAC claire sécurisent la cohérence et évitent les failles d'autorisation.",
+        "plan": [
+          "1. Référentiel des règles de gestion métier (RG) et cycles de vie",
+          "2. Tables de décision pour les logiques multi-conditions",
+          "3. Matrices d'autorisations (RBAC) et principe du moindre privilège"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "regle-de-gestion-rg",
+          "term": "Règle de gestion métier (RG)",
+          "en": "Business Rule",
+          "simple_definition": "Énoncé court, précis et numéroté (`RG-01`) décrivant une loi, un calcul ou une contrainte de l'entreprise, valable partout dans le système.",
+          "technical_definition": "Directive atomique qui définit ou contraint un aspect du métier (calcul financier, contrainte d'intégrité, condition d'éligibilité, obligation légale). Codifiée de façon unique (`RG-XX`) dans un référentiel central, elle est *référencée* par les User Stories au lieu d'être recopiée afin d'assurer une source de vérité unique.",
+          "example": "`RG-03 — Numérotation des factures :` séquence chronologique continue sans trou au format `FAC-YYYY-XXXX`, réinitialisée au 1er janvier, attribuée uniquement à la validation définitive (jamais sur un brouillon).",
+          "confusion_a_eviter": "Recopier le texte d'une formule de remise dans 4 User Stories différentes : le jour où la DAF modifie le taux, 3 écrans sur 4 deviennent faux."
+        },
+        {
+          "slug": "table-de-decision",
+          "term": "Table de décision",
+          "en": "Decision Table",
+          "simple_definition": "Tableau croisant plusieurs conditions Oui/Non et les actions résultantes, pour être sûr de n'oublier aucun cas ni d'écrire deux règles qui se contredisent.",
+          "technical_definition": "Outil formel de représentation de règles conditionnelles complexes. Pour `k` conditions binaires indépendantes, la table complète comporte **`2^k` règles (colonnes ou lignes)**, que l'on peut ensuite éventuellement compresser avec des jokers (`—` : indifférent) après vérification de complétude et de non-contradiction.",
+          "example": "Pour `k = 3` conditions (Client B2B ? Montant ≥ 500 € ? Colis ≤ 15 kg ?), il existe `2³ = 8` combinaisons à évaluer pour fixer les frais de port.",
+          "confusion_a_eviter": "Rédiger 4 conditions imbriquées en français (« sauf si... à moins que... et dans le cas où... ») : c'est presque toujours source d'erreur d'interprétation entre métier et développeur."
+        },
+        {
+          "slug": "matrice-rbac-crud",
+          "term": "Matrice RBAC (Role-Based Access Control) & CRUD",
+          "en": "RBAC Matrix (CRUD Permissions)",
+          "simple_definition": "Tableau qui précise, pour chaque rôle utilisateur (Acheteur, Manager, Comptable, Admin), les actions autorisées sur chaque objet (Créer, Lire, Modifier, Supprimer, Valider).",
+          "technical_definition": "Modèle de contrôle d'accès attribuant des permissions à des **rôles** (et non directement à des individus), généralement représenté par un tableau `Ressources × Rôles` renseigné avec **CRUD** (*Create, Read, Update, Delete*) + actions métier spécifiques (`Approve`, `Export`, `Archive`) et le **périmètre de portée** (*propres enregistrements*, *son entreprise*, *toutes entreprises*).",
+          "example": "Sur la ressource `Facture` : `Acheteur` = `R (ses commandes)` ; `Comptable` = `R + Export (son entreprise)` ; `Admin NovaShop` = `C/R/Archive (toutes entreprises)` ; `Delete` = interdit pour tous (obligation légale).",
+          "confusion_a_eviter": "Confondre **authentification** (prouver *qui* je suis — login/mot de passe/JWT) et **autorisation** (vérifier *ce que j'ai le droit de faire* — RBAC / scope entreprise)."
+        },
+        {
+          "slug": "principe-moindre-privilege",
+          "term": "Principe du moindre privilège & séparation des tâches",
+          "en": "Principle of Least Privilege & Separation of Duties",
+          "simple_definition": "Donner à chaque rôle uniquement le strict minimum de droits nécessaires à son travail, et empêcher qu'une même personne puisse à la fois créer ET auto-valider une opération sensible.",
+          "technical_definition": "Deux principes de sécurité et de contrôle interne : (1) **Moindre privilège** (*deny by default* — tout ce qui n'est pas explicitement autorisé est refusé) ; (2) **Séparation des tâches** (*SoD* — répartir les actions critiques, ex. l'émetteur d'une commande > 2 000 € ne peut pas être son propre approbateur financier).",
+          "example": "Un stagiaire support en lecture seule ne doit pas disposer du bouton d'export massif de la base clients ni du droit de remboursement autonome.",
+          "confusion_a_eviter": "Masquer uniquement un bouton côté frontend React sans vérifier le rôle et le périmètre côté API backend (tout utilisateur peut appeler l'endpoint directement)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-backlog-specifications-c04",
+        "title": "Quiz de validation — Règles de gestion, Tables de décision & RBAC",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bs-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Taille d'une table de décision binaire",
+            "prompt": "Une règle d'éligibilité au paiement différé 30 jours dépend de **4 conditions binaires** indépendantes (Oui / Non) : compte ≥ 6 mois, aucun impayé, plafond encours respecté, SIRET vérifié. Combien de combinaisons comporte la table de décision complète (`2 × 2 × 2 × 2`) ?",
+            "formula_config": {
+              "formula": "2 * 2 * 2 * 2",
+              "variables": {},
+              "unit": "combinaisons",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 16,
+            "explanation_correct": "2⁴ = 16 combinaisons distinctes. Sans table de décision, on oublie très fréquemment 2 ou 3 cas intermédiaires."
+          },
+          {
+            "slug": "q-bs-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Authentification vs Autorisation",
+            "prompt": "Un acheteur B2B se connecte avec un email et un mot de passe valides, puis reçoit une erreur HTTP `403 Forbidden` lorsqu'il tente d'approuver une commande réservée au rôle `Manager`. Quel mécanisme vient de le bloquer ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'autorisation (contrôle des droits RBAC)"
+              },
+              {
+                "key": "B",
+                "label": "L'authentification (qui aurait renvoyé une erreur 401)"
+              },
+              {
+                "key": "C",
+                "label": "Le DNS du serveur"
+              },
+              {
+                "key": "D",
+                "label": "La compression Gzip"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'utilisateur est bien authentifié (on sait qui il est), mais il n'est pas autorisé à effectuer cette action (`403 Forbidden`).",
+            "distractor_explanations": {
+              "B": "L'authentification vérifie l'identité (`401 Unauthorized` si absente ou invalide).",
+              "C": "Sans rapport avec les droits.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-bs-c04-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Sécurité frontend vs backend",
+            "prompt": "Pour appliquer la matrice RBAC, un développeur masque le bouton « Approuver la commande » dans l'interface React pour le rôle `Acheteur`, mais ne met aucun contrôle (`IsGranted` / Voter) sur `POST /api/orders/{id}/approve` côté Symfony. Quel est le verdict d'audit ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Non conforme / faille de sécurité critique : masquer un bouton est de l'UX, l'autorisation doit impérativement être vérifiée côté serveur (API)"
+              },
+              {
+                "key": "B",
+                "label": "Parfaitement sécurisé car l'utilisateur ne voit pas le bouton"
+              },
+              {
+                "key": "C",
+                "label": "Suffisant tant que le site utilise HTTPS"
+              },
+              {
+                "key": "D",
+                "label": "Acceptable si le bouton est en gris désactivé"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "N'importe qui peut inspecter les requêtes réseau et envoyer un `POST` direct avec curl ou Postman : la règle RBAC vit toujours côté serveur.",
+            "distractor_explanations": {
+              "B": "Le frontend est entièrement sous le contrôle du navigateur client.",
+              "C": "HTTPS chiffre le transport mais ne vérifie pas les rôles.",
+              "D": "Un attribut `disabled` se retire en 2 secondes dans les DevTools."
+            }
+          },
+          {
+            "slug": "q-bs-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principe de séparation des tâches",
+            "prompt": "Dans un circuit d'achat B2B, pourquoi spécifie-t-on la règle « Un manager ayant lui-même créé une commande > 5 000 € HT ne peut pas l'approuver seul » ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour appliquer le principe de séparation des tâches (contrôle interne / prévention de la fraude et des erreurs)"
+              },
+              {
+                "key": "B",
+                "label": "Pour ralentir volontairement les ventes"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'une base SQL ne permet pas deux colonnes `user_id` dans une table"
+              },
+              {
+                "key": "D",
+                "label": "Pour respecter la loi de Little"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est une règle classique de contrôle interne (*four-eyes principle* / séparation des tâches) évitant qu'un même compte crée et valide une opération financière sensible.",
+            "distractor_explanations": {
+              "B": "L'objectif est la maîtrise des risques financiers, pas la lenteur.",
+              "C": "SQL gère parfaitement `created_by_id` et `approved_by_id`.",
+              "D": "La loi de Little concerne les flux Kanban."
+            }
+          },
+          {
+            "slug": "q-bs-c04-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Portée (scope) dans une matrice RBAC",
+            "prompt": "Indiquer simplement `Facture → R (Read)` pour le rôle `Comptable` dans une plateforme multi-entreprises (B2B) est incomplet. Quelle précision critique manque-t-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La portée (scope) : `son entreprise uniquement` (isolation multi-tenant) et non toutes les entreprises de la plateforme"
+              },
+              {
+                "key": "B",
+                "label": "La police de caractères du tableau"
+              },
+              {
+                "key": "C",
+                "label": "La marque de l'ordinateur du comptable"
+              },
+              {
+                "key": "D",
+                "label": "Le nom de famille du développeur"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'autorisation combine le **rôle** (quoi faire) et la **portée/propriété** (sur quelles données : *own*, *tenant/company*, *all*).",
+            "distractor_explanations": {
+              "B": "Détail UI sans rapport.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-bs-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Suppression physique vs archivage/avoir comptable",
+            "prompt": "Vrai ou Faux : Dans la matrice RBAC d'une application de facturation française, le droit `D (Delete — suppression physique définitive)` sur une facture déjà émise doit être interdit même aux administrateurs (on émet un avoir).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "La loi comptable et fiscale impose l'inaltérabilité et la continuité chronologique des factures émises : toute annulation passe par un **avoir** (et archivage logique).",
+            "distractor_explanations": {
+              "faux": "Supprimer physiquement une facture crée un trou de numérotation illégal en cas de contrôle fiscal."
+            }
+          },
+          {
+            "slug": "q-bs-c04-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Audit d'une machine à états",
+            "prompt": "Sur le cycle de vie d'une commande (`Brouillon → En attente → Confirmée → Expédiée → Livrée`, avec `Annulée`), quelle transition doit normalement être **interdite** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Livrée → Brouillon"
+              },
+              {
+                "key": "B",
+                "label": "Brouillon → Annulée"
+              },
+              {
+                "key": "C",
+                "label": "En attente → Confirmée"
+              },
+              {
+                "key": "D",
+                "label": "Confirmée → Expédiée"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une commande déjà livrée ne redevient jamais un brouillon modifiable : tout litige ou retour ouvre un flux distinct (retour / avoir).",
+            "distractor_explanations": {
+              "B": "Un brouillon peut être annulé/abandonné librement.",
+              "C": "Transition nominale après validation.",
+              "D": "Transition nominale à l'expédition."
+            }
+          },
+          {
+            "slug": "q-bs-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Dimensionnement d'une matrice RBAC",
+            "prompt": "Une matrice RBAC couvre **4 rôles** (`Acheteur`, `Manager`, `Comptable`, `Admin`) et **5 ressources** (`Devis`, `Commande`, `Facture`, `Avoir`, `Utilisateur`). Combien de cellules d'autorisation (couples rôle × ressource) devez-vous statuer explicitement ?",
+            "formula_config": {
+              "formula": "roles * ressources",
+              "variables": {
+                "roles": 4,
+                "ressources": 5
+              },
+              "unit": "cellules",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 20,
+            "explanation_correct": "4 × 5 = 20 couples rôle × ressource (aucune cellule ne doit rester vide : écrire explicitement `—` ou `Refusé` pour appliquer *deny by default*)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Centraliser les règles de gestion (RG) et cycles de vie",
+            "level": "Fondamentaux — Référentiel métier",
+            "explanation": "Les User Stories racontent des changements dans le temps et finissent archivées une fois livrées. Pour éviter que la connaissance métier ne disparaisse, le Business Analyst tient un **référentiel permanent de {{terme:regle-de-gestion-rg|règles de gestion (RG)}}** numérotées et classées par domaine :\n- **RG de calcul :** formules TVA, remises, franco de port, marge, arrondis (demi-supérieur à 2 décimales).\n- **RG de contrainte / format :** unicité du SIRET (14 chiffres + clé de Luhn), mot de passe, longueur max.\n- **RG de workflow (cycle de vie) :** liste fermée des statuts d'une entité et **transitions autorisées** (qui peut passer de quel statut à quel statut, et sous quelle condition).\n- **RG légales / conformité :** inaltérabilité des factures (avoir obligatoire), délai de rétractation, purge RGPD.\n\nChaque User Story se contente alors de pointer : *« Applique `RG-03`, `RG-07` et la transition `T2` »*.",
+            "code_block": {
+              "language": "bash",
+              "caption": "Cycle de vie (transitions autorisées) d'une commande B2B NovaShop",
+              "code": "[Brouillon] --(soumettre ≤ 2k€)--> [Confirmée] --(expédier)--> [Expédiée] --> [Livrée]\n     |                                  ^                            |\n     +--(soumettre > 2k€)--> [En attente approbation]          (flux distinct:\n     |                          |              |                Retour / Avoir)\n     +--(abandonner)------------+--(refuser)---+--> [Annulée] (état terminal)"
+            },
+            "linked_chapters": [
+              "mod-backlog-specifications-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Formaliser les cas complexes par une table de décision",
+            "level": "Pratique — Logique exhaustive",
+            "explanation": "Dès qu'une règle combine **3 conditions ou plus**, remplacez le paragraphe en prose par une **{{terme:table-de-decision|table de décision}}**. Vérifiez toujours : (1) qu'elle contient les **`2^k` combinaisons** (pour `k` conditions binaires), (2) qu'il n'y a **aucun trou** et (3) qu'il n'y a **aucune contradiction** (deux lignes identiques menant à des actions opposées).",
+            "table": {
+              "title": "Table de décision — Frais de port B2B NovaShop (k = 3 conditions → 8 règles)",
+              "headers": [
+                "Règle",
+                "Zone FR ?",
+                "Montant ≥ 500 € HT ?",
+                "Poids ≤ 30 kg ?",
+                "Tarif appliqué"
+              ],
+              "rows": [
+                [
+                  "R1",
+                  "Oui",
+                  "Oui",
+                  "Oui",
+                  "Offert (0 €)"
+                ],
+                [
+                  "R2",
+                  "Oui",
+                  "Oui",
+                  "Non",
+                  "Forfait palette (45 €)"
+                ],
+                [
+                  "R3",
+                  "Oui",
+                  "Non",
+                  "Oui",
+                  "Standard FR (15 €)"
+                ],
+                [
+                  "R4",
+                  "Oui",
+                  "Non",
+                  "Non",
+                  "Forfait palette (45 €)"
+                ],
+                [
+                  "R5",
+                  "Non (UE)",
+                  "Oui",
+                  "Oui",
+                  "Réduit UE (20 €)"
+                ],
+                [
+                  "R6",
+                  "Non (UE)",
+                  "Oui",
+                  "Non",
+                  "Sur devis transport"
+                ],
+                [
+                  "R7",
+                  "Non (UE)",
+                  "Non",
+                  "Oui",
+                  "Standard UE (35 €)"
+                ],
+                [
+                  "R8",
+                  "Non (UE)",
+                  "Non",
+                  "Non",
+                  "Sur devis transport"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Omettre de trancher les règles de cumul (ex. une remise volume de 5 % se cumule-t-elle avec un code promo de 10 %, et dans quel ordre : additif 15 % ou multiplicatif 14,5 % ?)."
+            ],
+            "linked_chapters": [
+              "mod-backlog-specifications-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Concevoir une matrice d'autorisations RBAC sécurisée",
+            "level": "Sécurité & Gouvernance — Accès",
+            "explanation": "Une **{{terme:matrice-rbac-crud|matrice RBAC}}** applique le **{{terme:principe-moindre-privilege|principe du moindre privilège}}** (*tout ce qui n'est pas explicitement accordé est refusé*) et la **séparation des tâches**. Précisez **à chaque fois** : (1) l'action (`C, R, U, D` + actions métier `Approve, Export, Archive`) et (2) la **portée (*scope*)** : `own` (ses propres objets), `company` (son entreprise) ou `all` (global).",
+            "table": {
+              "title": "Matrice RBAC — Portail B2B NovaShop (appliquée côté API !)",
+              "headers": [
+                "Ressource",
+                "Acheteur",
+                "Manager B2B",
+                "Comptable B2B",
+                "Admin NovaShop"
+              ],
+              "rows": [
+                [
+                  "Devis",
+                  "C, R, U (`own`)",
+                  "C, R, U (`company`)",
+                  "R (`company`)",
+                  "R (`all`)"
+                ],
+                [
+                  "Commande",
+                  "C, R (`own`)",
+                  "C, R, Approve* (`company`)",
+                  "R (`company`)",
+                  "R, U statut (`all`)"
+                ],
+                [
+                  "Facture émise",
+                  "R (`own`)",
+                  "R, Export (`company`)",
+                  "R, Export (`company`)",
+                  "C, R, Export (`all`) — *jamais D*"
+                ],
+                [
+                  "Avoir",
+                  "— (refusé)",
+                  "R (`company`)",
+                  "R, Export (`company`)",
+                  "C, R (`all`) — *jamais D*"
+                ],
+                [
+                  "Utilisateurs",
+                  "— (refusé)",
+                  "C, R, Archive (`company`)",
+                  "— (refusé)",
+                  "C, R, U, Archive (`all`)"
+                ]
+              ]
+            },
+            "case_study": {
+              "title": "Note de contrôle interne (`Approve*`) et audit",
+              "enonce": "Que couvre l'astérisque `Approve*` pour le Manager B2B, et comment vérifier qu'un développeur a correctement implémenté la ligne `Facture émise` ?",
+              "correction_detaillee": "1. **`Approve*` (séparation des tâches) :** le Manager peut approuver une commande `> 2 000 € HT` de son entreprise, **à condition qu'il n'en soit pas le créateur** (`commande.created_by_id != current_user.id`) au-delà de `5 000 € HT`.\n2. **Double vérification :** (a) UX : les boutons non autorisés sont masqués ; (b) **API (obligatoire)** : contrôle du rôle + `facture.company_id == current_user.company_id`, renvoyant `401` si non connecté et `403` si non autorisé, et aucun endpoint `DELETE /api/invoices/{id}` exposé."
+            },
+            "linked_chapters": [
+              "mod-backlog-specifications-c01"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Codifier chaque {{secret:règle de gestion (RG-XX)}} dans un référentiel central et la référencer depuis les User Stories (source unique).",
+          "Une {{secret:table de décision}} couvre exhaustivement les {{secret:2^k combinaisons}} de `k` conditions binaires sans trou ni contradiction.",
+          "Distinguer {{secret:authentification (qui — HTTP 401)}} et {{secret:autorisation (quels droits — HTTP 403)}}.",
+          "Une matrice {{secret:RBAC}} précise toujours les actions (CRUD + métier) **ET** la {{secret:portée (own / company / all)}}.",
+          "Appliquer le {{secret:moindre privilège}} (*deny by default*), la {{secret:séparation des tâches}} et le contrôle impératif {{secret:côté serveur (API)}}."
+        ],
+        "rules_to_remember": [
+          "Ne jamais exposer de suppression physique (`DELETE`) sur une {{secret:facture émise}} (émettre un avoir + archivage logique).",
+          "Masquer un bouton dans l'interface est de l'ergonomie, jamais de la {{secret:sécurité}}."
+        ],
+        "method_steps": [
+          "1. Extraire les calculs, contraintes et statuts dans le référentiel RG.",
+          "2. Modéliser toute règle ≥ 3 conditions par une table de décision (`2^k`).",
+          "3. Compléter la matrice RBAC sans cellule vide (portée + séparation des tâches) et tester les `403`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Artefact",
+            "Quand l'utiliser ?",
+            "Erreur évitée"
+          ],
+          "rows": [
+            [
+              "Référentiel `RG-XX`",
+              "{{secret:Calculs, formats, règles légales}}",
+              "Règles divergentes selon les écrans"
+            ],
+            [
+              "Table de décision",
+              "{{secret:≥ 3 conditions combinées (2^k)}}",
+              "Oubli d'un cas ou contradiction"
+            ],
+            [
+              "Machine à états",
+              "{{secret:Entité avec plusieurs statuts}}",
+              "Transition illogique (ex. Livrée → Brouillon)"
+            ],
+            [
+              "Matrice RBAC",
+              "{{secret:Application multi-rôles / multi-tenant}}",
+              "Faille de droits / fuite inter-clients"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Authentification (`401` — identité) ≠ Autorisation (`403` — permission).",
+          "Archivage logique (`is_active = false`) / avoir ≠ suppression physique (`DELETE`)."
+        ],
+        "professional_expectations": "Spécifier des règles métier sans zone grise et concevoir des matrices RBAC robustes prêtes à être traduites en Voters/middlewares API."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Règles de gestion, Tables de décision & RBAC",
+        "usage_note": "Référence rapide lors de la rédaction de spécifications fonctionnelles.",
+        "formulas_or_rules": [
+          "Table de décision binaire : Nombre de combinaisons = 2^k (k = nb de conditions Oui/Non)",
+          "HTTP 401 = non authentifié  |  HTTP 403 = authentifié mais non autorisé",
+          "Permission complète = Rôle + Ressource + Action (CRUD/métier) + Portée (own/company/all)"
+        ],
+        "procedures_checklists": [
+          "Audit RBAC express : [1] Aucune cellule vide (« — » si refusé) ? → [2] Portée multi-tenant précisée ? → [3] Séparation des tâches sur les validations financières ? → [4] Zéro `DELETE` sur factures/logs d'audit ? → [5] Contrôles prévus côté API ?"
+        ],
+        "thresholds_deadlines": [
+          "Compresser une table de décision avec des jokers (`—`) uniquement APRÈS avoir vérifié que les 2^k cas initiaux sont couverts."
+        ],
+        "decision_table": {
+          "headers": [
+            "Cas observé",
+            "Statut à spécifier"
+          ],
+          "rows": [
+            [
+              "Utilisateur anonyme sur route privée",
+              "HTTP 401 + redirection `/login`"
+            ],
+            [
+              "Utilisateur connecté accédant au dossier d'un autre client",
+              "HTTP 403 (ou 404 si volonté de masquer l'existence de l'ID)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bs-c04-guided",
+          "title": "Exercice guidé — Simplifier une table de décision sans rien oublier",
+          "enonce": "Dans la table de décision des frais de port NovaShop (section 2), observez les lignes `R2` et `R4`, puis `R6` et `R8`. Quelle compression pouvez-vous appliquer avec un joker `—` ?",
+          "hints": [
+            "Indice 1 : Si deux lignes donnent le même résultat et ne diffèrent que sur UNE condition, cette condition est indifférente."
+          ],
+          "expected_method": "Repérage des paires identiques → Remplacement par `—` → Vérification que le total de cas couverts reste 8.",
+          "detailed_correction": "- **`R2` + `R4` :** Zone FR = Oui, Poids ≤ 30 kg = Non → **Forfait palette (45 €)** *quel que soit le montant* (`Montant = —`, couvre 2 cas).\n- **`R6` + `R8` :** Zone FR = Non (UE), Poids ≤ 30 kg = Non → **Sur devis transport** *quel que soit le montant* (`Montant = —`, couvre 2 cas).\n- La table passe proprement de **8 lignes à 6 lignes** tout en continuant de couvrir exactement 100 % des 8 combinaisons."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bs-c04-auto",
+          "title": "Exercice autonome — Vérifier l'ordre de cumul de deux remises",
+          "enonce": "Un panier vaut **1 000,00 € HT**. Un client dispose d'une remise fidélité de **10 %** et d'un code promo de **5 %**. Calculez le montant net HT si la règle `RG-12` choisit un cumul **additif** vs un cumul **multiplicatif (en cascade)**. Pourquoi faut-il l'écrire explicitement dans le référentiel RG ?",
+          "detailed_correction": "- **Cumul additif (10 % + 5 % = 15 %) :** `1 000 × (1 − 0,15) =` **850,00 € HT** (remise = 150 €).\n- **Cumul multiplicatif (en cascade) :** `1 000 × 0,90 × 0,95 = 900 × 0,95 =` **855,00 € HT** (remise = 145 €, soit 14,5 %).\n- **Enjeu :** sans précision dans `RG-12`, l'écran panier (React) et la génération de facture (Symfony) risquent d'afficher un écart de 5,00 € — source immédiate de litiges clients et d'erreurs comptables."
+        },
+        "off_app_tp": {
+          "slug": "tp-bs-c04-matrice-rbac-lms",
+          "title": "TP Hors-Appli — Concevoir la matrice RBAC et les transitions d'une demande d'avoir",
+          "tools_required": [
+            "Excel / Notion / Markdown"
+          ],
+          "dataset_filename": "regles_avoirs_b2b_novashop.txt",
+          "business_brief": "Spécifiez le module « Litiges & Avoirs B2B » de NovaShop : 4 rôles (`Acheteur`, `Manager B2B`, `Agent SAV`, `DAF`), 3 ressources (`Litige`, `Pièce justificative`, `Avoir`), le cycle de vie du litige et une table de décision pour l'approbation (< 100 €, 100–1 000 €, > 1 000 €).",
+          "deliverables": [
+            "1. Un référentiel de 5 règles de gestion codifiées (`RG-01` à `RG-05`).",
+            "2. Une matrice RBAC complète (4 × 3 = 12 cellules) avec actions et portée.",
+            "3. La liste des transitions autorisées et interdites sur le statut `Litige`."
+          ],
+          "audit_checklist": [
+            "Seule la DAF (ou un seuil encadré) peut émettre un avoir > 1 000 € HT.",
+            "Aucune suppression physique sur `Avoir`."
+          ],
+          "solution_code": "Ressource | Acheteur   | Manager B2B     | Agent SAV        | DAF\n----------+------------+-----------------+------------------+-----------------\nLitige    | C, R (own) | C, R (company)  | R, U (assigned)  | R, Approve (all)\nPJ        | C, R (own) | C, R (company)  | R (assigned)     | R (all)\nAvoir     | —          | R (company)     | R (assigned)     | C, R, Export (all)",
+          "storytelling_restitution": "Une page unique combinant `RG`, table de décision et matrice RBAC remplace 15 pages de prose et sécurise directement la conception des Voters backend et des tests `403`."
+        }
+      }
+    },
+    {
+      "slug": "mod-backlog-specifications-c05",
+      "code": "Chapitre 5",
+      "title": "Priorisation de backlog (MoSCoW, Valeur/Effort, Kano, WSJF) et TP synthèse",
+      "order": 5,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-11",
+      "source_reference": "DSDM Agile Project Framework (règle MoSCoW), modèle de Noriaki Kano (1984), The Principles of Product Development Flow (Donald Reinertsen — Cost of Delay & WSJF), SAFe 6.0.",
+      "introduction": {
+        "position_dans_module": "Module Spécifications & Backlog / Chapitre 5 — Quand toutes les directions affirment que leur demande est « priorité n°1 urgente », le BA / PO s'appuie sur des grilles objectives de priorisation pour maximiser la valeur économique livrée tôt — puis assemble un backlog complet dans le TP synthèse.",
+        "objectives": [
+          "Appliquer la méthode MoSCoW en respectant les quotas d'effort recommandés (DSDM : ~60 % Must max).",
+          "Positionner des fonctionnalités sur la matrice Valeur / Effort (Quick Wins, Projets majeurs, Fill-ins, À écarter).",
+          "Utiliser le modèle de Kano pour équilibrer attributs obligatoires, de performance et d'enchantement.",
+          "Calculer et classer des items de backlog avec le score WSJF (Cost of Delay / Job Size)."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 : Exigences, User Stories INVEST, Gherkin et règles de gestion."
+        ],
+        "utilite_pratique_et_metier": "La priorisation est l'art de dire « pas maintenant » avec des arguments économiques transparents. Ordonner un backlog par **WSJF** plutôt que par la voix la plus forte en réunion (*HiPPO — Highest Paid Person's Opinion*) augmente nettement la valeur cumulée délivrée à capacité égale.",
+        "plan": [
+          "1. MoSCoW (et la règle des 60/20/20) et matrice Valeur / Effort",
+          "2. Modèle de Kano : comprendre la satisfaction client non linéaire",
+          "3. Priorisation économique par WSJF (Cost of Delay / Taille) + TP synthèse"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "methode-moscow-dsdm",
+          "term": "Méthode MoSCoW (et repère 60/20/20)",
+          "en": "MoSCoW Prioritization",
+          "simple_definition": "Classement simple en 4 catégories : Indispensable (Must), Important (Should), Souhaitable (Could) et Exclu pour cette version (Won't).",
+          "technical_definition": "Technique de priorisation issue de **DSDM** : **M**ust have (vital, sans quoi la livraison échoue ou est illégale), **S**hould have (très important mais contournement temporaire possible), **C**ould have (confort / gain secondaire facilement déportable) et **W**on't have *this time* (explicitement hors périmètre de cette release). Pour préserver une vraie marge d'ajustement à date fixe, DSDM recommande comme repère **~60 % max de l'effort en Must**, ~20 % en Should et ~20 % en Could.",
+          "example": "Si un backlog de 100 SP contient 95 SP de `Must have`, le moindre aléa de 10 % fait échouer la release ; ramener les `Must` à ≤ 60 SP crée un tampon de périmètre naturel.",
+          "confusion_a_eviter": "`Won't have` signifie « pas dans *cette* version », pas forcément « abandonné à jamais » — mais l'écrire explicitement évite les malentendus en fin de projet."
+        },
+        {
+          "slug": "matrice-valeur-effort",
+          "term": "Matrice Valeur / Effort",
+          "en": "Value vs Effort Matrix",
+          "simple_definition": "Graphique à 4 cases qui oppose ce qu'une fonctionnalité rapporte (Valeur) à ce qu'elle coûte à construire (Effort) pour repérer vite les gains rapides (*Quick Wins*).",
+          "technical_definition": "Matrice 2×2 délimitant 4 quadrants : **Quick Wins** (Forte valeur, Faible effort → faire immédiatement), **Projets majeurs / Big Bets** (Forte valeur, Fort effort → découper et planifier soigneusement), **Fill-ins** (Faible valeur, Faible effort → combler un creux si pertinent) et **Money Pits / À éviter** (Faible valeur, Fort effort → écarter ou repenser).",
+          "example": "Ajouter un bouton « Retélécharger PDF » (forte baisse d'appels SAV, 2 SP) est un **Quick Win** ; construire un moteur de négociation tarifaire IA sur mesure (valeur incertaine, 55 SP) est un **Big Bet / À différer**.",
+          "confusion_a_eviter": "Confondre « faible effort » avec « prioritaire » : enchaîner 10 *Fill-ins* faciles ne fait pas avancer la stratégie autant que 2 vrais *Quick Wins* ou un *Big Bet* découpé."
+        },
+        {
+          "slug": "modele-de-kano",
+          "term": "Modèle de Kano (Noriaki Kano)",
+          "en": "Kano Model",
+          "simple_definition": "Grille montrant que toutes les fonctionnalités n'influencent pas la satisfaction client de la même manière : certaines sont dues d'office (si absentes, colère), d'autres proportionnelles, d'autres créent un effet « waouh ».",
+          "technical_definition": "Classification de N. Kano (1984) en catégories majeures : **Obligatoires / Basiques** (*Must-be* : leur absence crée une forte insatisfaction, leur présence au-delà du attendu n'enchante pas — ex. une facture sans erreur de TVA), **Proportionnelles / Performance** (*One-dimensional* : plus c'est bon, plus le client est satisfait — ex. vitesse de livraison) et **Attractives / Enchantement** (*Delighters* : inattendues, forte différenciation, mais tendent à devenir basiques avec le temps). S'y ajoutent les attributs *Indifférents* et *Rejetés*.",
+          "example": "En 2010, le suivi colis sur carte en temps réel était un *Delighter* ; aujourd'hui c'est presque un *Basique* attendu par tout acheteur.",
+          "confusion_a_eviter": "Investir tout le budget dans des *Delighters* (ex. animations 3D) alors que des *Basiques* (connexion fiable, calcul TVA juste) sont cassés provoque le départ des clients."
+        },
+        {
+          "slug": "wsjf-cost-of-delay",
+          "term": "WSJF (Weighted Shortest Job First) & Coût du délai",
+          "en": "WSJF & Cost of Delay",
+          "simple_definition": "Formule qui classe en premier les fonctionnalités qui coûtent le plus cher à attendre *et* qui sont les plus rapides à livrer.",
+          "technical_definition": "Issue des travaux de Donald Reinertsen et popularisée par SAFe : **`WSJF = Cost of Delay (CoD) / Job Size`** (ou *Job Duration*), évalué en relatif (Fibonacci `1, 2, 3, 5, 8, 13, 20`) colonne par colonne. Le **Coût du délai (`CoD`)** additionne 3 composantes : **Valeur métier / utilisateur** (`BV`) + **Criticité temporelle** (`TC` — perte si on livre tard, échéance légale) + **Réduction de risque / création d'opportunité** (`RR/OE`). On livre en priorité le **WSJF le plus élevé**.",
+          "example": "Feature C (`CoD = 26`, `Size = 2` → **WSJF = 13,0**) passe *avant* Feature B (`CoD = 18`, `Size = 8` → **WSJF = 2,25**).",
+          "confusion_a_eviter": "En WSJF, il faut comparer les items **relativement par colonne** (attribuer au moins un `1` à l'item le plus faible de chaque colonne) pour éviter que tout soit noté `13` partout."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-backlog-specifications-c05",
+        "title": "Quiz de validation — MoSCoW, Kano & WSJF",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bs-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Calcul du score WSJF",
+            "prompt": "Une Feature obtient en cotation relative : Valeur métier = **13**, Criticité temporelle = **8**, Réduction de risque = **5**, et Taille (Job Size) = **5**. Calculez son score **WSJF** (`(BV + TC + RR) / Size`, arrondi à 0,1 près).",
+            "formula_config": {
+              "formula": "(bv + tc + rr) / size",
+              "variables": {
+                "bv": 13,
+                "tc": 8,
+                "rr": 5,
+                "size": 5
+              },
+              "unit": "",
+              "tolerance": 0.05,
+              "decimals": 1
+            },
+            "answer": 5.2,
+            "explanation_correct": "Cost of Delay = 13 + 8 + 5 = 26. WSJF = 26 / 5 = **5,2**."
+          },
+          {
+            "slug": "q-bs-c05-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Classement WSJF entre 2 Features",
+            "prompt": "À capacité égale, quelle Feature devez-vous lancer **en premier** selon WSJF ?\n- **Feature X :** Coût du délai = 20, Taille = 8\n- **Feature Y :** Coût du délai = 15, Taille = 3",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Feature Y (WSJF = 5,0 contre 2,5 pour X) : livrée vite, elle commence à rapporter beaucoup plus tôt"
+              },
+              {
+                "key": "B",
+                "label": "Feature X car son Coût du délai brut (20) est supérieur à 15"
+              },
+              {
+                "key": "C",
+                "label": "Les deux en parallèle à mi-temps"
+              },
+              {
+                "key": "D",
+                "label": "Impossible à comparer sans connaître les salaires"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "WSJF(Y) = 15 / 3 = **5,0** > WSJF(X) = 20 / 8 = **2,5**. Livrer Y en 3 semaines évite de subir 8 semaines de coût du délai sur Y pendant qu'on construit X.",
+            "distractor_explanations": {
+              "B": "Ignorer la taille conduit à bloquer le flux sur de gros chantiers.",
+              "C": "Le multitâche retarde la livraison des deux Features (loi de Little).",
+              "D": "WSJF fonctionne en cotation relative sans salaire."
+            }
+          },
+          {
+            "slug": "q-bs-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Repère DSDM sur MoSCoW",
+            "prompt": "Dans la méthode **MoSCoW**, quel est le plafond indicatif recommandé par DSDM pour la part de l'effort total consacrée aux éléments **Must have** afin de garder une marge de manœuvre à date fixe ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Environ 60 % maximum (~20 % Should, ~20 % Could)"
+              },
+              {
+                "key": "B",
+                "label": "100 % pour montrer que tout est sérieux"
+              },
+              {
+                "key": "C",
+                "label": "10 % maximum"
+              },
+              {
+                "key": "D",
+                "label": "90 % Must et 10 % Won't"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Plafonner les `Must` autour de 60 % assure que même en cas d'aléa important, les fonctionnalités vitales sont livrées à la date prévue (en déportant des `Could` puis `Should`).",
+            "distractor_explanations": {
+              "B": "Si tout est Must, rien n'est priorisé et tout retard fait échouer la release.",
+              "C": "Trop bas pour constituer un incrément viable.",
+              "D": "Laisse une marge d'ajustement quasi nulle."
+            }
+          },
+          {
+            "slug": "q-bs-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Vérification d'équilibre MoSCoW",
+            "prompt": "Un backlog de release compte : Must = 120 SP, Should = 40 SP, Could = 30 SP, Won't (hors release) = 25 SP. En calculant sur le périmètre **inclus dans la release** (Must + Should + Could = 190 SP), quel pourcentage (arrondi à 0,1 % près) représentent les `Must` ?",
+            "formula_config": {
+              "formula": "must / (must + should + could) * 100",
+              "variables": {
+                "must": 120,
+                "should": 40,
+                "could": 30
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 63.2,
+            "explanation_correct": "120 / (120 + 40 + 30) × 100 = 120 / 190 × 100 ≈ **63,2 %** (légèrement au-dessus du repère des 60 % : challenger un ou deux Must pour sécuriser la date)."
+          },
+          {
+            "slug": "q-bs-c05-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Modèle de Kano — Attribut basique",
+            "prompt": "Dans le **modèle de Kano**, comment classe-t-on l'exactitude du calcul de la TVA sur une facture B2B (aucun client ne vous félicite quand elle est juste, mais tous sont furieux si elle est fausse) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Attribut obligatoire / basique (Must-be)"
+              },
+              {
+                "key": "B",
+                "label": "Attribut attractif / d'enchantement (Delighter)"
+              },
+              {
+                "key": "C",
+                "label": "Attribut indifférent"
+              },
+              {
+                "key": "D",
+                "label": "Attribut proportionnel de luxe"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un attribut *Must-be* ne génère pas de sur-satisfaction lorsqu'il fonctionne, mais provoque une insatisfaction critique s'il fait défaut.",
+            "distractor_explanations": {
+              "B": "Un *Delighter* crée une bonne surprise inattendue sans mécontenter s'il est absent.",
+              "C": "Les clients ne sont évidemment pas indifférents à une erreur fiscale.",
+              "D": "Terme non issu de Kano."
+            }
+          },
+          {
+            "slug": "q-bs-c05-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Matrice Valeur / Effort — Quick Win",
+            "prompt": "Dans la matrice Valeur / Effort, quel quadrant doit généralement être livré en toute priorité ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Forte valeur / Faible effort (Quick Wins)"
+              },
+              {
+                "key": "B",
+                "label": "Faible valeur / Fort effort (Money Pits)"
+              },
+              {
+                "key": "C",
+                "label": "Faible valeur / Faible effort (Fill-ins)"
+              },
+              {
+                "key": "D",
+                "label": "Toujours les projets demandés par la personne la plus gradée (HiPPO)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les *Quick Wins* maximisent le retour sur investissement immédiat et créent de l'adhésion tôt.",
+            "distractor_explanations": {
+              "B": "À éviter ou repenser radicalement.",
+              "C": "Secondaires face aux Quick Wins et Big Bets stratégiques.",
+              "D": "Le biais HiPPO est précisément ce que la priorisation objective corrige."
+            }
+          },
+          {
+            "slug": "q-bs-c05-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Évolution temporelle dans le modèle de Kano",
+            "prompt": "Vrai ou Faux : Dans le modèle de Kano, les attributs sont figés définitivement : un *Delighter* (enchantement) reste toujours un *Delighter* même 10 ans plus tard.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Avec l'habitude et la concurrence, les *Delighters* d'hier deviennent les attributs de performance puis les *Basiques* d'aujourd'hui (ex. suivi colis, paiement mobile).",
+            "distractor_explanations": {
+              "vrai": "Les attentes utilisateurs glissent continuellement vers le haut."
+            }
+          },
+          {
+            "slug": "q-bs-c05-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Limite éthique / pratique du WSJF",
+            "prompt": "Quel risque existe si une équipe classe son backlog **mécaniquement** par WSJF sans regard critique ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Reporter indéfiniment de gros chantiers structurants (dénominateur `Size` élevé) : il faut d'abord les découper en plus petites tranches et prendre en compte les dépendances techniques"
+              },
+              {
+                "key": "B",
+                "label": "Lancer uniquement les fonctionnalités les plus lentes"
+              },
+              {
+                "key": "C",
+                "label": "Oublier d'évaluer la criticité temporelle"
+              },
+              {
+                "key": "D",
+                "label": "Interdire le recours à la suite de Fibonacci"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "WSJF incite justement à *découper* les gros sujets pour faire baisser leur dénominateur `Size`, mais il reste une aide à la décision (les prérequis techniques et engagements légaux s'imposent).",
+            "distractor_explanations": {
+              "B": "Au contraire, WSJF favorise les items courts.",
+              "C": "La criticité temporelle est l'une des 3 composantes du numérateur CoD.",
+              "D": "WSJF utilise couramment Fibonacci."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. MoSCoW (60/20/20) et matrice Valeur / Effort",
+            "level": "Fondamentaux — Priorisation rapide",
+            "explanation": "Prioriser consiste à **ordonner** (une liste stricte `1, 2, 3, 4...`), pas à étiqueter 80 % des tickets « Haute priorité ». Deux méthodes suffisent souvent pour démarrer un atelier avec des métiers non techniques :\n\n- **{{terme:methode-moscow-dsdm|MoSCoW (repère DSDM)}} :**\n  - **M — Must have (~60 % max de l'effort release) :** indispensable / légal / sécurité ; sans lui, pas de lancement.\n  - **S — Should have (~20 %) :** important, mais contournement manuel acceptable quelques semaines.\n  - **C — Could have (~20 %) :** confort / amélioration appréciable ; première variable d'ajustement en cas de retard.\n  - **W — Won't have *(this time)* :** explicitement exclu de cette version pour fermer les débats.\n- **{{terme:matrice-valeur-effort|Matrice Valeur / Effort}} :** placer visuellement les post-its en 4 quadrants : **Quick Wins** (haute valeur, faible effort → faire tout de suite), **Projets majeurs / Big Bets** (haute valeur, fort effort → découper avec SPIDR), **Fill-ins** (basse valeur, faible effort → à la marge) et **À écarter** (basse valeur, fort effort).",
+            "linked_chapters": [
+              "mod-backlog-specifications-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Modèle de Kano : équilibrer basiques, performance et différenciation",
+            "level": "Produit — Satisfaction client",
+            "explanation": "Le **{{terme:modele-de-kano|modèle de Kano}}** rappelle qu'un produit réussi ne peut pas être composé uniquement de fonctionnalités « originales ». Un backlog équilibré sécurise d'abord :\n1. **Les Basiques (*Must-be*)** — ex. TVA exacte, factures téléchargeables, connexion fiable (sinon rejet immédiat).\n2. **La Performance (*One-dimensional*)** — ex. temps de chargement, nombre de filtres utiles, délai de traitement SAV.\n3. **1 ou 2 Attractifs (*Delighters*)** ciblés — ex. pré-remplissage intelligent d'un réachat habituel — pour se démarquer de la concurrence.\n\nLes éléments jugés *Indifférents* par les utilisateurs (souvent demandés en interne par habitude) sont éliminés pour économiser de la maintenance.",
+            "linked_chapters": [
+              "mod-backlog-specifications-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Arbitrage économique par WSJF (Cost of Delay / Job Size)",
+            "level": "Avancé — Arbitrage objectif",
+            "explanation": "Lorsque plusieurs parties prenantes se disputent la priorité de leurs *Features* ou *User Stories*, la formule **{{terme:wsjf-cost-of-delay|WSJF}}** (Donald Reinertsen / SAFe) apporte un arbitrage économique transparent :\n\n`WSJF = Cost of Delay / Job Size = (Business Value + Time Criticality + Risk Reduction / Opp. Enablement) / Job Size`\n\n**Méthode de cotation :** utiliser la suite de Fibonacci (`1, 2, 3, 5, 8, 13, 20`) **colonne par colonne**, en plaçant d'abord au moins un `1` sur l'item le plus faible de chaque colonne.",
+            "table": {
+              "title": "Exemple de matrice WSJF — Arbitrage trimestriel NovaShop",
+              "headers": [
+                "Feature",
+                "Valeur (BV)",
+                "Urgence (TC)",
+                "Risque/Opp. (RR)",
+                "CoD (somme)",
+                "Taille (Size)",
+                "WSJF",
+                "Rang"
+              ],
+              "rows": [
+                [
+                  "F-C : Correctif conformité XML fiscal",
+                  "5",
+                  "13",
+                  "8",
+                  "26",
+                  "2",
+                  "**13,00**",
+                  "1"
+                ],
+                [
+                  "F-A : Téléchargement PDF autonome",
+                  "8",
+                  "8",
+                  "5",
+                  "21",
+                  "3",
+                  "**7,00**",
+                  "2"
+                ],
+                [
+                  "F-D : Circuit approbation manager",
+                  "8",
+                  "5",
+                  "3",
+                  "16",
+                  "5",
+                  "**3,20**",
+                  "3"
+                ],
+                [
+                  "F-B : Moteur de recommandation IA",
+                  "13",
+                  "3",
+                  "2",
+                  "18",
+                  "8",
+                  "**2,25**",
+                  "4"
+                ]
+              ]
+            },
+            "case_study": {
+              "title": "Lecture de l'arbitrage WSJF NovaShop",
+              "enonce": "Bien que le moteur IA (`F-B`) ait la plus forte Valeur métier faciale (`BV = 13`), il termine **4e et dernier** (`WSJF = 2,25`). Pourquoi cet ordre est-il rationnel économiquement ?",
+              "correction_detaillee": "Parce que `F-C` (échéance légale + risque d'amende, `Size = 2`) et `F-A` (réduction immédiate des appels SAV, `Size = 3`) demandent ensemble seulement `5` unités de taille (moins que `F-B` seul = `8`) et commencent à éviter des coûts importants beaucoup plus tôt. Pour faire remonter `F-B`, l'équipe devra la **découper** en un MVP plus petit (`Size = 2` ou `3`)."
+            },
+            "linked_chapters": [
+              "mod-backlog-specifications-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:MoSCoW}} classe en Must, Should, Could et Won't (*this time*), avec le repère DSDM de {{secret:~60 % max d'effort en Must}}.",
+          "La {{secret:matrice Valeur / Effort}} met en avant les {{secret:Quick Wins}} (forte valeur, faible effort) et écarte les *Money Pits*.",
+          "Le {{secret:modèle de Kano}} distingue attributs {{secret:basiques (Must-be)}}, de {{secret:performance}} et d'{{secret:enchantement (Delighters)}} (qui glissent avec le temps).",
+          "Formule économique : {{secret:WSJF = (Business Value + Time Criticality + Risk Reduction) / Job Size}}.",
+          "WSJF se cote en {{secret:relatif colonne par colonne}} (Fibonacci) et se traite du score le {{secret:plus élevé au plus bas}}."
+        ],
+        "rules_to_remember": [
+          "Prioriser signifie arbitrer un {{secret:ordre unique (1, 2, 3...)}} pour lutter contre le biais *HiPPO*.",
+          "Si une Feature stratégique obtient un WSJF bas à cause de sa taille, la {{secret:découper}} au lieu de tricher sur les notes."
+        ],
+        "method_steps": [
+          "1. Filtrer les *Won't have* et vérifier l'équilibre MoSCoW (~60/20/20).",
+          "2. S'assurer que tous les *Basiques* (Kano) sont couverts.",
+          "3. Départager l'ordre d'exécution avec la matrice Valeur/Effort ou le score WSJF."
+        ],
+        "summary_table": {
+          "headers": [
+            "Méthode",
+            "Complexité",
+            "Meilleur contexte d'usage"
+          ],
+          "rows": [
+            [
+              "MoSCoW",
+              "{{secret:Faible}}",
+              "Sécuriser un périmètre de release / MVP à date fixe"
+            ],
+            [
+              "Valeur / Effort",
+              "{{secret:Faible}}",
+              "Atelier rapide de triage d'idées / Quick Wins"
+            ],
+            [
+              "Kano",
+              "{{secret:Moyenne}}",
+              "Équilibrer satisfaction client et différenciation produit"
+            ],
+            [
+              "WSJF",
+              "{{secret:Moyenne à élevée}}",
+              "Arbitrer objectivement plusieurs sponsors / Epics / Features"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Prioriser en `Won't have` (exclu de *cette* version) ≠ supprimer définitivement l'idée.",
+          "WSJF = score d'aide à la décision ≠ règle aveugle ignorant les dépendances techniques."
+        ],
+        "professional_expectations": "Animer un atelier de priorisation tendu et obtenir l'adhésion des sponsors grâce à des critères transparents (MoSCoW / WSJF)."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Méthodes de priorisation",
+        "usage_note": "Formules et repères pour arbitrer un Product Backlog.",
+        "formulas_or_rules": [
+          "MoSCoW (DSDM) : ≤ 60 % Must | ~20 % Should | ~20 % Could  (sur périmètre inclus)",
+          "Cost of Delay (CoD) = Business Value + Time Criticality + Risk Reduction / Opp. Enablement",
+          "WSJF = CoD / Job Size  (plus le score est élevé, plus l'item passe tôt)"
+        ],
+        "procedures_checklists": [
+          "Atelier WSJF en 30 min : [1] Présenter 5 à 10 items → [2] Coter BV en relatif (poser au moins un `1`) → [3] Idem TC → [4] Idem RR/OE → [5] Récupérer `Size` auprès des Devs → [6] Trier par WSJF décroissant et vérifier les dépendances."
+        ],
+        "thresholds_deadlines": [
+          "Alerte rouge MoSCoW : si les `Must have` dépassent 70–75 % de la capacité, la date de livraison est exposée dès le premier imprévu."
+        ],
+        "decision_table": {
+          "headers": [
+            "Réaction d'un sponsor",
+            "Réponse BA / PO"
+          ],
+          "rows": [
+            [
+              "« Tout mon périmètre est Must have ! »",
+              "« Si on devait absolument lancer 2 semaines plus tôt pour raison légale, laquelle de ces 2 fonctions retirerait-on en premier ? »"
+            ],
+            [
+              "« Mon projet vaut 13 en valeur, il doit passer 1er ! »",
+              "Montrer le ratio WSJF et proposer de découper un premier incrément de taille 3"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bs-c05-guided",
+          "title": "Exercice guidé — Classer 3 User Stories par WSJF",
+          "enonce": "Calculez le CoD, le WSJF (arrondi à 0,1) et le rang de ces 3 Stories :\n- **S-1 :** BV=8, TC=5, RR=3, Size=2\n- **S-2 :** BV=13, TC=5, RR=3, Size=5\n- **S-3 :** BV=5, TC=8, RR=8, Size=3",
+          "hints": [
+            "Indice 1 : Additionnez d'abord BV + TC + RR pour chaque ligne, puis divisez par Size."
+          ],
+          "expected_method": "Calcul CoD → Division par Size → Tri décroissant.",
+          "detailed_correction": "- **S-1 :** CoD = 16, Size = 2 → **WSJF = 8,0** → **Rang 1**.\n- **S-3 :** CoD = 21, Size = 3 → **WSJF = 7,0** → **Rang 2**.\n- **S-2 :** CoD = 21, Size = 5 → **WSJF = 4,2** → **Rang 3**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bs-c05-auto",
+          "title": "Exercice autonome — Rééquilibrer un backlog surchargé en Must",
+          "enonce": "Votre équipe dispose de **50 SP** pour la Release 1. Le backlog initial contient **44 SP** en `Must` et **16 SP** en `Should` (0 `Could`). Expliquez le risque, calculez la cible maximale recommandée de `Must` (règle 60 %) et expliquez comment négocier avec les métiers.",
+          "detailed_correction": "- **Situation :** `44 / 50 = 88 %` de la capacité engagée en `Must` (et même dépassement total de 60 SP > 50 SP !). Un seul imprévu de 15 % fait rater le lancement.\n- **Cible DSDM (60 % de 50 SP) :** **30 SP max en `Must`**, ~10 SP en `Should`, ~10 SP en `Could`.\n- **Négociation :** questionner les contournements manuels possibles (ce qui a un contournement temporaire devient `Should`) et redécouper les Stories `Must` via SPIDR pour reporter leurs options secondaires en `Could` / `Won't`."
+        },
+        "off_app_tp": {
+          "slug": "tp-bs-c05-backlog-complet",
+          "title": "TP Hors-Appli (Synthèse Module) — Backlog complet : 2 Epics, 8 User Stories, RG, RBAC & Gherkin",
+          "tools_required": [
+            "Excel / Notion / VS Code (fichier `.feature`)"
+          ],
+          "dataset_filename": "tp_backlog_8_stories_portail_b2b.csv",
+          "business_brief": "Assemblez le backlog priorisé de la Release 1 du portail B2B NovaShop (**2 Epics**, **8 User Stories**, total **31 SP** en Fibonacci) :\n- **Epic E1 — Factures autonomes :** `US-01` Liste factures 24m (Must; BV=8, TC=13, RR=8, SP=5) | `US-02` Téléchargement PDF sécurisé (Must; BV=8, TC=13, RR=5, SP=3) | `US-03` Blocage IDOR multi-tenant (Must; BV=5, TC=8, RR=8, SP=3) | `US-04` Filtre par statut & date (Should; BV=5, TC=3, RR=2, SP=2)\n- **Epic E2 — Commandes & approbations :** `US-05` Soumission + seuil 2 000 € (Must; BV=13, TC=8, RR=5, SP=5) | `US-06` Approbation manager (Should; BV=8, TC=5, RR=3, SP=5) | `US-07` Export CSV mensuel (Could; BV=3, TC=2, RR=2, SP=3) | `US-08` Thème sombre portail (Could; BV=2, TC=1, RR=1, SP=5).\nNote : `US-03` est aussi une dépendance de sécurité de `US-02`.",
+          "deliverables": [
+            "1. Vérifier l'équilibre MoSCoW (% de SP en Must / Should / Could par rapport aux 31 SP).",
+            "2. Calculer le CoD et le WSJF de chaque User Story et produire l'ordre final d'exécution (en tenant compte de la dépendance `US-03` → `US-02`).",
+            "3. Rédiger 3 User Stories complètes au format Connextra + 3 règles de gestion (`RG-01` à `RG-03`) + 1 matrice RBAC simplifiée.",
+            "4. Rédiger un fichier Gherkin (`.feature`) pour `US-05` avec `Plan du scénario` aux bornes de `2 000,00 € HT`."
+          ],
+          "audit_checklist": [
+            "Total = 31 SP | Must = 16 SP (51,6 % ≤ 60 %) | Should = 7 SP (22,6 %) | Could = 8 SP (25,8 %).",
+            "Les scores WSJF correspondent au tableau corrigé et la dépendance technique/sécurité place `US-03` avant ou avec `US-02`."
+          ],
+          "solution_code": "=== CORRIGÉ MO-S-CO-W & WSJF (TOTAL = 31 SP) ===\nRépartition MoSCoW : Must = 16 SP (51,6 %) | Should = 7 SP (22,6 %) | Could = 8 SP (25,8 %) -> ÉQUILIBRÉ (≤ 60 % Must)\n\nRang WSJF | ID    | MoSCoW | BV | TC | RR | CoD | SP | WSJF\n----------+-------+--------+----+----+----+-----+----+------\n    1     | US-02 | Must   |  8 | 13 |  5 |  26 |  3 | 8,67  (dépend de US-03 sécu!)\n    2     | US-03 | Must   |  5 |  8 |  8 |  21 |  3 | 7,00  -> livrer EN 1ER ou couplé à US-02\n    3     | US-01 | Must   |  8 | 13 |  8 |  29 |  5 | 5,80\n    4     | US-05 | Must   | 13 |  8 |  5 |  26 |  5 | 5,20\n    5     | US-04 | Should |  5 |  3 |  2 |  10 |  2 | 5,00\n    6     | US-06 | Should |  8 |  5 |  3 |  16 |  5 | 3,20\n    7     | US-07 | Could  |  3 |  2 |  2 |   7 |  3 | 2,33\n    8     | US-08 | Could  |  2 |  1 |  1 |   4 |  5 | 0,80",
+          "storytelling_restitution": "Avec 51,6 % de Must have (16 SP), la Release 1 dispose d'une marge de sécurité confortable. Le classement WSJF démontre immédiatement pourquoi le thème sombre (0,80) passe en dernier et comment une contrainte de sécurité (`US-03`) ajuste pragmatiquement le tri mathématique pur (`US-02`)."
+        }
+      }
+    }
+  ]
+}

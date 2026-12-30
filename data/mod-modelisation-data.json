@@ -1,0 +1,2521 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "business-analyst",
+    "data-analyst",
+    "data-engineer"
+  ],
+  "module_slug": "mod-modelisation-data",
+  "module_code": "Module DA2 / BA4 / DE2",
+  "module_title": "Modélisation & Architecture des données (OLTP / OLAP, Star Schema & SCD)",
+  "statut": "obligatoire",
+  "pole": "Fondamentaux Data & Architecture",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, catalogue de 4 200 références, base de production PostgreSQL + futur Data Warehouse analytique)",
+    "project_context": "Modélisation propre des nouvelles tables transactionnelles (OLTP) et conception du premier schéma en étoile décisionnel (OLAP) pour fiabiliser les calculs de chiffre d'affaires, de marge et d'historique clients/prix.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Acquisition)",
+      "Karim Benali (Product Owner / Référent métier B2B)",
+      "Sophie Laurent (Directrice Administrative et Financière — Exactitude du CA & des marges)",
+      "Thomas Girard (Lead Data Engineer & Architecte SI)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-modelisation-data-c01",
+      "code": "Chapitre 1",
+      "title": "Modélisation relationnelle : MCD (Merise), clés PK/FK, cardinalités et tables de jonction",
+      "order": 1,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "Modèle relationnel (Edgar F. Codd, 1970), méthode Merise (MCD / MLD / MPD), notation Crow's Foot (pied-de-corbeau), documentation PostgreSQL.",
+      "introduction": {
+        "position_dans_module": "Module Modélisation & Architecture / Chapitre 1 — Comprendre comment sont reliées les tables d'une base relationnelle (entités, clés, cardinalités) avant d'écrire des jointures SQL ou de rédiger des spécifications de données.",
+        "objectives": [
+          "Distinguer les trois niveaux d'abstraction de la modélisation : MCD (conceptuel), MLD (logique) et MPD (physique).",
+          "Choisir une clé primaire (PK — naturelle vs technique / UUID / auto-incrément) et relier les tables via des clés étrangères (FK).",
+          "Lire et traduire les cardinalités 1:1, 1:N et N:N (notations Merise et Crow's Foot).",
+          "Résoudre systématiquement une relation N:N en créant une table de jonction (associative) portant les attributs de la relation."
+        ],
+        "prerequisites": [
+          "Module 1 : Qualité des données (unicité) et dictionnaire de données."
+        ],
+        "utilite_pratique_et_metier": "Lire un schéma de base de données est un prérequis partagé : le BA s'en sert pour vérifier les règles de gestion, le Data Analyst pour éviter d'exploser ses totaux lors d'une jointure, et le Data Engineer pour garantir l'intégrité référentielle.",
+        "plan": [
+          "1. Les 3 niveaux de modélisation : MCD, MLD et MPD",
+          "2. Clés primaires (PK), clés étrangères (FK) et intégrité référentielle",
+          "3. Cardinalités (1:1, 1:N, N:N) et tables de jonction"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "mcd-mld-mpd-merise",
+          "term": "MCD, MLD et MPD (niveaux de modélisation)",
+          "en": "Conceptual, Logical & Physical Data Models",
+          "simple_definition": "Trois étapes de dessin d'une base de données, de la plus simple pour discuter avec le métier (MCD) jusqu'au script SQL prêt à exécuter sur un serveur précis (MPD).",
+          "technical_definition": "**MCD (Conceptuel) :** représente les entités métier, attributs et associations indépendamment de l'informatique. **MLD (Logique) :** traduit le MCD en tables relationnelles avec clés PK/FK et éclatement des relations N:N. **MPD (Physique) :** adapte le MLD à un SGBD précis (types `UUID`, `NUMERIC(10,2)`, `TIMESTAMPTZ`, index, contraintes `CHECK`, partitionnement).",
+          "example": "L'entité conceptuelle `Client` (MCD) devient la relation `client(id_client PK, email UNIQUE, raison_sociale)` (MLD), puis `CREATE TABLE client (...)` en PostgreSQL (MPD).",
+          "confusion_a_eviter": "Présenter un MPD rempli de types SQL et d'index techniques à une directrice marketing pour valider une règle métier : en atelier, restez au niveau MCD."
+        },
+        {
+          "slug": "cle-primaire-pk-substitut",
+          "term": "Clé primaire (PK) : naturelle vs technique (surrogate)",
+          "en": "Primary Key (Natural vs Surrogate Key)",
+          "simple_definition": "Colonne (ou combinaison de colonnes) qui identifie de façon unique et permanente chaque ligne d'une table, sans jamais être vide ni en double.",
+          "technical_definition": "Contrainte d'entité imposant `UNIQUE` + `NOT NULL`. Une **clé naturelle** provient du métier (ex. email, code ISO pays `'FR'`, SIRET). Une **clé technique (*surrogate key*)** est générée par le système sans signification métier (ex. `BIGINT` auto-incrémenté ou **UUID v7** ordonnable temporellement). On peut aussi définir une **clé composite** (plusieurs colonnes).",
+          "example": "Chez NovaShop, la table `clients` utilise `client_id` (UUID v7, immuable) comme clé primaire plutôt que `email` (qui peut changer si le client change d'adresse !), tout en posant une contrainte `UNIQUE` sur `email`.",
+          "confusion_a_eviter": "Utiliser une donnée personnelle modifiable (nom, email, téléphone) comme clé primaire propagée dans 15 autres tables rend toute mise à jour pénible et risquée."
+        },
+        {
+          "slug": "cle-etrangere-integrite",
+          "term": "Clé étrangère (FK) & intégrité référentielle",
+          "en": "Foreign Key & Referential Integrity",
+          "simple_definition": "Colonne qui pointe vers la clé primaire d'une autre table pour relier deux objets, en empêchant de référencer un identifiant qui n'existe pas.",
+          "technical_definition": "Contrainte garantissant que chaque valeur non nulle d'une colonne `FK` dans la table enfant correspond exactement à une valeur `PK` existante dans la table parent (zéro ligne orpheline). En cas de suppression du parent, on choisit explicitement le comportement : `RESTRICT` / `NO ACTION` (bloquer), `CASCADE` (supprimer les enfants) ou `SET NULL`.",
+          "example": "`commandes.client_id` référence `clients.client_id` avec `ON DELETE RESTRICT` : impossible de supprimer physiquement un client qui possède des commandes facturées.",
+          "confusion_a_eviter": "Poser `ON DELETE CASCADE` par automatisme sur `commandes.client_id` : supprimer un compte client effacerait silencieusement tout son historique comptable !"
+        },
+        {
+          "slug": "cardinalites-table-jonction",
+          "term": "Cardinalités (1:1, 1:N, N:N) et table de jonction",
+          "en": "Cardinalities & Junction (Bridge) Table",
+          "simple_definition": "Chiffres indiquant combien de fois un objet peut être relié à un autre (un seul ? plusieurs ? zéro ?). Dès que c'est « plusieurs des deux côtés » (N:N), on ajoute une table intermédiaire.",
+          "technical_definition": "Définit les bornes minimales (`0` = facultatif, `1` = obligatoire) et maximales (`1` ou `N`) d'une association. En MLD relationnel : en **1:N**, la `FK` migre côté **« plusieurs »** (du parent `1` vers l'enfant `N`) ; en **N:N**, on crée une **table de jonction** (*associative / pivot*) contenant les deux `FK` (souvent réunies en PK composite) et les attributs portés par l'association.",
+          "example": "Une commande contient `1..N` produits, et un produit figure dans `0..N` commandes → relation **N:N** résolue par la table de jonction `lignes_commande(commande_id FK, produit_id FK, quantite, prix_unitaire_ht)`.",
+          "confusion_a_eviter": "Placer `produit_id_1, produit_id_2, produit_id_3` dans la table `commandes` au lieu d'une table de jonction : cela bloque dès le 4e article et empêche les agrégations SQL propres."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-modelisation-data-c01",
+        "title": "Quiz de validation — MCD, Clés & Cardinalités",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-md-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Placement de la clé étrangère (1:N)",
+            "prompt": "Un client peut passer **0 à N** commandes, et une commande appartient à **1 et 1 seul** client (relation `1:N`). Dans quelle table place-t-on la clé étrangère (FK) en MLD ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Dans la table `commandes` (`client_id` référence `clients.id`), c'est-à-dire côté « plusieurs »"
+              },
+              {
+                "key": "B",
+                "label": "Dans la table `clients` (`commande_id` référence `commandes.id`)"
+              },
+              {
+                "key": "C",
+                "label": "Dans les deux tables simultanément"
+              },
+              {
+                "key": "D",
+                "label": "Aucune clé étrangère n'est nécessaire"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En relation 1:N, la clé étrangère se place toujours dans la table enfant (celle qui n'a qu'un seul parent, côté « plusieurs »).",
+            "distractor_explanations": {
+              "B": "Un client ne pourrait alors stocker qu'une seule commande (ou devrait stocker une liste séparée par des virgules, interdit en relationnel).",
+              "C": "Crée une dépendance circulaire et des risques d'incohérence.",
+              "D": "Sans FK, on ne peut ni relier les tables ni garantir l'intégrité référentielle."
+            }
+          },
+          {
+            "slug": "q-md-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Résolution d'une relation N:N",
+            "prompt": "Dans un LMS multi-parcours, un **parcours (`track`)** contient plusieurs **modules**, et un même **module** peut appartenir à plusieurs **parcours** (avec une `position` différente par parcours). Comment modélise-t-on cette relation ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Par une table de jonction `track_module(track_id FK, module_id FK, position, is_optional)`"
+              },
+              {
+                "key": "B",
+                "label": "En mettant une colonne `track_ids = 'da,ba,pm'` en texte dans `module`"
+              },
+              {
+                "key": "C",
+                "label": "En dupliquant physiquement toutes les lignes du module pour chaque parcours"
+              },
+              {
+                "key": "D",
+                "label": "En ajoutant 10 colonnes `module_1` à `module_10` dans `track`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est exactement le rôle d'une table de jonction (associative) : elle résout le N:N et porte les attributs propres au couple (`position`, `is_optional`).",
+            "distractor_explanations": {
+              "B": "Viole la 1NF, empêche les FK et détruit les performances des jointures.",
+              "C": "Crée de la redondance et des anomalies de mise à jour.",
+              "D": "Schéma rigide limité arbitrairement à 10 modules."
+            }
+          },
+          {
+            "slug": "q-md-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Clé primaire naturelle vs technique",
+            "prompt": "Pourquoi préfère-t-on généralement un identifiant technique (`client_id` entier ou UUID) plutôt que l'`email` comme **clé primaire (PK)** d'une table `clients` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce qu'un identifiant technique est immuable (ne change pas si le client modifie son email) et ne propage pas de donnée personnelle RGPD dans toutes les tables"
+              },
+              {
+                "key": "B",
+                "label": "Parce que SQL interdit les clés primaires de type texte"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'un email n'a jamais besoin d'être unique"
+              },
+              {
+                "key": "D",
+                "label": "Pour autoriser les valeurs NULL dans la clé primaire"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'immuabilité et la sobriété RGPD sont deux grands atouts de la clé technique (tout en gardant une contrainte `UNIQUE` sur `email`).",
+            "distractor_explanations": {
+              "B": "SQL autorise techniquement les PK en `VARCHAR` (ex. code ISO `'FR'`).",
+              "C": "On garde généralement une contrainte `UNIQUE` sur `email` pour éviter les doublons.",
+              "D": "Une clé primaire ne peut jamais être `NULL`."
+            }
+          },
+          {
+            "slug": "q-md-c01-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Danger de ON DELETE CASCADE",
+            "prompt": "Auditez cette définition SQL PostgreSQL sur une table de factures :",
+            "code_snippet": {
+              "language": "sql",
+              "code": "CREATE TABLE factures (\n  id UUID PRIMARY KEY,\n  client_id UUID NOT NULL REFERENCES clients(id) ON DELETE CASCADE,\n  total_ht NUMERIC(10,2) NOT NULL\n);"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "Risque critique : supprimer un client supprimerait automatiquement toutes ses factures (violation de la conservation légale comptable) ; remplacer par `ON DELETE RESTRICT`"
+              },
+              {
+                "key": "B",
+                "label": "Erreur de syntaxe : `NUMERIC(10,2)` est interdit pour des montants"
+              },
+              {
+                "key": "C",
+                "label": "Une table `factures` ne peut pas utiliser `UUID`"
+              },
+              {
+                "key": "D",
+                "label": "Aucun risque, `ON DELETE CASCADE` empêche la suppression du client"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`ON DELETE CASCADE` propage la suppression aux lignes enfants. Sur des factures ou commandes, utiliser `ON DELETE RESTRICT` et archiver logiquement le client (`is_active = false`).",
+            "distractor_explanations": {
+              "B": "Au contraire, `NUMERIC` / `DECIMAL` est le bon type exact pour des montants (jamais `FLOAT`).",
+              "C": "UUID (notamment UUID v7) est parfaitement supporté par PostgreSQL.",
+              "D": "C'est `RESTRICT` qui bloque la suppression, pas `CASCADE`."
+            }
+          },
+          {
+            "slug": "q-md-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Attributs portés par une table de jonction",
+            "prompt": "Vrai ou Faux : Le `prix_unitaire_ht` facturé lors d'une commande doit être stocké dans la table de jonction `lignes_commande` (et pas uniquement lu dans la table `produits`), afin qu'une future hausse de tarif catalogue ne modifie pas les anciennes commandes.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est une **copie d'historisation (snapshot)** indispensable, pas de la mauvaise redondance : le prix payé le 10 janvier est un fait historique lié à la ligne de commande.",
+            "distractor_explanations": {
+              "faux": "Ne lire que `produits.prix_actuel` réécrirait rétroactivement tout le chiffre d'affaires passé à chaque mise à jour tarifaire !"
+            }
+          },
+          {
+            "slug": "q-md-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Types physiques SQL pour les montants",
+            "prompt": "Lors du passage au MPD (physique), quel type SQL devez-vous choisir pour stocker un montant financier (`montant_ht`) sans erreur d'arrondi binaire ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`NUMERIC(12, 2)` ou `DECIMAL(12, 2)` (ou entier en centimes `BIGINT`)"
+              },
+              {
+                "key": "B",
+                "label": "`FLOAT` / `REAL` (virgule flottante approximative)"
+              },
+              {
+                "key": "C",
+                "label": "`VARCHAR(50)` avec le symbole `'€'` inclus"
+              },
+              {
+                "key": "D",
+                "label": "`BOOLEAN`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En IEEE 754 (`FLOAT`), `0.1 + 0.2 = 0.30000000000000004`. `DECIMAL`/`NUMERIC` (ou les centimes en `INT`/`BIGINT`) garantissent des calculs financiers exacts.",
+            "distractor_explanations": {
+              "B": "Les flottants génèrent des écarts d'arrondi inacceptables en comptabilité.",
+              "C": "Empêche les sommes SQL natives et le tri numérique.",
+              "D": "Un booléen ne stocke que vrai/faux."
+            }
+          },
+          {
+            "slug": "q-md-c01-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Nullabilité d'une clé étrangère",
+            "prompt": "Vrai ou Faux : Une clé étrangère (FK) peut légitimement être `NULL` lorsque la relation minimale du côté enfant est facultative (cardinalité `0,1`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Par exemple, `commandes.code_promo_id` peut être `NULL` si aucun code promo n'a été utilisé (cardinalité `0,1`). Si une valeur est renseignée, elle doit en revanche exister dans `codes_promo`.",
+            "distractor_explanations": {
+              "faux": "Seule la clé primaire (PK) est obligatoirement `NOT NULL` ; une FK peut être nullable si la relation est optionnelle."
+            }
+          },
+          {
+            "slug": "q-md-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Calcul du CA sur table de jonction",
+            "prompt": "La table `lignes_commande` pour la commande `#1042` contient 3 lignes : (quantité 3 × 20 €), (quantité 2 × 50 €) et (quantité 1 × 100 €). Quel est le montant total HT de la commande `#1042` (en euros) ?",
+            "formula_config": {
+              "formula": "q1 * p1 + q2 * p2 + q3 * p3",
+              "variables": {
+                "q1": 3,
+                "p1": 20,
+                "q2": 2,
+                "p2": 50,
+                "q3": 1,
+                "p3": 100
+              },
+              "unit": "€",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 260,
+            "explanation_correct": "(3 × 20) + (2 × 50) + (1 × 100) = 60 + 100 + 100 = **260 € HT**."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Les 3 niveaux de modélisation : MCD, MLD et MPD",
+            "level": "Fondamentaux — Merise",
+            "explanation": "Concevoir une base de données revient à construire une maison : on ne coule pas le béton (`CREATE TABLE`) avant d'avoir validé le plan avec le client. La démarche **{{terme:mcd-mld-mpd-merise|MCD → MLD → MPD}}** sépare clairement le métier de la technique :\n\n1. **MCD (Modèle Conceptuel de Données) :** indépendant de tout logiciel. On discute avec Claire et Karim en termes d'*Entités* (`Client`, `Commande`, `Produit`), d'*Attributs* et d'*Associations* (`Passer`, `Contenir`).\n2. **MLD (Modèle Logique de Données) :** traduit le MCD en tables relationnelles (lignes/colonnes), applique les règles de transformation des cardinalités (migration des FK, création des tables de jonction) et vérifie la normalisation (chapitre 2).\n3. **MPD (Modèle Physique de Données) :** implémentation concrète dans PostgreSQL, MySQL, SQLite ou BigQuery : types exacts (`UUID`, `VARCHAR(255)`, `NUMERIC(12,2)`, `TIMESTAMPTZ`), valeurs par défaut, index et politiques de suppression.",
+            "linked_chapters": [
+              "mod-modelisation-data-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Clés primaires (PK), clés étrangères (FK) et intégrité",
+            "level": "Fondamentaux — Intégrité relationnelle",
+            "explanation": "Deux mécanismes assurent la solidité d'une base relationnelle :\n- **La {{terme:cle-primaire-pk-substitut|clé primaire (PK)}} :** unique, non nulle et idéalement **immuable**. En pratique sur une application métier (ex. Symfony/PostgreSQL), privilégiez une **clé technique (*surrogate*)** comme `BIGINT GENERATED ALWAYS AS IDENTITY` ou **UUID v7**, et posez des contraintes `UNIQUE` séparées sur les identifiants métier (*clés candidates* : `email`, `siret`, `sku`, `slug`).\n- **La {{terme:cle-etrangere-integrite|clé étrangère (FK)}} :** matérialise un lien vers une `PK` et empêche les enregistrements orphelins. Choisissez consciemment la clause `ON DELETE` :\n  - `RESTRICT` (par défaut conseillé sur les entités métier/comptables : bloque la suppression si des enfants existent).\n  - `SET NULL` (si le lien est optionnel, ex. suppression d'une catégorie secondaire).\n  - `CASCADE` (uniquement pour des sous-objets sans existence propre, ex. lignes d'un panier temporaire ou tokens de session — *jamais* sur des factures).",
+            "code_block": {
+              "language": "sql",
+              "caption": "Extrait MPD PostgreSQL — Clés PK/FK, types exacts et garde-fous",
+              "code": "CREATE TABLE clients (\n  id             UUID PRIMARY KEY,\n  email          VARCHAR(180) NOT NULL UNIQUE,\n  raison_sociale VARCHAR(150) NOT NULL,\n  is_active      BOOLEAN NOT NULL DEFAULT TRUE,\n  created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);\n\nCREATE TABLE commandes (\n  id             UUID PRIMARY KEY,\n  client_id      UUID NOT NULL REFERENCES clients(id) ON DELETE RESTRICT,\n  statut         VARCHAR(30) NOT NULL CHECK (statut IN ('brouillon','confirmee','expediee','annulee')),\n  commandee_le   TIMESTAMPTZ NOT NULL\n);"
+            },
+            "linked_chapters": [
+              "mod-modelisation-data-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Cardinalités (1:1, 1:N, N:N) et tables de jonction",
+            "level": "Pratique — Traduction MCD → MLD",
+            "explanation": "La lecture des **{{terme:cardinalites-table-jonction|cardinalités}}** dicte mécaniquement le schéma des tables. *Attention :* en notation **Merise** (très enseignée en France), la cardinalité se lit *à côté de l'entité de départ* (`Client 0,n --- passer --- 1,1 Commande`) ; en notation anglo-saxonne **Crow's Foot / UML**, elle se lit *à l'opposé* (`Client ||--o{ Commande`).",
+            "table": {
+              "title": "Règles de traduction des cardinalités (MCD → MLD)",
+              "headers": [
+                "Relation",
+                "Exemple NovaShop",
+                "Traduction en MLD (tables)"
+              ],
+              "rows": [
+                [
+                  "**1:1** (un à un)",
+                  "1 `Commande` ↔ 0..1 `Facture`",
+                  "FK + contrainte `UNIQUE` d'un côté (souvent côté facultatif ou fusion si 1:1 strict)"
+                ],
+                [
+                  "**1:N** (un à plusieurs)",
+                  "1 `Client` → 0..N `Commandes`",
+                  "La FK (`client_id`) migre côté **N** (`commandes`)"
+                ],
+                [
+                  "**N:N** (plusieurs à plusieurs)",
+                  "N `Commandes` ↔ M `Produits`",
+                  "Créer une **table de jonction** (`lignes_commande`) avec les 2 FK + attributs (`quantite`, `prix_unitaire_ht`)"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Oublier de figer le `prix_unitaire_ht` (et le `taux_tva`) dans `lignes_commande` : dès que le catalogue change de prix, toutes les factures passées deviennent fausses !"
+            ],
+            "linked_chapters": [
+              "mod-modelisation-data-c04",
+              "mod-modelisation-data-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Les 3 niveaux sont {{secret:MCD (métier), MLD (tables PK/FK) et MPD (SQL spécifique SGBD)}}.",
+          "Une {{secret:clé primaire (PK)}} est unique, non nulle et idéalement technique/{{secret:immuable}} (ex. `BIGINT` ou UUID v7) ; les clés métier (`email`, `slug`) reçoivent `UNIQUE`.",
+          "En relation {{secret:1:N}}, la clé étrangère (FK) se place côté {{secret:« plusieurs » (table enfant)}}.",
+          "Toute relation {{secret:N:N}} se traduit par une {{secret:table de jonction}} contenant les deux FK et les attributs propres au lien (`quantite`, `prix_unitaire_ht`).",
+          "Utiliser {{secret:`NUMERIC` / `DECIMAL`}} (ou centimes en entier) pour les montants financiers et {{secret:`ON DELETE RESTRICT`}} sur les tables comptables."
+        ],
+        "rules_to_remember": [
+          "Stocker le {{secret:prix unitaire facturé}} dans `lignes_commande` est une historisation obligatoire, pas une redondance fautive.",
+          "En atelier métier, valider les cardinalités sur un {{secret:MCD}} avant d'écrire le moindre `CREATE TABLE`."
+        ],
+        "method_steps": [
+          "1. Identifier les entités métier et leurs attributs atomiques (MCD).",
+          "2. Poser les questions de cardinalité dans les *deux sens* (« un X peut-il avoir 0, 1 ou plusieurs Y ? Et inversement ? »).",
+          "3. Traduire en MLD (FK côté N, table de jonction sur N:N) puis typer en MPD."
+        ],
+        "summary_table": {
+          "headers": [
+            "Clause `ON DELETE`",
+            "Effet si le parent est supprimé",
+            "Cas d'usage"
+          ],
+          "rows": [
+            [
+              "`RESTRICT`",
+              "{{secret:Bloque la suppression si enfants présents}}",
+              "Clients ↔ Commandes / Factures"
+            ],
+            [
+              "`SET NULL`",
+              "{{secret:Met la FK enfant à NULL}}",
+              "Code promo optionnel supprimé"
+            ],
+            [
+              "`CASCADE`",
+              "{{secret:Supprime automatiquement les enfants}}",
+              "Panier temporaire, tokens de session"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Clé primaire technique (`id`) ≠ clé métier unique (`email`, `siret`).",
+          "Notation Merise (cardinalité lue côté départ) ≠ notation Crow's Foot / UML (cardinalité lue côté arrivée)."
+        ],
+        "professional_expectations": "Lire sans hésitation un schéma relationnel, poser les bonnes questions de cardinalité aux métiers et éviter les pièges MPD classiques (`FLOAT`, `CASCADE`)."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — MCD/MLD/MPD & Cardinalités",
+        "usage_note": "Réflexes rapides pour modéliser ou auditer une base relationnelle.",
+        "formulas_or_rules": [
+          "Relation 1:N → FK côté N (enfant)",
+          "Relation N:N → Table de jonction(fk_a, fk_b, attributs_relation)",
+          "Montants financiers → DECIMAL(12,2) / NUMERIC(12,2) ou BIGINT en centimes (jamais FLOAT)",
+          "Dates/heures → TIMESTAMPTZ (UTC en base, conversion affichage côté client)"
+        ],
+        "procedures_checklists": [
+          "Audit d'une table relationnelle : [1] PK immuable ? → [2] FK typées à l'identique + `ON DELETE` pertinent ? → [3] Contraintes `NOT NULL` et `UNIQUE` posées ? → [4] Prix/taux historiques figés sur les transactions ?"
+        ],
+        "thresholds_deadlines": [
+          "En SQL standard, les index sur les FK ne sont pas créés automatiquement par PostgreSQL (contrairement à MySQL InnoDB) : pensez à indexer vos colonnes FK."
+        ],
+        "decision_table": {
+          "headers": [
+            "Question métier",
+            "Cardinalité induite"
+          ],
+          "rows": [
+            [
+              "« Une facture peut-elle concerner plusieurs clients ? Non. Un client a-t-il 0 ou plusieurs factures ? Oui. »",
+              "1:N (`factures.client_id`)"
+            ],
+            [
+              "« Un produit peut-il être dans plusieurs catégories et une catégorie contenir plusieurs produits ? Oui. »",
+              "N:N (`produit_categorie`)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-md-c01-guided",
+          "title": "Exercice guidé — Choisir la cardinalité et placer les FK",
+          "enonce": "Donnez la cardinalité (1:1, 1:N ou N:N) et la traduction en tables (PK/FK) pour ces 3 couples chez NovaShop :\n1. `Entreprise B2B` ↔ `Utilisateur` (un utilisateur appartient à une seule entreprise ; une entreprise a 1 à N utilisateurs).\n2. `Produit` ↔ `Tag` (un produit peut porter plusieurs tags ; un tag s'applique à plusieurs produits).\n3. `Commande` ↔ `Adresse` (une commande a une adresse de livraison ET une adresse de facturation choisies parmi les adresses du client).",
+          "hints": [
+            "Indice 1 : Sur le cas 3, il y a *deux* relations 1:N distinctes entre les mêmes deux tables."
+          ],
+          "expected_method": "Test dans les 2 sens → Type de relation → Placement des FK.",
+          "detailed_correction": "1. **1:N :** `utilisateurs(id PK, entreprise_id FK NOT NULL, ...)`.\n2. **N:N :** table de jonction `produit_tag(produit_id FK, tag_id FK)` avec PK composite `(produit_id, tag_id)`.\n3. **Double 1:N :** `commandes(id PK, adresse_livraison_id FK NOT NULL, adresse_facturation_id FK NOT NULL, ...)` *(attention en prod : penser aussi à conserver un snapshot JSON/colonnes de l'adresse au moment de la facture si le client déménage !)*."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-md-c01-auto",
+          "title": "Exercice autonome — Repérer 3 erreurs dans un MPD SQL",
+          "enonce": "Identifiez 3 défauts de modélisation dans cette table : `CREATE TABLE commande (email_client VARCHAR(100) PRIMARY KEY, produits_ids TEXT, total FLOAT, date_txt VARCHAR(20));`",
+          "detailed_correction": "1. **`email_client PRIMARY KEY` :** un client ne pourrait passer qu'une seule commande dans toute sa vie, et la clé est modifiable/personnelle → utiliser `id UUID PRIMARY KEY` + `client_id UUID FK`.\n2. **`produits_ids TEXT` :** liste concaténée impossible à joindre/contraindre → créer une table de jonction `lignes_commande`.\n3. **`total FLOAT` et `date_txt VARCHAR(20)` :** risque d'erreurs d'arrondi binaire et perte des fonctions/tris de dates → remplacer par `NUMERIC(12,2)` (ou calculer depuis les lignes) et `TIMESTAMPTZ`."
+        },
+        "off_app_tp": {
+          "slug": "tp-md-c01-mcd-lms",
+          "title": "TP Hors-Appli — Dessiner le MCD/MLD d'une plateforme de quiz multi-parcours",
+          "tools_required": [
+            "Draw.io, dbdiagram.io (DBML) ou Looping Merise"
+          ],
+          "dataset_filename": "regles_gestion_lms_data.txt",
+          "business_brief": "Modélisez les tables `tracks`, `modules`, `track_module`, `courses`, `quizzes`, `questions`, `users` et `quiz_attempts` en respectant la mutualisation des modules entre plusieurs parcours.",
+          "deliverables": [
+            "1. Un diagramme MLD (Crow's Foot ou DBML) avec toutes les PK, FK, contraintes `UNIQUE` et cardinalités.",
+            "2. Le script SQL `CREATE TABLE` minimal compatible PostgreSQL/MySQL."
+          ],
+          "audit_checklist": [
+            "Contrainte `UNIQUE(track_id, module_id)` sur `track_module` pour éviter qu'un même module soit lié deux fois au même parcours.",
+            "Clés `slug` marquées `UNIQUE NOT NULL`."
+          ],
+          "solution_code": "CREATE TABLE track_module (\n  id          UUID PRIMARY KEY,\n  track_id    UUID NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,\n  module_id   UUID NOT NULL REFERENCES modules(id) ON DELETE RESTRICT,\n  position    INT NOT NULL,\n  is_optional BOOLEAN NOT NULL DEFAULT FALSE,\n  UNIQUE (track_id, module_id)\n);",
+          "storytelling_restitution": "Cette seule table pivot `track_module` permet d'alimenter 4 cursus distincts avec 23 modules uniques sans jamais dupliquer un cours ni perdre la progression d'un apprenant."
+        }
+      }
+    },
+    {
+      "slug": "mod-modelisation-data-c02",
+      "code": "Chapitre 2",
+      "title": "Normalisation des bases transactionnelles : formes normales (1NF, 2NF, 3NF) et anomalies",
+      "order": 2,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-11",
+      "source_reference": "Edgar F. Codd (1971–1972 — Further Normalization of the Data Base Relational Model), Boyce-Codd Normal Form (BCNF).",
+      "introduction": {
+        "position_dans_module": "Module Modélisation & Architecture / Chapitre 2 — Savoir pourquoi on découpe un grand « tableau Excel géant » en plusieurs tables en base de production grâce aux trois premières formes normales (1NF, 2NF, 3NF).",
+        "objectives": [
+          "Identifier les 3 anomalies causées par la redondance (insertion, mise à jour, suppression).",
+          "Comprendre la notion de dépendance fonctionnelle (directe, partielle, transitive).",
+          "Normaliser pas à pas une table brute non normalisée (0NF) en 1NF, 2NF puis 3NF.",
+          "Savoir reconnaître quand la dénormalisation contrôlée est au contraire souhaitable (performance de lecture / analytique)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Clés primaires (simples et composites) et clés étrangères."
+        ],
+        "utilite_pratique_et_metier": "Même si la modélisation décisionnelle (chapitre 4) dénormalise volontairement certaines tables pour accélérer les lectures, maîtriser la 3NF est indispensable pour concevoir une base applicative fiable et comprendre pourquoi une base de production compte 80 tables.",
+        "plan": [
+          "1. Pourquoi normaliser ? Les 3 anomalies de redondance",
+          "2. 1NF, 2NF et 3NF : définitions et exemple pas à pas",
+          "3. Limites et dénormalisation maîtrisée"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "anomalies-redondance-crud",
+          "term": "Anomalies d'insertion, de mise à jour et de suppression",
+          "en": "Insertion, Update & Deletion Anomalies",
+          "simple_definition": "Les trois bugs de cohérence qui surviennent dès qu'on stocke plusieurs fois la même information dans une table « fourre-tout » façon Excel.",
+          "technical_definition": "**Anomalie d'insertion :** impossible d'enregistrer une entité seule (ex. créer un nouveau produit sans qu'il ait déjà été commandé). **Anomalie de mise à jour :** modifier un attribut (ex. l'adresse d'un client) sur une seule ligne crée deux versions contradictoires. **Anomalie de suppression :** effacer la dernière commande d'un client détruit involontairement sa fiche client.",
+          "example": "Dans une table unique `ventes_excel`, le client « Atelier Lyon » apparaît sur 40 lignes : si l'on corrige sa ville sur 39 lignes, il est simultanément à Lyon et à Villeurbanne.",
+          "confusion_a_eviter": "Toutes les répétitions ne sont pas des anomalies : répéter une `client_id` (FK) est normal ; répéter `raison_sociale`, `siret` et `adresse` sur chaque commande crée des anomalies."
+        },
+        {
+          "slug": "premiere-forme-normale-1nf",
+          "term": "1re Forme Normale (1NF — Atomicité)",
+          "en": "First Normal Form (1NF)",
+          "simple_definition": "Une seule valeur par cellule : pas de liste séparée par des virgules, pas de groupes de colonnes répétées (`tel_1, tel_2, tel_3`), et chaque ligne est unique.",
+          "technical_definition": "Une relation est en **1NF** si elle possède une clé primaire identifiant chaque ligne et si chaque attribut est **atomique** (indivisible au regard des besoins de requêtage : aucune valeur multivaluée ni tableau imbriqué sans groupe répétable).",
+          "example": "Remplacer `telephones = '0601020304, 0140506070'` (0NF) par une table dédiée `client_telephones(client_id, numero, type)` (1NF).",
+          "confusion_a_eviter": "L'atomicité dépend de l'usage : couper `code_postal` et `ville` en deux colonnes est quasi indispensable ; couper un numéro de rue en 4 colonnes ne l'est que si le métier filtre dessus."
+        },
+        {
+          "slug": "deuxieme-forme-normale-2nf",
+          "term": "2e Forme Normale (2NF — Dépendance pleine)",
+          "en": "Second Normal Form (2NF)",
+          "simple_definition": "En 1NF, et quand la clé primaire est composée de plusieurs colonnes, chaque autre colonne doit dépendre de **TOUTE** la clé, pas seulement d'une moitié.",
+          "technical_definition": "Une relation est en **2NF** si elle est en 1NF et si aucun attribut non-clé ne présente de **dépendance fonctionnelle partielle** vis-à-vis d'une clé candidate composite. *Conséquence :* toute table en 1NF ayant une clé primaire d'**une seule colonne** est automatiquement en 2NF.",
+          "example": "Dans `lignes_commande(commande_id, produit_id, quantite, nom_produit)`, `quantite` dépend bien du couple `(commande_id, produit_id)`, mais `nom_produit` dépend uniquement de `produit_id` (dépendance partielle) → déplacer `nom_produit` dans `produits`.",
+          "confusion_a_eviter": "Ne jamais tester la 2NF sans avoir d'abord identifié exactement quelles colonnes forment la clé primaire composite."
+        },
+        {
+          "slug": "troisieme-forme-normale-3nf",
+          "term": "3e Forme Normale (3NF — Zéro dépendance transitive)",
+          "en": "Third Normal Form (3NF)",
+          "simple_definition": "En 2NF, et aucune colonne ordinaire ne doit dépendre d'une *autre* colonne ordinaire (« la clé, toute la clé, rien que la clé »).",
+          "technical_definition": "Une relation est en **3NF** si elle est en 2NF et si aucun attribut non-clé ne dépend **transitivement** de la clé primaire via un autre attribut non-clé (`PK → A → B` avec `A` non-clé).",
+          "example": "Dans `produits(produit_id PK, nom, categorie_id, nom_categorie)`, `produit_id → categorie_id → nom_categorie` est une dépendance transitive → déplacer `nom_categorie` dans `categories(categorie_id PK, nom_categorie)`.",
+          "confusion_a_eviter": "Les attributs d'une table peuvent parfois être volontairement dénormalisés en entrepôt de données (schéma en étoile, chapitre 4) : la 3NF est surtout la cible des bases **OLTP**."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-modelisation-data-c02",
+        "title": "Quiz de validation — Formes normales 1NF, 2NF, 3NF",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-md-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Violation de la 1NF",
+            "prompt": "Dans une table `articles(id, titre, tags)`, une ligne contient `tags = 'sql,data,etl'`. Quelle forme normale est immédiatement violée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La 1re forme normale (1NF — attribut non atomique / multivalué)"
+              },
+              {
+                "key": "B",
+                "label": "Uniquement la 3NF"
+              },
+              {
+                "key": "C",
+                "label": "Aucune, c'est parfaitement normalisé"
+              },
+              {
+                "key": "D",
+                "label": "La règle du schéma en étoile"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une cellule contenant plusieurs valeurs séparées par des virgules viole la règle d'atomicité de la 1NF.",
+            "distractor_explanations": {
+              "B": "Si la 1NF est violée, la table n'est ni en 1NF, ni en 2NF, ni en 3NF.",
+              "C": "Filtrer proprement un tag exact ou renommer un tag devient lent et fragile.",
+              "D": "Même en étoile, on évite les listes concaténées non exploitables."
+            }
+          },
+          {
+            "slug": "q-md-c02-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Violation de la 2NF",
+            "prompt": "La table `inscriptions(etudiant_id, cours_id, date_inscription, titre_cours)` a pour clé primaire composite `(etudiant_id, cours_id)`. Quelle forme normale est violée en premier ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La 2NF : `titre_cours` ne dépend que d'une partie de la clé (`cours_id`)"
+              },
+              {
+                "key": "B",
+                "label": "La 1NF : les valeurs ne sont pas atomiques"
+              },
+              {
+                "key": "C",
+                "label": "Aucune, la table est en 3NF"
+              },
+              {
+                "key": "D",
+                "label": "La 5NF uniquement"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est une **dépendance fonctionnelle partielle** : `titre_cours` dépend de `cours_id` seul et doit être déplacé dans une table `cours`.",
+            "distractor_explanations": {
+              "B": "Toutes les colonnes sont atomiques et il y a une PK : elle est bien en 1NF.",
+              "C": "Répéter `titre_cours` pour chaque étudiant inscrit crée des anomalies de mise à jour.",
+              "D": "Le défaut apparaît dès la 2NF."
+            }
+          },
+          {
+            "slug": "q-md-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Violation de la 3NF",
+            "prompt": "La table `employes(emp_id PK, nom, dept_id, nom_departement)` a une clé simple `emp_id`. Quelle forme normale est violée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La 3NF : dépendance transitive `emp_id → dept_id → nom_departement`"
+              },
+              {
+                "key": "B",
+                "label": "La 2NF : dépendance partielle sur clé composite"
+              },
+              {
+                "key": "C",
+                "label": "La 1NF : cellule multivaluée"
+              },
+              {
+                "key": "D",
+                "label": "Aucune, la table est en 3NF"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`nom_departement` dépend d'une colonne non-clé (`dept_id`). Il faut extraire une table `departements(dept_id PK, nom_departement)`.",
+            "distractor_explanations": {
+              "B": "Avec une clé simple d'une colonne (`emp_id`), aucune dépendance partielle n'est possible : la table est déjà en 2NF.",
+              "C": "Toutes les valeurs sont atomiques.",
+              "D": "Renommer un département obligerait à modifier des centaines de lignes dans `employes`."
+            }
+          },
+          {
+            "slug": "q-md-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Type d'anomalie — Suppression",
+            "prompt": "Dans une table unique non normalisée `ventes(cmd_id, client_nom, client_tel, produit, montant)`, vous supprimez l'unique commande annulée d'un nouveau client et vous perdez aussitôt son nom et son numéro de téléphone. De quelle anomalie s'agit-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Anomalie de suppression (Deletion Anomaly)"
+              },
+              {
+                "key": "B",
+                "label": "Anomalie d'insertion"
+              },
+              {
+                "key": "C",
+                "label": "Anomalie de mise à jour"
+              },
+              {
+                "key": "D",
+                "label": "Erreur de syntaxe JOIN"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Parce que deux entités distinctes (Client et Commande) vivent dans la même table, supprimer une commande détruit les attributs du client.",
+            "distractor_explanations": {
+              "B": "L'anomalie d'insertion empêche d'ajouter un client sans commande.",
+              "C": "L'anomalie de mise à jour crée des incohérences lors d'une modification partielle.",
+              "D": "Sans rapport avec la syntaxe SQL."
+            }
+          },
+          {
+            "slug": "q-md-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Raccourci 1NF → 2NF",
+            "prompt": "Vrai ou Faux : Une table déjà en 1NF dont la clé primaire est composée d'une **seule colonne** (et sans autre clé candidate composite) est automatiquement en 2NF.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Il est mathématiquement impossible de dépendre seulement « d'une partie » d'une clé qui ne contient qu'une seule colonne.",
+            "distractor_explanations": {
+              "faux": "La 2NF traite uniquement les dépendances partielles sur des clés composites."
+            }
+          },
+          {
+            "slug": "q-md-c02-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Dénormalisation contrôlée",
+            "prompt": "Dans quel cas un architecte data choisit-il **volontairement** de dénormaliser une table (revenir en 2NF) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour réduire le nombre de jointures et accélérer des requêtes analytiques massives en lecture (ex. tables de dimensions d'un schéma en étoile)"
+              },
+              {
+                "key": "B",
+                "label": "Pour augmenter volontairement les risques de données contradictoires en saisie"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'il a oublié comment écrire un `JOIN` en SQL"
+              },
+              {
+                "key": "D",
+                "label": "Pour empêcher l'utilisation d'index"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La normalisation optimise l'écriture et l'intégrité (OLTP) ; la dénormalisation maîtrisée optimise la lecture et la simplicité analytique (OLAP).",
+            "distractor_explanations": {
+              "B": "On compense au contraire ce risque via des pipelines ETL/ELT contrôlés.",
+              "C": "C'est un arbitrage coût écriture / vitesse lecture documenté.",
+              "D": "Une table dénormalisée reste indexable/partitionnable."
+            }
+          },
+          {
+            "slug": "q-md-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Mnémotechnique 3NF",
+            "prompt": "Vrai ou Faux : La phrase célèbre « Chaque attribut non-clé doit dépendre de **la clé** (1NF), de **toute la clé** (2NF), et de **rien que la clé** (3NF) » résume correctement les 3 premières formes normales.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Formule attribuée à Bill Kent (1983) : clé (1NF) + toute la clé (2NF, pas de dépendance partielle) + rien que la clé (3NF, pas de dépendance transitive).",
+            "distractor_explanations": {
+              "faux": "C'est le moyen mnémotechnique universel de la 3NF."
+            }
+          },
+          {
+            "slug": "q-md-c02-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Coût de la redondance en mise à jour",
+            "prompt": "Dans une table plate non normalisée de 500 000 lignes de ventes, la catégorie `'Informatique'` représente 24 % des lignes. Si vous renommez cette catégorie en `'IT & High-Tech'`, combien de lignes devez-vous mettre à jour (contre **1 seule ligne** dans une base en 3NF) ?",
+            "formula_config": {
+              "formula": "total * part",
+              "variables": {
+                "total": 500000,
+                "part": 0.24
+              },
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 120000,
+            "explanation_correct": "500 000 × 0,24 = **120 000 lignes** à verrouiller et réécrire au lieu d'une unique ligne dans `categories` !"
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Pourquoi normaliser ? Les 3 anomalies de redondance",
+            "level": "Fondamentaux — Conception OLTP",
+            "explanation": "Quand un métier gère son activité dans un seul fichier Excel géant (`cmd_id | date | client_nom | client_email | produits | cat_id | cat_nom`), la même information est copiée des milliers de fois. Cette redondance non maîtrisée provoque **{{terme:anomalies-redondance-crud|3 anomalies classiques}}** :\n- **Anomalie d'insertion :** impossible d'enregistrer un nouveau produit tant qu'aucun client ne l'a commandé.\n- **Anomalie de mise à jour :** si une catégorie change de nom, oublier une seule ligne corrompt tous les `GROUP BY`.\n- **Anomalie de suppression :** supprimer la dernière commande d'un client efface toute trace du client.\n\nLa **normalisation** (Edgar F. Codd) consiste à découper proprement cette table pour que chaque fait métier soit stocké à **un seul endroit** (*Single Source of Truth*).",
+            "linked_chapters": [
+              "mod-modelisation-data-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Transformer une table brute en 1NF → 2NF → 3NF (pas à pas)",
+            "level": "Méthodologie — Formes normales",
+            "explanation": "Retenez la formule mnémotechnique de Bill Kent : *« Chaque colonne non-clé doit dépendre de **la clé** (1NF), de **toute la clé** (2NF), et de **rien que la clé** (3NF) »*.\n\n- **{{terme:premiere-forme-normale-1nf|1NF (Atomicité)}} :** 1 valeur par cellule, pas de listes `'A, B, C'`, pas de colonnes `prod1, prod2`, PK définie.\n- **{{terme:deuxieme-forme-normale-2nf|2NF (Toute la clé)}} :** en 1NF + aucune dépendance partielle (s'applique aux clés primaires composites).\n- **{{terme:troisieme-forme-normale-3nf|3NF (Rien que la clé)}} :** en 2NF + aucune dépendance transitive (`PK → A → B`).",
+            "code_block": {
+              "language": "bash",
+              "caption": "Passage concret 0NF → 3NF sur les ventes NovaShop",
+              "code": "0NF (table plate Excel — listes concaténées)\n  ventes(cmd_id, date, client_id, client_nom, items='Chaise x2; Bureau x1')\n\n1NF (1 ligne par article, valeurs atomiques, PK composite)\n  lignes(cmd_id*, prod_id*, date, client_id, client_nom, prod_nom, cat_id, cat_nom, qte, prix_facture)\n\n2NF (suppression des dépendances partielles sur cmd_id seul et prod_id seul)\n  commandes(cmd_id*, date, client_id, client_nom)\n  produits(prod_id*, prod_nom, cat_id, cat_nom)\n  lignes_commande(cmd_id*, prod_id*, qte, prix_facture)\n\n3NF (suppression des dépendances transitives client_id->client_nom et cat_id->cat_nom)\n  clients(client_id*, client_nom)\n  categories(cat_id*, cat_nom)\n  commandes(cmd_id*, date, client_id FK)\n  produits(prod_id*, prod_nom, cat_id FK)\n  lignes_commande(cmd_id* FK, prod_id* FK, qte, prix_facture)"
+            },
+            "linked_chapters": [
+              "mod-modelisation-data-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Jusqu'où normaliser ? Arbitrage avec la dénormalisation",
+            "level": "Architecture — Pragmatisme",
+            "explanation": "En production applicative (**OLTP**), la **3NF** (et parfois **BCNF**, variante légèrement plus stricte) constitue l'équilibre optimal entre intégrité des données et simplicité des requêtes. Aller en 4NF/5NF est rarement nécessaire hors cas académiques ou très spécifiques.\n\n**À l'inverse, quand dénormaliser volontairement ?**\n- Dans un **entrepôt de données analytique (OLAP)** : on regroupe volontairement `produits` + `categories` dans une unique dimension `dim_produit` (schéma en étoile, chapitre 4) pour éviter 10 jointures à chaque clic Power BI.\n- En **cache / snapshot métier** : copier `prix_unitaire_ht` sur une ligne de commande ou maintenir une colonne `search_text` dédiée à un index `FULLTEXT` MySQL/MariaDB.\n- Règle d'or : **« Normalisez jusqu'à ce que ça fasse mal, dénormalisez uniquement si une mesure de performance ou un besoin analytique le justifie. »**",
+            "linked_chapters": [
+              "mod-modelisation-data-c03",
+              "mod-modelisation-data-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "La normalisation supprime les 3 {{secret:anomalies de redondance}} : insertion, mise à jour et suppression.",
+          "{{secret:1NF}} = valeurs atomiques (une seule valeur par cellule, clé primaire définie).",
+          "{{secret:2NF}} = 1NF + aucune {{secret:dépendance partielle}} sur une clé primaire composite.",
+          "{{secret:3NF}} = 2NF + aucune {{secret:dépendance transitive}} entre colonnes non-clés (`PK → A → B`).",
+          "La {{secret:3NF}} est la cible standard en **OLTP** ; la {{secret:dénormalisation maîtrisée}} sert la vitesse de lecture en **OLAP** (schéma en étoile)."
+        ],
+        "rules_to_remember": [
+          "Une table en 1NF avec une clé primaire à {{secret:une seule colonne}} est automatiquement en 2NF.",
+          "Ne jamais dénormaliser par paresse en OLTP : toujours documenter le mécanisme qui maintient la copie synchronisée."
+        ],
+        "method_steps": [
+          "1. Éclater les listes concaténées et poser une PK (1NF).",
+          "2. Si PK composite, sortir tout attribut ne dépendant que d'une partie de la clé (2NF).",
+          "3. Sortir tout attribut non-clé qui dépend d'un autre attribut non-clé (3NF)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Forme normale",
+            "Mot-clé",
+            "Ce qu'on élimine"
+          ],
+          "rows": [
+            [
+              "1NF",
+              "{{secret:La clé}}",
+              "Listes concaténées, colonnes répétées (`tel1, tel2`)"
+            ],
+            [
+              "2NF",
+              "{{secret:Toute la clé}}",
+              "Dépendances partielles (sur clé composite)"
+            ],
+            [
+              "3NF",
+              "{{secret:Rien que la clé}}",
+              "Dépendances transitives (`PK → A → B`)"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Normalisation (réduit la redondance en base) ≠ normalisation statistique (mettre des variables entre 0 et 1).",
+          "Répéter une clé étrangère `client_id` (normal) ≠ répéter `client_nom` et `client_adresse` (redondance)."
+        ],
+        "professional_expectations": "Savoir normaliser une table brute en 3NF en quelques minutes et justifier l'arbitrage normalisation (OLTP) vs dénormalisation (OLAP)."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — 1NF, 2NF, 3NF",
+        "usage_note": "Test rapide en 3 questions pour auditer n'importe quelle table SQL.",
+        "formulas_or_rules": [
+          "1NF : 1 valeur atomique par cellule + PK",
+          "2NF : 1NF + pas de dépendance partielle (A, B) -> X où A seul -> X",
+          "3NF : 2NF + pas de dépendance transitive PK -> A -> B"
+        ],
+        "procedures_checklists": [
+          "Diagnostic rapide d'une table : [1] Y a-t-il des virgules/JSON listes requêtées ? (1NF) → [2] PK composite ? Chaque colonne dépend-elle des 2 morceaux ? (2NF) → [3] Deux colonnes non-clés varient-elles toujours ensemble ? (3NF)"
+        ],
+        "thresholds_deadlines": [
+          "En OLTP, viser la 3NF ; en OLAP (Power BI / Data Warehouse), dénormaliser volontairement les dimensions (2NF)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Contexte",
+            "Cible recommandée"
+          ],
+          "rows": [
+            [
+              "Application Symfony / base de production (écritures fréquentes)",
+              "3NF (intégrité prioritaire)"
+            ],
+            [
+              "Table de dimension BI (lectures massives / agrégations)",
+              "Dénormalisée (schéma en étoile)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-md-c02-guided",
+          "title": "Exercice guidé — Normaliser une table de tickets SAV en 3NF",
+          "enonce": "Normalisez cette table brute en 3NF : `tickets(ticket_id PK, date_ouv, client_id, client_email, agent_id, agent_nom, equipe_id, equipe_nom, tags='retard,colis')`.",
+          "hints": [
+            "Indice 1 : Sortez d'abord `tags` (1NF).",
+            "Indice 2 : Repérez les 3 dépendances transitives : `client_id`, `agent_id`, et `agent_id → equipe_id → equipe_nom`."
+          ],
+          "expected_method": "1NF (`tags`) → 2NF (PK simple, déjà OK) → 3NF (extraire les entités transitives).",
+          "detailed_correction": "- `clients(client_id PK, client_email UNIQUE)`\n- `equipes(equipe_id PK, equipe_nom)`\n- `agents(agent_id PK, agent_nom, equipe_id FK)`\n- `tickets(ticket_id PK, date_ouv, client_id FK, agent_id FK)`\n- `tags(tag_id PK, libelle UNIQUE)` + table de jonction `ticket_tag(ticket_id FK, tag_id FK)`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-md-c02-auto",
+          "title": "Exercice autonome — Repérer la dépendance transitive cachée",
+          "enonce": "Dans une table `magasins(magasin_id PK, nom, code_postal, ville, region, directeur_id, directeur_nom)`, identifiez les dépendances transitives et proposez le découpage en 3NF.",
+          "detailed_correction": "- `directeur_id → directeur_nom` → table `directeurs(directeur_id PK, directeur_nom)`.\n- `ville → region` *(et lien `code_postal` ↔ `ville`, attention en France c'est même un N:N car un code postal peut couvrir plusieurs communes et une grande ville plusieurs codes postaux !)* → référentiel `communes(code_insee PK, nom_ville, region_id FK)` + `regions(region_id PK, nom_region)`.\n- `magasins(magasin_id PK, nom, code_postal, code_insee FK, directeur_id FK)`."
+        },
+        "off_app_tp": {
+          "slug": "tp-md-c02-normalisation-excel",
+          "title": "TP Hors-Appli — Normaliser un export CSV « fourre-tout » en 5 tables SQL",
+          "tools_required": [
+            "SQLite / PostgreSQL + DBeaver ou Draw.io"
+          ],
+          "dataset_filename": "export_ventes_brut_0nf.csv",
+          "business_brief": "Un service commercial vous remet un CSV plat contenant des commandes avec `client_nom`, `client_ville`, `produit_nom`, `fournisseur_nom`, `fournisseur_pays`, `categorie`, `qte`, `prix_ht`. Éclatez ce fichier en un modèle 3NF propre.",
+          "deliverables": [
+            "1. La liste des dépendances fonctionnelles repérées (directes, partielles, transitives).",
+            "2. Le script SQL `CREATE TABLE` en 3NF (clients, fournisseurs, categories, produits, commandes, lignes_commande)."
+          ],
+          "audit_checklist": [
+            "Aucune information de fournisseur n'est répétée dans `lignes_commande`.",
+            "Le `prix_unitaire_ht` facturé reste bien conservé dans `lignes_commande`."
+          ],
+          "solution_code": "fournisseurs(id PK, nom, pays)\ncategories(id PK, nom)\nproduits(id PK, nom, prix_catalogue_ht, categorie_id FK, fournisseur_id FK)\nclients(id PK, nom, ville)\ncommandes(id PK, client_id FK, date_cmd)\nlignes_commande(commande_id PK/FK, produit_id PK/FK, qte, prix_unitaire_ht)",
+          "storytelling_restitution": "Passer d'un CSV plat à 6 tables en 3NF supprime les fautes d'orthographe multiples sur les noms de fournisseurs et fiabilise immédiatement les futurs reporting achats."
+        }
+      }
+    },
+    {
+      "slug": "mod-modelisation-data-c03",
+      "code": "Chapitre 3",
+      "title": "Bases transactionnelles (OLTP) vs écosystème décisionnel (OLAP, DWH, Data Lake, ETL vs ELT)",
+      "order": 3,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-11",
+      "source_reference": "The Data Warehouse Toolkit (Ralph Kimball & Margy Ross, 3e éd.), Building the Data Warehouse (Bill Inmon), Fundamentals of Data Engineering (Joe Reis & Matt Housley, 2022).",
+      "introduction": {
+        "position_dans_module": "Module Modélisation & Architecture / Chapitre 3 — Pourquoi ne branche-t-on pas Power BI directement sur la base de production du site e-commerce ? Comprendre la frontière entre OLTP et OLAP ainsi que les grandes briques d'une plateforme Data moderne.",
+        "objectives": [
+          "Opposer OLTP (production transactionnelle) et OLAP (analyse décisionnelle) sur 6 critères techniques et métiers.",
+          "Distinguer Base de production, Data Warehouse, Data Mart, Data Lake et Data Lakehouse.",
+          "Comparer les architectures de pipelines ETL et ELT (et comprendre pourquoi l'ELT s'est imposé dans le cloud).",
+          "Distinguer traitement par lots (batch) et traitement en continu (streaming) selon le besoin de fraîcheur."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : Normalisation 3NF."
+        ],
+        "utilite_pratique_et_metier": "Brancher un tableau de bord lourd directement sur la base PostgreSQL de production peut ralentir le paiement des clients en plein rush. Connaître l'architecture cible permet aux BA, DA et DE de dialoguer efficacement sur les flux et la fraîcheur des données.",
+        "plan": [
+          "1. OLTP vs OLAP : deux usages, deux architectures opposées",
+          "2. Data Warehouse, Data Mart, Data Lake et Data Lakehouse",
+          "3. Pipelines de données : ETL vs ELT, batch vs streaming"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "oltp-vs-olap",
+          "term": "OLTP vs OLAP",
+          "en": "Online Transaction Processing vs Online Analytical Processing",
+          "simple_definition": "OLTP est conçu pour faire tourner l'application au quotidien (beaucoup de petites écritures rapides) ; OLAP est conçu pour analyser l'historique (grosses lectures et agrégations sur des millions de lignes).",
+          "technical_definition": "**OLTP** (ex. PostgreSQL, MySQL) privilégie des transactions courtes ACID, un schéma normalisé (3NF) et un stockage **orienté lignes**. **OLAP** (ex. BigQuery, Snowflake, DuckDB, ClickHouse) privilégie des agrégations complexes sur de longs historiques, un schéma dénormalisé (étoile) et un stockage **orienté colonnes** (ne lit que les 3 colonnes demandées par la requête).",
+          "example": "Enregistrer la commande `#45012` en 15 ms = **OLTP**. Calculer le chiffre d'affaires par catégorie et par mois sur 5 ans (10 millions de lignes) = **OLAP**.",
+          "confusion_a_eviter": "Penser qu'un Data Warehouse remplace la base PostgreSQL du site web : ils sont complémentaires et séparés."
+        },
+        {
+          "slug": "data-warehouse-vs-data-lake",
+          "term": "Data Warehouse, Data Mart, Data Lake et Lakehouse",
+          "en": "Data Warehouse, Data Mart, Data Lake & Lakehouse",
+          "simple_definition": "Le Data Warehouse range des données structurées et nettoyées (comme une bibliothèque classée) ; le Data Lake stocke tout en brut (tables, JSON, images, logs) ; le Lakehouse combine les deux.",
+          "technical_definition": "**Data Warehouse (DWH) :** dépôt central structuré, historisé, intégré et modélisé (*schema-on-write*). **Data Mart :** sous-ensemble thématique du DWH dédié à un métier (ex. Mart Finance, Mart Marketing). **Data Lake :** stockage objet massif (S3, GCS) acceptant données structurées, semi-structurées et non structurées à bas coût (*schema-on-read*). **Data Lakehouse :** ajoute au Data Lake les transactions ACID et les performances SQL du DWH (via Apache Iceberg ou Delta Lake).",
+          "example": "Chez NovaShop, les logs bruts de clics JSON et photos produits vont dans un Data Lake ; les tables modélisées `fait_ventes` et `dim_client` alimentent le Data Warehouse et le Data Mart Finance.",
+          "confusion_a_eviter": "Sans gouvernance ni catalogage, un Data Lake se transforme vite en **Data Swamp** (marécage de données inexploitables)."
+        },
+        {
+          "slug": "etl-vs-elt",
+          "term": "ETL vs ELT",
+          "en": "Extract-Transform-Load vs Extract-Load-Transform",
+          "simple_definition": "En ETL on nettoie et transforme les données *avant* de les charger dans l'entrepôt ; en ELT on charge d'abord les données brutes dans l'entrepôt, puis on les transforme directement dedans en SQL.",
+          "technical_definition": "**ETL** (*Extract, Transform, Load*) repose sur un moteur de transformation intermédiaire (ex. Talend, Informatica, script Python) avant l'insertion en DWH — utile lorsque le stockage est cher ou pour anonymiser des données sensibles *avant* stockage. **ELT** (*Extract, Load, Transform*) charge la donnée brute telle quelle dans un DWH cloud puissant (ex. Fivetran/Airbyte → BigQuery/Snowflake/DuckDB) puis transforme en SQL versionné (ex. **dbt**).",
+          "example": "Avec l'ELT, si Sophie Laurent modifie une règle de calcul de marge, l'équipe rejoue simplement la transformation SQL depuis la copie brute déjà présente dans le DWH, sans ré-extraire l'API source.",
+          "confusion_a_eviter": "Même en ELT, une donnée strictement interdite de stockage ou soumise à anonymisation légale doit être filtrée/masquée *avant* chargement."
+        },
+        {
+          "slug": "stockage-ligne-vs-colonne",
+          "term": "Stockage orienté lignes vs orienté colonnes",
+          "en": "Row-Oriented vs Columnar Storage",
+          "simple_definition": "En lignes, on range toute la fiche d'un client d'un seul bloc (rapide pour insérer ou lire *un* client) ; en colonnes, on range tous les montants ensemble (ultra-rapide pour faire `SUM(montant)` sur 10 millions de lignes).",
+          "technical_definition": "Le stockage **ligne** (*row-store*, OLTP) rend les `INSERT/UPDATE` et lectures ponctuelles par PK (`WHERE id = ...`) très rapides. Le stockage **colonne** (*columnar*, OLAP, formats **Parquet** / ORC) lit uniquement les colonnes mentionnées dans le `SELECT`, tout en atteignant d'excellents taux de compression (valeurs homogènes côte à côte).",
+          "example": "Sur une table de 50 colonnes et 10 M de lignes, `SELECT SUM(montant_ht) FROM fait_ventes` en stockage colonne ne lit qu'**1 colonne sur 50** (d'où l'interdiction stricte de `SELECT *` sur BigQuery/Snowflake, facturés au volume scanné !).",
+          "confusion_a_eviter": "Exécuter des milliers de petits `UPDATE` ligne par ligne sur un moteur colonnaire/Parquet : c'est très inefficace."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-modelisation-data-c03",
+        "title": "Quiz de validation — OLTP/OLAP, DWH, Lake & ETL/ELT",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-md-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "OLTP vs OLAP",
+            "prompt": "Pourquoi évite-t-on généralement de brancher des dashboards Power BI lourds directement sur la base PostgreSQL de production (OLTP) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour éviter de saturer CPU/disque de la production (ralentir les clients), faciliter l'historisation et croiser plusieurs sources (ERP, CRM, Ads)"
+              },
+              {
+                "key": "B",
+                "label": "Parce que Power BI est incapable techniquement de lire PostgreSQL"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'une base OLTP ne supporte pas le langage SQL"
+              },
+              {
+                "key": "D",
+                "label": "Parce qu'une base OLTP ne peut stocker que 1 000 lignes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Séparer OLTP et OLAP protège l'application cliente, simplifie le modèle (étoile au lieu de 3NF complexe) et unifie plusieurs silos de données.",
+            "distractor_explanations": {
+              "B": "Power BI possède un connecteur PostgreSQL natif (utilisable à la rigueur sur un *read replica* léger).",
+              "C": "PostgreSQL est un SGBD SQL de référence.",
+              "D": "PostgreSQL gère des centaines de millions de lignes."
+            }
+          },
+          {
+            "slug": "q-md-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Schema-on-write vs Schema-on-read",
+            "prompt": "Quelle paire associe correctement chaque stockage à son approche de schéma ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Data Warehouse = Schema-on-write (structuré avant écriture) | Data Lake = Schema-on-read (structuré à la lecture)"
+              },
+              {
+                "key": "B",
+                "label": "Data Warehouse = Schema-on-read | Data Lake = Schema-on-write"
+              },
+              {
+                "key": "C",
+                "label": "Aucun des deux n'utilise jamais de schéma"
+              },
+              {
+                "key": "D",
+                "label": "Un Data Lake ne stocke que des fichiers Excel `.xlsx`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un Data Warehouse impose un schéma défini avant chargement (*schema-on-write*) ; un Data Lake accepte tout fichier brut et applique le schéma lors de l'exploitation (*schema-on-read*).",
+            "distractor_explanations": {
+              "B": "C'est exactement l'inverse.",
+              "C": "Le schéma existe toujours, seul le moment où il est appliqué change.",
+              "D": "Un Data Lake stocke CSV, JSON, Parquet, images, logs, audio, etc."
+            }
+          },
+          {
+            "slug": "q-md-c03-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Avantage principal de l'ELT",
+            "prompt": "Quel avantage majeur offre une architecture **ELT** moderne (ex. Airbyte → BigQuery → dbt) par rapport à un **ETL** traditionnel ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les données brutes étant déjà conservées dans le DWH, on peut corriger ou créer une nouvelle règle métier SQL et rejouer les transformations sans ré-extraire les sources"
+              },
+              {
+                "key": "B",
+                "label": "L'ELT supprime tout besoin de tester la qualité des données"
+              },
+              {
+                "key": "C",
+                "label": "L'ELT rend l'écriture de SQL totalement inutile"
+              },
+              {
+                "key": "D",
+                "label": "L'ELT garantit l'anonymisation automatique sans règle"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Conserver la couche brute (*raw / bronze*) dans l'entrepôt découple l'ingestion des règles métier et accélère fortement les itérations analytiques.",
+            "distractor_explanations": {
+              "B": "Les tests de qualité (ex. dbt tests) restent indispensables.",
+              "C": "Au contraire, l'ELT fait du SQL le langage central de transformation.",
+              "D": "Pour l'anonymisation avant stockage (PII strictes), un pré-traitement style ETL reste nécessaire."
+            }
+          },
+          {
+            "slug": "q-md-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Coût du SELECT * en stockage colonnaire",
+            "prompt": "Sur un Data Warehouse colonnaire facturé au volume de données scannées (type BigQuery), pourquoi **`SELECT * FROM fait_ventes`** est-il une mauvaise pratique coûteuse ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il force le moteur à lire 100 % des colonnes stockées sur disque au lieu des seules 2 ou 3 colonnes utiles à l'analyse"
+              },
+              {
+                "key": "B",
+                "label": "Il supprime les lignes nulles de la table"
+              },
+              {
+                "key": "C",
+                "label": "Il renvoie les résultats dans un ordre aléatoire illégal"
+              },
+              {
+                "key": "D",
+                "label": "Il convertit la table en base OLTP"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le stockage colonnaire brille précisément quand on ne sélectionne que les colonnes nécessaires (ex. `SELECT date_id, SUM(montant_ht)`).",
+            "distractor_explanations": {
+              "B": "`SELECT *` conserve les `NULL`.",
+              "C": "Le tri dépend de `ORDER BY`, pas de `*`.",
+              "D": "Une requête `SELECT` ne modifie jamais le moteur de stockage."
+            }
+          },
+          {
+            "slug": "q-md-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage Batch vs Streaming",
+            "prompt": "La DAF consulte le tableau de bord des marges mensuelles chaque matin à 9h00 pour la veille. Quel mode de rafraîchissement est le plus pertinent ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un pipeline Batch nocturne (ex. chaque nuit à 02h00) : simple, économique et suffisant pour le besoin métier"
+              },
+              {
+                "key": "B",
+                "label": "Une architecture Streaming temps réel Kafka/Flink à la milliseconde"
+              },
+              {
+                "key": "C",
+                "label": "Un copier-coller manuel tous les vendredis soir"
+              },
+              {
+                "key": "D",
+                "label": "Une mise à jour annuelle uniquement"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le streaming temps réel coûte beaucoup plus cher à concevoir et exploiter (réservé à la détection de fraude, alerte panne, stock live). Toujours aligner la fraîcheur sur le vrai besoin de décision.",
+            "distractor_explanations": {
+              "B": "Sur-ingénierie coûteuse pour un reporting consulté à J+1.",
+              "C": "Non reproductible, risqué et ne répond pas au besoin quotidien.",
+              "D": "Insuffisant pour un pilotage quotidien/mensuel."
+            }
+          },
+          {
+            "slug": "q-md-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Définition d'un Data Mart",
+            "prompt": "Vrai ou Faux : Un **Data Mart** est un sous-ensemble ciblé d'un Data Warehouse orienté vers un domaine métier précis (ex. Finance, RH, Marketing) pour simplifier l'accès et sécuriser les droits.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Chaque direction accède ainsi à un périmètre clair, gouverné et restreint à ses habilitations.",
+            "distractor_explanations": {
+              "faux": "C'est la définition standard d'un Data Mart."
+            }
+          },
+          {
+            "slug": "q-md-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle du Data Lakehouse",
+            "prompt": "Vrai ou Faux : Un **Data Lakehouse** vise à combiner le stockage objet économique multi-formats d'un Data Lake avec les garanties ACID et les performances analytiques d'un Data Warehouse (grâce à des formats comme Apache Iceberg ou Delta Lake).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Le Lakehouse évite d'avoir à maintenir et synchroniser deux copies coûteuses entre un Data Lake et un Data Warehouse propriétaires.",
+            "distractor_explanations": {
+              "faux": "C'est précisément la promesse architecturale du Lakehouse."
+            }
+          },
+          {
+            "slug": "q-md-c03-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Économie de scan en stockage colonnaire",
+            "prompt": "Une table analytique `fait_ventes` pèse **500 Go** répartis équitablement sur **50 colonnes** (10 Go par colonne). Un analyste remplace `SELECT *` par une requête ne lisant que **3 colonnes** utiles. Combien de gigaoctets sont **économisés** à chaque exécution de la requête ?",
+            "formula_config": {
+              "formula": "poids_total - (poids_total / nb_cols) * cols_lues",
+              "variables": {
+                "poids_total": 500,
+                "nb_cols": 50,
+                "cols_lues": 3
+              },
+              "unit": "Go",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 470,
+            "explanation_correct": "3 colonnes × 10 Go = 30 Go lus au lieu de 500 Go → **470 Go économisés (−94 %)** !"
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. OLTP vs OLAP : deux mondes complémentaires",
+            "level": "Fondamentaux — Architecture",
+            "explanation": "La confusion entre **{{terme:oltp-vs-olap|OLTP et OLAP}}** explique de nombreux conflits entre développeurs backend et analystes. Ces deux systèmes optimisent des objectifs opposés, notamment grâce à leur mode de **{{terme:stockage-ligne-vs-colonne|stockage (lignes vs colonnes)}}** :",
+            "table": {
+              "title": "Comparatif structuré OLTP vs OLAP",
+              "headers": [
+                "Critère",
+                "OLTP (Transactionnel / Prod)",
+                "OLAP (Décisionnel / Analytique)"
+              ],
+              "rows": [
+                [
+                  "Finalité",
+                  "Faire tourner l'application au quotidien",
+                  "Analyser l'historique et décider (BI, ML)"
+                ],
+                [
+                  "Requêtes typiques",
+                  "Milliers de petits `INSERT / UPDATE / SELECT` par ID",
+                  "Quelques gros `SELECT` avec `SUM`, `GROUP BY`, `JOIN`"
+                ],
+                [
+                  "Utilisateurs",
+                  "Clients finaux, API, back-office (milliers)",
+                  "Data Analysts, BA, Direction (dizaines)"
+                ],
+                [
+                  "Modèle de données",
+                  "Normalisé (**3NF**)",
+                  "Dénormalisé (**schéma en étoile** / flocon)"
+                ],
+                [
+                  "Stockage physique",
+                  "Orienté **lignes**",
+                  "Orienté **colonnes** (Parquet, BigQuery...)"
+                ],
+                [
+                  "Historique",
+                  "Souvent courant / actif",
+                  "Long (3 à 10 ans, historisation SCD2)"
+                ],
+                [
+                  "Exemples d'outils",
+                  "PostgreSQL, MySQL, MariaDB, SQL Server",
+                  "BigQuery, Snowflake, DuckDB, Redshift, ClickHouse"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-modelisation-data-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Data Warehouse, Data Mart, Data Lake et Lakehouse",
+            "level": "Écosystème — Plateformes Data",
+            "explanation": "Une organisation mature fait généralement cohabiter (ou converge vers) quatre briques (**{{terme:data-warehouse-vs-data-lake|DWH, Data Mart, Data Lake, Lakehouse}}**) :\n- **Data Warehouse (DWH) :** référentiel analytique centralisé, structuré (*schema-on-write*) et conforme aux définitions métier validées (deux écoles historiques : *Inmon* top-down en 3NF vers Data Marts, vs *Kimball* bottom-up directement en Data Marts dimensionnels conformes).\n- **Data Mart :** vue ou schéma thématique exposé à un service précis (*Finance*, *Marketing*, *Logistique*) pour la simplicité et le RBAC.\n- **Data Lake :** stockage objet économique (*schema-on-read*) pour les fichiers bruts hétérogènes (CSV, JSON, logs, images).\n- **Data Lakehouse :** convergence moderne stockant des fichiers ouverts (**Parquet**) enrichis d'une couche transactionnelle (**Apache Iceberg**, Delta Lake) pour supporter à la fois BI SQL et Data Science.",
+            "code_block": {
+              "language": "bash",
+              "caption": "Flux type d'une architecture ELT moderne chez NovaShop",
+              "code": "[Sources OLTP]           [Ingestion]      [Data Warehouse / Lakehouse]           [Usage]\n PostgreSQL (prod)  --+                +-> Raw/Bronze (brut tel quel)       +-> Power BI (Mart Finance)\n CRM Salesforce     --+--> Airbyte / ->+-> Staging/Silver (nettoyé, testé) -+-> Power BI (Mart Mktg)\n Exports CSV / Ads  --+    Python      +-> Marts/Gold (schéma en étoile)    +-> Python / Notebooks"
+            },
+            "linked_chapters": [
+              "mod-modelisation-data-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Pipelines : ETL vs ELT et arbitrage Batch vs Streaming",
+            "level": "Flux — Ingestion & Fraîcheur",
+            "explanation": "**{{terme:etl-vs-elt|ETL vs ELT}} :** historiquement, le stockage et le calcul des entrepôts étaient très chers : on transformait *avant* de charger (**ETL**). Aujourd'hui, la puissance élastique des entrepôts cloud (et des moteurs locaux comme DuckDB) a généralisé l'**ELT** : on charge vite les données brutes, puis on versionne toutes les transformations SQL (ex. via **dbt**). Gardez toutefois une règle **ETL** (transformation avant stockage) lorsqu'il faut anonymiser ou filtrer des données personnelles sensibles avant qu'elles n'entrent dans le DWH.\n\n**Batch vs Streaming :**\n- **Batch (par lots — horaire, quotidien, hebdomadaire) :** couvre la très grande majorité des besoins BI/reporting. Simple, peu coûteux, facile à rejouer en cas d'erreur.\n- **Streaming (continu — seconde/sub-seconde, ex. Kafka/Redpanda) :** justifié uniquement si la décision perd sa valeur en quelques minutes (fraude bancaire, monitoring d'incident, prix dynamiques, stock magasin live).",
+            "linked_chapters": [
+              "mod-modelisation-data-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:OLTP}} optimise les transactions courtes en écriture (3NF, stockage lignes) ; {{secret:OLAP}} optimise les agrégations analytiques en lecture (étoile, stockage colonnes).",
+          "En stockage {{secret:colonnaire}}, toujours lister les colonnes utiles et éviter {{secret:`SELECT *`}} pour limiter coûts et temps de scan.",
+          "{{secret:Data Warehouse}} = *schema-on-write* structuré ; {{secret:Data Lake}} = *schema-on-read* brut ; {{secret:Lakehouse}} = stockage objet + couche ACID (Iceberg/Delta).",
+          "L'{{secret:ELT}} charge la donnée brute avant de la transformer en SQL dans l'entrepôt (facilite le rejeu des règles métier) ; l'{{secret:ETL}} transforme avant chargement.",
+          "Choisir le {{secret:Batch}} par défaut et réserver le {{secret:Streaming}} aux décisions temps réel justifiant le surcoût."
+        ],
+        "rules_to_remember": [
+          "Séparer la charge analytique de la {{secret:base OLTP de production}} (DWH ou a minima réplica de lecture).",
+          "Un Data Lake sans dictionnaire ni gouvernance devient rapidement un {{secret:Data Swamp}}."
+        ],
+        "method_steps": [
+          "1. Qualifier la fréquence de décision réelle (J+1 → Batch ; seconde → Streaming).",
+          "2. Séparer ingestion brute (Bronze), nettoyage (Silver) et exposition métier (Gold / Data Marts).",
+          "3. Masquer ou filtrer les données sensibles avant chargement si requis par le RGPD."
+        ],
+        "summary_table": {
+          "headers": [
+            "Architecture",
+            "Ordre",
+            "Atout clé"
+          ],
+          "rows": [
+            [
+              "ETL",
+              "{{secret:Extract → Transform → Load}}",
+              "Filtre/anonymise avant stockage DWH"
+            ],
+            [
+              "ELT",
+              "{{secret:Extract → Load → Transform}}",
+              "Conserve le brut ; itération SQL/dbt rapide"
+            ],
+            [
+              "Batch",
+              "{{secret:Exécution planifiée (ex. 02h00)}}",
+              "Simple, robuste, économique"
+            ],
+            [
+              "Streaming",
+              "{{secret:Flux continu d'événements}}",
+              "Latence très faible (fraude, alertes live)"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Data Lake (fichiers bruts) ≠ Data Warehouse (tables modélisées et gouvernées).",
+          "ETL (transformation avant chargement) ≠ ELT (transformation dans l'entrepôt)."
+        ],
+        "professional_expectations": "Savoir schématiser l'architecture data cible d'une PME/ETI et challenger une demande de « temps réel » injustifiée."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — OLTP / OLAP & Pipelines",
+        "usage_note": "Repères d'architecture pour BA, Data Analysts et Data Engineers.",
+        "formulas_or_rules": [
+          "OLTP = Écritures rapides + 3NF + Lignes (PostgreSQL, MySQL)",
+          "OLAP = Lectures massives + Étoile + Colonnes (BigQuery, Snowflake, DuckDB)",
+          "ETL = Transform avant DWH  |  ELT = Transform dans DWH (SQL / dbt)"
+        ],
+        "procedures_checklists": [
+          "Avant de valider un besoin « temps réel » : [1] Une personne ou un automate agit-il vraiment dans la minute ? → [2] J+1 (batch nuit) ou toutes les heures suffit-il ? → [3] Le budget supporte-t-il l'astreinte streaming ?"
+        ],
+        "thresholds_deadlines": [
+          "Ne jamais lancer un `SELECT *` sans `LIMIT` ni filtre de partition sur une table colonnaire facturée au volume."
+        ],
+        "decision_table": {
+          "headers": [
+            "Cas d'usage",
+            "Brique / mode recommandé"
+          ],
+          "rows": [
+            [
+              "Reporting directionnel quotidien / mensuel",
+              "ELT Batch nocturne → Data Warehouse"
+            ],
+            [
+              "Détection de fraude carte bancaire au paiement",
+              "Streaming temps réel (Kafka)"
+            ],
+            [
+              "Stockage de 10 To de logs JSON bruts + BI SQL",
+              "Data Lakehouse (Parquet + Iceberg/Delta)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-md-c03-guided",
+          "title": "Exercice guidé — Choisir OLTP / OLAP et Batch / Streaming",
+          "enonce": "Pour chacun de ces 4 besoins NovaShop, précisez (a) OLTP ou OLAP, (b) Batch ou Streaming :\n1. Débiter le stock disponible au moment où un client clique sur « Payer ».\n2. Calculer les cohortes de rétention mensuelles sur 3 ans dans Power BI.\n3. Bloquer automatiquement une carte après 5 tentatives suspectes en 60 secondes.\n4. Alimenter chaque matin un CSV des clients inactifs à 90 jours pour l'outil emailing.",
+          "hints": [
+            "Indice 1 : Distinguez l'exécution opérationnelle d'une action cliente (OLTP) de l'analyse sur historique (OLAP)."
+          ],
+          "expected_method": "Type de charge → OLTP/OLAP → Fraîcheur requise → Batch/Streaming.",
+          "detailed_correction": "1. **OLTP** (transaction ACID temps réel en production).\n2. **OLAP + Batch** (mensuel ou quotidien).\n3. **Streaming temps réel** (la décision perd toute valeur après 60 s).\n4. **OLAP + Batch quotidien** (tournant la nuit avant la campagne du matin)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-md-c03-auto",
+          "title": "Exercice autonome — Arbitrer ETL vs ELT avec contrainte RGPD",
+          "enonce": "NovaShop veut analyser ses tickets SAV dans BigQuery. Cependant, le champ `message_client` contient parfois des numéros de carte bancaire saisis par erreur par les clients. Proposez une architecture pragmatique (ELT pur ou « EtLT » avec pré-traitement).",
+          "detailed_correction": "Un **ELT pur** chargerait les numéros de carte bancaire en clair dans BigQuery (risque PCI-DSS / RGPD inacceptable). On applique un **EtLT** (mini-transformation avant chargement) : un script d'ingestion détecte et masque les motifs de carte bancaire/IBAN *en vol* avant l'écriture en zone Raw/Bronze, puis toutes les transformations métier classiques (agrégations, catégories, SLA) s'effectuent en **ELT** dans BigQuery via SQL/dbt."
+        },
+        "off_app_tp": {
+          "slug": "tp-md-c03-schema-archi",
+          "title": "TP Hors-Appli — Dessiner le schéma d'architecture Data cible de NovaShop",
+          "tools_required": [
+            "Draw.io ou Excalidraw"
+          ],
+          "dataset_filename": "inventaire_sources_novashop.txt",
+          "business_brief": "Schématisez l'architecture reliant 4 sources (PostgreSQL e-commerce, CRM Salesforce, Google Ads, CSV fournisseurs) jusqu'à 3 consommateurs (Power BI Finance, Power BI Marketing, Notebooks Python), en indiquant la fréquence et les couches (Raw / Silver / Gold).",
+          "deliverables": [
+            "1. Un schéma clair et lisible (export SVG/PNG) distinguant OLTP, Ingestion, Stockage OLAP (3 couches) et Exposition.",
+            "2. Une légende de 5 lignes justifiant la fréquence Batch choisie et le masquage RGPD."
+          ],
+          "audit_checklist": [
+            "Power BI n'est jamais connecté directement à la base PostgreSQL de production.",
+            "Deux Data Marts distincts (Finance et Marketing) matérialisent l'isolation des usages et droits."
+          ],
+          "solution_code": "[PostgreSQL / Salesforce / Ads / CSV] --(Batch 02h00 + masquage PII)--> [BRONZE: brut]\n  --(dbt: nettoyage, typage, dédoublonnage)--> [SILVER: tables propres]\n  --(dbt: Star Schema)--> [GOLD: mart_finance | mart_marketing] --> [Power BI / Python]",
+          "storytelling_restitution": "Ce schéma sur une seule page sert de boussole commune en COPIL : le métier comprend pourquoi ses données de la veille sont prêtes à 8h00 et pourquoi le site web ne ralentit plus pendant les clôtures financières."
+        }
+      }
+    },
+    {
+      "slug": "mod-modelisation-data-c04",
+      "code": "Chapitre 4",
+      "title": "Modélisation dimensionnelle : schéma en étoile (Star Schema) vs schéma en flocon (Snowflake)",
+      "order": 4,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "The Data Warehouse Toolkit (Ralph Kimball & Margy Ross, 3e éd. — Dimensional Modeling), documentation officielle Microsoft Power BI (Understand star schema).",
+      "introduction": {
+        "position_dans_module": "Module Modélisation & Architecture / Chapitre 4 — Le standard absolu de la Business Intelligence (Power BI, Tableau, Data Warehouse) : concevoir un schéma en étoile séparant les événements mesurables (faits) de leur contexte d'analyse (dimensions).",
+        "objectives": [
+          "Distinguer table de faits (mesures numériques, clés étrangères) et table de dimensions (attributs descriptifs de filtrage et regroupement).",
+          "Classifier les mesures en additives, semi-additives (ex. solde, stock) et non additives (ex. ratio, prix unitaire).",
+          "Expliquer le rôle incontournable de la table `dim_date` (Calendrier) et des clés de substitution (surrogate keys).",
+          "Comparer schéma en étoile (Star Schema) et schéma en flocon (Snowflake Schema) et justifier pourquoi l'étoile est privilégiée en BI."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 3 : Clés PK/FK, cardinalités 1:N, normalisation 3NF et OLAP."
+        ],
+        "utilite_pratique_et_metier": "Sous Power BI, un bon schéma en étoile rend les formules DAX courtes, rapides et justes ; à l'inverse, importer tel quel un modèle OLTP en 15 tables imbriquées ou une unique table plate géante finit presque toujours en mesures DAX illisibles et filtres cassés.",
+        "plan": [
+          "1. Tables de faits : types de mesures (additives, semi-additives, non additives)",
+          "2. Tables de dimensions, clés surrogate et rôle central de `dim_date`",
+          "3. Schéma en étoile (Star Schema) vs schéma en flocon (Snowflake Schema)"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "table-de-faits-mesures",
+          "term": "Table de faits (Fact Table)",
+          "en": "Fact Table",
+          "simple_definition": "Table placée au centre de l'étoile qui enregistre les événements chiffrés à mesurer (ventes, clics, expéditions, paiements) : très longue (millions de lignes) et plutôt étroite.",
+          "technical_definition": "Table contenant (1) les **clés étrangères (`FK`)** pointant vers les tables de dimensions et (2) des **mesures quantitatives** (montants, quantités, durées). On distingue les mesures **additives** (sommables sur toutes les dimensions : CA, quantité), **semi-additives** (sommables sur certaines dimensions mais *pas* le temps : niveau de stock, solde bancaire) et **non additives** (jamais sommables directement : taux de marge %, prix unitaire → recalculer le ratio `SUM(marge)/SUM(ca)`).",
+          "example": "`fait_ventes(date_key, client_key, produit_key, magasin_key, numero_commande, quantite, montant_ht, cout_achat_ht, marge_ht)`.",
+          "confusion_a_eviter": "Sommer un `stock_fin_de_journee` sur les 30 jours du mois : si vous avez 10 chaises en stock chaque jour, vous n'avez pas 300 chaises en entrepôt !"
+        },
+        {
+          "slug": "table-de-dimensions",
+          "term": "Table de dimensions (Dimension Table)",
+          "en": "Dimension Table",
+          "simple_definition": "Table placée autour de l'étoile qui donne le contexte « Qui, Quoi, Où, Quand, Comment » et sert à filtrer et regrouper les chiffres (clients, produits, magasins, dates).",
+          "technical_definition": "Table généralement **large** (beaucoup d'attributs textuels descriptifs et hiérarchies dénormalisées : ex. produit → sous-catégorie → catégorie → rayon) et relativement **courte** (centaines à centaines de milliers de lignes). Dans Power BI, le filtre se propage en **1:N unidirectionnel** de la dimension vers la table de faits.",
+          "example": "`dim_produit(produit_key PK, produit_id_source, sku, nom_produit, marque, sous_categorie, categorie)`.",
+          "confusion_a_eviter": "Dupliquer le nom du produit ou la catégorie en texte dans chaque million de lignes de `fait_ventes` gaspille de la mémoire et complique le filtrage multi-faits."
+        },
+        {
+          "slug": "table-dim-date-calendrier",
+          "term": "Table de dates (`dim_date` / Calendrier)",
+          "en": "Date Dimension Table",
+          "simple_definition": "Table dédiée contenant **une ligne par jour sans aucun trou** sur toute la période d'analyse, avec année, trimestre, mois, semaine, jour ouvré et jours fériés.",
+          "technical_definition": "Dimension conforme universelle d'un schéma en étoile. Sa clé surrogate est souvent un entier lisible `YYYYMMDD` (ex. `20261211`). Elle doit couvrir des années **complètes** et continues (du 1er janvier au 31 décembre) afin de permettre les calculs de *Time Intelligence* (N vs N-1, YTD, moyennes mobiles) même les jours sans vente.",
+          "example": "Du `2022-01-01` au `2026-12-31` (5 ans incluant 2024 bissextile) : exactement `(5 × 365) + 1 = 1 826 lignes`.",
+          "confusion_a_eviter": "Faire des comparaisons temporelles sur `fait_ventes.date_commande` directement : les dimanches ou jours fériés sans vente créent des trous qui faussent les fonctions `SAMEPERIODLASTYEAR` ou `LAG`."
+        },
+        {
+          "slug": "schema-etoile-vs-flocon",
+          "term": "Schéma en étoile (Star) vs Schéma en flocon (Snowflake)",
+          "en": "Star Schema vs Snowflake Schema",
+          "simple_definition": "En étoile, chaque dimension est aplatie en une seule table (1 seul saut de jointure depuis les faits) ; en flocon, les dimensions sont re-découpées en sous-tables normalisées (plusieurs jointures en chaîne).",
+          "technical_definition": "Le **Star Schema** place une table de faits au centre reliée directement en `1:N` à des dimensions **dénormalisées** (rapide, intuitif en SQL et optimal pour Power BI VertiPaq). Le **Snowflake Schema** normalise les hiérarchies des dimensions en 3NF (ex. `fait_ventes → dim_produit → dim_sous_cat → dim_categorie`), réduisant légèrement l'espace disque au prix de jointures supplémentaires et d'un modèle moins lisible.",
+          "example": "Aplatir `produits`, `categories` et `fournisseurs` dans une seule `dim_produit` (étoile) plutôt que de garder 3 tables chaînées (flocon).",
+          "confusion_a_eviter": "Croire que la table de **faits** est dénormalisée en 0NF dans un schéma en étoile : ce sont surtout les **dimensions** qui sont volontairement dénormalisées."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-modelisation-data-c04",
+        "title": "Quiz de validation — Schéma en étoile & Mesures",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-md-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Fait vs Dimension",
+            "prompt": "Dans un schéma en étoile e-commerce, où place-t-on l'attribut textuel `categorie_produit` (qui sert dans les filtres et les axes `GROUP BY`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Dans la table de dimension `dim_produit`"
+              },
+              {
+                "key": "B",
+                "label": "Dans la table de faits `fait_ventes`"
+              },
+              {
+                "key": "C",
+                "label": "Dans la table `dim_date`"
+              },
+              {
+                "key": "D",
+                "label": "Dans `dim_client`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les attributs descriptifs utilisés pour filtrer, regrouper ou étiqueter (`WHERE`, `GROUP BY`, segments Power BI) vivent dans les tables de dimensions.",
+            "distractor_explanations": {
+              "B": "La table de faits contient les FK et les mesures numériques.",
+              "C": "`dim_date` ne contient que les attributs calendaires.",
+              "D": "`dim_client` décrit les clients, pas les produits."
+            }
+          },
+          {
+            "slug": "q-md-c04-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Mesure semi-additive",
+            "prompt": "Parmi les mesures suivantes, laquelle est **semi-additive** (on peut la sommer entre entrepôts à une date donnée, mais PAS d'un jour à l'autre dans le temps) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La quantité de stock disponible en fin de journée (ou le solde d'un compte bancaire)"
+              },
+              {
+                "key": "B",
+                "label": "Le chiffre d'affaires HT facturé"
+              },
+              {
+                "key": "C",
+                "label": "La quantité d'articles vendus"
+              },
+              {
+                "key": "D",
+                "label": "Le taux de marge en pourcentage (%)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "On peut additionner le stock de l'entrepôt Nord et Sud le 31 décembre, mais on ne somme jamais le stock du lundi + mardi + mercredi (on prend le dernier solde ou la moyenne).",
+            "distractor_explanations": {
+              "B": "Le CA est pleinement additif (sur produits, magasins ET temps).",
+              "C": "Les quantités vendues sont pleinement additives.",
+              "D": "Un pourcentage est **non additif** (on ne peut le sommer sur aucune dimension)."
+            }
+          },
+          {
+            "slug": "q-md-c04-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Mesure non additive (taux de marge)",
+            "prompt": "Le produit A a un CA de 100 € et une marge de 50 € (50 %). Le produit B a un CA de 900 € et une marge de 90 € (10 %). Comment calculer le taux de marge global correct en SQL/DAX ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`SUM(marge) / SUM(ca)` = (50 + 90) / (100 + 900) = **14,0 %**"
+              },
+              {
+                "key": "B",
+                "label": "`AVG(taux_marge)` = (50 % + 10 %) / 2 = 30,0 %"
+              },
+              {
+                "key": "C",
+                "label": "`SUM(taux_marge)` = 50 % + 10 % = 60,0 %"
+              },
+              {
+                "key": "D",
+                "label": "`MAX(taux_marge)` = 50,0 %"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un ratio est **non additif** : il faut toujours stocker le numérateur (`marge_ht`) et le dénominateur (`ca_ht`) dans la table de faits et calculer le ratio *après* agrégation (`SUM / SUM`).",
+            "distractor_explanations": {
+              "B": "Faire une moyenne simple des pourcentages ignore le poids 9× supérieur du produit B (erreur très fréquente !).",
+              "C": "Additionner des pourcentages n'a aucun sens.",
+              "D": "Ne représente qu'un seul produit."
+            }
+          },
+          {
+            "slug": "q-md-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Sens du filtrage en schéma en étoile",
+            "prompt": "Dans un schéma en étoile (notamment sous Power BI), quelle est la cardinalité et la direction de filtre recommandées par défaut entre une dimension (ex. `dim_client`) et une table de faits (`fait_ventes`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Cardinalité `1:N`, filtrage **unidirectionnel** de `dim_client` (1) vers `fait_ventes` (N)"
+              },
+              {
+                "key": "B",
+                "label": "Cardinalité `N:N`, filtrage bidirectionnel partout"
+              },
+              {
+                "key": "C",
+                "label": "Filtrage unidirectionnel de `fait_ventes` vers `dim_client`"
+              },
+              {
+                "key": "D",
+                "label": "Aucune relation entre les tables"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le filtrage unidirectionnel `Dimension → Faits` est rapide, prévisible et évite les ambiguïtés lorsque plusieurs tables de faits partagent les mêmes dimensions conformes.",
+            "distractor_explanations": {
+              "B": "Le bidirectionnel généralisé dégrade les performances et peut introduire des boucles/résultats inattendus.",
+              "C": "Un filtre posé sur un segment « Pays » ne filtrerait alors pas les ventes !",
+              "D": "Empêche le croisement dynamique des visuels."
+            }
+          },
+          {
+            "slug": "q-md-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Étoile vs Flocon",
+            "prompt": "Pourquoi privilégie-t-on généralement le **schéma en étoile** au **schéma en flocon** pour alimenter Power BI ou Tableau ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Moins de jointures, meilleures performances de requête/compression et modèle plus intuitif pour les analystes"
+              },
+              {
+                "key": "B",
+                "label": "Parce que le schéma en flocon est interdit en SQL"
+              },
+              {
+                "key": "C",
+                "label": "Parce que le schéma en étoile n'a pas besoin de `dim_date`"
+              },
+              {
+                "key": "D",
+                "label": "Parce que le schéma en étoile interdit les tables de faits"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La légère redondance dans les tables de dimensions (petites) coûte très peu d'espace disque tout en simplifiant nettement SQL, DAX et les temps de réponse.",
+            "distractor_explanations": {
+              "B": "Le flocon est techniquement valide en SQL.",
+              "C": "`dim_date` est un pilier du schéma en étoile.",
+              "D": "La table de faits est au centre même de l'étoile."
+            }
+          },
+          {
+            "slug": "q-md-c04-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Dimension partagée (conforme) / Constellation",
+            "prompt": "NovaShop possède deux tables de faits : `fait_ventes` et `fait_objectifs_mensuels`. Comment analyser le réalisé face à l'objectif par mois et par catégorie dans le même graphique sans joindre directement les deux tables de faits entre elles ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "En reliant les deux tables de faits à des **dimensions conformes (partagées)** : `dim_date` et `dim_produit` / `dim_categorie` (schéma en galaxie / constellation)"
+              },
+              {
+                "key": "B",
+                "label": "En faisant un `FULL OUTER JOIN` direct entre `fait_ventes` et `fait_objectifs_mensuels` sans agrégation"
+              },
+              {
+                "key": "C",
+                "label": "En collant l'objectif mensuel sur chaque ligne de ticket de caisse"
+              },
+              {
+                "key": "D",
+                "label": "C'est impossible en BI"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est la force des **dimensions conformes** de Kimball : plusieurs étoiles partagent `dim_date` et `dim_categorie`, permettant des comparaisons propres sans mélanger deux granularités.",
+            "distractor_explanations": {
+              "B": "Mélange deux granularités différentes et provoque des duplications massives.",
+              "C": "Répéter l'objectif mensuel sur chaque vente ferait exploser la somme des objectifs (`SUM(objectif)`).",
+              "D": "C'est au contraire un cas standard de modélisation dimensionnelle."
+            }
+          },
+          {
+            "slug": "q-md-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Continuité de dim_date",
+            "prompt": "Vrai ou Faux : La table `dim_date` ne doit contenir que les dates auxquelles au moins une commande a été enregistrée.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Elle doit contenir **chaque jour calendaire sans aucun trou** sur des années complètes pour que les fonctions de *Time Intelligence* (N-1, YTD) et les courbes temporelles restent exactes.",
+            "distractor_explanations": {
+              "vrai": "Omettre les jours sans vente casse la continuité temporelle."
+            }
+          },
+          {
+            "slug": "q-md-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Volumétrie exacte de dim_date",
+            "prompt": "Vous générez la table `dim_date` du `2022-01-01` au `2026-12-31` inclus (5 années civiles complètes, sachant que **2024 est une année bissextile** de 366 jours). Combien de lignes exactement contient `dim_date` ?",
+            "formula_config": {
+              "formula": "5 * 365 + 1",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 1826,
+            "explanation_correct": "(4 × 365) + 366 = 1 460 + 366 = **1 826 lignes**."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Tables de faits et additivité des mesures",
+            "level": "Fondamentaux — Kimball",
+            "explanation": "La modélisation dimensionnelle (Ralph Kimball) organise les données autour des questions métier en séparant **ce que l'on mesure** (**{{terme:table-de-faits-mesures|table de faits}}**) de **par quoi l'on filtre** (**{{terme:table-de-dimensions|tables de dimensions}}**).\n\nOn classe toujours les mesures d'une table de faits en **3 types** :",
+            "table": {
+              "title": "Les 3 types de mesures dans une table de faits",
+              "headers": [
+                "Type de mesure",
+                "Sommable sur...",
+                "Exemples",
+                "Agrégation correcte"
+              ],
+              "rows": [
+                [
+                  "**Additive**",
+                  "Toutes les dimensions (y compris temps)",
+                  "`montant_ht`, `quantite`, `cout_ht`, `marge_ht`",
+                  "`SUM()`"
+                ],
+                [
+                  "**Semi-additive**",
+                  "Toutes SAUF le temps",
+                  "`stock_fin_jour`, `solde_compte`, `effectif`",
+                  "`LAST_VALUE` / `AVG` sur le temps, `SUM` sur le reste"
+                ],
+                [
+                  "**Non additive**",
+                  "Aucune dimension directement",
+                  "`taux_marge_pct`, `prix_unitaire`, `taux_conv`",
+                  "Recalculer : `SUM(numérateur) / SUM(dénominateur)`"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Ne jamais faire `AVG(taux_marge)` ou `SUM(prix_unitaire)` : stockez toujours les briques additives (`montant_ht`, `cout_ht`, `quantite`) dans la table de faits."
+            ],
+            "linked_chapters": [
+              "mod-modelisation-data-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Tables de dimensions, clés surrogate et `dim_date`",
+            "level": "Pratique — Contexte d'analyse",
+            "explanation": "Les **tables de dimensions** portent des attributs explicites en texte lisible (évitez les codes cryptiques `'ST_02'` : stockez `'Expédiée'`) et des hiérarchies aplaties. Une **dimension dégénérée** est un identifiant transactionnel (ex. `numero_commande`) laissé directement dans la table de faits car il n'a plus d'autre attribut descriptif.\n\n**La table indispensable : `{{terme:table-dim-date-calendrier|dim_date}}`**\nClé entière `date_key` au format `YYYYMMDD` (ex. `20261211`), 1 ligne par jour continu sans trou : `date_complete`, `annee`, `trimestre`, `mois_num`, `mois_nom`, `semaine_iso`, `jour_semaine`, `est_weekend`, `est_ferie`, `annee_fiscale`.\n\n*Dimension multi-rôles (*role-playing dimension*) :* si `fait_ventes` possède `date_commande_key` et `date_livraison_key`, les deux pointent vers la même `dim_date` (en SQL via deux alias `JOIN dim_date dc` et `JOIN dim_date dl` ; en Power BI via une relation active et une inactive activée par `USERELATIONSHIP`).",
+            "linked_chapters": [
+              "mod-modelisation-data-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Schéma en étoile (Star Schema) vs flocon (Snowflake)",
+            "level": "Architecture BI — Conception",
+            "explanation": "Le **{{terme:schema-etoile-vs-flocon|schéma en étoile}}** est le modèle de référence recommandé pour la quasi-totalité des modèles analytiques et Power BI :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Schéma en étoile NovaShop (filtrage 1:N unidirectionnel → centre)",
+              "code": "          +----------------+               +------------------+\n          |    dim_date    |               |   dim_produit    |\n          | PK date_key    |               | PK produit_key   |\n          |    date        |               |    sku, nom      |\n          |    annee, mois |               |    sous_cat      |\n          |    est_weekend |               |    categorie (*) |\n          +-------+--------+               +--------+---------+\n                  | 1                               | 1\n                  |                                 |\n                  v N                               v N\n         +---------------------------------------------------+\n         |                    fait_ventes                    |\n         | FK date_key | FK produit_key | FK client_key      |\n         | FK canal_key | numero_commande (dim dégénérée)    |\n         | quantite | montant_ht | cout_achat_ht | marge_ht  |\n         +--------+---------------------------------+--------+\n                  ^ N                               ^ N\n                  |                                 |\n                  | 1                               | 1\n          +-------+--------+               +--------+---------+\n          |   dim_client   |               |    dim_canal     |\n          | PK client_key  |               | PK canal_key     |\n          |    segment_b2b |               |    nom_canal     |\n          |    ville, pays |               |    type_canal    |\n          +----------------+               +------------------+\n\n(*) categorie et sous_cat sont dénormalisées dans dim_produit (étoile, pas flocon)."
+            },
+            "pitfalls": [
+              "Lorsque vous avez plusieurs tables de faits (ex. `fait_ventes` et `fait_objectifs`), **ne les joignez jamais directement** : reliez-les toutes deux aux **dimensions conformes** partagées (`dim_date`, `dim_produit`) → schéma en **constellation / galaxie**."
+            ],
+            "linked_chapters": [
+              "mod-modelisation-data-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "La {{secret:table de faits}} (au centre) contient les clés étrangères et les mesures numériques ; les {{secret:tables de dimensions}} (autour) portent le contexte de filtrage et regroupement.",
+          "3 types de mesures : {{secret:additives}} (`SUM`), {{secret:semi-additives}} (pas sommables sur le temps : stock/solde) et {{secret:non additives}} (ratios : `SUM/SUM`).",
+          "La dimension {{secret:`dim_date`}} doit contenir chaque jour calendaire {{secret:sans trou}} sur des années complètes.",
+          "Le {{secret:schéma en étoile}} dénormalise les dimensions (1 seul `JOIN`, rapide, optimal Power BI) contrairement au {{secret:flocon}} (dimensions normalisées).",
+          "Ne jamais joindre deux tables de faits de granularités différentes directement : passer par des {{secret:dimensions conformes (constellation)}}."
+        ],
+        "rules_to_remember": [
+          "Toujours privilégier des relations {{secret:`1:N` unidirectionnelles}} de la dimension vers la table de faits.",
+          "Stocker numérateur et dénominateur additifs dans la table de faits plutôt que de pré-calculer un {{secret:pourcentage}}."
+        ],
+        "method_steps": [
+          "1. Identifier le processus métier à mesurer (ex. ventes facturées) et ses briques additives.",
+          "2. Lister les dimensions (Qui, Quoi, Où, Quand, Comment) et aplatir leurs hiérarchies (étoile).",
+          "3. Ajouter `dim_date` continue et configurer les relations `1:N` unidirectionnelles."
+        ],
+        "summary_table": {
+          "headers": [
+            "Critère",
+            "Schéma en étoile",
+            "Schéma en flocon"
+          ],
+          "rows": [
+            [
+              "Dimensions",
+              "{{secret:Dénormalisées (aplaties)}}",
+              "Normalisées (3NF, en chaîne)"
+            ],
+            [
+              "Nombre de `JOIN`",
+              "{{secret:Faible (1 saut)}}",
+              "Élevé (2 à 5 sauts)"
+            ],
+            [
+              "Lisibilité / Power BI",
+              "{{secret:Optimale (recommandée)}}",
+              "Plus complexe"
+            ],
+            [
+              "Espace disque dimensions",
+              "{{secret:Légèrement supérieur}}",
+              "Minimal"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Mesure semi-additive (stock : sommable sur magasins, pas sur temps) ≠ non additive (% : sommable nulle part).",
+          "Schéma en étoile (dimensions dénormalisées + faits au centre) ≠ table plate unique géante (OBT)."
+        ],
+        "professional_expectations": "Concevoir un schéma en étoile propre à partir d'un besoin métier ou d'une base OLTP et savoir expliquer l'additivité des mesures."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Schéma en étoile (Kimball)",
+        "usage_note": "Checklist avant de charger un modèle dans Power BI ou un Data Mart.",
+        "formulas_or_rules": [
+          "Les 4 étapes de Kimball : [1] Processus métier → [2] Grain → [3] Dimensions → [4] Faits",
+          "Clé date_key standard : entier YYYYMMDD (ex. 20261211)",
+          "Ratio global exact = SUM(numérateur) / NULLIF(SUM(dénominateur), 0)"
+        ],
+        "procedures_checklists": [
+          "Audit schéma Power BI : [1] Séparation claire `fait_*` et `dim_*` ? → [2] `dim_date` continue marquée comme table de dates ? → [3] Filtres `1:N` unidirectionnels `dim → fait` ? → [4] Colonnes FK techniques masquées côté rapport ?"
+        ],
+        "thresholds_deadlines": [
+          "Éviter le filtrage bidirectionnel par défaut : ne l'activer qu'au cas par cas (ou via `CROSSFILTER()` dans une mesure DAX précise)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Type de colonne",
+            "Destination"
+          ],
+          "rows": [
+            [
+              "Attribut de filtre / axe / libellé texte",
+              "Table de dimension (`dim_*`)"
+            ],
+            [
+              "Mesure numérique agrégée (`SUM`, `COUNT`)",
+              "Table de faits (`fait_*`)"
+            ],
+            [
+              "N° de ticket/facture sans autre attribut",
+              "Dimension dégénérée dans `fait_*`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-md-c04-guided",
+          "title": "Exercice guidé — Classer 6 mesures et corriger un taux",
+          "enonce": "Classez chaque mesure en **additive, semi-additive ou non additive** : (1) `frais_port_ht`, (2) `solde_tresorerie`, (3) `taux_conversion`, (4) `duree_appel_sec`, (5) `panier_moyen`, (6) `nb_abonnes_actifs_jour`. Comment recalculer (5) `panier_moyen` en SQL ?",
+          "hints": [
+            "Indice 1 : Posez-vous : « Si j'additionne janvier + février + mars, le total a-t-il un sens réel ? »"
+          ],
+          "expected_method": "Test d'additivité sur produits/sites puis sur le temps.",
+          "detailed_correction": "- **Additives :** (1) `frais_port_ht`, (4) `duree_appel_sec`.\n- **Semi-additives :** (2) `solde_tresorerie`, (6) `nb_abonnes_actifs_jour`.\n- **Non additives :** (3) `taux_conversion`, (5) `panier_moyen` → SQL : `SUM(montant_ht) / NULLIF(COUNT(DISTINCT numero_commande), 0)`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-md-c04-auto",
+          "title": "Exercice autonome — Gérer deux dates dans `fait_ventes`",
+          "enonce": "Claire Moreau veut analyser les ventes soit par `date_commande`, soit par `date_expedition`. Faut-il dupliquer la table `fait_ventes` ? Expliquez comment modéliser cela en SQL et sous Power BI.",
+          "detailed_correction": "Non, ne surtout pas dupliquer `fait_ventes` ! On y conserve deux clés étrangères : `date_commande_key` et `date_expedition_key` pointant toutes deux vers `dim_date` (*role-playing dimension*). En **SQL**, on joint `dim_date` deux fois avec deux alias (`JOIN dim_date dc ON f.date_commande_key = dc.date_key` et `JOIN dim_date de ON ...`). En **Power BI**, on crée une relation active (ex. sur `date_commande_key`) et une relation inactive (sur `date_expedition_key`) mobilisée dans une mesure DAX via `CALCULATE([CA HT], USERELATIONSHIP(fait_ventes[date_expedition_key], dim_date[date_key]))`."
+        },
+        "off_app_tp": {
+          "slug": "tp-md-c04-etoile-sav",
+          "title": "TP Hors-Appli — Modéliser le schéma en étoile du service client (SAV)",
+          "tools_required": [
+            "Draw.io ou dbdiagram.io"
+          ],
+          "dataset_filename": "brief_datamart_sav_novashop.txt",
+          "business_brief": "Karim Benali veut suivre le volume de tickets SAV, le délai médian de première réponse, le délai de résolution et la satisfaction CSAT par date d'ouverture, date de clôture, motif, agent/équipe, canal (mail, téléphone, chat) et segment client.",
+          "deliverables": [
+            "1. Un schéma en étoile complet (`fait_tickets_sav` + 5 dimensions dont `dim_date` en double rôle).",
+            "2. La liste des mesures classées par additivité."
+          ],
+          "audit_checklist": [
+            "L'attribut `equipe` est bien aplati dans `dim_agent` (étoile, pas flocon).",
+            "La note CSAT est bien traitée en moyenne pondérée / ratio (`SUM(note) / COUNT(reponses)`), jamais en somme brute."
+          ],
+          "solution_code": "fait_tickets_sav(ticket_id_deg, date_ouv_key FK, date_clot_key FK, agent_key FK, client_key FK, canal_key FK, motif_key FK, delai_rep_min, delai_resol_min, est_resolu_1er_contact, score_csat, a_repondu_csat)",
+          "storytelling_restitution": "Avec ce modèle en étoile, Karim peut croiser en 2 clics le taux de résolution au premier contact par équipe et par motif sans jamais écrire une jointure complexe."
+        }
+      }
+    },
+    {
+      "slug": "mod-modelisation-data-c05",
+      "code": "Chapitre 5",
+      "title": "Granularité (grain), pièges de jointures, historisation (SCD Types 1 & 2) et TP synthèse",
+      "order": 5,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-11",
+      "source_reference": "The Data Warehouse Toolkit (Ralph Kimball — Grain & Slowly Changing Dimensions Types 0, 1, 2, 3), prévention des fan-traps / chasm-traps en SQL analytique.",
+      "introduction": {
+        "position_dans_module": "Module Modélisation & Architecture / Chapitre 5 — Les trois concepts qui évitent les erreurs silencieuses les plus graves en Data Analyse : déclarer strictement le grain d'une table, bloquer les explosions de jointures (fan-trap) et historiser les dimensions qui évoluent (SCD Type 2) — suivis du TP synthèse e-commerce complet.",
+        "objectives": [
+          "Déclarer précisément la granularité (grain) d'une table de faits et éviter le mélange de granularités.",
+          "Repérer et corriger une explosion de totaux due à une jointure sur deux granularités différentes (fan-trap / produit cartésien).",
+          "Choisir entre SCD Type 0, Type 1 (écrasement) et Type 2 (historisation avec dates de validité et flag `is_current`).",
+          "Reconstruire un schéma en étoile complet (TP synthèse) à partir de 6 tables OLTP normalisées NovaShop."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 : Relations PK/FK, 3NF et schéma en étoile."
+        ],
+        "utilite_pratique_et_metier": "90 % des écarts de chiffre d'affaires « mystérieux » (+40 % ou ×3 sur un dashboard) proviennent d'une jointure entre une table d'en-tête et une table de détail qui duplique les montants (erreur de grain), ou d'une dimension écrasée en SCD Type 1 qui réécrit l'histoire régionale.",
+        "plan": [
+          "1. La granularité (grain) : règle d'or de toute table de faits",
+          "2. Pièges de jointures : produit cartésien et fan-trap (duplication silencieuse)",
+          "3. Slowly Changing Dimensions (SCD Types 1 & 2) + TP synthèse 6 tables → étoile"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "granularite-grain-table",
+          "term": "Granularité (Grain d'une table)",
+          "en": "Table Grain / Granularity",
+          "simple_definition": "Réponse exacte en une phrase à la question : « Que représente UNE ligne de cette table ? » (ex. une commande ? un article d'une commande ? un total par jour ?).",
+          "technical_definition": "Niveau le plus fin de détail atomique enregistré dans une table de faits. **Règle absolue de Kimball :** déclarer le grain *avant* de choisir dimensions et mesures, **privilégier le grain le plus fin disponible** (on peut toujours agréger du détail, jamais désagréger un total), et **ne jamais mélanger deux grains** dans une même table.",
+          "example": "`fait_ventes` : *« 1 ligne = 1 ligne de produit d'une commande client validée »*. Si 500 000 commandes comptent en moyenne 4 articles, la table contient **2 000 000 lignes**.",
+          "confusion_a_eviter": "Placer `frais_de_port_commande` (grain = commande) non ventilés dans une table au grain « ligne de commande » : `SUM(frais_de_port_commande)` comptera les frais 4 fois sur une commande de 4 articles !"
+        },
+        {
+          "slug": "fan-trap-duplication-jointure",
+          "term": "Fan-trap & duplication silencieuse (explosion de lignes)",
+          "en": "Fan-Trap / Join Fan-Out",
+          "simple_definition": "Piège SQL où joindre une table « parent » (1) contenant un montant avec une table « enfant » (N) répète le montant du parent sur chaque ligne enfant, gonflant silencieusement le `SUM()`.",
+          "technical_definition": "Augmentation non contrôlée de la cardinalité lors d'une jointure `1:N` (ou `N:M` / clé non unique) qui change le **grain** du résultat sans générer d'erreur SQL. On la détecte en comparant `COUNT(*)` avant et après chaque `JOIN` et on la résout en **agrégeant d'abord** la table enfant dans une CTE (au même grain que le parent) avant de joindre.",
+          "example": "Commande `#1` (total = 150 €, 2 paiements partiels) + `#2` (total = 200 €, 3 paiements) + `#3` (total = 100 €, 1 paiement). Vrai total = **450 €**. Un `JOIN` direct sur `paiements` fait `150×2 + 200×3 + 100×1 =` **1 000 €** (+122 % faux !).",
+          "confusion_a_eviter": "Mettre `SELECT DISTINCT` au hasard pour « calmer » une explosion de lignes : si deux lignes légitimes ont le même montant, `DISTINCT` les fusionne et fausse le total à la baisse !"
+        },
+        {
+          "slug": "scd-type-1-ecrasement",
+          "term": "SCD Type 1 (Écrasement sans historique)",
+          "en": "Slowly Changing Dimension Type 1",
+          "simple_definition": "Quand un attribut d'une dimension change (ex. faute d'orthographe sur le nom d'un produit), on écrase directement l'ancienne valeur par la nouvelle sans garder d'historique.",
+          "technical_definition": "Stratégie d'update *in-place* sur une table de dimension. Simple et sans croissance de volumétrie, elle réattribue rétroactivement tous les faits passés à la nouvelle valeur. Adaptée aux **corrections d'erreurs** ou aux attributs dont l'historique n'a aucun intérêt analytique.",
+          "example": "Corriger `'Chaisse bureau'` en `'Chaise bureau'` dans `dim_produit` : personne ne veut analyser séparément les ventes de l'ancienne faute de frappe.",
+          "confusion_a_eviter": "Appliquer un SCD Type 1 sur la région commerciale d'un client qui déménage de Lyon à Paris fausserait les primes et historiques régionaux des années passées."
+        },
+        {
+          "slug": "scd-type-2-historisation",
+          "term": "SCD Type 2 (Historisation complète par version)",
+          "en": "Slowly Changing Dimension Type 2",
+          "simple_definition": "Quand un attribut important change (ex. ville d'un client, catégorie ou prix catalogue), on ferme l'ancienne ligne avec une date de fin et on insère une **nouvelle ligne** avec une nouvelle clé technique.",
+          "technical_definition": "Standard d'historisation fidèle du temps passé. La table de dimension ajoute : une **clé surrogate unique par version** (`client_key` PK), la **clé métier naturelle** (`client_id`, répétée pour chaque version), `valid_from` (date début), `valid_to` (date fin ou `NULL` / `'9999-12-31'`) et `is_current` (booléen). Les anciennes ventes restent liées à l'ancienne `client_key` ; les nouvelles pointent vers la nouvelle.",
+          "example": "Client `C-42` habite à Lyon en 2025 (`client_key = 101, is_current = FALSE`), puis déménage à Paris le 01/03/2026 (`client_key = 589, is_current = TRUE`). Ses ventes 2025 restent attribuées à Lyon et celles post-mars 2026 à Paris !",
+          "confusion_a_eviter": "Utiliser `client_id` (la clé naturelle) au lieu de `client_key` (la clé surrogate de version) dans `fait_ventes` provoquerait un fan-trap (chaque vente matcherait 2 versions du client !)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-modelisation-data-c05",
+        "title": "Quiz d'audit — Granularité, Fan-trap & SCD 1/2",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-md-c05-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Audit SQL — Fan-trap (duplication de frais de port)",
+            "prompt": "Une commande `#10` a `frais_port = 15 €` dans `commandes` et **3 articles** dans `lignes_commande`. Que renvoie la requête suivante ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT SUM(c.frais_port) AS total_port\nFROM commandes c\nJOIN lignes_commande l ON l.commande_id = c.id\nWHERE c.id = 10;"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "**45 €** (erreur fan-trap : les 15 € d'en-tête sont dupliqués 3 fois, une par article)"
+              },
+              {
+                "key": "B",
+                "label": "15 € (SQL déduplique automatiquement la table `commandes`)"
+              },
+              {
+                "key": "C",
+                "label": "5 € (SQL divise automatiquement par 3)"
+              },
+              {
+                "key": "D",
+                "label": "Une erreur de syntaxe bloquante"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "SQL ne génère aucune erreur : la jointure fait passer le grain de « commande » à « ligne de commande », répétant `15 €` trois fois (`SUM = 45 €`).",
+            "distractor_explanations": {
+              "B": "SQL ne déduplique jamais implicitement lors d'un `JOIN`.",
+              "C": "Il faut ventiler explicitement (`frais_port / nb_lignes` ou au prorata) ou agréger avant jointure.",
+              "D": "C'est une **erreur silencieuse**, la plus dangereuse en Data Analyse."
+            }
+          },
+          {
+            "slug": "q-md-c05-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Chiffrement d'une inflation fan-trap",
+            "prompt": "Trois commandes ont pour montants : `#1 = 150 €` (2 paiements), `#2 = 200 €` (3 paiements) et `#3 = 100 €` (1 paiement). Un analyste fait `SUM(c.montant)` après un `JOIN` direct sur `paiements` sans agréger. De combien d'euros le total calculé **surestime-t-il** le vrai total (450 €) ?",
+            "formula_config": {
+              "formula": "(150 * 2 + 200 * 3 + 100 * 1) - (150 + 200 + 100)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 550,
+            "explanation_correct": "Total gonflé = 300 + 600 + 100 = 1 000 €. Vrai total = 450 €. Surestimation = 1 000 − 450 = **+550 €** (+122,2 % d'erreur !)."
+          },
+          {
+            "slug": "q-md-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Volumétrie d'un produit cartésien",
+            "prompt": "Une table `A` contient 100 lignes et une table `B` contient 40 lignes. Un développeur oublie la clause `ON` et déclenche un `CROSS JOIN` (produit cartésien). Combien de lignes contient le résultat ?",
+            "formula_config": {
+              "formula": "a * b",
+              "variables": {
+                "a": 100,
+                "b": 40
+              },
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 4000,
+            "explanation_correct": "100 × 40 = **4 000 lignes**."
+          },
+          {
+            "slug": "q-md-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choix SCD Type 1 vs Type 2",
+            "prompt": "Pour corriger une simple faute de frappe dans le libellé d'un produit (`'Bureua chêne'` → `'Bureau chêne'`), quelle stratégie SCD choisissez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "SCD Type 1 (écrasement direct de l'ancienne valeur)"
+              },
+              {
+                "key": "B",
+                "label": "SCD Type 2 (conserver deux versions historiques du nom mal orthographié)"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer toutes les ventes passées du produit"
+              },
+              {
+                "key": "D",
+                "label": "Créer une nouvelle base de données"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le SCD Type 1 est idéal pour les corrections d'erreurs de saisie sans valeur historique.",
+            "distractor_explanations": {
+              "B": "Inutile et polluerait les filtres BI avec la faute d'orthographe.",
+              "C": "Détruirait l'historique comptable.",
+              "D": "Absurde."
+            }
+          },
+          {
+            "slug": "q-md-c05-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Jointure sur une dimension SCD Type 2",
+            "prompt": "La dimension `dim_client` est gérée en **SCD Type 2** (un même `client_id` peut avoir 3 versions avec 3 `client_key` différentes). Sur quelle colonne devez-vous joindre `fait_ventes` pour retrouver la région du client **au moment exact de chaque vente** sans dupliquer les lignes ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sur la clé surrogate de version : `fait_ventes.client_key = dim_client.client_key`"
+              },
+              {
+                "key": "B",
+                "label": "Sur la clé métier naturelle : `fait_ventes.client_id = dim_client.client_id` sans filtre"
+              },
+              {
+                "key": "C",
+                "label": "Sur `dim_client.is_current = TRUE` uniquement"
+              },
+              {
+                "key": "D",
+                "label": "Sur `fait_ventes.ville = dim_client.ville`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque vente pointe vers la `client_key` unique de la version active au moment de la transaction (relation `1:N` stricte, fidèle à l'historique).",
+            "distractor_explanations": {
+              "B": "Dupliquerait chaque vente ×3 (fan-trap !).",
+              "C": "Filtrerait ou attribuerait toutes les ventes passées à la région *actuelle* (et ferait perdre les anciennes ventes si joint sur `client_key` !).",
+              "D": "Une ville n'identifie pas un client."
+            }
+          },
+          {
+            "slug": "q-md-c05-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Croissance de volumétrie en SCD Type 2",
+            "prompt": "Une table `dim_client` (SCD Type 2) contient initialement **50 000 clients** (1 ligne chacun). Au cours de l'année, **12 000 changements** d'adresse/segment ont lieu (chacun ferme l'ancienne ligne et insère 1 nouvelle version), sans aucun nouveau client. Combien de **lignes totales** contient `dim_client` en fin d'année ?",
+            "formula_config": {
+              "formula": "init + changements",
+              "variables": {
+                "init": 50000,
+                "changements": 12000
+              },
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 62000,
+            "explanation_correct": "50 000 lignes initiales + 12 000 nouvelles versions insérées = **62 000 lignes** (dont toujours 50 000 avec `is_current = TRUE`)."
+          },
+          {
+            "slug": "q-md-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Estimation de volumétrie selon le grain",
+            "prompt": "NovaShop enregistre **500 000 commandes** par an, avec en moyenne **4 lignes d'articles** par commande. Combien de lignes contient approximativement `fait_ventes` si son grain est défini à la **ligne de commande** ?",
+            "formula_config": {
+              "formula": "commandes * lignes_par_cmd",
+              "variables": {
+                "commandes": 500000,
+                "lignes_par_cmd": 4
+              },
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 2000000,
+            "explanation_correct": "500 000 × 4 = **2 000 000 lignes/an** (très léger pour un moteur analytique moderne, tout en conservant le détail produit)."
+          },
+          {
+            "slug": "q-md-c05-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Faux remède SELECT DISTINCT",
+            "prompt": "Vrai ou Faux : Ajouter `SELECT DISTINCT` est toujours une méthode sûre pour corriger une explosion de lignes causée par une mauvaise jointure.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "`DISTINCT` masque le symptôme sans corriger la jointure, ralentit la requête et peut supprimer des lignes métier légitimement identiques (ex. deux achats du même montant le même jour).",
+            "distractor_explanations": {
+              "vrai": "Il faut toujours corriger le grain (condition `ON` complète ou pré-agrégation en CTE)."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. La granularité (grain) : la décision la plus importante de Kimball",
+            "level": "Fondamentaux — Fiabilité",
+            "explanation": "La **{{terme:granularite-grain-table|granularité (grain)}}** définit avec une précision absolue ce que représente **une seule ligne** d'une table. Trois règles d'or :\n1. **L'écrire en tête du dictionnaire de données** (ex. *« 1 ligne = 1 article facturé d'une commande client »*).\n2. **Toujours viser le grain le plus fin disponible :** avec la ligne de commande, on peut calculer le CA par produit, par commande, par jour ou par année ; si on ne stocke que le total mensuel, le détail produit est perdu à jamais.\n3. **Un grain unique par table :** ne mélangez jamais des totaux de commande (ex. `frais_port_commande`) bruts avec des lignes d'articles sans soit les **ventiler** (au prorata du poids/montant), soit les placer dans une table de faits dédiée au grain « commande » (`fait_commandes`).",
+            "linked_chapters": [
+              "mod-modelisation-data-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Repérer et éliminer le fan-trap (duplication silencieuse)",
+            "level": "Audit SQL — Anti-pièges",
+            "explanation": "Le **{{terme:fan-trap-duplication-jointure|fan-trap}}** survient dès que vous joignez deux tables en `1:N` puis sommez une colonne issue du côté `1`. SQL **ne renvoie aucune erreur** : le résultat est simplement faux de +50 %, ×2 ou ×4 !\n\n**Réflexe d'audit systématique :** avant et après *chaque* `JOIN` (en SQL comme avec `df.merge(..., validate='many_to_one')` en Pandas), vérifiez que `COUNT(*)` et la somme témoin `SUM(montant_ht)` n'ont pas bougé de façon inattendue.",
+            "code_block": {
+              "language": "sql",
+              "caption": "Corriger un fan-trap en pré-agrégeant dans une CTE au même grain",
+              "code": "-- ❌ FAUX : si une commande a 2 paiements, c.montant_ht est compté 2 fois !\nSELECT SUM(c.montant_ht) AS ca_faux, SUM(p.montant_paye) AS paye\nFROM commandes c\nLEFT JOIN paiements p ON p.commande_id = c.id;\n\n-- ✅ JUSTE : ramener paiements au grain « commande » AVANT la jointure\nWITH paiements_par_cmd AS (\n  SELECT commande_id, SUM(montant_paye) AS total_paye\n  FROM paiements\n  GROUP BY commande_id\n)\nSELECT SUM(c.montant_ht) AS ca_exact, SUM(COALESCE(p.total_paye, 0)) AS paye_exact\nFROM commandes c\nLEFT JOIN paiements_par_cmd p ON p.commande_id = c.id;"
+            },
+            "linked_chapters": [
+              "mod-modelisation-data-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Historiser les dimensions : SCD Types 0, 1, 2 et 3",
+            "level": "Architecture DWH — Historique",
+            "explanation": "Les attributs des dimensions changent lentement au fil du temps (un client déménage, un produit change de catégorie ou de prix). Kimball propose plusieurs stratégies (**Slowly Changing Dimensions — SCD**), dont deux dominent 95 % des projets : **{{terme:scd-type-1-ecrasement|SCD Type 1}}** et **{{terme:scd-type-2-historisation|SCD Type 2}}** :\n\n*Types complémentaires : **Type 0** (figé, jamais modifié — ex. date de naissance validée) et **Type 3** (ajouter une colonne `ancienne_region` — ne garde que 1 seul état précédent).*",
+            "table": {
+              "title": "Exemple concret d'évolution d'un client en SCD Type 2 (`dim_client`)",
+              "headers": [
+                "client_key (PK)",
+                "client_id (nat.)",
+                "raison_sociale",
+                "region",
+                "valid_from",
+                "valid_to",
+                "is_current"
+              ],
+              "rows": [
+                [
+                  "`101`",
+                  "`C-42`",
+                  "Atelier Lyon",
+                  "Auvergne-Rhône-Alpes",
+                  "2024-01-10",
+                  "2026-02-28",
+                  "`FALSE`"
+                ],
+                [
+                  "`589`",
+                  "`C-42`",
+                  "Atelier Lyon",
+                  "Île-de-France",
+                  "2026-03-01",
+                  "`9999-12-31`",
+                  "`TRUE`"
+                ]
+              ]
+            },
+            "case_study": {
+              "title": "Requêter `dim_client` (SCD Type 2) selon la question métier",
+              "enonce": "Avec la table `dim_client` ci-dessus, comment répondre à : (1) Combien de clients actifs avons-nous aujourd'hui par région ? (2) Quel était le CA réel par région en 2025 (vision historique « telle qu'à l'époque ») ?",
+              "correction_detaillee": "1. **Vision actuelle (photo du jour) :** filtrer impérativement `WHERE is_current = TRUE` → `SELECT region, COUNT(*) FROM dim_client WHERE is_current = TRUE GROUP BY region;` *(sinon `C-42` serait compté 2 fois !)*.\n2. **Vision historique (CA 2025 tel qu'à l'époque) :** joindre sur la clé surrogate `client_key` **sans** filtrer `is_current` → les ventes 2025 de `C-42` portent `client_key = 101` et remontent fidèlement en `Auvergne-Rhône-Alpes`."
+            },
+            "linked_chapters": [
+              "mod-modelisation-data-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:grain}} répond à « Que représente 1 ligne ? » : choisir le grain le plus fin et {{secret:ne jamais mélanger deux grains}} dans une table.",
+          "Un {{secret:fan-trap}} duplique silencieusement les montants du côté `1` lors d'une jointure `1:N` (sans erreur SQL).",
+          "Pour corriger un fan-trap, {{secret:pré-agréger en CTE}} au même grain avant de joindre (jamais de `SELECT DISTINCT` aveugle).",
+          "{{secret:SCD Type 1}} écrase l'ancienne valeur (idéal pour les corrections d'erreurs) ; {{secret:SCD Type 2}} crée une nouvelle version (`client_key`, `valid_from`, `valid_to`, `is_current`).",
+          "Pour compter les clients actuels sur une dimension SCD2, filtrer {{secret:`WHERE is_current = TRUE`}} ; pour l'historique des ventes, joindre sur la {{secret:clé surrogate}}."
+        ],
+        "rules_to_remember": [
+          "Contrôler systématiquement {{secret:`COUNT(*)` et la somme témoin}} avant et après chaque jointure SQL ou Pandas.",
+          "Ne jamais placer un {{secret:montant d'en-tête non ventilé}} (ex. frais de port commande) dans une table de détail ligne."
+        ],
+        "method_steps": [
+          "1. Écrire le grain exact de chaque table de faits et vérifier l'unicité de sa clé.",
+          "2. Choisir la stratégie SCD attribut par attribut (Type 0, 1 ou 2).",
+          "3. Auditer chaque jointure multi-tables avec un contrôle de volumétrie avant/après."
+        ],
+        "summary_table": {
+          "headers": [
+            "Stratégie SCD",
+            "Mécanisme",
+            "Cas d'usage"
+          ],
+          "rows": [
+            [
+              "Type 0",
+              "{{secret:Aucune modification (figé)}}",
+              "Date d'inscription initiale"
+            ],
+            [
+              "Type 1",
+              "{{secret:Écrasement (UPDATE in-place)}}",
+              "Faute de frappe, correction de bug"
+            ],
+            [
+              "Type 2",
+              "{{secret:Nouvelle ligne + valid_from/valid_to/is_current}}",
+              "Région client, catégorie/prix produit"
+            ],
+            [
+              "Type 3",
+              "{{secret:Colonne `ancienne_valeur`}}",
+              "Comparer uniquement état N vs N-1"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Corriger un fan-trap (pré-agréger en CTE) ≠ masquer un fan-trap (`SELECT DISTINCT`).",
+          "Joindre une SCD2 sur `client_key` (clé surrogate unique par version) ≠ joindre sur `client_id` (clé métier répétée → duplication)."
+        ],
+        "professional_expectations": "Garantir l'exactitude des agrégations en auditées (zéro fan-trap) et concevoir une historisation SCD Type 2 propre."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Grain, Fan-trap & SCD 1/2",
+        "usage_note": "Garde-fous à vérifier sur chaque requête SQL / merge Pandas / modèle BI.",
+        "formulas_or_rules": [
+          "Contrôle fan-trap : COUNT(*) après LEFT JOIN == COUNT(*) avant LEFT JOIN (si relation N:1 attendue)",
+          "Pandas anti-fan-trap : df_faits.merge(df_dim, on='key', how='left', validate='many_to_one')",
+          "Colonnes techniques SCD2 : <entite>_key (PK), <entite>_id (nat.), valid_from, valid_to, is_current"
+        ],
+        "procedures_checklists": [
+          "Requête SCD2 : [1] Vision historique (« tel qu'à l'époque ») → JOIN sur `surrogate_key` sans filtre `is_current` | [2] Photo du jour (« combien de clients par région aujourd'hui ? ») → `WHERE is_current = TRUE` | [3] Point dans le temps à une date `D` → `WHERE D BETWEEN valid_from AND valid_to`."
+        ],
+        "thresholds_deadlines": [
+          "Par convention, `valid_to = '9999-12-31'` simplifie les clauses `BETWEEN` (éviter les pièges de comparaison avec `NULL`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Symptôme en contrôle SQL",
+            "Cause probable"
+          ],
+          "rows": [
+            [
+              "`COUNT(*)` double ou triple après un `LEFT JOIN`",
+              "Clé de jointure non unique dans la table de droite (fan-trap)"
+            ],
+            [
+              "Un client actif est compté 2 fois dans `dim_client`",
+              "Oubli du filtre `WHERE is_current = TRUE` sur une SCD Type 2"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-md-c05-guided",
+          "title": "Exercice guidé — Choisir la stratégie SCD par attribut",
+          "enonce": "Dans `dim_produit` de NovaShop, choisissez **SCD Type 0, 1 ou 2** pour chacun de ces 4 attributs : (1) `sku` (code interne créé à l'origine, immuable), (2) `description_courte` (coquille corrigée), (3) `categorie_principale` (reclassement annuel d'une gamme), (4) `prix_catalogue_ht` (suivi historique de la politique tarifaire).",
+          "hints": [
+            "Indice 1 : Demandez-vous si la DAF voudra comparer les ventes *avant* et *après* le changement."
+          ],
+          "expected_method": "Impact historique métier → Type SCD justifié.",
+          "detailed_correction": "1. **`sku` :** Type **0** (jamais modifié).\n2. **`description_courte` :** Type **1** (écrasement direct).\n3. **`categorie_principale` :** Type **2** (préserver l'historique par catégorie ; parfois doublé d'un Type 1/vue actuelle si on veut aussi comparer « à périmètre constant »).\n4. **`prix_catalogue_ht` :** Type **2** (garder la trace des anciens tarifs et leurs dates d'effet)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-md-c05-auto",
+          "title": "Exercice autonome — Ventiler ou séparer les frais de port ?",
+          "enonce": "La commande `#205` (frais de port = **20 €**) contient 2 lignes : Article A (`80 €`) et Article B (`120 €`). Si `fait_ventes` est au grain « ligne de commande », proposez **deux solutions propres** pour ne jamais compter `40 €` de frais de port.",
+          "detailed_correction": "- **Solution 1 (Ventilation au prorata du montant HT dans `fait_ventes`) :** Total articles = `200 €`. Article A reçoit `20 × (80 / 200) =` **8 €** ; Article B reçoit `20 × (120 / 200) =` **12 €**. La somme vaut bien `8 + 12 = 20 €` exacts (attention à l'arrondi du dernier centime !).\n- **Solution 2 (Deux tables de faits distinctes) :** garder `fait_ventes` au grain « ligne de commande » (CA produit pur) et créer `fait_commandes` au grain « commande » contenant `frais_port_commande = 20 €`."
+        },
+        "off_app_tp": {
+          "slug": "tp-md-c05-etoile-ecommerce-complet",
+          "title": "TP Hors-Appli (Synthèse Module) — Transformer 6 tables OLTP e-commerce en schéma en étoile (+ SCD2)",
+          "tools_required": [
+            "Draw.io / dbdiagram.io + SQLite / PostgreSQL (DBeaver)"
+          ],
+          "dataset_filename": "oltp_novashop_6_tables.sql",
+          "business_brief": "Vous partez des **6 tables OLTP normalisées (3NF)** de NovaShop :\n1. `clients(id, email, raison_sociale, segment, ville, region, created_at)`\n2. `adresses(id, client_id, rue, code_postal, ville, pays, type)`\n3. `categories(id, nom, rayon)`\n4. `produits(id, sku, nom, marque, prix_catalogue_ht, cout_achat_ht, categorie_id)`\n5. `commandes(id, numero, client_id, statut, canal, frais_port_ht, commandee_le, expediee_le)`\n6. `lignes_commande(commande_id, produit_id, quantite, prix_unitaire_ht, remise_ht)`.\nConcevez le schéma en étoile cible (Data Mart Ventes), déclarez le grain exact, gérez l'historique **SCD Type 2** sur `dim_client` (`segment`, `region`) et `dim_produit` (`categorie`, `prix_catalogue_ht`), et écrivez le DDL + la requête d'audit anti-fan-trap.",
+          "deliverables": [
+            "1. Un diagramme visuel du schéma en étoile (`fait_ventes` + `dim_date` + `dim_client` + `dim_produit` + `dim_canal` + gestion des `frais_port_ht`).",
+            "2. Le mini-dictionnaire déclarant le grain exact, les clés surrogate, les colonnes SCD2 et l'additivité de chaque mesure.",
+            "3. Le script SQL `CREATE TABLE` du schéma en étoile + 1 requête de réconciliation vérifiant `SUM(montant_net_ht)` OLTP == OLAP."
+          ],
+          "audit_checklist": [
+            "`categories` est bien aplatie dans `dim_produit` (étoile, pas flocon).",
+            "`fait_ventes` contient `date_commande_key` et `date_expedition_key` pointant vers `dim_date`.",
+            "Les `frais_port_ht` sont soit ventilés au prorata, soit isolés dans `fait_commandes` (zéro duplication).",
+            "`dim_client` et `dim_produit` possèdent chacune une clé surrogate, `valid_from`, `valid_to` et `is_current`."
+          ],
+          "solution_code": "-- Grain fait_ventes : 1 ligne = 1 article d'une commande valide (statut != 'annulee')\nCREATE TABLE dim_date (\n  date_key INT PRIMARY KEY, date_complete DATE NOT NULL UNIQUE,\n  annee INT, trimestre INT, mois INT, nom_mois VARCHAR(15), est_weekend BOOLEAN\n);\n\nCREATE TABLE dim_client (\n  client_key BIGINT PRIMARY KEY, client_id UUID NOT NULL,\n  raison_sociale VARCHAR(150), segment VARCHAR(30), ville VARCHAR(100), region VARCHAR(100),\n  valid_from DATE NOT NULL, valid_to DATE NOT NULL DEFAULT '9999-12-31', is_current BOOLEAN NOT NULL\n);\n\nCREATE TABLE dim_produit (\n  produit_key BIGINT PRIMARY KEY, produit_id UUID NOT NULL,\n  sku VARCHAR(40), nom VARCHAR(150), marque VARCHAR(80),\n  categorie VARCHAR(80), rayon VARCHAR(80), prix_catalogue_ht NUMERIC(10,2),\n  valid_from DATE NOT NULL, valid_to DATE NOT NULL DEFAULT '9999-12-31', is_current BOOLEAN NOT NULL\n);\n\nCREATE TABLE dim_canal (\n  canal_key INT PRIMARY KEY, nom_canal VARCHAR(50) NOT NULL UNIQUE\n);\n\nCREATE TABLE fait_ventes (\n  vente_key BIGINT PRIMARY KEY,\n  date_commande_key INT NOT NULL REFERENCES dim_date(date_key),\n  date_expedition_key INT REFERENCES dim_date(date_key),\n  client_key BIGINT NOT NULL REFERENCES dim_client(client_key),\n  produit_key BIGINT NOT NULL REFERENCES dim_produit(produit_key),\n  canal_key INT NOT NULL REFERENCES dim_canal(canal_key),\n  numero_commande VARCHAR(30) NOT NULL,\n  quantite INT NOT NULL,\n  montant_net_ht NUMERIC(12,2) NOT NULL,   -- (qte * prix_unitaire_ht) - remise_ht\n  cout_total_ht NUMERIC(12,2) NOT NULL,    -- qte * cout_achat_ht\n  marge_brute_ht NUMERIC(12,2) NOT NULL    -- montant_net_ht - cout_total_ht\n);\n\n-- Contrôle de réconciliation OLTP vs OLAP (écart attendu = 0.00)\nSELECT\n  (SELECT SUM(l.quantite * l.prix_unitaire_ht - l.remise_ht)\n   FROM lignes_commande l JOIN commandes c ON c.id = l.commande_id\n   WHERE c.statut <> 'annulee') AS ca_oltp,\n  (SELECT SUM(montant_net_ht) FROM fait_ventes) AS ca_olap;",
+          "storytelling_restitution": "Ce schéma en étoile passe de 6 tables normalisées à 1 table de faits et 4 dimensions conformes : les calculs de marge et de CA restent strictement réconciliés au centime avec la production (écart = 0,00 €), tout en préservant l'historique des segments clients et catégories en SCD Type 2."
+        }
+      }
+    }
+  ]
+}

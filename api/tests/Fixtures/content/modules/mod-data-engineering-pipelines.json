@@ -1,0 +1,308 @@
+{
+  "schema_version": "1.0",
+  "module_slug": "mod-data-engineering-pipelines",
+  "code": "DE-01",
+  "title": "Pipelines de données : ingestion, transformation, orchestration",
+  "description": "Concevoir un pipeline ELT idempotent : extraction de fichiers, chargement en zone brute, transformations SQL/Python et planification.",
+  "domain": "Data engineering",
+  "level": "Intermédiaire",
+  "order": 4,
+  "estimated_hours": 18,
+  "tags": [
+    "Data engineering",
+    "Python",
+    "SQL",
+    "Bash"
+  ],
+  "tools": [
+    "VS Code",
+    "DBeaver"
+  ],
+  "updated_at": "2026-12-11",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true
+  },
+  "business_case": {
+    "company": "ShopNova",
+    "sector": "E-commerce mode & maison",
+    "context": "ShopNova, e-commerçant de 120 salariés, centralise ses ventes, son catalogue et son support client dans un entrepôt de données MySQL."
+  },
+  "chapters": [
+    {
+      "slug": "mod-data-engineering-pipelines-ch01-elt-idempotent",
+      "code": "DE-01.1",
+      "title": "ELT idempotent et chargement incrémental",
+      "order": 1,
+      "duration_minutes": 80,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Distinguer ETL et ELT",
+          "Rendre un chargement idempotent",
+          "Mettre en place un chargement incrémental par watermark"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Fiabiliser les flux qui alimentent les tableaux de bord.",
+        "plan": [
+          "De l'ETL à l'ELT",
+          "Chargement incrémental par watermark"
+        ],
+        "duree_indicative": "80 min"
+      },
+      "glossary": [
+        {
+          "slug": "idempotence",
+          "term": "Idempotence",
+          "en": "Idempotency",
+          "simple_definition": "Propriété d'un traitement qui donne le même résultat qu'on l'exécute une ou plusieurs fois.",
+          "technical_definition": "f(f(x)) = f(x) : un job de chargement idempotent converge vers le même état cible quel que soit le nombre de relances (upsert, partition overwrite).",
+          "tags": [
+            "Data engineering"
+          ]
+        },
+        {
+          "slug": "watermark",
+          "term": "Watermark",
+          "en": "High watermark",
+          "simple_definition": "Repère de la dernière donnée déjà chargée.",
+          "technical_definition": "Valeur monotone (date de mise à jour, identifiant) persistée entre deux exécutions et servant de borne basse au chargement incrémental.",
+          "tags": [
+            "Data engineering"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "elt",
+            "title": "De l'ETL à l'ELT",
+            "explanation": "En ELT, les données sont chargées **brutes** dans l'entrepôt puis transformées en SQL. Un traitement {{terme:idempotence|idempotent}} peut être relancé sans créer de doublons : c'est la condition d'une reprise sereine après incident.",
+            "code_block": {
+              "language": "bash",
+              "code": "#!/usr/bin/env bash\nset -euo pipefail\nRUN_DATE=\"${1:-$(date +%F)}\"\nmkdir -p \"raw/orders/${RUN_DATE}\"\ncp \"exports/orders_${RUN_DATE}.csv\" \"raw/orders/${RUN_DATE}/\"\necho \"[extract] ${RUN_DATE} ok\"",
+              "caption": "Extraction partitionnée par date d'exécution"
+            },
+            "method_steps": [
+              "Extraire vers une zone brute partitionnée par date",
+              "Charger sans transformer",
+              "Transformer en SQL vers des tables propres",
+              "Contrôler les volumes et les clés"
+            ]
+          },
+          {
+            "id": "incremental",
+            "title": "Chargement incrémental par watermark",
+            "explanation": "Plutôt que de tout recharger, on mémorise le {{terme:watermark|watermark}} (plus grande date déjà chargée) et on ne traite que les lignes plus récentes, en fusionnant (upsert) sur la clé métier. Auto-test : pourquoi un simple INSERT n'est-il pas idempotent ? {{secret:Relancé deux fois, il insère deux fois les mêmes lignes ; l'upsert sur la clé métier, lui, converge vers le même état.}}",
+            "code_block": {
+              "language": "python",
+              "code": "import pandas as pd\nfrom sqlalchemy import create_engine, text\n\nengine = create_engine(\"mysql+pymysql://etl@localhost/warehouse\")\nwith engine.begin() as cx:\n    watermark = cx.execute(text(\"SELECT COALESCE(MAX(updated_at), '1970-01-01') FROM stg_orders\")).scalar()\n\nbatch = pd.read_csv(\"raw/orders.csv\", parse_dates=[\"updated_at\"])\nbatch = batch[batch[\"updated_at\"] > pd.Timestamp(watermark)]\nbatch.to_sql(\"tmp_orders\", engine, if_exists=\"replace\", index=False)\n\nwith engine.begin() as cx:\n    cx.execute(text(\"\"\"\n        INSERT INTO stg_orders SELECT * FROM tmp_orders\n        ON DUPLICATE KEY UPDATE status = VALUES(status), updated_at = VALUES(updated_at)\n    \"\"\"))",
+              "caption": "Upsert incrémental (lecture seule du corrigé : aucun code n'est exécuté ici)"
+            },
+            "pitfalls": [
+              "Un watermark sur une date non indexée ralentit chaque exécution",
+              "Les suppressions côté source ne sont pas vues par un watermark"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "ELT : charger brut, transformer dans l'entrepôt",
+          "Upsert = idempotence",
+          "Watermark = incrémental"
+        ]
+      },
+      "memo": {
+        "title": "Mémo pipeline",
+        "syntax": [
+          {
+            "language": "bash",
+            "code": "set -euo pipefail  # arrêt à la première erreur",
+            "caption": "En-tête de script robuste"
+          }
+        ],
+        "procedures_checklists": [
+          "Partitionner la zone brute par date",
+          "Journaliser volumes entrants / chargés",
+          "Tester la relance du job"
+        ]
+      },
+      "practice": {
+        "off_app_tp": {
+          "slug": "tp-pipeline-evenements",
+          "title": "Pipeline d'ingestion des événements web ShopNova",
+          "tools_required": [
+            "VS Code",
+            "DBeaver"
+          ],
+          "dataset_filename": "shopnova_events.csv",
+          "estimated_minutes": 120,
+          "business_brief": "L'équipe marketing reçoit chaque nuit un export des événements web. Écrivez en local un script Python qui charge le fichier de façon incrémentale et idempotente dans une table MySQL, puis une vue SQL des sessions par jour.",
+          "deliverables": [
+            "Un script Python de chargement",
+            "Le DDL de la table de staging (clé primaire event_id)",
+            "Une vue SQL v_sessions_daily",
+            "Une preuve de relance sans doublon (comptage avant / après)"
+          ],
+          "audit_checklist": [
+            "La table a une clé primaire sur event_id",
+            "Une seconde exécution ne change pas le nombre de lignes",
+            "Le watermark est lu depuis la table cible",
+            "Le script s'arrête proprement en cas de fichier absent"
+          ],
+          "solution_code": {
+            "language": "python",
+            "code": "import sys\nfrom pathlib import Path\nimport pandas as pd\nfrom sqlalchemy import create_engine, text\n\nsrc = Path(sys.argv[1] if len(sys.argv) > 1 else \"shopnova_events.csv\")\nif not src.exists():\n    sys.exit(f\"Fichier absent : {src}\")\nengine = create_engine(\"mysql+pymysql://etl@localhost/warehouse\")\nwith engine.begin() as cx:\n    wm = cx.execute(text(\"SELECT COALESCE(MAX(event_at), '1970-01-01') FROM stg_events\")).scalar()\ndf = pd.read_csv(src, parse_dates=[\"event_at\"])\ndf = df[df[\"event_at\"] > pd.Timestamp(wm)].drop_duplicates(\"event_id\")\ndf.to_sql(\"tmp_events\", engine, if_exists=\"replace\", index=False)\nwith engine.begin() as cx:\n    cx.execute(text(\"INSERT IGNORE INTO stg_events SELECT * FROM tmp_events\"))",
+            "caption": "Corrigé : chargement incrémental idempotent"
+          },
+          "storytelling_restitution": "Le pipeline se relance sans créer de doublons, ce qui permet de rejouer une nuit en échec sans intervention manuelle. Les sessions quotidiennes sont désormais disponibles chaque matin à 7 h pour le marketing, avec un contrôle de volumétrie journalisé."
+        }
+      },
+      "quiz": {
+        "slug": "quiz-mod-data-engineering-pipelines-ch01-elt-idempotent",
+        "title": "Quiz d'audit — ELT idempotent et chargement incrémental",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "de-01-1-q1",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "ELT",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Quelle approche charge les données brutes avant de les transformer dans l'entrepôt ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "ETL"
+              },
+              {
+                "key": "B",
+                "label": "ELT"
+              },
+              {
+                "key": "C",
+                "label": "CDC"
+              },
+              {
+                "key": "D",
+                "label": "OLAP"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Extract, Load, puis Transform dans l'entrepôt.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "de-01-1-q2",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Bash",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Dans un script Bash de pipeline, que garantit la ligne `set -euo pipefail` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'exécution en parallèle"
+              },
+              {
+                "key": "B",
+                "label": "L'arrêt du script à la première erreur, variable non définie ou commande de pipe en échec"
+              },
+              {
+                "key": "C",
+                "label": "La journalisation automatique"
+              },
+              {
+                "key": "D",
+                "label": "Rien"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "-e erreur, -u variable non définie, pipefail échec dans un pipe.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "de-01-1-q3",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "Idempotence",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "Un INSERT simple relancé deux fois est idempotent.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "faux",
+            "explanation_correct": "Il crée des doublons ; un upsert sur la clé métier est idempotent."
+          },
+          {
+            "slug": "de-01-1-q4",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Watermark",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : quel est le rôle de la première requête ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Compter les lignes"
+              },
+              {
+                "key": "B",
+                "label": "Lire le watermark (dernière date chargée)"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer la table"
+              },
+              {
+                "key": "D",
+                "label": "Créer un index"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "MAX(updated_at) sert de borne basse au prochain lot.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT COALESCE(MAX(updated_at), '1970-01-01') FROM stg_orders;"
+            }
+          },
+          {
+            "slug": "de-01-1-q5",
+            "type": "calcul",
+            "difficulty": "examen",
+            "notion_tested": "Volumétrie",
+            "timeout_seconds": 120,
+            "points": 1,
+            "prompt": "Un job traite 1 200 000 lignes en 8 minutes. Quel est son débit en lignes par seconde ?",
+            "formula_config": {
+              "formula": "rows / (minutes * 60)",
+              "variables": {
+                "rows": 1200000,
+                "minutes": 8
+              },
+              "unit": "lignes/s",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 2500,
+            "explanation_correct": "1 200 000 / 480 s = 2 500 lignes/s."
+          }
+        ]
+      }
+    }
+  ]
+}

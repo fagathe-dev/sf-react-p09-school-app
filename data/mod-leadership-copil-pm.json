@@ -1,0 +1,2014 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "chef-de-projet"
+  ],
+  "module_slug": "mod-leadership-copil-pm",
+  "module_code": "Module PM9",
+  "module_title": "Gouvernance, animation de COPIL, leadership & projet fil rouge",
+  "statut": "obligatoire",
+  "pole": "Gestion de Projet & Gouvernance",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 12 magasins physiques + site web + app mobile, 85 collaborateurs dont 60 sur les opérations/vente/finance)",
+    "project_context": "Pilotage transversal, gouvernance stratégique (COPROJ / COPIL / COMEX), gestion des tensions entre directions et clôture finale du programme omnicanal « NovaShop 360 » (Portail B2B + CRM + Data Hub).",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce — Sponsor exécutif et présidente du COPIL)",
+      "Sophie Laurent (Directrice Administrative et Financière — Arbitrage budgétaire et bénéfices)",
+      "Karim Benali (Responsable Relation Client & SAV — Pilote métier et relais terrain)",
+      "Thomas Girard (Lead Tech / Architecte SI — Référent technique et animation du COTECH)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-leadership-copil-pm-c01",
+      "code": "Chapitre 1",
+      "title": "Gouvernance projet & animation des comités (`COPROJ`, `COPIL`, `COTECH`, `COMEX`)",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "ISO 21502:2020 (Gouvernance et pilotage de projet), PMI PMBOK Guide (Stakeholder & Communications Management), PRINCE2 (Directing vs Managing a Project).",
+      "introduction": {
+        "position_dans_module": "Module Leadership & COPIL / Chapitre 1 — La technique et les plannings ne suffisent pas si les décisions restent bloquées entre directions. Structurer une gouvernance lisible (qui décide quoi, à quelle fréquence), éviter la « réunionite » et animer des comités efficaces orientés décisions.",
+        "objectives": [
+          "Distinguer le rôle, les participants, la fréquence et les livrables de chaque instance (**`COTECH`**, **`COPROJ`**, **`COPIL`**, **`COMEX`**).",
+          "Expliquer l'explosion combinatoire des canaux de communication (`n × (n − 1) / 2`) et optimiser le coût des réunions.",
+          "Construire une **météo projet tricolore objective** (Vert / Orange / Rouge) et lutter contre l'effet « pastèque » (*watermelon project*).",
+          "Rédiger un ordre du jour préparé en amont et un compte rendu exploitable orienté **Décisions & Actions (`CR-D-A`)**."
+        ],
+        "prerequisites": [
+          "Notions de cadrage projet, matrice `RACI` et suivi `RAID` / `EVM`."
+        ],
+        "utilite_pratique_et_metier": "Un `COPIL` réussi ne sert pas à lire pendant 1 heure ce que l'équipe a fait la semaine passée : il sert à aligner les décideurs en 15 minutes et à consacrer 45 minutes aux **arbitrages** que le Chef de Projet ne peut pas trancher seul.",
+        "plan": [
+          "1. Architecture des instances : `COTECH`, `COPROJ`, `COPIL` et `COMEX`",
+          "2. Canaux de communication (`n(n−1)/2`), coût de réunion et préparation en amont",
+          "3. Météo objective (anti-effet « pastèque ») et compte rendu Décisions / Actions"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "instances-gouvernance-copil-coproj",
+          "term": "Instances de gouvernance (`COTECH`, `COPROJ`, `COPIL`, `COMEX`)",
+          "en": "Project Governance Committees",
+          "simple_definition": "Système d'étages qui évite d'inviter le Directeur Général à débattre d'un schéma SQL, et inversement : chaque comité a un niveau de décision, une audience et un rythme propres.",
+          "technical_definition": "**`COTECH` (Comité Technique) :** arbitrages d'architecture, APIs, sécurité, perf (Lead Tech, Devs, Ops, CdP ; hebdo ou à la demande). **`COPROJ` / `COSUI` (Comité Projet / Suivi) :** pilotage opérationnel hebdomadaire (`RAID`, avancement tâches/Sprint, blocages ; équipe cœur + CdP/BA). **`COPIL` (Comité de Pilotage / *SteerCo*) :** arbitrages stratégiques mensuels ou par jalon (budget, date, *Change Requests*, risques rouges, Go/No-Go ; Sponsor + directions concernées + CdP). **`COMEX` / `CODIR` :** revue portefeuille trimestrielle de la direction générale.",
+          "example": "L'arbitrage « Redis vs RabbitMQ » se règle en **`COTECH`** ; l'avancement des 15 cas UAT se suit en **`COPROJ`** ; le report de 2 semaines ou le déblocage de `15 k€` se tranche en **`COPIL`**.",
+          "confusion_a_eviter": "Transformer un `COPIL` mensuel en `COPROJ` géant en détaillant 25 tickets techniques devant des directeurs : ils décrochent et les vrais arbitrages sont reportés."
+        },
+        {
+          "slug": "canaux-communication-pmi",
+          "term": "Canaux de communication (`n(n − 1) / 2`)",
+          "en": "Communication Channels Formula",
+          "simple_definition": "Plus on ajoute de personnes dans un groupe ou une réunion, plus le nombre de liens possibles entre elles explose — pas de façon linéaire, mais presque **au carré**.",
+          "technical_definition": "Formule combinatoire du graphe complet (citée dans le PMBOK) : $C = \\frac{n(n - 1)}{2}$, où $n$ est le nombre total de parties prenantes communiquant entre elles (Chef de Projet inclus). Doubler une équipe de **6 à 12 personnes** fait passer les canaux de **15 à 66** (`+51` canaux, soit **×4,4** !).",
+          "example": "Passer d'un `COPIL` resserré à `6` décideurs (15 canaux) à une réunion-fleuve de `12` personnes (66 canaux) ralentit fortement la prise de décision — et multiplie par 2 le coût horaire direct de la réunion.",
+          "confusion_a_eviter": "Inviter 15 personnes « pour information » à une réunion de décision : envoyez-leur plutôt le **compte rendu** en fin de séance et n'invitez que les personnes qui décident ou éclairent la décision."
+        },
+        {
+          "slug": "effet-pasteque-meteo-projet",
+          "term": "Météo projet tricolore & effet « pastèque » (*Watermelon*)",
+          "en": "RAG Status & Watermelon Project Effect",
+          "simple_definition": "Un projet « pastèque » est **vert à l'extérieur** (sur le slide du `COPIL` pour ne pas inquiéter la direction) mais **rouge à l'intérieur** (dans la réalité de l'équipe), jusqu'à l'explosion juste avant la MEP.",
+          "technical_definition": "Pour neutraliser l'effet pastèque (*RAG : Red / Amber / Green*), les seuils de météo doivent être **objectifs et définis dès le lancement** sur 4 axes séparés (`Périmètre`, `Délai`, `Budget`, `Qualité / Risques`) : ex. `Vert` = écart ≤ 5 % (plan maîtrisé), `Orange` = écart 5–10 % (plan de rattrapage **en main** par le CdP), `Rouge` = écart > 10 % ou blocage critique (nécessite une **décision du Sponsor**).",
+          "example": "Plutôt qu'une unique pastille « Tout va bien 🟢 », afficher : `Périmètre 🟢 | Qualité 🟢 | Délai 🟠 (−1 sem., plan identifié) | Budget 🔴 (EAC +15 %, arbitrage requis)`.",
+          "confusion_a_eviter": "Règle d'or de la préparation de `COPIL` : **zéro mauvaise surprise en séance !** Si une pastille passe rouge, appelez le Sponsor en **bilatérale (`pre-wiring`) 48 h avant** pour qu'il ne découvre pas l'alerte devant ses pairs."
+        },
+        {
+          "slug": "compte-rendu-decisions-actions",
+          "term": "Compte rendu orienté Décisions & Actions (`CR-D-A`)",
+          "en": "Decision & Action-Oriented Minutes",
+          "simple_definition": "Un compte rendu utile ne retranscrit pas « qui a dit quoi » comme un roman : il tient sur 1 page et liste **ce qui a été décidé**, **qui fait quoi pour quand**, et **les points encore ouverts**.",
+          "technical_definition": "Envoyé idéalement dans les **24 heures ouvrées** (tant que les échanges sont frais), structuré en 4 blocs : (1) Métadonnées (date, présents/excusés, objet), (2) **Décisions validées** (`D-XX`, avec date et auteur — valeur de preuve en cas de litige ultérieur), (3) **Plan d'actions** (`Qui [1 seul nom] · Quoi [verbe] · Pour quand [date précise, jamais \"ASAP\"] · Statut`), (4) **Risques/points ouverts**. Mentionner une clause de validation tacite (ex. *« sans retour sous 48 h ouvrées, ce CR est réputé validé »*).",
+          "example": "`A-14 | Thomas Girard | Fournir le script d'anonymisation staging | 18/12/2026 | En cours` (vs `A-14 | L'équipe IT | Regarder le staging | ASAP`).",
+          "confusion_a_eviter": "Mettre « 2 responsables » ou « l'équipe » dans la colonne *Qui* : quand tout le monde est responsable, personne ne se sent responsable."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-leadership-copil-pm-c01",
+        "title": "Quiz de validation — Gouvernance & Comités",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-pm9-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Formule des canaux de communication (n = 6)",
+            "prompt": "Une équipe projet réunit **`n = 6` personnes** (Chef de Projet inclus). Combien de **canaux de communication** bilatéraux existent au total (`n × (n − 1) / 2`) ?",
+            "formula_config": {
+              "formula": "6 * (6 - 1) / 2",
+              "variables": {},
+              "unit": "canaux",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 15,
+            "explanation_correct": "`6 × 5 / 2 = 15` canaux."
+          },
+          {
+            "slug": "q-pm9-c01-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Explosion des canaux (6 -> 12 personnes)",
+            "prompt": "Si l'on double le groupe de **6 à 12 personnes**, combien de **nouveaux canaux** s'ajoutent par rapport aux 15 initiaux (`66 − 15`) ?",
+            "formula_config": {
+              "formula": "(12 * 11 / 2) - (6 * 5 / 2)",
+              "variables": {},
+              "unit": "canaux",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 51,
+            "explanation_correct": "À 12 personnes, `12 × 11 / 2 = 66` canaux → **`+51` nouveaux canaux** (plus de 4× plus !)."
+          },
+          {
+            "slug": "q-pm9-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Coût direct d'une réunion",
+            "prompt": "Un comité mal préparé réunit **`10` participants** pendant **`1,5 heure`** pour un coût horaire chargé moyen de **`80 €/heure`**. Quel est le **coût direct salarial** de cette seule réunion (en €) ?",
+            "formula_config": {
+              "formula": "10 * 1.5 * 80",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 1200,
+            "explanation_correct": "`10 × 1,5 × 80 = 1 200 €` (sans compter le coût d'interruption du travail de fond)."
+          },
+          {
+            "slug": "q-pm9-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choisir la bonne instance (COTECH vs COPROJ vs COPIL)",
+            "prompt": "Vous devez faire **arbitrer le report de 2 semaines de la MEP** et le déblocage de **`15 000 €` de réserve de management**. Dans quel comité portez-vous ce point ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "En **`COPIL`** (Comité de Pilotage, présidé par le Sponsor)"
+              },
+              {
+                "key": "B",
+                "label": "En `COTECH` (Comité Technique)"
+              },
+              {
+                "key": "C",
+                "label": "En `Daily Scrum` de 15 minutes"
+              },
+              {
+                "key": "D",
+                "label": "Dans le canal Teams détente"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toute modification de baseline (budget/date/réserve de management) relève du **`COPIL`** (et du Sponsor).",
+            "distractor_explanations": {
+              "B": "Le `COTECH` traite des choix d'architecture et techniques.",
+              "C": "Réunion quotidienne de synchronisation interne des développeurs.",
+              "D": "Hors gouvernance."
+            }
+          },
+          {
+            "slug": "q-pm9-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Définition de l'effet « pastèque »",
+            "prompt": "Qu'appelle-t-on un **projet « pastèque » (*watermelon project*)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un projet affiché **vert** en reporting direction alors que sa réalité terrain est **rouge** (dérives masquées jusqu'à la dernière minute)"
+              },
+              {
+                "key": "B",
+                "label": "Un projet lancé uniquement pendant l'été"
+              },
+              {
+                "key": "C",
+                "label": "Un projet dont le budget est très élevé"
+              },
+              {
+                "key": "D",
+                "label": "Un projet utilisant la méthode Kanban"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Des critères objectifs et une culture de transparence sans blâme éliminent l'effet pastèque.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-pm9-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pratique du pre-wiring avant COPIL",
+            "prompt": "Deux jours avant le `COPIL` mensuel, la météo budget passe **rouge** (`EAC +20 %`). Quel est le meilleur réflexe vis-à-vis de la Sponsor (Claire Moreau) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La contacter en **bilatérale (`pre-wiring`) avant le `COPIL`** avec les faits et 2 options d'arbitrage, afin qu'il n'y ait aucune mauvaise surprise publique en séance"
+              },
+              {
+                "key": "B",
+                "label": "Attendre le `COPIL` pour créer un électrochoc devant tous les directeurs"
+              },
+              {
+                "key": "C",
+                "label": "Laisser la pastille verte un mois de plus"
+              },
+              {
+                "key": "D",
+                "label": "Annuler le `COPIL` sans explication"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Règle d'or de gouvernance : « un `COPIL` entérine et arbitre, il ne prend pas le Sponsor en embuscade ».",
+            "distractor_explanations": {
+              "B": "Met le Sponsor sur la défensive et bloque souvent la décision.",
+              "C": "Crée un projet pastèque.",
+              "D": "Retarde un arbitrage critique."
+            }
+          },
+          {
+            "slug": "q-pm9-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ligne d'action valide dans un compte rendu",
+            "prompt": "Laquelle de ces 4 lignes d'action dans un compte rendu est réellement **pilotable** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`Karim Benali` | `Valider les 15 scénarios du cahier UAT` | `Pour le 18/12/2026`"
+              },
+              {
+                "key": "B",
+                "label": "`L'équipe SAV` | `Voir les tests` | `ASAP`"
+              },
+              {
+                "key": "C",
+                "label": "`Karim / Sophie / Thomas` | `Recette` | `Prochainement`"
+              },
+              {
+                "key": "D",
+                "label": "`À définir` | `Améliorer la qualité` | `—`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "**1 seul responsable nommé** + **1 verbe d'action concret** + **1 date précise** (jamais *ASAP*).",
+            "distractor_explanations": {
+              "B": "Responsable collectif + verbe flou + date vague.",
+              "C": "Responsabilité diluée sur 3 personnes.",
+              "D": "Aucune échéance ni propriétaire."
+            }
+          },
+          {
+            "slug": "q-pm9-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Envoi du support COPIL en amont (pre-read)",
+            "prompt": "Vrai ou Faux : Envoyer le support de `COPIL` **24 à 48 h à l'avance** (*pre-read*) avec l'ordre du jour et les décisions attendues permet de raccourcir la partie descendante et de consacrer la séance aux vrais arbitrages.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Les participants arrivent informés (ou au moins avec les questions précises prêtes), ce qui évite les demandes systématiques de « on en reparle le mois prochain ».",
+            "distractor_explanations": {
+              "faux": "Découvrir 20 slides chiffrés en direct empêche toute décision réfléchie."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Structurer les 4 instances de gouvernance",
+            "level": "Fondamentaux — Gouvernance",
+            "explanation": "Une bonne gouvernance (**{{terme:instances-gouvernance-copil-coproj|`COTECH`, `COPROJ`, `COPIL`, `COMEX`}}**) est **légère et subsidiaire** : chaque problème se traite au niveau le plus bas compétent, et n'est escaladé que lorsqu'il dépasse son mandat :",
+            "table": {
+              "title": "Cartographie des instances projet types",
+              "headers": [
+                "Instance",
+                "Cadence",
+                "Durée",
+                "Participants clés",
+                "Finalité principale"
+              ],
+              "rows": [
+                [
+                  "**`COTECH`**",
+                  "Hebdo / ad-hoc",
+                  "45 min",
+                  "Lead Tech, Devs, Ops, Data Eng., CdP",
+                  "Arbitrages techniques, API, perf, sécu"
+                ],
+                [
+                  "**`COPROJ`**",
+                  "Hebdomadaire",
+                  "45–60 min",
+                  "CdP, BA, Lead Tech, Référent métier, Prestataire",
+                  "Suivi avancement, *RAID*, blocages opérationnels"
+                ],
+                [
+                  "**`COPIL`**",
+                  "Mensuelle / jalon",
+                  "60 min",
+                  "Sponsor, DAF/DSI/Métiers concernés, CdP",
+                  "**Décisions**, CR, budget, météo, risques rouges, Go/No-Go"
+                ],
+                [
+                  "**`COMEX`**",
+                  "Trimestrielle",
+                  "15 min/proj.",
+                  "Direction générale, Sponsors",
+                  "Alignement stratégique & arbitrage de portefeuille"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Maîtriser le coût de coordination (`n(n − 1) / 2`) et préparer un `COPIL`",
+            "level": "Efficacité — Anti-réunionite",
+            "explanation": "Parce que les **{{terme:canaux-communication-pmi|canaux de communication}}** croissent en $n(n-1)/2$, appliquez la règle **« pas d'ordre du jour = pas de réunion »** et vérifiez pour chaque invité s'il est *Décideur* ou *Contributeur* (les simples *Informés* reçoivent le CR).\n\n**Déroulé type d'un `COPIL` de 60 minutes (max ~6–8 slides !) :**\n- `00–05 min` : Météo globale & rappel des décisions prises au `COPIL` précédent.\n- `05–15 min` : Faits marquants accomplis, prochains jalons et bilan budget/délai (`EVM`).\n- `15–50 min` : **Cœur de séance — Points d'arbitrage (`CR`, risques rouges, blocages)** avec options + recommandation.\n- `50–60 min` : Récapitulatif explicite à voix haute des **décisions actées** et des prochaines étapes.",
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Météo objective (anti-pastèque) et compte rendu `CR-D-A`",
+            "level": "Pratique — Traçabilité",
+            "explanation": "Évitez l'**{{terme:effet-pasteque-meteo-projet|effet pastèque}}** en dissociant 4 axes (`Périmètre`, `Délai`, `Budget`, `Risques/Qualité`) assortis de seuils chiffrés et en pratiquant le **`pre-wiring`** (appel bilatéral au Sponsor 48 h avant tout passage au rouge). Clôturez toujours sous 24 h ouvrées par un **{{terme:compte-rendu-decisions-actions|compte rendu `CR-D-A`}}** :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Gabarit synthétique de Compte Rendu COPIL (1 page, envoyé sous 24 h)",
+              "code": "COMPTE RENDU — COPIL #4 Programme NovaShop 360 | Date : 12/12/2026\nPrésents : C. Moreau (Sponsor), S. Laurent (DAF), K. Benali (SAV), T. Girard (Tech), F. Agathe (CdP)\nMétéo    : Périmètre [VERT] | Qualité [VERT] | Délai [ORANGE] | Budget [ROUGE]\n\n1. DÉCISIONS ACTÉES\n  • [D-11] CR-04 (connecteur Amazon, +18 k€) : REPORTÉE en V1.1 (validé C. Moreau / S. Laurent).\n  • [D-12] Hébergement : Option B Redondante VALIDÉE (+8 k€ fixes, -5 k€ coût espéré).\n\n2. PLAN D'ACTIONS\n  • [A-21] T. Girard  | Provisionner l'infra Option B en pré-prod     | Échéance : 19/12/2026\n  • [A-22] K. Benali  | Confirmer les 4 Key Users pour la vague UAT   | Échéance : 17/12/2026\n  • [A-23] F. Agathe  | Diffuser la baseline budgétaire révisée v1.2  | Échéance : 15/12/2026\n\nProchain COPIL : 16/01/2027 (10h00) — Sans retour sous 48 h ouvrées, ce CR est réputé validé."
+            },
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c02",
+              "mod-leadership-copil-pm-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "4 instances distinctes : {{secret:`COTECH`}} (technique), {{secret:`COPROJ`}} (suivi hebdo opérationnel), {{secret:`COPIL`}} (arbitrages stratégiques mensuels), {{secret:`COMEX`}} (portefeuille).",
+          "Nombre de canaux de communication : {{secret:`n × (n − 1) / 2`}} (doubler de 6 à 12 personnes multiplie par plus de 4 : `15 → 66`).",
+          "Éviter l'{{secret:effet « pastèque »}} (vert dehors, rouge dedans) grâce à 4 axes séparés, des seuils chiffrés et le {{secret:`pre-wiring`}} du Sponsor 48 h avant tout feu rouge.",
+          "Consacrer la majorité d'un `COPIL` aux {{secret:arbitrages et décisions}} (support envoyé en *pre-read* 24–48 h avant).",
+          "Envoyer le {{secret:compte rendu `CR-D-A`}} sous 24 h ouvrées : Décisions (`D-XX`) + Actions (**1 seul nom**, verbe, date précise, jamais *ASAP*)."
+        ],
+        "rules_to_remember": [
+          "Règle d'or de `COPIL` : {{secret:zéro mauvaise surprise}} en séance devant le comité.",
+          "Les personnes simplement « Informées » ne sont pas invitées à la réunion : elles reçoivent le {{secret:compte rendu}}."
+        ],
+        "method_steps": [
+          "1. `J-2` : envoyer le *pre-read* (6–8 slides max) et faire le *pre-wiring* des sujets rouges avec le Sponsor.",
+          "2. `Jour J` : tenir le *timeboxing* (15 min bilan / 35 min arbitrages / 10 min récap décisions).",
+          "3. `J+1` : diffuser le `CR-D-A` avec clause de validation tacite à 48 h et mettre à jour le RAID log."
+        ],
+        "summary_table": {
+          "headers": [
+            "Feu météo",
+            "Signification gouvernance",
+            "Attente vis-à-vis du `COPIL`"
+          ],
+          "rows": [
+            [
+              "`VERT`",
+              "{{secret:Dans les tolérances (ex. écart ≤ 5 %)}}",
+              "Information uniquement"
+            ],
+            [
+              "`ORANGE`",
+              "{{secret:Dérive maîtrisée avec plan en cours}}",
+              "Vigilance / suivi"
+            ],
+            [
+              "`ROUGE`",
+              "{{secret:Hors tolérance ou blocage critique}}",
+              "**Décision / arbitrage requis**"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`COPROJ` (suivi hebdomadaire des tâches avec l'équipe) ≠ `COPIL` (instance d'arbitrage avec les décideurs).",
+          "Procès-verbal exhaustif (qui a dit quoi mot à mot) ≠ Compte rendu `CR-D-A` (décisions + actions)."
+        ],
+        "professional_expectations": "Concevoir un dispositif de gouvernance léger, animer un `COPIL` ponctuel et factuel, et produire des comptes rendus irréprochables sous 24 h."
+      },
+      "memo": {
+        "title": "Mémento Gouvernance & COPIL",
+        "usage_note": "Checklist express avant, pendant et après chaque comité.",
+        "formulas_or_rules": [
+          "Canaux de communication = n × (n − 1) / 2",
+          "Coût direct réunion = Nb_participants × Durée_h × Coût_horaire_moyen",
+          "Règle d'action CR : 1 ID + 1 Prénom Nom + 1 Verbe concret + 1 Date (JJ/MM/AAAA)"
+        ],
+        "procedures_checklists": [
+          "Checklist `COPIL` : [1] Support ≤ 8 slides envoyé à J-2 ? → [2] *Pre-wiring* Sponsor fait si feu rouge ? → [3] Chaque point d'arbitrage comporte 2–3 options + 1 recommandation ? → [4] `CR-D-A` envoyé sous 24 h ouvrées ?"
+        ],
+        "thresholds_deadlines": [
+          "Un `COPIL` sans aucune décision à prendre peut souvent être remplacé par un **Flash Report asynchrone** par e-mail (gain immédiat de temps direction)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Sujet à trancher",
+            "Bonne instance"
+          ],
+          "rows": [
+            [
+              "Format d'un endpoint JSON",
+              "`COTECH`"
+            ],
+            [
+              "Retard de 2 j sur une User Story",
+              "`COPROJ` / `Daily`"
+            ],
+            [
+              "Dépassement budget `+15 k€` ou report MEP",
+              "`COPIL`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-pm9-c01-guided",
+          "title": "Exercice guidé — Calculer l'impact de 2 ajouts dans une équipe",
+          "enonce": "Une équipe de `8` personnes intègre `2` nouveaux prestataires (total `n = 10`). Combien de canaux de communication existaient avant, combien après, et combien de canaux nouveaux ont été créés ?",
+          "hints": [
+            "Indice 1 : Comparez `8 × 7 / 2` et `10 × 9 / 2`."
+          ],
+          "expected_method": "Appliquer `n(n−1)/2` pour `n = 8` et `n = 10`, puis soustraire.",
+          "detailed_correction": "- Avant (`n = 8`) : `8 × 7 / 2 =` **28 canaux**.\n- Après (`n = 10`) : `10 × 9 / 2 =` **45 canaux**.\n- **+17 nouveaux canaux** pour seulement 2 personnes ajoutées !"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-pm9-c01-auto",
+          "title": "Exercice autonome — Transformer un texte mou en 2 décisions + 2 actions",
+          "enonce": "Extrait de notes brutes : *« On a longuement parlé du module Export PDF, finalement Claire préfère qu'on le sorte en V1.1 pour tenir la date du 15 mars. Thomas va devoir mettre à jour la roadmap Jira cette semaine et Sophie regardera si le budget de 5 k€ peut être reporté sur le T2 avant vendredi prochain (19/12). »*",
+          "detailed_correction": "- **Décision `[D-01]` :** Report du module Export PDF en **V1.1** afin de sécuriser la MEP du 15 mars *(validé par Claire Moreau)*.\n- **Action `[A-01]` :** `Thomas Girard` | Retirer Export PDF du jalon V1 et mettre à jour Jira | `19/12/2026`.\n- **Action `[A-02]` :** `Sophie Laurent` | Confirmer la possibilité de reporter l'enveloppe de `5 k€` sur le T2 | `19/12/2026`."
+        },
+        "off_app_tp": {
+          "slug": "tp-pm9-c01-plan-gouvernance",
+          "title": "TP Hors-Appli — Concevoir la matrice de gouvernance et l'ordre du jour `COPIL #1`",
+          "tools_required": [
+            "PowerPoint / Notion / Excel"
+          ],
+          "dataset_filename": "gouvernance_novashop_360.md",
+          "business_brief": "Rédigez le plan de gouvernance (tableau des 4 instances + plan de communication des parties prenantes) et la grille de seuils objectifs Vert/Orange/Rouge pour le programme NovaShop 360 (`195 k€`, 6 mois, 4 directions + 1 ESN).",
+          "deliverables": [
+            "1. Un tableau des instances (cadence, durée, participants, livrables entrée/sortie).",
+            "2. Une grille de météo objective à 4 axes + l'ordre du jour minuté du `COPIL` de lancement (60 min)."
+          ],
+          "audit_checklist": [
+            "Chaque axe de météo dispose d'un seuil quantitatif mesurable (pas de « un peu en retard »)."
+          ],
+          "solution_code": "Seuils Délai : VERT <= 3 j ouvrés | ORANGE 4 à 10 j (plan rattrapage) | ROUGE > 10 j ou jalon critique menacé\nSeuils Budget: VERT CPI >= 0,95     | ORANGE 0,85 <= CPI < 0,95         | ROUGE CPI < 0,85",
+          "storytelling_restitution": "Faire approuver ces seuils dès le `COPIL #1` (quand tout est encore vert) désamorce toute négociation émotionnelle le jour où une pastille passe orange ou rouge."
+        }
+      }
+    },
+    {
+      "slug": "mod-leadership-copil-pm-c02",
+      "code": "Chapitre 2",
+      "title": "Communication exécutive, *flash report*, négociation (Harvard) et gestion des conflits",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Getting to Yes / Comment réussir une négociation (Roger Fisher, William Ury & Bruce Patton — Harvard Negotiation Project), Thomas-Kilmann Conflict Mode Instrument (TKI), Pyramide de Minto.",
+      "introduction": {
+        "position_dans_module": "Module Leadership & COPIL / Chapitre 2 — Le Chef de Projet dirige rarement hiérarchiquement les personnes dont il dépend : son principal levier est la **qualité de sa communication**, sa capacité à **négocier des compromis solides** et à **traiter un conflit** avant qu'il ne bloque la livraison.",
+        "objectives": [
+          "Rédiger un ***flash report* exécutif d'une page** lisible en 60 secondes selon une approche *Top-Down*.",
+          "Adapter son angle de discours aux priorités de chaque interlocuteur (Sponsor, DAF, DSI/Tech, Métiers).",
+          "Appliquer les 4 principes de la **négociation raisonnée (Harvard)** et calculer une **`ZOPA`** / préparer sa **`BATNA` (`MESORE`)**.",
+          "Choisir parmi les **5 styles de gestion des conflits (Thomas-Kilmann)** selon l'enjeu et l'importance de la relation."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Météo projet objective et `pre-wiring`."
+        ],
+        "utilite_pratique_et_metier": "Entre un commercial qui veut livrer demain, un architecte qui veut refactoriser 3 semaines et une DAF qui gèle les dépenses, le Chef de Projet passe souvent plus de la moitié de son temps à communiquer, traduire et négocier.",
+        "plan": [
+          "1. *Flash report* 1 page et adaptation du discours par audience",
+          "2. Négociation raisonnée (méthode Harvard : intérêts, `BATNA` et `ZOPA`)",
+          "3. Désamorcer et arbitrer les conflits (matrice Thomas-Kilmann)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "flash-report-executif",
+          "term": "*Flash Report* projet (1 page)",
+          "en": "Executive One-Page Flash Report",
+          "simple_definition": "Fiche de suivi hebdomadaire ou bimensuelle tenant sur **une seule page** (ou un écran d'e-mail), permettant à un dirigeant pressé de saisir l'état complet du projet en moins d'une minute.",
+          "technical_definition": "Structuré en **5 zones visuelles fixes** : (1) En-tête (projet, date, **4 pastilles météo** + tendance `↗ → ↘`), (2) **Faits marquants de la période** (3–5 réalisations concrètes), (3) **Priorités de la période suivante** (3–5 jalons), (4) **Top 3 risques / blocages** (avec action & owner), (5) **Décisions attendues** + mini-barre Budget / Délai. Suit la logique *Top-Down* (pyramide de Minto : synthèse d'abord, détails en lien).",
+          "example": "Indiquer la **tendance** à côté de la météo (`Budget 🟠 ↘` vs `Budget 🟠 ↗`) change immédiatement la lecture : la première se dégrade, la seconde est en cours de redressement.",
+          "confusion_a_eviter": "Remplir la zone *Faits marquants* avec des activités génériques (*« Avancement sur le dev, 3 réunions tenues »*) au lieu de **résultats observables** (*« API factures livrée en staging, 100 % des tests d'intégration verts »*)."
+        },
+        {
+          "slug": "negociation-raisonnee-harvard",
+          "term": "Négociation raisonnée (méthode Harvard)",
+          "en": "Principled Negotiation (Harvard Method)",
+          "simple_definition": "Approche gagnant-gagnant qui sort du bras de fer (« je veux 80k / je veux 100k ») en cherchant **pourquoi** chacun veut cela (ses vrais *intérêts*) pour inventer des options créatives.",
+          "technical_definition": "Quatre principes fondamentaux (Fisher & Ury) : **(1) Traiter séparément les personnes et le problème** (doux avec les gens, ferme sur les faits), **(2) Se concentrer sur les *intérêts*, pas sur les *positions***, **(3) Inventer des options à bénéfice mutuel** (ex. ajuster l'échéancier, la durée d'engagement ou le périmètre au lieu du seul TJM), **(4) S'appuyer sur des critères objectifs** (benchmarks TJM, grille pondérée, contrat, données EVM).",
+          "example": "*Positions opposées :* « Livrez le 1er mars » vs « Impossible avant le 1er avril ». *Intérêts révélés :* le marketing a besoin d'une **démo client au salon du 5 mars** (pas de la facturation automatique ERP). *Option gagnante :* livrer la démo + commande simple le 1er mars, la facturation ERP le 1er avril.",
+          "confusion_a_eviter": "Confondre négociation *raisonnée* (ferme sur les intérêts et critères objectifs) avec négociation *molle* (céder à tout pour éviter la tension)."
+        },
+        {
+          "slug": "batna-mesore-zopa",
+          "term": "`BATNA` (`MESORE`) & `ZOPA`",
+          "en": "BATNA & Zone of Possible Agreement (ZOPA)",
+          "simple_definition": "La **`BATNA`** (*MESORE* en français) est votre **meilleur plan B** si la négociation échoue ; la **`ZOPA`** est la zone de chevauchement entre le prix maximum de l'acheteur et le prix minimum du vendeur.",
+          "technical_definition": "**`BATNA` (*Best Alternative to a Negotiated Agreement*) :** détermine votre vrai pouvoir de négociation et votre **prix de réserve** (seuil au-delà duquel il vaut mieux quitter la table et activer le plan B). **`ZOPA` (*Zone of Possible Agreement*) :** `[Prix_min_vendeur ; Prix_max_acheteur]`. Si `Prix_max_acheteur < Prix_min_vendeur`, il n'y a **pas de ZOPA** (accord impossible sans ajouter d'autres variables : périmètre, délais, garantie, volume pluriannuel).",
+          "example": "NovaShop peut payer au maximum **`95 000 €`** (`BATNA` = interne/concurrent Gamma à 95 k€). L'ESN Alpha ne peut pas descendre sous **`82 000 €`**. **`ZOPA = [82 000 € ; 95 000 €]`**, soit une marge d'accord de **`13 000 €`**.",
+          "confusion_a_eviter": "Entrer en négociation avec un fournisseur unique *sans* avoir préparé de `BATNA` (pas de 2e finaliste en `shortlist`) : votre pouvoir de négociation devient quasi nul."
+        },
+        {
+          "slug": "styles-conflit-thomas-kilmann",
+          "term": "Modèle Thomas-Kilmann (5 styles de gestion des conflits)",
+          "en": "Thomas-Kilmann Conflict Mode Instrument (TKI)",
+          "simple_definition": "Grille montrant qu'il n'existe pas *une seule* bonne façon de gérer un conflit : on choisit entre 5 postures selon l'**importance de l'enjeu** et l'**importance de la relation**.",
+          "technical_definition": "Croise *Affirmation de soi* (enjeu propre) × *Coopération* (enjeu de l'autre) : **(1) Collaborer** (*gagnant-gagnant* : fort/fort — idéal sur enjeux stratégiques et relation durable), **(2) Faire un compromis** (*chacun cède un peu* : moyen/moyen — rapide sous contrainte de temps), **(3) S'imposer / Compétition** (*gagnant-perdant* : fort/faible — légitime en urgence/sécurité/conformité), **(4) Céder / Accommodation** (faible/fort — sujet mineur pour préserver la relation), **(5) Éviter** (faible/faible — sujet trivial ou laisser retomber la colère 24 h avant de discuter).",
+          "example": "Face à une faille de sécurité `403` avant MEP : **S'imposer** (non négociable). Face à un désaccord d'architecture entre Data Eng. et Backend sur un projet de 2 ans : **Collaborer**.",
+          "confusion_a_eviter": "Utiliser le style **Éviter** sur un conflit de périmètre majeur : un conflit ignoré ne disparaît pas, il se durcit et explose en recette."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-leadership-copil-pm-c02",
+        "title": "Quiz d'audit — Flash Report, Harvard & Conflits",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-pm9-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Largeur de la ZOPA",
+            "prompt": "Lors d'une négociation forfaitaire, votre prix de réserve maximum (acheteur) est **`95 000 €`**, et le prix plancher minimum du prestataire (vendeur) est **`82 000 €`**. Quelle est l'étendue (largeur) de la **`ZOPA`** (en €) ?",
+            "formula_config": {
+              "formula": "95000 - 82000",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 13000,
+            "explanation_correct": "`95 000 − 82 000 = 13 000 €` (`ZOPA = [82 000 € ; 95 000 €]`)."
+          },
+          {
+            "slug": "q-pm9-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Définition de la BATNA (MESORE)",
+            "prompt": "Dans la méthode de négociation de Harvard, que désigne votre **`BATNA`** (*MESORE* en français) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Votre **meilleure solution de rechange (plan B)** si aucun accord n'est trouvé à la table de négociation"
+              },
+              {
+                "key": "B",
+                "label": "Votre première offre agressive"
+              },
+              {
+                "key": "C",
+                "label": "Le taux de remise maximal affiché en catalogue"
+              },
+              {
+                "key": "D",
+                "label": "Le procès-verbal de recette"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Connaître (et renforcer !) sa `BATNA` — par exemple en gardant un 2e finaliste solide — évite de signer un mauvais accord sous pression.",
+            "distractor_explanations": {
+              "B": "C'est l'*ancrage*, pas la `BATNA`.",
+              "C": "Faux.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-pm9-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Intérêts vs Positions (Harvard)",
+            "prompt": "Le marketing exige : *« Le projet doit être 100 % terminé le 1er mars ! »*. Comment appliquer le principe Harvard **« se concentrer sur les intérêts, pas sur les positions »** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Demander **pourquoi le 1er mars est crucial** afin de découvrir le besoin réel (ex. une démo sur un salon) et imaginer une livraison en 2 lots"
+              },
+              {
+                "key": "B",
+                "label": "Répondre simplement : « Non, ce sera le 1er avril, point final »"
+              },
+              {
+                "key": "C",
+                "label": "Promettre le 1er mars tout en sachant que c'est impossible"
+              },
+              {
+                "key": "D",
+                "label": "Couper tous les tests UAT pour tenir le 1er mars"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Derrière une position rigide se cache presque toujours un intérêt plus souple ouvrant la voie à une solution créative (lotissement / MVP).",
+            "distractor_explanations": {
+              "B": "Oppose deux positions figées (impasse).",
+              "C": "Détruit la confiance le jour J.",
+              "D": "Sacrifie la qualité et expose le salon à une panne publique."
+            }
+          },
+          {
+            "slug": "q-pm9-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Style Thomas-Kilmann face à une urgence sécurité",
+            "prompt": "La veille de la mise en production, un conflit éclate : un chef de produit veut lancer malgré une faille permettant de lire les factures des autres clients (`IDOR`). Quel style **Thomas-Kilmann** est légitime ici ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**S'imposer (*Competing / Forcing*)** — sur une faille critique de sécurité / RGPD ou une urgence grave, l'enjeu prime et n'est pas négociable"
+              },
+              {
+                "key": "B",
+                "label": "Céder (*Accommodating*) pour éviter un froid"
+              },
+              {
+                "key": "C",
+                "label": "Éviter (*Avoiding*) et ne plus répondre aux messages"
+              },
+              {
+                "key": "D",
+                "label": "Couper la poire en deux en laissant seulement la moitié des factures exposées"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le style *S'imposer* est à utiliser rarement, mais il est pleinement approprié pour les sujets de sécurité, conformité légale ou crise immédiate.",
+            "distractor_explanations": {
+              "B": "Inacceptable légalement (RGPD).",
+              "C": "Laisse passer une faille grave.",
+              "D": "Un compromis sur une fuite de données n'a aucun sens."
+            }
+          },
+          {
+            "slug": "q-pm9-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Style Thomas-Kilmann optimal sur enjeu fort + relation durable",
+            "prompt": "Deux responsables clés avec lesquels vous allez travailler toute l'année divergent sur le modèle de données partagé entre CRM et ERP. Quel style Thomas-Kilmann privilégier ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Collaborer (*Collaborating*)** — prendre le temps de co-construire une solution répondant aux besoins durables des deux équipes (*gagnant-gagnant*)"
+              },
+              {
+                "key": "B",
+                "label": "Éviter définitivement"
+              },
+              {
+                "key": "C",
+                "label": "Tirer à pile ou face"
+              },
+              {
+                "key": "D",
+                "label": "Céder systématiquement au plus bruyant"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Quand l'enjeu *et* la relation long terme sont tous deux élevés, la collaboration produit l'accord le plus durable et le mieux adopté.",
+            "distractor_explanations": {
+              "B": "Bloque l'intégration.",
+              "C": "Solution arbitraire risquée techniquement.",
+              "D": "Crée du ressentiment et un mauvais modèle."
+            }
+          },
+          {
+            "slug": "q-pm9-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Adapter le discours à la DAF",
+            "prompt": "Vous présentez un projet d'automatisation de pipelines SQL à **Sophie Laurent (DAF)**. Quel angle de discours la convaincra le plus directement ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Impact `CAPEX`/`OPEX`, fiabilité des clôtures, baisse du risque d'erreur financière, `TCO 3 ans` et `VAN` / *Payback*"
+              },
+              {
+                "key": "B",
+                "label": "Les 12 plugins VS Code et la version exacte du compilateur utilisés"
+              },
+              {
+                "key": "C",
+                "label": "Le nombre de lignes de code YAML écrites"
+              },
+              {
+                "key": "D",
+                "label": "Le débat philosophique tabs vs espaces"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Influencer sans autorité consiste d'abord à traduire le même projet dans les **objectifs et indicateurs** de chaque interlocuteur.",
+            "distractor_explanations": {
+              "B": "Jargon technique inadapté à une DAF.",
+              "C": "Ne représente aucune valeur financière.",
+              "D": "Hors sujet."
+            }
+          },
+          {
+            "slug": "q-pm9-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Qualité d'un fait marquant de Flash Report",
+            "prompt": "Quelle puce mérite sa place dans la rubrique **« Faits marquants de la semaine »** d'un *flash report* exécutif ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "« Connecteur factures ERP livré en staging ; 100 % des 12 cas de test critiques validés (`TC-01` à `TC-12`) »"
+              },
+              {
+                "key": "B",
+                "label": "« L'équipe a bien travaillé cette semaine »"
+              },
+              {
+                "key": "C",
+                "label": "« Beaucoup d'e-mails envoyés et 4 réunions »"
+              },
+              {
+                "key": "D",
+                "label": "« Refactorisation de la classe `AbstractFactoryHelperTrait` »"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un fait marquant décrit un **livrable achevé ou un jalon franchi** (orienté *outcome*), compréhensible par un non-technicien.",
+            "distractor_explanations": {
+              "B": "Vague, aucun fait vérifiable.",
+              "C": "Mesure l'agitation, pas l'avancement.",
+              "D": "Trop granulaire/technique pour un reporting direction."
+            }
+          },
+          {
+            "slug": "q-pm9-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Absence de ZOPA",
+            "prompt": "Vrai ou Faux : Si le budget maximum absolu de l'acheteur est `70 000 €` et le coût plancher du vendeur est `85 000 €`, il n'existe pas de `ZOPA` sur le prix seul — il faut soit activer sa `BATNA`, soit modifier d'autres paramètres (ex. réduire le périmètre).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "L'intervalle est vide (`70 k€ < 85 k€`) : réduire le scope en MVP ou étaler en V1/V2 permet parfois de recréer une `ZOPA` positive.",
+            "distractor_explanations": {
+              "faux": "Aucun prix unique ne peut satisfaire simultanément `≤ 70 k€` et `≥ 85 k€`."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. *Flash report* 1 page et adaptation aux interlocuteurs",
+            "level": "Communication — Clarté exécutive",
+            "explanation": "Le **{{terme:flash-report-executif|*flash report* 1 page}}** tient sur un écran, associe météo + **tendance** (`↗ → ↘`), ne liste que des **résultats achevés** (jamais « avons travaillé sur ») et isole clairement les **décisions attendues** en bas.\n\n**Traduire le même message selon votre audience :**",
+            "table": {
+              "title": "Ce que chaque direction regarde en priorité",
+              "headers": [
+                "Interlocuteur",
+                "Préoccupation n°1",
+                "Indicateurs à mettre en avant"
+              ],
+              "rows": [
+                [
+                  "**Sponsor / Business**",
+                  "Valeur client, CA, *time-to-market*",
+                  "Jalons lancement, adoption, impact CA/conversion"
+                ],
+                [
+                  "**DAF (Finance)**",
+                  "Maîtrise cash, risque, rentabilité",
+                  "`CAPEX`/`OPEX`, `EAC`, `VAN`, *Payback*, conformité"
+                ],
+                [
+                  "**DSI / Lead Tech**",
+                  "Maintenabilité, sécurité, dette",
+                  "Architecture, `SLA`/`RTO`/`RPO`, bugs `S1/S2`, perf `P95`"
+                ],
+                [
+                  "**Équipes Métiers / SAV**",
+                  "Confort quotidien, charge, simplicité",
+                  "Temps gagné/dossier, formation, date fin doubles saisies"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Négociation raisonnée (Harvard), `BATNA` et `ZOPA`",
+            "level": "Influence — Gagnant-gagnant",
+            "explanation": "En tant que Chef de Projet, vous négociez chaque semaine : un délai avec le Sponsor, une disponibilité avec un manager de service, un TJM avec une ESN. La **{{terme:negociation-raisonnee-harvard|méthode Harvard}}** (1. séparer personnes/problème, 2. explorer les *intérêts*, 3. créer des options, 4. critères objectifs) commence toujours *avant* la réunion par le calcul de votre **{{terme:batna-mesore-zopa|`BATNA` (`MESORE`) et de la `ZOPA`}}**.\n\n*Variables multi-critères à activer quand le prix/TJM bloque :* périmètre (MVP vs V1.1), calendrier, engagement de volume/durée, clause de réversibilité incluse, jours de formation offerts, ou échéancier de paiement plus favorable.",
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Gérer les conflits avec lucidité (Thomas-Kilmann)",
+            "level": "Relationnel — 5 postures",
+            "explanation": "Un conflit bien traité (centré sur les *idées*, jamais sur les *personnes*) améliore souvent la qualité des décisions en évitant la pensée de groupe. Choisissez consciemment votre posture dans la grille **{{terme:styles-conflit-thomas-kilmann|Thomas-Kilmann}}** :\n- **Collaborer** (enjeu fort + relation forte) → co-construire la solution la plus solide.\n- **Compromis** (enjeu moyen + temps court) → chacun lâche un point secondaire pour avancer vite.\n- **S'imposer** (urgence, crise, sécurité, légal) → trancher fermement et expliquer pourquoi.\n- **Céder** (enjeu faible pour vous, fort pour l'autre) → capitaliser sur la relation pour de futurs arbitrages.\n- **Éviter** (sujet mineur ou esprits trop échauffés) → différer sereinement la discussion de 24 h.",
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:*flash report* 1 page}} présente 4 pastilles météo + **tendance** (`↗ → ↘`), livrables achevés, prochaines priorités, top 3 risques et décisions attendues.",
+          "Adapter l'angle de discours à l'interlocuteur : CA/jalons (Sponsor), `EAC`/`VAN`/`CAPEX-OPEX` (DAF), architecture/`SLA` (Tech), gain quotidien (Métiers).",
+          "4 principes de {{secret:Harvard}} : séparer personnes & problème, chercher les {{secret:*intérêts*}} derrière les *positions*, créer des options mutuelles, utiliser des critères objectifs.",
+          "{{secret:`BATNA` (`MESORE`)}} = meilleur plan B hors accord ; {{secret:`ZOPA`}} = `[Prix_min_vendeur ; Prix_max_acheteur]`.",
+          "5 styles {{secret:Thomas-Kilmann}} : {{secret:Collaborer, Compromis, S'imposer, Céder, Éviter}} — à choisir selon *Enjeu × Relation*."
+        ],
+        "rules_to_remember": [
+          "Ne jamais négocier sans avoir préparé sa {{secret:`BATNA`}} et identifié au moins 2 variables d'échange autres que le seul prix/date.",
+          "En reporting, parler en {{secret:livrables/résultats (*outcomes*)}} plutôt qu'en liste d'activités."
+        ],
+        "method_steps": [
+          "1. Identifier l'interlocuteur clé et ses 2 priorités personnelles avant toute communication.",
+          "2. En négociation, lister positions vs intérêts des deux côtés, `BATNA` et options créatives.",
+          "3. Face à un conflit, refroidir si besoin, ramener sur les faits et choisir le style Thomas-Kilmann adapté."
+        ],
+        "summary_table": {
+          "headers": [
+            "Style Thomas-Kilmann",
+            "Enjeu propre",
+            "Relation / autre",
+            "Cas type"
+          ],
+          "rows": [
+            [
+              "**Collaborer**",
+              "Fort",
+              "Fort",
+              "{{secret:Architecture partagée long terme}}"
+            ],
+            [
+              "**Compromis**",
+              "Moyen",
+              "Moyen",
+              "{{secret:Arbitrage rapide sous contrainte de temps}}"
+            ],
+            [
+              "**S'imposer**",
+              "Fort",
+              "Faible / urgence",
+              "{{secret:Faille sécu, RGPD, crise}}"
+            ],
+            [
+              "**Céder**",
+              "Faible",
+              "Fort",
+              "{{secret:Détail ergonomique mineur}}"
+            ],
+            [
+              "**Éviter**",
+              "Faible",
+              "Faible",
+              "{{secret:Sujet trivial ou pause émotionnelle 24 h}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Négociation raisonnée (ferme sur les faits, créative sur les options) ≠ céder pour faire plaisir.",
+          "Position (*« Je veux un développeur de plus »*) ≠ Intérêt (*« Je veux sécuriser la date du 15 mars sans sacrifier les tests »*)."
+        ],
+        "professional_expectations": "Rédiger des *flash reports* concis, défendre une position sans autorité hiérarchique et désamorcer les blocages inter-équipes."
+      },
+      "memo": {
+        "title": "Mémento Com. Exécutive, Harvard & Conflits",
+        "usage_note": "Fiches réflexes de préparation avant négociation ou reporting.",
+        "formulas_or_rules": [
+          "ZOPA = Prix_max_acheteur − Prix_min_vendeur   (accord possible sur prix seul si >= 0)",
+          "Question magique Harvard : « Qu'est-ce qui est le plus important pour toi derrière cette demande ? »",
+          "Flash report = 1 page max | lecture <= 60 s | tendance ↗ → ↘ sur chaque météo"
+        ],
+        "procedures_checklists": [
+          "Préparation négociation (5 min) : [1] Ma position vs mes vrais intérêts → [2] Les intérêts probables de l'autre → [3] Ma `BATNA` (plan B) → [4] Mon point de réserve → [5] 3 options multi-critères gagnant-gagnant."
+        ],
+        "thresholds_deadlines": [
+          "Un *flash report* dépassant 1 page ou ~250 mots est nettement moins lu par un comité de direction."
+        ],
+        "decision_table": {
+          "headers": [
+            "Situation",
+            "Style TKI réflexe"
+          ],
+          "rows": [
+            [
+              "Tensions vives en plein atelier public",
+              "**Éviter** temporairement (suspendre 15 min / reprendre en bilatérale)"
+            ],
+            [
+              "Non-conformité légale ou RGPD",
+              "**S'imposer**"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-pm9-c02-guided",
+          "title": "Exercice guidé — Préparer une négociation de ressource interne (sans autorité)",
+          "enonce": "Vous avez besoin d'un Data Engineer 3 jours/semaine pendant 1 mois, mais son manager (non rattaché à vous) répond : *« Impossible, il est pris à 100 % sur le Run ! »*. Identifiez (1) sa position, (2) son intérêt probable, (3) 2 options Harvard gagnant-gagnant.",
+          "hints": [
+            "Indice 1 : Que craint un manager de Run si on lui retire un senior ?"
+          ],
+          "expected_method": "Position → Intérêt → Options mutuelles.",
+          "detailed_correction": "(1) **Position :** « 0 jour disponible ce mois-ci. » (2) **Intérêt :** protéger la stabilité du Run et ne pas exploser les SLA / épuiser son équipe. (3) **Options :** (a) l'affecter **2 j/sem. sanctuarisés** (hors période de clôture mensuelle) + binômage avec un dev interne qui montera en compétence ; (b) prendre en charge dans le projet **l'automatisation d'une tâche récurrente de son Run** pour lui libérer du temps dès le mois suivant."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-pm9-c02-auto",
+          "title": "Exercice autonome — Réécrire un fait marquant en 1 phrase orientée résultat",
+          "enonce": "Réécrivez : *« Cette semaine on a passé beaucoup de temps sur l'environnement de staging avec Thomas et Marc et on a presque fini d'avancer sur les comptes utilisateurs sauf 1 truc mineur. »*",
+          "detailed_correction": "« Environnement de staging déployé : `5/6` comptes de test créés (dernier rôle `ROLE_ACCOUNT` livré le 16/12 par Thomas). »"
+        },
+        "off_app_tp": {
+          "slug": "tp-pm9-c02-flash-report-1-page",
+          "title": "TP Hors-Appli — Rédiger un *Flash Report* 1 page (≤ 220 mots) pour 2 audiences",
+          "tools_required": [
+            "PowerPoint / Notion / Markdown"
+          ],
+          "dataset_filename": "notes_semaine12_novashop.txt",
+          "business_brief": "À partir d'un projet à mi-parcours (`Périmètre 🟢 →`, `Qualité 🟢 ↗`, `Délai 🟠 →`, `Budget 🟠 ↘`), rédigez un *flash report* 1 page destiné au Sponsor & DAF : 3 faits marquants orientés livrables, 3 priorités semaine suivante, 2 risques actifs et 1 décision attendue datée.",
+          "deliverables": [
+            "1. Un *flash report* visuel tenant sur une unique slide 16:9 (ou 1 e-mail Markdown scannable en 45 s)."
+          ],
+          "audit_checklist": [
+            "Présence des tendances (`↗ → ↘`) à côté des pastilles.",
+            "Zéro jargon technique non traduit."
+          ],
+          "solution_code": "FLASH REPORT S12 | NovaShop 360 | 12/12/2026\nMétéo : Périmètre [V →] | Qualité [V ↗] | Délai [O →] | Budget [O ↘]\n• Réalisé : API Commandes validée (15/15 tests OK) | JDD anonymisé chargé | 4 Key Users nommés.\n• Semaine S13 : Ouverture UAT vague 1 (15/12) | Audit sécu RBAC (17/12) | Ateliers formation.\n• Top risques : Retard doc NexaLogistics (relance J-3) | Dérive +6 j.h sur reprise données.\n• Décision attendue (C. Moreau, avant 18/12) : Valider le report de l'export XML secondaire en V1.1.",
+          "storytelling_restitution": "Un *flash report* sobre et régulier envoyé chaque vendredi à heure fixe construit progressivement la confiance des directions et réduit les demandes d'information intempestives."
+        }
+      }
+    },
+    {
+      "slug": "mod-leadership-copil-pm-c03",
+      "code": "Chapitre 3",
+      "title": "Leadership situationnel, dynamique d'équipe (Tuckman), délégation et feedback constructif (`DESC` / `SBI`)",
+      "order": 3,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-12",
+      "source_reference": "Bruce Tuckman (1965 / 1977 — Stages of Group Development), Paul Hersey & Ken Blanchard (Situational Leadership), Sharon & Gordon Bower (méthode DESC), Center for Creative Leadership (SBI), Jurgen Appelo (Management 3.0 — Delegation Poker).",
+      "introduction": {
+        "position_dans_module": "Module Leadership & COPIL / Chapitre 3 — Gérer des tâches ne suffit pas : il faut faire grandir et synchroniser des humains aux profils variés (junior à accompagner, senior autonome, équipe en hybride/remote). Des outils concrets, sans jargon psychologique creux, pour adapter sa posture, déléguer proprement et donner un feedback qui fait progresser.",
+        "objectives": [
+          "Reconnaître les **5 stades de maturité d'une équipe (Tuckman)** et ajuster le rôle du Chef de Projet à chaque étape.",
+          "Adapter son style de **leadership situationnel (Hersey-Blanchard)** au niveau de *compétence* et d'*engagement* de la personne *sur une tâche donnée*.",
+          "Déléguer efficacement sans micro-manager ni abandonner (clarté du résultat, garde-fous, **7 niveaux de délégation**).",
+          "Formuler un **feedback factuel et constructif** grâce aux grilles **`SBI`** et **`DESC`**, et préserver le *focus* d'une équipe hybride/remote."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : Communication et gestion des conflits."
+        ],
+        "utilite_pratique_et_metier": "Une erreur très fréquente d'un ancien expert technique devenu Chef de Projet est soit de **micro-manager** un senior (démotivation immédiate), soit de **trop déléguer** à un junior sans filet (blocage silencieux pendant 4 jours).",
+        "plan": [
+          "1. Dynamique de groupe (Tuckman) & leadership situationnel (Hersey-Blanchard)",
+          "2. Déléguer sans micro-manager (niveaux de délégation) et préserver le *focus*",
+          "3. Donner un feedback difficile ou positif (`SBI` et `DESC`) et animer en hybride"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "modele-tuckman-equipe",
+          "term": "Les 5 stades d'équipe de Bruce Tuckman",
+          "en": "Tuckman's Stages of Group Development",
+          "simple_definition": "Toute nouvelle équipe passe naturellement par des phases prévisibles — y compris une **phase normale de frictions (*Storming*)** avant de trouver sa vraie vitesse de croisière (*Performing*).",
+          "technical_definition": "**(1) *Forming* (Formation) :** politesse, rôles encore flous, besoin d'un cadre clair du leader. **(2) *Storming* (Tension / Confrontation) :** premiers désaccords sur les méthodes et territoires (*passage normal, souvent à la baisse temporaire de productivité*). **(3) *Norming* (Normalisation) :** règles du jeu adoptées, confiance qui s'installe. **(4) *Performing* (Performance) :** haute autonomie, entraide fluide, focalisation sur la valeur. **(5) *Adjourning* (Dissolution, ajouté en 1977) :** clôture du projet, célébration, `REX` et transition. *Attention :* l'arrivée ou le départ d'un membre clé fait souvent repasser temporairement l'équipe en *Forming/Storming* !",
+          "example": "Lors du Sprint 2 d'une nouvelle équipe (3 internes + 2 externes ESN), des tensions apparaissent sur les conventions Git et l'heure du Daily : c'est du ***Storming*** normal → faciliter un court atelier « charte d'équipe / *Working Agreement* » pour passer en *Norming*.",
+          "confusion_a_eviter": "Croire qu'une équipe qui arrive en *Performing* y reste définitivement : tout changement majeur de périmètre ou d'effectif réinitialise partiellement le cycle."
+        },
+        {
+          "slug": "leadership-situationnel-hersey-blanchard",
+          "term": "Leadership situationnel (Hersey & Blanchard)",
+          "en": "Situational Leadership Model",
+          "simple_definition": "Il n'existe pas un « meilleur » style de management universel : on adapte son dosage de **directivité** (expliquer *comment*) et de **soutien** (encourager/écouter) à la personne **pour une tâche précise**.",
+          "technical_definition": "Quatre styles selon la *compétence* et la *motivation/confiance* sur la tâche : **`S1` Directif** (très directif, peu de soutien — débutant enthousiaste : cadre précis, étapes, check-ins courts), **`S2` Persuasif / Coaching** (fort directif, fort soutien — compétence encore partielle mais baisse de confiance face aux obstacles), **`S3` Participatif** (peu directif, fort soutien — compétent mais hésitant : poser des questions, co-décider), **`S4` Délégatif** (peu directif, faible soutien — expert autonome et motivé : fixer l'objectif, laisser choisir le *comment*).",
+          "example": "Un développeur **senior en PHP/Symfony** reçoit un style **`S4` (délégatif)** sur une API Symfony, mais un style **`S1/S2` (guidé)** la semaine où il découvre Kubernetes pour la première fois : le style dépend de la **tâche**, pas du grade !",
+          "confusion_a_eviter": "Étiqueter une personne comme « junior = toujours S1 » ou « senior = toujours S4 » sur tous les sujets."
+        },
+        {
+          "slug": "delegation-7-niveaux",
+          "term": "Délégation structurée (7 niveaux / *Delegation Poker*)",
+          "en": "7 Levels of Delegation (Management 3.0)",
+          "simple_definition": "Déléguer n'est pas « tout ou rien » entre dictature et lâcher-prise total : 7 curseurs progressifs clarifient exactement **qui décide** sur chaque sujet (ex. choisir l'outil, valider une PR, accepter un congé).",
+          "technical_definition": "Échelle de Jurgen Appelo (Management 3.0) : **1. Dire** (*Tell*), **2. Vendre** (*Sell*), **3. Consulter** (*Consult* — j'écoute puis je décide), **4. Se mettre d'accord** (*Agree* — consensus), **5. Conseiller** (*Advise* — tu décides après mon avis), **6. S'informer** (*Inquire* — tu décides puis tu m'expliques), **7. Déléguer pleinement** (*Delegate*). Règle de délégation : déléguer le **quoi** (résultat attendu, échéance, contraintes/budget, points de synchronisation) en laissant le **comment** à l'exécutant.",
+          "example": "Déléguer la conception du jeu de données `JDD` au niveau **5 (Conseiller)** : le junior propose sa matrice, le référent donne un avis en 10 min, le junior finalise et décide des cas fins.",
+          "confusion_a_eviter": "Déléguer *uniquement* la responsabilité sans l'autorité ni l'information nécessaires pour agir — ou reprendre brutalement la tâche dès le premier petit accroc (*délégation boomerang*)."
+        },
+        {
+          "slug": "feedback-sbi-desc",
+          "term": "Feedback constructif : méthodes `SBI` et `DESC`",
+          "en": "Constructive Feedback: SBI & DESC Frameworks",
+          "simple_definition": "Deux grilles simples pour dire quelque chose de délicat **sans attaquer la personne** : partir de **faits précis observés**, exprimer l'impact concret, et se mettre d'accord sur la suite.",
+          "technical_definition": "**`SBI` (Center for Creative Leadership — idéal feedback rapide positif ou correctif) :** **S**ituation (quand/où précis), **B**ehavior (comportement *observable*, zéro jugement d'intention), **I**mpact (conséquence concrète sur l'équipe/client). **`DESC` (Bower — idéal recadrage / demande de changement) :** **D**écrire les faits objectifs, **E**xprimer son ressenti/préoccupation en *« je »*, **S**pécifier une solution concrète attendue, **C**onséquences positives de l'accord. **Hygiène :** féliciter en public (si la personne y est à l'aise), recadrer en **privé (1-to-1)** et **rapidement** (pas 6 mois plus tard).",
+          "example": "**DESC :** *« **D :** Sur les 2 derniers tickets livrés en staging, les cas limites `NULL` n'étaient pas testés. **E :** Je suis inquiet qu'une anomalie passe en UAT demain. **S :** Je propose d'ajouter une checklist 3 points avant chaque passage à `À retester`. **C :** On évitera les allers-retours et la UAT restera fluide. Qu'en penses-tu ? »*",
+          "confusion_a_eviter": "Éviter le « feedback sandwich » caricatural (*compliment faux → critique → compliment*) : les équipes repèrent vite l'artifice et ne font plus confiance aux vrais compliments. Préférer un `SBI` direct, factuel et bienveillant."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-leadership-copil-pm-c03",
+        "title": "Quiz d'audit — Tuckman, Leadership situationnel & DESC",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-pm9-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Identifier le stade Storming de Tuckman",
+            "prompt": "Une équipe nouvellement formée depuis 3 semaines commence à avoir des désaccords vifs sur l'outillage, les revues de code et la répartition des rôles. À quel stade du modèle de **Tuckman** se trouve-t-elle ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "***Storming* (tension / confrontation)** — étape normale à accompagner en clarifiant rôles et règles du jeu (*Working Agreement*)"
+              },
+              {
+                "key": "B",
+                "label": "*Performing*"
+              },
+              {
+                "key": "C",
+                "label": "*Adjourning*"
+              },
+              {
+                "key": "D",
+                "label": "Échec définitif imposant de dissoudre l'équipe"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le *Storming* est une transition classique avant le *Norming* : le rôle du leader est de faciliter la discussion constructive sans étouffer les sujets.",
+            "distractor_explanations": {
+              "B": "Le *Performing* vient *après* stabilisation des règles (*Norming*).",
+              "C": "C'est la clôture finale du projet.",
+              "D": "Dissoudre l'équipe renverrait une nouvelle équipe à zéro (*Forming*)."
+            }
+          },
+          {
+            "slug": "q-pm9-c03-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Leadership situationnel dépendant de la tâche",
+            "prompt": "Thomas est **expert autonome** sur Symfony, mais utilise **Airflow pour la toute première fois**. Quel style de **leadership situationnel (Hersey-Blanchard)** lui appliquer sur sa première tâche Airflow ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un style plus **guidé (`S1` Directif / `S2` Coaching)** le temps de la montée en compétence (car le style s'adapte à la **tâche**, pas à l'ancienneté globale)"
+              },
+              {
+                "key": "B",
+                "label": "Forcément `S4` (aucun cadre) puisqu'il est senior sur Symfony"
+              },
+              {
+                "key": "C",
+                "label": "Passer aussi toutes ses tâches Symfony en micro-management `S1`"
+              },
+              {
+                "key": "D",
+                "label": "Lui interdire d'apprendre Airflow"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La maturité est toujours *spécifique à la tâche* : garder `S4` sur Symfony (où il excelle) et offrir un cadre/binômage temporaire (`S1/S2`) sur Airflow.",
+            "distractor_explanations": {
+              "B": "Risque de perte de temps ou d'erreur d'architecture sur un outil neuf.",
+              "C": "Micro-manager un expert sur son point fort le démotive immédiatement.",
+              "D": "Freine la polyvalence de l'équipe."
+            }
+          },
+          {
+            "slug": "q-pm9-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Première lettre D de la méthode DESC",
+            "prompt": "Dans la méthode de feedback **`DESC`**, quelle formulation respecte réellement le **`D` (Décrire des faits objectifs)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "« Le rapport promis pour mardi 17h est arrivé jeudi à 11h, sans message d'alerte préalable »"
+              },
+              {
+                "key": "B",
+                "label": "« Tu es toujours désorganisé et tu manques de sérieux »"
+              },
+              {
+                "key": "C",
+                "label": "« Tout le monde pense que tu t'en fiches du projet »"
+              },
+              {
+                "key": "D",
+                "label": "« Tu fais exprès de retarder l'équipe »"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un fait est daté, observable et incontestable — contrairement aux étiquettes (*désorganisé*), généralisations (*toujours*, *tout le monde*) et procès d'intention (*tu fais exprès*).",
+            "distractor_explanations": {
+              "B": "Jugement personnel et généralisation abusive.",
+              "C": "Rumeur impersonnelle qui met sur la défensive.",
+              "D": "Procès d'intention."
+            }
+          },
+          {
+            "slug": "q-pm9-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cadre d'un feedback correctif",
+            "prompt": "Où et quand donner un **feedback correctif** à un membre de l'équipe suite à une maladresse en réunion client ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "En **privé (1-to-1)** et **rapidement** après la réunion (à chaud maîtrisé, sous 24–48 h)"
+              },
+              {
+                "key": "B",
+                "label": "En l'interrompant sèchement devant le client"
+              },
+              {
+                "key": "C",
+                "label": "Sur le canal Teams général de 80 personnes"
+              },
+              {
+                "key": "D",
+                "label": "En attendant l'entretien annuel 9 mois plus tard"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Feedback privé = préserve la dignité psychologique ; feedback rapide = faits encore précis et ajustement immédiat dès la réunion suivante.",
+            "distractor_explanations": {
+              "B": "Humilie la personne et affaiblit la crédibilité collective face au client.",
+              "C": "Expose inutilement en public.",
+              "D": "Trop tard pour corriger et effet d'accumulation."
+            }
+          },
+          {
+            "slug": "q-pm9-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Part du temps passé en réunions (protection du focus)",
+            "prompt": "Sur une semaine de **`35 heures`**, un développeur a **`14 heures` de réunions** dans son agenda. Quel pourcentage de sa semaine est consommé par les réunions (`14 / 35 × 100`) ?",
+            "formula_config": {
+              "formula": "14 / 35 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 40.0,
+            "explanation_correct": "`14 / 35 × 100 = 40,0 %` (il ne lui reste que `21 h` — souvent fragmentées — pour produire du travail de fond)."
+          },
+          {
+            "slug": "q-pm9-c03-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Niveaux de délégation (Consulter vs Conseiller)",
+            "prompt": "Sur l'échelle des 7 niveaux de délégation (Appelo), quelle différence y a-t-il entre le niveau **3 (*Consulter*)** et le niveau **5 (*Conseiller*)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Au niveau **3**, **je** recueille ton avis puis **je** décide ; au niveau **5**, je te donne mon avis puis **tu** décides"
+              },
+              {
+                "key": "B",
+                "label": "Ils sont identiques"
+              },
+              {
+                "key": "C",
+                "label": "Au niveau 5, personne ne se parle"
+              },
+              {
+                "key": "D",
+                "label": "Au niveau 3, c'est le client externe qui décide"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le pivot central est le niveau **4 (*Se mettre d'accord*)** : en dessous (1–3), le manager tranche ; au-dessus (5–7), l'équipe/le collaborateur tranche.",
+            "distractor_explanations": {
+              "B": "Le détenteur final de la décision s'inverse entre 3 et 5.",
+              "C": "C'est le niveau 7 qui est autonome sans avis préalable.",
+              "D": "Concerne la délégation interne."
+            }
+          },
+          {
+            "slug": "q-pm9-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Effet de l'arrivée d'un nouveau membre (Tuckman)",
+            "prompt": "Vrai ou Faux : Lorsqu'une équipe en phase *Performing* accueille deux nouveaux collaborateurs (ou perd son Lead Tech), il est fréquent qu'elle repasse temporairement par *Forming* et *Storming*.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "L'équilibre relationnel et les habitudes implicites doivent être ré-explicités (onboarding structuré + relecture de la charte d'équipe).",
+            "distractor_explanations": {
+              "faux": "Le cycle de Tuckman n'est pas à sens unique."
+            }
+          },
+          {
+            "slug": "q-pm9-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Bonne pratique en équipe hybride / remote",
+            "prompt": "Vous animez un atelier réunissant 4 personnes en salle et 2 collaborateurs en télétravail (dont 1 sur un autre fuseau horaire). Quelle règle évite la « réunion à deux vitesses » ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parler face au micro (voire 1 caméra/PC chacun si débat riche), utiliser un tableau blanc numérique partagé (Miro/Excalidraw), donner la parole en premier aux personnes à distance et tracer les décisions à l'écrit"
+              },
+              {
+                "key": "B",
+                "label": "Écrire au marqueur pâle sur un tableau physique hors champ caméra"
+              },
+              {
+                "key": "C",
+                "label": "Conclure les décisions informellement à la machine à café après avoir raccroché la visio"
+              },
+              {
+                "key": "D",
+                "label": "Fixer la réunion à 21h heure locale du collaborateur distant"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le principe *remote-first* met tout le monde sur un pied d'égalité et évite le décrochage silencieux des membres à distance.",
+            "distractor_explanations": {
+              "B": "Exclut immédiatement les participants distants.",
+              "C": "Crée un déficit d'information et de sentiment d'appartenance.",
+              "D": "Respecter les horaires communs (ou privilégier l'asynchrone écrit)."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Dynamique d'équipe (Tuckman) & leadership situationnel",
+            "level": "Management transversal — Posture",
+            "explanation": "Deux boussoles complémentaires guident votre posture quotidienne : **{{terme:modele-tuckman-equipe|Tuckman}}** pour lire la maturité du *collectif* (`Forming → Storming → Norming → Performing → Adjourning`), et **{{terme:leadership-situationnel-hersey-blanchard|Hersey-Blanchard}}** pour calibrer votre appui *individuel* sur chaque tâche :",
+            "table": {
+              "title": "Adapter son style situationnel à la maturité sur la tâche",
+              "headers": [
+                "Profil sur la tâche",
+                "Style",
+                "Dosage",
+                "Exemple concret"
+              ],
+              "rows": [
+                [
+                  "Débutant motivé",
+                  "**`S1` Directif**",
+                  "Cadre fort · Soutien modéré",
+                  "Fournir un ticket détaillé, gabarit et point rapide à mi-journée"
+                ],
+                [
+                  "Débutant qui bloque / doute",
+                  "**`S2` Coaching**",
+                  "Cadre fort · Soutien fort",
+                  "Expliquer le *pourquoi*, débloquer en *pair* et encourager"
+                ],
+                [
+                  "Compétent mais hésitant",
+                  "**`S3` Participatif**",
+                  "Cadre faible · Soutien fort",
+                  "Poser des questions (*« Quelle option préfères-tu ? »*) et valider"
+                ],
+                [
+                  "Expert autonome et motivé",
+                  "**`S4` Délégatif**",
+                  "Cadre faible · Soutien faible",
+                  "Donner l'objectif, la date et les contraintes ; laisser carte blanche"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Déléguer clairement & protéger le *focus* de l'équipe",
+            "level": "Exécution — Autonomie",
+            "explanation": "Utilisez les **{{terme:delegation-7-niveaux|7 niveaux de délégation}}** (`1 Dire` → `3 Consulter` → `4 Accord` → `5 Conseiller` → `7 Déléguer`) pour dissiper tout flou sur qui décide. Une délégation réussie précise **4 éléments** : le **résultat attendu** (ex. *Definition of Done*), les **contraintes / garde-fous** (budget, sécurité, date), les **ressources disponibles** et le **prochain point de contrôle** (proportionné au niveau `S1–S4`).\n\n*Rôle bouclier du Chef de Projet :* regroupez les réunions sur des créneaux groupés pour préserver des plages continues de travail profond (*deep work*, ex. 2 à 3 h sans interruption), surtout pour les profils techniques et analytiques.",
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Donner un feedback constructif (`SBI` / `DESC`) & animer en hybride",
+            "level": "Relationnel — Progression",
+            "explanation": "Que ce soit pour valoriser une réussite (souvent oublié !) ou recadrer un écart, appuyez-vous sur **{{terme:feedback-sbi-desc|`SBI` et `DESC`}}** : toujours **privé** pour un recadrage, **rapide** (sous 48 h), centré sur des **faits observables** et conclu par une **question ouverte** (*« Comment vois-tu les choses ? »*) :\n- **Feedback positif `SBI` (30 s) :** *« **S :** Pendant le COPIL de ce matin, **B :** tu as illustré le risque API avec le schéma en 3 lignes, **I :** ce qui a permis à la DAF de valider l'Option B en 5 minutes. Merci ! »*\n- **Recadrage `DESC` (5 min en 1-to-1) :** **D**écrire les faits → **E**xprimer son impact en « je » → **S**pécifier le comportement attendu → **C**onséquences positives partagées.\n\n**En équipe hybride / remote (dont fuseaux horaires différents) :** privilégier l'**asynchrone écrit** (tickets complets, Loom de 3 min, CR partagés), n'utiliser la visio que pour les vrais échanges/arbitrages, et appliquer les règles *remote-first* (tableau numérique partagé, tour de parole équitable).",
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "5 stades de {{secret:Tuckman}} : {{secret:`Forming → Storming → Norming → Performing → Adjourning`}} (*Storming* est normal ; un changement d'effectif réinitialise partiellement le cycle).",
+          "{{secret:Leadership situationnel}} (`S1` Directif, `S2` Coaching, `S3` Participatif, `S4` Délégatif) s'adapte à la **tâche précise**, jamais seulement à l'ancienneté.",
+          "Déléguer le **quoi** (objectif, contraintes, échéance, point de contrôle) et clarifier le {{secret:niveau de délégation (1 à 7)}}.",
+          "Formuler les feedbacks avec {{secret:`SBI`}} (*Situation, Behavior, Impact*) ou {{secret:`DESC`}} (*Décrire, Exprimer, Spécifier, Conséquences*) : faits observables, zéro procès d'intention.",
+          "En {{secret:hybride / remote}}, travailler en *remote-first*, favoriser l'asynchrone écrit et protéger des plages de {{secret:*deep work*}}."
+        ],
+        "rules_to_remember": [
+          "Recadrer en {{secret:privé et rapidement}} (sous 24–48 h) ; féliciter précisément (pas juste « super boulot »).",
+          "Regrouper les réunions pour limiter la fragmentation des journées de production."
+        ],
+        "method_steps": [
+          "1. Rédiger un *Working Agreement* (horaires, canaux, délais de réponse, DoD) dès le *Forming*.",
+          "2. Calibrer `S1–S4` et le niveau de délégation pour chaque tâche clé confiée.",
+          "3. Préparer tout feedback délicat en 4 phrases `DESC` avant l'entretien 1-to-1."
+        ],
+        "summary_table": {
+          "headers": [
+            "Grille",
+            "Étapes",
+            "Usage principal"
+          ],
+          "rows": [
+            [
+              "`SBI`",
+              "{{secret:Situation · Behavior · Impact}}",
+              "Feedback rapide (positif ou correctif)"
+            ],
+            [
+              "`DESC`",
+              "{{secret:Décrire · Exprimer · Spécifier · Conséquences}}",
+              "Recadrage & accord sur un changement"
+            ],
+            [
+              "Tuckman",
+              "{{secret:Forming · Storming · Norming · Performing · Adjourning}}",
+              "Lire la maturité collective de l'équipe"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Déléguer (fixer un cadre + autonomie + suivi adapté) ≠ abandonner sans filet.",
+          "Directif `S1` (clair et structurant avec un débutant) ≠ autoritaire/cassant."
+        ],
+        "professional_expectations": "Animer une équipe pluridisciplinaire (y compris hybride ou à distance) en adaptant sa posture et en pratiquant un feedback clair et respectueux."
+      },
+      "memo": {
+        "title": "Mémento Leadership — Tuckman, Délégation & DESC",
+        "usage_note": "Repères humains quotidiens du Chef de Projet.",
+        "formulas_or_rules": [
+          "Délégation : 1 Dire | 2 Vendre | 3 Consulter | 4 Accord | 5 Conseiller | 6 S'informer | 7 Déléguer",
+          "Taux de réunionite = Heures_réunions / Heures_travaillées × 100",
+          "Feedback DESC : Faits datés (D) + « Je » / impact (E) + Proposition concrète (S) + Bénéfice (C)"
+        ],
+        "procedures_checklists": [
+          "Working Agreement (5 lignes pour toute nouvelle équipe) : [1] Plage horaire synchrone commune → [2] Urgent = appel/mention, non urgent = ticket/mail → [3] Délai cible de revue de PR (< 24 h) → [4] Créneau *no-meeting* hebdo → [5] Règle *remote-first* en visio."
+        ],
+        "thresholds_deadlines": [
+          "Pour un profil technique/analytique, au-delà de ~25–30 % du temps en réunions, la capacité de livraison chute souvent plus vite que le temps perdu (coût de changement de contexte)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Signal équipe",
+            "Action leader"
+          ],
+          "rows": [
+            [
+              "Junior bloqué en silence depuis 2 jours",
+              "Passer temporairement en `S2` (point court quotidien 10 min + binômage)"
+            ],
+            [
+              "Senior agacé par trop de validation",
+              "Monter en `S4` / niveau de délégation 6–7"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-pm9-c03-guided",
+          "title": "Exercice guidé — Rédiger un feedback `DESC` en 4 phrases",
+          "enonce": "Un développeur à distance pousse 2 fois du code directement sans remplir la description de la Pull Request, ce qui fait perdre 30 min au relecteur. Rédigez le message `DESC` complet à lui partager en 1-to-1.",
+          "hints": [
+            "Indice 1 : Aucune étiquette personnelle ; terminez par une question ouverte."
+          ],
+          "expected_method": "4 phrases `D / E / S / C` + ouverture.",
+          "detailed_correction": "- **D :** « Sur tes deux Pull Requests de mardi et jeudi (`#142` et `#145`), le champ description et le lien du ticket Jira étaient vides. »\n- **E :** « Je crains que ça rallonge les relectures et laisse passer une règle métier oubliée. »\n- **S :** « Peux-tu renseigner les 3 lignes du template PR (contexte, ticket, test fait) avant d'assigner un relecteur ? »\n- **C :** « Tes PR seront validées beaucoup plus vite et on garde un historique propre pour toute l'équipe. Est-ce que le template te convient ? »"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-pm9-c03-auto",
+          "title": "Exercice autonome — Associer 3 situations au bon style `S1–S4`",
+          "enonce": "Choisissez `S1`, `S2`, `S3` ou `S4` : (1) Une BA confirmée a déjà rédigé 10 cahiers de recette mais hésite à animer seule son 1er gros `COPIL` devant la DG. (2) Un alternant découvre Jira son premier lundi matin. (3) Une Data Analyst senior maîtrise Power BI sur le bout des doigts et adore concevoir des thèmes visuels.",
+          "detailed_correction": "(1) **`S3` Participatif** (compétente, a surtout besoin de confiance / répétition en soutien). (2) **`S1` Directif** (débutant motivé → mode opératoire clair et étapes). (3) **`S4` Délégatif** (experte autonome et motivée → objectif + date + liberté)."
+        },
+        "off_app_tp": {
+          "slug": "tp-pm9-c03-working-agreement",
+          "title": "TP Hors-Appli — Rédiger le *Working Agreement* et la matrice de délégation (7 niveaux)",
+          "tools_required": [
+            "Notion / Markdown / Miro"
+          ],
+          "dataset_filename": "working_agreement_novashop.md",
+          "business_brief": "Élaborez pour une équipe hybride de 6 personnes (4 Paris + 2 à distance) : (1) un *Working Agreement* d'1 page (canaux, *no-meeting*, visios hybrides, gestion des blocages), (2) un mini-tableau de délégation (niveau 1 à 7) sur 6 décisions projets courantes.",
+          "deliverables": [
+            "1. Fiche `working_agreement.md` prête à être signée par l'équipe en début de projet."
+          ],
+          "audit_checklist": [
+            "Au moins 1 décision de niveau 1–3, 1 de niveau 4 et 2 de niveau 5–7."
+          ],
+          "solution_code": "Décision                          | Niveau (1-7) | Qui décide ?\nChoix d'un pattern interne Symfony| 6 S'informer | Lead Tech (informe le CdP)\nModifier la date de MEP           | 1 Dire / CCB | Sponsor en COPIL\nFormat des cérémonies / rétro     | 4 Accord     | Consensus équipe\nRédaction des cas de test UAT     | 5 Conseiller | BA (après avis métier)",
+          "storytelling_restitution": "Expliciter ces règles dès la semaine 1 réduit nettement la durée et l'intensité de la phase *Storming*."
+        }
+      }
+    },
+    {
+      "slug": "mod-leadership-copil-pm-c04",
+      "code": "Chapitre 4",
+      "title": "Clôture de projet, capitalisation (`REX`) & Projet fil rouge complet Chef de Projet",
+      "order": 4,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-12",
+      "source_reference": "PMI PMBOK Guide (Close Project or Phase), ISO 21502:2020 (Clôture), PRINCE2 (Closing a Project), synthèse intégrée du parcours Chef de Projet.",
+      "introduction": {
+        "position_dans_module": "Module Leadership & COPIL / Chapitre 4 — Dernier chapitre du parcours Chef de Projet ! Savoir **fermer proprement** un projet (administratif, financier, contractuel, humain et capitalisation `REX`), mesurer la réalisation des bénéfices à M+6, et mobiliser **l'ensemble des acquis du cursus** sur un projet fil rouge réaliste.",
+        "objectives": [
+          "Exécuter la **checklist complète de clôture** (acceptation formelle, clôture financière/achats, passation au Run, archivage, libération des ressources).",
+          "Établir un **bilan final vs baseline** (coût, délai, périmètre, qualité et plan de suivi des bénéfices à M+3 / M+6).",
+          "Animer un atelier de **Retour d'Expérience (`REX` / *Lessons Learned*)** structuré, sécurisé et réellement réutilisable.",
+          "Produire le **dossier synthétique de fin de cursus (Projet fil rouge Chef de Projet)** sur le programme omnicanal NovaShop 360."
+        ],
+        "prerequisites": [
+          "Ensemble du parcours Chef de Projet (cadrage, WBS/Gantt, Agile, backlog, budget/RFP, risques/qualité/EVM, BPMN/SI, UAT/MEP/changement, gouvernance)."
+        ],
+        "utilite_pratique_et_metier": "La plupart des projets se terminent « en queue de poisson » : personne ne ferme les bons de commande, personne ne note ce qui a raté, et l'équipe suivante refait exactement les mêmes erreurs 6 mois plus tard. Une clôture propre laisse une empreinte professionnelle durable.",
+        "plan": [
+          "1. Les 5 volets d'une clôture projet rigoureuse (y compris en cas d'arrêt anticipé)",
+          "2. Bilan final vs baseline, atelier `REX` et suivi des bénéfices post-projet",
+          "3. **Projet fil rouge final Chef de Projet** — Programme « NovaShop 360 »"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "cloture-administrative-financiere",
+          "term": "Clôture administrative, financière & contractuelle",
+          "en": "Administrative, Financial & Contract Closure",
+          "simple_definition": "Série de formalités qui ferment officiellement le projet : PV final signé, dernières factures et bons de commande soldés, comptes temporaires fermés, code/documents archivés et équipe officiellement libérée.",
+          "technical_definition": "Cinq volets obligatoires : (1) **Produit / Acceptation** (PV de recette définitive / VSR signé, levée ou transfert des réserves mineures), (2) **Contractuel / Achats** (réception finale prestataire, solde des factures/retenues/pénalités éventuelles, clôture des bons de commande ouverts dans l'ERP pour libérer l'engagé), (3) **Financier** (arrêt de l'imputation des temps, clôture des `FNP`, activation finale du `CAPEX` à la date de mise en service), (4) **Opérationnel** (passation au Run/MCO, révocation des accès prestataires terminés, archivage en lecture seule), (5) **Humain** (libération officielle de l'équipe, feedbacks individuels et **célébration**). *À exécuter aussi si un projet est arrêté de façon anticipée !*",
+          "example": "Informer la DAF de la date exacte de mise en service (`02/03/2027`) déclenche le début de l'amortissement linéaire du `CAPEX` et ferme le code analytique projet pour éviter que d'autres heures n'y soient imputées par erreur.",
+          "confusion_a_eviter": "Laisser un code analytique projet et des bons de commande ouverts indéfiniment après la MEP : des dépenses de Run s'y mélangent et faussent le bilan `CAPEX`/`OPEX`."
+        },
+        {
+          "slug": "bilan-projet-vs-baseline",
+          "term": "Bilan final vs Baseline & réalisation des bénéfices",
+          "en": "Final Project Report & Benefits Realization",
+          "simple_definition": "Photographie finale comparant ce qu'on avait **promis** (baseline initiale + changements approuvés en `CCB`) avec ce qu'on a **livré** — suivie 3 à 6 mois plus tard de la vérification des **vrais bénéfices métier**.",
+          "technical_definition": "On compare toujours le réalisé final à la **baseline révisée** (intégrant les `CR` validées en `CCB`), tout en rappelant par transparence la baseline initiale d'origine. Un projet peut être livré *à l'heure et au budget* (**succès de gestion de projet**) mais échouer à générer la valeur attendue (**échec de bénéfices**, mesuré à M+3 / M+6 / M+12 par le Sponsor et le *Benefits Owner*).",
+          "example": "`BAC initial = 180 k€` + `CR-01 approuvée = 15 k€` → `BAC révisé = 195 k€`. Coût final = `187,2 k€` → **économie de `7 800 €` (`−4,0 %`)**. À M+6, bénéfices mesurés = `78 k€` sur `90 k€` attendus (**`86,7 %` d'atteinte**).",
+          "confusion_a_eviter": "Confondre **livrable (*output*)** (*« le CRM est en ligne »*) et **bénéfice (*outcome*)** (*« le temps de traitement d'avoir a baissé de 80 % et le CSAT a gagné +6 pts »*)."
+        },
+        {
+          "slug": "atelier-rex-lessons-learned",
+          "term": "Retour d'Expérience (`REX` / *Lessons Learned*)",
+          "en": "Lessons Learned Workshop (REX)",
+          "simple_definition": "Réunion finale collective et bienveillante où l'équipe identifie ce qui a bien marché (à reproduire), ce qui a coincé (à éviter) et 3 à 5 actions concrètes pour les prochains projets.",
+          "technical_definition": "Idéalement alimenté *au fil de l'eau* (pas uniquement le dernier jour quand les souvenirs sont flous) et consolidé dans un atelier de 60–90 min animé en posture neutre (*sans blâme*). Chaque fiche `REX` suit la structure : **Contexte → Fait observé → Cause racine → Recommandation actionnable → Propriétaire / Processus à mettre à jour** (ex. enrichir la checklist pré-prod, le template RFP ou le *Working Agreement*).",
+          "example": "Un `REX` inutile dit : *« Il faudra mieux communiquer. »* Un `REX` exploitable dit : *« Ajouter dans la checklist J-20 la validation écrite des flux firewall par l'équipe Infra (owner : PMO). »*",
+          "confusion_a_eviter": "Ranger le document `REX` dans un dossier SharePoint que personne ne rouvre jamais : un `REX` n'a de valeur que s'il **met à jour un template, une checklist ou un processus**."
+        },
+        {
+          "slug": "dossier-synthese-fil-rouge-pm",
+          "term": "Portefeuille de livrables Chef de Projet (chaîne bout en bout)",
+          "en": "End-to-End Project Manager Deliverable Chain",
+          "simple_definition": "Fil conducteur cohérent reliant tous les livrables d'un projet, de la note de cadrage initiale jusqu'au PV de clôture et au `REX`.",
+          "technical_definition": "Séquence complète : **(1) Cadrage** (Charte, Business Case `VAN`/`ROI`, parties prenantes) → **(2) Planification** (`WBS`, `RACI`, Gantt/chemin critique ou roadmap Agile, budget `CAPEX`/`OPEX` + `TCO`, registre risques `EMV`) → **(3) Spécification & Achats** (`BPMN 2.0`, `RTM`, backlog/Gherkin, `RFP` pondéré + contrat ESN) → **(4) Pilotage** (`RAID`, `EVM`/`RAF`/`FNP`, `CCB`, `COPROJ`/`COPIL`/`Flash report`) → **(5) Transition & Clôture** (`UAT`/PV recette, Go/No-Go, *cutover*/*rollback*, conduite du changement `ADKAR`, *hypercare*, bilan final & `REX`).",
+          "example": "Pour un entretien de Chef de Projet junior/confirmé, savoir dérouler un cas réel ou fil rouge (comme *NovaShop 360*) à travers ces 5 blocs avec des chiffres cohérents fait une différence décisive.",
+          "confusion_a_eviter": "Empiler les livrables pour faire de la « paperasse » : un bon Chef de Projet **adapte (*tailoring*)** la lourdeur des documents à la taille et au risque du projet."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-leadership-copil-pm-c04",
+        "title": "Quiz final — Clôture, REX & Synthèse PM",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-pm9-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Écart final vs baseline révisée (CCB)",
+            "prompt": "Un projet avait `BAC initial = 180 000 €`. Une `Change Request` (`CR-01`) de **`+15 000 €`** a été officiellement approuvée en `CCB` (`BAC révisé = 195 000 €`). Le coût final réel est **`187 200 €`**. Quel est l'écart en % par rapport au `BAC révisé` (`(187 200 − 195 000) / 195 000 × 100`, négatif si économie) ?",
+            "formula_config": {
+              "formula": "(187200 - (180000 + 15000)) / (180000 + 15000) * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": -4.0,
+            "explanation_correct": "`(187 200 − 195 000) / 195 000 × 100 = −7 800 / 195 000 × 100 = −4,0 %` (économie de `7 800 €` sous le budget révisé)."
+          },
+          {
+            "slug": "q-pm9-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Taux d'atteinte des bénéfices à M+6",
+            "prompt": "Six mois après la mise en production, les bénéfices nets mesurés atteignent **`78 000 €`** contre une cible Business Case M+6 de **`90 000 €`**. Quel est le **taux d'atteinte des bénéfices** (en %, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "78000 / 90000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 86.7,
+            "explanation_correct": "`78 000 / 90 000 × 100 ≈ 86,7 %` (analyser l'écart des `12 000 €` manquants : ex. adoption encore incomplète dans 2 magasins)."
+          },
+          {
+            "slug": "q-pm9-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Clôture en cas d'arrêt anticipé",
+            "prompt": "Un projet est **annulé officiellement à mi-parcours** suite à un changement stratégique du groupe. Faut-il quand même exécuter la **phase de clôture** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Oui** : solder les contrats/factures prestataires, documenter les raisons de l'arrêt, archiver le travail déjà produit (potentiellement réutilisable), mener un `REX` et libérer l'équipe"
+              },
+              {
+                "key": "B",
+                "label": "Non, fermer simplement le dossier et supprimer tout le code immédiatement"
+              },
+              {
+                "key": "C",
+                "label": "Uniquement payer les factures sans prévenir l'équipe"
+              },
+              {
+                "key": "D",
+                "label": "Continuer à développer en secret jusqu'à la fin"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un projet annulé nécessite les mêmes étapes de clôture administrative, contractuelle, financière et documentaire qu'un projet achevé.",
+            "distractor_explanations": {
+              "B": "Expose à des factures non soldées et perd les actifs déjà financés.",
+              "C": "Manque d'accompagnement humain et de traçabilité.",
+              "D": "Faute de gouvernance grave."
+            }
+          },
+          {
+            "slug": "q-pm9-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Qualité d'une leçon apprise (REX)",
+            "prompt": "Laquelle de ces 4 recommandations issues d'un atelier **`REX`** est la plus susceptible d'empêcher réellement la récidive sur le prochain projet ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "« Ajouter la vérification écrite des ouvertures firewall à la checklist pré-UAT (`J-15`), mise à jour par le PMO avant le 15/01 »"
+              },
+              {
+                "key": "B",
+                "label": "« Il faudrait mieux communiquer à l'avenir »"
+              },
+              {
+                "key": "C",
+                "label": "« Être plus vigilants sur les délais »"
+              },
+              {
+                "key": "D",
+                "label": "« Ne plus jamais faire de bugs »"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un `REX` actionnable modifie un **outil concret** (checklist, template, contrat, rituel) avec un **propriétaire** et une **date**.",
+            "distractor_explanations": {
+              "B": "Vœu pieux trop vague pour changer un comportement.",
+              "C": "Aucun changement concret de méthode.",
+              "D": "Irréaliste."
+            }
+          },
+          {
+            "slug": "q-pm9-c04-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Distinction output vs outcome",
+            "prompt": "Lequel de ces énoncés mesure un **bénéfice (*outcome*)** et non un simple **livrable (*output*)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "« Le taux d'appels SAV pour réclamer une facture PDF a baissé de `−42 %` à M+3 (soit ~`380 h/an` libérées) »"
+              },
+              {
+                "key": "B",
+                "label": "« Le portail B2B a été déployé en production le 2 mars »"
+              },
+              {
+                "key": "C",
+                "label": "« 54 collaborateurs ont reçu le guide PDF par e-mail »"
+              },
+              {
+                "key": "D",
+                "label": "« 120 Story Points ont été livrés sur 6 Sprints »"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'*output* est ce qu'on a fabriqué ; l'*outcome* est le **changement mesurable de performance métier** obtenu grâce à son utilisation.",
+            "distractor_explanations": {
+              "B": "C'est un jalon / *output*.",
+              "C": "C'est une activité de diffusion.",
+              "D": "C'est un volume de production (*output*)."
+            }
+          },
+          {
+            "slug": "q-pm9-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Clôture financière & démarrage amortissement CAPEX",
+            "prompt": "Pourquoi faut-il clôturer officiellement le **code analytique projet** et communiquer la date exacte de mise en service à la DAF en fin de projet ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour stopper les imputations `Build`/`CAPEX` (éviter d'y mélanger du `Run`/`OPEX`) et déclencher le début de l'amortissement comptable"
+              },
+              {
+                "key": "B",
+                "label": "Pour effacer les factures historiques de la comptabilité"
+              },
+              {
+                "key": "C",
+                "label": "Pour couper l'accès des clients au site en production"
+              },
+              {
+                "key": "D",
+                "label": "Pour supprimer le dépôt Git"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La date de mise en service marque la frontière comptable exacte entre immobilisation en cours et actif amortissable, ainsi que le basculement vers le budget Run.",
+            "distractor_explanations": {
+              "B": "Les pièces comptables doivent être conservées légalement (en France, 10 ans pour les documents comptables — à vérifier selon pièce).",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-pm9-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Tailoring (adaptation méthodologique)",
+            "prompt": "Vrai ou Faux : Adapter (*tailor*) le nombre et la taille des documents de gestion de projet selon la criticité et le budget du projet (au lieu d'appliquer mécaniquement 40 templates sur un mini-projet de 15 jours) est une pratique recommandée par le PMBOK et PRINCE2.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "La méthode sert le projet, jamais l'inverse : l'adaptation (*tailoring*) est un principe cardinal des référentiels modernes.",
+            "distractor_explanations": {
+              "faux": "Sur-documenter un petit projet crée du gaspillage et ralentit la livraison."
+            }
+          },
+          {
+            "slug": "q-pm9-c04-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Révision transversale — Réserve de contingence fil rouge",
+            "prompt": "Dans le projet fil rouge final *NovaShop 360*, la réserve de contingence initiale couvre 2 risques majeurs : `R1` (`P = 40 %`, coût `30 000 €`) et `R2` (`P = 25 %`, coût `40 000 €`). Quel montant total (en €) faut-il provisionner ?",
+            "formula_config": {
+              "formula": "0.40 * 30000 + 0.25 * 40000",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 22000,
+            "explanation_correct": "`12 000 + 10 000 = 22 000 €`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Checklist de clôture en 5 volets (même en cas d'arrêt anticipé)",
+            "level": "Gouvernance — Fin de projet",
+            "explanation": "Un projet n'est officiellement clos qu'après validation des **5 volets** de la **{{terme:cloture-administrative-financiere|clôture administrative, financière et contractuelle}}** :",
+            "table": {
+              "title": "Checklist de clôture finale",
+              "headers": [
+                "Volet",
+                "Actions clés à vérifier",
+                "Preuve / Livrable"
+              ],
+              "rows": [
+                [
+                  "**1. Acceptation**",
+                  "Levée des dernières réserves UAT (ou transfert au backlog Run)",
+                  "PV de recette définitive / VSR signé"
+                ],
+                [
+                  "**2. Contractuel**",
+                  "Solde prestataires, retenues/pénalités, cession PI & réversibilité archivées",
+                  "Clôture bons de commande ERP"
+                ],
+                [
+                  "**3. Financier**",
+                  "Arrêt des imputations, clôture `FNP`, activation `CAPEX` à la date de MEP",
+                  "Mail DAF + bilan coût final"
+                ],
+                [
+                  "**4. Opérationnel**",
+                  "Passation Run/MCO, révocation accès externes expirés, archivage docs",
+                  "Dossier d'exploitation à jour"
+                ],
+                [
+                  "**5. Humain**",
+                  "Libération officielle de l'équipe, feedbacks individuels, **célébration**",
+                  "Atelier `REX` + moment collectif"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Bilan final vs baseline, `REX` actionnable & suivi des bénéfices",
+            "level": "Capitalisation — Valeur long terme",
+            "explanation": "Le **{{terme:bilan-projet-vs-baseline|bilan final}}** rapproche la **baseline révisée** (intégrant les `CR` validées en `CCB`) du réalisé final sur Coût, Délai, Périmètre et Qualité (`DRE`, incidents *hypercare*), puis programme le **rendez-vous de mesure des bénéfices (*outcomes*) à M+3 et M+6** avec le Sponsor.\n\nPour que l'**{{terme:atelier-rex-lessons-learned|atelier `REX` (*Lessons Learned*)}}** soit vraiment utile (60–90 min, *blameless*), utilisez un format dynamique (ex. *Start / Stop / Continue* ou *4L : Liked, Learned, Lacked, Longed for*) et limitez la sortie à **3 à 5 actions concrètes** intégrées directement dans une checklist ou un template d'équipe.",
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Vue panoramique du parcours : la chaîne de livrables Chef de Projet",
+            "level": "Synthèse — Prêt pour le terrain & l'entretien",
+            "explanation": "Vous avez parcouru l'intégralité du cycle de vie d'un projet IT / Data. En pratique, pratiquez le ***tailoring*** (adaptez la taille de chaque livrable à l'enjeu) en gardant cette **{{terme:dossier-synthese-fil-rouge-pm|chaîne de livrables Chef de Projet}}** comme fil conducteur :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Chaîne intégrée bout en bout — Programme NovaShop 360",
+              "code": "[1. CADRER]         Charte · KPI · Parties prenantes · Business Case (VAN / ROI / TCO)\n       |\n       v\n[2. PLANIFIER]      WBS · RACI · Gantt / Agile · Budget CAPEX/OPEX · Risques (P×I, EMV)\n       |\n       v\n[3. SPÉCIFIER/ACH.] BPMN 2.0 · UML Séquence · RTM · Backlog/Gherkin · RFP pondéré & Contrat\n       |\n       v\n[4. PILOTER]        COPROJ/COPIL · Flash Report · RAID · EVM/RAF/FNP · CCB · Leadership\n       |\n       v\n[5. LIVRER/CLORE]   UAT (PV) · Go/No-Go · Cutover/Rollback · ADKAR · Hypercare · Bilan & REX"
+            },
+            "linked_chapters": [
+              "mod-leadership-copil-pm-c01",
+              "mod-leadership-copil-pm-c02",
+              "mod-leadership-copil-pm-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Une {{secret:clôture complète}} couvre 5 volets : {{secret:Acceptation, Contractuel, Financier, Opérationnel (Run) et Humain}} — même si le projet est annulé en cours de route.",
+          "Informer la DAF de la date de mise en service pour fermer le {{secret:code analytique projet}} et démarrer l'amortissement du {{secret:`CAPEX`}}.",
+          "Comparer le bilan final à la {{secret:baseline révisée (`CCB`)}} et distinguer {{secret:livrable (*output*)}} vs {{secret:bénéfice métier (*outcome*, mesuré à M+3/M+6)}}.",
+          "Un {{secret:`REX`}} utile est *blameless* et débouche sur 3–5 {{secret:mises à jour concrètes de checklists/templates}} (avec owner et date).",
+          "Pratiquer le {{secret:*tailoring*}} : adapter la densité des livrables à la taille et au risque du projet."
+        ],
+        "rules_to_remember": [
+          "Ne jamais sauter la {{secret:célébration et la reconnaissance}} de l'équipe en fin de projet (*Adjourning*).",
+          "Un projet *à l'heure et au budget* qui n'est pas adopté n'a pas encore délivré ses {{secret:bénéfices}}."
+        ],
+        "method_steps": [
+          "1. Valider le PV définitif, solder BC/factures/`FNP` et révoquer les accès externes expirés.",
+          "2. Présenter le bilan final en `COPIL` de clôture et planifier la revue bénéfices à M+6.",
+          "3. Animer le `REX`, intégrer les actions dans les templates, libérer et remercier l'équipe."
+        ],
+        "summary_table": {
+          "headers": [
+            "Critère de clôture",
+            "Vérifié quand ?",
+            "Propriétaire"
+          ],
+          "rows": [
+            [
+              "Conformité produit (`output`)",
+              "Fin UAT / VSR",
+              "{{secret:Référent métier / BA}}"
+            ],
+            [
+              "Solde budget & `CAPEX`",
+              "Fin de mois MEP",
+              "{{secret:CdP + DAF}}"
+            ],
+            [
+              "Stabilité prod & passation",
+              "Fin *hypercare*",
+              "{{secret:Lead Tech / Run}}"
+            ],
+            [
+              "Atteinte bénéfices (`outcome`)",
+              "M+3 / M+6",
+              "{{secret:Sponsor / Benefits Owner}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Mise en production ≠ clôture officielle du projet (il reste *hypercare*, passation Run, soldes financiers et `REX`).",
+          "*Output* (système livré) ≠ *Outcome* (valeur métier constatée)."
+        ],
+        "professional_expectations": "Clore proprement un projet de A à Z et savoir présenter une démarche complète de gestion de projet cohérente en soutenance ou entretien."
+      },
+      "memo": {
+        "title": "Mémento Clôture & Soutenance PM",
+        "usage_note": "Derniers contrôles avant d'archiver un projet.",
+        "formulas_or_rules": [
+          "Écart final (%) = (Coût_final − BAC_révisé) / BAC_révisé × 100",
+          "Atteinte bénéfices (%) = Bénéfices_mesurés / Bénéfices_cibles × 100",
+          "Format pitch projet en entretien (STAR) : Situation · Task · Action · Result (chiffré)"
+        ],
+        "procedures_checklists": [
+          "Clôture express : [1] PV/VSR signé → [2] BC/FNP/factures soldés → [3] Code analytique fermé → [4] Accès externes révoqués → [5] Docs archivés → [6] `REX` traduit en actions → [7] Revue bénéfices M+6 calée à l'agenda → [8] Équipe remerciée."
+        ],
+        "thresholds_deadlines": [
+          "Tenir l'atelier `REX` dans les **2 à 3 semaines** suivant la fin d'*hypercare* avant que l'équipe ne soit dispersée."
+        ],
+        "decision_table": {
+          "headers": [
+            "Si un projet est…",
+            "Priorité de clôture"
+          ],
+          "rows": [
+            [
+              "Livré en production",
+              "Passation Run + activation `CAPEX` + bilan bénéfices M+6"
+            ],
+            [
+              "Arrêté en cours de route",
+              "Solde contractuel + archivage actifs réutilisables + `REX` sans blâme"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-pm9-c04-guided",
+          "title": "Exercice guidé — Préparer un pitch d'entretien `STAR` de 90 secondes",
+          "enonce": "Structurez en 4 puces `STAR` (Situation, Task, Action, Result) le cas du `COPIL` M+3 NovaShop où vous avez redressé un projet en dérive (`SPI = 0,80`, `CPI = 0,75`, `CR-04` Amazon de `+18 k€` reportée).",
+          "hints": [
+            "Indice 1 : Mettez des chiffres précis dans `S` et `R`, et vos actions personnelles (*« j'ai »*) dans `A`."
+          ],
+          "expected_method": "4 blocs `S / T / A / R` concis et factuels.",
+          "detailed_correction": "- **S (Situation) :** Refonte OMS NovaShop (`120 k€`, 6 mois, 4 directions + 1 ESN). À M+3, le projet affichait `SPI = 0,80` et `CPI = 0,75` (`EAC` projeté `160 k€`).\n- **T (Task) :** Redresser la trajectoire avant le pic commercial tout en arbitrant une nouvelle demande hors scope (`CR-04` Amazon, `+18 k€`).\n- **A (Action) :** J'ai préparé le *pre-wiring* avec la Sponsor, objectivé la dérive en `COPIL` via `EVM` et un Pareto (2 causes = 80 % des tickets), recommandé le report de `CR-04` en V1.1 et dé-scopé 3 fonctions secondaires en `CCB`.\n- **R (Result) :** Baseline maîtrisée, 2 causes racines corrigées en 1 semaine, lancement assuré à la date cible avec `0` anomalie bloquante."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-pm9-c04-auto",
+          "title": "Exercice autonome — Rédiger 3 fiches `REX` actionnables",
+          "enonce": "Transformez ces 3 constats en recommandations `REX` concrètes (avec owner) : (1) « On a découvert trop tard que le CSV ERP était en Latin-1. » (2) « Les utilisateurs métiers n'avaient pas assez de temps pour la UAT. » (3) « On a payé 2 mois d'un environnement de test oublié après la MEP. »",
+          "detailed_correction": "1. **Échantillon CSV obligatoire au cadrage (`J+10`)** : tester encodage, séparateur et nulls avant chiffrage reprise *(owner : Data Eng.)*.\n2. **Validation écrite de la charge UAT (`2 h/j` par testeur)** signée par les managers au `COPIL` `J-30` *(owner : CdP / Sponsor)*.\n3. **Ligne « Décommissionner serveurs temporaires & révoquer accès »** ajoutée à la checklist de clôture *(owner : Ops / CdP)*."
+        },
+        "off_app_tp": {
+          "slug": "tp-pm9-c04-projet-fil-rouge-pm",
+          "title": "PROJET FIL ROUGE FINAL (Parcours Chef de Projet) — Dossier complet « NovaShop 360 » (Cadrage → Clôture)",
+          "tools_required": [
+            "PowerPoint / Notion + Excel / Google Sheets + Draw.io / Camunda Modeler"
+          ],
+          "dataset_filename": "brief_fil_rouge_chef_de_projet_novashop360.md",
+          "business_brief": "Épreuve de synthèse intégrative du parcours **Chef de Projet**. Vous présentez devant un jury (Sponsor + DAF + DSI) le dossier complet du programme **« NovaShop 360 »** (déploiement unifié Portail B2B + CRM pour **60 collaborateurs** sur **6 mois**) :\n- **Enveloppe initiale :** `100 k€` `CAPEX` (amorti sur 4 ans → `25 k€/an`) + `20 k€` `OPEX` (cadrage, formation, SaaS an 1) + **`22 k€` de réserve de contingence** (`R1 : 40 % × 30 k€`, `R2 : 25 % × 40 k€`) + autres lots/infra = `BAC initial = 180 000 €` (+ `15 000 €` de réserve de management hors `BAC`).\n- **En cours de route :** une `CR-01` de **`+15 000 €`** est approuvée en `CCB` (`BAC révisé = 195 000 €`). Une `CR-02` non prioritaire (`+22 k€`) est reportée en V1.1.\n- **Bilan final :** coût réel = **`187 200 €`** (`−4,0 %` sous `BAC révisé`), `14/15` cas UAT `OK` (`0 S1`, `0 S2`, `1 S3` mineure), bascule mardi 22h–02h réussie sans rollback, `54/60` formés (`90 %`), bénéfices mesurés à M+6 = **`78 000 €`** vs cible **`90 000 €`** (`86,7 %`).\n\nConstruisez un **deck exécutif de 8 à 10 slides** + **1 classeur Excel compagnon** couvrant les 5 phases du projet.",
+          "deliverables": [
+            "1. **Cadrage & Gouvernance (2 slides) :** Charte projet, `RACI`, architecture des 4 comités (`COTECH`/`COPROJ`/`COPIL`/`COMEX`) et grille de météo objective.",
+            "2. **Planification, Budget & Achats (2 slides + Excel) :** WBS / jalons 6 mois, ventilation `CAPEX`/`OPEX` + réserve de contingence (`22 k€`), résumé du dépouillement `RFP` pondéré et 3 clauses ESN clés.",
+            "3. **Processus & Risques (2 slides) :** Schéma macro `SIPOC` / `BPMN` To-Be (flux clé commande B2B) + extrait `RAID` log (dont `R1`/`R2` avec stratégies de réponse).",
+            "4. **Pilotage & Transition (2 slides) :** Exemple de *Flash Report* + arbitrage `CR-01`/`CR-02` (`CCB`) + grille Go/No-Go & plan de changement `ADKAR` (60 collaborateurs).",
+            "5. **Clôture & `REX` (1–2 slides) :** Bilan final (`187,2 k€` vs `195 k€` révisé = `−4,0 %`), bénéfices M+6 (`78 k€ / 90 k€ = 86,7 %`), checklist de clôture 5 volets et 3 fiches `REX` actionnables."
+          ],
+          "audit_checklist": [
+            "Cohérence chiffrée parfaite entre le classeur Excel et toutes les slides (amortissement `25 k€/an`, contingence `22 k€`, `BAC révisé = 195 k€`, écart final `−7 800 € / −4,0 %`, atteinte bénéfices `86,7 %`).",
+            "Chaque slide possède un **titre déclaratif** (pyramide de Minto) et respecte l'épuration visuelle (1 idée = 1 slide).",
+            "Prêt pour une soutenance orale de **15 minutes** suivie de 10 minutes de questions jury."
+          ],
+          "solution_code": "=== STRUCTURE DE SOUTENANCE ORALE RECOMMANDÉE (15 min) ===\n• Min 00–02 : Synthèse exécutive (pyramide de Minto : résultat final livré + 3 chiffres clés)\n• Min 02–04 : Contexte NovaShop, objectifs SMART, gouvernance & parties prenantes\n• Min 04–07 : Planification (hybride), budget CAPEX/OPEX (180k -> 195k révisé), contingence 22k & RFP ESN\n• Min 07–10 : Gestion des risques (RAID), qualité, arbitrage CCB (CR-01 vs CR-02) & gestion d'une tension\n• Min 10–12 : Recette UAT, Go/No-Go, bascule & accompagnement ADKAR (60 users)\n• Min 12–15 : Clôture 5 volets, bilan bénéfices M+6 (86,7 %) & 3 REX concrets",
+          "storytelling_restitution": "Ce dossier fil rouge constitue à la fois la validation finale du parcours Chef de Projet et un support de portfolio complet réutilisable en entretien pour démontrer votre maîtrise de la chaîne projet bout en bout."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2012 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "business-analyst",
+    "data-analyst",
+    "chef-de-projet"
+  ],
+  "module_slug": "mod-excel-powerquery",
+  "module_code": "Module DA4 / BA6",
+  "module_title": "Excel avancé, TCD & Power Query",
+  "statut": "obligatoire",
+  "pole": "Outils Analytiques & Bureautique Data",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (12 magasins physiques + site web + app mobile, 4 200 références produits, exports mensuels ERP au format CSV et Excel)",
+    "project_context": "Fiabilisation et automatisation des reportings commerciaux et budgétaires mensuels sous Excel (Microsoft 365 / Excel 2021+), de la recherche multi-tables à l'ingestion automatisée de 12 fichiers CSV via Power Query.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Acquisition — Suivi mensuel par canal)",
+      "Karim Benali (Responsable Relation Client — Analyses ad-hoc rapides)",
+      "Sophie Laurent (Directrice Administrative et Financière — Clôture et écarts budget)",
+      "Thomas Girard (Lead Data Engineer — Encodages CSV et normalisation des exports)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-excel-powerquery-c01",
+      "code": "Chapitre 1",
+      "title": "Formules de recherche et d'agrégation conditionnelle (`RECHERCHEX`, `INDEX/EQUIV`, `SOMME.SI.ENS`, `NB.SI.ENS`)",
+      "order": 1,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Excel (fonctions RECHERCHEX/XLOOKUP, INDEX/MATCH, SOMME.SI.ENS/SUMIFS, NB.SI.ENS/COUNTIFS). Conventions fr-FR (séparateur `;`).",
+      "introduction": {
+        "position_dans_module": "Module Excel avancé / Chapitre 1 — Maîtriser les formules analytiques indispensables pour croiser des tables et calculer des indicateurs conditionnels fiables sans recourir aux limites fragiles de l'ancien `RECHERCHEV`.",
+        "objectives": [
+          "Remplacer `RECHERCHEV` par `RECHERCHEX` (`XLOOKUP`) : recherche exacte par défaut, gestion intégrée des absents, recherche à gauche et de bas en haut.",
+          "Construire une recherche `INDEX` + `EQUIV` (`INDEX/MATCH`), y compris à double entrée (ligne + colonne), pour rester compatible avec les anciennes versions d'Excel.",
+          "Calculer des sommes, comptages et moyennes multi-critères avec `SOMME.SI.ENS`, `NB.SI.ENS` et `MOYENNE.SI.ENS`.",
+          "Maîtriser les références absolues, relatives et mixtes (`$A2`, `A$1`, `$A$1`) et l'encapsulation propre des erreurs (`SIERREUR`)."
+        ],
+        "prerequisites": [
+          "Connaître la navigation de base dans Excel (cellules, plages, `SOMME`, `MOYENNE`, `SI`)."
+        ],
+        "utilite_pratique_et_metier": "Excel reste la langue de travail quotidienne de la finance, du marketing et des directions métiers. Une mauvaise référence figée ou un `RECHERCHEV` en mode approximatif (`VRAI`) produit des chiffres silencieusement faux en quelques secondes.",
+        "plan": [
+          "1. Références mixtes (`$`) et fin des pièges de `RECHERCHEV` grâce à `RECHERCHEX`",
+          "2. `INDEX` + `EQUIV` (simple, double entrée et compatibilité héritée)",
+          "3. Agrégations multi-critères : `SOMME.SI.ENS`, `NB.SI.ENS` et `MOYENNE.SI.ENS`"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "recherchex-xlookup",
+          "term": "`RECHERCHEX` (`XLOOKUP`)",
+          "en": "XLOOKUP Function",
+          "simple_definition": "Successeur moderne de `RECHERCHEV` qui cherche une valeur dans une colonne et renvoie la valeur correspondante d'une autre colonne, à droite comme à gauche, en mode exact par défaut.",
+          "technical_definition": "Syntaxe (Excel 365 / 2021+) : `=RECHERCHEX(valeur_cherchée; tableau_recherche; tableau_renvoyé; [si_non_trouvé]; [mode_correspondance]; [mode_recherche])`. Par défaut, `mode_correspondance = 0` (exact) et `mode_recherche = 1` (du premier au dernier ; `-1` pour la **dernière** occurrence). Insensible à l'insertion de colonnes intermédiaires car les deux plages sont séparées.",
+          "example": "`=RECHERCHEX(A2; t_produits[SKU]; t_produits[Prix_HT]; \"SKU inconnu\")`.",
+          "confusion_a_eviter": "Penser que `RECHERCHEX` renvoie toutes les correspondances en cas de doublon : il ne renvoie que la **première** (ou la dernière avec `-1`). Pour ramener plusieurs lignes, utiliser `FILTRE`."
+        },
+        {
+          "slug": "index-equiv-match",
+          "term": "`INDEX` + `EQUIV` (`INDEX / MATCH`)",
+          "en": "INDEX / MATCH Lookup",
+          "simple_definition": "Duo classique de fonctions combinant la position trouvée par `EQUIV` (ex. 4e ligne) et l'extraction de la valeur correspondante par `INDEX` — compatible avec toutes les versions d'Excel.",
+          "technical_definition": "`EQUIV(valeur; plage; 0)` retourne l'indice entier de position en correspondance **exacte** (`0`). `INDEX(plage_résultat; num_ligne; [num_colonne])` extrait la cellule à ces coordonnées. En croisant deux `EQUIV` (ligne et colonne), on obtient une recherche matricielle **à double entrée** (ex. tarif selon produit *et* zone géographique).",
+          "example": "`=INDEX(t_produits[Nom]; EQUIV(A2; t_produits[SKU]; 0))`.",
+          "confusion_a_eviter": "Oublier le **`0`** comme 3e argument d'`EQUIV` : par défaut il vaut `1` (correspondance approximative exigeant un tri croissant) et renvoie une mauvaise ligne sans prévenir."
+        },
+        {
+          "slug": "somme-nb-si-ens",
+          "term": "`SOMME.SI.ENS` & `NB.SI.ENS` (`SUMIFS` / `COUNTIFS`)",
+          "en": "SUMIFS & COUNTIFS Functions",
+          "simple_definition": "Fonctions qui additionnent ou comptent uniquement les lignes respectant **toutes** les conditions simultanément (logique `ET`), avec la plage à sommer placée en **premier**.",
+          "technical_definition": "`=SOMME.SI.ENS(plage_somme; plage_critère1; critère1; plage_critère2; critère2; ...)`. Toutes les plages doivent impérativement avoir **exactement la même taille** (même nombre de lignes), sinon Excel renvoie `#VALEUR!`. Les opérateurs (`\">=\"&D1`, `\"<>Annulée\"`) et jokers (`\"*B2B*\"`, `\"?\"`) sont acceptés.",
+          "example": "`=SOMME.SI.ENS(t_ventes[Montant_HT]; t_ventes[Segment]; \"B2B\"; t_ventes[Statut]; \"<>Annulée\")`.",
+          "confusion_a_eviter": "Confondre l'ordre des arguments de l'ancien `SOMME.SI` (plage somme en *dernier*) et de `SOMME.SI.ENS` (plage somme en *premier*) : utilisez toujours `SOMME.SI.ENS`, même pour **un seul critère**."
+        },
+        {
+          "slug": "references-mixtes-dollar",
+          "term": "Références relatives, absolues et mixtes (`$`)",
+          "en": "Relative, Absolute & Mixed Cell References",
+          "simple_definition": "Le symbole `$` bloque la colonne (devant la lettre), la ligne (devant le chiffre) ou les deux lors de la recopie d'une formule (raccourci clavier `F4`).",
+          "technical_definition": "`A1` = relative (bouge en ligne et colonne) ; `$A$1` = absolue (figée) ; `$A1` = colonne figée, ligne libre (ex. libellé en marge gauche d'un tableau croisé) ; `A$1` = ligne figée, colonne libre (ex. en-tête de mois en ligne 1). Indispensable pour écrire **une seule formule** recopiable sur toute une matrice.",
+          "example": "Dans un tableau `Produits (col. A) × Mois (ligne 1)` : `=SOMME.SI.ENS($D$2:$D$500; $B$2:$B$500; $A2; $C$2:$C$500; B$1)`.",
+          "confusion_a_eviter": "Oublier de figer `$A2` ou `B$1` et corriger les formules à la main colonne par colonne : la moindre mise à jour introduit des incohérences cachées."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-excel-powerquery-c01",
+        "title": "Quiz d'audit — RECHERCHEX, INDEX/EQUIV & SOMME.SI.ENS",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-ex-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Mode par défaut de RECHERCHEX vs RECHERCHEV",
+            "prompt": "Quel est le principal piège silencieux de `=RECHERCHEV(A2; B:E; 3)` (4e argument omis) que **`RECHERCHEX`** élimine par défaut ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sans 4e argument (`FAUX` / `0`), `RECHERCHEV` fait une recherche **approximative** et renvoie une valeur fausse si la table n'est pas triée ; `RECHERCHEX` est **exact (`0`) par défaut**"
+              },
+              {
+                "key": "B",
+                "label": "`RECHERCHEV` ne fonctionne pas sur les nombres"
+              },
+              {
+                "key": "C",
+                "label": "`RECHERCHEX` trie automatiquement toute la feuille"
+              },
+              {
+                "key": "D",
+                "label": "`RECHERCHEV` additionne toutes les lignes trouvées"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Avec `RECHERCHEX`, la correspondance exacte (`0`) est le comportement par défaut, et les plages de recherche/retour sont indépendantes (plus de numéro de colonne figé qui casse à l'insertion).",
+            "distractor_explanations": {
+              "B": "`RECHERCHEV` accepte nombres et textes (attention aux types mélangés texte `'123'` vs nombre `123`).",
+              "C": "`RECHERCHEX` ne modifie pas l'ordre des lignes.",
+              "D": "Pour additionner, il faut `SOMME.SI.ENS`."
+            }
+          },
+          {
+            "slug": "q-ex-c01-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Dernière occurrence avec RECHERCHEX",
+            "prompt": "Une table `t_tarifs` liste l'historique chronologique croissant des changements de prix d'un produit (plusieurs lignes par `SKU`). Quelle valeur passer au **6e argument (`mode_recherche`)** de `RECHERCHEX` pour récupérer le **dernier prix (le plus récent)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`-1` (recherche inversée du dernier au premier élément)"
+              },
+              {
+                "key": "B",
+                "label": "`0`"
+              },
+              {
+                "key": "C",
+                "label": "`1`"
+              },
+              {
+                "key": "D",
+                "label": "`999`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`=RECHERCHEX(A2; t_tarifs[SKU]; t_tarifs[Prix]; \"\"; 0; -1)` parcourt la colonne de bas en haut et renvoie la ligne la plus récente.",
+            "distractor_explanations": {
+              "B": "`0` est un mode de correspondance (5e argument), pas un mode de recherche.",
+              "C": "`1` (défaut) renvoie la *première* occurrence (la plus ancienne).",
+              "D": "Argument invalide (`#VALEUR!`)."
+            }
+          },
+          {
+            "slug": "q-ex-c01-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Erreur #VALEUR! dans SOMME.SI.ENS",
+            "prompt": "Pourquoi la formule ci-dessous renvoie-t-elle **`#VALEUR!`** ?",
+            "code_snippet": {
+              "language": "excel",
+              "code": "=SOMME.SI.ENS(D2:D500; B2:B499; \"B2B\"; C2:C500; \"FR\")"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les plages n'ont pas exactement la même hauteur (`B2:B499` compte 498 lignes contre 499 pour `D2:D500`)"
+              },
+              {
+                "key": "B",
+                "label": "Les guillemets autour de `\"B2B\"` sont interdits"
+              },
+              {
+                "key": "C",
+                "label": "`SOMME.SI.ENS` n'accepte qu'un seul critère"
+              },
+              {
+                "key": "D",
+                "label": "La plage de somme doit être placée à la fin"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toutes les plages d'un `SOMME.SI.ENS` doivent avoir des dimensions rigoureusement identiques (utiliser des **tableaux structurés** `t_ventes[Col]` élimine définitivement ce bug).",
+            "distractor_explanations": {
+              "B": "Les chaînes de texte doivent toujours être entre guillemets.",
+              "C": "`SOMME.SI.ENS` supporte jusqu'à 127 paires plage/critère.",
+              "D": "Dans `SOMME.SI.ENS`, la plage de somme est bien le 1er argument."
+            }
+          },
+          {
+            "slug": "q-ex-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Syntaxe opérateur + cellule dans SOMME.SI.ENS",
+            "prompt": "Comment additionner `t_ventes[Montant]` pour les lignes dont `t_ventes[Date]` est **supérieure ou égale** à la date saisie dans la cellule `G1` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`=SOMME.SI.ENS(t_ventes[Montant]; t_ventes[Date]; \">=\"&G1)`"
+              },
+              {
+                "key": "B",
+                "label": "`=SOMME.SI.ENS(t_ventes[Montant]; t_ventes[Date]; >=G1)`"
+              },
+              {
+                "key": "C",
+                "label": "`=SOMME.SI.ENS(t_ventes[Montant]; t_ventes[Date]; \">=G1\")`"
+              },
+              {
+                "key": "D",
+                "label": "`=SOMME.SI.ENS(t_ventes[Date]; \">=\"&G1; t_ventes[Montant])`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'opérateur de comparaison se place entre guillemets et se concatène (`&`) à la référence de cellule `G1`.",
+            "distractor_explanations": {
+              "B": "Erreur de syntaxe Excel.",
+              "C": "Excel cherche littéralement le texte `\"G1\"` et renvoie `0` !",
+              "D": "Ordre des arguments de `SOMME.SI` au lieu de `SOMME.SI.ENS`."
+            }
+          },
+          {
+            "slug": "q-ex-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cause classique de #N/A malgré correspondance visuelle",
+            "prompt": "`RECHERCHEX(A2; Produits[Code]; Produits[Prix])` renvoie `#N/A`, alors que vous voyez clairement `1042` dans `A2` et `1042` dans `Produits[Code]`. Quelle est la cause la plus fréquente ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une différence de **type** (`\"1042\"` stocké en texte d'un côté, nombre `1042` de l'autre) ou un espace parasite invisible (`\"1042 \"`)"
+              },
+              {
+                "key": "B",
+                "label": "La couleur de fond différente des deux cellules"
+              },
+              {
+                "key": "C",
+                "label": "La largeur insuffisante de la colonne"
+              },
+              {
+                "key": "D",
+                "label": "La taille de police"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Excel ne matche pas le texte `\"1042\"` avec le nombre `1042` (ni un espace final ou espace insécable `CAR(160)`).",
+            "distractor_explanations": {
+              "B": "Le formatage visuel n'influence pas la recherche.",
+              "C": "Une colonne trop étroite affiche `###`, pas `#N/A`.",
+              "D": "Sans incidence."
+            }
+          },
+          {
+            "slug": "q-ex-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Références mixtes lors d'une recopie 2D",
+            "prompt": "Dans une matrice où les **catégories** sont en colonne `A` (`A2:A10`) et les **mois** en ligne `1` (`B1:M1`), quelle référence mixte écrire dans la cellule `B2` pour recopier sans modification sur toute la plage `B2:M10` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`$A2` pour la catégorie et `B$1` pour le mois"
+              },
+              {
+                "key": "B",
+                "label": "`A$2` pour la catégorie et `$B1` pour le mois"
+              },
+              {
+                "key": "C",
+                "label": "`$A$2` pour la catégorie et `$B$1` pour le mois"
+              },
+              {
+                "key": "D",
+                "label": "`A2` pour la catégorie et `B1` pour le mois"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`$A2` reste ancré en colonne `A` quand on tire à droite mais descend sur `A3, A4...` ; `B$1` reste ancré en ligne `1` quand on descend mais glisse vers `C1, D1...`.",
+            "distractor_explanations": {
+              "B": "Exactement inversé : tout serait décalé.",
+              "C": "Afficherait la même valeur (`A2` / `B1`) dans les 108 cellules.",
+              "D": "Glisserait hors des en-têtes."
+            }
+          },
+          {
+            "slug": "q-ex-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Recherche vers la gauche avec RECHERCHEX et INDEX/EQUIV",
+            "prompt": "Vrai ou Faux : Contrairement à `RECHERCHEV` (qui impose que la clé cherchée soit dans la colonne la plus à gauche), `RECHERCHEX` et `INDEX/EQUIV` permettent tous deux de renvoyer une colonne située à gauche de la colonne de recherche.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Parce que la plage de recherche et la plage de retour sont désignées indépendamment, leur ordre horizontal n'a aucune importance.",
+            "distractor_explanations": {
+              "faux": "C'est l'un des principaux avantages de `RECHERCHEX` et `INDEX/EQUIV`."
+            }
+          },
+          {
+            "slug": "q-ex-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Logique ET de SOMME.SI.ENS",
+            "prompt": "Un tableau contient 5 ventes : `(B2B, Payée, 450 €)`, `(B2B, Payée, 300 €)`, `(B2B, Annulée, 500 €)`, `(B2C, Payée, 250 €)`, `(B2B, Payée, 250 €)`. Que renvoie `=SOMME.SI.ENS(Montant; Segment; \"B2B\"; Statut; \"Payée\")` (en euros) ?",
+            "formula_config": {
+              "formula": "450 + 300 + 250",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 1000,
+            "explanation_correct": "Seules les 3 lignes respectant **simultanément** `B2B` ET `Payée` sont additionnées : `450 + 300 + 250 = 1 000 €`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Références mixtes (`$`) et `RECHERCHEX` (`XLOOKUP`)",
+            "level": "Fondamentaux — Recherches modernes",
+            "explanation": "Avant d'imbriquer des fonctions, maîtrisez la touche `F4` pour basculer entre **{{terme:references-mixtes-dollar|références relatives, absolues et mixtes (`$A2`, `B$1`)}}** — ou mieux encore, convertissez vos plages en **tableaux structurés** (`Ctrl + L` ou `Ctrl + T`, chapitre 2) qui se réfèrent par nom de colonne.\n\n**{{terme:recherchex-xlookup|`RECHERCHEX` (`XLOOKUP`)}}** corrige tous les défauts historiques de `RECHERCHEV` : mode **exact par défaut** (`0`), recherche **à gauche**, survie à l'**insertion de colonnes**, argument intégré `[si_non_trouvé]` (évite d'envelopper dans un `SIERREUR` aveugle), et recherche **inversée** (`-1`) pour extraire la dernière occurrence.",
+            "code_block": {
+              "language": "excel",
+              "caption": "Patrons essentiels RECHERCHEX (Excel fr-FR, séparateur `;`)",
+              "code": "// 1. Recherche exacte simple avec libellé si absent\n=RECHERCHEX(A2; t_produits[SKU]; t_produits[Prix_HT]; \"Inconnu\")\n\n// 2. Dernier tarif en vigueur (parcours du bas vers le haut : 6e arg = -1)\n=RECHERCHEX(A2; t_tarifs[SKU]; t_tarifs[Prix_HT]; \"Aucun\"; 0; -1)\n\n// 3. Recherche sur tranche (barème remise) : 5e arg = -1 (exact ou inférieur)\n=RECHERCHEX(Montant_HT; {0; 500; 2000}; {0; 0,05; 0,10}; 0; -1)"
+            },
+            "linked_chapters": [
+              "mod-excel-powerquery-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `INDEX` + `EQUIV` : la référence universelle multi-versions",
+            "level": "Essentiel — Compatibilité",
+            "explanation": "Si votre classeur doit être ouvert par un client ou un collègue sous Excel 2016/2019 (où `RECHERCHEX` affiche `#NOM?`), utilisez **{{terme:index-equiv-match|`INDEX` + `EQUIV` (`INDEX / MATCH`)}}** :\n- **Simple :** `=INDEX(plage_retour; EQUIV(clé; plage_clé; 0))`\n- **Double entrée (ligne × colonne) :** `=INDEX($B$2:$E$10; EQUIV(Produit; $A$2:$A$10; 0); EQUIV(Zone; $B$1:$E$1; 0))`\n- **Protéger proprement `#N/A` :** utilisez **`SI.NON.DISP(formule; \"Absent\")`** (`IFNA`) plutôt que `SIERREUR` (`IFERROR`), car `SI.NON.DISP` masque *uniquement* l'absence de correspondance sans cacher une vraie faute de frappe (`#NOM?` ou `#REF!`).",
+            "linked_chapters": [
+              "mod-excel-powerquery-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Agrégations multi-critères (`SOMME.SI.ENS`, `NB.SI.ENS`, `MOYENNE.SI.ENS`)",
+            "level": "Pratique — Indicateurs conditionnels",
+            "explanation": "**{{terme:somme-nb-si-ens|`SOMME.SI.ENS` et `NB.SI.ENS`}}** sont l'équivalent direct d'un `SELECT SUM(...) WHERE ... AND ...` en SQL. Adoptez trois réflexes :\n1. Toujours utiliser la version au pluriel (`.SI.ENS`), même pour 1 seul critère, pour garder la plage à sommer en **1er argument**.\n2. Concaténer les opérateurs avec `&` : `\">=\"&date_debut`, `\"<\"&date_fin`, `\"<>Annulée\"`.\n3. Pour un **ET** on empile dans un même `SOMME.SI.ENS` ; pour un **OU** sur une même colonne (ex. `\"FR\"` ou `\"BE\"`), on additionne deux `SOMME.SI.ENS` (ou `=SOMME(SOMME.SI.ENS(Montant; Pays; {\"FR\"; \"BE\"}))`).",
+            "pitfalls": [
+              "Ne jamais utiliser `MOYENNE.SI.ENS` sur une colonne de *taux de marge* déjà calculés : calculez toujours `=SOMME.SI.ENS(Marge; ...) / SOMME.SI.ENS(CA; ...)` (moyenne pondérée exacte)."
+            ],
+            "linked_chapters": [
+              "mod-excel-powerquery-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:`RECHERCHEX` (`XLOOKUP`)}} cherche en mode {{secret:exact par défaut (`0`)}}, à droite comme à gauche, et résiste à l'insertion de colonnes.",
+          "Passer {{secret:`-1`}} en 6e argument de `RECHERCHEX` récupère la {{secret:dernière occurrence}} (ex. tarif le plus récent).",
+          "{{secret:`INDEX / EQUIV(..., 0)`}} reste la référence universelle sur les anciennes versions d'Excel et permet les recherches à double entrée.",
+          "Dans {{secret:`SOMME.SI.ENS`}}, la plage à sommer est en {{secret:premier argument}} et toutes les plages doivent avoir exactement la {{secret:même taille}}.",
+          "Préférer {{secret:`SI.NON.DISP` (`IFNA`)}} à `SIERREUR` autour d'une recherche pour ne pas masquer une vraie erreur `#REF!` ou `#NOM?`."
+        ],
+        "rules_to_remember": [
+          "Opérateur + cellule dans un critère : toujours concaténer avec {{secret:`&`}} (ex. `\">=\"&G1`).",
+          "Un `#N/A` sur une valeur « visuellement identique » vient généralement d'un écart {{secret:texte vs nombre}} ou d'un espace parasite (`SUPPRESPACE`)."
+        ],
+        "method_steps": [
+          "1. Vérifier que les clés partagent exactement le même type (texte vs nombre).",
+          "2. Choisir `RECHERCHEX` (M365/2021+) ou `INDEX/EQUIV` (compatibilité) + gestion `#N/A`.",
+          "3. Figer les références mixtes (`$A2`, `B$1`) avec `F4` ou nommer les tableaux structurés."
+        ],
+        "summary_table": {
+          "headers": [
+            "Fonction FR",
+            "Équivalent EN",
+            "Usage clé"
+          ],
+          "rows": [
+            [
+              "`RECHERCHEX`",
+              "{{secret:`XLOOKUP`}}",
+              "Recherche moderne exacte / gauche / inversée"
+            ],
+            [
+              "`INDEX / EQUIV`",
+              "{{secret:`INDEX / MATCH`}}",
+              "Recherche compatible toutes versions & double entrée"
+            ],
+            [
+              "`SOMME.SI.ENS`",
+              "{{secret:`SUMIFS`}}",
+              "Somme conditionnelle multi-critères (ET)"
+            ],
+            [
+              "`NB.SI.ENS`",
+              "{{secret:`COUNTIFS`}}",
+              "Comptage conditionnel (et détection de doublons)"
+            ],
+            [
+              "`SI.NON.DISP`",
+              "{{secret:`IFNA`}}",
+              "Attraper uniquement `#N/A` sans cacher `#REF!`"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`SOMME.SI` (plage somme en dernier) ≠ `SOMME.SI.ENS` (plage somme en premier).",
+          "`\" >=G1 \"` (compare au texte `'G1'`) ≠ `\">=\"&G1` (compare à la valeur de `G1`)."
+        ],
+        "professional_expectations": "Écrire des formules de croisement et d'agrégation propres, recopiables sans modification manuelle et résistantes aux insertions de colonnes."
+      },
+      "memo": {
+        "title": "Mémento Excel — Recherches & Agrégations conditionnelles",
+        "usage_note": "Syntaxes fr-FR (séparateur `;`). Touche `F4` pour poser les `$`.",
+        "formulas_or_rules": [
+          "RECHERCHEX : =RECHERCHEX(clé; col_clé; col_retour; \"Absent\"; 0; 1)",
+          "INDEX/EQUIV : =SI.NON.DISP(INDEX(col_retour; EQUIV(clé; col_clé; 0)); \"Absent\")",
+          "Doublon ? : =NB.SI.ENS(col_cle; A2) > 1",
+          "Plage mensuelle : =SOMME.SI.ENS(Mnt; Dt; \">=\"&D_deb; Dt; \"<\"&D_fin)"
+        ],
+        "procedures_checklists": [
+          "Déboguer un `#N/A` inattendu : [1] Tester `=A2=B5` (VRAI ou FAUX ?) → [2] Tester `=NBCAR(A2)` vs `=NBCAR(B5)` (espace parasite ?) → [3] Tester `=ESTNUM(A2)` vs `=ESTNUM(B5)` (texte vs nombre ?)."
+        ],
+        "thresholds_deadlines": [
+          "`RECHERCHEX` est disponible nativement sur Excel 2021, Excel 2024, Microsoft 365 et Google Sheets / LibreOffice Calc récents."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin",
+            "Formule à utiliser"
+          ],
+          "rows": [
+            [
+              "Renvoyer 1 libellé / prix unique",
+              "`RECHERCHEX` (ou `INDEX/EQUIV`)"
+            ],
+            [
+              "Additionner plusieurs lignes qui matchent",
+              "`SOMME.SI.ENS`"
+            ],
+            [
+              "Renvoyer la liste de toutes les lignes qui matchent",
+              "`FILTRE` (chapitre 2)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-ex-c01-guided",
+          "title": "Exercice guidé — Recherche à double entrée sur grille de frais de port",
+          "enonce": "Une grille `A1:D4` contient les zones en `A2:A4` (`FR`, `BE`, `DE`) et les tranches de poids en `B1:D1` (`Léger`, `Standard`, `Palette`). La zone choisie est en `F2` et la tranche en `G2`. Écrivez la formule `INDEX / EQUIV` à double entrée renvoyant le tarif exact.",
+          "hints": [
+            "Indice 1 : `INDEX($B$2:$D$4; EQUIV_ligne; EQUIV_colonne)` sans oublier le `0` dans chaque `EQUIV`."
+          ],
+          "expected_method": "Plage intérieure des tarifs + 2 `EQUIV` exacts.",
+          "detailed_correction": "`=SI.NON.DISP(INDEX($B$2:$D$4; EQUIV(F2; $A$2:$A$4; 0); EQUIV(G2; $B$1:$D$1; 0)); \"Hors grille\")`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-ex-c01-auto",
+          "title": "Exercice autonome — Corriger 3 formules Excel cassées",
+          "enonce": "Corrigez : (1) `=SOMME.SI.ENS(B2:B100; \"FR\"; D2:D100)` ; (2) `=NB.SI.ENS(C2:C100; \">F1\")` ; (3) `=INDEX(A2:A50; EQUIV(E2; B2:B50))`.",
+          "detailed_correction": "(1) Plage somme en 1er : `=SOMME.SI.ENS(D2:D100; B2:B100; \"FR\")`. (2) Concaténer `F1` : `=NB.SI.ENS(C2:C100; \">\"&F1)`. (3) Ajouter `0` (exact) : `=INDEX(A2:A50; EQUIV(E2; B2:B50; 0))`."
+        },
+        "off_app_tp": {
+          "slug": "tp-ex-c01-matrice-ca",
+          "title": "TP Hors-Appli — Enrichir un journal des ventes et monter une matrice Catégorie × Mois",
+          "tools_required": [
+            "Excel (365 / 2021+) ou LibreOffice Calc"
+          ],
+          "dataset_filename": "novashop_ventes_catalogue.xlsx",
+          "business_brief": "Reliez l'onglet `Ventes` à l'onglet `Catalogue` (prix catalogue, coût d'achat, catégorie) via `RECHERCHEX`, signalez les SKU inconnus, puis construisez une matrice `Catégorie × Mois` avec une seule formule `SOMME.SI.ENS` recopiée grâce aux références mixtes (`$A2`, `B$1`).",
+          "deliverables": [
+            "1. Onglet `Ventes` enrichi (colonnes `Categorie`, `Cout_Unitaire`, `Marge_HT`).",
+            "2. Onglet `Synthese` (Catégorie × Mois + total ligne/colonne + contrôle d'écart = 0,00 €)."
+          ],
+          "audit_checklist": [
+            "La somme totale de la matrice `Synthese` égale exactement le CA validé de l'onglet `Ventes`.",
+            "Aucune commande `Annulée` n'est incluse."
+          ],
+          "solution_code": "=RECHERCHEX([@SKU]; t_catalogue[SKU]; t_catalogue[Categorie]; \"SKU manquant\")\n=SOMME.SI.ENS(t_ventes[Montant_HT]; t_ventes[Categorie]; $A2; t_ventes[Mois]; B$1; t_ventes[Statut]; \"Validée\")",
+          "storytelling_restitution": "Ajouter une ligne de contrôle `Écart = Total Matrice − Total Source` (mise en forme rouge si ≠ 0) sécurise immédiatement le reporting avant diffusion à la DAF."
+        }
+      }
+    },
+    {
+      "slug": "mod-excel-powerquery-c02",
+      "code": "Chapitre 2",
+      "title": "Tableaux structurés, formules matricielles dynamiques (`FILTRE`, `UNIQUE`, `TRIER`, `LET`) et audit de classeurs",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Excel (Tableaux dynamiques / Dynamic Arrays, LET, tableaux structurés, formules d'audit).",
+      "introduction": {
+        "position_dans_module": "Module Excel avancé / Chapitre 2 — Exploiter l'Excel moderne (tableaux structurés et propagation dynamique `#`) pour bâtir des classeurs plus courts, auto-extensibles et faciles à auditer.",
+        "objectives": [
+          "Structurer systématiquement ses sources en tableaux Excel (`Ctrl + T` / `Ctrl + L`) et maîtriser les références structurées (`t_ventes[Col]`, `[@Col]`).",
+          "Combiner les fonctions matricielles dynamiques `UNIQUE`, `TRIER` et `FILTRE` (et la notation de propagation `A2#`).",
+          "Clarifier et accélérer les formules longues avec `LET` (déclaration de variables locales sans recalcul redondant).",
+          "Diagnostiquer instantanément les 7 codes d'erreur Excel (`#N/A`, `#VALEUR!`, `#REF!`, `#DIV/0!`, `#NOM?`, `#EPARS!`, `#NOMBRE!`) et repérer les antécédents/dépendants."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : `RECHERCHEX` et `SOMME.SI.ENS`."
+        ],
+        "utilite_pratique_et_metier": "Avec `TRIER(UNIQUE(...))` et `FILTRE(...)`, une liste de synthèses ou un extrait filtré se met à jour automatiquement dès qu'une nouvelle vente arrive — sans jamais étirer une formule jusqu'à la ligne 50 000.",
+        "plan": [
+          "1. Les tableaux structurés (`Ctrl + T`) et les références nommées",
+          "2. Tableaux dynamiques : `UNIQUE`, `TRIER`, `FILTRE` et `LET`",
+          "3. Fiabilisation et audit : validation des données, codes d'erreur et traçage"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "tableau-structure-excel",
+          "term": "Tableau structuré Excel (`Ctrl + T` / `Ctrl + L`)",
+          "en": "Excel Structured Table",
+          "simple_definition": "Objet Excel officiel (donner un nom explicite comme `t_ventes`) qui s'agrandit automatiquement quand on ajoute des lignes, recopie les formules seul et remplace `D2:D847` par `t_ventes[Montant_HT]`.",
+          "technical_definition": "Conteneur logique (`ListObject` en VBA) doté d'en-têtes uniques obligatoires, de **références structurées** auto-extensibles (`t_ventes[Col]` = toute la colonne ; `[@Col]` = la cellule sur la même ligne ; `t_ventes[#Tout]`), de filtres intégrés et d'une compatibilité directe avec les TCD, Power Query et `FILTRE`.",
+          "example": "Ajouter 200 nouvelles commandes sous la dernière ligne de `t_ventes` met instantanément à jour tous les `SOMME.SI.ENS` et TCD pointant dessus sans modifier aucune plage.",
+          "confusion_a_eviter": "Colorier une ligne d'en-tête en bleu et mettre des bordures ne crée PAS un tableau structuré : il faut utiliser `Insertion > Tableau` (`Ctrl + T` ou `Ctrl + L`) et le renommer dans *Création de tableau*."
+        },
+        {
+          "slug": "formules-matricielles-dynamiques",
+          "term": "Formules dynamiques (`FILTRE`, `UNIQUE`, `TRIER`) & propagation",
+          "en": "Dynamic Array Formulas & Spill Range (`#`)",
+          "simple_definition": "Une seule formule saisie dans *une* cellule qui « déborde » (se propage) automatiquement sur autant de lignes et colonnes que nécessaire, encadrée d'un fin liseré bleu.",
+          "technical_definition": "Introduit dans Excel 365 / 2021 : **`UNIQUE(plage)`** extrait les valeurs distinctes ; **`TRIER(plage; col_tri; ordre)`** (`1` croissant, `-1` décroissant) trie dynamiquement ; **`FILTRE(plage; condition; [si_vide])`** renvoie *toutes* les lignes vérifiant une condition (`*` pour `ET`, `+` pour `OU`). L'opérateur **`#`** (`F2#`) référence dynamiquement toute la plage propagée à partir de sa cellule d'origine.",
+          "example": "`=TRIER(UNIQUE(t_ventes[Categorie]))` génère une liste alphabétique sans doublon des catégories, utilisable ensuite dans `=SOMME.SI.ENS(t_ventes[Montant_HT]; t_ventes[Categorie]; F2#)`.",
+          "confusion_a_eviter": "Les formules dynamiques **ne peuvent pas** être placées *à l'intérieur* d'un tableau structuré (Excel renvoie `#EPARS!` / `#SPILL!`)."
+        },
+        {
+          "slug": "fonction-let-excel",
+          "term": "Fonction `LET` (variables locales dans une formule)",
+          "en": "LET Function",
+          "simple_definition": "Permet de donner un nom court à un calcul intermédiaire à l'intérieur d'une formule afin de la lire facilement et d'éviter qu'Excel ne recalcule 3 fois la même chose.",
+          "technical_definition": "Syntaxe : `=LET(nom1; valeur1; [nom2; valeur2]; ...; expression_finale)`. La portée des noms est strictement limitée à la cellule. Outre la lisibilité (très proche des variables `VAR ... RETURN` en DAX !), `LET` divise le temps de calcul lorsque la même recherche ou agrégation apparaissait plusieurs fois dans un `SI(...)`.",
+          "example": "`=LET(ca; SUM(B2:B10); cout; SUM(C2:C10); SI(ca=0; 0; (ca-cout)/ca))` *(remplacer `SUM` par `SOMME` en FR)*.",
+          "confusion_a_eviter": "Ne jamais nommer une variable `LET` comme une coordonnée de cellule valide (ex. `CA1`, `Q1`, `R2` sont des noms de cellules réservés par Excel !)."
+        },
+        {
+          "slug": "audit-erreurs-excel-epars",
+          "term": "Codes d'erreur & audit de classeur (`#EPARS!`, `#REF!`, traçage)",
+          "en": "Excel Error Codes & Formula Auditing",
+          "simple_definition": "Chaque code `#...` donne un diagnostic précis de la panne ; les outils de l'onglet *Formules* (Repérer les antécédents/dépendants, Évaluer la formule) affichent les flèches de dépendance entre cellules.",
+          "technical_definition": "Cartographie des 7 erreurs majeures : **`#N/A`** (valeur introuvable en recherche), **`#DIV/0!`** (division par 0 ou vide), **`#VALEUR!`** (type ou taille de plage incompatible), **`#REF!`** (cellule/colonne référencée supprimée), **`#NOM?`** (faute de frappe sur un nom de fonction ou guillemets manquants), **`#NOMBRE!`** (calcul mathématique impossible, ex. racine d'un négatif) et **`#EPARS!`** (`#SPILL!` — une cellule occupée empêche une formule dynamique de se propager).",
+          "example": "Une référence **circulaire** (`A1 = B1 + 1` et `B1 = A1 + 1`) crée une boucle infinie signalée dans la barre d'état en bas à gauche et localisable via *Formules > Vérification des erreurs > Références circulaires*.",
+          "confusion_a_eviter": "Envelopper aveuglément une formule complexe dans `=SIERREUR(...; 0)` avant d'avoir compris d'où vient l'erreur masque un `#REF!` ou un `#NOM?` et produit des totaux faux."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-excel-powerquery-c02",
+        "title": "Quiz d'audit — Tableaux dynamiques, LET & Erreurs",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-ex-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Erreur #EPARS! (#SPILL!)",
+            "prompt": "Vous saisissez `=UNIQUE(t_ventes[Pays])` en `G2` et Excel affiche **`#EPARS!`** (`#SPILL!`). Quelle est la cause la plus courante ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Au moins une cellule située sous `G2` dans la zone de débordement n'est pas vide (ou la formule est placée dans un tableau structuré / cellule fusionnée)"
+              },
+              {
+                "key": "B",
+                "label": "Il y a un zéro au dénominateur"
+              },
+              {
+                "key": "C",
+                "label": "La fonction `UNIQUE` est mal orthographiée"
+              },
+              {
+                "key": "D",
+                "label": "Le fichier est en lecture seule"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Cliquez sur la cellule `#EPARS!` : un cadre en pointillés montre la zone nécessaire ; il suffit d'effacer la cellule gênante (ou de défusionner).",
+            "distractor_explanations": {
+              "B": "Renverrait `#DIV/0!`.",
+              "C": "Renverrait `#NOM?`.",
+              "D": "N'empêche pas le calcul dynamique."
+            }
+          },
+          {
+            "slug": "q-ex-c02-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Multi-critères ET / OU dans FILTRE",
+            "prompt": "Dans la fonction `FILTRE(tableau; inclure; [si_vide])`, quels opérateurs combinent deux conditions en **ET** et en **OU** *(car les fonctions `ET()` et `OU()` classiques ne se propagent pas ligne par ligne)* ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`*` (multiplication) pour **ET**, et `+` (addition) pour **OU**, avec chaque condition entre parenthèses"
+              },
+              {
+                "key": "B",
+                "label": "`&&` pour ET et `||` pour OU"
+              },
+              {
+                "key": "C",
+                "label": "`,` pour ET et `;` pour OU"
+              },
+              {
+                "key": "D",
+                "label": "`FILTRE` n'accepte qu'une seule condition"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En logique booléenne Excel, `VRAI = 1` et `FAUX = 0` : `(Pays=\"FR\")*(Montant>500)` vaut `1` uniquement si les deux sont vrais (`ET`) ; `(Pays=\"FR\")+(Pays=\"BE\")` vaut `≥ 1` si l'un au moins est vrai (`OU`).",
+            "distractor_explanations": {
+              "B": "Syntaxe JavaScript/PHP, pas Excel.",
+              "C": "`;` sépare les arguments de la fonction.",
+              "D": "On peut combiner autant de conditions parenthésées que nécessaire."
+            }
+          },
+          {
+            "slug": "q-ex-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Signification de l'opérateur de propagation #",
+            "prompt": "La cellule `F2` contient `=TRIER(UNIQUE(t_ventes[Region]))` (qui renvoie aujourd'hui 5 régions, mais peut-être 8 demain). Que désigne `F2#` dans une autre formule ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'intégralité dynamique de la plage propagée depuis `F2` (5 cellules aujourd'hui, 8 demain automatiquement)"
+              },
+              {
+                "key": "B",
+                "label": "Un commentaire masqué"
+              },
+              {
+                "key": "C",
+                "label": "Une erreur de format numérique"
+              },
+              {
+                "key": "D",
+                "label": "La cellule `F2` convertie en texte"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`F2#` suit automatiquement la taille du résultat dynamique — très pratique aussi comme source d'une **liste déroulante** (Validation des données).",
+            "distractor_explanations": {
+              "B": "Excel n'utilise pas `#` pour les commentaires.",
+              "C": "Les erreurs commencent par `#` (ex. `#REF!`), elles ne se terminent pas par `#`.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-ex-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Diagnostic du code #REF!",
+            "prompt": "Après qu'un collègue a supprimé une colonne dans l'onglet source, plusieurs formules de synthèse affichent **`#REF!`**. Que signifie cette erreur ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Référence invalide : la cellule ou colonne pointée par la formule a été supprimée"
+              },
+              {
+                "key": "B",
+                "label": "Valeur non trouvée dans `RECHERCHEX`"
+              },
+              {
+                "key": "C",
+                "label": "Division par zéro"
+              },
+              {
+                "key": "D",
+                "label": "Faute de frappe dans le nom de la fonction"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`#REF!` indique un lien rompu suite à une suppression de ligne/colonne/onglet.",
+            "distractor_explanations": {
+              "B": "Ce serait `#N/A`.",
+              "C": "Ce serait `#DIV/0!`.",
+              "D": "Ce serait `#NOM?`."
+            }
+          },
+          {
+            "slug": "q-ex-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Nom de variable interdit dans LET",
+            "prompt": "Pourquoi la formule `=LET(Q1; SOMME(B2:B4); Q2; SOMME(B5:B7); Q1 + Q2)` est-elle rejetée par Excel ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`Q1` et `Q2` correspondent à des **adresses de cellules** valides : utiliser `trim1` et `trim2` (ou `_q1`)"
+              },
+              {
+                "key": "B",
+                "label": "`LET` n'accepte qu'une seule variable"
+              },
+              {
+                "key": "C",
+                "label": "On ne peut pas utiliser `SOMME` dans `LET`"
+              },
+              {
+                "key": "D",
+                "label": "Les chiffres sont totalement interdits dans les noms `LET`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les noms comme `Q1`, `CA1`, `S1` ou `M12` entrent en collision avec les colonnes/lignes d'Excel. Préfixer par un mot explicite (`ca_t1`, `marge_nette`).",
+            "distractor_explanations": {
+              "B": "`LET` accepte jusqu'à 126 paires nom/valeur.",
+              "C": "Toute fonction Excel est utilisable dans `LET`.",
+              "D": "`trim1` est valide car la colonne `TRIM` n'existe pas (dernière colonne = `XFD`)."
+            }
+          },
+          {
+            "slug": "q-ex-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Cellules fusionnées et analyse de données",
+            "prompt": "Vrai ou Faux : Dans une table de données source destinée au tri, aux TCD, aux formules dynamiques ou à Power Query, il faut **bannir les cellules fusionnées**.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Les cellules fusionnées cassent les tris, les tableaux structurés, les formules et Power Query (pour centrer visuellement un titre de rapport, utiliser l'alignement *Centrer sur plusieurs colonnes* sans fusionner).",
+            "distractor_explanations": {
+              "faux": "Seule la 1re cellule d'une fusion conserve la valeur ; les autres deviennent vides (`NULL`)."
+            }
+          },
+          {
+            "slug": "q-ex-c02-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Syntaxe [@Colonne] en tableau structuré",
+            "prompt": "À l'intérieur d'un tableau structuré nommé `t_ventes`, que désigne `[@Quantite] * [@Prix_HT]` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La multiplication de `Quantite` par `Prix_HT` sur la **ligne courante uniquement** (intersection implicite `@`)"
+              },
+              {
+                "key": "B",
+                "label": "La somme de toute la colonne `Quantite` multipliée par toute la colonne `Prix_HT`"
+              },
+              {
+                "key": "C",
+                "label": "Une adresse e-mail"
+              },
+              {
+                "key": "D",
+                "label": "Une référence vers un autre classeur"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'arobase `@` signifie « cette ligne » : la formule reste lisible comme du français et se recopie automatiquement sur toute la hauteur du tableau.",
+            "distractor_explanations": {
+              "B": "Ce serait `SOMME(t_ventes[Quantite]) * SOMME(t_ventes[Prix_HT])`.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-ex-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Calcul via LET (taux de croissance)",
+            "prompt": "Évaluez le résultat (en %) de la formule : `=LET(ca_n1; 1000; ca_n; 1400; ecart; ca_n - ca_n1; ecart / ca_n1 * 100)`.",
+            "formula_config": {
+              "formula": "(1400 - 1000) / 1000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 40.0,
+            "explanation_correct": "`ecart = 1 400 − 1 000 = 400`. `400 / 1 000 × 100 = 40,0 %`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Règle d'hygiène n°1 : les tableaux structurés (`Ctrl + T`)",
+            "level": "Fondamentaux — Fiabilisation",
+            "explanation": "La première action à exécuter dès que vous ouvrez un jeu de données dans Excel est de le convertir en **{{terme:tableau-structure-excel|tableau structuré}}** (`Ctrl + T` ou `Ctrl + L` selon la version) et de lui donner un nom propre (`t_ventes`, `t_clients`, `t_catalogue`).\n\n**Bénéfices immédiats :** extension automatique des formules et des TCD à l'ajout de lignes, en-têtes toujours visibles au défilement, fin des plages décalées (`B2:B499` vs `D2:D500`), et préparation propre pour Power Query et VBA (`ListObject`).\n**Règles d'or :** 1 seule ligne d'en-tête unique, aucune ligne/colonne totalement vide au milieu, aucune ligne de total mélangée aux données (utiliser la case *Ligne des totaux* dédiée), et **zéro cellule fusionnée**.",
+            "linked_chapters": [
+              "mod-excel-powerquery-c03",
+              "mod-excel-powerquery-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Tableaux dynamiques (`FILTRE`, `UNIQUE`, `TRIER`) et `LET`",
+            "level": "Moderne — Excel 365 / 2021+",
+            "explanation": "Les **{{terme:formules-matricielles-dynamiques|fonctions matricielles dynamiques}}** remplacent d'anciennes macros VBA de filtrage/extraction en une ligne de formule, tandis que **{{terme:fonction-let-excel|`LET`}}** structure les calculs complexes :",
+            "code_block": {
+              "language": "excel",
+              "caption": "Extraction dynamique triée + calcul lisible avec LET (fr-FR)",
+              "code": "// 1. Liste alphabétique auto-extensible des pays actifs (saisie en F2)\n=TRIER(UNIQUE(t_ventes[Pays]))\n\n// 2. Extraire toutes les ventes B2B > 1 000 € triées par montant décroissant (3e col.)\n=TRIER(\n  FILTRE(t_ventes; (t_ventes[Segment]=\"B2B\")*(t_ventes[Montant_HT]>1000); \"Aucun résultat\");\n  3; -1\n)\n\n// 3. Formule lisible et rapide avec LET (pas de double calcul)\n=LET(\n  ca;   SOMME.SI.ENS(t_ventes[Montant_HT]; t_ventes[Pays]; F2#);\n  cout; SOMME.SI.ENS(t_ventes[Cout_HT];    t_ventes[Pays]; F2#);\n  SI(ca=0; 0; (ca - cout) / ca)\n)"
+            },
+            "linked_chapters": [
+              "mod-excel-powerquery-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Audit de classeur, validation des données et codes d'erreur",
+            "level": "Qualité — Contrôle",
+            "explanation": "Lorsqu'on hérite d'un vieux fichier Excel financier, on l'audite méthodiquement avant de modifier une cellule :\n- **Afficher toutes les formules d'un coup :** `Ctrl + \"` (ou `Formules > Afficher les formules`).\n- **Tracer les flèches :** *Repérer les antécédents* (quelles cellules alimentent celle-ci ?) et *Repérer les dépendants* (que vais-je casser si je la supprime ?).\n- **Pas à pas :** *Évaluer la formule* (décortique l'exécution parenthèse par parenthèse).\n- **Prévenir les erreurs de saisie :** *Données > Validation des données* (liste déroulante branchée sur `=F2#`, dates bornées, entiers > 0) et **code couleur conventionnel** (ex. police bleue = saisie manuelle, noire = formule locale, verte = lien vers un autre onglet).\n\n**Mémo des {{terme:audit-erreurs-excel-epars|7 codes d'erreur}} :** `#N/A` (introuvable), `#DIV/0!` (zéro au dénominateur), `#VALEUR!` (type/taille), `#REF!` (supprimé), `#NOM?` (nom/fonction inconnu), `#NOMBRE!` (calcul impossible), `#EPARS!` (débordement bloqué).",
+            "linked_chapters": [
+              "mod-excel-powerquery-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Convertir toute source en {{secret:tableau structuré (`Ctrl + T`)}} et la nommer (`t_ventes`) pour des références auto-extensibles (`[@Col]`).",
+          "Les fonctions dynamiques {{secret:`UNIQUE`, `TRIER`, `FILTRE`}} se propagent automatiquement (référencées via l'opérateur {{secret:`#`}}, ex. `F2#`).",
+          "Dans `FILTRE`, combiner les critères par {{secret:`*` (ET)}} et {{secret:`+` (OU)}} entre parenthèses.",
+          "{{secret:`LET`}} déclare des variables locales lisibles et évite de recalculer plusieurs fois une même expression (sans nommer comme une cellule ex. `Q1`).",
+          "{{secret:`#EPARS!` (`#SPILL!`)}} signale une cellule occupée bloquant une formule dynamique ; {{secret:`#REF!`}} signale une référence supprimée."
+        ],
+        "rules_to_remember": [
+          "Bannir les {{secret:cellules fusionnées}} dans toute base de données Excel.",
+          "Ne jamais masquer une erreur par `SIERREUR(...; 0)` avant d'en avoir identifié la cause réelle."
+        ],
+        "method_steps": [
+          "1. Nettoyer et convertir les plages en tableaux structurés nommés (`t_*`).",
+          "2. Construire les extractions vivantes hors tableau avec `TRIER(UNIQUE(...))` et `FILTRE`.",
+          "3. Verrouiller les entrées par Validation des données et vérifier l'absence d'erreur ou de référence circulaire."
+        ],
+        "summary_table": {
+          "headers": [
+            "Code erreur",
+            "Cause principale",
+            "Premier réflexe"
+          ],
+          "rows": [
+            [
+              "`#N/A`",
+              "{{secret:Clé absente en recherche}}",
+              "Vérifier type texte/nombre et espaces"
+            ],
+            [
+              "`#VALEUR!`",
+              "{{secret:Type ou taille de plage incompatible}}",
+              "Comparer hauteurs de plages / valeurs texte"
+            ],
+            [
+              "`#REF!`",
+              "{{secret:Colonne/ligne/onglet supprimé}}",
+              "Annuler (`Ctrl+Z`) ou restaurer la référence"
+            ],
+            [
+              "`#NOM?`",
+              "{{secret:Fonction/nom inconnu ou guillemet oublié}}",
+              "Vérifier orthographe FR/EN et guillemets"
+            ],
+            [
+              "`#EPARS!`",
+              "{{secret:Débordement dynamique bloqué}}",
+              "Vider la zone pointillée / sortir du tableau"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Plage coloriée avec bordures ≠ tableau structuré (`Ctrl + T`).",
+          "Alignement *Centrer sur plusieurs colonnes* (propre) ≠ *Fusionner et centrer* (à éviter)."
+        ],
+        "professional_expectations": "Concevoir des classeurs maintenables, auto-extensibles et auditables en quelques minutes par un collègue."
+      },
+      "memo": {
+        "title": "Mémento Excel — Tableaux dynamiques & Audit",
+        "usage_note": "Raccourcis et patrons Excel 365 / 2021+.",
+        "formulas_or_rules": [
+          "ET dans FILTRE : (cond1)*(cond2)  |  OU dans FILTRE : (cond1)+(cond2)",
+          "Plage propagée : =F2# (valable aussi dans Validation des données > Liste)",
+          "Centrer sans fusionner : Ctrl+1 > Alignement > Horizontal > Centrer sur plusieurs colonnes"
+        ],
+        "procedures_checklists": [
+          "Audit d'un classeur repris : [1] Chercher les références circulaires → [2] `Ctrl+F` sur `#` (dans Valeurs) pour lister toutes les erreurs → [3] Vérifier les liens externes rompus → [4] Repérer les nombres saisis « en dur » au milieu des formules."
+        ],
+        "thresholds_deadlines": [
+          "Convention financière courante : police **bleue** = hypothèse saisie, **noire** = formule même onglet, **verte** = lien autre onglet."
+        ],
+        "decision_table": {
+          "headers": [
+            "Objectif",
+            "Outil Excel"
+          ],
+          "rows": [
+            [
+              "Liste déroulante qui se met à jour seule",
+              "Validation des données → `=F2#` (sur `TRIER(UNIQUE(...))`)"
+            ],
+            [
+              "Extraire le Top 5 des clients dynamiquement",
+              "`=PRENDRE(TRIER(t_clients; 3; -1); 5)` (ou `FILTRE` + `GRANDE.VALEUR`)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-ex-c02-guided",
+          "title": "Exercice guidé — Combiner `FILTRE` avec `ET` et `OU`",
+          "enonce": "Écrivez la formule `FILTRE` sur `t_ventes` qui extrait toutes les lignes **validées** (`Statut = \"Validée\"`) provenant de **France OU de Belgique** (`Pays`), avec le message `\"Aucune vente\"` si le résultat est vide.",
+          "hints": [
+            "Indice 1 : Encadrez le `OU` (`+`) dans une paire de parenthèses avant de multiplier par le `ET` (`*`)."
+          ],
+          "expected_method": "`(Statut=\"Validée\") * ((Pays=\"FR\") + (Pays=\"BE\"))`.",
+          "detailed_correction": "`=FILTRE(t_ventes; (t_ventes[Statut]=\"Validée\")*((t_ventes[Pays]=\"FR\")+(t_ventes[Pays]=\"BE\")); \"Aucune vente\")`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-ex-c02-auto",
+          "title": "Exercice autonome — Refactoriser une formule répétitive avec `LET`",
+          "enonce": "Simplifiez avec `LET` cette formule qui appelle 3 fois `RECHERCHEX` : `=SI(RECHERCHEX(A2;t_p[SKU];t_p[Stock];0)=0; \"Rupture\"; SI(RECHERCHEX(A2;t_p[SKU];t_p[Stock];0)<10; \"Critique\"; \"OK (\"&RECHERCHEX(A2;t_p[SKU];t_p[Stock];0)&\")\"))`.",
+          "detailed_correction": "`=LET(stk; RECHERCHEX(A2; t_p[SKU]; t_p[Stock]; 0); SI(stk=0; \"Rupture\"; SI(stk<10; \"Critique\"; \"OK (\"&stk&\")\")))` — 1 seul appel au lieu de 3 et lecture immédiate."
+        },
+        "off_app_tp": {
+          "slug": "tp-ex-c02-mini-explorateur",
+          "title": "TP Hors-Appli — Créer un écran de recherche dynamique sans macro (`FILTRE` + `UNIQUE`)",
+          "tools_required": [
+            "Excel 365 / 2021+ (ou Google Sheets)"
+          ],
+          "dataset_filename": "novashop_commandes_500.xlsx",
+          "business_brief": "Créez un onglet `Recherche` permettant à Karim Benali de choisir une **Catégorie** et un **Statut** via deux listes déroulantes auto-extensibles (`TRIER(UNIQUE(...))`), et d'afficher instantanément la liste triée des commandes correspondantes + 3 KPI en haut (`Nb`, `CA HT`, `Marge %` via `LET`).",
+          "deliverables": [
+            "1. Un onglet `Listes` masquable alimentant les validations de données (`#`).",
+            "2. Un onglet `Recherche` 100 % dynamique sans une seule ligne de VBA."
+          ],
+          "audit_checklist": [
+            "Les deux filtres gèrent le choix `\"Toutes\"` (ex. `(Cat=G1)+(G1=\"Toutes\")`).",
+            "Aucun `#EPARS!` ni cellule fusionnée dans les zones de données."
+          ],
+          "solution_code": "=TRIER(FILTRE(t_cmd; ((t_cmd[Categorie]=$B$2)+($B$2=\"Toutes\"))*((t_cmd[Statut]=$D$2)+($D$2=\"Toutes\")); \"Aucun dossier\"); 5; -1)",
+          "storytelling_restitution": "Beaucoup de demandes métiers de « petit outil de recherche VBA » se résolvent aujourd'hui en 5 minutes avec `FILTRE` + Validation des données — plus fiable et immédiatement compatible Excel Web."
+        }
+      }
+    },
+    {
+      "slug": "mod-excel-powerquery-c03",
+      "code": "Chapitre 3",
+      "title": "Analyse multidimensionnelle : Tableaux Croisés Dynamiques (TCD), champs calculés et segments",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Excel (PivotTables, Calculated Fields, Slicers, Timelines, Data Model).",
+      "introduction": {
+        "position_dans_module": "Module Excel avancé / Chapitre 3 — Explorer instantanément des dizaines de milliers de lignes par glisser-déposer grâce aux Tableaux Croisés Dynamiques (TCD), tout en maîtrisant les pièges d'actualisation, de champs calculés et de comptage distinct.",
+        "objectives": [
+          "Construire et configurer un TCD propre à partir d'un tableau structuré (4 zones : Filtres, Colonnes, Lignes, Valeurs).",
+          "Exploiter l'onglet *Afficher les valeurs* (`% du total général`, `% du total de la colonne`, `Différence en % par rapport à` N-1) et les regroupements temporels ou par tranches numériques.",
+          "Créer un **champ calculé** exact (et comprendre quand un champ calculé classique est faux → passer au Modèle de données / DAX).",
+          "Connecter des **segments (*Slicers*)** et chronologies à plusieurs TCD simultanément pour bâtir un mini-dashboard Excel."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : Tableaux structurés (`Ctrl + T`) et interdiction des cellules fusionnées."
+        ],
+        "utilite_pratique_et_metier": "Le TCD est l'outil n°1 d'exploration ad-hoc en entreprise : en 30 secondes, il remplace une batterie de `SOMME.SI.ENS`, détecte des anomalies (fautes d'orthographe sur les catégories, dates hors plage) et produit une synthèse interactive pour un manager.",
+        "plan": [
+          "1. Anatomie d'un TCD, actualisation et regroupements (dates / tranches)",
+          "2. *Afficher les valeurs* (`%`, cumuls, variations) et comptage distinct",
+          "3. Champs calculés (et leurs limites) + segments (*Slicers*) multi-TCD"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "tableau-croise-dynamique-tcd",
+          "term": "Tableau Croisé Dynamique (TCD / PivotTable)",
+          "en": "PivotTable",
+          "simple_definition": "Outil interactif d'Excel qui regroupe, somme, compte et croise une table de données par simple glisser-déposer sans écrire de formule — l'équivalent visuel d'un `GROUP BY` SQL.",
+          "technical_definition": "Objet analytique adossé à un **cache mémoire interne** (le *Pivot Cache*) qu'il faut **actualiser manuellement** (`Ctrl + Alt + F5` ou *Données > Actualiser tout*) après modification des données sources. Organisé en 4 zones : `Lignes`, `Colonnes`, `Valeurs` (agrégations `Somme`, `Nombre`, `Moyenne`...) et `Filtres`.",
+          "example": "Glisser `Categorie` en Lignes, `Annee` en Colonnes et `Montant_HT` en Valeurs produit instantanément le comparatif annuel par catégorie.",
+          "confusion_a_eviter": "Penser qu'un TCD se met à jour automatiquement dès qu'on modifie une cellule source comme une formule `=SOMME()` : oublier d'*Actualiser tout* avant d'envoyer un fichier est un piège très courant !"
+        },
+        {
+          "slug": "afficher-les-valeurs-tcd",
+          "term": "Afficher les valeurs (calculs relatifs TCD)",
+          "en": "Show Values As (PivotTable)",
+          "simple_definition": "Option qui transforme une somme brute en pourcentage (part du total, poids dans la colonne), en cumul progressif ou en taux de croissance vs le mois ou l'année précédente.",
+          "technical_definition": "Accessible via *Clic droit sur une valeur > Afficher les valeurs*. Permet notamment : **`% du total général`**, **`% du total de la colonne`** (structure du mix sur chaque période), **`% du total de la ligne`**, **`Résultat cumulé par`** (YTD / Pareto cumulé), **`Différence en % par rapport à`** (`(Précédent)` pour MoM/YoY) et **`Classer du plus grand au plus petit`**.",
+          "example": "Mettre deux fois `Montant_HT` dans `Valeurs` : la 1re en `€` bruts, la 2e en `% du total de la colonne` pour montrer à la fois le volume et la part de marché interne de chaque catégorie.",
+          "confusion_a_eviter": "Confondre `% du total de la colonne` (chaque colonne somme à 100 %) et `% du total de la ligne` (chaque ligne somme à 100 %)."
+        },
+        {
+          "slug": "champ-calcule-tcd",
+          "term": "Champ calculé TCD",
+          "en": "PivotTable Calculated Field",
+          "simple_definition": "Nouvelle formule créée directement dans le TCD (ex. `= Marge_HT / CA_HT`) qui **fait d'abord la somme** de chaque colonne puis applique l'opération — évitant ainsi les moyennes de pourcentages fausses.",
+          "technical_definition": "Dans un TCD standard, un champ calculé évalue toujours son expression sur les **sommes agrégées** du contexte courant (`SUM(A) / SUM(B)`). C'est exact pour un **ratio** (`Marge / CA`), mais **faux pour un produit ligne à ligne** (`= Quantite * Prix_Unitaire` calculerait `SUM(Quantite) * SUM(Prix_Unitaire)` !). Les produits ligne à ligne se calculent dans la table source (ou via une mesure DAX `SUMX` dans le Modèle de données).",
+          "example": "Champ calculé `Taux_Marge = Marge_HT / CA_HT` sur `(100 € CA, 50 € marge)` et `(300 € CA, 60 € marge)` renvoie `(50 + 60) / (100 + 300) =` **27,5 %** (exact !).",
+          "confusion_a_eviter": "Ne jamais créer un champ calculé `CA = Quantite * Prix_Unitaire` dans un TCD classique : le total serait catastrophiquement gonflé !"
+        },
+        {
+          "slug": "segments-slicers-chronologie",
+          "term": "Segments (*Slicers*) et chronologies",
+          "en": "Slicers & Timelines",
+          "simple_definition": "Boutons de filtre visuels et interactifs qu'on peut relier à plusieurs TCD et graphiques en même temps pour piloter tout un onglet de synthèse en un clic.",
+          "technical_definition": "Objets graphiques reliés au cache pivot (*Clic droit sur le segment > Connexions de rapport* pour cocher plusieurs TCD partageant la même source). La **Chronologie** (*Timeline*) offre un curseur dédié aux colonnes de **vraies dates** (filtrage par années, trimestres, mois ou jours).",
+          "example": "Un segment `Segment (B2B / B2C)` et un segment `Pays` placés à gauche de l'onglet `Dashboard` filtrent simultanément 3 TCD et 2 graphiques croisés dynamiques.",
+          "confusion_a_eviter": "Oublier de désactiver l'option *Ajuster automatiquement la largeur des colonnes lors de la mise à jour* dans les options du TCD : chaque clic sur un segment déformerait toute la mise en page du dashboard."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-excel-powerquery-c03",
+        "title": "Quiz d'audit — TCD, Champs calculés & Segments",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-ex-c03-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Piège du champ calculé produit (Quantite * Prix)",
+            "prompt": "Une table source a deux lignes : `(Quantite=2, Prix=10 €)` et `(Quantite=3, Prix=20 €)` (vrai CA = `20 + 60 = 80 €`). Vous créez un **champ calculé TCD** `= Quantite * Prix` au lieu d'une colonne source. Qu'affiche le **Total général** du TCD ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**150 €** (`(2+3) × (10+20) = 5 × 30` : un champ calculé somme *d'abord* puis multiplie !)"
+              },
+              {
+                "key": "B",
+                "label": "80 €"
+              },
+              {
+                "key": "C",
+                "label": "60 €"
+              },
+              {
+                "key": "D",
+                "label": "Une erreur `#VALEUR!`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un champ calculé TCD est parfait pour un **ratio** (`Marge / CA`), mais ne doit jamais faire un **produit** ligne à ligne (`Quantite * Prix` se calcule dans le tableau structuré source, Power Query ou DAX `SUMX`).",
+            "distractor_explanations": {
+              "B": "Excel n'itère pas ligne par ligne dans un champ calculé classique.",
+              "C": "Faux.",
+              "D": "C'est une erreur silencieuse sans alerte !"
+            }
+          },
+          {
+            "slug": "q-ex-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Champ calculé ratio (Taux de marge exact)",
+            "prompt": "Une catégorie contient deux lignes : Produit A (`CA = 100 €`, `Marge = 50 €`) et Produit B (`CA = 300 €`, `Marge = 60 €`). Quelle valeur (en %, arrondie à 0,1 % près) renvoie le **champ calculé TCD** `= Marge / CA` au niveau de la catégorie ?",
+            "formula_config": {
+              "formula": "(50 + 60) / (100 + 300) * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 27.5,
+            "explanation_correct": "Somme des marges / Somme des CA = `110 / 400 × 100 = 27,5 %` (exactement pondéré, contrairement à la moyenne naïve `(50 % + 20 %) / 2 = 35 %`)."
+          },
+          {
+            "slug": "q-ex-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi le TCD propose Nombre au lieu de Somme",
+            "prompt": "Lorsque vous glissez la colonne `Montant_HT` dans la zone `Valeurs` d'un TCD, Excel choisit spontanément **`Nombre de Montant_HT`** au lieu de **`Somme de Montant_HT`**. Que cela révèle-t-il presque toujours ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La colonne contient au moins une **cellule vide**, du **texte** (ex. `'N/A'` ou point décimal `.` au lieu de `,`) ou une erreur"
+              },
+              {
+                "key": "B",
+                "label": "Excel a un bug de licence"
+              },
+              {
+                "key": "C",
+                "label": "Le total dépasse 10 000 €"
+              },
+              {
+                "key": "D",
+                "label": "La table comporte trop de colonnes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est un excellent signal d'audit qualité : dès qu'une colonne censée être numérique contient une valeur non numérique ou vide, le TCD bascule sur `Nombre` par défaut.",
+            "distractor_explanations": {
+              "B": "Comportement natif documenté d'Excel.",
+              "C": "Excel somme sans souci des milliards.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-ex-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Obtenir Total distinct (COUNT DISTINCT) dans un TCD",
+            "prompt": "Dans un TCD standard Excel, l'agrégation **`Total distinct`** (équivalent de `COUNT(DISTINCT client_id)` en SQL) est absente par défaut. Comment la débloquer ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "En cochant **« Ajouter ces données au modèle de données »** lors de la création du TCD"
+              },
+              {
+                "key": "B",
+                "label": "En triant la colonne par ordre alphabétique"
+              },
+              {
+                "key": "C",
+                "label": "En changeant le thème de couleur du TCD"
+              },
+              {
+                "key": "D",
+                "label": "C'est impossible dans Excel"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Activer le Modèle de données (moteur Power Pivot / OLAP interne) ajoute *Total distinct* tout en bas des *Paramètres des champs de valeurs*.",
+            "distractor_explanations": {
+              "B": "Le tri ne débloque pas l'agrégation distincte.",
+              "C": "Pure mise en forme.",
+              "D": "Possible depuis Excel 2013 via le Modèle de données."
+            }
+          },
+          {
+            "slug": "q-ex-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Actualisation du Pivot Cache",
+            "prompt": "Vrai ou Faux : Après avoir modifié un montant dans le tableau source `t_ventes`, un TCD se recalcule toujours instantanément sans avoir besoin de l'actualiser (`Ctrl + Alt + F5`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Un TCD lit son cache mémoire interne : il faut cliquer sur **Actualiser tout** (`Ctrl + Alt + F5`) ou cocher *Actualiser les données lors de l'ouverture du fichier*.",
+            "distractor_explanations": {
+              "vrai": "Oublier d'actualiser le TCD est une des erreurs de reporting les plus fréquentes."
+            }
+          },
+          {
+            "slug": "q-ex-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Relier un segment à plusieurs TCD",
+            "prompt": "Comment faire pour qu'un seul **segment (*Slicer*)** `Pays` filtre simultanément **3 TCD** différents basés sur `t_ventes` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Clic droit sur le segment → **Connexions de rapport** → cocher les 3 TCD"
+              },
+              {
+                "key": "B",
+                "label": "Fusionner les 3 TCD dans la même cellule"
+              },
+              {
+                "key": "C",
+                "label": "Copier-coller 3 fois le segment"
+              },
+              {
+                "key": "D",
+                "label": "Écrire un `RECHERCHEX`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Tant que les TCD partagent la même source (ou le même Modèle de données), un même segment les pilote tous en un clic.",
+            "distractor_explanations": {
+              "B": "Impossible (erreur de chevauchement de TCD).",
+              "C": "Créerait 3 filtres redondants.",
+              "D": "Inutile."
+            }
+          },
+          {
+            "slug": "q-ex-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Impossible de grouper des dates",
+            "prompt": "Dans un TCD, vous faites clic droit → *Grouper* sur `Date_Commande` pour regrouper par Mois et Trimestre, mais Excel répond **« Impossible de grouper cette sélection »**. Quelle est la cause ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La colonne contient au moins une **date stockée en texte** (ex. format US non reconnu) ou une **cellule vide**"
+              },
+              {
+                "key": "B",
+                "label": "Il y a plus de 12 mois dans la table"
+              },
+              {
+                "key": "C",
+                "label": "Le format de police n'est pas Arial"
+              },
+              {
+                "key": "D",
+                "label": "Le TCD ne peut grouper que les nombres entiers"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Pour qu'Excel regroupe une colonne temporelle, 100 % des valeurs doivent être de vraies dates numériques Excel (aucun texte ni blanc).",
+            "distractor_explanations": {
+              "B": "Un TCD groupe facilement plusieurs années.",
+              "C": "Sans rapport.",
+              "D": "Un TCD groupe dates, heures et tranches numériques (ex. âges par pas de 10)."
+            }
+          },
+          {
+            "slug": "q-ex-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Lecture d'un % du total de la colonne",
+            "prompt": "Dans un TCD croisant `Catégorie` (lignes) × `Trimestre` (colonnes), le T1 affiche un total de `900 €`, dont `270 €` pour la catégorie `Tech`. Quelle valeur affiche l'option **`% du total de la colonne`** pour `(Tech, T1)` (en %) ?",
+            "formula_config": {
+              "formula": "270 / 900 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 30.0,
+            "explanation_correct": "`270 / 900 × 100 = 30,0 %` (le poids de `Tech` dans les ventes du T1)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Construire un TCD propre et maîtriser les regroupements",
+            "level": "Fondamentaux — Exploration",
+            "explanation": "Un **{{terme:tableau-croise-dynamique-tcd|Tableau Croisé Dynamique (TCD)}}** se crée toujours depuis un **tableau structuré** (`t_ventes` → *Insertion > Tableau croisé dynamique*). Réglez trois options de confort dès le départ :\n1. **Disposition :** *Création > Disposition du rapport > Afficher sous forme tabulaire* (colonnes séparées lisibles au lieu d'un seul bloc indenté).\n2. **Stabilité visuelle :** *Options du TCD > décocher « Ajuster automatiquement la largeur des colonnes lors de la mise à jour »*.\n3. **Actualisation :** cocher *Actualiser les données lors de l'ouverture du fichier* (et utiliser le raccourci **`Ctrl + Alt + F5`** pendant le travail).\n\n**Regroupements express (clic droit > Grouper) :** sur une vraie colonne de **dates** (Années + Trimestres + Mois), ou sur une variable **numérique** (ex. paniers par tranches de `50 €` : `0–50`, `50–100`, `100–150` → histogramme de distribution en 10 secondes !).",
+            "linked_chapters": [
+              "mod-excel-powerquery-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. *Afficher les valeurs* et comptage distinct (`COUNT DISTINCT`)",
+            "level": "Pratique — Analyses avancées",
+            "explanation": "Vous pouvez glisser **le même champ numérique plusieurs fois** dans `Valeurs` et appliquer **{{terme:afficher-les-valeurs-tcd|*Afficher les valeurs*}}** :",
+            "table": {
+              "title": "Les 5 calculs relatifs TCD les plus utiles",
+              "headers": [
+                "Option *Afficher les valeurs*",
+                "Question métier éclairée",
+                "Équivalent SQL"
+              ],
+              "rows": [
+                [
+                  "`% du total de la colonne`",
+                  "Quel est le mix produit de chaque mois ?",
+                  "`ca / SUM(ca) OVER (PARTITION BY mois)`"
+                ],
+                [
+                  "`Différence en % par rapport à (Précédent)`",
+                  "Croissance MoM ou YoY (%)",
+                  "`(ca - LAG(ca)) / LAG(ca)`"
+                ],
+                [
+                  "`Résultat cumulé par (Mois)`",
+                  "CA cumulé progressif (YTD)",
+                  "`SUM(ca) OVER (ORDER BY mois)`"
+                ],
+                [
+                  "`% du résultat cumulé par`",
+                  "Courbe de Pareto / 80–20",
+                  "Cumul / Total global"
+                ],
+                [
+                  "`Classer du plus grand au plus petit`",
+                  "Rang du produit dans la période",
+                  "`RANK() OVER (ORDER BY ca DESC)`"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Pour compter des **clients uniques** ou **commandes uniques** (et non des lignes), cochez impérativement *« Ajouter ces données au modèle de données »* à la création du TCD, puis choisissez **Total distinct**."
+            ],
+            "linked_chapters": [
+              "mod-excel-powerquery-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Champs calculés et mini-dashboard par segments (*Slicers*)",
+            "level": "Pratique — Restitution",
+            "explanation": "Un **{{terme:champ-calcule-tcd|champ calculé TCD}}** (`Analyse du TCD > Champs, éléments et jeux > Champ calculé`) évalue toujours la formule sur les **sommes agrégées** : **oui** pour les ratios (`= Marge_HT / CA_HT`, `= (Reel - Budget) / Budget`), **non** pour les produits ligne à ligne (`= Quantite * Prix`, à calculer dans la source ou Power Query).\n\nAssemblez ensuite 2 à 4 TCD + graphiques croisés dynamiques (en masquant les gros boutons gris de champ via *Boutons de champ > Masquer tout*) sur un onglet `Synthese`, et pilotez-les conjointement avec 2 ou 3 **{{terme:segments-slicers-chronologie|segments (*Slicers*)}}** (et une **Chronologie** sur les dates) reliés par *Connexions de rapport*.",
+            "linked_chapters": [
+              "mod-excel-powerquery-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Un {{secret:TCD}} lit un cache mémoire : toujours l'actualiser ({{secret:`Ctrl + Alt + F5`}}) après modification des données sources.",
+          "Débloquer le comptage unique ({{secret:`Total distinct`}}) en cochant {{secret:« Ajouter ces données au modèle de données »}}.",
+          "Un {{secret:champ calculé TCD}} somme *d'abord* puis calcule : exact pour un {{secret:ratio (`Marge / CA`)}}, **faux** pour un {{secret:produit (`Qte * Prix`)}}.",
+          "Utiliser {{secret:*Afficher les valeurs*}} pour produire sans formule mix (`% colonne`), variations (`Différence en %`), cumuls et Pareto.",
+          "Relier un {{secret:segment (*Slicer*)}} à plusieurs TCD via *Clic droit > {{secret:Connexions de rapport}}*."
+        ],
+        "rules_to_remember": [
+          "Si un champ numérique passe en `Nombre` au lieu de `Somme` ou refuse de se grouper, auditer immédiatement {{secret:textes cachés et cellules vides}}.",
+          "Découpler la largeur des colonnes (décocher l'ajustement auto) pour garder un dashboard stable au clic."
+        ],
+        "method_steps": [
+          "1. Créer le TCD depuis un tableau structuré (+ cocher Modèle de données si `Total distinct` requis).",
+          "2. Passer en forme tabulaire, ajouter valeurs brutes + calculs relatifs (`%`, MoM) + champ calculé ratio.",
+          "3. Connecter graphiques épurés, segments et chronologie sur l'onglet de restitution."
+        ],
+        "summary_table": {
+          "headers": [
+            "Calcul souhaité",
+            "Où le créer ?"
+          ],
+          "rows": [
+            [
+              "`Montant_HT = Quantite * Prix_HT`",
+              "{{secret:Tableau structuré source / Power Query (jamais champ calculé TCD)}}"
+            ],
+            [
+              "`Taux_Marge = Marge_HT / CA_HT`",
+              "{{secret:Champ calculé TCD (ou mesure DAX)}}"
+            ],
+            [
+              "Variation MoM / `% du total colonne`",
+              "{{secret:Option *Afficher les valeurs* du TCD}}"
+            ],
+            [
+              "Clients uniques (`COUNT DISTINCT`)",
+              "{{secret:TCD sur Modèle de données → *Total distinct*}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "TCD rafraîchi (cache à jour) ≠ formules Excel (recalcul automatique immédiat).",
+          "Chronologie (réservée aux vraies dates) ≠ Segment (pour catégories/textes/années)."
+        ],
+        "professional_expectations": "Monter en quelques minutes une synthèse TCD propre, exacte sur les ratios/distincts et interactive sans macro."
+      },
+      "memo": {
+        "title": "Mémento Excel — TCD & Segments",
+        "usage_note": "Réglages essentiels pour des TCD propres et fiables.",
+        "formulas_or_rules": [
+          "Actualiser tous les TCD et requêtes Power Query : Ctrl + Alt + F5",
+          "Ratio exact : Champ calculé = Marge_HT / CA_HT  (SIERREUR(Marge_HT/CA_HT; 0))",
+          "Double-clic sur n'importe quel chiffre d'un TCD = extrait le détail des lignes (Drill-down)"
+        ],
+        "procedures_checklists": [
+          "Préparation esthétique d'un graphique TCD : [1] Masquer tous les boutons de champ → [2] Supprimer légende inutile si 1 série → [3] Formater nombres en `k€` sans décimales superflues → [4] Rédiger un titre déclaratif."
+        ],
+        "thresholds_deadlines": [
+          "Pour référencer une cellule de TCD sans générer un long `LIREDONNEESTABCROISDYNAMIQUE`, tapez directement l'adresse (ex. `=C5`) ou désactivez l'option *Générer LireDonneesTabCroisDynamique*."
+        ],
+        "decision_table": {
+          "headers": [
+            "Symptôme TCD",
+            "Cause probable"
+          ],
+          "rows": [
+            [
+              "`Nombre` par défaut sur un montant",
+              "Cellule vide ou texte caché dans la colonne"
+            ],
+            [
+              "« Impossible de grouper » sur une date",
+              "Date en texte ou cellule vide"
+            ],
+            [
+              "Total de `Qte * Prix` anormalement énorme",
+              "Produit mis en champ calculé au lieu de la source"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-ex-c03-guided",
+          "title": "Exercice guidé — Analyser le mix et la croissance d'un TCD",
+          "enonce": "Vous créez un TCD sur `t_ventes` avec `Mois` en Lignes et `Montant_HT` en Valeurs. Comment ajouter en 3 clics : (1) la variation en % par rapport au mois précédent, (2) le cumul annuel progressif, (3) le nombre de **commandes uniques** sachant que `t_ventes` est au grain « ligne d'article » ?",
+          "hints": [
+            "Indice 1 : Glissez `Montant_HT` **3 fois** dans `Valeurs` (1 brut + 2 *Afficher les valeurs*)."
+          ],
+          "expected_method": "Duplication champ Valeurs + Modèle de données pour distinct.",
+          "detailed_correction": "(1) 2e `Montant_HT` → *Afficher les valeurs > Différence en % par rapport à* → Champ `Mois`, Élément `(Précédent)`. (2) 3e `Montant_HT` → *Afficher les valeurs > Résultat cumulé par* → `Mois`. (3) Recréer/cocher *Ajouter au modèle de données* → glisser `Numero_Commande` → *Paramètres > Total distinct*."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-ex-c03-auto",
+          "title": "Exercice autonome — Détecter un faux champ calculé",
+          "enonce": "Dans un TCD de 3 lignes : `(Q=4, P=5)`, `(Q=2, P=10)`, `(Q=4, P=15)`. Calculez (1) le vrai CA total, et (2) le total faux affiché par un champ calculé TCD `= Q * P`.",
+          "detailed_correction": "(1) **Vrai CA :** `20 + 20 + 60 =` **100 €**. (2) **Champ calculé faux :** `(4+2+4) × (5+10+15) = 10 × 30 =` **300 €** (multiplié par 3 !)."
+        },
+        "off_app_tp": {
+          "slug": "tp-ex-c03-dashboard-tcd",
+          "title": "TP Hors-Appli — Dashboard interactif 3 TCD + Segments + Chronologie",
+          "tools_required": [
+            "Excel (Windows / Mac)"
+          ],
+          "dataset_filename": "novashop_ventes_annuelles.xlsx",
+          "business_brief": "Construisez sur un seul onglet un mini-dashboard commercial contenant : (TCD 1) CA HT, Marge HT et champ calculé `Taux_Marge %` par Catégorie ; (TCD 2) Évolution mensuelle du CA + variation MoM % ; (TCD 3) Distribution des paniers groupés par tranches de 50 € — le tout piloté par 2 segments (`Segment`, `Canal`) et 1 chronologie (`Date`).",
+          "deliverables": [
+            "1. Un classeur `.xlsx` avec onglet `Data` (tableau structuré), `TCD` et `Dashboard`."
+          ],
+          "audit_checklist": [
+            "Les 2 segments pilotent bien les 3 TCD simultanément (*Connexions de rapport*).",
+            "Option d'ajustement auto de largeur désactivée."
+          ],
+          "solution_code": "Champ calculé Taux_Marge : =SIERREUR(Marge_HT / CA_HT; 0)\nActualisation globale    : Ctrl + Alt + F5",
+          "storytelling_restitution": "Placer les 3 KPI globaux en haut, le graphique mensuel au centre et les segments en colonne fixe à gauche permet une lecture en moins de 5 secondes en réunion commerciale."
+        }
+      }
+    },
+    {
+      "slug": "mod-excel-powerquery-c04",
+      "code": "Chapitre 4",
+      "title": "Power Query (ETL bureautique) : multi-fichiers, encodages CSV, dépivotage (*Unpivot*) et langage M",
+      "order": 4,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Power Query & langage M (Power Query Formula Language), commun à Excel et Power BI Desktop.",
+      "introduction": {
+        "position_dans_module": "Module Excel avancé / Chapitre 4 — Découvrir l'arme la plus rentable d'Excel (et directement transférable à Power BI) : **Power Query**, un véritable moteur ETL sans code (et scriptable en langage M) qui enregistre et rejoue vos nettoyages en un clic.",
+        "objectives": [
+          "Connecter Power Query à un **dossier complet** de fichiers CSV/Excel hétérogènes pour les empiler automatiquement.",
+          "Résoudre proprement les pièges d'import CSV : encodage (`UTF-8 65001` vs `Windows-1252`), séparateur de colonnes (`;` vs `,`) et paramètres régionaux décimaux (`.` vs `,`).",
+          "Passer d'un tableau large (*wide*, ex. 12 colonnes `Jan..Déc`) à une table analytique longue (*tidy*) via **Dépivoter les autres colonnes** (*Unpivot Other Columns*).",
+          "Combiner des tables (Ajouter = `UNION ALL`, Fusionner = `JOIN`) et lire un script de base en **langage M** (`let ... in`)."
+        ],
+        "prerequisites": [
+          "Chapitres 2 et 3 : Tableaux structurés et TCD.",
+          "Module SQL (Chapitre 2) : Analogie `JOIN` / `UNION ALL` (un plus)."
+        ],
+        "utilite_pratique_et_metier": "Tout ce que vous apprenez dans Power Query sur Excel est **strictement identique** dans Power BI Desktop. Une tâche de consolidation mensuelle prenant 3 heures de copier-coller manuel tombe souvent à **5 secondes** (un clic sur *Actualiser tout*) sans une ligne de VBA.",
+        "plan": [
+          "1. Architecture ETL de Power Query, encodages CSV et connecteur Dossier",
+          "2. Transformations clés : *Unpivot*, nettoyage texte, Fusionner (`JOIN`) et Ajouter (`UNION ALL`)",
+          "3. Lire/ajuster le langage M (`let ... in`) + TP synthèse 12 exports mensuels"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "power-query-etl",
+          "term": "Power Query (ETL natif Excel & Power BI)",
+          "en": "Power Query (Get & Transform)",
+          "simple_definition": "Atelier intégré dans *Données > Récupérer et transformer* qui enregistre chaque clic de nettoyage sous forme d'étapes rejouables automatiquement à chaque nouvel export.",
+          "technical_definition": "Moteur ETL (*Extract, Transform, Load*) non destructif (il ne modifie **jamais** les fichiers sources). Il peut charger le résultat vers une feuille Excel (tableau structuré), **en connexion uniquement** (tables intermédiaires sans alourdir le fichier) ou directement dans le **Modèle de données** (contourne la limite de 1 048 576 lignes d'une feuille Excel).",
+          "example": "Déposer `ventes_2026_13.csv` (ou `2027_01.csv`) dans le dossier surveillé, cliquer sur *Actualiser tout* (`Ctrl + Alt + F5`) : nettoyage, typage, consolidation et TCD se mettent à jour automatiquement.",
+          "confusion_a_eviter": "Ne pas oublier de supprimer ou vérifier l'étape automatique *Type modifié* générée par Power Query si elle code en dur des noms de colonnes qui changent chaque mois."
+        },
+        {
+          "slug": "depivoter-unpivot-tidy",
+          "term": "Dépivoter les autres colonnes (*Unpivot*)",
+          "en": "Unpivot Other Columns (Wide → Tidy)",
+          "simple_definition": "Transformer un tableau « humain » étalé en largeur (`Produit | Jan | Fév | ... | Déc`) en une vraie base analytique verticale (`Produit | Mois | Montant`) exploitable par TCD et Power BI.",
+          "technical_definition": "Équivalent exact de `pd.melt()` en Python Pandas. Toujours sélectionner les **colonnes fixes d'identifiant** (ex. `SKU`, `Categorie`) puis cliquer sur **Dépivoter les *autres* colonnes** (`Table.UnpivotOtherColumns`) — ainsi, quand la colonne `Jan_2027` apparaîtra l'an prochain, elle sera automatiquement dépivotée sans casser la requête.",
+          "example": "Un budget de **500 produits × 12 colonnes mensuelles** (`Jan` à `Déc`) devient après dépivotage une table propre de **`500 × 12 = 6 000 lignes`** et seulement 3 colonnes (`Produit`, `Mois`, `Budget_HT`).",
+          "confusion_a_eviter": "Cliquer sur *Dépivoter les colonnes* (en sélectionnant `Jan..Déc`) code en dur les 12 noms dans le script M et ignore tout nouveau mois ajouté."
+        },
+        {
+          "slug": "fusionner-vs-ajouter-pq",
+          "term": "Fusionner (*Merge*) vs Ajouter (*Append*)",
+          "en": "Merge Queries vs Append Queries",
+          "simple_definition": "**Ajouter** empile des tables l'une sous l'autre (`UNION ALL` SQL) ; **Fusionner** croise deux tables côte à côte via une clé commune (`JOIN` SQL / `RECHERCHEX`).",
+          "technical_definition": "**Ajouter (`Table.Combine`)** associe les colonnes par **nom exact** (sensible à la casse ! `montant` ≠ `Montant` créera deux colonnes séparées pleines de `null`). **Fusionner (`Table.NestedJoin`)** propose les 6 types de jointures : *Externe gauche* (`LEFT`), *Externe droite* (`RIGHT`), *Externe complète* (`FULL`), *Interne* (`INNER`), *Anti gauche* et *Anti droite* (parfait pour isoler les orphelins).",
+          "example": "Ajouter `ventes_S1` et `ventes_S2` ; puis Fusionner (externe gauche) avec `t_catalogue` sur `SKU` et développer uniquement `Categorie` et `Cout_HT`.",
+          "confusion_a_eviter": "Après une *Fusion* en externe gauche, si la clé droite contient des doublons, le développement de la colonne `[Table]` **multiplie les lignes** (même fan-trap qu'en SQL !)."
+        },
+        {
+          "slug": "langage-m-powerquery",
+          "term": "Langage M (Power Query Formula Language)",
+          "en": "M Language (`let ... in`)",
+          "simple_definition": "Code fonctionnel généré automatiquement en coulisses par Power Query (visible dans *Éditeur avancé*), où chaque étape porte un nom et prend comme entrée l'étape précédente.",
+          "technical_definition": "Langage fonctionnel **strictement sensible à la casse** (`Table.SelectRows`, `each`, `if ... then ... else` en minuscules, **indexation commençant à `0`**). Structuré en bloc `let Etape1 = ..., Etape2 = ...(Etape1) in Etape2`. Les noms d'étapes contenant espaces ou accents sont entourés de `#\"...\"`.",
+          "example": "Modifier le chemin d'un dossier en dur dans `Source = Folder.Files(p_CheminDossier)` via un **paramètre** Power Query rend le classeur portable sur le PC de n'importe quel collègue.",
+          "confusion_a_eviter": "Confondre **langage M** (exécuté au *chargement / rafraîchissement* dans Power Query pour préparer les tables) et **langage DAX** (exécuté *à la volée* au clic utilisateur pour calculer des mesures dynamiques)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-excel-powerquery-c04",
+        "title": "Quiz d'audit — Power Query, CSV, Unpivot & M",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-ex-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Encodage CSV cassé (mojibake)",
+            "prompt": "Lors de l'import d'un export CSV dans Power Query, le mot `Catégorie` s'affiche **`CatÃ©gorie`** (`Ã©` à la place de `é`). Quel réglage corriger immédiatement dans l'étape source ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Passer l'*Origine du fichier* (encodage) en **`65001 : Unicode (UTF-8)`**"
+              },
+              {
+                "key": "B",
+                "label": "Changer la police de caractères d'Excel en Calibri"
+              },
+              {
+                "key": "C",
+                "label": "Passer le séparateur de `;` à Tabulation"
+              },
+              {
+                "key": "D",
+                "label": "Trier la colonne de Z à A"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`Ã©` est la signature typique d'un fichier encodé en **UTF-8** lu par erreur comme du **Windows-1252 / Latin-1**.",
+            "distractor_explanations": {
+              "B": "Ne corrige pas les octets lus.",
+              "C": "Le séparateur découpe les colonnes, pas les accents.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-ex-c04-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Point décimal US sur un Excel français",
+            "prompt": "Un CSV américain contient des montants avec un **point décimal** (`125.50`) et des dates `MM/DD/YYYY` (`03/25/2026`). Sur un Excel configuré en français, comment typer proprement ces colonnes sans casser les valeurs ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Clic droit sur l'icône de type → **Utiliser les paramètres régionaux…** → choisir *Nombre décimal / Date* avec la locale **`Anglais (États-Unis)`**"
+              },
+              {
+                "key": "B",
+                "label": "Laisser en format Texte pour le TCD"
+              },
+              {
+                "key": "C",
+                "label": "Appliquer directement le type *Date* français"
+              },
+              {
+                "key": "D",
+                "label": "Corriger les 50 000 cellules à la main"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`Table.TransformColumnTypes(..., \"en-US\")` interprète fiablement le point décimal et le format `MM/JJ/AAAA` puis stocke une vraie valeur numérique/date indépendante de la langue du PC.",
+            "distractor_explanations": {
+              "B": "Empêche toute somme ou regroupement temporel.",
+              "C": "Produit `Error` sur `03/25/2026` et **inverse silencieusement** `03/04/2026` (4 mars lu comme 3 avril !).",
+              "D": "Non reproductible."
+            }
+          },
+          {
+            "slug": "q-ex-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Volumétrie après Dépivotage (Unpivot)",
+            "prompt": "Un fichier budget contient **500 lignes** (1 par produit) et **12 colonnes mensuelles** (`Jan` à `Déc`). Après *Dépivoter les autres colonnes* sur `Produit`, combien de lignes contient la table longue obtenue *(en supposant aucune cellule `null`)* ?",
+            "formula_config": {
+              "formula": "500 * 12",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 6000,
+            "explanation_correct": "500 produits × 12 mois = **6 000 lignes** *(note : Power Query supprime automatiquement les lignes dont la valeur dépivotée est `null`)*."
+          },
+          {
+            "slug": "q-ex-c04-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Dépivoter vs Dépivoter les AUTRES colonnes",
+            "prompt": "Sur un tableau `SKU | Categorie | 2026_01 | 2026_02 | 2026_03` auquel un nouveau mois (`2026_04`) s'ajoutera chaque mois, quelle commande garantit que les futurs mois seront **automatiquement** dépivotés ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sélectionner `SKU` et `Categorie` → **Dépivoter les *autres* colonnes** (`Table.UnpivotOtherColumns`)"
+              },
+              {
+                "key": "B",
+                "label": "Sélectionner `2026_01..2026_03` → *Dépivoter les colonnes*"
+              },
+              {
+                "key": "C",
+                "label": "Transposer tout le tableau"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer les colonnes de mois"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`Table.UnpivotOtherColumns` ancre uniquement les colonnes d'identifiants fixes (`SKU`, `Categorie`) : tout nouveau mois ajouté à droite est absorbé automatiquement.",
+            "distractor_explanations": {
+              "B": "Fige la liste `{\"2026_01\", \"2026_02\", \"2026_03\"}` dans le code M : `2026_04` restera une colonne à part.",
+              "C": "Mélange en-têtes et valeurs.",
+              "D": "Détruit les montants."
+            }
+          },
+          {
+            "slug": "q-ex-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Sensibilité à la casse lors d'un Append",
+            "prompt": "En empilant (`Ajouter` / *Append*) deux CSV dans Power Query, le fichier 1 a une colonne **`Montant_HT`** et le fichier 2 a **`montant_ht`** (en minuscules). Que fait Power Query ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il crée **deux colonnes distinctes** (`Montant_HT` et `montant_ht`) à moitié remplies de `null`, car Power Query / M est **sensible à la casse**"
+              },
+              {
+                "key": "B",
+                "label": "Il fusionne toujours les deux automatiquement"
+              },
+              {
+                "key": "C",
+                "label": "Il supprime le fichier 2"
+              },
+              {
+                "key": "D",
+                "label": "Il additionne les deux colonnes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toujours harmoniser les en-têtes (ex. `Table.TransformColumnNames(..., Text.Lower)` et `Text.Trim`) dans la fonction de transformation *avant* l'empilement.",
+            "distractor_explanations": {
+              "B": "Contrairement à Excel/DAX (insensibles à la casse), **M est strictement sensible à la casse**.",
+              "C": "Il ne supprime pas le fichier.",
+              "D": "Il juxtapose les colonnes sans les additionner."
+            }
+          },
+          {
+            "slug": "q-ex-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Différence langage M vs DAX",
+            "prompt": "Quelle différence distingue le **langage M** du **langage DAX** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**M** transforme et prépare les tables lors de l'import (Power Query) ; **DAX** calcule des mesures dynamiques à la volée selon les filtres du rapport"
+              },
+              {
+                "key": "B",
+                "label": "M ne marche que dans Excel et DAX ne marche que dans Python"
+              },
+              {
+                "key": "C",
+                "label": "Ce sont deux synonymes du même langage"
+              },
+              {
+                "key": "D",
+                "label": "DAX sert à lire les encodages UTF-8"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Schéma mental simple : **M = en cuisine** (laver, couper, assembler avant le service) ; **DAX = en salle** (calculer à la demande selon les segments cochés).",
+            "distractor_explanations": {
+              "B": "Tous deux sont natifs d'Excel (Power Query / Power Pivot) et de Power BI.",
+              "C": "Syntaxes et moteurs totalement distincts.",
+              "D": "C'est le rôle de Power Query / M."
+            }
+          },
+          {
+            "slug": "q-ex-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Caractère non destructif & chargement connexion uniquement",
+            "prompt": "Vrai ou Faux : Charger une requête intermédiaire Power Query en **« Connexion uniquement »** (ou vers le Modèle de données) permet d'alléger fortement le classeur Excel et de dépasser la limite de 1 048 576 lignes d'une feuille.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Inutile d'écrire sur une feuille des tables brutes intermédiaires ou des millions de lignes : seul le Modèle de données compressé (VertiPaq) alimente alors les TCD.",
+            "distractor_explanations": {
+              "faux": "C'est l'une des bonnes pratiques majeures de performance sur Excel."
+            }
+          },
+          {
+            "slug": "q-ex-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Audit d'un écart Réel vs Budget (TP)",
+            "prompt": "Après consolidation Power Query de 4 trimestres (`12 000 €`, `14 500 €`, `11 000 €`, `16 500 €`), vous comparez le total annuel réel à un budget de `50 000 €`. Quel est l'écart en % par rapport au budget (`(Réel − Budget) / Budget × 100`) ?",
+            "formula_config": {
+              "formula": "((12000 + 14500 + 11000 + 16500) - 50000) / 50000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 8.0,
+            "explanation_correct": "Réel = `54 000 €`. `(54 000 − 50 000) / 50 000 × 100 = +8,0 %`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Connecter un dossier et régler les pièges CSV (encodage & locale)",
+            "level": "Fondamentaux — ETL Bureautique",
+            "explanation": "**{{terme:power-query-etl|Power Query}}** (*Données > Récupérer des données > À partir d'un fichier > À partir d'un dossier*) est l'outil idéal pour remplacer définitivement les copier-coller mensuels. Lorsqu'un dossier contient 12 fichiers `ventes_2026_01.csv` … `ventes_2026_12.csv`, Power Query génère une requête d'exemple qu'il applique à chaque fichier puis empile tout (en conservant la colonne `Source.Name`, précieuse pour tracer de quel mois vient une ligne !).\n\n**Les 3 réglages CSV à vérifier systématiquement :**\n1. **Encodage :** `65001 : Unicode (UTF-8)` (corrige les `Ã©`, `Ã `, `â‚¬`) ou `1252 : Europe occidentale` pour les vieux exports Windows.\n2. **Délimiteur :** point-virgule `;` (CSV français) vs virgule `,` (CSV international).\n3. **Paramètres régionaux (Locale) :** utiliser *Modifier le type > Avec les paramètres régionaux* (`en-US` si point décimal `125.50` et date `MM/DD/YYYY`).",
+            "linked_chapters": [
+              "mod-excel-powerquery-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Transformations reines : *Unpivot*, nettoyage, Fusionner et Ajouter",
+            "level": "Pratique — Mise en forme analytique",
+            "explanation": "- **Nettoyage texte express :** *Supprimer les espaces* (`TRIM` — début/fin) + *Épurer* (`CLEAN` — retours ligne/caractères non imprimables) + *Remplacer* l'espace insécable `#(00A0)` si issu d'un copier-coller web.\n- **{{terme:depivoter-unpivot-tidy|Dépivoter les autres colonnes}} :** sélectionnez les colonnes d'identifiants fixes → clic droit → *Dépivoter les autres colonnes*.\n- **{{terme:fusionner-vs-ajouter-pq|Fusionner vs Ajouter}} :**\n  - *Ajouter* = empiler verticalement (`UNION ALL` SQL) — **attention à la casse des en-têtes** !\n  - *Fusionner* = joindre horizontalement (`JOIN` SQL : gauche, interne, complète, **anti gauche** pour trouver les anomalies).",
+            "table": {
+              "title": "Équivalences directes SQL ↔ Pandas ↔ Power Query",
+              "headers": [
+                "Opération",
+                "SQL",
+                "Python Pandas",
+                "Power Query"
+              ],
+              "rows": [
+                [
+                  "Filtrer lignes",
+                  "`WHERE`",
+                  "`df[cond]`",
+                  "Filtrer les lignes"
+                ],
+                [
+                  "Grouper / agréger",
+                  "`GROUP BY`",
+                  "`df.groupby().agg()`",
+                  "Regrouper par"
+                ],
+                [
+                  "Joindre tables",
+                  "`LEFT / INNER JOIN`",
+                  "`df.merge(..., how=)`",
+                  "Fusionner les requêtes"
+                ],
+                [
+                  "Empiler tables",
+                  "`UNION ALL`",
+                  "`pd.concat()`",
+                  "Ajouter les requêtes"
+                ],
+                [
+                  "Large → Long",
+                  "`UNPIVOT`",
+                  "`pd.melt()`",
+                  "Dépivoter les autres colonnes"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-excel-powerquery-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Lire et paramétrer un script en langage M (`let ... in`)",
+            "level": "Avancé — Automatisation propre",
+            "explanation": "Sans devenir développeur **{{terme:langage-m-powerquery|langage M}}**, ouvrir *Accueil > Éditeur avancé* vous permet de rendre une requête portable (remplacer un chemin `C:\\Users\\Dupont\\...` par un paramètre `p_Dossier`) et de normaliser dynamiquement les en-têtes :",
+            "code_block": {
+              "language": "powerquery",
+              "caption": "Exemple de script M commenté (nettoyage & typage UTF-8 / locale en-US)",
+              "code": "let\n    // 1. Lire le CSV depuis un paramètre (zéro chemin en dur !)\n    Source = Csv.Document(\n        File.Contents(p_Dossier & \"\\ventes_2026_01.csv\"),\n        [Delimiter=\";\", Encoding=65001, QuoteStyle=QuoteStyle.None]\n    ),\n    Entetes = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),\n    // 2. Normaliser les noms de colonnes (minuscules + trim) contre les bugs d'Append\n    NomsPropres = Table.TransformColumnNames(Entetes, each Text.Lower(Text.Trim(_))),\n    // 3. Nettoyer et typer avec locale explicite (en-US pour point décimal)\n    Types = Table.TransformColumnTypes(\n        NomsPropres,\n        { {\"date_cmd\", type date}, {\"montant_ht\", type number} },\n        \"en-US\"\n    ),\n    // 4. Exclure les lignes annulées\n    Filtre = Table.SelectRows(Types, each [statut] <> \"annulee\" and [montant_ht] <> null)\nin\n    Filtre"
+            },
+            "pitfalls": [
+              "Rappel sur les dossiers : filtrez d'abord `[Extension] = \".csv\"` et `not Text.StartsWith([Name], \"~$\")` pour éviter qu'un fichier Excel temporaire ouvert (`~$budget.xlsx`) ne fasse planter le rafraîchissement !"
+            ],
+            "linked_chapters": [
+              "mod-excel-powerquery-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:Power Query}} est un moteur ETL non destructif identique dans {{secret:Excel et Power BI}}, rafraîchi en un clic (`Ctrl + Alt + F5`).",
+          "Un texte `CatÃ©gorie` signale un fichier {{secret:UTF-8 (`65001`)}} lu avec un mauvais encodage ; utiliser les {{secret:paramètres régionaux}} (`en-US`) pour les points décimaux et dates US.",
+          "Privilégier {{secret:Dépivoter les *autres* colonnes}} (`Table.UnpivotOtherColumns`) pour absorber automatiquement les futurs mois.",
+          "Dans Power Query / M, {{secret:Ajouter = `UNION ALL`}}, {{secret:Fusionner = `JOIN`}}, et la {{secret:casse des noms est stricte}} (`Montant` ≠ `montant`).",
+          "Charger les requêtes intermédiaires en {{secret:Connexion uniquement}} et externaliser les chemins dans un {{secret:paramètre}}."
+        ],
+        "rules_to_remember": [
+          "Toujours filtrer `not Text.StartsWith([Name], \"~$\")` lorsqu'on connecte un dossier contenant des fichiers Excel.",
+          "{{secret:M}} prépare les données au rafraîchissement ; {{secret:DAX}} calcule les mesures dynamiques au clic utilisateur."
+        ],
+        "method_steps": [
+          "1. Stocker le chemin du dossier dans un paramètre (ou une cellule nommée du classeur).",
+          "2. Fixer encodage UTF-8, filtrer les fichiers valides, normaliser la casse des en-têtes et dépivoter si besoin.",
+          "3. Typer avec la locale explicite, charger vers le Modèle de données et brancher les TCD."
+        ],
+        "summary_table": {
+          "headers": [
+            "Fonctionnalité PQ",
+            "Fonction M générée",
+            "Point clé"
+          ],
+          "rows": [
+            [
+              "Lire un dossier",
+              "{{secret:`Folder.Files(...)`}}",
+              "Filtrer extension et exclure `~$`"
+            ],
+            [
+              "Dépivoter les autres col.",
+              "{{secret:`Table.UnpivotOtherColumns`}}",
+              "Résiste aux nouveaux mois ajoutés"
+            ],
+            [
+              "Empiler des tables",
+              "{{secret:`Table.Combine`}}",
+              "Uniformiser la casse des en-têtes avant"
+            ],
+            [
+              "Joindre deux tables",
+              "{{secret:`Table.NestedJoin`}}",
+              "Vérifier l'unicité droite (anti fan-trap)"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "*Dépivoter les colonnes* (noms figés en dur) ≠ *Dépivoter les autres colonnes* (dynamique).",
+          "Langage M (sensible à la casse, index base 0) ≠ formules Excel / DAX (insensibles à la casse, index base 1)."
+        ],
+        "professional_expectations": "Remplacer les consolidations manuelles mensuelles par un pipeline Power Query paramétré, propre et portable."
+      },
+      "memo": {
+        "title": "Mémento Power Query & Langage M",
+        "usage_note": "Référence rapide commune Excel & Power BI Desktop.",
+        "formulas_or_rules": [
+          "UTF-8 = code 65001  |  Windows-1252 (ANSI FR) = code 1252",
+          "Structure M : let Etape1 = ..., Etape2 = ...(Etape1) in Etape2",
+          "Condition M (sensible à la casse !) : if [montant] > 100 then \"Haut\" else \"Bas\"",
+          "Nettoyer noms de col. : Table.TransformColumnNames(etape, each Text.Lower(Text.Trim(_)))"
+        ],
+        "procedures_checklists": [
+          "Checklist anti-panne Connecteur Dossier : [1] Chemin paramétré (pas `C:\\Users\\Moi\\`) ? → [2] Filtre `Extension = .csv` (en minuscules) ? → [3] Exclusion des fichiers temporaires `~$` ? → [4] Type modifié placé *après* l'empilement avec locale explicite ?"
+        ],
+        "thresholds_deadlines": [
+          "Une feuille Excel plafonne à 1 048 576 lignes ; le Modèle de données alimenté par Power Query gère couramment plusieurs millions de lignes selon la RAM."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin de transformation Excel",
+            "Premier outil à choisir"
+          ],
+          "rows": [
+            [
+              "Nettoyer, fusionner, dépivoter des CSV/Excel mensuels",
+              "**Power Query** (plus simple et maintenable que VBA)"
+            ],
+            [
+              "Piloter des fenêtres, exporter 50 PDF nommés, interagir avec Outlook",
+              "**VBA** (module suivant `mod-vba-excel`)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-ex-c04-guided",
+          "title": "Exercice guidé — Corriger 3 bugs dans un code M",
+          "enonce": "Corrigez les 3 erreurs de ce bloc M : `IF [Statut] = \"Payee\" THEN [Montant] ELSE 0` sachant aussi que `Source` contenait la colonne `statut` en minuscules et que `[Montant]` est encore en type texte.",
+          "hints": [
+            "Indice 1 : En langage M, `if`, `then`, `else` et les noms de colonnes sont strictement sensibles à la casse."
+          ],
+          "expected_method": "Casse mots-clés M + casse colonne + typage préalable.",
+          "detailed_correction": "1. Typer d'abord `[montant]` en `type number`. 2. Écrire en minuscules strictes : `if [statut] = \"Payee\" then [montant] else 0`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-ex-c04-auto",
+          "title": "Exercice autonome — Rendre un chemin de dossier dynamique sans paramètre manuel",
+          "enonce": "Comment lire le chemin d'un dossier saisi dans la cellule `B2` (tableau structuré `t_config` d'une ligne, colonne `Chemin`) depuis Power Query ?",
+          "detailed_correction": "Dans Power Query, créer une requête `p_Dossier` : `let Source = Excel.CurrentWorkbook(){[Name=\"t_config\"]}[Content], Valeur = Source{0}[Chemin] in Valeur` *(note : en M, `{0}` désigne la **1re ligne** car l'index démarre à 0 !)*."
+        },
+        "off_app_tp": {
+          "slug": "tp-ex-c04-consolidation-12-csv",
+          "title": "TP Hors-Appli (Synthèse Module Excel) — Consolider 12 exports mensuels hétérogènes via Power Query",
+          "tools_required": [
+            "Excel (Power Query + TCD + Segments)"
+          ],
+          "dataset_filename": "dossier_ventes_novashop_12_mois.zip",
+          "business_brief": "Un dossier contient 12 fichiers mensuels (`ventes_2026_01.csv` à `2026_12.csv`) encodés en UTF-8 avec 2 pièges réalistes (accents, colonnes en casse différente et montants décimaux avec `.`), plus un fichier `budget_2026_wide.xlsx` au format large (`Categorie | Jan | ... | Déc`). Automatisez la consolidation complète en un clic.",
+          "deliverables": [
+            "1. Une cellule de configuration `Chemin_Dossier` lue dynamiquement par Power Query.",
+            "2. Une requête `Ventes_Consolidees` empilant les 12 CSV nettoyés (doublons et commandes annulées exclus) chargée dans le Modèle de données.",
+            "3. Une requête `Budget_Long` dépivotée (`Table.UnpivotOtherColumns`).",
+            "4. Un onglet `Dashboard` affichant Réel vs Budget par Catégorie et Mois (`Écart €`, `Écart %`) piloté par segments."
+          ],
+          "audit_checklist": [
+            "Ajouter un 13e fichier test (`ventes_2027_01.csv`) puis `Ctrl + Alt + F5` l'intègre sans aucune retouche de formule.",
+            "Zéro `Ã©` et zéro erreur `Error` dans les requêtes Power Query."
+          ],
+          "solution_code": "// Normalisation des en-têtes avant empilement + dépivotage budget\nNomsPropres = Table.TransformColumnNames(Entetes, each Text.Lower(Text.Trim(_)))\nBudgetLong  = Table.UnpivotOtherColumns(BudgetSource, {\"categorie\"}, \"mois\", \"budget_ht\")",
+          "storytelling_restitution": "En remplaçant 12 copier-coller mensuels (~3 h/mois) par un pipeline Power Query rafraîchi en quelques secondes, la clôture commerciale gagne en rapidité, en traçabilité (`Source.Name`) et élimine les erreurs de recopie."
+        }
+      }
+    }
+  ]
+}

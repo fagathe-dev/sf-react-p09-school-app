@@ -1,0 +1,2522 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "business-analyst",
+    "data-analyst",
+    "data-engineer"
+  ],
+  "module_slug": "mod-sql-analytique",
+  "module_code": "Module DA3 / BA5 / DE3",
+  "module_title": "SQL Analytique & Extraction de données",
+  "statut": "obligatoire",
+  "pole": "Fondamentaux Data & Architecture",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, catalogue de 4 200 références, base PostgreSQL / export SQLite pour les TP)",
+    "project_context": "Interrogation analytique des ventes, de la marge par catégorie, de la rétention client et des anomalies de facturation en SQL standard (compatible PostgreSQL 16+ et SQLite 3.39+).",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Acquisition — Croissance MoM et Top produits)",
+      "Karim Benali (Responsable Relation Client — Clients dormants et réachat)",
+      "Sophie Laurent (Directrice Administrative et Financière — Exactitude CA et marges)",
+      "Thomas Girard (Lead Data Engineer — Qualité, lisibilité et garde-fous des requêtes)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-sql-analytique-c01",
+      "code": "Chapitre 1",
+      "title": "Filtrage, opérateurs logiques, ordre d'exécution et gestion stricte des valeurs NULL",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Norme ISO/IEC 9075 (SQL:2023), documentation officielle PostgreSQL (Conditional Expressions & Three-Valued Logic) et SQLite.",
+      "introduction": {
+        "position_dans_module": "Module SQL Analytique / Chapitre 1 — Poser des bases fiables d'extraction et neutraliser dès le départ la première source de résultats silencieusement faux en SQL : la logique trivaluée de `NULL`.",
+        "objectives": [
+          "Maîtriser les opérateurs de filtrage (`WHERE`, `AND`/`OR`, `IN`, `BETWEEN`, `LIKE`/`ILIKE`) et la priorité des parenthèses.",
+          "Expliquer la logique trivaluée de SQL (`TRUE`, `FALSE`, `UNKNOWN`) et pourquoi `col = NULL` et `col <> 'X'` excluent les valeurs manquantes.",
+          "Utiliser `IS NULL`, `IS DISTINCT FROM`, `COALESCE()` et `NULLIF()` (notamment contre la division par zéro).",
+          "Distinguer l'ordre d'écriture d'une requête SQL de son ordre réel d'exécution logique par le moteur."
+        ],
+        "prerequisites": [
+          "Module Modélisation (Chapitre 1) : Notion de table, colonne, type de données et clé primaire."
+        ],
+        "utilite_pratique_et_metier": "Un simple filtre `WHERE statut <> 'annulee'` écrit sans vérifier la présence de `NULL` écarte silencieusement toutes les commandes dont le statut n'est pas renseigné. Maîtriser `NULL` et l'ordre d'exécution évite la majorité des bugs d'extraction.",
+        "plan": [
+          "1. Filtrage rigoureux : opérateurs, parenthèses et pièges de `BETWEEN` / `LIKE`",
+          "2. Logique trivaluée (`NULL`), `COALESCE()` et `NULLIF()`",
+          "3. Ordre d'écriture vs ordre réel d'exécution logique en SQL"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "logique-trivaluee-null",
+          "term": "Logique trivaluée et valeur `NULL`",
+          "en": "Three-Valued Logic (3VL) & NULL",
+          "simple_definition": "En SQL, `NULL` ne signifie ni zéro ni texte vide : il signifie « valeur inconnue ou absente ». Toute comparaison classique avec `NULL` (`=`, `<>`, `<`) renvoie « Inconnu » (`UNKNOWN`), et `WHERE` ne conserve que ce qui est « Vrai » (`TRUE`).",
+          "technical_definition": "Modèle booléen à trois états (`TRUE`, `FALSE`, `UNKNOWN`) défini par la norme SQL. Les expressions `NULL = NULL` et `NULL <> 'annulee'` s'évaluent à `UNKNOWN` (filtrées hors du `WHERE`). Pour tester explicitement l'absence de valeur, on utilise `IS NULL`, `IS NOT NULL` ou l'opérateur sûr `IS DISTINCT FROM`.",
+          "example": "Sur 5 lignes `(100, 200, NULL, 300, NULL)`, `WHERE montant <> 200` renvoie seulement **2 lignes** (`100` et `300`), pas 4 ! Pour inclure les `NULL`, écrire `WHERE montant <> 200 OR montant IS NULL` (ou `WHERE montant IS DISTINCT FROM 200`).",
+          "confusion_a_eviter": "Ne jamais écrire `WHERE date_annulation = NULL` : cette requête est syntaxiquement acceptée mais renvoie **0 ligne** !"
+        },
+        {
+          "slug": "coalesce-nullif",
+          "term": "`COALESCE()` et `NULLIF()`",
+          "en": "COALESCE & NULLIF Functions",
+          "simple_definition": "`COALESCE(a, b, 0)` renvoie la première valeur non vide de la liste ; `NULLIF(a, b)` transforme `a` en `NULL` s'il est égal à `b` (idéal pour empêcher une division par zéro).",
+          "technical_definition": "Fonctions conditionnelles SQL standard (portables PostgreSQL, MySQL, SQLite, BigQuery, Snowflake). `COALESCE` remplace avantageusement les fonctions propriétaires (`IFNULL` MySQL, `NVL` Oracle). `NULLIF(denominateur, 0)` renvoie `NULL` lorsque le dénominateur vaut `0`, évitant le crash arithmétique de la requête.",
+          "example": "`SELECT ROUND(marge_ht * 100.0 / NULLIF(ca_ht, 0), 1) AS taux_marge_pct` renvoie `NULL` au lieu de planter si `ca_ht = 0`.",
+          "confusion_a_eviter": "Ne pas remplacer aveuglément `NULL` par `0` avant un `AVG()` : `AVG(COALESCE(note, 0))` fait chuter artificiellement la moyenne en comptant les non-répondants comme des zéros."
+        },
+        {
+          "slug": "operateurs-filtrage-like-in",
+          "term": "Opérateurs de filtrage (`IN`, `BETWEEN`, `LIKE`/`ILIKE`)",
+          "en": "SQL Filtering Operators",
+          "simple_definition": "Raccourcis lisibles pour filtrer une liste de valeurs (`IN`), une plage bornes incluses (`BETWEEN`) ou un motif de texte (`LIKE` avec `%` et `_`).",
+          "technical_definition": "`IN ('a', 'b')` équivaut à une disjonction d'égalités. `BETWEEN x AND y` est **toujours inclusif** (`>= x AND <= y`), ce qui crée un piège classique sur les colonnes horodatées (`TIMESTAMP`). `LIKE` utilise `%` (0 à N caractères) et `_` (exactement 1 caractère) ; il est sensible à la casse sur PostgreSQL (utiliser `ILIKE` ou `LOWER(col) LIKE ...`).",
+          "example": "Pour tout janvier 2026 sur un `TIMESTAMP`, préférer `date_cmd >= '2026-01-01' AND date_cmd < '2026-02-01'` plutôt que `BETWEEN '2026-01-01' AND '2026-01-31'` (qui rate les commandes passées le 31 janvier après 00h00:00 !).",
+          "confusion_a_eviter": "Oublier les parenthèses quand on mélange `AND` et `OR` : en SQL, **`AND` est prioritaire sur `OR`** (comme `×` sur `+`)."
+        },
+        {
+          "slug": "ordre-execution-logique-sql",
+          "term": "Ordre d'exécution logique d'une requête SQL",
+          "en": "Logical Query Processing Order",
+          "simple_definition": "Un moteur SQL ne lit pas votre requête de haut en bas : même si vous écrivez `SELECT` en premier, il commence par `FROM` et `WHERE` — c'est pourquoi un alias créé dans `SELECT` n'est généralement pas reconnu dans `WHERE`.",
+          "technical_definition": "Séquence conceptuelle d'évaluation : **(1) `FROM` / `JOIN` → (2) `WHERE` → (3) `GROUP BY` → (4) `HAVING` → (5) `SELECT` (et fonctions de fenêtrage) → (6) `DISTINCT` → (7) `ORDER BY` → (8) `LIMIT` / `OFFSET`**. *(Note : certains moteurs comme DuckDB ou BigQuery offrent des tolérances d'alias, mais la norme stricte PostgreSQL impose cet ordre.)*",
+          "example": "Écrire `SELECT qte * prix AS total FROM lignes WHERE total > 100` échoue sur PostgreSQL car `WHERE` s'exécute *avant* `SELECT`. Il faut répéter `qte * prix > 100` ou encapsuler dans une CTE.",
+          "confusion_a_eviter": "Confondre ordre d'**écriture** (`SELECT ... FROM ... WHERE`) et ordre d'**exécution logique** (`FROM ... WHERE ... SELECT`)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-sql-analytique-c01",
+        "title": "Quiz d'audit — Filtrage, NULL & Ordre d'exécution",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-sql-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Piège <> avec des NULL",
+            "prompt": "Une table `test_null` contient 5 lignes dont la colonne `montant` vaut : `100`, `200`, `NULL`, `300`, `NULL`. Combien de lignes renvoie `SELECT COUNT(*) FROM test_null WHERE montant <> 200;` ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT COUNT(*)\nFROM test_null\nWHERE montant <> 200;"
+            },
+            "formula_config": {
+              "formula": "non_null_diff",
+              "variables": {
+                "non_null_diff": 2
+              },
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 2,
+            "explanation_correct": "Seules `100` et `300` renvoient `TRUE`. Les deux `NULL` renvoient `UNKNOWN` et sont exclus par `WHERE` !"
+          },
+          {
+            "slug": "q-sql-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Protection division par zéro",
+            "prompt": "Quelle expression SQL standard protège proprement le calcul d'un taux de marge contre une **division par zéro** lorsque `ca_ht = 0` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`marge_ht / NULLIF(ca_ht, 0)`"
+              },
+              {
+                "key": "B",
+                "label": "`marge_ht / COALESCE(ca_ht, 0)`"
+              },
+              {
+                "key": "C",
+                "label": "`NULLIF(marge_ht, 0) / ca_ht`"
+              },
+              {
+                "key": "D",
+                "label": "`marge_ht / (ca_ht = 0)`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`NULLIF(ca_ht, 0)` renvoie `NULL` quand `ca_ht` vaut `0` ; en SQL, diviser par `NULL` renvoie proprement `NULL` sans erreur.",
+            "distractor_explanations": {
+              "B": "C'est le piège inverse : `COALESCE(ca_ht, 0)` *crée* un zéro quand `ca_ht` est `NULL` et provoque le crash !",
+              "C": "Laisse le zéro au dénominateur.",
+              "D": "Expression booléenne invalide / provoque une division par 0 ou 1."
+            }
+          },
+          {
+            "slug": "q-sql-c01-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Priorité AND vs OR",
+            "prompt": "Examinez cette requête censée retourner uniquement les commandes **validées** des clients **FR ou BE**. Quel bug contient-elle ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT *\nFROM commandes\nWHERE pays = 'FR' OR pays = 'BE'\n  AND statut = 'validee';"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "`AND` étant prioritaire sur `OR`, elle renvoie TOUTES les commandes FR (même annulées !) et les commandes BE validées"
+              },
+              {
+                "key": "B",
+                "label": "Elle renvoie 0 ligne car `OR` et `AND` sont incompatibles"
+              },
+              {
+                "key": "C",
+                "label": "Elle supprime les commandes BE"
+              },
+              {
+                "key": "D",
+                "label": "Aucun bug, SQL évalue toujours strictement de gauche à droite"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "SQL lit `pays = 'FR' OR (pays = 'BE' AND statut = 'validee')`. Corriger avec des parenthèses `(pays = 'FR' OR pays = 'BE')` ou mieux : `pays IN ('FR', 'BE') AND statut = 'validee'`.",
+            "distractor_explanations": {
+              "B": "Ils se combinent très bien avec des parenthèses.",
+              "C": "Les commandes BE validées sont bien renvoyées.",
+              "D": "`AND` a toujours une priorité supérieure à `OR`."
+            }
+          },
+          {
+            "slug": "q-sql-c01-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Piège BETWEEN sur un TIMESTAMP",
+            "prompt": "La colonne `commandee_le` est de type `TIMESTAMP` (date + heure). Une commande passée le `2026-01-31 14:35:00` est-elle incluse par `WHERE commandee_le BETWEEN '2026-01-01' AND '2026-01-31'` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Non, car `'2026-01-31'` est implicitement interprété comme `'2026-01-31 00:00:00'` : toute la journée du 31 janvier après minuit est exclue"
+              },
+              {
+                "key": "B",
+                "label": "Oui, jusqu'à `23:59:59.999999` automatiquement"
+              },
+              {
+                "key": "C",
+                "label": "Uniquement le 1er février"
+              },
+              {
+                "key": "D",
+                "label": "SQL interdit `BETWEEN` sur les dates"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Bonne pratique universelle (intervalle semi-ouvert) : `WHERE commandee_le >= '2026-01-01' AND commandee_le < '2026-02-01'`, fiable même avec les microsecondes et compatible avec les index.",
+            "distractor_explanations": {
+              "B": "Piège classique qui fait perdre jusqu'à 3 % du CA mensuel !",
+              "C": "Le 1er février est hors borne.",
+              "D": "`BETWEEN` fonctionne sur les dates/timestamps, mais est risqué avec l'heure."
+            }
+          },
+          {
+            "slug": "q-sql-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ordre d'exécution logique SQL",
+            "prompt": "Quel est le bon ordre d'exécution logique (simplifié) d'une requête SQL ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`FROM / JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`"
+              },
+              {
+                "key": "B",
+                "label": "`SELECT` → `FROM` → `WHERE` → `GROUP BY` → `ORDER BY`"
+              },
+              {
+                "key": "C",
+                "label": "`WHERE` → `SELECT` → `FROM` → `HAVING` → `LIMIT`"
+              },
+              {
+                "key": "D",
+                "label": "`LIMIT` → `FROM` → `ORDER BY` → `SELECT`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est cet ordre qui explique pourquoi `WHERE` ne voit pas les alias de `SELECT`, alors qu'`ORDER BY` les voit.",
+            "distractor_explanations": {
+              "B": "C'est l'ordre d'**écriture**, pas d'exécution logique.",
+              "C": "Impossible de filtrer `WHERE` avant d'identifier la table dans `FROM`.",
+              "D": "`LIMIT` s'applique *après* le tri `ORDER BY`."
+            }
+          },
+          {
+            "slug": "q-sql-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Test d'égalité avec NULL",
+            "prompt": "Vrai ou Faux : Pour récupérer les clients sans numéro de téléphone, il faut écrire `WHERE telephone = NULL`.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Il faut écrire `WHERE telephone IS NULL` (et pour inclure aussi les chaînes vides : `WHERE NULLIF(TRIM(telephone), '') IS NULL`).",
+            "distractor_explanations": {
+              "vrai": "`telephone = NULL` renvoie toujours `UNKNOWN`, donc 0 résultat."
+            }
+          },
+          {
+            "slug": "q-sql-c01-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Impact de COALESCE(col, 0) sur AVG()",
+            "prompt": "Sur la table `test_null` contenant 5 valeurs : `100`, `200`, `NULL`, `300`, `NULL`, que renvoie `SELECT AVG(COALESCE(montant, 0)) FROM test_null;` (alors que `AVG(montant)` renvoie `200`) ?",
+            "formula_config": {
+              "formula": "(100 + 200 + 0 + 300 + 0) / 5",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 120.0,
+            "explanation_correct": "`COALESCE` transforme les deux `NULL` en `0`, divisant la somme `600` par `5` (= **120**) au lieu de `3` (= **200**). Toujours choisir selon le sens métier !"
+          },
+          {
+            "slug": "q-sql-c01-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Portabilité et nettoyage chaînes vides",
+            "prompt": "La colonne `code_postal` contient parfois `NULL`, parfois `''` (chaîne vide) et parfois `'   '` (espaces). Quelle condition détecte **les trois cas** en une seule expression propre ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`WHERE NULLIF(TRIM(code_postal), '') IS NULL`"
+              },
+              {
+                "key": "B",
+                "label": "`WHERE code_postal IS NULL`"
+              },
+              {
+                "key": "C",
+                "label": "`WHERE code_postal = ''`"
+              },
+              {
+                "key": "D",
+                "label": "`WHERE COALESCE(code_postal, '75000') = ''`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`TRIM()` retire les espaces (`'   '` → `''`), `NULLIF(..., '')` convertit `''` en `NULL`, et `IS NULL` capture l'ensemble.",
+            "distractor_explanations": {
+              "B": "Rate `''` et `'   '`.",
+              "C": "Rate `NULL` et `'   '` (selon la collation).",
+              "D": "Remplace `NULL` par `'75000'`, donc ne les détecte pas."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Filtrage rigoureux : `WHERE`, parenthèses et plages de dates",
+            "level": "Fondamentaux — Extraction",
+            "explanation": "La clause `WHERE` filtre les lignes *une par une* avant toute agrégation. Maîtriser les **{{terme:operateurs-filtrage-like-in|opérateurs de filtrage (`IN`, `BETWEEN`, `LIKE`)}}** repose sur trois réflexes anti-bugs :\n1. **Parenthéser tout mélange `AND` / `OR` :** `AND` est prioritaire sur `OR`. Encore plus lisible : remplacer une série de `OR` sur la même colonne par `IN (...)`.\n2. **Utiliser un intervalle semi-ouvert pour les dates horodatées (`TIMESTAMP`) :** écrivez `date_cmd >= '2026-01-01' AND date_cmd < '2026-02-01'` au lieu de `BETWEEN` (qui rate souvent la dernière journée) et évitez d'envelopper la colonne dans une fonction (`WHERE YEAR(date_cmd) = 2026`), ce qui empêche fréquemment le moteur d'utiliser un index (requête *non-SARGable*).\n3. **Connaître les jokers de `LIKE` :** `%` = n'importe quelle suite de 0 à N caractères ; `_` = exactement 1 caractère. Attention à la casse sur PostgreSQL (`ILIKE` est insensible à la casse ; en SQL portable, `LOWER(email) LIKE '%@gmail.com'`).",
+            "linked_chapters": [
+              "mod-sql-analytique-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Logique trivaluée (`NULL`), `COALESCE()` et `NULLIF()`",
+            "level": "Essentiel — Fiabilité",
+            "explanation": "En SQL, la **{{terme:logique-trivaluee-null|valeur `NULL`}}** obéit à une logique à trois états (`TRUE`, `FALSE`, `UNKNOWN`). Toute opération arithmétique avec `NULL` produit `NULL` (`100 + NULL = NULL`), et toute comparaison classique (`=`, `<>`, `<`, `>`) produit `UNKNOWN`, silencieusement écarté par `WHERE`.\n\n**Vos 4 outils quotidiens (**{{terme:coalesce-nullif|`COALESCE` et `NULLIF`}}**) :**",
+            "code_block": {
+              "language": "sql",
+              "caption": "Boîte à outils anti-NULL (SQL standard PostgreSQL / SQLite)",
+              "code": "SELECT\n  id,\n  -- 1. Remplacer un NULL par un libellé explicite pour le reporting\n  COALESCE(canal_vente, 'Non renseigné') AS canal,\n  -- 2. Additionner sans propager un NULL éventuel\n  montant_ht - COALESCE(remise_ht, 0) AS montant_net_ht,\n  -- 3. Éviter le crash sur division par zéro\n  ROUND(marge_ht * 100.0 / NULLIF(montant_ht, 0), 1) AS taux_marge_pct\nFROM commandes\nWHERE statut IS DISTINCT FROM 'annulee'          -- garde aussi les statut NULL !\n  AND NULLIF(TRIM(code_postal), '') IS NOT NULL; -- exclut NULL, '' et '   '"
+            },
+            "pitfalls": [
+              "Sur PostgreSQL et SQLite, `5 / 2` (deux entiers !) effectue une **division entière** qui renvoie **`2`** au lieu de `2.5` ! Multipliez toujours par `1.0` (ou `100.0`, ou utilisez `CAST(a AS NUMERIC)`) avant de diviser."
+            ],
+            "linked_chapters": [
+              "mod-sql-analytique-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Ordre d'écriture vs ordre réel d'exécution logique",
+            "level": "Fondamentaux — Moteur SQL",
+            "explanation": "Retenir l'**{{terme:ordre-execution-logique-sql|ordre d'exécution logique SQL}}** débloque d'un coup 80 % des messages d'erreur *« column alias does not exist »* :",
+            "table": {
+              "title": "Ordre d'écriture vs ordre réel d'évaluation logique",
+              "headers": [
+                "Ordre écrit",
+                "Ordre exécuté",
+                "Clause",
+                "Rôle exact"
+              ],
+              "rows": [
+                [
+                  "1",
+                  "**5**",
+                  "`SELECT`",
+                  "Calcule expressions, alias et fonctions de fenêtrage"
+                ],
+                [
+                  "1 bis",
+                  "**6**",
+                  "`DISTINCT`",
+                  "Supprime les lignes résultats strictement identiques"
+                ],
+                [
+                  "2",
+                  "**1**",
+                  "`FROM / JOIN`",
+                  "Identifie et assemble les tables sources"
+                ],
+                [
+                  "3",
+                  "**2**",
+                  "`WHERE`",
+                  "Filtre les lignes brutes *avant* agrégation"
+                ],
+                [
+                  "4",
+                  "**3**",
+                  "`GROUP BY`",
+                  "Regroupe les lignes selon les colonnes d'axe"
+                ],
+                [
+                  "5",
+                  "**4**",
+                  "`HAVING`",
+                  "Filtre les groupes *après* agrégation"
+                ],
+                [
+                  "6",
+                  "**7**",
+                  "`ORDER BY`",
+                  "Trie le résultat final (voit les alias de `SELECT`)"
+                ],
+                [
+                  "7",
+                  "**8**",
+                  "`LIMIT / OFFSET`",
+                  "Tronque le nombre de lignes renvoyées"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-sql-analytique-c03",
+              "mod-sql-analytique-c04",
+              "mod-sql-analytique-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "SQL suit une {{secret:logique trivaluée (`TRUE`, `FALSE`, `UNKNOWN`)}} : `WHERE` ne conserve que `TRUE` et écarte silencieusement les `NULL` sur `=` et `<>`.",
+          "Tester `NULL` avec {{secret:`IS NULL` / `IS NOT NULL`}} ou comparer en sécurité avec {{secret:`IS DISTINCT FROM`}}.",
+          "{{secret:`COALESCE(a, b)`}} retourne la première valeur non nulle ; {{secret:`NULLIF(denom, 0)`}} protège contre la {{secret:division par zéro}}.",
+          "Sur les `TIMESTAMP`, utiliser un intervalle semi-ouvert {{secret:`>= '2026-01-01' AND < '2026-02-01'`}} plutôt que `BETWEEN`.",
+          "Ordre logique d'exécution : {{secret:`FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT`}}."
+        ],
+        "rules_to_remember": [
+          "`AND` est toujours prioritaire sur `OR` : {{secret:parenthéser}} ou préférer `IN (...)`.",
+          "Multiplier par {{secret:`1.0` (ou `CAST AS NUMERIC`)}} pour éviter la division entière sur PostgreSQL et SQLite."
+        ],
+        "method_steps": [
+          "1. Inspecter les valeurs nulles et vides des colonnes filtrées (`IS NULL`, `TRIM`).",
+          "2. Écrire les filtres de dates en intervalle semi-ouvert (`>=` et `<`).",
+          "3. Protéger chaque division par `NULLIF(..., 0)` et vérifier la priorité `AND`/`OR`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Piège classique",
+            "Écriture risquée",
+            "Écriture fiable"
+          ],
+          "rows": [
+            [
+              "Test d'absence",
+              "`col = NULL`",
+              "{{secret:`col IS NULL`}}"
+            ],
+            [
+              "Différence avec NULL",
+              "`statut <> 'annulee'`",
+              "{{secret:`statut IS DISTINCT FROM 'annulee'`}}"
+            ],
+            [
+              "Division par zéro",
+              "`marge / ca`",
+              "{{secret:`marge * 1.0 / NULLIF(ca, 0)`}}"
+            ],
+            [
+              "Plage mensuelle",
+              "`BETWEEN '2026-01-01' AND '2026-01-31'`",
+              "{{secret:`>= '2026-01-01' AND < '2026-02-01'`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`COALESCE(x, 0)` (remplace NULL par 0 → danger au dénominateur !) ≠ `NULLIF(x, 0)` (remplace 0 par NULL → protège le dénominateur).",
+          "`NULL` (inconnu) ≠ `0` (nombre nul) ≠ `''` (chaîne de longueur 0)."
+        ],
+        "professional_expectations": "Écrire des clauses `WHERE` défensives qui n'excluent ni ne faussent silencieusement les enregistrements incomplets."
+      },
+      "memo": {
+        "title": "Mémento SQL — Filtrage, NULL & Ordre d'exécution",
+        "usage_note": "Réflexes de syntaxe défensive (SQLite / PostgreSQL).",
+        "formulas_or_rules": [
+          "Ordre d'exécution : FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → DISTINCT → ORDER BY → LIMIT",
+          "Taux sûr : ROUND(num * 100.0 / NULLIF(denom, 0), 2)",
+          "Champ texte vraiment vide : NULLIF(TRIM(col), '') IS NULL"
+        ],
+        "procedures_checklists": [
+          "Avant d'exécuter un filtre : [1] La colonne accepte-t-elle NULL ? → [2] Ai-je parenthésé `OR` avec `AND` ? → [3] Est-ce un `DATE` ou un `TIMESTAMP` ? → [4] Risque de division entière (`int / int`) ?"
+        ],
+        "thresholds_deadlines": [
+          "SQL standard : éviter `SELECT *` dans les requêtes partagées ou sur moteurs colonnaires ; nommer explicitement chaque colonne."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin",
+            "Fonction / opérateur"
+          ],
+          "rows": [
+            [
+              "Afficher `'Inconnu'` à la place de `NULL`",
+              "`COALESCE(col, 'Inconnu')`"
+            ],
+            [
+              "Éviter erreur `division by zero`",
+              "`NULLIF(denominateur, 0)`"
+            ],
+            [
+              "Recherche texte insensible à la casse (portable)",
+              "`LOWER(col) LIKE '%motif%'`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-sql-c01-guided",
+          "title": "Exercice guidé — Corriger 4 bugs dans une requête d'extraction",
+          "enonce": "Corrigez les 4 bugs de cette requête PostgreSQL censée extraire les commandes de février 2026 (hors annulées) en France ou Belgique avec le taux de remise en % :\n```sql\nSELECT id, montant_ht, remise_ht / montant_ht * 100 AS tx_remise\nFROM commandes\nWHERE pays = 'FR' OR pays = 'BE'\n  AND statut <> 'annulee'\n  AND commandee_le BETWEEN '2026-02-01' AND '2026-02-28'\n  AND tx_remise > 10;\n```",
+          "hints": [
+            "Indice 1 : Cherchez (a) parenthèses, (b) `NULL` sur `statut` + division par 0, (c) `BETWEEN` sur timestamp, (d) alias dans `WHERE`."
+          ],
+          "expected_method": "Audit ligne par ligne → Réécriture complète propre.",
+          "detailed_correction": "```sql\nSELECT id, montant_ht,\n       ROUND(remise_ht * 100.0 / NULLIF(montant_ht, 0), 1) AS tx_remise\nFROM commandes\nWHERE pays IN ('FR', 'BE')\n  AND statut IS DISTINCT FROM 'annulee'\n  AND commandee_le >= '2026-02-01'\n  AND commandee_le <  '2026-03-01'\n  AND (remise_ht * 100.0 / NULLIF(montant_ht, 0)) > 10;\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-sql-c01-auto",
+          "title": "Exercice autonome — Vérifier les 3 résultats de `NULL`",
+          "enonce": "Soit `a = 50`, `b = NULL`, `c = 0`. Donnez le résultat exact de : (1) `a + b`, (2) `a + COALESCE(b, 0)`, (3) `COALESCE(b, c, a)`, (4) `a / NULLIF(c, 0)`, (5) `b = NULL`.",
+          "detailed_correction": "(1) **`NULL`** (toute addition avec `NULL` donne `NULL`). (2) **`50`**. (3) **`0`** (`0` est la première valeur *non nulle* !). (4) **`NULL`** (pas de crash). (5) **`UNKNOWN`** (jamais `TRUE`)."
+        },
+        "off_app_tp": {
+          "slug": "tp-sql-c01-audit-null",
+          "title": "TP Hors-Appli — Auditer la complétude et filtrer une table `commandes` sous DBeaver",
+          "tools_required": [
+            "SQLite ou PostgreSQL + DBeaver (ou VS Code SQL)"
+          ],
+          "dataset_filename": "novashop_commandes_brutes.sql",
+          "business_brief": "Importez la table `commandes` dans SQLite/PostgreSQL et rédigez 4 requêtes propres pour isoler les valeurs nulles/vides, les commandes de Q1 2026 valides et les anomalies de remise > 100 %.",
+          "deliverables": [
+            "1. Un script `tp01_filtrage.sql` commenté avec les 4 requêtes.",
+            "2. Le nombre exact de lignes retourné avec `statut <> 'annulee'` vs `statut IS DISTINCT FROM 'annulee'`."
+          ],
+          "audit_checklist": [
+            "Aucune utilisation de `= NULL` ni de `BETWEEN` sur timestamp.",
+            "Toutes les divisions sont protégées par `NULLIF(..., 0)`."
+          ],
+          "solution_code": "SELECT id, statut, COALESCE(canal, 'Non renseigné') AS canal,\n       ROUND(COALESCE(remise_ht, 0) * 100.0 / NULLIF(montant_ht, 0), 1) AS tx_remise_pct\nFROM commandes\nWHERE statut IS DISTINCT FROM 'annulee'\n  AND date_commande >= '2026-01-01' AND date_commande < '2026-04-01'\nORDER BY date_commande DESC;",
+          "storytelling_restitution": "Ce contrôle initial révèle immédiatement les commandes au statut manquant et empêche qu'un filtre naïf ne sous-estime le chiffre d'affaires trimestriel."
+        }
+      }
+    },
+    {
+      "slug": "mod-sql-analytique-c02",
+      "code": "Chapitre 2",
+      "title": "Jointures (`INNER`, `LEFT`, `RIGHT`, `FULL`, `SELF`) et opérations ensemblistes (`UNION` vs `UNION ALL`)",
+      "order": 2,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "Norme ISO/IEC 9075 (Joined Tables & Set Operations), documentation officielle PostgreSQL et SQLite 3.39+ (support FULL/RIGHT JOIN).",
+      "introduction": {
+        "position_dans_module": "Module SQL Analytique / Chapitre 2 — Croiser plusieurs tables horizontalement (`JOIN`) sans perdre d'enregistrements ni dénaturer un `LEFT JOIN`, et empiler plusieurs résultats verticalement (`UNION` / `UNION ALL`).",
+        "objectives": [
+          "Choisir la jointure exacte selon la question métier : `INNER`, `LEFT`, `RIGHT`, `FULL OUTER`, `SELF` ou `CROSS JOIN`.",
+          "Identifier et corriger le piège classique qui transforme silencieusement un `LEFT JOIN` en `INNER JOIN` (filtre placé dans `WHERE` au lieu de `ON`).",
+          "Utiliser l'anti-jointure (`LEFT JOIN ... WHERE r.id IS NULL`) pour trouver les enregistrements absents / orphelins.",
+          "Empiler des jeux de données avec `UNION ALL`, `UNION`, `INTERSECT` et `EXCEPT` en connaissant leurs règles et performances."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Logique trivaluée (`NULL`).",
+          "Module Modélisation (Chapitre 1 & 5) : Clés PK/FK et fan-trap."
+        ],
+        "utilite_pratique_et_metier": "Filtrer la table de droite dans le `WHERE` après un `LEFT JOIN` est probablement le piège SQL le plus posé en entretien technique Data Analyst — et l'un des bugs les plus fréquents en production.",
+        "plan": [
+          "1. `INNER JOIN` vs `LEFT JOIN` et le piège du `WHERE` sur table droite",
+          "2. Anti-jointure, `FULL OUTER JOIN`, `SELF JOIN` et `CROSS JOIN`",
+          "3. Opérations ensemblistes : `UNION ALL` vs `UNION`, `INTERSECT`, `EXCEPT`"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "inner-vs-left-join",
+          "term": "`INNER JOIN` vs `LEFT JOIN`",
+          "en": "INNER JOIN vs LEFT OUTER JOIN",
+          "simple_definition": "`INNER JOIN` ne garde que les lignes qui ont une correspondance dans les deux tables ; `LEFT JOIN` garde **toutes** les lignes de la table de gauche, en remplissant la droite par `NULL` s'il n'y a pas de correspondance.",
+          "technical_definition": "Une jointure interne calcule l'intersection relationnelle selon le prédicat `ON`. Une jointure externe gauche préserve intégralement la table de gauche : si un parent a 0 enfant, il apparaît 1 fois (avec `NULL` à droite) ; s'il a **3 enfants**, il apparaît **3 fois** (attention au changement de grain !).",
+          "example": "Pour lister *tous* les clients NovaShop et leur nombre de commandes (y compris ceux à **0 commande**), utiliser impérativement `clients LEFT JOIN commandes` (un `INNER JOIN` effacerait silencieusement les clients inactifs).",
+          "confusion_a_eviter": "Croire qu'un `LEFT JOIN` renvoie toujours exactement le même nombre de lignes que la table de gauche : s'il y a plusieurs correspondances à droite, le nombre de lignes *augmente* !"
+        },
+        {
+          "slug": "piege-where-sur-left-join",
+          "term": "Piège du filtre `WHERE` après un `LEFT JOIN`",
+          "en": "LEFT JOIN Turned into INNER JOIN Trap",
+          "simple_definition": "Poser une condition (ex. `WHERE c.statut = 'paye'`) sur une colonne de la table de droite *après* un `LEFT JOIN` élimine toutes les lignes sans correspondance (où `c.statut` vaut `NULL`), annulant l'effet du `LEFT JOIN`.",
+          "technical_definition": "Dans l'ordre d'exécution logique, `LEFT JOIN` génère des `NULL` à droite pour les lignes non appariées, puis `WHERE` écarte tout ce qui ne s'évalue pas à `TRUE`. Pour filtrer la table de droite *tout en conservant* toutes les lignes de gauche, déplacer la condition dans la clause **`ON`** (ou filtrer dans une CTE préalable).",
+          "example": "`FROM clients cl LEFT JOIN commandes c ON c.client_id = cl.id AND c.statut = 'paye'` conserve les clients sans commande payée (contrairement à `WHERE c.statut = 'paye'`).",
+          "confusion_a_eviter": "Ne garder dans `WHERE` sur la table de droite que `WHERE c.id IS NULL` lorsqu'on souhaite volontairement une anti-jointure."
+        },
+        {
+          "slug": "full-self-cross-join",
+          "term": "`FULL OUTER`, `SELF` et `CROSS JOIN`",
+          "en": "FULL OUTER, SELF & CROSS JOIN",
+          "simple_definition": "`FULL OUTER` garde les lignes non appariées des *deux* côtés (idéal pour réconcilier 2 sources) ; `SELF JOIN` joint une table avec elle-même (ex. employé → manager) ; `CROSS JOIN` croise toutes les combinaisons possibles.",
+          "technical_definition": "`FULL OUTER JOIN` combine `LEFT` et `RIGHT` (supporté sur PostgreSQL, SQLite ≥ 3.39, BigQuery, Snowflake ; émulé via `LEFT UNION RIGHT` sur MySQL). `SELF JOIN` exige deux alias distincts (`e` et `m`). `CROSS JOIN` produit le produit cartésien `N × M` (utile pour générer une grille complète `tous les mois × tous les magasins`).",
+          "example": "Réconcilier factures ERP (`e`) et paiements Stripe (`s`) avec `FULL OUTER JOIN` pour repérer simultanément les factures non payées (`s.id IS NULL`) et les paiements sans facture (`e.id IS NULL`).",
+          "confusion_a_eviter": "Écrire `RIGHT JOIN` au milieu d'une chaîne de `LEFT JOIN` : cela rend la requête très difficile à relire (toujours réécrire en `LEFT JOIN` en inversant l'ordre des tables)."
+        },
+        {
+          "slug": "union-vs-union-all",
+          "term": "`UNION` vs `UNION ALL` (et `EXCEPT` / `INTERSECT`)",
+          "en": "Set Operations: UNION vs UNION ALL",
+          "simple_definition": "`UNION ALL` empile simplement deux tables l'une sous l'autre (rapide, garde tout) ; `UNION` empile **puis trie/supprime tous les doublons** (plus lent et risque de gommer des lignes légitimes).",
+          "technical_definition": "Opérations ensemblistes verticales exigeant le **même nombre de colonnes** et des **types compatibles** dans le même ordre (les noms de colonnes proviennent du premier `SELECT`). `EXCEPT` renvoie les lignes présentes dans le 1er `SELECT` mais pas dans le 2e ; `INTERSECT` renvoie les lignes communes.",
+          "example": "Empiler `ventes_web` et `ventes_magasin` en ajoutant une colonne `'web' AS canal` / `'magasin' AS canal` : utiliser **`UNION ALL`** (aucun doublon possible entre les deux, bien plus rapide).",
+          "confusion_a_eviter": "Utiliser `UNION` par défaut quand on empile deux exports mensuels : si deux ventes anonymes en magasin ont exactement les mêmes colonnes (même montant, même produit), `UNION` en supprime une !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-sql-analytique-c02",
+        "title": "Quiz d'audit — Jointures & Opérations ensemblistes",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-sql-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Nombre de lignes d'un LEFT JOIN avec multi-correspondances",
+            "prompt": "`t_left` contient 4 `id` : `(1, 2, 3, 4)`. `t_right` contient 4 lignes avec `left_id` : `(1, 1, 2, 5)`. Combien de lignes renvoie `SELECT COUNT(*) FROM t_left l LEFT JOIN t_right r ON r.left_id = l.id;` ?",
+            "formula_config": {
+              "formula": "2 + 1 + 1 + 1",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 5,
+            "explanation_correct": "`id=1` matche 2 fois (2 lignes), `id=2` matche 1 fois (1 ligne), `id=3` et `id=4` n'ont pas de match mais sont conservés avec `NULL` (2 lignes), `left_id=5` est ignoré. Total = `2 + 1 + 1 + 1 = 5` lignes !"
+          },
+          {
+            "slug": "q-sql-c02-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Piège WHERE vs ON sur LEFT JOIN",
+            "prompt": "Avec `t_left (id: 1, 2, 3, 4)` et `t_right (left_id, statut): (1,'paye'), (1,'annule'), (2,'annule'), (5,'paye')`, combien de lignes renvoie la requête ci-dessous ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT COUNT(*)\nFROM t_left l\nLEFT JOIN t_right r ON r.left_id = l.id\nWHERE r.statut = 'paye';"
+            },
+            "formula_config": {
+              "formula": "1",
+              "variables": {},
+              "unit": "ligne",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 1,
+            "explanation_correct": "`WHERE r.statut = 'paye'` élimine les lignes `(1,'annule')`, `(2,'annule')` ET les lignes `NULL` de `3` et `4` → **1 seule ligne** (`id=1`). En mettant `AND r.statut = 'paye'` dans le `ON`, on obtiendrait **4 lignes** !"
+          },
+          {
+            "slug": "q-sql-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Filtre correctement placé dans ON",
+            "prompt": "Mêmes tables (`t_left: 1,2,3,4` ; `t_right: (1,'paye'), (1,'annule'), (2,'annule'), (5,'paye')`). Cette fois la condition est dans le `ON`. Combien de lignes sont retournées ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT COUNT(*)\nFROM t_left l\nLEFT JOIN t_right r\n  ON r.left_id = l.id AND r.statut = 'paye';"
+            },
+            "formula_config": {
+              "formula": "4",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 4,
+            "explanation_correct": "`1` matche `(1,'paye')` ; `2`, `3` et `4` n'ont aucune ligne `'paye'` mais sont tous préservés avec `NULL` à droite → **4 lignes**."
+          },
+          {
+            "slug": "q-sql-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Nombre de lignes d'un INNER JOIN",
+            "prompt": "Toujours avec `t_left (id: 1, 2, 3, 4)` et `t_right (left_id: 1, 1, 2, 5)`, combien de lignes renvoie `SELECT COUNT(*) FROM t_left l INNER JOIN t_right r ON r.left_id = l.id;` ?",
+            "formula_config": {
+              "formula": "2 + 1",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 3,
+            "explanation_correct": "`1` matche 2 fois + `2` matche 1 fois = **3 lignes** (`3`, `4` et `5` sont écartés)."
+          },
+          {
+            "slug": "q-sql-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Anti-jointure LEFT JOIN",
+            "prompt": "Comment récupérer avec un `LEFT JOIN` uniquement les **produits du catalogue qui n'ont JAMAIS été commandés** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`FROM produits p LEFT JOIN lignes_commande l ON l.produit_id = p.id WHERE l.produit_id IS NULL`"
+              },
+              {
+                "key": "B",
+                "label": "`FROM produits p INNER JOIN lignes_commande l ON l.produit_id <> p.id`"
+              },
+              {
+                "key": "C",
+                "label": "`FROM produits p LEFT JOIN lignes_commande l ON l.produit_id = p.id AND l.produit_id IS NULL`"
+              },
+              {
+                "key": "D",
+                "label": "`FROM produits p CROSS JOIN lignes_commande l`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'anti-jointure conserve tous les produits puis ne garde via `WHERE l.produit_id IS NULL` que ceux qui n'ont trouvé aucune ligne dans `lignes_commande`.",
+            "distractor_explanations": {
+              "B": "Quasi-produit cartésien qui renvoie presque toutes les paires !",
+              "C": "Renvoie *tous* les produits avec des `NULL` à droite.",
+              "D": "Produit cartésien massif."
+            }
+          },
+          {
+            "slug": "q-sql-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "UNION vs UNION ALL",
+            "prompt": "Pourquoi recommande-t-on **`UNION ALL`** plutôt que **`UNION`** par défaut pour empiler `ventes_2025` et `ventes_2026` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`UNION ALL` évite une opération coûteuse de tri/dédoublonnage et ne risque pas de supprimer silencieusement deux lignes légitimement identiques"
+              },
+              {
+                "key": "B",
+                "label": "`UNION ALL` permet d'empiler deux tables avec un nombre différent de colonnes"
+              },
+              {
+                "key": "C",
+                "label": "`UNION` est déprécié et supprimé de PostgreSQL"
+              },
+              {
+                "key": "D",
+                "label": "`UNION ALL` effectue une jointure horizontale"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "N'utiliser `UNION` (sans `ALL`) que lorsque l'on souhaite *explicitement* dédupliquer le résultat empilé.",
+            "distractor_explanations": {
+              "B": "Les deux exigent le même nombre de colonnes et des types compatibles.",
+              "C": "`UNION` reste pleinement standard SQL.",
+              "D": "C'est un `JOIN` qui assemble horizontalement ; `UNION` empile verticalement."
+            }
+          },
+          {
+            "slug": "q-sql-c02-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cas d'usage du FULL OUTER JOIN",
+            "prompt": "Pour réconcilier deux exports (ex. factures ERP vs paiements Stripe) et afficher dans la même requête les écarts présents **uniquement dans l'ERP** ET ceux présents **uniquement dans Stripe**, quelle jointure est idéale ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`FULL OUTER JOIN` (avec `WHERE erp.id IS NULL OR stripe.id IS NULL`)"
+              },
+              {
+                "key": "B",
+                "label": "`INNER JOIN`"
+              },
+              {
+                "key": "C",
+                "label": "`LEFT JOIN` seul"
+              },
+              {
+                "key": "D",
+                "label": "`SELF JOIN`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`FULL OUTER JOIN` préserve les orphelins des deux côtés, ce qui en fait l'outil de choix des audits de réconciliation financière.",
+            "distractor_explanations": {
+              "B": "Ne montre que les lignes qui matchent déjà.",
+              "C": "Manque les paiements Stripe absents de l'ERP.",
+              "D": "Sert à joindre une table avec elle-même."
+            }
+          },
+          {
+            "slug": "q-sql-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Jointure sur valeurs NULL",
+            "prompt": "Vrai ou Faux : Lors d'un `INNER JOIN a ON a.code = b.code`, une ligne de `a` où `code IS NULL` matche avec une ligne de `b` où `code IS NULL`.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "D'après la logique trivaluée, `NULL = NULL` vaut `UNKNOWN`, donc deux `NULL` ne se joignent pas (sauf à écrire explicitement `ON a.code IS NOT DISTINCT FROM b.code`).",
+            "distractor_explanations": {
+              "vrai": "Deux valeurs inconnues ne sont pas considérées égales en SQL."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. `INNER JOIN` vs `LEFT JOIN` et le piège du `WHERE`",
+            "level": "Fondamentaux — Assemblage",
+            "explanation": "Les jointures combinent des colonnes de plusieurs tables selon une condition `ON`. En analyse de données, **{{terme:inner-vs-left-join|`INNER JOIN` et `LEFT JOIN`}}** couvrent l'immense majorité des requêtes. Toujours qualifier vos colonnes avec des alias courts et explicites (`cl.id`, `c.statut`) pour éviter les ambiguïtés.\n\n**Le {{terme:piege-where-sur-left-join|piège n°1 en entretien}} : filtrer la table de droite dans `WHERE` :**",
+            "code_block": {
+              "language": "sql",
+              "caption": "Conserver les clients à 0 commande validée (ON vs WHERE)",
+              "code": "-- ❌ FAUX : le WHERE élimine les c.statut IS NULL -> devient un INNER JOIN !\nSELECT cl.id, cl.email, c.id AS cmd_id\nFROM clients cl\nLEFT JOIN commandes c ON c.client_id = cl.id\nWHERE c.statut = 'validee';\n\n-- ✅ JUSTE : la condition sur la table de droite reste dans le ON\nSELECT cl.id, cl.email, c.id AS cmd_id\nFROM clients cl\nLEFT JOIN commandes c\n  ON c.client_id = cl.id\n AND c.statut = 'validee';"
+            },
+            "pitfalls": [
+              "Rappel du module Modélisation : comparez toujours `COUNT(*)` avant et après chaque `JOIN` pour repérer immédiatement toute duplication (fan-trap) si la clé à droite n'est pas unique."
+            ],
+            "linked_chapters": [
+              "mod-sql-analytique-c03",
+              "mod-sql-analytique-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Anti-jointure, `FULL OUTER`, `SELF` et `CROSS JOIN`",
+            "level": "Pratique — Jointures avancées",
+            "explanation": "Au-delà de `INNER` et `LEFT`, quatre motifs (**{{terme:full-self-cross-join|anti-jointure, `FULL OUTER`, `SELF`, `CROSS`}}**) résolvent des cas analytiques précis :",
+            "table": {
+              "title": "Panorama des motifs de jointures en analyse",
+              "headers": [
+                "Motif",
+                "Syntaxe clé",
+                "Cas d'usage métier"
+              ],
+              "rows": [
+                [
+                  "**Anti-jointure**",
+                  "`a LEFT JOIN b ON ... WHERE b.id IS NULL`",
+                  "Trouver les clients sans achat ou produits jamais vendus"
+                ],
+                [
+                  "**`FULL OUTER JOIN`**",
+                  "`a FULL OUTER JOIN b ON a.ref = b.ref`",
+                  "Réconcilier 2 sources (ERP vs banque / Stripe)"
+                ],
+                [
+                  "**`SELF JOIN`**",
+                  "`employes e LEFT JOIN employes m ON e.manager_id = m.id`",
+                  "Relier une hiérarchie (employé → manager, catégorie → parent)"
+                ],
+                [
+                  "**`CROSS JOIN`**",
+                  "`mois CROSS JOIN magasins`",
+                  "Construire une grille complète (afficher `0 €` les mois sans vente)"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-sql-analytique-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Empiler verticalement : `UNION ALL`, `UNION`, `INTERSECT`, `EXCEPT`",
+            "level": "Fondamentaux — Ensembliste",
+            "explanation": "Contrairement au `JOIN` qui ajoute des *colonnes* côte à côte, les **{{terme:union-vs-union-all|opérations ensemblistes}}** combinent des *lignes* de plusieurs `SELECT` ayant le **même nombre de colonnes** et des **types compatibles** :\n- **`UNION ALL` :** concatène tout sans dédupliquer → **choix par défaut** (rapide, préserve toutes les transactions).\n- **`UNION` :** concatène puis supprime les doublons (équivalent d'un `DISTINCT` global coûteux).\n- **`INTERSECT` :** lignes présentes dans les *deux* requêtes (ex. clients ayant acheté à la fois en 2025 ET en 2026).\n- **`EXCEPT` :** lignes présentes dans la *première* requête mais *absentes* de la seconde (ex. clients 2025 qui n'ont pas racheté en 2026 = attrition).",
+            "code_block": {
+              "language": "sql",
+              "caption": "Consolider deux sources de ventes en gardant la traçabilité d'origine",
+              "code": "SELECT id, date_vente, montant_ht, 'web' AS source FROM ventes_web\nUNION ALL\nSELECT id, date_vente, montant_ht, 'magasin' AS source FROM ventes_magasin;"
+            },
+            "linked_chapters": [
+              "mod-sql-analytique-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:`INNER JOIN`}} ne garde que les correspondances ; {{secret:`LEFT JOIN`}} préserve toutes les lignes de gauche (mais peut en *augmenter* le nombre s'il y a plusieurs matchs à droite).",
+          "Filtrer la table de droite dans {{secret:`WHERE`}} après un `LEFT JOIN` le transforme silencieusement en `INNER JOIN` : placer le filtre dans {{secret:`ON`}}.",
+          "L'{{secret:anti-jointure}} (`LEFT JOIN ... WHERE r.id IS NULL`) isole les éléments sans correspondance (ex. produits jamais vendus).",
+          "{{secret:`FULL OUTER JOIN`}} sert aux réconciliations bidirectionnelles ; {{secret:`SELF JOIN`}} exploite les hiérarchies dans une même table.",
+          "Privilégier {{secret:`UNION ALL`}} (rapide, sans suppression de lignes) à {{secret:`UNION`}} (tri + déduplication)."
+        ],
+        "rules_to_remember": [
+          "Deux valeurs {{secret:`NULL`}} ne se matchent jamais sur un `ON a.k = b.k` classique.",
+          "Éviter `RIGHT JOIN` : réécrire en {{secret:`LEFT JOIN`}} pour lire uniformément de gauche à droite."
+        ],
+        "method_steps": [
+          "1. Identifier la table « maîtresse » (dont on ne veut perdre aucune ligne) et la placer à gauche.",
+          "2. Choisir `INNER` vs `LEFT` et placer les filtres de la table droite dans `ON` (ou en CTE).",
+          "3. Vérifier `COUNT(*)` avant/après jointure."
+        ],
+        "summary_table": {
+          "headers": [
+            "Opération",
+            "Sens",
+            "Garde les doublons / non-matchs ?"
+          ],
+          "rows": [
+            [
+              "`INNER JOIN`",
+              "Horizontal",
+              "{{secret:Non-matchs exclus}}"
+            ],
+            [
+              "`LEFT JOIN`",
+              "Horizontal",
+              "{{secret:Non-matchs de gauche conservés (NULL à droite)}}"
+            ],
+            [
+              "`UNION ALL`",
+              "Vertical",
+              "{{secret:Garde 100 % des lignes (rapide)}}"
+            ],
+            [
+              "`UNION`",
+              "Vertical",
+              "{{secret:Déduplique (plus lent)}}"
+            ],
+            [
+              "`EXCEPT`",
+              "Vertical",
+              "{{secret:Lignes du 1er SELECT absentes du 2e}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Condition dans `ON` (filtre *avant* appariement externe) ≠ condition dans `WHERE` (filtre *après* appariement).",
+          "`JOIN` (ajoute des colonnes) ≠ `UNION ALL` (ajoute des lignes)."
+        ],
+        "professional_expectations": "Écrire des jointures multi-tables sans perte silencieuse ni duplication et auditer un `LEFT JOIN` piégé en quelques secondes."
+      },
+      "memo": {
+        "title": "Mémento SQL — Jointures & Ensembles",
+        "usage_note": "Antisèche des jointures et opérations `UNION` / `EXCEPT`.",
+        "formulas_or_rules": [
+          "Filtre table droite d'un LEFT JOIN → dans ON (ou dans une CTE)",
+          "Anti-jointure → LEFT JOIN b ON ... WHERE b.pk IS NULL",
+          "Note MySQL : émuler FULL OUTER JOIN avec LEFT JOIN UNION RIGHT JOIN (ou UNION ALL + anti-jointure)"
+        ],
+        "procedures_checklists": [
+          "Checklist anti-bug JOIN : [1] Alias explicite sur chaque colonne ? → [2] Aucun filtre table droite oublié dans `WHERE` ? → [3] Clé droite unique (sinon fan-trap) ? → [4] `UNION ALL` utilisé au lieu de `UNION` si doublons impossibles/légitimes ?"
+        ],
+        "thresholds_deadlines": [
+          "SQLite supporte `RIGHT JOIN` et `FULL OUTER JOIN` depuis la version 3.39.0 (2022)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Question métier",
+            "Jointure / opérateur"
+          ],
+          "rows": [
+            [
+              "Lister tous les clients, même ceux à 0 commande",
+              "`clients LEFT JOIN commandes`"
+            ],
+            [
+              "Trouver les clients actifs en 2025 perdus en 2026",
+              "`EXCEPT` (ou `NOT EXISTS` / anti-jointure)"
+            ],
+            [
+              "Réconcilier factures ERP et encaissements Stripe",
+              "`FULL OUTER JOIN`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-sql-c02-guided",
+          "title": "Exercice guidé — Afficher l'organigramme via `SELF JOIN`",
+          "enonce": "Soit `employes(id, nom, manager_id)` où le DG a `manager_id = NULL`. Écrivez une requête listant **tous** les employés (y compris le DG) avec le nom de leur manager (afficher `'Aucun (Direction)'` si `NULL`).",
+          "hints": [
+            "Indice 1 : Utilisez `LEFT JOIN` (pas `INNER`, sinon le DG disparaît !) avec deux alias `e` et `m`."
+          ],
+          "expected_method": "`SELF LEFT JOIN` + `COALESCE`.",
+          "detailed_correction": "```sql\nSELECT e.nom AS employe,\n       COALESCE(m.nom, 'Aucun (Direction)') AS manager\nFROM employes e\nLEFT JOIN employes m ON e.manager_id = m.id\nORDER BY e.nom;\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-sql-c02-auto",
+          "title": "Exercice autonome — Réconcilier ERP et Stripe",
+          "enonce": "Écrivez la requête `FULL OUTER JOIN` entre `factures_erp(ref, montant)` et `paiements_stripe(ref, montant)` retournant uniquement les **anomalies** : factures non payées, paiements sans facture, ou écarts de montant.",
+          "detailed_correction": "```sql\nSELECT COALESCE(e.ref, s.ref) AS reference,\n       e.montant AS montant_erp,\n       s.montant AS montant_stripe,\n       CASE\n         WHEN s.ref IS NULL THEN 'Facture non payée'\n         WHEN e.ref IS NULL THEN 'Paiement sans facture'\n         ELSE 'Écart de montant'\n       END AS anomalie\nFROM factures_erp e\nFULL OUTER JOIN paiements_stripe s ON e.ref = s.ref\nWHERE e.ref IS NULL OR s.ref IS NULL OR e.montant IS DISTINCT FROM s.montant;\n```"
+        },
+        "off_app_tp": {
+          "slug": "tp-sql-c02-jointures-novashop",
+          "title": "TP Hors-Appli — Audits de jointures et clients dormants sur NovaShop",
+          "tools_required": [
+            "SQLite / PostgreSQL + DBeaver"
+          ],
+          "dataset_filename": "novashop_base_analytique.sql",
+          "business_brief": "Écrivez 3 requêtes : (1) tous les produits avec ou sans vente en Q1 2026 ; (2) les produits jamais vendus (anti-jointure) ; (3) l'empilement `UNION ALL` des commandes web et magasin taguées par canal.",
+          "deliverables": [
+            "1. Script `tp02_jointures.sql` commenté avec contrôle `COUNT(*)` avant/après jointure."
+          ],
+          "audit_checklist": [
+            "La requête (1) conserve bien les produits à 0 vente (condition de date dans le `ON` ou en CTE)."
+          ],
+          "solution_code": "SELECT p.id, p.nom, p.categorie\nFROM produits p\nLEFT JOIN lignes_commande l ON l.produit_id = p.id\nWHERE l.produit_id IS NULL;",
+          "storytelling_restitution": "Isoler les références catalogue sans aucune vente sur 90 jours permet aux achats de décider un déstockage ciblé et de libérer du BFR."
+        }
+      }
+    },
+    {
+      "slug": "mod-sql-analytique-c03",
+      "code": "Chapitre 3",
+      "title": "Agrégations (`GROUP BY`, `HAVING`, `COUNT(DISTINCT)`) et logique conditionnelle (`CASE WHEN`)",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Norme ISO/IEC 9075 (Aggregate Functions & CASE Expression), documentation PostgreSQL (`FILTER (WHERE ...)`).",
+      "introduction": {
+        "position_dans_module": "Module SQL Analytique / Chapitre 3 — Synthétiser des millions de lignes en KPI métier fiables (CA, panier moyen, clients uniques, tableaux croisés dynamiques en SQL via `CASE WHEN`).",
+        "objectives": [
+          "Maîtriser `GROUP BY` et la règle de sélection des colonnes non agrégées.",
+          "Distinguer clairement `WHERE` (filtre les lignes avant regroupement) et `HAVING` (filtre les groupes après regroupement).",
+          "Choisir entre `COUNT(*)`, `COUNT(colonne)` et `COUNT(DISTINCT colonne)` en connaissant le comportement face aux `NULL`.",
+          "Utiliser `CASE WHEN` pour segmenter des données et réaliser des agrégations conditionnelles (pivots SQL)."
+        ],
+        "prerequisites": [
+          "Chapitres 1 et 2 : `NULL`, ordre d'exécution et jointures."
+        ],
+        "utilite_pratique_et_metier": "La quasi-totalité des indicateurs d'un dashboard (CA par mois, clients récurrents ayant ≥ 2 commandes, taux de conversion par canal) reposent directement sur `GROUP BY`, `HAVING`, `COUNT(DISTINCT)` et `CASE WHEN`.",
+        "plan": [
+          "1. `GROUP BY` et subtilités de `COUNT(*)`, `COUNT(col)`, `COUNT(DISTINCT)`",
+          "2. `WHERE` vs `HAVING` : filtrer tôt vs filtrer un agrégat",
+          "3. `CASE WHEN` : segmentation et agrégation conditionnelle (pivot SQL)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "group-by-fonctions-agregation",
+          "term": "`GROUP BY` et fonctions d'agrégation",
+          "en": "GROUP BY & Aggregate Functions",
+          "simple_definition": "`GROUP BY` fusionne toutes les lignes partageant la même valeur d'axe (ex. par `categorie`) pour calculer un résumé (`SUM`, `COUNT`, `AVG`, `MIN`, `MAX`).",
+          "technical_definition": "Réduit la granularité du résultat au tuple unique des colonnes listées dans `GROUP BY`. En SQL strict (PostgreSQL, MySQL `ONLY_FULL_GROUP_BY`), **toute colonne présente dans `SELECT` sans fonction d'agrégation doit figurer dans `GROUP BY`**. Toutes les fonctions d'agrégation (`SUM`, `AVG`, `MIN`, `MAX`, `COUNT(col)`) **ignorent les `NULL`**, sauf `COUNT(*)`. En revanche, `GROUP BY` regroupe tous les `NULL` dans un **même groupe**.",
+          "example": "`SELECT categorie, SUM(quantite * prix_unitaire_ht) AS ca_ht FROM ... GROUP BY categorie`.",
+          "confusion_a_eviter": "Sur SQLite ou un vieux MySQL non strict, oublier une colonne dans `GROUP BY` peut renvoyer une valeur arbitraire sans lever d'erreur : respectez toujours la règle stricte PostgreSQL."
+        },
+        {
+          "slug": "where-vs-having",
+          "term": "`WHERE` vs `HAVING`",
+          "en": "WHERE vs HAVING Clauses",
+          "simple_definition": "`WHERE` filtre les lignes individuelles *avant* de faire les sommes ; `HAVING` filtre les groupes *après* avoir calculé les sommes (ex. garder les clients ayant dépassé 1 000 € au total).",
+          "technical_definition": "`WHERE` s'exécute à l'étape 2 et n'accepte **aucune** fonction d'agrégation. `HAVING` s'exécute à l'étape 4 (après `GROUP BY`) et porte sur les résultats agrégés (`HAVING COUNT(*) >= 2`). Pour les performances, tout filtre sur une colonne simple (ex. `statut = 'validee'`) doit **toujours** aller dans `WHERE` afin de réduire le volume avant le regroupement.",
+          "example": "`WHERE statut = 'validee' GROUP BY client_id HAVING COUNT(DISTINCT id) >= 2` isole les clients récurrents sur commandes valides.",
+          "confusion_a_eviter": "Mettre `WHERE SUM(montant) > 1000` déclenche une erreur SQL (`aggregate functions are not allowed in WHERE`)."
+        },
+        {
+          "slug": "count-etoile-colonne-distinct",
+          "term": "`COUNT(*)` vs `COUNT(col)` vs `COUNT(DISTINCT col)`",
+          "en": "COUNT Variants",
+          "simple_definition": "`COUNT(*)` compte toutes les lignes (y compris les `NULL`) ; `COUNT(col)` compte uniquement les cellules *non nulles* ; `COUNT(DISTINCT col)` compte les valeurs uniques non nulles.",
+          "technical_definition": "Sur un `LEFT JOIN clients cl LEFT JOIN commandes c`, `COUNT(*)` renvoie **1** pour un client sans commande (car la ligne existe avec `c.id = NULL` !), alors que `COUNT(c.id)` renvoie correctement **0**. `COUNT(DISTINCT c.id)` est indispensable pour compter des commandes uniques depuis une table au grain « ligne de commande ».",
+          "example": "Panier moyen calculé depuis `lignes_commande` : `SUM(quantite * prix_unitaire_ht) / NULLIF(COUNT(DISTINCT commande_id), 0)`.",
+          "confusion_a_eviter": "Compter les commandes avec `COUNT(*)` sur `clients LEFT JOIN commandes` attribue faussement `1 commande` à tous les clients inactifs !"
+        },
+        {
+          "slug": "case-when-aggregation-conditionnelle",
+          "term": "`CASE WHEN` et agrégation conditionnelle",
+          "en": "CASE Expression & Conditional Aggregation",
+          "simple_definition": "L'équivalent du `SI()` d'Excel en SQL ; glissé à l'intérieur d'un `SUM()` ou `COUNT()`, il permet de créer un mini tableau croisé dynamique (une colonne par segment ou par statut) en un seul passage.",
+          "technical_definition": "Expression évaluée **séquentiellement de haut en bas** : SQL s'arrête à la **première condition vraie** (`WHEN ... THEN ...`). Sans clause `ELSE`, tout cas non couvert renvoie `NULL` (très pratique dans `COUNT(CASE WHEN ... THEN 1 END)`, car `COUNT` ignore `NULL` — mais préférer `ELSE 0` dans `SUM` si l'on veut éviter `NULL`). PostgreSQL/SQLite supportent aussi la syntaxe concise `SUM(x) FILTER (WHERE ...)`.",
+          "example": "`SUM(CASE WHEN segment = 'B2B' THEN montant_ht ELSE 0 END) AS ca_b2b`.",
+          "confusion_a_eviter": "Écrire `CASE WHEN montant > 100 THEN 'Moyen' WHEN montant > 500 THEN 'Gros' END` : comme SQL s'arrête au premier `WHEN` vrai, `800 €` sera classé `'Moyen'` ! Toujours ordonner du plus strict au plus large."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-sql-analytique-c03",
+        "title": "Quiz d'audit — GROUP BY, HAVING, COUNT & CASE WHEN",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-sql-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège COUNT(*) après LEFT JOIN",
+            "prompt": "Camille est inscrite dans `clients` mais n'a passé **aucune commande**. Que renvoie la colonne `nb_cmd` pour Camille dans cette requête ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT cl.nom, COUNT(*) AS nb_cmd\nFROM clients cl\nLEFT JOIN commandes c ON c.client_id = cl.id\nGROUP BY cl.id, cl.nom;"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "**1** (bug classique ! `LEFT JOIN` génère 1 ligne avec `c.id = NULL`, que `COUNT(*)` compte ; il faut écrire `COUNT(c.id)`)"
+              },
+              {
+                "key": "B",
+                "label": "0"
+              },
+              {
+                "key": "C",
+                "label": "NULL"
+              },
+              {
+                "key": "D",
+                "label": "Camille est exclue du résultat"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`COUNT(c.id)` ignore les `NULL` et renvoie bien `0` pour Camille ; `COUNT(*)` compte la ligne préservée par `LEFT JOIN` et renvoie `1`.",
+            "distractor_explanations": {
+              "B": "C'est `COUNT(c.id)` qui renvoie 0.",
+              "C": "`COUNT` ne renvoie jamais `NULL`, il renvoie un entier ≥ 0.",
+              "D": "C'est un `LEFT JOIN` : Camille est bien présente."
+            }
+          },
+          {
+            "slug": "q-sql-c03-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège COUNT(CASE WHEN ... ELSE 0 END)",
+            "prompt": "Un analyste veut compter uniquement les commandes annulées et écrit `COUNT(CASE WHEN statut = 'annulee' THEN 1 ELSE 0 END)`. Que renvoie cette expression sur 100 commandes dont 12 annulées ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**100** (bug ! `COUNT` compte aussi les `0` car `0` n'est pas `NULL` ; utiliser `SUM(... ELSE 0)` ou `COUNT(... THEN 1 END)` sans `ELSE 0`)"
+              },
+              {
+                "key": "B",
+                "label": "12"
+              },
+              {
+                "key": "C",
+                "label": "88"
+              },
+              {
+                "key": "D",
+                "label": "0"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`COUNT()` compte toute valeur *non nulle*, donc `0` est compté comme `+1` ! Avec `SUM(...)`, `0` ajoute bien `0` et renvoie `12`.",
+            "distractor_explanations": {
+              "B": "Aurait été vrai avec `SUM(...)` ou en retirant `ELSE 0`.",
+              "C": "Correspond aux non annulées.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-sql-c03-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Ordre d'évaluation de CASE WHEN",
+            "prompt": "Dans l'expression ci-dessous, quelle étiquette reçoit un panier de **750 €** ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "CASE\n  WHEN montant >= 100 THEN 'Moyen'\n  WHEN montant >= 500 THEN 'Gros'\n  ELSE 'Petit'\nEND"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "`'Moyen'` (bug d'ordre : `750 >= 100` est vrai en premier, SQL ne teste même pas la ligne `>= 500`)"
+              },
+              {
+                "key": "B",
+                "label": "`'Gros'`"
+              },
+              {
+                "key": "C",
+                "label": "`'Petit'`"
+              },
+              {
+                "key": "D",
+                "label": "Une erreur SQL d'intervalles qui se chevauchent"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "SQL évalue `CASE WHEN` de haut en bas et s'arrête à la première branche vraie. Il faut toujours placer `WHEN montant >= 500` *avant* `WHEN montant >= 100`.",
+            "distractor_explanations": {
+              "B": "La branche `>= 500` est ici du code mort jamais atteint.",
+              "C": "Ne concerne que `< 100` (et `NULL`).",
+              "D": "SQL ne signale jamais ce chevauchement (erreur silencieuse)."
+            }
+          },
+          {
+            "slug": "q-sql-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "WHERE vs HAVING",
+            "prompt": "Vous voulez trouver les clients ayant passé **au moins 3 commandes validées en 2026**. Où placer `statut = 'validee'` et `COUNT(id) >= 3` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`statut = 'validee'` (et la date 2026) dans `WHERE`, et `COUNT(id) >= 3` dans `HAVING`"
+              },
+              {
+                "key": "B",
+                "label": "Les deux dans `WHERE`"
+              },
+              {
+                "key": "C",
+                "label": "`COUNT(id) >= 3` dans `WHERE` et `statut = 'validee'` dans `HAVING`"
+              },
+              {
+                "key": "D",
+                "label": "Les deux dans `ORDER BY`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les filtres ligne par ligne vont dans `WHERE` (avant agrégation) et les filtres sur des fonctions d'agrégation vont dans `HAVING` (après `GROUP BY`).",
+            "distractor_explanations": {
+              "B": "`COUNT()` est interdit dans `WHERE`.",
+              "C": "Exactement inversé (et déclenche une erreur).",
+              "D": "`ORDER BY` trie, il ne filtre pas."
+            }
+          },
+          {
+            "slug": "q-sql-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "COUNT(*) vs COUNT(col) vs AVG(col)",
+            "prompt": "Sur la table `test_null` de 5 lignes `(100, 200, NULL, 300, NULL)`, que renvoie `SELECT AVG(montant) FROM test_null;` ?",
+            "formula_config": {
+              "formula": "(100 + 200 + 300) / 3",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 200.0,
+            "explanation_correct": "`AVG()` ignore les `NULL` : `(100 + 200 + 300) / 3 = 600 / 3 = 200`."
+          },
+          {
+            "slug": "q-sql-c03-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Panier moyen avec COUNT(DISTINCT)",
+            "prompt": "La table `lignes_commande` contient 10 lignes représentant **4 commandes distinctes** (`#1` à `#4`) pour un chiffre d'affaires total de `1 000 €`. Quelle est la différence (en euros) entre le **vrai panier moyen** (`SUM / COUNT(DISTINCT commande_id)`) et la valeur fausse `SUM / COUNT(*)` ?",
+            "formula_config": {
+              "formula": "(1000 / 4) - (1000 / 10)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 150,
+            "explanation_correct": "Vrai panier moyen = `1 000 / 4 = 250 €`. Moyenne par *ligne* = `1 000 / 10 = 100 €`. Écart = **150 €** !"
+          },
+          {
+            "slug": "q-sql-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Comportement de GROUP BY face aux NULL",
+            "prompt": "Vrai ou Faux : Dans un `GROUP BY canal_vente`, toutes les lignes où `canal_vente IS NULL` sont rassemblées dans un seul et même groupe `NULL`.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Contrairement au `=` du `WHERE`/`JOIN`, `GROUP BY` (et `DISTINCT`) traite tous les `NULL` comme appartenant à un même groupe.",
+            "distractor_explanations": {
+              "faux": "C'est une exception importante à la logique de comparaison `NULL = NULL`."
+            }
+          },
+          {
+            "slug": "q-sql-c03-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Règle du CASE WHEN sans ELSE sur NULL",
+            "prompt": "Dans `CASE WHEN montant >= 100 THEN 'Haut' ELSE 'Bas' END`, où est classée une ligne dont `montant` vaut **`NULL`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Dans **`'Bas'`** (car `NULL >= 100` vaut `UNKNOWN`, donc SQL tombe dans le `ELSE` !)"
+              },
+              {
+                "key": "B",
+                "label": "Elle reste automatiquement `NULL`"
+              },
+              {
+                "key": "C",
+                "label": "Dans `'Haut'`"
+              },
+              {
+                "key": "D",
+                "label": "Elle est supprimée du résultat"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toujours traiter `WHEN montant IS NULL THEN 'Non renseigné'` en première ligne d'un `CASE WHEN` si la colonne est nullable !",
+            "distractor_explanations": {
+              "B": "Uniquement s'il n'y a pas de `ELSE` ou un `WHEN ... IS NULL` explicite.",
+              "C": "`NULL >= 100` n'est jamais vrai.",
+              "D": "`CASE WHEN` ne filtre aucune ligne."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. `GROUP BY` et la trilogie `COUNT(*)` / `COUNT(col)` / `COUNT(DISTINCT)`",
+            "level": "Fondamentaux — Agrégation",
+            "explanation": "L'clause **{{terme:group-by-fonctions-agregation|`GROUP BY`}}** change le grain de la table : si vous groupez des commandes par `client_id`, le résultat contient exactement **1 ligne par client distinct** (y compris 1 ligne pour le groupe `NULL` s'il y en a).\n\nMaîtrisez parfaitement **{{terme:count-etoile-colonne-distinct|les trois variantes de `COUNT`}}** :\n- **`COUNT(*)` :** nombre total de lignes du groupe (compte les `NULL`).\n- **`COUNT(col)` :** nombre de lignes où `col IS NOT NULL` *(indispensable après un `LEFT JOIN` pour afficher `0`)*.\n- **`COUNT(DISTINCT col)` :** nombre de valeurs uniques non nulles *(indispensable pour compter des clients ou commandes uniques dans une table de détail)*.",
+            "table": {
+              "title": "Résultat sur `(100, 200, 200, NULL, NULL)` (5 lignes)",
+              "headers": [
+                "Expression",
+                "Résultat",
+                "Explication"
+              ],
+              "rows": [
+                [
+                  "`COUNT(*)`",
+                  "`5`",
+                  "Compte toutes les lignes"
+                ],
+                [
+                  "`COUNT(montant)`",
+                  "`3`",
+                  "Ignore les 2 `NULL`"
+                ],
+                [
+                  "`COUNT(DISTINCT montant)`",
+                  "`2`",
+                  "Valeurs uniques non nulles : `100` et `200`"
+                ],
+                [
+                  "`SUM(montant)`",
+                  "`500`",
+                  "`100 + 200 + 200` (`NULL` ignorés)"
+                ],
+                [
+                  "`AVG(montant)`",
+                  "`166.67`",
+                  "`500 / 3` (divise par 3, pas par 5 !)"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-sql-analytique-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `WHERE` vs `HAVING`",
+            "level": "Fondamentaux — Filtrage",
+            "explanation": "**{{terme:where-vs-having|`WHERE` filtre les lignes, `HAVING` filtre les groupes.}}** Un moyen simple de ne plus hésiter : y a-t-il `SUM`, `COUNT`, `AVG`, `MIN` ou `MAX` dans votre condition ? Si oui → `HAVING` ; sinon → `WHERE` (pour éliminer les lignes inutiles *avant* le regroupement et économiser CPU/mémoire).\n\n*Exemple NovaShop :* clients ayant passé au moins 2 commandes validées en 2026 pour un cumul > 500 € HT :\n`SELECT client_id, COUNT(*) AS nb_cmd, SUM(montant_ht) AS ca_ht FROM commandes WHERE statut = 'validee' AND date_commande >= '2026-01-01' GROUP BY client_id HAVING COUNT(*) >= 2 AND SUM(montant_ht) > 500;`",
+            "linked_chapters": [
+              "mod-sql-analytique-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. `CASE WHEN` : segmentation et pivots SQL",
+            "level": "Pratique — SQL Analytique",
+            "explanation": "L'expression **{{terme:case-when-aggregation-conditionnelle|`CASE WHEN`}}** permet à la fois de créer des tranches métier (ex. Petit / Moyen / Gros panier — *pensez à gérer `IS NULL` en premier et ordonner du plus grand au plus petit !*) et de **pivoter** des indicateurs en colonnes :",
+            "code_block": {
+              "language": "sql",
+              "caption": "Tableau croisé dynamique mensuel B2B vs B2C + taux d'annulation en 1 requête",
+              "code": "SELECT\n  strftime('%Y-%m', c.date_commande) AS mois, -- DATE_TRUNC('month', ...) sous PostgreSQL\n  COUNT(DISTINCT c.id) AS total_cmd,\n  SUM(CASE WHEN c.statut = 'annulee' THEN 1 ELSE 0 END) AS nb_annulees,\n  ROUND(\n    SUM(CASE WHEN c.statut = 'annulee' THEN 1 ELSE 0 END) * 100.0\n    / NULLIF(COUNT(DISTINCT c.id), 0), 1\n  ) AS taux_annulation_pct,\n  SUM(CASE WHEN cl.segment = 'B2B' AND c.statut = 'validee' THEN l.quantite * l.prix_unitaire_ht ELSE 0 END) AS ca_b2b,\n  SUM(CASE WHEN cl.segment = 'B2C' AND c.statut = 'validee' THEN l.quantite * l.prix_unitaire_ht ELSE 0 END) AS ca_b2c\nFROM commandes c\nJOIN clients cl ON cl.id = c.client_id\nLEFT JOIN lignes_commande l ON l.commande_id = c.id\nGROUP BY 1\nORDER BY 1;"
+            },
+            "pitfalls": [
+              "Attention dans l'exemple ci-dessus : `SUM(CASE WHEN c.statut = 'annulee' THEN 1 ELSE 0 END)` après un `LEFT JOIN lignes_commande` compterait des *lignes d'articles* annulées ! Pour compter des *commandes* annulées sur un grain ligne, utilisez `COUNT(DISTINCT CASE WHEN c.statut = 'annulee' THEN c.id END)` (ou agrégez dans une CTE au chapitre 4) !"
+            ],
+            "linked_chapters": [
+              "mod-sql-analytique-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "En SQL strict, toute colonne de `SELECT` hors agrégation doit figurer dans {{secret:`GROUP BY`}}.",
+          "{{secret:`WHERE`}} filtre les lignes *avant* agrégation ; {{secret:`HAVING`}} filtre les groupes *après* agrégation.",
+          "Après un `LEFT JOIN`, utiliser {{secret:`COUNT(enfant.id)`}} (et non `COUNT(*)`) pour obtenir `0` en l'absence de correspondance.",
+          "En agrégation conditionnelle, préférer {{secret:`SUM(CASE WHEN ... THEN 1 ELSE 0 END)`}} (ou `COUNT(DISTINCT CASE WHEN ... THEN id END)`), jamais `COUNT(... ELSE 0)`.",
+          "Dans un `CASE WHEN`, traiter {{secret:`IS NULL` en premier}} et ordonner les seuils {{secret:du plus strict au plus large}}."
+        ],
+        "rules_to_remember": [
+          "`COUNT(*)`, `COUNT(col)` et `COUNT(DISTINCT col)` renvoient trois nombres différents dès qu'il y a des {{secret:`NULL` ou des doublons}}.",
+          "Toujours recalculer un {{secret:taux ou panier moyen}} via `SUM() / NULLIF(COUNT(DISTINCT ...), 0)`."
+        ],
+        "method_steps": [
+          "1. Filtrer les lignes éligibles dans `WHERE`.",
+          "2. Choisir les colonnes d'axe exactes dans `GROUP BY` (définir le grain de sortie).",
+          "3. Vérifier `COUNT` / `SUM` + `CASE WHEN`, puis filtrer les groupes via `HAVING`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Syntaxe",
+            "Portée",
+            "Gère `NULL` comment ?"
+          ],
+          "rows": [
+            [
+              "`COUNT(*)`",
+              "Lignes",
+              "{{secret:Compte les NULL}}"
+            ],
+            [
+              "`COUNT(col)`",
+              "Cellules remplies",
+              "{{secret:Ignore les NULL}}"
+            ],
+            [
+              "`SUM / AVG`",
+              "Valeurs numériques",
+              "{{secret:Ignore les NULL}}"
+            ],
+            [
+              "`GROUP BY col`",
+              "Axes de sortie",
+              "{{secret:Regroupe les NULL ensemble}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`COUNT(CASE WHEN cond THEN 1 ELSE 0 END)` (faux : compte aussi les 0) ≠ `SUM(CASE WHEN cond THEN 1 ELSE 0 END)` (juste).",
+          "Filtre de statut dans `HAVING` (inefficace / parfois invalide) ≠ dans `WHERE`."
+        ],
+        "professional_expectations": "Construire des agrégations conditionnelles propres et vérifier l'exactitude des comptages `COUNT(DISTINCT)` après jointure."
+      },
+      "memo": {
+        "title": "Mémento SQL — GROUP BY, HAVING & CASE WHEN",
+        "usage_note": "Patrons d'agrégation les plus fréquents en reporting.",
+        "formulas_or_rules": [
+          "Comptage conditionnel sûr (grain ligne) : COUNT(DISTINCT CASE WHEN cond THEN commande_id END)",
+          "Somme conditionnelle : SUM(CASE WHEN cond THEN montant ELSE 0 END)",
+          "Syntaxe PostgreSQL/SQLite concise : COUNT(DISTINCT id) FILTER (WHERE statut = 'validee')"
+        ],
+        "procedures_checklists": [
+          "Audit d'un `GROUP BY` : [1] Toutes les colonnes non agrégées sont-elles dans `GROUP BY` ? → [2] `COUNT(c.id)` utilisé après `LEFT JOIN` ? → [3] `CASE WHEN` ordonné du plus grand au plus petit + `IS NULL` géré ?"
+        ],
+        "thresholds_deadlines": [
+          "Sur PostgreSQL, `DATE_TRUNC('month', date_col)` tronque une date au 1er du mois tout en gardant un type temporel ; sur SQLite, utiliser `strftime('%Y-%m', date_col)`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin",
+            "Clause à utiliser"
+          ],
+          "rows": [
+            [
+              "Exclure les commandes annulées",
+              "`WHERE statut <> 'annulee'` (ou `IS DISTINCT FROM`)"
+            ],
+            [
+              "Garder uniquement les catégories > 50 000 € de CA",
+              "`HAVING SUM(ca_ht) > 50000`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-sql-c03-guided",
+          "title": "Exercice guidé — Segmenter les clients selon leur CA cumulé",
+          "enonce": "Écrivez une requête sur `commandes(id, client_id, statut, montant_ht)` affichant par client ayant **au moins 1 commande validée** : son `nb_cmd`, son `ca_total` et son tier (`'VIP'` si ≥ 1 000 €, `'Régulier'` si ≥ 300 €, `'Occasionnel'` sinon).",
+          "hints": [
+            "Indice 1 : On peut placer `SUM(montant_ht)` directement dans un `CASE WHEN` après `GROUP BY`."
+          ],
+          "expected_method": "`WHERE` + `GROUP BY` + `CASE WHEN` ordonné décroissant.",
+          "detailed_correction": "```sql\nSELECT client_id,\n       COUNT(id) AS nb_cmd,\n       SUM(montant_ht) AS ca_total,\n       CASE\n         WHEN SUM(montant_ht) >= 1000 THEN 'VIP'\n         WHEN SUM(montant_ht) >= 300  THEN 'Régulier'\n         ELSE 'Occasionnel'\n       END AS tier_client\nFROM commandes\nWHERE statut = 'validee'\nGROUP BY client_id\nORDER BY ca_total DESC;\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-sql-c03-auto",
+          "title": "Exercice autonome — Détecter des doublons d'emails en SQL",
+          "enonce": "Écrivez la requête standard qui retourne tous les emails (insensibles à la casse et aux espaces parasites) présents **plus d'une fois** dans la table `clients`, triés du plus fréquent au moins fréquent.",
+          "detailed_correction": "```sql\nSELECT LOWER(TRIM(email)) AS email_norm,\n       COUNT(*) AS nb_occurrences\nFROM clients\nWHERE NULLIF(TRIM(email), '') IS NOT NULL\nGROUP BY LOWER(TRIM(email))\nHAVING COUNT(*) > 1\nORDER BY nb_occurrences DESC;\n```"
+        },
+        "off_app_tp": {
+          "slug": "tp-sql-c03-pivot-marge",
+          "title": "TP Hors-Appli — Construire le reporting mensuel B2B/B2C et marges par catégorie",
+          "tools_required": [
+            "SQLite / PostgreSQL + DBeaver"
+          ],
+          "dataset_filename": "novashop_base_analytique.sql",
+          "business_brief": "Sophie Laurent demande deux requêtes : (1) le CA mensuel pivoté en 2 colonnes (`ca_b2b`, `ca_b2c`) ; (2) pour chaque catégorie de produit, le CA HT, la marge brute HT et le taux de marge (`ROUND(..., 1)`), en ne gardant que les catégories > 500 € de CA.",
+          "deliverables": [
+            "1. Script `tp03_agregations.sql` exécuté sans erreur."
+          ],
+          "audit_checklist": [
+            "Taux de marge calculé par `SUM(marge) / NULLIF(SUM(ca), 0)` et non `AVG()`."
+          ],
+          "solution_code": "SELECT p.categorie,\n       SUM(l.quantite * l.prix_unitaire_ht) AS ca_ht,\n       SUM(l.quantite * (l.prix_unitaire_ht - p.cout_achat_ht)) AS marge_ht,\n       ROUND(SUM(l.quantite * (l.prix_unitaire_ht - p.cout_achat_ht)) * 100.0\n             / NULLIF(SUM(l.quantite * l.prix_unitaire_ht), 0), 1) AS taux_marge_pct\nFROM commandes c\nJOIN lignes_commande l ON l.commande_id = c.id\nJOIN produits p ON p.id = l.produit_id\nWHERE c.statut = 'validee'\nGROUP BY p.categorie\nHAVING SUM(l.quantite * l.prix_unitaire_ht) > 500\nORDER BY ca_ht DESC;",
+          "storytelling_restitution": "Séparer la contribution B2B/B2C et pondérer correctement le taux de marge permet d'identifier si une baisse globale vient d'un recul des marges produits ou d'un glissement du mix vers des catégories moins rentables."
+        }
+      }
+    },
+    {
+      "slug": "mod-sql-analytique-c04",
+      "code": "Chapitre 4",
+      "title": "Structuration des requêtes complexes : CTE (`WITH`), sous-requêtes et `EXISTS` vs `NOT IN`",
+      "order": 4,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Norme ISO/IEC 9075 (Common Table Expressions & Subqueries), style guide dbt Labs SQL.",
+      "introduction": {
+        "position_dans_module": "Module SQL Analytique / Chapitre 4 — Passer de requêtes imbriquées illisibles à un SQL modulaire, auditable étape par étape (comme le standard dbt) grâce aux CTE (`WITH`), et éviter le piège fatal de `NOT IN` en présence de `NULL`.",
+        "objectives": [
+          "Structurer une analyse multi-étapes avec plusieurs CTE enchaînées (`WITH etape_1 AS (...), etape_2 AS (...)`).",
+          "Distinguer sous-requête scalaire, tabulaire (`FROM`) et corrélée.",
+          "Expliquer pourquoi `NOT IN (SELECT ...)` renvoie **0 ligne** dès qu'un seul `NULL` figure dans la sous-requête, et le remplacer par `NOT EXISTS`.",
+          "Résoudre les jointures entre deux tables de faits grâce à la pré-agrégation en CTE (zéro fan-trap)."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 3 : `NULL`, jointures et `GROUP BY`."
+        ],
+        "utilite_pratique_et_metier": "Une requête de 80 lignes avec 4 niveaux de sous-requêtes imbriquées dans le `FROM` est un cauchemar à auditer (surtout si elle est générée par une IA). Les CTE transforment le SQL en recette de cuisine lisible du haut vers le bas — exactement la philosophie de `dbt`.",
+        "plan": [
+          "1. Découper et clarifier avec les CTE (`WITH`)",
+          "2. Sous-requêtes et le piège fatal `NOT IN` vs `NOT EXISTS`",
+          "3. Patron phare : pré-agréger deux sources au même grain avant jointure"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "cte-common-table-expression",
+          "term": "CTE (Common Table Expression — `WITH`)",
+          "en": "Common Table Expression (CTE)",
+          "simple_definition": "Table temporaire nommée définie en haut d'une requête avec le mot-clé `WITH`, valable uniquement le temps de cette requête, pour découper une logique complexe en étapes claires.",
+          "technical_definition": "Expression tabulaire nommée et chaînable (`WITH a AS (...), b AS (SELECT ... FROM a) SELECT ... FROM b`). Elle facilite la lisibilité, la réutilisation interne, les tests intermédiaires (`SELECT * FROM etape_2`) et le filtrage sur le résultat d'une fonction de fenêtrage. Il existe aussi des CTE **récursives** (`WITH RECURSIVE`) pour parcourir un arbre ou générer une série de dates.",
+          "example": "`WITH cmd_valides AS (...), ca_par_client AS (...) SELECT ... FROM ca_par_client;`.",
+          "confusion_a_eviter": "Écrire deux fois le mot-clé `WITH` quand on enchaîne plusieurs CTE : on écrit `WITH` **une seule fois** au début, puis on sépare chaque CTE par une **virgule**."
+        },
+        {
+          "slug": "sous-requete-correlee-scalaire",
+          "term": "Sous-requête scalaire vs corrélée",
+          "en": "Scalar vs Correlated Subquery",
+          "simple_definition": "Une sous-requête *scalaire* renvoie une seule cellule (ex. le panier moyen global) ; une sous-requête *corrélée* fait référence à la ligne en cours de la requête externe.",
+          "technical_definition": "Une sous-requête indépendante s'exécute une fois ; une sous-requête **corrélée** référence un alias de la requête parente (ex. `WHERE c.client_id = cl.id`). Les optimiseurs modernes réécrivent souvent `EXISTS` en *semi-join* très rapide, tandis qu'une sous-requête scalaire corrélée dans un `SELECT` sur des millions de lignes peut parfois dégrader les performances (préférer une CTE jointe ou une Window Function).",
+          "example": "Commandes supérieures à la moyenne globale (scalaire) : `WHERE montant_ht > (SELECT AVG(montant_ht) FROM commandes)`.",
+          "confusion_a_eviter": "Si une sous-requête scalaire utilisée avec `=` ou `>` renvoie accidentellement 2 lignes au lieu d'1, la requête plante (`more than one row returned by a subquery`)."
+        },
+        {
+          "slug": "exists-vs-in-null",
+          "term": "`NOT EXISTS` vs `NOT IN` (piège des `NULL`)",
+          "en": "NOT EXISTS vs NOT IN (NULL Trap)",
+          "simple_definition": "`NOT IN` plante logiquement et renvoie **zéro ligne** dès que la liste retournée par la sous-requête contient un seul `NULL` ; `NOT EXISTS` gère les `NULL` sans jamais tomber dans ce piège.",
+          "technical_definition": "En logique trivaluée, `2 NOT IN (1, NULL)` se développe en `2 <> 1 AND 2 <> NULL`, soit `TRUE AND UNKNOWN` = **`UNKNOWN`** ! Aucune ligne ne passe donc le `WHERE`. À l'inverse, `NOT EXISTS (SELECT 1 FROM b WHERE b.client_id = a.id)` teste simplement l'existence booléenne d'au moins une ligne appariée (`TRUE` ou `FALSE`, jamais `UNKNOWN`).",
+          "example": "Pour trouver les clients sans commande validée, préférer **`WHERE NOT EXISTS (SELECT 1 FROM commandes c WHERE c.client_id = cl.id AND c.statut = 'validee')`**.",
+          "confusion_a_eviter": "Penser que `SELECT 1` dans `EXISTS (SELECT 1 ...)` renvoie le chiffre 1 ou n'inspecte que la première colonne : le moteur ne vérifie que la *présence* d'une ligne."
+        },
+        {
+          "slug": "pre-agregation-cte-multi-tables",
+          "term": "Pré-agrégation en CTE (grain commun)",
+          "en": "CTE Pre-Aggregation Pattern",
+          "simple_definition": "Technique consistant à résumer chaque table source dans sa propre CTE au **même grain** (ex. par `client_id` ou par `mois`) *avant* de les joindre ensemble.",
+          "technical_definition": "Patron architectural éliminant le *chasm-trap* et le *fan-trap* lorsqu'on combine deux tables transactionnelles indépendantes (ex. `commandes` et `tickets_sav` pour un même client, ou `ventes` et `objectifs` pour un même mois). Chaque CTE garantit l'unicité de la clé de jointure (`1:1`).",
+          "example": "CTE `ventes_client` (1 ligne/client) + CTE `sav_client` (1 ligne/client) → `clients LEFT JOIN ventes_client LEFT JOIN sav_client`.",
+          "confusion_a_eviter": "Joindre directement `clients → commandes → tickets_sav` multiplie le nombre de commandes par le nombre de tickets SAV !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-sql-analytique-c04",
+        "title": "Quiz d'audit — CTE, Sous-requêtes & NOT IN",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-sql-c04-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Piège fatal NOT IN avec NULL",
+            "prompt": "`clients_q` contient `id = (1, 2, 3)`. `blocages_q` contient `client_id = (1, NULL)`. Combien de lignes renvoie la requête ci-dessous ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT COUNT(*)\nFROM clients_q\nWHERE id NOT IN (SELECT client_id FROM blocages_q);"
+            },
+            "formula_config": {
+              "formula": "0",
+              "variables": {},
+              "unit": "ligne",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 0,
+            "explanation_correct": "`2 NOT IN (1, NULL)` équivaut à `2 <> 1 AND 2 <> NULL` = `TRUE AND UNKNOWN` = `UNKNOWN` ! Même résultat pour `3`. Total = **0 ligne** !"
+          },
+          {
+            "slug": "q-sql-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Sécurité de NOT EXISTS face aux NULL",
+            "prompt": "Mêmes tables (`clients_q: 1, 2, 3` ; `blocages_q: 1, NULL`). Combien de lignes renvoie la version corrigée avec `NOT EXISTS` ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT COUNT(*)\nFROM clients_q c\nWHERE NOT EXISTS (\n  SELECT 1 FROM blocages_q b WHERE b.client_id = c.id\n);"
+            },
+            "formula_config": {
+              "formula": "2",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 2,
+            "explanation_correct": "`NOT EXISTS` ignore naturellement le `NULL` et renvoie exactement les clients `2` et `3` (**2 lignes**)."
+          },
+          {
+            "slug": "q-sql-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Syntaxe de plusieurs CTE chaînées",
+            "prompt": "Quelle erreur de syntaxe contient cette requête ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "WITH etape1 AS (SELECT * FROM commandes WHERE statut = 'validee')\nWITH etape2 AS (SELECT client_id, COUNT(*) AS n FROM etape1 GROUP BY 1)\nSELECT * FROM etape2;"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le mot-clé `WITH` ne s'écrit qu'une seule fois : remplacer le second `WITH` par une virgule `,`"
+              },
+              {
+                "key": "B",
+                "label": "Une CTE ne peut pas référencer la CTE précédente"
+              },
+              {
+                "key": "C",
+                "label": "Il manque un point-virgule entre `etape1` et `etape2`"
+              },
+              {
+                "key": "D",
+                "label": "Une requête ne peut contenir qu'une seule CTE"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Syntaxe exacte : `WITH etape1 AS (...), etape2 AS (...) SELECT ... FROM etape2;`.",
+            "distractor_explanations": {
+              "B": "Le chaînage séquentiel de CTE est au contraire leur plus grande force.",
+              "C": "Un point-virgule termine la requête entière.",
+              "D": "On peut enchaîner autant de CTE que nécessaire."
+            }
+          },
+          {
+            "slug": "q-sql-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Durée de vie d'une CTE",
+            "prompt": "Vrai ou Faux : Une CTE définie avec `WITH` est enregistrée définitivement dans la base de données comme une vraie table ou une vue (`CREATE VIEW`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Une CTE n'existe que le temps d'exécution de la requête qui la déclare. Pour partager une logique entre plusieurs requêtes, on crée une `VIEW` (ou un modèle `dbt`).",
+            "distractor_explanations": {
+              "vrai": "Dès le point-virgule final, la CTE disparaît."
+            }
+          },
+          {
+            "slug": "q-sql-c04-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Chasm-trap résolu par 2 CTE",
+            "prompt": "Vous voulez afficher pour chaque client : son `ca_total` (table `commandes`) ET son `nb_tickets_sav` (table `tickets`). Le client `#1` a 3 commandes et 2 tickets. Quelle approche évite de multiplier ses commandes par 2 ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pré-agréger `commandes` par `client_id` dans une 1re CTE, `tickets` par `client_id` dans une 2e CTE, puis `LEFT JOIN` les deux sur `clients`"
+              },
+              {
+                "key": "B",
+                "label": "Faire `clients LEFT JOIN commandes LEFT JOIN tickets` puis `SUM(montant)`"
+              },
+              {
+                "key": "C",
+                "label": "Utiliser `CROSS JOIN`"
+              },
+              {
+                "key": "D",
+                "label": "Diviser `SUM(montant)` par 2"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Ramener chaque branche au grain unique `client_id` garantit des jointures `1:1` propres et auditables.",
+            "distractor_explanations": {
+              "B": "Crée `3 × 2 = 6` lignes (chasm-trap) : le CA est doublé et le nombre de tickets est triplé !",
+              "C": "Explose encore plus le résultat.",
+              "D": "Ne marche que pour les clients ayant *exactement* 2 tickets."
+            }
+          },
+          {
+            "slug": "q-sql-c04-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Correction alternative de NOT IN",
+            "prompt": "Si vous maintenez une requête existante contenant `WHERE id NOT IN (SELECT client_id FROM blocages)`, quelle modification minimale sécurise aussi son comportement (à défaut de réécrire en `NOT EXISTS`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Ajouter `WHERE client_id IS NOT NULL` à l'intérieur de la sous-requête"
+              },
+              {
+                "key": "B",
+                "label": "Remplacer `SELECT client_id` par `SELECT *`"
+              },
+              {
+                "key": "C",
+                "label": "Ajouter `ORDER BY client_id`"
+              },
+              {
+                "key": "D",
+                "label": "Ajouter `LIMIT 100`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Exclure les `NULL` de la sous-requête supprime la propagation `UNKNOWN` (toutefois `NOT EXISTS` reste plus idiomatique et généralement mieux optimisé).",
+            "distractor_explanations": {
+              "B": "`IN` exige une seule colonne dans la sous-requête.",
+              "C": "Le tri ne supprime pas les `NULL`.",
+              "D": "Tronque arbitrairement la liste des bloqués !"
+            }
+          },
+          {
+            "slug": "q-sql-c04-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Chasm-trap : nombre de lignes générées",
+            "prompt": "Le client `#1` a **5 commandes** dans `commandes` et **4 tickets** dans `tickets`. Combien de lignes sont générées pour le client `#1` si l'on fait naïvement `clients JOIN commandes JOIN tickets` sans pré-agrégation ?",
+            "formula_config": {
+              "formula": "5 * 4",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 20,
+            "explanation_correct": "Produit cartésien local par client : `5 × 4 = 20 lignes` (le CA est multiplié par 4 et les tickets par 5)."
+          },
+          {
+            "slug": "q-sql-c04-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "CTE récursive",
+            "prompt": "Pour quel besoin utilise-t-on une **CTE récursive (`WITH RECURSIVE`)** en SQL ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parcourir une hiérarchie de profondeur inconnue (catégories parent/enfant, organigramme) ou générer un calendrier continu de dates"
+              },
+              {
+                "key": "B",
+                "label": "Trier une table par ordre alphabétique"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer les doublons d'une colonne"
+              },
+              {
+                "key": "D",
+                "label": "Formater un nombre en euros"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une CTE récursive associe une requête d'ancrage (niveau 1) et un membre récursif relié par `UNION ALL` avec une condition d'arrêt.",
+            "distractor_explanations": {
+              "B": "C'est le rôle d'`ORDER BY`.",
+              "C": "C'est le rôle de `DISTINCT` / `ROW_NUMBER()`.",
+              "D": "C'est du formatage BI ou `TO_CHAR()`."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Écrire du SQL lisible et modulaire avec les CTE (`WITH`)",
+            "level": "Fondamentaux — Clean SQL",
+            "explanation": "Imaginez devoir relire dans 6 mois une requête où 4 sous-requêtes sont imbriquées les unes dans les autres : on doit la lire *de l'intérieur vers l'extérieur*. Les **{{terme:cte-common-table-expression|CTE (*Common Table Expressions*)}}** rétablissent une lecture naturelle **du haut vers le bas**, en une seule clause `WITH` séparée par des virgules.\n\n**Convention recommandée (inspirée de dbt Labs) :**\n1. CTE d'**import / filtrage** en haut (`cmd_valides`, `clients_actifs`).\n2. CTE de **transformation / agrégation logique** au milieu (`ca_par_client`, `sav_par_client`).\n3. `SELECT` final court et limpide en bas. Pour déboguer n'importe quelle étape, il suffit de remplacer temporairement le `SELECT` final par `SELECT * FROM ca_par_client LIMIT 20;`.",
+            "linked_chapters": [
+              "mod-sql-analytique-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Sous-requêtes et le piège fatal `NOT IN` vs `NOT EXISTS`",
+            "level": "Essentiel — Anti-pièges",
+            "explanation": "On distingue les **{{terme:sous-requete-correlee-scalaire|sous-requêtes scalaires}}** (1 seule valeur, ex. `WHERE montant > (SELECT AVG(montant) FROM ...)`) et les tests d'appartenance. **Règle d'or :** évitez **`{{terme:exists-vs-in-null|NOT IN (SELECT ...)}}`** dès qu'une colonne peut contenir un `NULL` (aujourd'hui *ou un jour futur*), car un seul `NULL` suffit à vider totalement le résultat !",
+            "code_block": {
+              "language": "sql",
+              "caption": "Toujours préférer NOT EXISTS à NOT IN sur une sous-requête",
+              "code": "-- ❌ DANGEREUX : renvoie 0 ligne si UNE SEULE commande a client_id IS NULL !\nSELECT id, email FROM clients\nWHERE id NOT IN (SELECT client_id FROM commandes WHERE statut = 'validee');\n\n-- ✅ FIABLE ET LISIBLE : insensible aux NULL, court-circuite dès le 1er match\nSELECT cl.id, cl.email\nFROM clients cl\nWHERE NOT EXISTS (\n  SELECT 1\n  FROM commandes c\n  WHERE c.client_id = cl.id\n    AND c.statut = 'validee'\n);"
+            },
+            "linked_chapters": [
+              "mod-sql-analytique-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Patron phare : pré-agréger deux sources indépendantes en CTE",
+            "level": "Pratique — Zéro Chasm-Trap",
+            "explanation": "Pour croiser deux faits indépendants (commandes et tickets SAV, ventes et budget, dépenses pub et revenus), utilisez systématiquement la **{{terme:pre-agregation-cte-multi-tables|pré-agrégation en CTE}}** afin de ramener chaque branche au même grain unique avant le `JOIN` :",
+            "code_block": {
+              "language": "sql",
+              "caption": "Vue 360° client sans aucune duplication (grain = 1 ligne / client)",
+              "code": "WITH ventes_client AS (\n  SELECT c.client_id,\n         COUNT(DISTINCT c.id) AS nb_cmd,\n         SUM(l.quantite * l.prix_unitaire_ht) AS ca_ht\n  FROM commandes c\n  JOIN lignes_commande l ON l.commande_id = c.id\n  WHERE c.statut = 'validee'\n  GROUP BY c.client_id\n),\nsav_client AS (\n  SELECT client_id,\n         COUNT(id) AS nb_tickets\n  FROM tickets_sav\n  GROUP BY client_id\n)\nSELECT cl.id, cl.email, cl.segment,\n       COALESCE(v.nb_cmd, 0)     AS nb_cmd,\n       COALESCE(v.ca_ht, 0)      AS ca_ht,\n       COALESCE(s.nb_tickets, 0) AS nb_tickets\nFROM clients cl\nLEFT JOIN ventes_client v ON v.client_id = cl.id\nLEFT JOIN sav_client    s ON s.client_id = cl.id;"
+            },
+            "linked_chapters": [
+              "mod-sql-analytique-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Les {{secret:CTE (`WITH`)}} découpent une requête complexe en étapes lisibles et testables du haut vers le bas (un seul `WITH`, séparées par des virgules).",
+          "Une CTE n'est pas persistée en base (contrairement à une {{secret:`VIEW`}} ou un modèle dbt).",
+          "{{secret:`NOT IN (SELECT ...)`}} renvoie {{secret:0 ligne}} dès qu'un seul `NULL` apparaît dans la sous-requête.",
+          "Remplacer systématiquement `NOT IN` par {{secret:`NOT EXISTS`}} (ou une anti-jointure `LEFT JOIN ... WHERE IS NULL`).",
+          "Pour croiser deux tables de faits indépendantes, {{secret:pré-agréger chaque table dans sa propre CTE}} au même grain avant de joindre."
+        ],
+        "rules_to_remember": [
+          "Une sous-requête scalaire avec `=` ou `>` ne doit renvoyer {{secret:qu'une seule ligne et une seule colonne}}.",
+          "Tester chaque CTE individuellement (`COUNT(*)`) pour isoler immédiatement tout bug."
+        ],
+        "method_steps": [
+          "1. Filtrer chaque source dans sa CTE dédiée.",
+          "2. Pré-agréger chaque CTE au grain final attendu (vérifier l'unicité de la clé).",
+          "3. Assembler par `LEFT JOIN` dans le `SELECT` final avec `COALESCE(..., 0)` sur les métriques."
+        ],
+        "summary_table": {
+          "headers": [
+            "Pattern d'exclusion",
+            "Comportement si `NULL`",
+            "Recommandation"
+          ],
+          "rows": [
+            [
+              "`NOT EXISTS`",
+              "{{secret:Fiable (ignore les NULL)}}",
+              "Recommandé par défaut"
+            ],
+            [
+              "`LEFT JOIN ... WHERE b.id IS NULL`",
+              "{{secret:Fiable (si b.id est PK)}}",
+              "Très bon aussi"
+            ],
+            [
+              "`NOT IN (SELECT ...)`",
+              "{{secret:Piège → renvoie 0 ligne !}}",
+              "À éviter sur sous-requête"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Deux `WITH` successifs (erreur de syntaxe) ≠ un seul `WITH` avec des CTE séparées par des virgules.",
+          "CTE (temporaire, portée 1 requête) ≠ Vue `CREATE VIEW` (définition persistée réutilisable)."
+        ],
+        "professional_expectations": "Écrire du SQL structuré en CTE proprement nommées, sans `NOT IN` piégé ni chasm-trap."
+      },
+      "memo": {
+        "title": "Mémento SQL — CTE (`WITH`) & `NOT EXISTS`",
+        "usage_note": "Gabarits prêts à copier pour structurer vos analyses.",
+        "formulas_or_rules": [
+          "Chaînage : WITH cte1 AS (...), cte2 AS (...) SELECT ... FROM cte2;",
+          "Exclusion sûre : WHERE NOT EXISTS (SELECT 1 FROM b WHERE b.fk = a.pk)",
+          "Vue 360° sans chasm-trap : 1 CTE agrégée par source au grain commun → LEFT JOIN final"
+        ],
+        "procedures_checklists": [
+          "Audit d'une requête complexe : [1] Les sous-requêtes imbriquées peuvent-elles devenir des CTE ? → [2] Aucun `NOT IN (SELECT ...)` sans `IS NOT NULL` ? → [3] Chaque CTE jointe a-t-elle bien une clé unique ?"
+        ],
+        "thresholds_deadlines": [
+          "Donnez aux CTE des noms métier explicites décrivant leur grain (ex. `ca_par_client_2026`, jamais `t1` ou `temp`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Situation",
+            "Solution recommandée"
+          ],
+          "rows": [
+            [
+              "Réutiliser une requête dans un seul script",
+              "CTE (`WITH`)"
+            ],
+            [
+              "Réutiliser une table calculée dans 5 dashboards",
+              "`VIEW` / `MATERIALIZED VIEW` / modèle dbt"
+            ],
+            [
+              "Générer une suite de dates sans table calendrier",
+              "`WITH RECURSIVE` (ou `generate_series` PostgreSQL)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-sql-c04-guided",
+          "title": "Exercice guidé — Générer 7 jours continus avec `WITH RECURSIVE`",
+          "enonce": "En SQLite/PostgreSQL standard, écrivez une CTE récursive générant les 7 dates du `'2026-01-01'` au `'2026-01-07'`.",
+          "hints": [
+            "Indice 1 : Ancrage `SELECT DATE('2026-01-01') AS jour`, puis `UNION ALL SELECT DATE(jour, '+1 day') FROM cal WHERE jour < '2026-01-07'` (en SQLite)."
+          ],
+          "expected_method": "Ancrage + `UNION ALL` + condition d'arrêt stricte.",
+          "detailed_correction": "```sql\n-- Syntaxe SQLite (sous PostgreSQL : jour + INTERVAL '1 day' ou generate_series)\nWITH RECURSIVE cal(jour) AS (\n  SELECT DATE('2026-01-01')\n  UNION ALL\n  SELECT DATE(jour, '+1 day')\n  FROM cal\n  WHERE jour < '2026-01-07'\n)\nSELECT jour FROM cal;\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-sql-c04-auto",
+          "title": "Exercice autonome — Clients au-dessus du panier moyen annuel",
+          "enonce": "À l'aide de 2 CTE (`ca_par_client` puis `seuil`), listez les clients dont le CA validé dépasse la moyenne du CA par client, en affichant leur écart à la moyenne.",
+          "detailed_correction": "```sql\nWITH ca_par_client AS (\n  SELECT client_id, SUM(montant_ht) AS ca_client\n  FROM commandes WHERE statut = 'validee'\n  GROUP BY client_id\n),\nseuil AS (\n  SELECT AVG(ca_client) AS ca_moyen FROM ca_par_client\n)\nSELECT c.client_id, c.ca_client, ROUND(s.ca_moyen, 2) AS ca_moyen,\n       ROUND(c.ca_client - s.ca_moyen, 2) AS ecart_moyenne\nFROM ca_par_client c\nCROSS JOIN seuil s\nWHERE c.ca_client > s.ca_moyen\nORDER BY c.ca_client DESC;\n```"
+        },
+        "off_app_tp": {
+          "slug": "tp-sql-c04-vue-360-cte",
+          "title": "TP Hors-Appli — Construire la comparaison Réalisé vs Objectif en CTE",
+          "tools_required": [
+            "SQLite / PostgreSQL + DBeaver"
+          ],
+          "dataset_filename": "novashop_base_analytique.sql",
+          "business_brief": "Comparez par mois et par catégorie le CA réalisé (`commandes` + `lignes_commande` + `produits`) avec les objectifs mensuels (`objectifs_mensuels`) sans aucune duplication, et calculez le taux d'atteinte (%).",
+          "deliverables": [
+            "1. Script `tp04_cte.sql` avec une CTE `realise_mensuel` au grain `(mois, categorie)` jointe aux objectifs."
+          ],
+          "audit_checklist": [
+            "Aucun chasm-trap : `COUNT(*)` après jointure égal au nombre de couples `(mois, categorie)`."
+          ],
+          "solution_code": "WITH realise AS (\n  SELECT strftime('%Y-%m', c.date_commande) AS mois, p.categorie,\n         SUM(l.quantite * l.prix_unitaire_ht) AS ca_ht\n  FROM commandes c\n  JOIN lignes_commande l ON l.commande_id = c.id\n  JOIN produits p ON p.id = l.produit_id\n  WHERE c.statut = 'validee'\n  GROUP BY 1, 2\n)\nSELECT o.mois, o.categorie, COALESCE(r.ca_ht, 0) AS realise_ht, o.objectif_ht,\n       ROUND(COALESCE(r.ca_ht, 0) * 100.0 / NULLIF(o.objectif_ht, 0), 1) AS atteinte_pct\nFROM objectifs_mensuels o\nLEFT JOIN realise r ON r.mois = o.mois AND r.categorie = o.categorie;",
+          "storytelling_restitution": "Ce patron CTE propre est directement réutilisable comme modèle SQL dans `dbt` ou comme vue source pour Power BI."
+        }
+      }
+    },
+    {
+      "slug": "mod-sql-analytique-c05",
+      "code": "Chapitre 5",
+      "title": "Fonctions de fenêtrage (Window Functions) : classements, `LAG`/`LEAD`, cumuls et TP synthèse",
+      "order": 5,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-11",
+      "source_reference": "Norme ISO/IEC 9075 (OLAP Window Functions), documentation officielle PostgreSQL et SQLite (Window Functions).",
+      "introduction": {
+        "position_dans_module": "Module SQL Analytique / Chapitre 5 — La compétence SQL qui fait passer un profil de débutant à confirmé : calculer des classements Top N par groupe, des évolutions mois/mois, des délais de réachat et des moyennes mobiles sans écraser le détail des lignes — puis valider l'ensemble sur un TP synthèse de 8 requêtes vérifiées.",
+        "objectives": [
+          "Comprendre la logique de `OVER (PARTITION BY ... ORDER BY ...)` par opposition au `GROUP BY`.",
+          "Choisir exactement entre `ROW_NUMBER()`, `RANK()` et `DENSE_RANK()` face aux ex-aequo (déduplication vs Top N).",
+          "Calculer des variations temporelles (MoM/YoY) et des délais entre événements avec `LAG()` et `LEAD()`.",
+          "Maîtriser les cadres de fenêtre (`ROWS BETWEEN`) pour les cumuls progressifs et moyennes mobiles."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Ordre d'exécution logique.",
+          "Chapitre 4 : CTE (`WITH`) pour filtrer le résultat d'une Window Function."
+        ],
+        "utilite_pratique_et_metier": "Dédupliquer une table, extraire le Top 3 des produits par catégorie, calculer le taux de croissance mensuel ou le délai entre la 1re et la 2e commande sont les requêtes analytiques les plus fréquentes en entreprise et en test technique.",
+        "plan": [
+          "1. `OVER (PARTITION BY / ORDER BY)` et règle de filtrage par CTE",
+          "2. Classements : `ROW_NUMBER()`, `RANK()` et `DENSE_RANK()`",
+          "3. `LAG()` / `LEAD()`, cumuls & moyennes mobiles (`ROWS BETWEEN`) + TP synthèse 8 requêtes"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "window-function-over",
+          "term": "Fonction de fenêtrage (`OVER`)",
+          "en": "SQL Window Function",
+          "simple_definition": "Calcul agrégé ou de position effectué sur un sous-ensemble de lignes (la « fenêtre »), **sans fusionner les lignes** comme le ferait un `GROUP BY`.",
+          "technical_definition": "Expression évaluée à l'étape `SELECT` (après `FROM`, `WHERE`, `GROUP BY` et `HAVING`, avant `ORDER BY` et `LIMIT`). `PARTITION BY` découpe en groupes indépendants (si absent, toute la table forme 1 fenêtre) ; `ORDER BY` fixe l'ordre de parcours dans chaque partition.",
+          "example": "`SUM(ca_ht) OVER ()` renvoie le CA total global sur chaque ligne, permettant de calculer instantanément la part de chaque produit : `ca_ht * 100.0 / NULLIF(SUM(ca_ht) OVER (), 0)`.",
+          "confusion_a_eviter": "On ne peut pas filtrer une Window Function directement dans `WHERE` (ex. `WHERE rn = 1`) sur PostgreSQL/SQLite : l'encapsuler dans une **CTE (`WITH`)** *(BigQuery/Snowflake/DuckDB proposent en plus la clause raccourcie `QUALIFY`)*. "
+        },
+        {
+          "slug": "row-number-rank-dense-rank",
+          "term": "`ROW_NUMBER()` vs `RANK()` vs `DENSE_RANK()`",
+          "en": "Ranking Window Functions",
+          "simple_definition": "Trois façons de numéroter un classement qui se comportent de manière différente en cas d'égalité (ex-aequo).",
+          "technical_definition": "Sur des montants décroissants `(500, 400, 400, 250)` : **`ROW_NUMBER()`** attribue des rangs strictement uniques **`(1, 2, 3, 4)`** (ajouter une colonne de départage dans `ORDER BY` pour le déterminisme) ; **`RANK()`** donne le même rang aux ex-aequo puis **saute un numéro** **`(1, 2, 2, 4)`** ; **`DENSE_RANK()`** donne le même rang **sans trou** **`(1, 2, 2, 3)`**.",
+          "example": "Pour **dédupliquer** une table (garder exactement 1 ligne par client : sa dernière commande), utiliser **`ROW_NUMBER()`**. Pour un **Top 3 des meilleurs chiffres d'affaires** sans exclure arbitrairement un ex-aequo, utiliser **`DENSE_RANK() <= 3`**.",
+          "confusion_a_eviter": "Utiliser `RANK()` pour dédupliquer : si un client a deux commandes à la même date exacte, `RANK() = 1` conservera les **2 lignes** et laissera passer un doublon !"
+        },
+        {
+          "slug": "lag-lead-comparaison-temporelle",
+          "term": "`LAG()` et `LEAD()`",
+          "en": "LAG & LEAD Offset Functions",
+          "simple_definition": "`LAG()` va lire une valeur sur la ligne **précédente** ; `LEAD()` lit sur la ligne **suivante** — sans avoir besoin de faire un `SELF JOIN` complexe.",
+          "technical_definition": "`LAG(expression [, decalage=1 [, defaut=NULL]]) OVER (PARTITION BY ... ORDER BY ...)`. Indispensable pour les variations périodiques (MoM, YoY) et l'analyse de séquences (délai entre deux commandes ou deux clics consécutifs d'un même client).",
+          "example": "`LAG(date_commande) OVER (PARTITION BY client_id ORDER BY date_commande, id)` renvoie `NULL` pour la 1re commande du client, puis la date de la commande précédente à partir de la 2e.",
+          "confusion_a_eviter": "Oublier `PARTITION BY client_id` sur un calcul de délai de réachat : la 1re commande du client B serait comparée à la dernière commande du client A !"
+        },
+        {
+          "slug": "cadre-fenetre-rows-between",
+          "term": "Cadre de fenêtre (`ROWS BETWEEN`)",
+          "en": "Window Frame Clause",
+          "simple_definition": "Sous-intervalle glissant à l'intérieur d'une partition permettant de calculer un cumul depuis le début ou une moyenne mobile sur les N dernières périodes.",
+          "technical_definition": "Syntaxe : `ROWS BETWEEN <debut> AND <fin>`, avec `UNBOUNDED PRECEDING`, `N PRECEDING`, `CURRENT ROW`, `N FOLLOWING`, `UNBOUNDED FOLLOWING`. **Attention :** `ROWS` compte un nombre physique de *lignes*, tandis que `RANGE` (cadre par défaut quand `ORDER BY` est présent !) regroupe toutes les lignes ayant la même valeur de tri.",
+          "example": "Moyenne mobile sur 3 mois (mois courant + 2 précédents) : `AVG(ca_ht) OVER (ORDER BY mois ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)`.",
+          "confusion_a_eviter": "Sur une moyenne mobile de 7 jours avec `ROWS BETWEEN 6 PRECEDING AND CURRENT ROW`, s'il manque un dimanche (trou dans la table), SQL prendra en réalité les 7 dernières *lignes présentes* (8 jours calendaires) — d'où l'intérêt de joindre d'abord `dim_date` !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-sql-analytique-c05",
+        "title": "Quiz d'audit — Window Functions",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-sql-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "RANK() face aux ex-aequo",
+            "prompt": "Quatre produits ont pour CA : `P1 = 500`, `P2 = 400`, `P3 = 400`, `P4 = 250`. Quel rang renvoie **`RANK() OVER (ORDER BY ca DESC)`** pour **`P4`** ?",
+            "formula_config": {
+              "formula": "4",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 4,
+            "explanation_correct": "`RANK()` produit `(1, 2, 2, 4)` : après deux ex-aequo au rang 2, il saute le rang 3 et attribue **4** à `P4`."
+          },
+          {
+            "slug": "q-sql-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "DENSE_RANK() face aux ex-aequo",
+            "prompt": "Sur les mêmes 4 produits `(500, 400, 400, 250)`, quel rang renvoie **`DENSE_RANK() OVER (ORDER BY ca DESC)`** pour **`P4`** ?",
+            "formula_config": {
+              "formula": "3",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 3,
+            "explanation_correct": "`DENSE_RANK()` ne laisse aucun trou : `(1, 2, 2, 3)` → **`P4` est classé 3**."
+          },
+          {
+            "slug": "q-sql-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Filtrer une Window Function (erreur WHERE)",
+            "prompt": "Pourquoi cette requête échoue-t-elle sur PostgreSQL, MySQL et SQLite ?",
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT client_id, id,\n       ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY date_commande DESC) AS rn\nFROM commandes\nWHERE rn = 1;"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce que `WHERE` s'exécute *avant* les fonctions de fenêtrage (`SELECT`) : il faut encapsuler dans une CTE `WITH` puis filtrer `WHERE rn = 1` dehors"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `ORDER BY DESC` est interdit dans `OVER()`"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'il manque `GROUP BY client_id`"
+              },
+              {
+                "key": "D",
+                "label": "Parce que l'alias `rn` est un mot réservé SQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'encapsulation en CTE (`WITH ranked AS (...) SELECT * FROM ranked WHERE rn = 1;`) est la solution standard portable sur tous les moteurs.",
+            "distractor_explanations": {
+              "B": "`DESC` est parfaitement valide dans `OVER()`.",
+              "C": "Une Window Function ne nécessite pas de `GROUP BY`.",
+              "D": "`rn` est un alias libre très courant."
+            }
+          },
+          {
+            "slug": "q-sql-c05-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Déduplication stricte",
+            "prompt": "Vous devez dédupliquer une table de clients et garder **exactement 1 ligne** par `email` (l'enregistrement le plus récent selon `updated_at`, départagé par `id DESC` en cas d'égalité). Quelle fonction choisissez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`ROW_NUMBER() OVER (PARTITION BY email ORDER BY updated_at DESC, id DESC) = 1`"
+              },
+              {
+                "key": "B",
+                "label": "`RANK() OVER (PARTITION BY email ORDER BY updated_at DESC) = 1`"
+              },
+              {
+                "key": "C",
+                "label": "`DENSE_RANK() OVER (ORDER BY updated_at DESC) = 1`"
+              },
+              {
+                "key": "D",
+                "label": "`LAG(email) = 1`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`ROW_NUMBER()` garantit une unicité stricte (1 seule ligne à `rn = 1` par partition) et `id DESC` rend le choix déterministe en cas d'horodatages identiques.",
+            "distractor_explanations": {
+              "B": "Garde 2 lignes si deux versions ont exactement le même `updated_at`.",
+              "C": "Sans `PARTITION BY email`, ne garderait qu'un seul client sur toute la table !",
+              "D": "Syntaxe et logique incorrectes."
+            }
+          },
+          {
+            "slug": "q-sql-c05-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège SUM() OVER() sans ORDER BY",
+            "prompt": "Quelle différence y a-t-il entre `SUM(ca) OVER (PARTITION BY client_id)` et `SUM(ca) OVER (PARTITION BY client_id ORDER BY date_cmd ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La 1re renvoie le **total global** du client sur chacune de ses lignes ; la 2e renvoie le **cumul progressif** commande après commande"
+              },
+              {
+                "key": "B",
+                "label": "Elles renvoient strictement la même chose"
+              },
+              {
+                "key": "C",
+                "label": "La 1re réduit le nombre de lignes à 1 par client"
+              },
+              {
+                "key": "D",
+                "label": "La 2e renvoie toujours la moyenne"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sans `ORDER BY`, la fenêtre couvre l'intégralité de la partition (très utile pour calculer la part `%` d'une commande dans le total du client). Avec `ORDER BY ... ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, elle cumule progressivement.",
+            "distractor_explanations": {
+              "B": "Seulement sur la toute dernière ligne de chaque client.",
+              "C": "Aucune Window Function ne réduit le nombre de lignes.",
+              "D": "`SUM` calcule toujours une somme, pas une moyenne."
+            }
+          },
+          {
+            "slug": "q-sql-c05-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Oubli de PARTITION BY dans LAG()",
+            "prompt": "Dans `LAG(date_commande) OVER (ORDER BY date_commande)` sans `PARTITION BY client_id`, que calcule-t-on pour la première commande du client `#2` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La date de la commande précédente d'un **autre client** (mélange entre clients !)"
+              },
+              {
+                "key": "B",
+                "label": "`NULL`"
+              },
+              {
+                "key": "C",
+                "label": "La date d'inscription du client `#2`"
+              },
+              {
+                "key": "D",
+                "label": "Une erreur SQL bloquante"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sans `PARTITION BY client_id`, toute la table forme une seule partition chronologique globale.",
+            "distractor_explanations": {
+              "B": "Seulement pour la toute première commande de toute la table.",
+              "C": "Non lue ici.",
+              "D": "Syntaxiquement valide, mais résultat métier faux."
+            }
+          },
+          {
+            "slug": "q-sql-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Variation MoM avec LAG()",
+            "prompt": "Sur le jeu de données NovaShop du TP synthèse, le CA validé passe de `2 100 €` en janvier (`2026-01`) à `800 €` en février (`2026-02`). Quelle est la variation MoM en % (arrondie à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(fev - jan) / jan * 100",
+              "variables": {
+                "jan": 2100,
+                "fev": 800
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": -61.9,
+            "explanation_correct": "(800 − 2 100) / 2 100 × 100 = −1 300 / 2 100 × 100 ≈ **−61,9 %**."
+          },
+          {
+            "slug": "q-sql-c05-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Moyenne mobile 3 périodes (ROWS BETWEEN)",
+            "prompt": "Pour une série mensuelle `(Jan = 2 100, Fév = 800, Mar = 1 000)`, que renvoie `AVG(ca) OVER (ORDER BY mois ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)` sur la ligne de **mars** (en euros) ?",
+            "formula_config": {
+              "formula": "(2100 + 800 + 1000) / 3",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0.5,
+              "decimals": 0
+            },
+            "answer": 1300,
+            "explanation_correct": "`2 PRECEDING AND CURRENT ROW` inclut janvier, février et mars : `(2 100 + 800 + 1 000) / 3 = 3 900 / 3 = 1 300 €`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. La révolution `OVER()` : calculer sans écraser le grain",
+            "level": "SQL Analytique — Cœur",
+            "explanation": "Un `GROUP BY` écrase N lignes en 1 ligne par groupe. Une **{{terme:window-function-over|fonction de fenêtrage (`OVER`)}}** conserve **toutes** les lignes et ajoute une colonne calculée sur une fenêtre glissante ou partitionnée.\n\n**Anatomie complète :**\n`fonction() OVER (PARTITION BY col_groupe ORDER BY col_tri ROWS BETWEEN debut AND fin)`\n- Sans rien dans `OVER ()` → fenêtre = toute la table.\n- Avec `PARTITION BY categorie` → le calcul repart à zéro pour chaque catégorie.\n- Toujours placer le filtre sur le rang (`WHERE rn <= 3`) dans une **CTE** externe (car `WHERE` passe avant `SELECT`).",
+            "linked_chapters": [
+              "mod-sql-analytique-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Classements : `ROW_NUMBER()`, `RANK()` et `DENSE_RANK()`",
+            "level": "Pratique — Déduplication & Top N",
+            "explanation": "Comparaison exacte de **{{terme:row-number-rank-dense-rank|`ROW_NUMBER`, `RANK` et `DENSE_RANK`}}** face à une égalité (`400 €` ex-aequo) :",
+            "table": {
+              "title": "Sortie comparée sur `(500, 400, 400, 250)`",
+              "headers": [
+                "Produit",
+                "CA HT",
+                "`ROW_NUMBER()`",
+                "`RANK()`",
+                "`DENSE_RANK()`"
+              ],
+              "rows": [
+                [
+                  "P1",
+                  "500 €",
+                  "`1`",
+                  "`1`",
+                  "`1`"
+                ],
+                [
+                  "P2",
+                  "400 €",
+                  "`2`",
+                  "`2`",
+                  "`2`"
+                ],
+                [
+                  "P3",
+                  "400 €",
+                  "`3`",
+                  "`2`",
+                  "`2`"
+                ],
+                [
+                  "P4",
+                  "250 €",
+                  "`4`",
+                  "`4` *(trou)*",
+                  "`3` *(continu)*"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-sql-analytique-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. `LAG()` / `LEAD()` et fenêtres glissantes (`ROWS BETWEEN`)",
+            "level": "Pratique — Séries temporelles",
+            "explanation": "**{{terme:lag-lead-comparaison-temporelle|`LAG()` et `LEAD()`}}** comparent une ligne à ses voisines dans la partition ; **{{terme:cadre-fenetre-rows-between|`ROWS BETWEEN`}}** contrôle exactement la largeur d'un cumul ou d'une moyenne mobile :",
+            "code_block": {
+              "language": "sql",
+              "caption": "Combinaison MoM (LAG) + cumul YTD + moyenne mobile 3 mois",
+              "code": "WITH ca_mensuel AS (\n  SELECT strftime('%Y-%m', c.date_commande) AS mois,\n         SUM(l.quantite * l.prix_unitaire_ht) AS ca_ht\n  FROM commandes c\n  JOIN lignes_commande l ON l.commande_id = c.id\n  WHERE c.statut = 'validee'\n  GROUP BY 1\n)\nSELECT mois, ca_ht,\n       LAG(ca_ht, 1) OVER (ORDER BY mois) AS ca_mois_prec,\n       ROUND((ca_ht - LAG(ca_ht) OVER (ORDER BY mois)) * 100.0\n             / NULLIF(LAG(ca_ht) OVER (ORDER BY mois), 0), 1) AS var_mom_pct,\n       SUM(ca_ht) OVER (ORDER BY mois ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS ca_cumule,\n       ROUND(AVG(ca_ht) OVER (ORDER BY mois ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS moy_mobile_3m\nFROM ca_mensuel\nORDER BY mois;"
+            },
+            "pitfalls": [
+              "Sur une table avec des dates manquantes, joignez d'abord `dim_date` (`LEFT JOIN`) et utilisez `COALESCE(ca_ht, 0)` avant d'appliquer `LAG()` ou `ROWS BETWEEN`, sinon « la ligne précédente » ne sera pas « le mois précédent »."
+            ],
+            "linked_chapters": [
+              "mod-sql-analytique-c01",
+              "mod-sql-analytique-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Une {{secret:Window Function (`OVER`)}} conserve toutes les lignes d'origine sans écraser le grain comme un `GROUP BY`.",
+          "Pour filtrer sur le résultat d'une Window Function en SQL portable, l'encapsuler dans une {{secret:CTE (`WITH`)}}.",
+          "Sur `(500, 400, 400, 250)` : `ROW_NUMBER` = {{secret:`1,2,3,4`}}, `RANK` = {{secret:`1,2,2,4`}}, `DENSE_RANK` = {{secret:`1,2,2,3`}}.",
+          "Utiliser {{secret:`ROW_NUMBER()`}} (avec critère de départage) pour dédupliquer, et {{secret:`LAG()`}} pour les variations temporelles et délais de réachat.",
+          "Préciser explicitement {{secret:`ROWS BETWEEN`}} (lignes physiques) pour les cumuls (`UNBOUNDED PRECEDING AND CURRENT ROW`) et moyennes mobiles (`N PRECEDING`)."
+        ],
+        "rules_to_remember": [
+          "Ne jamais oublier {{secret:`PARTITION BY client_id`}} dans un `LAG()` par client.",
+          "Toujours boucher les trous temporels via {{secret:`dim_date`}} avant `LAG()` ou moyenne mobile si des périodes peuvent être à 0 vente."
+        ],
+        "method_steps": [
+          "1. Agréger d'abord au bon grain dans une CTE si nécessaire (ex. `ca_mensuel`).",
+          "2. Écrire `OVER (PARTITION BY ... ORDER BY ...)` dans une seconde CTE.",
+          "3. Filtrer le rang (`WHERE rn = 1` ou `drnk <= 3`) dans le `SELECT` final."
+        ],
+        "summary_table": {
+          "headers": [
+            "Besoin analytique",
+            "Window Function dédiée"
+          ],
+          "rows": [
+            [
+              "Garder exactement la dernière commande par client",
+              "{{secret:`ROW_NUMBER() ... = 1`}}"
+            ],
+            [
+              "Top 3 produits par catégorie (ex-aequo inclus)",
+              "{{secret:`DENSE_RANK() ... <= 3`}}"
+            ],
+            [
+              "Évolution MoM ou délai entre 2 achats",
+              "{{secret:`LAG(col, 1)`}}"
+            ],
+            [
+              "CA cumulé progressif (YTD)",
+              "{{secret:`SUM(ca) OVER (... ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`}}"
+            ],
+            [
+              "Part (%) d'un produit dans sa catégorie",
+              "{{secret:`ca * 100.0 / NULLIF(SUM(ca) OVER (PARTITION BY cat), 0)`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`RANK()` (laisse des trous après ex-aequo) ≠ `DENSE_RANK()` (rangs continus).",
+          "`ROWS BETWEEN` (compte les lignes physiques) ≠ `RANGE BETWEEN` (regroupe les valeurs de tri égales)."
+        ],
+        "professional_expectations": "Résoudre en autonomie les grands classiques SQL analytiques (Top N par groupe, déduplication, rétention/réachat `LAG`, cumuls glissants)."
+      },
+      "memo": {
+        "title": "Mémento SQL — Antisèche Window Functions",
+        "usage_note": "Patrons copié-collables PostgreSQL / SQLite.",
+        "formulas_or_rules": [
+          "Déduplication : ROW_NUMBER() OVER (PARTITION BY cle ORDER BY date_maj DESC, id DESC) = 1",
+          "Top N par groupe : DENSE_RANK() OVER (PARTITION BY grp ORDER BY val DESC) <= N",
+          "Variation MoM (%) : (val - LAG(val) OVER (ORDER BY mois)) * 100.0 / NULLIF(LAG(val) OVER (ORDER BY mois), 0)",
+          "Moyenne mobile 7 j : AVG(val) OVER (ORDER BY jour ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)"
+        ],
+        "procedures_checklists": [
+          "Audit d'une Window Function : [1] `PARTITION BY` exact ? → [2] `ORDER BY` déterministe (tie-breaker sur `ROW_NUMBER`) ? → [3] `ROWS` vs `RANGE` maîtrisé ? → [4] Filtrage fait dans une CTE externe ? → [5] Taux protégés par `NULLIF(..., 0)` ?"
+        ],
+        "thresholds_deadlines": [
+          "En SQLite, différence de dates en jours : `CAST(julianday(d2) - julianday(d1) AS INT)`. En PostgreSQL : `(d2::date - d1::date)`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Ex-aequo possibles ?",
+            "Fonction à choisir"
+          ],
+          "rows": [
+            [
+              "Non souhaités (je veux strictement 1 ligne / clé)",
+              "`ROW_NUMBER()` + tie-breaker"
+            ],
+            [
+              "Souhaités, sans trou dans les rangs",
+              "`DENSE_RANK()`"
+            ],
+            [
+              "Souhaités, style podium sportif (1, 2, 2, 4)",
+              "`RANK()`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-sql-c05-guided",
+          "title": "Exercice guidé — Part du CA de chaque produit dans sa catégorie",
+          "enonce": "À partir d'une CTE `ventes_prod(categorie, nom, ca_ht)`, ajoutez une colonne `ca_categorie` et une colonne `part_cat_pct` (arrondie à 0,1 %) sans faire de `SELF JOIN`.",
+          "hints": [
+            "Indice 1 : Utilisez `SUM(ca_ht) OVER (PARTITION BY categorie)` (sans `ORDER BY` !)."
+          ],
+          "expected_method": "Window aggregate sans `ORDER BY` + division protégée par `NULLIF`.",
+          "detailed_correction": "```sql\nSELECT categorie, nom, ca_ht,\n       SUM(ca_ht) OVER (PARTITION BY categorie) AS ca_categorie,\n       ROUND(ca_ht * 100.0 / NULLIF(SUM(ca_ht) OVER (PARTITION BY categorie), 0), 1) AS part_cat_pct\nFROM ventes_prod\nORDER BY categorie, ca_ht DESC;\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-sql-c05-auto",
+          "title": "Exercice autonome — Délai entre 1re et 2e commande de chaque client",
+          "enonce": "Écrivez une requête retournant, pour chaque client ayant au moins 2 commandes validées, le nombre de jours écoulés entre sa **1re** et sa **2e** commande uniquement (syntaxe PostgreSQL).",
+          "detailed_correction": "```sql\nWITH ord AS (\n  SELECT client_id, date_commande,\n         ROW_NUMBER() OVER (PARTITION BY client_id ORDER BY date_commande, id) AS rn,\n         LAG(date_commande) OVER (PARTITION BY client_id ORDER BY date_commande, id) AS date_prec\n  FROM commandes\n  WHERE statut = 'validee'\n)\nSELECT client_id, (date_commande::date - date_prec::date) AS jours_1ere_a_2eme\nFROM ord\nWHERE rn = 2;\n```"
+        },
+        "off_app_tp": {
+          "slug": "tp-sql-c05-8-requetes-novashop",
+          "title": "TP Hors-Appli (Synthèse Module SQL) — 8 requêtes analytiques complètes sur NovaShop (SQLite / PostgreSQL)",
+          "tools_required": [
+            "SQLite (DB Browser / VS Code) ou PostgreSQL + DBeaver"
+          ],
+          "dataset_filename": "tp_novashop_sql_synthese.sql",
+          "business_brief": "Exécutez le jeu de test NovaShop (4 clients, 6 produits, 7 commandes dont `#104` **annulée**, 9 lignes) :\n- `clients` : (1,'alpha@b2b.fr','B2B'), (2,'beta@b2b.fr','B2B'), (3,'camille@mail.fr','B2C'), (4,'dormant@mail.fr','B2C')\n- `produits` : (10,'Bureau Chêne','Mobilier',coût 200), (11,'Chaise Ergo','Mobilier',120), (12,'Lampe LED','Mobilier',30), (13,'Caisson Métal','Mobilier',80), (20,'Écran 27\"','Tech',180), (21,'Clavier Méca','Tech',60)\n- `commandes` : (101,1,'2026-01-10','validee'), (102,2,'2026-01-20','validee'), (103,1,'2026-02-09','validee'), (104,3,'2026-02-15','annulee'), (105,3,'2026-02-18','validee'), (106,1,'2026-03-01','validee'), (107,2,'2026-03-22','validee')\n- `lignes_commande` : (101,10,2,400), (101,11,2,200), (102,20,3,300), (103,12,5,60), (103,13,2,150), (104,20,10,300), (105,21,2,100), (106,10,1,400), (107,11,3,200).\nRédigez et exécutez les **8 requêtes** demandées par la direction.",
+          "deliverables": [
+            "Q1. CA HT mensuel + variation MoM (%) avec `LAG()`.",
+            "Q2. Top 3 produits par catégorie avec `DENSE_RANK()` (ex-aequo conservés).",
+            "Q3. Délai en jours entre commandes consécutives par client (`LAG()`).",
+            "Q4. Clients dormants sans aucune commande validée (`NOT EXISTS`).",
+            "Q5. Dernière commande validée de chaque client (`ROW_NUMBER()`).",
+            "Q6. CA mensuel cumulé depuis janvier (`ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`).",
+            "Q7. Pivot mensuel `ca_b2b` vs `ca_b2c` (`CASE WHEN`).",
+            "Q8. CA HT, marge brute HT et taux de marge (%) protégé par `NULLIF` par catégorie."
+          ],
+          "audit_checklist": [
+            "La commande `#104` (annulée, 3 000 €) est exclue des 8 calculs.",
+            "Total cumulé Q6 en mars 2026 = exactement **3 900 €** (`2 100 + 800 + 1 000`).",
+            "Q2 retourne **4 produits** en `Mobilier` car `Caisson Métal` (300 €) et `Lampe LED` (300 €) sont ex-aequo au rang 3."
+          ],
+          "solution_code": "-- === RÉSULTATS VÉRIFIÉS (SQLITE 3) ===\n-- Q1 MoM   : 2026-01 = 2100 (NULL) | 2026-02 = 800 (-61.9 %) | 2026-03 = 1000 (+25.0 %)\n-- Q2 Top 3 : Mobilier -> 1: Bureau Chêne (1200), 2: Chaise Ergo (1000), 3: Caisson Métal (300), 3: Lampe LED (300)\n--            Tech     -> 1: Écran 27\" (900), 2: Clavier Méca (200)\n-- Q3 LAG   : client 1 cmd 103 = 30 j | client 1 cmd 106 = 20 j | client 2 cmd 107 = 61 j\n-- Q4 Dorm. : client 4 (dormant@mail.fr)\n-- Q5 Last  : client 1 -> 106 (2026-03-01) | client 2 -> 107 (2026-03-22) | client 3 -> 105 (2026-02-18)\n-- Q6 Cumul : 2026-01 = 2100 | 2026-02 = 2900 | 2026-03 = 3900\n-- Q7 Pivot : 2026-01 (B2B 2100, B2C 0) | 2026-02 (B2B 600, B2C 200) | 2026-03 (B2B 1000, B2C 0)\n-- Q8 Marge : Mobilier = 2800 CA / 1290 marge (46.1 %) | Tech = 1100 CA / 440 marge (40.0 %)\n\n-- Extrait Q2 (Top 3 par catégorie) :\nWITH ventes_prod AS (\n  SELECT p.categorie, p.nom, SUM(l.quantite * l.prix_unitaire_ht) AS ca_ht\n  FROM commandes c\n  JOIN lignes_commande l ON l.commande_id = c.id\n  JOIN produits p ON p.id = l.produit_id\n  WHERE c.statut = 'validee'\n  GROUP BY p.categorie, p.nom\n), classement AS (\n  SELECT *, DENSE_RANK() OVER (PARTITION BY categorie ORDER BY ca_ht DESC) AS rang\n  FROM ventes_prod\n)\nSELECT categorie, nom, ca_ht, rang FROM classement WHERE rang <= 3 ORDER BY categorie, rang, nom;\n\n-- Extrait Q3 (Délai entre commandes consécutives — SQLite) :\nWITH cmd_ord AS (\n  SELECT client_id, id AS commande_id, date_commande,\n         LAG(date_commande) OVER (PARTITION BY client_id ORDER BY date_commande, id) AS date_prec\n  FROM commandes WHERE statut = 'validee'\n)\nSELECT client_id, commande_id,\n       CAST(julianday(date_commande) - julianday(date_prec) AS INT) AS delai_jours\nFROM cmd_ord WHERE date_prec IS NOT NULL;",
+          "storytelling_restitution": "Constat : le CA validé Q1 atteint 3 900 € (94,9 % porté par le B2B), avec une marge plus élevée sur le Mobilier (46,1 %) que sur la Tech (40,0 %). L'exclusion de la commande annulée #104 évite de gonfler artificiellement février de +3 000 €. Recommandation : relancer le client dormant #4 et cibler une réactivation B2B autour de J+25 à J+30 (délai observé de 20 à 30 j sur le client le plus actif)."
+        }
+      }
+    }
+  ]
+}

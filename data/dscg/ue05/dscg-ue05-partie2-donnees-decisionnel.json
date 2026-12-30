@@ -1,0 +1,1509 @@
+{
+  "schema_version": "2.1",
+  "referentiel": "Arrêté du 4 août 2025 (NOR : MENS2523324A) — Applicable session 2027",
+  "source_officielle": "Arrêté du 4 août 2025 (NOR : MENS2523324A) — BO MESR n° 32 du 28/08/2025 — DSCG UE 5 Partie 2, Règlement européen AI Act (UE 2024/1689).",
+  "updated_at": "2026-12-05",
+  "diplome": "dscg",
+  "prerequisite_diploma_lock": "DCG_100_PERCENT_VALIDATED",
+  "ue_slug": "dscg-ue05",
+  "ue_code": "UE 5",
+  "ue_title": "Management des systèmes d'information",
+  "statut": "obligatoire",
+  "pole": "Transverse (SI, Langues, Comm.)",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "Groupe Nova — SA Groupe Nova (holding cotée sur Euronext Growth, 185 salariés), SAS Atelier Nova (usine mobilier éco-conçu), SARL Nova Distribution (showrooms et e-commerce), GmbH EcoHolz (filiale allemande)",
+    "partners": [
+      "CloudNova ESN (intégrateur Data Warehouse / Power BI)",
+      "Cabinet AuditNova (audit de la qualité des données financières et CSRD)"
+    ]
+  },
+  "parties": [
+    {
+      "slug": "dscg-ue05-p02",
+      "order": 2,
+      "title": "Partie 2 : Données, décisionnel, Big Data et Intelligence Artificielle",
+      "official_hours": 30,
+      "chapters": [
+        {
+          "slug": "dscg-ue05-p02-c01",
+          "code": "Chapitre 2.1",
+          "title": "Modélisation des données (MCD/Relationnel/SQL), gouvernance et Master Data Management (MDM)",
+          "order": 1,
+          "duration_minutes": 115,
+          "updated_at": "2026-12-05",
+          "source_reference": "BO MESR n° 32 du 28/08/2025 (DSCG UE 5, Partie 2), Merise (MCD/MLD), Codd (3 formes normales), SQL, DAMA-DMBOK (gouvernance data & MDM).",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 2.1 — Maîtriser la structuration rigoureuse des données (MCD, modèle relationnel en 3e forme normale, requêtes SQL) et leur gouvernance d'entreprise (Master Data Management — MDM, qualité de la donnée).",
+            "objectives": [
+              "Passer d'un Modèle Conceptuel de Données (MCD) au Modèle Logique Relationnel (MLD) en appliquant les règles de cardinalités et les 3 formes normales.",
+              "Lire et rédiger des requêtes SQL d'analyse de gestion (SELECT, JOIN, WHERE, GROUP BY, HAVING).",
+              "Mettre en œuvre une gouvernance des données efficace : Master Data Management (MDM), Data Stewardship et critères de qualité de la donnée."
+            ],
+            "prerequisites": [
+              "DCG UE 8 : bases de données relationnelles et SQL élémentaire."
+            ],
+            "utilite_pratique_et_examen": "Savoir diagnostiquer des anomalies de redondance dans une base relationnelle, distinguer WHERE et HAVING en SQL et justifier la mise en place d'un MDM lors de l'intégration d'une filiale sont des attendus classiques du DSCG UE 5.",
+            "plan": [
+              "1. Modélisation relationnelle (MCD → MLD), intégrité référentielle et 3 formes normales",
+              "2. Requêtes SQL décisionnelles (JOIN, GROUP BY, HAVING)",
+              "3. Gouvernance des données : Master Data Management (MDM) et qualité de la donnée"
+            ],
+            "duree_indicative": "1h55"
+          },
+          "glossary": [
+            {
+              "slug": "normalisation-relationnelle-3fn-integrite",
+              "term": "Normalisation relationnelle (1FN, 2FN, 3FN) et intégrité référentielle",
+              "en": "Database normalization (3NF) & Referential integrity",
+              "simple_definition": "Règles d'organisation d'une base de données qui éliminent les doublons et empêchent qu'une facture ne fasse référence à un client inexistant.",
+              "dcg_definition": "Les 3 formes normales de Codd garantissent la cohérence d'une base OLTP : 1FN (attributs atomiques et clé primaire), 2FN (tout attribut non-clé dépend de la totalité de la clé primaire), 3FN (aucune dépendance transitive entre attributs non-clés — ex. ne pas stocker la ville du client dans la table Factures). L'intégrité référentielle impose que toute clé étrangère (ex. id_client dans Factures) existe obligatoirement comme clé primaire dans la table parente (Clients).",
+              "example": "Stocker le nom et l'adresse du client directement dans chaque ligne de la table Factures viole la 3FN : si le client déménage, il faudrait modifier des centaines de factures !",
+              "confusion_a_eviter": "La normalisation (3FN) est optimale pour les bases transactionnelles (ERP / OLTP), alors qu'en décisionnel (Data Warehouse / OLAP) on dénormalise volontairement les dimensions (modèle en étoile) pour accélérer les requêtes !"
+            },
+            {
+              "slug": "sql-where-group-by-having",
+              "term": "Requêtes SQL analytiques (JOIN, WHERE, GROUP BY, HAVING)",
+              "en": "Analytical SQL queries",
+              "simple_definition": "Langage standard permettant d'interroger une base relationnelle pour croiser des tables (JOIN), filtrer des lignes (WHERE), regrouper par critère (GROUP BY) et filtrer sur un agrégat (HAVING).",
+              "dcg_definition": "Clause WHERE filtre les enregistrements individuels AVANT regroupement ; GROUP BY agrège les lignes par dimension (ex. par client ou par filiale) pour calculer SUM/AVG/COUNT ; HAVING filtre les groupes APRÈS agrégation (ex. HAVING SUM(montant) > 50000). INNER JOIN ne conserve que les correspondances ; LEFT JOIN conserve toutes les lignes de la table de gauche même sans correspondance à droite.",
+              "example": "SELECT id_client, SUM(montant_ht) FROM Factures WHERE annee = 2026 GROUP BY id_client HAVING SUM(montant_ht) > 100000;",
+              "confusion_a_eviter": "Piège classique SQL : on ne peut JAMAIS écrire une fonction d'agrégation (SUM, COUNT) dans une clause WHERE — il faut obligatoirement utiliser HAVING !"
+            },
+            {
+              "slug": "master-data-management-mdm-qualite",
+              "term": "Master Data Management (MDM) et gouvernance des données",
+              "en": "Master Data Management (MDM) & Data Governance",
+              "simple_definition": "Dispositif qui crée un référentiel unique et propre des données clés de l'entreprise (clients, fournisseurs, articles, plan comptable) partagé par tous les logiciels du groupe.",
+              "dcg_definition": "Le MDM (gestion des données de référence) assure le « Golden Record » (enregistrement de référence unique) pour éviter les doublons entre filiales (ex. un même fournisseur bois codifié sous 3 numéros différents chez Atelier Nova et EcoHolz). Il s'appuie sur une gouvernance claire (Data Owner = responsable métier, Data Steward = garant opérationnel de la qualité : complétude, exactitude, unicité, fraîcheur, cohérence).",
+              "example": "Avant de consolider les achats de Groupe Nova et GmbH EcoHolz, un référentiel MDM unifie les codes articles bois et les numéros SIREN/TVA fournisseurs.",
+              "confusion_a_eviter": "Le MDM n'est pas qu'un outil informatique : c'est avant tout une gouvernance métier définissant qui a le droit de créer, modifier et valider une fiche tiers ou article."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "s1",
+                "title": "1. Modélisation relationnelle (MCD → MLD), 3 formes normales et SQL",
+                "level": "DSCG — Bases de données & SQL",
+                "explanation": "Lors du passage du MCD (Merise) au modèle relationnel (MLD) : (1) une association binaire de cardinalités `(0,n) — (1,1)` se traduit par la migration de la clé primaire du côté `n` comme **clé étrangère** du côté `1` ; (2) une association `(0,n) — (0,n)` (plusieurs-à-plusieurs, ex. Commande ↔ Produit) devient une **table d'association** dont la clé primaire est la concaténation des deux clés étrangères (ex. `LigneCommande(id_cmd, id_prod, quantite, prix_unit)`).\n\nL'application de la **{{terme:normalisation-relationnelle-3fn-integrite|3e forme normale (3FN)}}** supprime les anomalies de mise à jour, tandis que les **{{terme:sql-where-group-by-having|requêtes SQL analytiques}}** permettent aux contrôleurs de gestion et aux auditeurs (sur le FEC notamment) d'extraire des synthèses fiables directement depuis la base.",
+                "linked_chapters": [
+                  "dscg-ue05-p02-c02"
+                ]
+              },
+              {
+                "id": "s2",
+                "title": "2. Gouvernance des données : Master Data Management (MDM) et qualité de la donnée",
+                "level": "DSCG — Gouvernance Data",
+                "explanation": "La donnée est aujourd'hui un actif stratégique majeur, mais sa valeur s'effondre sans gouvernance (*Garbage In, Garbage Out*). Le **{{terme:master-data-management-mdm-qualite|Master Data Management (MDM)}}** garantit l'unicité des référentiels critiques (Clients, Fournisseurs, Produits, Plan de comptes groupe) et s'articule autour de rôles précis : le **CDO (*Chief Data Officer*)** pilote la stratégie data, les **Data Owners** (directeurs métiers) définissent les règles de gestion et les **Data Stewards** veillent au quotidien sur les 5 dimensions de la qualité (exactitude, complétude, unicité, cohérence, fraîcheur).",
+                "linked_chapters": [
+                  "dscg-ue05-p02-c02",
+                  "dscg-ue05-p02-c03"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "MCD → MLD : association (0,n)-(0,n) devient une {{secret:table d'association}} à clé composée ; la {{secret:3FN}} élimine toute dépendance transitive.",
+              "SQL : {{secret:WHERE}} filtre avant regroupement ; {{secret:HAVING}} filtre les groupes après GROUP BY (seule clause autorisant SUM/COUNT).",
+              "{{secret:MDM (Master Data Management)}} garantit un référentiel unique (« Golden Record ») pour clients, fournisseurs et articles sous la responsabilité des {{secret:Data Owners et Data Stewards}}."
+            ],
+            "rules_to_remember": [
+              "Ne jamais stocker de données calculées ou redondantes dans une base transactionnelle (3FN)."
+            ],
+            "method_steps": [
+              "1. Pour écrire une requête SQL de synthèse : SELECT colonnes + agrégat → FROM + JOIN → WHERE filtre ligne → GROUP BY → HAVING filtre agrégat."
+            ],
+            "summary_table": {
+              "headers": [
+                "Clause SQL",
+                "Moment d'exécution",
+                "Exemple"
+              ],
+              "rows": [
+                [
+                  "WHERE",
+                  "{{secret:Avant GROUP BY (sur chaque ligne)}}",
+                  "WHERE annee = 2026"
+                ],
+                [
+                  "GROUP BY",
+                  "{{secret:Regroupement par dimension}}",
+                  "GROUP BY id_client"
+                ],
+                [
+                  "HAVING",
+                  "{{secret:Après GROUP BY (sur l'agrégat)}}",
+                  "HAVING SUM(ca) > 50000"
+                ]
+              ]
+            },
+            "common_confusions": [
+              "WHERE (filtre lignes) ≠ HAVING (filtre groupes agrégés).",
+              "INNER JOIN (intersections) ≠ LEFT JOIN (toute la table de gauche même sans correspondance)."
+            ],
+            "exam_expectations": "Maîtriser les règles de passage MCD→MLD, écrire/corriger une requête SQL analytique et justifier un projet MDM."
+          },
+          "memo": {
+            "title": "Mémento opérationnel — MCD/MLD, SQL & MDM",
+            "usage_note": "Syntaxes SQL et rôles de gouvernance data.",
+            "formulas_or_rules": [
+              "Ordre SQL : SELECT → FROM / JOIN → WHERE → GROUP BY → HAVING → ORDER BY",
+              "Qualité data (5 critères) : Exactitude, Complétude, Unicité, Cohérence, Fraîcheur"
+            ],
+            "procedures_checklists": [
+              "Détecter des doublons fournisseurs en SQL : SELECT siren, COUNT(*) FROM Fournisseurs GROUP BY siren HAVING COUNT(*) > 1;"
+            ],
+            "thresholds_deadlines": [
+              "Règle MDM : 1 entité réelle = 1 identifiant unique (Golden Record) sur tout le groupe."
+            ],
+            "decision_table": {
+              "headers": [
+                "Problème de données",
+                "Solution adaptée"
+              ],
+              "rows": [
+                [
+                  "Factures rattachées à des codes clients inexistants",
+                  "Activer les contraintes d'intégrité référentielle (clé étrangère)"
+                ],
+                [
+                  "Même fournisseur codé 4 fois dans 4 filiales",
+                  "Déployer un référentiel MDM (Golden Record SIREN/VAT)"
+                ]
+              ]
+            }
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-dscg-ue05-p02-c01-g",
+              "title": "Exercice guidé — Corriger une requête SQL analytique",
+              "enonce": "Un contrôleur écrit : `SELECT id_client, SUM(montant) FROM Factures WHERE SUM(montant) > 50000 GROUP BY id_client;`. Expliquez pourquoi cette requête échoue et corrigez-la.",
+              "hints": [
+                "Indice 1 : Peut-on mettre SUM() dans un WHERE ?"
+              ],
+              "expected_method": "Identifier l'erreur syntaxique → remplacer WHERE par HAVING après GROUP BY.",
+              "detailed_correction": "Une fonction d'agrégation (`SUM`) ne peut jamais figurer dans `WHERE` (qui s'exécute avant `GROUP BY`). Requête corrigée : `SELECT id_client, SUM(montant) FROM Factures GROUP BY id_client HAVING SUM(montant) > 50000;`."
+            },
+            "autonomous_exercise": {
+              "slug": "prac-dscg-ue05-p02-c01-a",
+              "title": "Exercice autonome — Détection de violation de la 3FN",
+              "enonce": "Table `Ventes(id_vente, date, id_client, nom_client, pays_client, montant)`. Quelle forme normale est violée et comment corriger le schéma ?",
+              "detailed_correction": "La **3e forme normale (3FN)** est violée car `nom_client` et `pays_client` dépendent de `id_client` (attribut non-clé) et non directement de `id_vente`. Correction : scinder en `Clients(id_client, nom_client, pays_client)` et `Ventes(id_vente, date, #id_client, montant)`."
+            },
+            "transversal_case": {
+              "slug": "prac-dscg-ue05-p02-c01-t",
+              "title": "Cas transversal — Projet MDM lors de l'intégration de GmbH EcoHolz",
+              "enonce": "Atelier Nova (France) et EcoHolz (Allemagne) achètent du bois aux mêmes scieries mais utilisent des codifications articles et fournisseurs incompatibles, empêchant toute négociation achats groupe.",
+              "questions": [
+                "1. Quelle démarche MDM mettre en place et quels acteurs nommer ?"
+              ],
+              "detailed_correction": "Mettre en place un **MDM Fournisseurs & Articles** (clé unique basée sur le n° TVA intracommunautaire / EAN), nommer le directeur des achats comme **Data Owner** et un **Data Steward** dédié au dédoublonnage et à la validation de toute nouvelle fiche."
+            }
+          },
+          "quiz": {
+            "slug": "quiz-dscg-ue05-p02-c01",
+            "title": "Quiz de validation — Chapitre 2.1",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dscg-ue05-p02-c01-001",
+                "order": 1,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "SQL — WHERE vs HAVING",
+                "prompt": "En SQL, quelle clause permet de filtrer les résultats APRÈS un regroupement (GROUP BY) sur la base d'une fonction d'agrégation comme SUM() ou COUNT() ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "WHERE"
+                  },
+                  {
+                    "key": "B",
+                    "label": "ORDER BY"
+                  },
+                  {
+                    "key": "C",
+                    "label": "DISTINCT"
+                  },
+                  {
+                    "key": "D",
+                    "label": "HAVING"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "WHERE filtre les lignes avant agrégation ; HAVING filtre les groupes après GROUP BY.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-002",
+                "order": 2,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Master Data Management (MDM)",
+                "prompt": "Quel est l'objectif principal d'un projet de Master Data Management (MDM) dans un groupe multi-filiales ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Chiffrer les courriels des commerciaux"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Créer et gouverner un référentiel unique et fiable (« Golden Record ») pour les données de base (clients, fournisseurs, produits) partagé par tout le SI"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Supprimer toutes les bases de données relationnelles"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Remplacer le pare-feu de l'entreprise"
+                  }
+                ],
+                "answer": "B",
+                "explanation_correct": "Le MDM éradique les doublons et incohérences de référentiels entre applications et filiales.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-003",
+                "order": 3,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Intégrité référentielle",
+                "prompt": "Vrai ou Faux : La contrainte d'intégrité référentielle empêche d'enregistrer une facture pour un identifiant client qui n'existe pas dans la table Clients.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Toute valeur de clé étrangère doit correspondre à une clé primaire existante dans la table référencée.",
+                "distractor_explanations": {
+                  "faux": "Toute valeur de clé étrangère doit correspondre à une clé primaire existante dans la table référencée."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-004",
+                "order": 4,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Passage MCD → MLD (0,n)-(0,n)",
+                "prompt": "Dans une base relationnelle, comment se traduit une association plusieurs-à-plusieurs (0,n) — (0,n) entre Commande et Produit ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Par l'ajout d'une seule colonne produit dans la table Commande"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Par la fusion des deux tables en une seule"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Elle est supprimée lors du passage au MLD"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Par la création d'une nouvelle table d'association (ex. LigneCommande) ayant pour clé primaire la concaténation des deux clés étrangères"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "Une relation n-n ne peut pas être représentée sans table de jointure en modèle relationnel.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-005",
+                "order": 5,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "3e forme normale (3FN)",
+                "prompt": "Quelle règle impose la 3e forme normale (3FN) dans une base de données transactionnelle ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Toutes les données doivent être dupliquées dans 3 tables"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Les clés étrangères sont interdites"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Aucun attribut non-clé ne doit dépendre transitivement d'un autre attribut non-clé (tout attribut dépend uniquement et directement de la clé primaire)"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Chaque table doit contenir au maximum 3 colonnes"
+                  }
+                ],
+                "answer": "C",
+                "explanation_correct": "La 3FN supprime les redondances et anomalies de mise à jour.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-006",
+                "order": 6,
+                "difficulty": "entrainement",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "LEFT JOIN vs INNER JOIN",
+                "prompt": "Vrai ou Faux : Une jointure LEFT JOIN entre Clients et Factures permet d'afficher tous les clients, y compris ceux qui n'ont aucune facture enregistrée.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Contrairement à INNER JOIN (qui exclut les clients sans facture), LEFT JOIN conserve toutes les lignes de la table de gauche.",
+                "distractor_explanations": {
+                  "faux": "Contrairement à INNER JOIN (qui exclut les clients sans facture), LEFT JOIN conserve toutes les lignes de la table de gauche."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-007",
+                "order": 7,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Data Steward vs Data Owner",
+                "prompt": "Dans la gouvernance des données, quel rôle opérationnel veille au quotidien sur la qualité, le dédoublonnage et le respect des règles de saisie d'un domaine de données ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Le Data Steward"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Le commissaire aux comptes"
+                  },
+                  {
+                    "key": "C",
+                    "label": "L'administrateur réseau"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Le client final"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "Le Data Owner (direction métier) porte la responsabilité stratégique ; le Data Steward assure la qualité opérationnelle au quotidien.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-008",
+                "order": 8,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "SQL — Détection de doublons",
+                "prompt": "Vrai ou Faux : La requête `SELECT siren, COUNT(*) FROM Fournisseurs GROUP BY siren HAVING COUNT(*) > 1;` permet d'identifier les fournisseurs enregistrés en doublon dans la base.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "C'est une requête d'audit de qualité data très classique (utilisée aussi sur le FEC).",
+                "distractor_explanations": {
+                  "faux": "C'est une requête d'audit de qualité data très classique (utilisée aussi sur le FEC)."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-009",
+                "order": 9,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Clé primaire",
+                "prompt": "Quelles sont les deux propriétés obligatoires d'une clé primaire dans une table relationnelle ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Être toujours un texte alphabétique et modifiable librement"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Être identique pour toutes les lignes"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Pouvoir être laissée vide"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Unicité (pas de doublon) et non-nullité (jamais vide)"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "La clé primaire identifie de manière unique et certaine chaque enregistrement de la table.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c01-010",
+                "order": 10,
+                "difficulty": "entrainement",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Normalisation en Data Warehouse",
+                "prompt": "Vrai ou Faux : Contrairement aux bases transactionnelles (OLTP) qui respectent strictement la 3FN, les entrepôts de données décisionnels (OLAP) dénormalisent souvent leurs tables de dimensions (modèle en étoile) pour accélérer les requêtes.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Le modèle en étoile réduit le nombre de jointures et optimise les temps de réponse des tableaux de bord BI.",
+                "distractor_explanations": {
+                  "faux": "Le modèle en étoile réduit le nombre de jointures et optimise les temps de réponse des tableaux de bord BI."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "slug": "dscg-ue05-p02-c02",
+          "code": "Chapitre 2.2",
+          "title": "Informatique décisionnelle (BI), Data Warehouse, modélisation en étoile (OLAP) et Data Lake",
+          "order": 2,
+          "duration_minutes": 110,
+          "updated_at": "2026-12-05",
+          "source_reference": "BO MESR n° 32 du 28/08/2025 (DSCG UE 5, Partie 2), W. Inmon & R. Kimball (Data Warehouse, schéma en étoile), OLAP, Data Lake / Lakehouse.",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 2.2 — Comprendre l'architecture de la Business Intelligence (BI) : séparation OLTP/OLAP, processus ETL/ELT, modélisation multidimensionnelle en étoile (tables de faits et dimensions), Data Marts, Data Lake et Lakehouse.",
+            "objectives": [
+              "Opposer les bases opérationnelles (OLTP) et les bases décisionnelles (OLAP) selon les 4 critères d'Inmon (orienté sujet, intégré, historisé, non volatil).",
+              "Concevoir un schéma en étoile (table de faits + tables de dimensions) et expliquer les opérations OLAP (drill-down, roll-up, slice & dice).",
+              "Distinguer Data Warehouse, Data Mart, Data Lake et Data Lakehouse."
+            ],
+            "prerequisites": [
+              "DSCG UE 5 Chapitre 2.1 : bases relationnelles et MDM."
+            ],
+            "utilite_pratique_et_examen": "La conception d'un schéma en étoile (identifier la table de faits, ses mesures et ses dimensions Temps/Produit/Client/Filiale) et la distinction Data Warehouse vs Data Lake sont des questions phares du DSCG UE 5.",
+            "plan": [
+              "1. OLTP vs OLAP, processus ETL/ELT et les 4 caractéristiques du Data Warehouse (Inmon)",
+              "2. Modélisation multidimensionnelle : schéma en étoile (Kimball) et opérations OLAP",
+              "3. Data Mart, Data Lake, Lakehouse et gouvernance de la Self-Service BI"
+            ],
+            "duree_indicative": "1h50"
+          },
+          "glossary": [
+            {
+              "slug": "data-warehouse-inmon-etl-elt",
+              "term": "Data Warehouse (Inmon), processus ETL/ELT et OLTP vs OLAP",
+              "en": "Data Warehouse, ETL/ELT & OLTP vs OLAP",
+              "simple_definition": "Entrepôt centralisé qui collecte, nettoie et historise les données issues des différents logiciels (ERP, CRM) pour alimenter les tableaux de bord sans ralentir l'exploitation quotidienne.",
+              "dcg_definition": "Selon Bill Inmon, un Data Warehouse possède 4 propriétés : (1) Orienté sujet (ventes, marges, carbone), (2) Intégré (données hétérogènes harmonisées via ETL : Extract-Transform-Load), (3) Historisé (suivi des évolutions sur 5-10 ans), et (4) Non volatil (lecture seule, pas d'écrasement). Il fonctionne en logique OLAP (requêtes analytiques lourdes) séparée des ERP en logique OLTP (transactions unitaires rapides).",
+              "example": "Chaque nuit, un flux ETL extrait les factures d'Atelier Nova et de GmbH EcoHolz, les convertit en euros et les charge dans le Data Warehouse consolidé de Groupe Nova.",
+              "confusion_a_eviter": "Dans l'approche moderne Cloud (ELT : Extract-Load-Transform), on charge d'abord les données brutes dans le Cloud (Data Lake) puis on les transforme grâce à la puissance élastique du Cloud."
+            },
+            {
+              "slug": "schema-etoile-faits-dimensions-olap",
+              "term": "Modélisation en étoile (table de faits & dimensions) et opérations OLAP",
+              "en": "Star schema (Fact & Dimension tables) & OLAP operations",
+              "simple_definition": "Organisation d'un entrepôt de données avec au centre les chiffres à analyser (table de faits : CA, quantité, CO2) entourés des axes d'analyse (dimensions : Temps, Client, Produit, Filiale).",
+              "dcg_definition": "Popularisé par Ralph Kimball, le schéma en étoile place au centre une Table de Faits (contenant les clés étrangères des dimensions et les mesures quantitatives additives : CA, marge, volume) reliée directement à des Tables de Dimensions dénormalisées (Temps, Produit, Client, Géographie). Il autorise les opérations OLAP : Drill-down (forer vers un niveau plus fin : Année → Mois → Jour), Roll-up (agréger) et Slice & Dice (trancher/croiser des axes).",
+              "example": "La table de faits Ventes(id_temps, id_produit, id_client, id_filiale, ca_ht, marge, kg_co2) permet d'analyser en 1 clic la marge et le CO2 par trimestre, gamme et pays.",
+              "confusion_a_eviter": "Dans un schéma en FLOCON (snowflake), les dimensions sont normalisées en sous-tables (Produit → Famille → Rayon) : moins de redondance mais plus de jointures et requêtes légèrement plus lentes qu'en étoile."
+            },
+            {
+              "slug": "data-lake-lakehouse-self-service-bi",
+              "term": "Data Lake, Data Lakehouse et Self-Service BI",
+              "en": "Data Lake, Data Lakehouse & Self-Service BI",
+              "simple_definition": "Le Data Lake stocke toutes les données brutes (même non structurées : vidéos, textes, capteurs) ; le Lakehouse combine la souplesse du Data Lake et la fiabilité gouvernée du Data Warehouse.",
+              "dcg_definition": "Contrairement au Data Warehouse (schema-on-write, données structurées), le Data Lake stocke à bas coût des données brutes hétérogènes (schema-on-read) pour le Big Data et l'IA (avec le risque de devenir un « Data Swamp » / marécage sans gouvernance). Le Lakehouse unifie les deux mondes sur une même plateforme Cloud. La Self-Service BI permet aux métiers de créer leurs propres graphiques (Power BI) à partir de jeux de données certifiés par la DSI.",
+              "example": "Groupe Nova déploie un Lakehouse pour stocker à la fois ses écritures ERP (structurées) et les flux capteurs de consommation électrique de ses machines bois (IoT non structurés).",
+              "confusion_a_eviter": "Sans catalogue de données ni règles de gouvernance, un Data Lake dégénère rapidement en « Data Swamp » (marécage de données inexploitables)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "s1",
+                "title": "1. OLTP vs OLAP, ETL/ELT et les 4 caractéristiques du Data Warehouse",
+                "level": "DSCG — Architecture décisionnelle",
+                "explanation": "Lancer des requêtes consolidées sur 5 ans d'historique directement sur la base de production d'un ERP bloquerait la facturation des utilisateurs ! C'est pourquoi la BI sépare le monde **OLTP** (transactionnel) du monde **OLAP** (décisionnel) via un **{{terme:data-warehouse-inmon-etl-elt|Data Warehouse}}** alimenté par **ETL/ELT**. Pour répondre aux besoins spécifiques d'une direction (Finance, Commercial, RH), on découpe souvent le Data Warehouse en sous-ensembles thématiques appelés **Data Marts**.",
+                "linked_chapters": [
+                  "dscg-ue05-p02-c01"
+                ]
+              },
+              {
+                "id": "s2",
+                "title": "2. Schéma en étoile (Kimball), Data Lake, Lakehouse et Self-Service BI",
+                "level": "DSCG — Modélisation BI & Évolution Cloud",
+                "explanation": "La **{{terme:schema-etoile-faits-dimensions-olap|modélisation en étoile}}** (table de faits centrale + tables de dimensions périphériques) est la norme de fait pour alimenter les cubes OLAP et les outils de *Data Visualization*. Pour exploiter également les données non structurées (avis clients, capteurs IoT, documents PDF) nécessaires au Machine Learning, les entreprises complètent ou unifient leur entrepôt grâce au **{{terme:data-lake-lakehouse-self-service-bi|Data Lake et au Lakehouse}}**, tout en encadrant la *Self-Service BI* par des jeux de données certifiés afin d'éviter la prolifération de « vérités multiples » en comité de direction.",
+                "linked_chapters": [
+                  "dscg-ue05-p02-c03"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Data Warehouse (Inmon) : 4 critères — {{secret:orienté sujet, intégré, historisé, non volatil}} ; alimenté par {{secret:ETL / ELT}}.",
+              "Schéma en étoile (Kimball) : {{secret:Table de faits}} centrale (mesures additives) + {{secret:Tables de dimensions}} dénormalisées (Temps, Produit, Client, Site).",
+              "Opérations OLAP : {{secret:Drill-down}} (détail fin), {{secret:Roll-up}} (agrégation), Slice & Dice (croisement d'axes).",
+              "{{secret:Data Lake}} (données brutes structurées/non structurées, risque Data Swamp) vs {{secret:Lakehouse}} (unification Data Lake + gouvernance Data Warehouse)."
+            ],
+            "rules_to_remember": [
+              "La Self-Service BI doit s'appuyer sur des {{secret:jeux de données certifiés}} pour éviter que deux directions ne présentent deux chiffres de CA différents."
+            ],
+            "method_steps": [
+              "1. Pour concevoir un schéma en étoile : identifier les mesures chiffrées (Faits) puis tous les axes de découpage souhaités (Dimensions)."
+            ],
+            "summary_table": {
+              "headers": [
+                "Critère",
+                "Data Warehouse",
+                "Data Lake"
+              ],
+              "rows": [
+                [
+                  "Type de données",
+                  "Structurées et nettoyées",
+                  "{{secret:Brutes (structurées + non structurées)}}"
+                ],
+                [
+                  "Schéma",
+                  "Schema-on-write (défini avant)",
+                  "{{secret:Schema-on-read (défini à l'usage)}}"
+                ],
+                [
+                  "Utilisateurs",
+                  "Contrôleurs, managers (BI)",
+                  "{{secret:Data Scientists, IA / Machine Learning}}"
+                ]
+              ]
+            },
+            "common_confusions": [
+              "Schéma en étoile (dimensions dénormalisées, rapide) ≠ Schéma en flocon (dimensions normalisées en hiérarchies)."
+            ],
+            "exam_expectations": "Concevoir un schéma en étoile à partir d'un énoncé métier et comparer Data Warehouse, Data Lake et Lakehouse."
+          },
+          "memo": {
+            "title": "Mémento opérationnel — BI, Étoile OLAP & Data Lake",
+            "usage_note": "Concepts clés de l'architecture décisionnelle.",
+            "formulas_or_rules": [
+              "Inmon (4 propriétés DW) : Orienté sujet + Intégré + Historisé + Non volatil",
+              "Table de faits = Clés étrangères des dimensions + Mesures quantitatives (CA, Quantité, Marge, CO2)"
+            ],
+            "procedures_checklists": [
+              "Éviter le Data Swamp dans un Data Lake : [1] Catalogue de données (métadonnées), [2] Règles de rétention/RGPD, [3] Contrôles qualité automatisés."
+            ],
+            "thresholds_deadlines": [
+              "Un Data Mart répond aux besoins analytiques d'un seul métier (ex. Data Mart Finance)."
+            ],
+            "decision_table": {
+              "headers": [
+                "Besoin analytique",
+                "Architecture recommandée"
+              ],
+              "rows": [
+                [
+                  "Reporting financier et contrôle de gestion mensuel",
+                  "Data Warehouse (schéma en étoile) + BI"
+                ],
+                [
+                  "Analyse de capteurs IoT usine + avis clients + ERP",
+                  "Data Lakehouse"
+                ]
+              ]
+            }
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-dscg-ue05-p02-c02-g",
+              "title": "Exercice guidé — Modéliser un schéma en étoile pour Groupe Nova",
+              "enonce": "La direction commerciale veut analyser le CA HT, la marge et les kg de CO2 vendus selon la date (jour/mois/année), le produit (gamme/matériau), le client (secteur/pays) et la filiale. Définissez la table de faits et les 4 tables de dimensions.",
+              "hints": [
+                "Indice 1 : Les mesures quantitatives vont dans la table de faits ; les axes de filtrage dans les dimensions."
+              ],
+              "expected_method": "Table de faits (clés + mesures) + 4 tables de dimensions.",
+              "detailed_correction": "- **Table de Faits `Fait_Ventes`** : `(id_temps, id_produit, id_client, id_filiale, ca_ht, marge_ht, kg_co2, quantite)`.\n- **4 Dimensions** : `Dim_Temps(id_temps, jour, mois, trimestre, annee)`, `Dim_Produit(id_produit, libelle, gamme, materiau)`, `Dim_Client(id_client, raison_sociale, secteur, pays)`, `Dim_Filiale(id_filiale, nom, pays)`."
+            },
+            "autonomous_exercise": {
+              "slug": "prac-dscg-ue05-p02-c02-a",
+              "title": "Exercice autonome — Opérations OLAP",
+              "enonce": "Un contrôleur consulte le CA annuel consolidé, clique pour afficher le détail par trimestre puis par mois, et filtre uniquement sur l'Allemagne. Quelles opérations OLAP effectue-t-il ?",
+              "detailed_correction": "Passer de l'année au trimestre puis au mois = **Drill-down** (forage vers le détail) ; filtrer sur l'Allemagne = **Slice** (tranche sur une valeur d'une dimension)."
+            },
+            "transversal_case": {
+              "slug": "prac-dscg-ue05-p02-c02-t",
+              "title": "Cas transversal — Risque de « Data Swamp »",
+              "enonce": "Une ETI déverse toutes ses bases et fichiers bruts dans un Data Lake sans documentation ni responsable qualité ; 18 mois plus tard, personne n'arrive à exploiter les données.",
+              "questions": [
+                "1. Comment appelle-t-on ce phénomène et comment y remédier ?"
+              ],
+              "detailed_correction": "C'est un **Data Swamp** (marécage de données). Remédiation : déployer un **catalogue de données** (métadonnées et lignage), instaurer une architecture **Lakehouse** à zones (Bronze brut / Silver nettoyé / Gold certifié BI) et nommer des Data Stewards."
+            }
+          },
+          "quiz": {
+            "slug": "quiz-dscg-ue05-p02-c02",
+            "title": "Quiz de validation — Chapitre 2.2",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dscg-ue05-p02-c02-001",
+                "order": 1,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "4 critères du Data Warehouse (Inmon)",
+                "prompt": "Selon Bill Inmon, quelles sont les quatre caractéristiques fondamentales d'un Data Warehouse ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Rapide, volatil, non structuré, éphémère"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Crypté, payant, local, manuel"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Normalisé 3FN, temps réel, transactionnel, modifiable"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Orienté sujet, intégré, historisé, non volatil"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "Ces 4 caractéristiques distinguent un entrepôt décisionnel d'une base transactionnelle OLTP.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-002",
+                "order": 2,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Table de faits (schéma en étoile)",
+                "prompt": "Que contient la « table de faits » située au centre d'un schéma en étoile (Kimball) ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Les clés étrangères vers les dimensions et les mesures quantitatives à analyser (CA, quantités, marges, CO2)"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Uniquement les adresses postales des clients"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Le code source de l'ERP"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Les mots de passe des utilisateurs"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "La table de faits stocke les indicateurs numériques mesurés à l'intersection des axes de dimensions.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-003",
+                "order": 3,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Opération OLAP Roll-up vs Drill-down",
+                "prompt": "Dans un cube OLAP, comment s'appelle l'opération consistant à passer d'un niveau de détail fin (ventes par jour) vers un niveau plus agrégé (ventes par trimestre ou par année) ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Slice"
+                  },
+                  {
+                    "key": "B",
+                    "label": "ETL"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Roll-up"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Drill-down"
+                  }
+                ],
+                "answer": "C",
+                "explanation_correct": "Roll-up = remonter/agréger ; Drill-down = descendre vers le détail.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-004",
+                "order": 4,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Data Lake vs Data Warehouse",
+                "prompt": "Vrai ou Faux : Un Data Lake stocke des données brutes structurées et non structurées selon le principe « schema-on-read », ce qui le rend particulièrement adapté à la Data Science et au Machine Learning.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Contrairement au Data Warehouse (schema-on-write, données structurées), le Data Lake conserve les données brutes hétérogènes.",
+                "distractor_explanations": {
+                  "faux": "Contrairement au Data Warehouse (schema-on-write, données structurées), le Data Lake conserve les données brutes hétérogènes."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-005",
+                "order": 5,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Risque Data Swamp",
+                "prompt": "Qu'est-ce qu'un « Data Swamp » (marécage de données) ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Une cyberattaque par ransomware"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Une panne de climatisation d'un datacenter"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Un tableau de bord Power BI trop coloré"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Un Data Lake mal gouverné et non documenté dans lequel les données s'accumulent sans qualité ni métadonnées, devenant inexploitables"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "Sans catalogue de données ni contrôle qualité, un Data Lake perd toute valeur analytique.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-006",
+                "order": 6,
+                "difficulty": "entrainement",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Schéma en étoile vs flocon",
+                "prompt": "Vrai ou Faux : Dans un schéma en étoile, les tables de dimensions sont volontairement dénormalisées afin de limiter le nombre de jointures et d'accélérer les requêtes BI.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Le schéma en flocon normalise les dimensions en sous-tables ; le schéma en étoile privilégie la simplicité et la vitesse.",
+                "distractor_explanations": {
+                  "faux": "Le schéma en flocon normalise les dimensions en sous-tables ; le schéma en étoile privilégie la simplicité et la vitesse."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-007",
+                "order": 7,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Data Lakehouse",
+                "prompt": "Quel est l'apport principal d'une architecture « Data Lakehouse » ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Remplacer les serveurs par des feuilles Excel"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Supprimer toute connexion au Cloud"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Réserver les données au seul service informatique"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Combiner sur une plateforme unique le stockage bas coût et flexible d'un Data Lake avec la gouvernance, les transactions et la performance analytique d'un Data Warehouse"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "Le Lakehouse évite de dupliquer les données entre deux plateformes séparées.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-008",
+                "order": 8,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Processus ETL",
+                "prompt": "Que signifie l'acronyme ETL en informatique décisionnelle ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Extract, Transform, Load (Extraire, Transformer, Charger)"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Evaluate, Test, Launch"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Enterprise Technology Layer"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Export, Transfer, Lock"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "Les outils ETL extraient les données des sources, les nettoient/homogénéisent et les chargent dans le Data Warehouse.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-009",
+                "order": 9,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Data Mart",
+                "prompt": "Vrai ou Faux : Un Data Mart est un sous-ensemble thématique d'un Data Warehouse conçu pour répondre aux besoins analytiques d'une direction métier particulière (ex. Finance ou Commercial).",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Le Data Mart offre une vue simplifiée, rapide et sécurisée dédiée à un métier.",
+                "distractor_explanations": {
+                  "faux": "Le Data Mart offre une vue simplifiée, rapide et sécurisée dédiée à un métier."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c02-010",
+                "order": 10,
+                "difficulty": "entrainement",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Self-Service BI",
+                "prompt": "Vrai ou Faux : La Self-Service BI supprime tout besoin de gouvernance informatique car chaque utilisateur peut librement redéfinir ses propres formules de chiffre d'affaires.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "faux",
+                "explanation_correct": "Sans jeux de données certifiés et définitions partagées, la Self-Service BI génère des chiffres contradictoires en comité de direction.",
+                "distractor_explanations": {
+                  "vrai": "Sans jeux de données certifiés et définitions partagées, la Self-Service BI génère des chiffres contradictoires en comité de direction."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "slug": "dscg-ue05-p02-c03",
+          "code": "Chapitre 2.3",
+          "title": "Big Data, Intelligence Artificielle (Machine Learning, IA générative), AI Act et Cas de synthèse",
+          "order": 3,
+          "duration_minutes": 120,
+          "updated_at": "2026-12-05",
+          "source_reference": "BO MESR n° 32 du 28/08/2025 (DSCG UE 5, Partie 2), Big Data (5V), Machine Learning / LLM / RAG, Règlement européen sur l'IA (AI Act — UE 2024/1689).",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 2.3 — Maîtriser les enjeux stratégiques, techniques et réglementaires du Big Data et de l'Intelligence Artificielle (Machine Learning, IA générative, RAG, règlement européen AI Act), suivis du Cas de synthèse de la Partie 2.",
+            "objectives": [
+              "Caractériser le Big Data (les 5V) et distinguer apprentissage supervisé, non supervisé, Deep Learning et IA générative (LLM, RAG).",
+              "Maîtriser la classification par niveaux de risque du règlement européen sur l'IA (AI Act 2024) et les obligations de gouvernance IA.",
+              "Résoudre un cas de synthèse complet mobilisant modélisation en étoile, MDM, IA générative sécurisée (RAG) et conformité AI Act."
+            ],
+            "prerequisites": [
+              "DSCG UE 5 Chapitres 2.1 et 2.2 : MDM, Data Warehouse et Data Lake."
+            ],
+            "utilite_pratique_et_examen": "L'IA générative en entreprise (risques d'hallucinations et confidentialité, architecture RAG) et les 4 niveaux de risque de l'AI Act européen (2024) sont au cœur des nouveaux sujets DSCG UE 5.",
+            "plan": [
+              "1. Big Data (5V), Machine Learning et IA générative (LLM, RAG, hallucinations)",
+              "2. Gouvernance de l'IA et règlement européen AI Act (4 niveaux de risque)",
+              "3. Cas de synthèse — Groupe Nova : Plateforme Data/BI, MDM et déploiement encadré de l'IA générative"
+            ],
+            "duree_indicative": "2h00"
+          },
+          "glossary": [
+            {
+              "slug": "big-data-5v-machine-learning",
+              "term": "Big Data (5V) et Machine Learning (supervisé / non supervisé)",
+              "en": "Big Data (5Vs) & Machine Learning",
+              "simple_definition": "Traitement de masses gigantesques de données hétérogènes par des algorithmes capables d'apprendre des régularités sans être programmés règle par règle.",
+              "dcg_definition": "Le Big Data se définit par 5V : Volume, Vélocité (temps réel), Variété (structuré/texte/image), Véracité (fiabilité) et Valeur. Le Machine Learning regroupe l'apprentissage supervisé (données étiquetées pour prédire un prix, un risque de défaut ou une fraude), l'apprentissage non supervisé (clustering / segmentation clients sans étiquettes) et le Deep Learning (réseaux de neurones profonds pour images, voix, langage).",
+              "example": "Un modèle de Machine Learning supervisé prédit la probabilité d'impayé d'un nouveau client B2B à partir de l'historique des 10 000 factures passées.",
+              "confusion_a_eviter": "Le Machine Learning prédictif (prévoir un chiffre ou détecter une fraude) ne doit pas être confondu avec l'IA générative (générer du texte, du code ou des images)."
+            },
+            {
+              "slug": "ia-generative-llm-rag-hallucinations",
+              "term": "IA générative (LLM), architecture RAG et hallucinations",
+              "en": "Generative AI (LLM), RAG & Hallucinations",
+              "simple_definition": "Modèles de langage (LLM) capables de rédiger ou synthétiser des documents, mais susceptibles d'inventer des faits plausibles (hallucinations) si on ne les ancre pas sur la base documentaire interne (RAG).",
+              "dcg_definition": "Les LLM (Large Language Models) prédisent le mot suivant de façon probabiliste et peuvent produire des hallucinations (affirmations fausses formulées avec assurance). En entreprise, l'architecture RAG (Retrieval-Augmented Generation) connecte un LLM privé sécurisé à la base documentaire interne vérifiée (procédures comptables, contrats, ESRS) afin d'ancrer les réponses dans des sources citées et d'éviter toute fuite de données.",
+              "example": "Groupe Nova déploie un assistant RAG interne qui répond aux questions comptables des filiales en citant exactement les pages du manuel de consolidation du groupe.",
+              "confusion_a_eviter": "Un LLM grand public ne « comprend » pas le droit comptable : sans architecture RAG ni relecture humaine, il peut inventer un article du PCG inexistant !"
+            },
+            {
+              "slug": "reglement-europeen-ai-act-risques",
+              "term": "Règlement européen AI Act (UE 2024/1689 — 4 niveaux de risque)",
+              "en": "EU AI Act (risk-based approach)",
+              "simple_definition": "Première loi mondiale encadrant l'IA : elle interdit les usages dangereux (notation sociale), encadre strictement l'IA à haut risque (RH, crédit) et impose la transparence.",
+              "dcg_definition": "Adopté en 2024, l'AI Act adopte une approche pyramidale en 4 niveaux de risque : (1) Risque INACCEPTABLE (interdit : notation sociale, manipulation subliminale, reconnaissance émotionnelle au travail), (2) HAUT RISQUE (recrutement/RH, notation de crédit/scoring bancaire, infrastructures critiques → obligations strictes de gestion des risques, qualité des données, traçabilité, supervision humaine), (3) Risque LIMITÉ (chatbots, deepfakes → obligation de transparence), et (4) Risque MINIMAL (filtres anti-spam → libre). Sanctions jusqu'à 35 M€ ou 7 % du CA mondial.",
+              "example": "Un outil d'IA filtrant automatiquement les CV de candidats chez Groupe Nova est classé « Haut Risque » par l'AI Act et impose documentation, audit anti-biais et supervision humaine.",
+              "confusion_a_eviter": "L'AI Act s'applique à toute entreprise déployant un système d'IA au sein de l'UE (qu'elle soit fournisseur OU simplement déployeur/utilisateur professionnel !)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "s1",
+                "title": "1. Big Data (5V), Machine Learning, IA générative (RAG) et AI Act européen",
+                "level": "DSCG — Data Science & Réglementation IA",
+                "explanation": "L'essor du **{{terme:big-data-5v-machine-learning|Big Data et du Machine Learning}}** puis de l'**{{terme:ia-generative-llm-rag-hallucinations|IA générative (LLM / RAG)}}** ouvre des cas d'usage majeurs en finance et comptabilité : détection automatique d'anomalies sur 100 % des écritures du FEC, prévision de trésorerie, extraction intelligente de factures, et copilotes documentaires internes.\n\nPour maîtriser les risques (biais discriminatoires, hallucinations, fuite de secrets d'affaires, droits d'auteur), le **{{terme:reglement-europeen-ai-act-risques|règlement européen AI Act (2024)}}** impose une gouvernance graduée selon 4 niveaux de risque, complétée en interne par une **charte d'usage de l'IA** et des formations obligatoires (*AI literacy*).",
+                "linked_chapters": [
+                  "dscg-ue05-p02-c01",
+                  "dscg-ue05-p02-c02"
+                ]
+              },
+              {
+                "id": "s2",
+                "title": "2. Cas de synthèse — Groupe Nova : Plateforme Data/BI, MDM et déploiement encadré de l'IA",
+                "level": "DSCG — Cas de synthèse Partie 2",
+                "explanation": "Ce cas de synthèse relie modélisation décisionnelle, gouvernance MDM, IA générative sécurisée (RAG) et conformité AI Act sur Groupe Nova.",
+                "case_study": {
+                  "title": "Cas de synthèse Partie 2 — Stratégie Data & IA de SA Groupe Nova",
+                  "enonce": "SA Groupe Nova veut bâtir une plateforme décisionnelle groupe (Atelier Nova, Nova Distribution, EcoHolz) et lancer deux projets IA : (Projet 1) un assistant IA interne aidant les comptables à interroger le manuel de consolidation et les normes ESRS ; (Projet 2) un algorithme d'IA triant automatiquement les CV reçus par la DRH.\n1. Pourquoi un projet **MDM** est-il un préalable indispensable avant d'alimenter le Data Warehouse ?\n2. Proposez la structure du **schéma en étoile** (table de faits + dimensions) pour piloter les ventes et le carbone.\n3. Quelle architecture technique recommandez-vous pour le Projet 1 (assistant comptable) afin d'éliminer les fuites de données et limiter les hallucinations ?\n4. Comment l'**AI Act européen** classe-t-il le Projet 2 (tri de CV) et quelles obligations impose-t-il ?",
+                  "correction_detaillee": "1. **MDM préalable** : sans référentiel unique (Golden Record Clients/Fournisseurs/Articles), les données issues d'EcoHolz et d'Atelier Nova créeraient des doublons et fausseraient les agrégats consolidés (*Garbage In, Garbage Out*).\n2. **Schéma en étoile** : Table de faits `Fait_Ventes_Carbone(id_temps, id_produit, id_client, id_filiale, ca_ht, marge, kg_co2)` reliée à 4 dimensions dénormalisées (`Dim_Temps`, `Dim_Produit`, `Dim_Client`, `Dim_Filiale`).\n3. **Architecture Projet 1** : déployer un **LLM d'entreprise cloisonné (privé, zéro réentraînement sur les données)** couplé à une architecture **RAG** (*Retrieval-Augmented Generation*) indexant uniquement le manuel de consolidation et les normes ESRS officielles, avec citation des sources et validation humaine obligatoire.\n4. **Conformité AI Act (Projet 2)** : le tri automatisé de CV (domaine Recrutement/RH) est classé **HAUT RISQUE** par l'AI Act → obligations strictes de transparence envers les candidats, contrôle anti-biais des données d'entraînement, journalisation (traçabilité), analyse d'impact et **supervision humaine effective** de chaque décision."
+                },
+                "linked_chapters": [
+                  "dscg-ue05-p02-c01",
+                  "dscg-ue05-p02-c02"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Big Data = 5V ({{secret:Volume, Vélocité, Variété, Véracité, Valeur}}) ; Machine Learning = {{secret:supervisé}} (prédiction) vs {{secret:non supervisé}} (clustering).",
+              "IA générative (LLM) : réduire les {{secret:hallucinations}} et sécuriser la confidentialité via une architecture {{secret:RAG}} sur instance privée.",
+              "{{secret:AI Act européen (2024)}} : 4 niveaux de risque ({{secret:Inacceptable / interdit}}, {{secret:Haut risque : RH, crédit}}, {{secret:Limité : transparence}}, {{secret:Minimal}}), sanctions jusqu'à 35 M€ ou 7 % CA mondial."
+            ],
+            "rules_to_remember": [
+              "Un algorithme de recrutement (tri de CV) ou de scoring crédit est classé {{secret:Haut Risque}} par l'AI Act et exige une supervision humaine."
+            ],
+            "method_steps": [
+              "1. Face à un cas d'usage IA, qualifier son niveau de risque AI Act, vérifier la confidentialité RGPD et recommander RAG + contrôle humain."
+            ],
+            "summary_table": {
+              "headers": [
+                "Niveau de risque AI Act",
+                "Exemple",
+                "Régime"
+              ],
+              "rows": [
+                [
+                  "Inacceptable",
+                  "Notation sociale, reconnaissance émotions au travail",
+                  "{{secret:Strictement INTERDIT}}"
+                ],
+                [
+                  "Haut risque",
+                  "Tri de CV (RH), scoring de crédit bancaire",
+                  "{{secret:Obligations strictes + supervision humaine}}"
+                ],
+                [
+                  "Limité",
+                  "Chatbot service client, deepfake",
+                  "{{secret:Obligation de transparence (informer l'humain)}}"
+                ],
+                [
+                  "Minimal",
+                  "Filtre anti-spam",
+                  "{{secret:Libre (charte volontaire)}}"
+                ]
+              ]
+            },
+            "common_confusions": [
+              "Machine Learning supervisé (prédire un défaut sur données étiquetées) ≠ Non supervisé (découvrir des segments clients sans étiquettes)."
+            ],
+            "exam_expectations": "Maîtriser les 4 niveaux de l'AI Act, expliquer l'intérêt d'une architecture RAG et encadrer un projet IA en entreprise."
+          },
+          "memo": {
+            "title": "Mémento opérationnel — Big Data, IA Générative & AI Act",
+            "usage_note": "Repères techniques et juridiques IA pour le DSCG UE 5.",
+            "formulas_or_rules": [
+              "5V Big Data : Volume, Vélocité, Variété, Véracité, Valeur",
+              "RAG (Retrieval-Augmented Generation) = Base documentaire interne vérifiée + LLM cloisonné → réponses sourcées anti-hallucinations"
+            ],
+            "procedures_checklists": [
+              "Déployer l'IA générative en entreprise : [1] Charte IA & formation, [2] Instance privée sécurisée (pas d'IA publique), [3] Architecture RAG, [4] Supervision humaine."
+            ],
+            "thresholds_deadlines": [
+              "Sanctions maximales AI Act (pratiques interdites) : jusqu'à 35 M€ ou 7 % du chiffre d'affaires mondial."
+            ],
+            "decision_table": {
+              "headers": [
+                "Objectif métier IA",
+                "Technologie adaptée"
+              ],
+              "rows": [
+                [
+                  "Prédire les impayés ou détecter les anomalies FEC",
+                  "Machine Learning supervisé / non supervisé"
+                ],
+                [
+                  "Interroger un manuel comptable ou résumer un contrat",
+                  "LLM privé avec architecture RAG"
+                ]
+              ]
+            }
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-dscg-ue05-p02-c03-g",
+              "title": "Exercice guidé — Qualifier 3 projets IA au regard de l'AI Act",
+              "enonce": "Classez selon les 4 niveaux de l'AI Act : (1) caméra analysant les émotions des salariés dans un open space ; (2) logiciel d'octroi automatique de crédit bancaire ; (3) chatbot répondant aux questions de livraison sur un site e-commerce.",
+              "hints": [
+                "Indice 1 : Reconnaissance des émotions sur le lieu de travail = interdit."
+              ],
+              "expected_method": "Niveau AI Act + conséquence juridique pour chaque cas.",
+              "detailed_correction": "1. **Risque inacceptable (INTERDIT)** ; 2. **Haut risque** (scoring crédit → documentation, anti-biais, supervision humaine) ; 3. **Risque limité** (obligation d'informer clairement le client qu'il interagit avec une IA)."
+            },
+            "autonomous_exercise": {
+              "slug": "prac-dscg-ue05-p02-c03-a",
+              "title": "Exercice autonome — Supervisé vs Non supervisé en audit",
+              "enonce": "Un auditeur utilise un algorithme pour regrouper automatiquement les écritures comptables atypiques sans disposer d'exemples préalables de fraudes étiquetées. S'agit-il d'apprentissage supervisé ou non supervisé ?",
+              "detailed_correction": "Il s'agit d'apprentissage **non supervisé** (détection d'anomalies / *clustering* sans étiquettes préalables)."
+            },
+            "transversal_case": {
+              "slug": "prac-dscg-ue05-p02-c03-t",
+              "title": "Cas transversal — Risque de biais algorithmique",
+              "enonce": "Un algorithme de tri de CV entraîné sur les recrutements des 10 dernières années dans une entreprise historiquement masculine pénalise systématiquement les candidatures féminines.",
+              "questions": [
+                "1. Quelle est l'origine de ce biais et comment le corriger ?"
+              ],
+              "detailed_correction": "Il s'agit d'un **biais historique des données d'entraînement** reproduit et amplifié par l'algorithme. Correction : auditer et rééquilibrer les données, anonymiser les critères protégés, tester l'équité statistique et maintenir une décision finale humaine (exigence AI Act Haut Risque)."
+            }
+          },
+          "quiz": {
+            "slug": "quiz-dscg-ue05-p02-c03",
+            "title": "Quiz de validation — Chapitre 2.3",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dscg-ue05-p02-c03-001",
+                "order": 1,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "AI Act — Haut risque",
+                "prompt": "Selon le règlement européen AI Act (2024), dans quelle catégorie est classé un système d'IA utilisé pour filtrer les CV lors d'un recrutement ou évaluer la solvabilité d'un emprunteur ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Système à risque limité (simple bandeau d'information)"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Système exempté du règlement"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Système d'IA à haut risque (soumis à des obligations strictes de qualité data, traçabilité et supervision humaine)"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Système à risque minimal totalement libre"
+                  }
+                ],
+                "answer": "C",
+                "explanation_correct": "L'emploi/RH et l'accès au crédit figurent explicitement dans l'annexe des systèmes à haut risque de l'AI Act.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-002",
+                "order": 2,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Architecture RAG (IA générative)",
+                "prompt": "Quel est l'intérêt principal d'une architecture RAG (Retrieval-Augmented Generation) pour déployer un assistant IA générative en entreprise ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Remplacer le Data Warehouse par un tableur"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Ancrer les réponses du LLM sur la base documentaire interne vérifiée de l'entreprise afin de réduire les hallucinations et citer les sources exactes"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Permettre à l'IA d'inventer des textes juridiques sans source"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Publier les données confidentielles de l'entreprise sur Internet"
+                  }
+                ],
+                "answer": "B",
+                "explanation_correct": "Le RAG combine moteur de recherche interne sur documents fiables et génération de réponse par un LLM cloisonné.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-003",
+                "order": 3,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Les 5V du Big Data",
+                "prompt": "Quels sont les cinq « V » qui caractérisent classiquement le Big Data ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Volume, Vigueur, Volatilité, Vitesse, Vérification"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Volume, Vélocité, Variété, Véracité, Valeur"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Ventes, Vitesse, Validation, Version, Visibilité"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Virtualisation, Ventilation, Vérification, Vieillesse, Vote"
+                  }
+                ],
+                "answer": "B",
+                "explanation_correct": "Les 5V résument les défis techniques (Volume, Vélocité, Variété) et métiers (Véracité, Valeur) du Big Data.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-004",
+                "order": 4,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Pratiques interdites par l'AI Act",
+                "prompt": "Vrai ou Faux : Le règlement européen AI Act interdit la reconnaissance des émotions des salariés sur le lieu de travail et les systèmes de notation sociale (social scoring).",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Ces usages sont classés à « risque inacceptable » et strictement bannis dans l'Union européenne.",
+                "distractor_explanations": {
+                  "faux": "Ces usages sont classés à « risque inacceptable » et strictement bannis dans l'Union européenne."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-005",
+                "order": 5,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Apprentissage supervisé vs non supervisé",
+                "prompt": "Quelle est la différence entre le Machine Learning supervisé et le Machine Learning non supervisé ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Le supervisé ne sert qu'à créer des images"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Le supervisé apprend à partir de données déjà étiquetées (ex. historique de défauts connus) pour prédire, tandis que le non supervisé regroupe des données sans étiquettes (clustering)"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Le supervisé fonctionne sans aucune donnée"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Le non supervisé est interdit par le RGPD"
+                  }
+                ],
+                "answer": "B",
+                "explanation_correct": "Exemples : prédiction d'impayé = supervisé ; segmentation clientèle automatique = non supervisé.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-006",
+                "order": 6,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Hallucinations des LLM",
+                "prompt": "Vrai ou Faux : Un grand modèle de langage (LLM) peut générer avec une grande assurance une référence juridique ou un chiffre totalement inventé (« hallucination »).",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Les LLM étant des moteurs probabilistes de langage, la vérification humaine et le RAG restent indispensables.",
+                "distractor_explanations": {
+                  "faux": "Les LLM étant des moteurs probabilistes de langage, la vérification humaine et le RAG restent indispensables."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-007",
+                "order": 7,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "AI Act — Risque limité",
+                "prompt": "Quelle obligation principale l'AI Act impose-t-il pour un système d'IA à « risque limité » tel qu'un chatbot de service client ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Une obligation de transparence informant clairement l'utilisateur qu'il interagit avec une intelligence artificielle"
+                  },
+                  {
+                    "key": "B",
+                    "label": "L'interdiction totale d'utilisation"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Un audit annuel par la Banque centrale"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Le paiement d'une taxe spéciale"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "L'utilisateur humain doit savoir qu'il échange avec une IA (ou qu'un contenu est synthétique/deepfake).",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "C": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-008",
+                "order": 8,
+                "difficulty": "entrainement",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Sanctions maximales AI Act",
+                "prompt": "Vrai ou Faux : Le non-respect des interdictions absolues de l'AI Act européen peut entraîner une amende allant jusqu'à 35 millions d'euros ou 7 % du chiffre d'affaires annuel mondial.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Le plafond maximal de 35 M€ / 7 % du CA mondial dépasse même celui du RGPD (20 M€ / 4 %).",
+                "distractor_explanations": {
+                  "faux": "Le plafond maximal de 35 M€ / 7 % du CA mondial dépasse même celui du RGPD (20 M€ / 4 %)."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-009",
+                "order": 9,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Deep Learning",
+                "prompt": "Sur quelle technologie repose le Deep Learning (apprentissage profond) ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Des arbres de décision manuels à 2 branches"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Des bases relationnelles en 3FN"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Des réseaux de neurones artificiels multicouches capables de traiter des données complexes (images, voix, texte)"
+                  },
+                  {
+                    "key": "D",
+                    "label": "De simples moyennes arithmétiques dans Excel"
+                  }
+                ],
+                "answer": "C",
+                "explanation_correct": "Le Deep Learning est une sous-branche du Machine Learning à l'origine des progrès en vision, voix et LLM.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "B": "Proposition inexacte au regard des principes de gestion des données, BI et IA.",
+                  "D": "Proposition inexacte au regard des principes de gestion des données, BI et IA."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p02-c03-010",
+                "order": 10,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "AI Act et utilisateurs (déployeurs)",
+                "prompt": "Vrai ou Faux : L'AI Act ne concerne que les entreprises qui développent et vendent des modèles d'IA, et n'impose aucune obligation aux entreprises qui les utilisent en interne (déployeurs).",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "faux",
+                "explanation_correct": "Les déployeurs (utilisateurs professionnels) ont des obligations précises, notamment la supervision humaine, la formation (AI literacy) et l'analyse d'impact pour les systèmes à haut risque.",
+                "distractor_explanations": {
+                  "vrai": "Les déployeurs (utilisateurs professionnels) ont des obligations précises, notamment la supervision humaine, la formation (AI literacy) et l'analyse d'impact pour les systèmes à haut risque."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

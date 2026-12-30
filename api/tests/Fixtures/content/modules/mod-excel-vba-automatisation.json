@@ -1,0 +1,281 @@
+{
+  "schema_version": "1.0",
+  "module_slug": "mod-excel-vba-automatisation",
+  "code": "XL-01",
+  "title": "Excel avancé & VBA : automatiser les reportings",
+  "description": "Structurer un classeur en tableaux, fiabiliser les recherches et automatiser un reporting récurrent avec une macro VBA.",
+  "domain": "Bureautique",
+  "level": "Débutant",
+  "order": 8,
+  "estimated_hours": 8,
+  "tags": [
+    "VBA",
+    "Excel"
+  ],
+  "tools": [
+    "Excel"
+  ],
+  "updated_at": "2026-12-11",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true
+  },
+  "business_case": {
+    "company": "ShopNova",
+    "sector": "E-commerce mode & maison",
+    "context": "ShopNova, e-commerçant de 120 salariés, centralise ses ventes, son catalogue et son support client dans un entrepôt de données MySQL."
+  },
+  "chapters": [
+    {
+      "slug": "mod-excel-vba-automatisation-ch01-tableaux-macros",
+      "code": "XL-01.1",
+      "title": "Tableaux structurés, RECHERCHEX et première macro",
+      "order": 1,
+      "duration_minutes": 60,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Convertir une plage en tableau structuré",
+          "Utiliser RECHERCHEX",
+          "Écrire une macro VBA lisible et sûre"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Gagner plusieurs heures par mois sur les reportings récurrents.",
+        "plan": [
+          "Tableaux structurés et RECHERCHEX",
+          "Une macro de reporting sûre"
+        ],
+        "duree_indicative": "60 min"
+      },
+      "glossary": [
+        {
+          "slug": "tableau-structure",
+          "term": "Tableau structuré",
+          "en": "Excel table",
+          "simple_definition": "Plage Excel nommée qui s'agrandit seule et se lit par noms de colonnes.",
+          "technical_definition": "Objet ListObject : références structurées (Table[Colonne]), formules propagées, source fiable pour TCD et Power Query.",
+          "tags": [
+            "Excel",
+            "VBA"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "recherchex",
+            "title": "Tableaux structurés et RECHERCHEX",
+            "explanation": "Un {{terme:tableau-structure|tableau structuré}} (Ctrl+L) s'étend automatiquement et se référence par nom de colonne. `RECHERCHEX` remplace RECHERCHEV : elle cherche dans n'importe quelle colonne et gère l'absence de résultat.",
+            "code_block": {
+              "language": "vba",
+              "code": "' Formule de cellule (version française)\n' =RECHERCHEX([@customer_id]; Clients[id]; Clients[country]; \"Inconnu\")",
+              "caption": "Recherche robuste dans un tableau structuré"
+            }
+          },
+          {
+            "id": "macro",
+            "title": "Une macro de reporting sûre",
+            "explanation": "Une macro VBA automatise les tâches répétitives : déclarez vos variables (`Option Explicit`), évitez `Select`/`Activate` et désactivez la mise à jour d'écran pendant le traitement. Auto-test : à quoi sert `Option Explicit` ? {{secret:À rendre obligatoire la déclaration des variables : une faute de frappe dans un nom devient une erreur de compilation au lieu d'une variable vide silencieuse.}}",
+            "code_block": {
+              "language": "vba",
+              "code": "Option Explicit\n\nSub BuildMonthlyReport()\n    Dim ws As Worksheet, lastRow As Long\n    Application.ScreenUpdating = False\n    Set ws = ThisWorkbook.Worksheets(\"Orders\")\n    lastRow = ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row\n    ws.Range(\"A1:F\" & lastRow).AutoFilter Field:=5, Criteria1:=\"paid\"\n    ws.Range(\"A1:F\" & lastRow).SpecialCells(xlCellTypeVisible).Copy _\n        Destination:=ThisWorkbook.Worksheets(\"Report\").Range(\"A1\")\n    ws.AutoFilterMode = False\n    Application.ScreenUpdating = True\nEnd Sub",
+              "caption": "Macro de filtrage et copie (affichée, jamais exécutée ici)"
+            },
+            "pitfalls": [
+              "Une macro ne s'annule pas avec Ctrl+Z : travaillez sur une copie",
+              "Les chemins de fichiers en dur cassent la macro chez un collègue"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Tableaux structurés plutôt que plages",
+          "RECHERCHEX gère l'absence",
+          "Option Explicit dans tout module VBA"
+        ]
+      },
+      "memo": {
+        "title": "Mémo VBA",
+        "syntax": [
+          {
+            "language": "vba",
+            "code": "lastRow = ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row",
+            "caption": "Dernière ligne utilisée"
+          }
+        ]
+      },
+      "practice": {
+        "off_app_tp": {
+          "slug": "tp-vba-reporting-mensuel",
+          "title": "Automatiser le reporting mensuel des ventes",
+          "tools_required": [
+            "Excel"
+          ],
+          "dataset_filename": "shopnova_orders.csv",
+          "estimated_minutes": 75,
+          "business_brief": "Chaque début de mois, l'assistante commerciale passe deux heures à filtrer l'export des commandes et à préparer un récapitulatif par pays. Automatisez ce reporting avec un tableau structuré, RECHERCHEX et une macro.",
+          "deliverables": [
+            "Un classeur .xlsm",
+            "Une macro BuildMonthlyReport documentée",
+            "Un onglet « Mode d'emploi » d'une demi-page"
+          ],
+          "audit_checklist": [
+            "Le module commence par Option Explicit",
+            "Aucun Select / Activate",
+            "La macro fonctionne quel que soit le nombre de lignes",
+            "Le récapitulatif par pays est recalculé à chaque exécution"
+          ],
+          "solution_code": {
+            "language": "vba",
+            "code": "Option Explicit\n\nSub BuildMonthlyReport()\n    Dim src As ListObject, dst As Worksheet\n    Application.ScreenUpdating = False\n    Set src = ThisWorkbook.Worksheets(\"Orders\").ListObjects(\"tblOrders\")\n    Set dst = ThisWorkbook.Worksheets(\"Report\")\n    dst.Cells.Clear\n    src.Range.AutoFilter Field:=src.ListColumns(\"status\").Index, Criteria1:=\"paid\"\n    src.Range.SpecialCells(xlCellTypeVisible).Copy Destination:=dst.Range(\"A1\")\n    src.AutoFilter.ShowAllData\n    Application.ScreenUpdating = True\n    MsgBox \"Reporting généré\", vbInformation\nEnd Sub",
+            "caption": "Corrigé : macro basée sur un tableau structuré"
+          },
+          "storytelling_restitution": "Le reporting mensuel se génère désormais en un clic, en moins d'une minute au lieu de deux heures. La macro s'appuie sur un tableau structuré : elle reste juste quand le volume de commandes augmente. Le temps libéré est réinvesti dans l'analyse des écarts par pays."
+        }
+      },
+      "quiz": {
+        "slug": "quiz-mod-excel-vba-automatisation-ch01-tableaux-macros",
+        "title": "Quiz d'audit — Tableaux structurés, RECHERCHEX et première macro",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "xl-01-1-q1",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Tableaux",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Quel raccourci convertit une plage en tableau structuré ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Ctrl+T ou Ctrl+L"
+              },
+              {
+                "key": "B",
+                "label": "Ctrl+M"
+              },
+              {
+                "key": "C",
+                "label": "Alt+F11"
+              },
+              {
+                "key": "D",
+                "label": "F4"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Ctrl+L (ou Ctrl+T) crée un tableau ; Alt+F11 ouvre l'éditeur VBA.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "xl-01-1-q2",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "VBA",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : que renvoie lastRow ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le nombre de colonnes"
+              },
+              {
+                "key": "B",
+                "label": "Le numéro de la dernière ligne non vide de la colonne A"
+              },
+              {
+                "key": "C",
+                "label": "Toujours 1 048 576"
+              },
+              {
+                "key": "D",
+                "label": "Le nombre de feuilles"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "On part du bas de la feuille et on remonte (xlUp) jusqu'à la dernière cellule remplie.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "vba",
+              "code": "lastRow = ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row"
+            }
+          },
+          {
+            "slug": "xl-01-1-q3",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "VBA",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "Option Explicit oblige à déclarer toutes les variables.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Les fautes de frappe dans les noms deviennent des erreurs de compilation."
+          },
+          {
+            "slug": "xl-01-1-q4",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Bonnes pratiques VBA",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : quel est le défaut de ce code ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il est trop rapide"
+              },
+              {
+                "key": "B",
+                "label": "Il dépend de la sélection active (Select/Activate), fragile et lent"
+              },
+              {
+                "key": "C",
+                "label": "Il ne compile pas"
+              },
+              {
+                "key": "D",
+                "label": "Aucun"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Référencez directement les objets plutôt que de passer par la sélection.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "vba",
+              "code": "Sheets(\"Orders\").Select\nRange(\"A1\").Select\nSelection.Copy"
+            }
+          },
+          {
+            "slug": "xl-01-1-q5",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "VBA",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "Les actions d'une macro VBA peuvent être annulées avec Ctrl+Z.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "faux",
+            "explanation_correct": "Une macro vide la pile d'annulation : travaillez sur une copie."
+          }
+        ]
+      }
+    }
+  ]
+}

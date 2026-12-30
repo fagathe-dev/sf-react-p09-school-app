@@ -1,0 +1,538 @@
+{
+  "schema_version": "1.0",
+  "module_slug": "mod-sql-fondamental",
+  "code": "SQL-01",
+  "title": "SQL fondamental : interroger une base relationnelle",
+  "description": "Lire, filtrer, agréger et joindre des tables avec SQL standard (MySQL / PostgreSQL), en restant attentif aux pièges de cardinalité et de NULL.",
+  "domain": "SQL",
+  "level": "Débutant",
+  "order": 1,
+  "estimated_hours": 14,
+  "tags": [
+    "SQL",
+    "Bases de données"
+  ],
+  "tools": [
+    "DBeaver"
+  ],
+  "updated_at": "2026-12-11",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true
+  },
+  "business_case": {
+    "company": "ShopNova",
+    "sector": "E-commerce mode & maison",
+    "context": "ShopNova, e-commerçant de 120 salariés, centralise ses ventes, son catalogue et son support client dans un entrepôt de données MySQL."
+  },
+  "chapters": [
+    {
+      "slug": "mod-sql-fondamental-ch01-select-filtrer-trier",
+      "code": "SQL-01.1",
+      "title": "SELECT : filtrer, trier et agréger",
+      "order": 1,
+      "duration_minutes": 60,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Écrire une requête SELECT lisible avec WHERE, ORDER BY et LIMIT",
+          "Agréger avec GROUP BY / HAVING",
+          "Raisonner correctement sur les valeurs NULL"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Requêter seul l'entrepôt de données pour répondre à une question métier sans dépendre de l'équipe data.",
+        "plan": [
+          "Anatomie d'une requête SELECT",
+          "Les pièges du NULL"
+        ],
+        "duree_indicative": "60 min"
+      },
+      "glossary": [
+        {
+          "slug": "predicat",
+          "term": "Prédicat",
+          "en": "Predicate",
+          "simple_definition": "Condition vraie ou fausse qui filtre des lignes.",
+          "technical_definition": "Expression booléenne (logique ternaire en SQL : TRUE, FALSE, UNKNOWN) évaluée dans WHERE, HAVING ou ON.",
+          "tags": [
+            "SQL"
+          ],
+          "example": "o.status = 'paid'"
+        },
+        {
+          "slug": "cle-primaire",
+          "term": "Clé primaire",
+          "en": "Primary key",
+          "simple_definition": "Colonne (ou groupe de colonnes) qui identifie chaque ligne de façon unique.",
+          "technical_definition": "Contrainte UNIQUE + NOT NULL, support de l'index clusterisé sous InnoDB ; référencée par les clés étrangères.",
+          "tags": [
+            "SQL",
+            "Bases de données"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "select-base",
+            "title": "Anatomie d'une requête SELECT",
+            "explanation": "Une requête se lit dans l'ordre logique d'exécution : **FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT**. Le {{terme:predicat|prédicat}} du WHERE filtre les lignes **avant** l'agrégation, celui du HAVING filtre les **groupes**. {{hl:Retenez l'ordre logique : il explique pourquoi un alias du SELECT n'est pas visible dans le WHERE.}}",
+            "code_block": {
+              "language": "sql",
+              "code": "SELECT c.country,\n       COUNT(*)            AS nb_orders,\n       SUM(o.total_amount) AS revenue\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nWHERE o.status = 'paid'\n  AND o.ordered_at >= '2026-01-01'\nGROUP BY c.country\nHAVING SUM(o.total_amount) > 10000\nORDER BY revenue DESC\nLIMIT 10;",
+              "caption": "Chiffre d'affaires payé par pays, top 10"
+            },
+            "method_steps": [
+              "Partir de la table de faits (orders)",
+              "Joindre les dimensions utiles",
+              "Filtrer les lignes (WHERE)",
+              "Agréger puis filtrer les groupes (HAVING)",
+              "Trier et limiter"
+            ]
+          },
+          {
+            "id": "null",
+            "title": "Les pièges du NULL",
+            "explanation": "NULL signifie « valeur inconnue » : toute comparaison avec NULL renvoie NULL (ni vrai ni faux). On teste donc `IS NULL` / `IS NOT NULL`, et `COUNT(colonne)` ignore les NULL alors que `COUNT(*)` compte toutes les lignes. Auto-test : que renvoie `WHERE discount <> 0` pour une ligne dont discount est NULL ? {{secret:La ligne est exclue : NULL <> 0 vaut NULL, donc le prédicat n'est pas vrai.}}",
+            "code_block": {
+              "language": "sql",
+              "code": "-- Mauvais : exclut silencieusement les remises inconnues\nSELECT * FROM orders WHERE discount <> 0;\n\n-- Correct : explicite le cas NULL\nSELECT * FROM orders\nWHERE discount <> 0 OR discount IS NULL;",
+              "caption": "Comparer explicitement les NULL"
+            },
+            "pitfalls": [
+              "`= NULL` ne renvoie jamais de ligne",
+              "AVG ignore les NULL : la moyenne porte sur les lignes renseignées seulement"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Ordre logique : FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY",
+          "WHERE filtre les lignes, HAVING filtre les groupes",
+          "NULL se teste avec IS NULL"
+        ],
+        "rules_to_remember": [
+          "Toute colonne non agrégée du SELECT figure dans le GROUP BY"
+        ],
+        "common_confusions": [
+          "COUNT(*) compte les lignes, COUNT(col) les valeurs non NULL"
+        ],
+        "interview_expectations": "Savoir expliquer la différence WHERE / HAVING et justifier le traitement des NULL."
+      },
+      "memo": {
+        "title": "Mémo SELECT",
+        "syntax": [
+          {
+            "language": "sql",
+            "code": "SELECT col, AGG(x)\nFROM t\nWHERE ...\nGROUP BY col\nHAVING AGG(x) > n\nORDER BY 2 DESC\nLIMIT 10;",
+            "caption": "Squelette d'agrégation"
+          }
+        ],
+        "procedures_checklists": [
+          "Vérifier le grain de la table avant d'agréger",
+          "Contrôler les NULL des colonnes de filtre"
+        ]
+      },
+      "practice": {
+        "off_app_tp": {
+          "slug": "tp-sql-ca-par-pays",
+          "title": "Tableau de bord SQL du chiffre d'affaires ShopNova",
+          "tools_required": [
+            "DBeaver"
+          ],
+          "dataset_filename": "shopnova_orders.csv",
+          "estimated_minutes": 60,
+          "business_brief": "La directrice commerciale de ShopNova veut savoir, avant le comité de lundi, quels pays portent la croissance 2026 et si les remises dégradent le panier moyen. Importez le fichier dans une base locale (DBeaver > Importer des données) puis répondez par des requêtes commentées.",
+          "deliverables": [
+            "Un script SQL commenté (une requête par question)",
+            "Un tableau récapitulatif CA / nb commandes / panier moyen par pays",
+            "Trois phrases de conclusion pour la directrice"
+          ],
+          "audit_checklist": [
+            "Les commandes annulées sont exclues",
+            "Le panier moyen = CA / nombre de commandes payées",
+            "Les remises NULL sont traitées explicitement",
+            "Les résultats sont triés du plus grand au plus petit CA"
+          ],
+          "solution_code": {
+            "language": "sql",
+            "code": "SELECT country,\n       COUNT(*)                         AS nb_orders,\n       ROUND(SUM(total_amount), 2)      AS revenue,\n       ROUND(AVG(total_amount), 2)      AS avg_basket,\n       ROUND(AVG(COALESCE(discount, 0)), 2) AS avg_discount\nFROM shopnova_orders\nWHERE status = 'paid'\nGROUP BY country\nORDER BY revenue DESC;",
+            "caption": "Corrigé : agrégat par pays"
+          },
+          "storytelling_restitution": "La France et la Belgique concentrent l'essentiel du chiffre d'affaires payé ; l'Espagne affiche le panier moyen le plus élevé malgré un volume plus faible. Les commandes remisées n'ont pas un panier moyen inférieur : la remise ne semble pas détruire de valeur. Recommandation : tester une campagne d'acquisition en Espagne."
+        }
+      },
+      "quiz": {
+        "slug": "quiz-mod-sql-fondamental-ch01-select-filtrer-trier",
+        "title": "Quiz d'audit — SELECT : filtrer, trier et agréger",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "sql-01-1-q1",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Ordre logique",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Dans quel ordre logique SQL évalue-t-il ces clauses ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "SELECT, FROM, WHERE, GROUP BY"
+              },
+              {
+                "key": "B",
+                "label": "FROM, WHERE, GROUP BY, HAVING, SELECT"
+              },
+              {
+                "key": "C",
+                "label": "FROM, SELECT, WHERE, HAVING"
+              },
+              {
+                "key": "D",
+                "label": "WHERE, FROM, GROUP BY, SELECT"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "FROM puis WHERE, puis le regroupement et son filtre HAVING ; le SELECT (et ses alias) vient ensuite.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "sql-01-1-q2",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "WHERE vs HAVING",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : pourquoi cette requête est-elle refusée par le moteur ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il manque un ORDER BY"
+              },
+              {
+                "key": "B",
+                "label": "L'alias revenue n'existe pas encore dans le WHERE"
+              },
+              {
+                "key": "C",
+                "label": "SUM ne s'applique pas à un montant"
+              },
+              {
+                "key": "D",
+                "label": "GROUP BY doit précéder FROM"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Le WHERE est évalué avant le SELECT : l'alias n'y est pas visible, et un filtre sur un agrégat relève du HAVING.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT customer_id, SUM(total_amount) AS revenue\nFROM orders\nWHERE revenue > 1000\nGROUP BY customer_id;"
+            }
+          },
+          {
+            "slug": "sql-01-1-q3",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "NULL",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "COUNT(discount) et COUNT(*) renvoient toujours le même nombre.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "faux",
+            "explanation_correct": "COUNT(discount) ignore les lignes où discount est NULL."
+          },
+          {
+            "slug": "sql-01-1-q4",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "NULL",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Quelle condition sélectionne les commandes sans remise renseignée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "discount = NULL"
+              },
+              {
+                "key": "B",
+                "label": "discount IS NULL"
+              },
+              {
+                "key": "C",
+                "label": "discount = 0"
+              },
+              {
+                "key": "D",
+                "label": "discount = ''"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "On teste l'absence de valeur avec IS NULL ; « = NULL » vaut toujours UNKNOWN.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "sql-01-1-q5",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Agrégation",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : combien de lignes renvoie au plus cette requête ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une ligne par commande"
+              },
+              {
+                "key": "B",
+                "label": "Une ligne par pays ayant plus de 10 000 € payés, limitée à 10"
+              },
+              {
+                "key": "C",
+                "label": "Exactement 10 lignes"
+              },
+              {
+                "key": "D",
+                "label": "Une seule ligne"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Le GROUP BY donne une ligne par pays, le HAVING en retire certaines, LIMIT plafonne à 10 (il peut y en avoir moins).",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT country, SUM(total_amount)\nFROM orders\nGROUP BY country\nHAVING SUM(total_amount) > 10000\nLIMIT 10;"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slug": "mod-sql-fondamental-ch02-jointures",
+      "code": "SQL-01.2",
+      "title": "Jointures et cardinalités",
+      "order": 2,
+      "duration_minutes": 60,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Choisir entre INNER, LEFT et anti-jointure",
+          "Détecter une explosion de lignes (fan-out)"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Croiser ventes, clients et retours sans fausser les indicateurs.",
+        "plan": [
+          "INNER JOIN, LEFT JOIN et anti-jointure",
+          "Le piège du fan-out"
+        ],
+        "duree_indicative": "60 min"
+      },
+      "glossary": [
+        {
+          "slug": "cardinalite",
+          "term": "Cardinalité",
+          "en": "Cardinality",
+          "simple_definition": "Nombre de correspondances possibles entre deux tables (1-1, 1-N, N-N).",
+          "technical_definition": "Propriété d'une relation qui détermine la multiplicité des lignes produites par une jointure ; un N-N exige une table d'association.",
+          "tags": [
+            "SQL",
+            "Bases de données"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "types-jointures",
+            "title": "INNER JOIN, LEFT JOIN et anti-jointure",
+            "explanation": "Un INNER JOIN ne garde que les correspondances ; un LEFT JOIN garde toutes les lignes de gauche et complète par NULL. L'anti-jointure (`LEFT JOIN … WHERE droite.id IS NULL`) répond à « qui n'a jamais… ? ». La {{terme:cardinalite|cardinalité}} de la relation conditionne le nombre de lignes produites.",
+            "code_block": {
+              "language": "sql",
+              "code": "-- Clients n'ayant jamais commandé (anti-jointure)\nSELECT c.id, c.email\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;",
+              "caption": "Anti-jointure"
+            },
+            "linked_chapters": [
+              "mod-sql-fondamental-ch01-select-filtrer-trier"
+            ]
+          },
+          {
+            "id": "fan-out",
+            "title": "Le piège du fan-out",
+            "explanation": "Joindre deux tables de faits (commandes et retours) sur le client multiplie les lignes : une somme calculée après la jointure est **gonflée**. Agrégez chaque table à son grain **avant** de joindre. {{secret:Règle : on ne somme jamais une mesure après une jointure 1-N qui la duplique.}}",
+            "code_block": {
+              "language": "sql",
+              "code": "WITH sales AS (\n  SELECT customer_id, SUM(total_amount) AS revenue\n  FROM orders GROUP BY customer_id\n), refunds AS (\n  SELECT customer_id, SUM(amount) AS refunded\n  FROM returns GROUP BY customer_id\n)\nSELECT s.customer_id, s.revenue, COALESCE(r.refunded, 0) AS refunded\nFROM sales s\nLEFT JOIN refunds r USING (customer_id);",
+              "caption": "Agréger avant de joindre (CTE)"
+            }
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "LEFT JOIN conserve la table de gauche",
+          "Anti-jointure = LEFT JOIN + IS NULL",
+          "Agréger chaque fait à son grain avant de joindre"
+        ],
+        "common_confusions": [
+          "Un filtre sur la table de droite dans le WHERE transforme le LEFT JOIN en INNER JOIN"
+        ]
+      },
+      "memo": {
+        "title": "Mémo jointures",
+        "syntax": [
+          {
+            "language": "sql",
+            "code": "SELECT ... FROM a\nLEFT JOIN b ON b.a_id = a.id AND b.flag = 1 -- filtre dans le ON\nWHERE ...",
+            "caption": "Filtrer la table de droite dans le ON"
+          }
+        ]
+      },
+      "practice": {},
+      "quiz": {
+        "slug": "quiz-mod-sql-fondamental-ch02-jointures",
+        "title": "Quiz d'audit — Jointures et cardinalités",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "sql-01-2-q1",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Anti-jointure",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Quelle requête liste les clients n'ayant jamais commandé ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "INNER JOIN orders"
+              },
+              {
+                "key": "B",
+                "label": "LEFT JOIN orders … WHERE orders.id IS NULL"
+              },
+              {
+                "key": "C",
+                "label": "RIGHT JOIN orders"
+              },
+              {
+                "key": "D",
+                "label": "CROSS JOIN orders"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "L'anti-jointure garde les clients sans correspondance.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "sql-01-2-q2",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Fan-out",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : quel est le défaut de cette requête ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Aucun"
+              },
+              {
+                "key": "B",
+                "label": "Le CA est gonflé : chaque commande est dupliquée par les retours du client"
+              },
+              {
+                "key": "C",
+                "label": "Le GROUP BY est inutile"
+              },
+              {
+                "key": "D",
+                "label": "Les retours ne sont pas comptés"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Jointure 1-N entre deux faits : la somme des commandes est multipliée par le nombre de retours.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "sql",
+              "code": "SELECT c.id, SUM(o.total_amount) AS revenue, SUM(r.amount) AS refunded\nFROM customers c\nJOIN orders o  ON o.customer_id = c.id\nJOIN returns r ON r.customer_id = c.id\nGROUP BY c.id;"
+            }
+          },
+          {
+            "slug": "sql-01-2-q3",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "LEFT JOIN",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "Mettre une condition sur la table de droite dans le WHERE d'un LEFT JOIN peut le transformer en INNER JOIN.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Les lignes complétées par NULL échouent au prédicat et disparaissent."
+          },
+          {
+            "slug": "sql-01-2-q4",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Cardinalité",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Une relation commandes ↔ produits N-N se modélise par…",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une clé étrangère dans orders"
+              },
+              {
+                "key": "B",
+                "label": "Une table d'association order_items"
+              },
+              {
+                "key": "C",
+                "label": "Une colonne JSON"
+              },
+              {
+                "key": "D",
+                "label": "Un index FULLTEXT"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "La table d'association porte une ligne par couple (commande, produit).",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "sql-01-2-q5",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "Cardinalité",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "Un INNER JOIN peut renvoyer plus de lignes que la table de gauche.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Oui, si une ligne de gauche a plusieurs correspondances à droite (relation 1-N)."
+          }
+        ]
+      }
+    }
+  ]
+}

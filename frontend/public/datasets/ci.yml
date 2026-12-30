@@ -1,0 +1,36 @@
+# .github/workflows/ci.yml — intégration continue du collecteur NovaShop (TP DE4 c04), squelette à compléter.
+# Branche de travail : ci/setup-github-actions → Pull Request vers main → « Squash and merge ».
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          # TODO : activer le cache pip
+
+      - name: Installer les dépendances
+        run: echo "TODO pip install -e .[dev]"
+
+      - name: Lint (ruff)
+        run: echo "TODO ruff check ."
+
+      - name: Typage (mypy)
+        run: echo "TODO mypy src"
+
+      - name: Tests (pytest)
+        run: echo "TODO pytest --cov=src"
+
+  # TODO (synthèse DE4) : job « docker » qui construit l'image après le job quality (needs: quality)

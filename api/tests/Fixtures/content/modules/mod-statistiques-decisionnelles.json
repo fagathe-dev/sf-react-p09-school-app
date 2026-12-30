@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "module_slug": "mod-statistiques-decisionnelles",
+  "code": "ST-01",
+  "title": "Statistiques pour la décision",
+  "description": "Résumer une distribution, mesurer une dispersion et interpréter un test A/B sans sur-interpréter le hasard.",
+  "domain": "Statistiques",
+  "level": "Intermédiaire",
+  "order": 7,
+  "estimated_hours": 10,
+  "tags": [
+    "Stats",
+    "Python"
+  ],
+  "tools": [
+    "Excel",
+    "Jupyter"
+  ],
+  "updated_at": "2026-12-11",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true
+  },
+  "business_case": {
+    "company": "ShopNova",
+    "sector": "E-commerce mode & maison",
+    "context": "ShopNova, e-commerçant de 120 salariés, centralise ses ventes, son catalogue et son support client dans un entrepôt de données MySQL."
+  },
+  "chapters": [
+    {
+      "slug": "mod-statistiques-decisionnelles-ch01-kpi-dispersion-ab",
+      "code": "ST-01.1",
+      "title": "Indicateurs, dispersion et test A/B",
+      "order": 1,
+      "duration_minutes": 75,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Choisir entre moyenne et médiane",
+          "Calculer un écart-type et un taux de conversion",
+          "Lire le résultat d'un test A/B"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Éviter de prendre une décision coûteuse sur un écart dû au hasard.",
+        "plan": [
+          "Moyenne, médiane et dispersion",
+          "Lire un test A/B"
+        ],
+        "duree_indicative": "75 min"
+      },
+      "glossary": [
+        {
+          "slug": "ecart-type",
+          "term": "Écart-type",
+          "en": "Standard deviation",
+          "simple_definition": "Mesure de l'éloignement moyen des valeurs par rapport à leur moyenne.",
+          "technical_definition": "Racine carrée de la variance ; σ pour la population (division par n), s pour l'échantillon (division par n − 1).",
+          "tags": [
+            "Stats"
+          ]
+        },
+        {
+          "slug": "p-value",
+          "term": "p-value",
+          "en": "p-value",
+          "simple_definition": "Probabilité d'observer un écart au moins aussi grand si, en réalité, il n'y avait aucune différence.",
+          "technical_definition": "P(données au moins aussi extrêmes | H0) ; comparée au seuil α fixé a priori (souvent 0,05) pour rejeter ou non H0.",
+          "tags": [
+            "Stats"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "tendance",
+            "title": "Moyenne, médiane et dispersion",
+            "explanation": "La moyenne est sensible aux valeurs extrêmes ; la médiane non. L'{{terme:ecart-type|écart-type}} mesure la dispersion autour de la moyenne. $\\sigma = \\sqrt{\\frac{1}{n}\\sum (x_i - \\bar{x})^2}$. Auto-test : paniers 20, 22, 24, 26, 300 € → la moyenne est-elle représentative ? {{secret:Non : la moyenne (78,4 €) est tirée par 300 € ; la médiane (24 €) décrit mieux le panier typique.}}",
+            "code_block": {
+              "language": "python",
+              "code": "import pandas as pd\n\nbaskets = pd.Series([20, 22, 24, 26, 300])\nbaskets.mean(), baskets.median(), baskets.std(ddof=0)",
+              "caption": "Tendance centrale et dispersion avec Pandas"
+            }
+          },
+          {
+            "id": "ab-test",
+            "title": "Lire un test A/B",
+            "explanation": "Un test A/B compare deux variantes sur un indicateur (taux de conversion). La différence observée n'est retenue que si elle est **statistiquement significative** ({{terme:p-value|p-value}} < 0,05) **et** pertinente pour le métier. {{hl:Fixez la taille d'échantillon et la durée avant de lancer le test.}}",
+            "pitfalls": [
+              "Arrêter le test dès que la p-value passe sous 0,05 (« peeking ») gonfle les faux positifs",
+              "Significatif ne veut pas dire important"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Médiane robuste aux extrêmes",
+          "Écart-type = dispersion",
+          "Significatif ET pertinent"
+        ]
+      },
+      "memo": {
+        "title": "Mémo stats",
+        "formulas_or_rules": [
+          "Taux de conversion = conversions / visiteurs",
+          "Uplift = (taux B − taux A) / taux A",
+          "σ = √(Σ(xᵢ − x̄)² / n)"
+        ]
+      },
+      "practice": {
+        "off_app_tp": {
+          "slug": "tp-ab-test-checkout",
+          "title": "Analyse du test A/B du tunnel de commande",
+          "tools_required": [
+            "Jupyter",
+            "Excel"
+          ],
+          "dataset_filename": "shopnova_ab_test.csv",
+          "estimated_minutes": 75,
+          "business_brief": "L'équipe produit a testé un tunnel de commande en une page (variante B) contre le tunnel actuel (A) pendant trois semaines. Calculez les taux de conversion, l'uplift et la significativité, puis rédigez une recommandation.",
+          "deliverables": [
+            "Un notebook ou classeur avec les taux par variante",
+            "Le test statistique (z-test de proportions ou khi-deux)",
+            "Une recommandation de 5 lignes maximum"
+          ],
+          "audit_checklist": [
+            "Les visiteurs sont comptés une seule fois",
+            "Le seuil α est annoncé avant le calcul",
+            "L'uplift est exprimé en relatif et en absolu",
+            "La recommandation distingue significativité et impact business"
+          ],
+          "solution_code": {
+            "language": "python",
+            "code": "import pandas as pd\nfrom statsmodels.stats.proportion import proportions_ztest\n\ndf = pd.read_csv(\"shopnova_ab_test.csv\").drop_duplicates(\"visitor_id\")\nagg = df.groupby(\"variant\")[\"converted\"].agg([\"sum\", \"count\"])\nagg[\"rate\"] = agg[\"sum\"] / agg[\"count\"]\nstat, p_value = proportions_ztest(agg[\"sum\"], agg[\"count\"])\nuplift = agg.loc[\"B\", \"rate\"] / agg.loc[\"A\", \"rate\"] - 1\nprint(agg, f\"p-value = {p_value:.4f}\", f\"uplift = {uplift:.1%}\")",
+            "caption": "Corrigé : z-test de proportions"
+          },
+          "storytelling_restitution": "Le tunnel en une page convertit mieux (uplift d'environ 30 %) et l'écart est significatif au seuil de 5 %. Sur le trafic annuel, cela représente plusieurs milliers de commandes supplémentaires. Recommandation : déployer la variante B à 100 % et surveiller le taux de retour produit pendant un mois."
+        }
+      },
+      "quiz": {
+        "slug": "quiz-mod-statistiques-decisionnelles-ch01-kpi-dispersion-ab",
+        "title": "Quiz d'audit — Indicateurs, dispersion et test A/B",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "st-01-1-q1",
+            "type": "calcul",
+            "difficulty": "examen",
+            "notion_tested": "Taux de conversion",
+            "timeout_seconds": 120,
+            "points": 1,
+            "prompt": "La variante B a converti 260 visiteurs sur 5 000. Quel est son taux de conversion (en %) ?",
+            "formula_config": {
+              "formula": "conversions / visitors * 100",
+              "variables": {
+                "conversions": 260,
+                "visitors": 5000
+              },
+              "unit": "%",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 5.2,
+            "explanation_correct": "260 / 5 000 = 5,2 %."
+          },
+          {
+            "slug": "st-01-1-q2",
+            "type": "calcul",
+            "difficulty": "examen",
+            "notion_tested": "Uplift",
+            "timeout_seconds": 120,
+            "points": 1,
+            "prompt": "Taux A = 4 %, taux B = 5,2 %. Quel est l'uplift relatif de B sur A (en %) ?",
+            "formula_config": {
+              "formula": "(rate_b - rate_a) / rate_a * 100",
+              "variables": {
+                "rate_a": 4,
+                "rate_b": 5.2
+              },
+              "unit": "%",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 30,
+            "explanation_correct": "(5,2 − 4) / 4 = 30 %."
+          },
+          {
+            "slug": "st-01-1-q3",
+            "type": "calcul",
+            "difficulty": "examen",
+            "notion_tested": "Écart-type",
+            "timeout_seconds": 120,
+            "points": 1,
+            "prompt": "Valeurs : 2, 4, 4, 4, 5, 5, 7, 9 (moyenne 5). Quel est l'écart-type de population ?",
+            "formula_config": {
+              "formula": "(((a-m)**2 + (b-m)**2 + (c-m)**2 + (d-m)**2 + (e-m)**2 + (f-m)**2 + (g-m)**2 + (h-m)**2) / 8) ** 0.5",
+              "variables": {
+                "a": 2,
+                "b": 4,
+                "c": 4,
+                "d": 4,
+                "e": 5,
+                "f": 5,
+                "g": 7,
+                "h": 9,
+                "m": 5
+              },
+              "unit": "",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 2,
+            "explanation_correct": "Somme des carrés des écarts = 32 ; 32 / 8 = 4 ; √4 = 2."
+          },
+          {
+            "slug": "st-01-1-q4",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "p-value",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "Une p-value de 0,03 signifie qu'il y a 97 % de chances que B soit meilleure que A.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "faux",
+            "explanation_correct": "La p-value est la probabilité des données sous H0, pas la probabilité que B soit meilleure."
+          },
+          {
+            "slug": "st-01-1-q5",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Tendance centrale",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : quelle valeur décrit le mieux le panier typique ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La moyenne"
+              },
+              {
+                "key": "B",
+                "label": "La médiane"
+              },
+              {
+                "key": "C",
+                "label": "L'écart-type"
+              },
+              {
+                "key": "D",
+                "label": "Le maximum"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "La valeur 300 tire la moyenne ; la médiane reste à 24.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "python",
+              "code": "baskets = pd.Series([20, 22, 24, 26, 300])\nbaskets.describe()"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

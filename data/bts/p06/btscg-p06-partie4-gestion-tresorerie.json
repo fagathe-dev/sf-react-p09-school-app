@@ -1,0 +1,1128 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P6 (Analyse de la situation financière)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 6 — Analyse de la situation financière)",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p06-analyse-situation-financiere",
+  "ue_code": "P6",
+  "ue_title": "Analyse de la situation financière",
+  "statut": "obligatoire",
+  "pole": "Finance",
+  "file_name": "btscg-p06-partie4-gestion-tresorerie.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, CA HT 2 400 000 €, TVA mensuelle CA3)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration)"
+  },
+  "partie": {
+    "slug": "btscg-p06-p04",
+    "order": 4,
+    "title": "Partie 4 — Gestion prévisionnelle de la trésorerie",
+    "description": "Élaboration du budget de TVA et du budget de trésorerie mensuel (encaissements/décaissements TTC), équilibrage de trésorerie (escompte, découvert, Dailly, affacturage, placements CT) et rédaction d'une note de diagnostic financier avec préconisations managériales.",
+    "chapters": [
+      {
+        "slug": "btscg-p06-p04-c11",
+        "code": "Chapitre 11",
+        "title": "Élaboration du budget de TVA et du budget de trésorerie mensuel",
+        "order": 11,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P6 (Gestion prévisionnelle de trésorerie à court terme)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 11 — Pour anticiper les tensions de trésorerie du premier trimestre 2027 de SAS Atelier Nova, vous devez bâtir le budget des encaissements (ventes TTC avec décalages clients), le budget de TVA (décaissée le mois suivant) et le budget de trésorerie mensuel.",
+          "objectives": [
+            "Construire un budget des encaissements TTC en intégrant les créances du bilan d'ouverture et les délais de règlement clients.",
+            "Établir un budget de TVA mensuel (TVA collectée, TVA déductible, report de crédit de TVA, TVA à décaisser en M+1).",
+            "Synthétiser le budget de trésorerie mensuel (`Trésorerie initiale + Encaissements - Décaissements = Trésorerie finale`) en excluant les charges non décaissables."
+          ],
+          "prerequisites": [
+            "TVA (P3), budgets d'exploitation (P5) et analyse financière (P6 Parties 1–3)."
+          ],
+          "utilite_pratique_et_examen": "Le budget de TVA/trésorerie, l'équilibrage court terme et la note de diagnostic financier concluent systématiquement les études de cas E5.",
+          "plan": [
+            "1. Budget des encaissements, des décaissements et de TVA",
+            "2. Synthèse du budget de trésorerie mensuel"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "budget-de-tresorerie-p06",
+            "term": "Budget de trésorerie",
+            "simple_definition": "Tableau prévisionnel mensuel traduisant tous les budgets d'exploitation et d'investissement en encaissements et décaissements TTC afin d'anticiper les déficits et excédents de cash.",
+            "dcg_definition": "Tableau prévisionnel mensuel traduisant tous les budgets d'exploitation et d'investissement en encaissements et décaissements TTC afin d'anticiper les déficits et excédents de cash.",
+            "example": "Tréso fin janvier -12 000 €, fin février +6 000 €.",
+            "confusion_a_eviter": "Toujours en TTC et hors charges calculées (amortissements/provisions)."
+          },
+          {
+            "slug": "budget-de-tva-p06",
+            "term": "Budget de TVA",
+            "simple_definition": "Tableau préparatoire mensuel calculant la TVA nette due au titre de chaque mois M (`Collectée - Déductible - Crédit M-1`), décaissée en M+1 ou reportée en crédit de TVA.",
+            "dcg_definition": "Tableau préparatoire mensuel calculant la TVA nette due au titre de chaque mois M (`Collectée - Déductible - Crédit M-1`), décaissée en M+1 ou reportée en crédit de TVA.",
+            "example": "Crédit de TVA de 6 000 € en janvier ramenant le décaissement de février à 0 €.",
+            "confusion_a_eviter": "La TVA due au titre du mois M est payée au cours du mois M+1."
+          },
+          {
+            "slug": "decalage-paiement-tresorerie-p06",
+            "term": "Décalages d'encaissement et de décaissement",
+            "simple_definition": "Écart temporel entre la facturation (constatée en résultat) et le mouvement bancaire effectif (délais clients, fournisseurs, DSN M+1, TVA M+1).",
+            "dcg_definition": "Écart temporel entre la facturation (constatée en résultat) et le mouvement bancaire effectif (délais clients, fournisseurs, DSN M+1, TVA M+1).",
+            "example": "Charges sociales de janvier payées le 15 février via la DSN.",
+            "confusion_a_eviter": "C'est ce décalage qui explique qu'une entreprise rentable puisse manquer de trésorerie."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Budget des encaissements, des décaissements et de TVA",
+              "level": "Débutant → Examen",
+              "explanation": "Contrairement aux budgets d'exploitation (HT), le **budget de trésorerie** enregistre tous les flux **TTC** à leur **date réelle de règlement** :\n1. **Budget des encaissements** : créances clients du bilan d'ouverture + ventes prévisionnelles **TTC** ventilées selon les délais clients (ex. 50 % au comptant, 50 % à 30 jours) + apports en capital/emprunts encaissés.\n2. **Budget de TVA** (régime réel normal mensuel) :\n\n> **`TVA due au titre du mois M = TVA collectée (M) - TVA déductible sur immobilisations (M) - TVA déductible sur ABS (M) - Crédit de TVA reporté (M-1)`**\n\n   - Si positive : **TVA à décaisser au cours du mois `M+1`** (entre le 15 et le 24) ;\n   - Si négative : **Crédit de TVA** (0 € décaissé en M+1, reporté en déduction sur la déclaration du mois M+1).\n3. **Budget des décaissements** : dettes fournisseurs/fiscales/sociales du bilan d'ouverture + achats et services **TTC** selon délais fournisseurs + salaires nets (fin du mois M) + charges sociales et PAS (mois M+1 via DSN) + TVA à décaisser (mois M+1) + acomptes d'IS + investissements TTC.\n   - **Exclusions absolues** : dotations aux amortissements et provisions (charges non décaissées !).",
+              "method_steps": [
+                "Étape 1 : Poser les décalages de paiement ou formules d'agios (1. Budget des encaissements, des décaissements et de TVA).",
+                "Étape 2 : Vérifier les soldes mensuels et structurer les recommandations pour la direction."
+              ],
+              "pitfalls": [
+                "Mettre les ventes ou achats en HT au lieu de TTC dans le budget de trésorerie : le client paie et l'entreprise règle ses fournisseurs en TTC !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Synthèse du budget de trésorerie mensuel",
+              "level": "Débutant → Examen",
+              "explanation": "| Ligne du budget de trésorerie | Mois M | Mois M+1 |\n| :--- | :---: | :---: |\n| Trésorerie initiale (début de mois) | `TI_M` | `TF_M` |\n| `+ Total des encaissements TTC` | `+ Enc_M` | `+ Enc_{M+1}` |\n| `- Total des décaissements TTC` | `- Dec_M` | `- Dec_{M+1}` |\n| **`= Trésorerie finale (fin de mois)`** | **`TF_M = TI_M + Enc_M - Dec_M`** | **`TF_{M+1}`** |\n\nLes créances et dettes non encore encaissées/décaissées à la fin de la période budgétée figurent dans le **bilan prévisionnel**.",
+              "method_steps": [
+                "Étape 1 : Poser les décalages de paiement ou formules d'agios (2. Synthèse du budget de trésorerie mensuel).",
+                "Étape 2 : Vérifier les soldes mensuels et structurer les recommandations pour la direction."
+              ],
+              "pitfalls": [
+                "Mettre les ventes ou achats en HT au lieu de TTC dans le budget de trésorerie : le client paie et l'entreprise règle ses fournisseurs en TTC !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Budget de trésorerie = flux **TTC** à leur date réelle de paiement (les amortissements et provisions en sont strictement exclus).",
+            "TVA du mois M (`Collectée - Déductible - Crédit reporté`) est **décaissée en M+1** (sauf crédit de TVA reporté sur M+1).",
+            "Ne jamais oublier les créances clients, dettes fournisseurs, charges sociales et TVA à décaisser issues du **bilan d'ouverture** !",
+            "`Trésorerie finale (M) = Trésorerie initiale (M) + Encaissements (M) - Décaissements (M)` = `Trésorerie initiale (M+1)`."
+          ],
+          "common_pitfalls": [
+            "Mettre les ventes ou achats en HT au lieu de TTC dans le budget de trésorerie : le client paie et l'entreprise règle ses fournisseurs en TTC !",
+            "Inscrire la TVA à décaisser du mois de janvier dans les décaissements de janvier : la TVA de janvier est payée en FÉVRIER (et en janvier on paie la TVA de décembre issue du bilan d'ouverture).",
+            "Inclure les dotations aux amortissements dans les décaissements mensuels : un amortissement ne sort jamais de la banque."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Budget de trésorerie = flux **TTC** à leur date réelle de paiement (les amortissements et provisions en sont strictement exclus).",
+            "TVA du mois M (`Collectée - Déductible - Crédit reporté`) est **décaissée en M+1** (sauf crédit de TVA reporté sur M+1).",
+            "Ne jamais oublier les créances clients, dettes fournisseurs, charges sociales et TVA à décaisser issues du **bilan d'ouverture** !",
+            "`Trésorerie finale (M) = Trésorerie initiale (M) + Encaissements (M) - Décaissements (M)` = `Trésorerie initiale (M+1)`."
+          ],
+          "exam_tips": [
+            "Mettre les ventes ou achats en HT au lieu de TTC dans le budget de trésorerie : le client paie et l'entreprise règle ses fournisseurs en TTC !",
+            "Inscrire la TVA à décaisser du mois de janvier dans les décaissements de janvier : la TVA de janvier est payée en FÉVRIER (et en janvier on paie la TVA de décembre issue du bilan d'ouverture).",
+            "Inclure les dotations aux amortissements dans les décaissements mensuels : un amortissement ne sort jamais de la banque."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p04-c11",
+          "title": "Quiz de validation — Élaboration du budget de TVA et du budget de trésorerie mensuel",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p04-c11-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Valorisation des flux du budget de trésorerie",
+              "prompt": "En quelle valeur (HT ou TTC) enregistre-t-on les ventes et achats dans le budget de trésorerie ?",
+              "choices": [
+                "A. Hors Taxes (HT).",
+                "B. Toutes Taxes Comprises (TTC).",
+                "C. En valeur nette comptable.",
+                "D. Sans tenir compte des délais de paiement."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les clients paient et les fournisseurs sont payés en TTC : le budget de trésorerie raisonne toujours en flux TTC.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "C": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Éléments exclus du budget de trésorerie",
+              "prompt": "Quel poste du compte de résultat prévisionnel est STRICTEMENT EXCLU du budget de trésorerie ?",
+              "choices": [
+                "A. Les salaires nets.",
+                "B. Les achats de matières premières.",
+                "C. Les dotations aux amortissements et provisions.",
+                "D. Les loyers commerciaux."
+              ],
+              "answer": "C",
+              "explanation_correct": "Les dotations aux amortissements et provisions sont des charges calculées qui n'entraînent aucun décaissement bancaire.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "B": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Date de paiement de la TVA mensuelle",
+              "prompt": "En régime réel normal mensuel, quand la TVA due au titre des opérations du mois de mars est-elle décaissée ?",
+              "choices": [
+                "A. En février.",
+                "B. En mars.",
+                "C. En avril.",
+                "D. En décembre."
+              ],
+              "answer": "C",
+              "explanation_correct": "La CA3 du mois de mars est déposée et payée entre le 15 et le 24 avril.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "B": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Traitement d'un crédit de TVA",
+              "prompt": "Si en janvier la TVA déductible dépasse la TVA collectée de 4 000 € (sans demande de remboursement), quel est l'impact sur la trésorerie de février ?",
+              "choices": [
+                "A. Décaissement de 4 000 € en février.",
+                "B. Décaissement de 0 € en février et report du crédit de 4 000 € sur la déclaration de février.",
+                "C. Encaissement automatique de 4 000 € dès le 1er février.",
+                "D. Perte définitive des 4 000 €."
+              ],
+              "answer": "B",
+              "explanation_correct": "En l'absence de demande de remboursement, le crédit de TVA est reporté en déduction sur la déclaration du mois suivant.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "C": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Bilan d'ouverture dans le budget de trésorerie",
+              "prompt": "Les créances clients et dettes fournisseurs figurant au bilan de clôture N-1 doivent être intégrées dans les encaissements et décaissements des premiers mois de N.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : elles correspondent à des ventes/achats facturés en N-1 mais payés en début d'année N.",
+              "distractor_explanations": {
+                "Faux": "Oui : elles correspondent à des ventes/achats facturés en N-1 mais payés en début d'année N."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Lien trésorerie finale M et initiale M+1",
+              "prompt": "La trésorerie finale du mois de janvier est égale à la trésorerie initiale du mois de février.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, les soldes mensuels s'enchaînent en continu.",
+              "distractor_explanations": {
+                "Faux": "Oui, les soldes mensuels s'enchaînent en continu."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Créances non encaissées en fin de période",
+              "prompt": "Les ventes TTC de décembre payables à 30 jours (donc encaissées en janvier N+1) figurent en créances clients au bilan prévisionnel de fin décembre N.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : tout flux non encore dénoué en trésorerie à la clôture du budget se retrouve au bilan prévisionnel.",
+              "distractor_explanations": {
+                "Faux": "Oui : tout flux non encore dénoué en trésorerie à la clôture du budget se retrouve au bilan prévisionnel."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul TVA à décaisser",
+              "prompt": "Mois de mars : TVA collectée = 42 000 €, TVA déductible = 28 500 €, crédit de TVA reporté de février = 3 500 €. Quelle TVA sera décaissée en avril (en €) ?",
+              "formula_config": {
+                "formula": "col - ded - cred",
+                "variables": {
+                  "col": 42000,
+                  "ded": 28500,
+                  "cred": 3500
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 10000.0,
+              "explanation_correct": "42 000 - 28 500 - 3 500 = 10 000 € à décaisser en avril."
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Trésorerie finale mensuelle",
+              "prompt": "Trésorerie initiale = 18 000 €, Encaissements = 145 000 €, Décaissements = 152 000 €. Calculez la trésorerie finale (en €).",
+              "formula_config": {
+                "formula": "ti + enc - dec",
+                "variables": {
+                  "ti": 18000,
+                  "enc": 145000,
+                  "dec": 152000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 11000.0,
+              "explanation_correct": "18 000 + 145 000 - 152 000 = +11 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p04-c11-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Budget de trésorerie bimestriel",
+              "prompt": "Tréso initiale Janvier = 10 000 €. Janvier : Enc = 120 000 €, Dec = 135 000 €. Février : Enc = 150 000 €, Dec = 125 000 €. Complétez les trésoreries finales.",
+              "table_config": {
+                "title": "Budget de trésorerie Janvier–Février (en €)",
+                "columns": [
+                  "Solde",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Trésorerie finale Janvier",
+                    "editable": true,
+                    "expected": -5000
+                  },
+                  {
+                    "label": "Trésorerie finale Février",
+                    "editable": true,
+                    "expected": 20000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": -5000,
+                "row_1": 20000
+              },
+              "explanation_correct": "Fin Janvier = 10 000 + 120 000 - 135 000 = -5 000 € ; Fin Février = -5 000 + 150 000 - 125 000 = +20 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p04-c11-g",
+            "title": "Exercice 11.1 — Budget des encaissements (SAS Atelier Nova)",
+            "enonce": "Ventes TTC prévues : Janvier = 180 000 €, Février = 200 000 € (clients : 40 % au comptant, 60 % à 30 jours). Les créances clients au bilan du 31/12/2026 s'élèvent à 96 000 € (encaissées en janvier). Calculez les encaissements de janvier et février.",
+            "expected_method": "Travailler en TTC pour les encaissements/décaissements et en HT pour les dotations (exclues).",
+            "detailed_correction": "- **Janvier** : `96 000 (bilan 31/12) + (180 000 × 40 %)` = `96 000 + 72 000` = **168 000 €**.\n- **Février** : `(180 000 × 60 %) + (200 000 × 40 %)` = `108 000 + 80 000` = **188 000 €**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p04-c11-e",
+            "title": "Exercice 11.2 — Budget de TVA avec crédit de TVA",
+            "enonce": "Janvier : TVA collectée = 30 000 €, TVA déductible sur ABS = 16 000 €, TVA déductible sur une machine acquise = 20 000 €. Février : TVA collectée = 34 000 €, TVA déductible sur ABS = 18 000 €. TVA à décaisser de décembre (bilan) = 11 000 €. Calculez la TVA décaissée en janvier, février et mars.",
+            "expected_method": "Calculer les agios ou flux mensuels étape par étape et comparer les solutions.",
+            "detailed_correction": "- **Décaissement de janvier** = TVA de décembre = **11 000 €**.\n- **Déclaration de janvier** : `30 000 - 16 000 - 20 000` = **-6 000 €** (crédit de TVA -> **0 € décaissé en février**, reporté sur février).\n- **Déclaration de février** : `34 000 - 18 000 - 6 000 (crédit reporté)` = **10 000 €** -> **décaissé en mars**."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p04-c11-t",
+            "title": "Exercice 11.3 — Synthèse de trésorerie mensuelle",
+            "enonce": "Trésorerie au 01/01 = +15 000 €. Janvier : Encaissements = 168 000 €, Décaissements = 195 000 €. Février : Encaissements = 188 000 €, Décaissements = 170 000 €. Calculez les trésoreries fin janvier et fin février.",
+            "questions": [
+              "Structurer le diagnostic financier et formuler des préconisations chiffrées."
+            ],
+            "detailed_correction": "- **Fin janvier** = `15 000 + 168 000 - 195 000` = **-12 000 €** (déficit temporaire à financer).\n- **Fin février** = `-12 000 + 188 000 - 170 000` = **+6 000 €**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p06-p04-c12",
+        "code": "Chapitre 12",
+        "title": "Équilibrage de la trésorerie : financements des déficits à court terme et placements des excédents",
+        "order": 12,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P6 (Trésorerie zéro, escompte, découvert, placements court terme)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 12 — Le budget de trésorerie de SAS Atelier Nova révèle un déficit ponctuel de 25 000 € en janvier et un excédent de 60 000 € en mai–juillet. Vous devez comparer le coût réel d'un escompte d'effets de commerce et d'un découvert bancaire pour couvrir le déficit, puis sélectionner un placement sans risque pour rémunérer l'excédent.",
+          "objectives": [
+            "Appliquer le principe de la « trésorerie zéro » (limiter les découverts coûteux et éviter les liquidités oisives non rémunérées).",
+            "Comparer les financements de trésorerie à court terme (escompte, découvert, mobilisation Dailly, affacturage) et calculer les agios et le taux réel d'escompte.",
+            "Choisir un support de placement à court terme adapté (DAT, OPCVM monétaires, comptes sur livret pro) selon le couple liquidité / sécurité / rendement."
+          ],
+          "prerequisites": [
+            "TVA (P3), budgets d'exploitation (P5) et analyse financière (P6 Parties 1–3)."
+          ],
+          "utilite_pratique_et_examen": "Le budget de TVA/trésorerie, l'équilibrage court terme et la note de diagnostic financier concluent systématiquement les études de cas E5.",
+          "plan": [
+            "1. Financement des déficits à court terme et calcul des agios",
+            "2. Placement des excédents de trésorerie à court terme"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "tresorerie-zero-p06",
+            "term": "Gestion en trésorerie zéro",
+            "simple_definition": "Méthode de gestion visant à maintenir le solde bancaire quotidien le plus proche possible de zéro en finançant au moindre coût les déficits et en plaçant tout excédent.",
+            "dcg_definition": "Méthode de gestion visant à maintenir le solde bancaire quotidien le plus proche possible de zéro en finançant au moindre coût les déficits et en plaçant tout excédent.",
+            "example": "Arbitrage entre découvert (8 j) et escompte (45 j), et placement DAT sur 90 j.",
+            "confusion_a_eviter": "Ne signifie pas manquer d'argent, mais optimiser le coût des découverts et des liquidités oisives."
+          },
+          {
+            "slug": "agios-escompte-p06",
+            "term": "Agios d'escompte",
+            "simple_definition": "Coût total facturé par la banque lors de l'escompte d'un effet de commerce : `Escompte (V × t × n / 360, exonéré de TVA) + Commissions HT + TVA 20 % sur commissions`.",
+            "dcg_definition": "Coût total facturé par la banque lors de l'escompte d'un effet de commerce : `Escompte (V × t × n / 360, exonéré de TVA) + Commissions HT + TVA 20 % sur commissions`.",
+            "example": "243 € TTC sur une LCR de 30 000 € à 45 jours.",
+            "confusion_a_eviter": "Ne jamais appliquer la TVA sur l'escompte lui-même."
+          },
+          {
+            "slug": "cession-dailly-affacturage-p06",
+            "term": "Cession Dailly et Affacturage",
+            "simple_definition": "Modes de financement court terme par mobilisation de créances clients (la cession Dailly mobilise un bordereau de factures auprès de la banque ; l'affacturage ajoute le recouvrement et l'assurance-crédit).",
+            "dcg_definition": "Modes de financement court terme par mobilisation de créances clients (la cession Dailly mobilise un bordereau de factures auprès de la banque ; l'affacturage ajoute le recouvrement et l'assurance-crédit).",
+            "example": "Mobilisation de 50 000 € de factures clients B2B auprès de la banque.",
+            "confusion_a_eviter": "L'affacturage est plus complet mais plus coûteux (commission d'affacturage + commission de financement)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Financement des déficits à court terme et calcul des agios",
+              "level": "Débutant → Examen",
+              "explanation": "Pour combler un déficit temporaire de trésorerie, l'entreprise arbitre entre :\n- **L'escompte commercial** : cession à la banque d'un effet de commerce (LCR/billet à ordre) avant son échéance. Coût = **Agios** :\n\n> **`Escompte = Valeur nominale (V) × Taux d'escompte (t) × (Nombre de jours + jours de banque) / 360`**\n> **`Agios TTC = Escompte (exonéré de TVA) + Commissions fixes HT + TVA (20 %) sur commissions`**\n\n- **Le découvert bancaire** : souple (on paie des intérêts **uniquement sur les jours et montants réellement utilisés**), mais taux nominal souvent supérieur à l'escompte + **commission du plus fort découvert (CPFD = 0,05 %)**.\n- **Cession Dailly** (mobilisation de factures clients sans effet de commerce) et **Affacturage (factoring)** (financement + gestion du recouvrement + assurance-crédit).\n\n**Arbitrage clé** : pour un besoin très court (quelques jours), le **découvert** est souvent moins cher que l'escompte (qui oblige à mobiliser un effet entier jusqu'à son échéance, souvent 30 à 60 jours) ; pour un besoin durable (1 à 2 mois), l'**escompte** est moins coûteux.",
+              "method_steps": [
+                "Étape 1 : Poser les décalages de paiement ou formules d'agios (1. Financement des déficits à court terme et calcul des agios).",
+                "Étape 2 : Vérifier les soldes mensuels et structurer les recommandations pour la direction."
+              ],
+              "pitfalls": [
+                "Appliquer la TVA à 20 % sur l'escompte (intérêts bancaires) : les intérêts et l'escompte sont **exonérés de TVA** ; seules les commissions de service (manipulation, endos fixe) supportent la TVA à 20 % !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Placement des excédents de trésorerie à court terme",
+              "level": "Débutant → Examen",
+              "explanation": "La gestion en **trésorerie zéro** vise aussi à placer les excédents sans compromettre la **sécurité du capital** ni la **liquidité** :\n- **Dépôt à terme (DAT) / Compte à terme (CAT)** : taux garanti sur une durée fixée à l'avance (1 à 12 mois), sans risque de perte en capital (pénalité en cas de retrait anticipé).\n- **OPCVM monétaires (SICAV / FCP monétaires)** : liquidité quotidienne (vendables en 24 h), risque très faible, rendement proche du taux interbancaire (€STR).\n- **Comptes sur livret professionnels** : disponibilité immédiate, rémunération modérée.\n*Règle de prudence* : on ne place **jamais** la trésorerie d'exploitation de court terme en actions (risque de perte en capital trop élevé).",
+              "method_steps": [
+                "Étape 1 : Poser les décalages de paiement ou formules d'agios (2. Placement des excédents de trésorerie à court terme).",
+                "Étape 2 : Vérifier les soldes mensuels et structurer les recommandations pour la direction."
+              ],
+              "pitfalls": [
+                "Appliquer la TVA à 20 % sur l'escompte (intérêts bancaires) : les intérêts et l'escompte sont **exonérés de TVA** ; seules les commissions de service (manipulation, endos fixe) supportent la TVA à 20 % !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Principe de trésorerie zéro : minimiser les frais financiers (découverts) ET le coût d'opportunité des liquidités dormantes.",
+            "Escompte : `E = V × t × n / 360` (exonéré de TVA) + commissions (soumises à TVA 20 %) ; découvert : intérêts proportionnels au montant et à la durée réelle d'utilisation + CPFD (0,05 %).",
+            "Arbitrage : découvert préférable pour un déficit de quelques jours ; escompte préférable pour un déficit durable de plusieurs semaines.",
+            "Placements CT : privilégier sécurité et liquidité (DAT, OPCVM monétaires, livrets pro) ; proscrire les placements risqués (actions)."
+          ],
+          "common_pitfalls": [
+            "Appliquer la TVA à 20 % sur l'escompte (intérêts bancaires) : les intérêts et l'escompte sont **exonérés de TVA** ; seules les commissions de service (manipulation, endos fixe) supportent la TVA à 20 % !",
+            "Oublier les jours de banque (souvent 1 ou 2 jours ajoutés au nombre de jours réels) ou le minimum d'escompte dans le calcul des agios.",
+            "Utiliser 365 jours au lieu de l'année bancaire commerciale de 360 jours pour les intérêts d'escompte et de découvert."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Principe de trésorerie zéro : minimiser les frais financiers (découverts) ET le coût d'opportunité des liquidités dormantes.",
+            "Escompte : `E = V × t × n / 360` (exonéré de TVA) + commissions (soumises à TVA 20 %) ; découvert : intérêts proportionnels au montant et à la durée réelle d'utilisation + CPFD (0,05 %).",
+            "Arbitrage : découvert préférable pour un déficit de quelques jours ; escompte préférable pour un déficit durable de plusieurs semaines.",
+            "Placements CT : privilégier sécurité et liquidité (DAT, OPCVM monétaires, livrets pro) ; proscrire les placements risqués (actions)."
+          ],
+          "exam_tips": [
+            "Appliquer la TVA à 20 % sur l'escompte (intérêts bancaires) : les intérêts et l'escompte sont **exonérés de TVA** ; seules les commissions de service (manipulation, endos fixe) supportent la TVA à 20 % !",
+            "Oublier les jours de banque (souvent 1 ou 2 jours ajoutés au nombre de jours réels) ou le minimum d'escompte dans le calcul des agios.",
+            "Utiliser 365 jours au lieu de l'année bancaire commerciale de 360 jours pour les intérêts d'escompte et de découvert."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p04-c12",
+          "title": "Quiz de validation — Équilibrage de la trésorerie : financements des déficits à court terme et placements des excédents",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p04-c12-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "TVA sur agios d'escompte",
+              "prompt": "Sur quelle composante des agios d'escompte la TVA à 20 % s'applique-t-elle ?",
+              "choices": [
+                "A. Sur l'escompte (intérêts) et sur les commissions.",
+                "B. Uniquement sur les commissions de service (l'escompte étant exonéré de TVA).",
+                "C. Uniquement sur l'escompte.",
+                "D. Jamais sur aucune composante."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les intérêts bancaires (escompte) sont exonérés de TVA ; seules les commissions de service supportent la TVA à 20 %.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "C": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Arbitrage découvert vs escompte",
+              "prompt": "Pour financer un petit déficit de trésorerie pendant seulement 5 jours, quelle solution est généralement la moins coûteuse ?",
+              "choices": [
+                "A. Escompter une grosse traite à 60 jours.",
+                "B. Utiliser une facilité de caisse / découvert bancaire (coût limité aux 5 jours réels).",
+                "C. Souscrire un emprunt bancaire sur 5 ans.",
+                "D. Vendre l'usine."
+              ],
+              "answer": "B",
+              "explanation_correct": "Malgré un taux nominal plus élevé, le découvert ne coûte que sur le montant exact et les 5 jours réellement utilisés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "C": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Placement court terme adapté",
+              "prompt": "Quel placement est le PLUS adapté pour rémunérer un excédent de trésorerie d'exploitation de 2 mois sans risque de perte en capital ?",
+              "choices": [
+                "A. Actions cotées en Bourse.",
+                "B. Crypto-actifs.",
+                "C. Dépôt à terme (DAT) ou OPCVM monétaire.",
+                "D. Achat d'un immeuble locatif."
+              ],
+              "answer": "C",
+              "explanation_correct": "Les DAT et OPCVM monétaires offrent sécurité du capital et liquidité immédiate ou à très court terme.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "B": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Services de l'affacturage",
+              "prompt": "Quels sont les trois services que peut combiner un contrat d'affacturage complet ?",
+              "choices": [
+                "A. Financement des factures, gestion du recouvrement et assurance contre l'impayé.",
+                "B. Tenue de la paie, DSN et bilan.",
+                "C. Crédit-bail, emprunt long terme et capital.",
+                "D. Audit légal, conseil fiscal et juridique."
+              ],
+              "answer": "A",
+              "explanation_correct": "Le factor propose financement anticipé, relance/recouvrement des créances et garantie contre l'insolvabilité du client.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "C": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Année bancaire 360 jours",
+              "prompt": "Les intérêts d'escompte et de découvert bancaire se calculent sur la base de l'année commerciale de 360 jours.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : `V × t × n / 360`.",
+              "distractor_explanations": {
+                "Faux": "Oui : `V × t × n / 360`."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Objectif trésorerie zéro",
+              "prompt": "La gestion en trésorerie zéro consiste à laisser en permanence 500 000 € non rémunérés sur le compte courant bancaire.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Au contraire, elle vise à éviter les liquidités dormantes non rémunérées tout en minimisant les découverts.",
+              "distractor_explanations": {
+                "Vrai": "Au contraire, elle vise à éviter les liquidités dormantes non rémunérées tout en minimisant les découverts."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "CPFD sur découvert",
+              "prompt": "La Commission du Plus Fort Découvert (CPFD, généralement 0,05 %) s'ajoute aux intérêts débiteurs d'un découvert bancaire.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, elle est calculée chaque mois sur la pointe maximale de découvert atteinte.",
+              "distractor_explanations": {
+                "Faux": "Oui, elle est calculée chaque mois sur la pointe maximale de découvert atteinte."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul escompte simple",
+              "prompt": "Une LCR de 24 000 € est escomptée pour 60 jours au taux de 6 % l'an (base 360 j). Calculez le montant de l'escompte (en €).",
+              "formula_config": {
+                "formula": "v * t * n / 360",
+                "variables": {
+                  "v": 24000,
+                  "t": 0.06,
+                  "n": 60
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 240.0,
+              "explanation_correct": "24 000 × 6 % × (60 / 360) = 240 €."
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Intérêts d'un DAT",
+              "prompt": "Un excédent de 80 000 € est placé 45 jours sur un DAT à 3,60 % l'an (base 360 j). Calculez les intérêts bruts perçus (en €).",
+              "formula_config": {
+                "formula": "c * t * n / 360",
+                "variables": {
+                  "c": 80000,
+                  "t": 0.036,
+                  "n": 45
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 360.0,
+              "explanation_correct": "80 000 × 3,60 % × (45 / 360) = 360 €."
+            },
+            {
+              "slug": "q-btscg-p06-p04-c12-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Bordereau d'escompte",
+              "prompt": "LCR de 36 000 € escomptée 30 jours à 5 % + commission de 20 € HT (TVA 20 %). Complétez l'escompte, les agios TTC et le net en compte.",
+              "table_config": {
+                "title": "Bordereau d'escompte (en €)",
+                "columns": [
+                  "Poste",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Escompte (36 000 × 5 % × 30 / 360)",
+                    "editable": true,
+                    "expected": 150
+                  },
+                  {
+                    "label": "Total agios TTC (Escompte + 20 € + TVA 4 €)",
+                    "editable": true,
+                    "expected": 174
+                  },
+                  {
+                    "label": "Net porté en compte bancaire",
+                    "editable": true,
+                    "expected": 35826
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 150,
+                "row_1": 174,
+                "row_2": 35826
+              },
+              "explanation_correct": "Escompte = 150 € ; Agios TTC = 150 + 24 = 174 € ; Net = 36 000 - 174 = 35 826 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p04-c12-g",
+            "title": "Exercice 12.1 — Calcul des agios d'escompte (SAS Atelier Nova)",
+            "enonce": "SAS Atelier Nova remet à l'escompte une LCR de 30 000 € à 45 jours (dont 1 jour de banque inclus) au taux de 6 % l'an, avec une commission de manipulation de 15 € HT (TVA 20 %). Calculez l'escompte, les agios TTC et le net porté en compte.",
+            "expected_method": "Travailler en TTC pour les encaissements/décaissements et en HT pour les dotations (exclues).",
+            "detailed_correction": "- **Escompte** = `30 000 × 6 % × (45 / 360)` = **225,00 €** (exonéré de TVA).\n- **Commission TTC** = `15 + (15 × 20 %)` = `15 + 3` = **18,00 €**.\n- **Agios TTC** = `225 + 18` = **243,00 €**.\n- **Net porté en compte (`512`)** = `30 000 - 243` = **29 757,00 €**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p04-c12-e",
+            "title": "Exercice 12.2 — Arbitrage Découvert vs Escompte sur 8 jours",
+            "enonce": "Atelier Nova a un besoin de 20 000 € pendant seulement 8 jours. Elle peut soit utiliser son découvert à 9 % (sans commission fixe), soit escompter une LCR de 30 000 € à 45 jours à 6 % (commission 15 € HT). Quelle solution choisir ?",
+            "expected_method": "Calculer les agios ou flux mensuels étape par étape et comparer les solutions.",
+            "detailed_correction": "- **Coût du découvert (8 jours)** = `20 000 × 9 % × (8 / 360)` = **40,00 €**.\n- **Coût HT de l'escompte** = `30 000 × 6 % × (45 / 360) + 15` = `225 + 15` = **240,00 €**.\n- **Décision** : choisir le **découvert** (économie de 200 € malgré un taux facial plus élevé, car on ne paie que sur 20 000 € pendant 8 jours !)."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p04-c12-t",
+            "title": "Exercice 12.3 — Placement d'un excédent en DAT",
+            "enonce": "Atelier Nova place un excédent de 60 000 € sur un Dépôt à Terme (DAT) de 90 jours au taux annuel de 3,00 %. Quel est le montant des intérêts bruts encaissés à l'échéance ?",
+            "questions": [
+              "Structurer le diagnostic financier et formuler des préconisations chiffrées."
+            ],
+            "detailed_correction": "Intérêts bruts = `60 000 × 3 % × (90 / 360)` = **450,00 €**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p06-p04-c13",
+        "code": "Chapitre 13",
+        "title": "Rédaction d'une note de diagnostic financier et préconisations managériales",
+        "order": 13,
+        "duration_minutes": 70,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P6 (Méthodologie de la note de synthèse / diagnostic financier E5)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 13 — Pour clore l'audit financier 2026 de SAS Atelier Nova, la présidente vous demande de rédiger une note de diagnostic financier structurée et synthétique destinée au comité de direction et au banquier, mettant en relation l'activité, la rentabilité, la structure financière, les flux de trésorerie et un plan d'actions chiffré.",
+          "objectives": [
+            "Structurer une note professionnelle de diagnostic financier (en-tête, introduction, axes thématiques chiffrés, conclusion/préconisations).",
+            "Mettre en relation les indicateurs de performance (SIG/CAF/ROE), de structure (FRNG/BFR/TN/ratios) et de flux (TFT) sans se limiter à paraphraser les chiffres.",
+            "Formuler des préconisations managériales concrètes, cohérentes et hiérarchisées selon le destinataire (dirigeant, banquier, associés)."
+          ],
+          "prerequisites": [
+            "TVA (P3), budgets d'exploitation (P5) et analyse financière (P6 Parties 1–3)."
+          ],
+          "utilite_pratique_et_examen": "Le budget de TVA/trésorerie, l'équilibrage court terme et la note de diagnostic financier concluent systématiquement les études de cas E5.",
+          "plan": [
+            "1. Méthodologie et plan type d'une note de diagnostic financier",
+            "2. Adapter le diagnostic à la situation type de l'entreprise"
+          ],
+          "duree_indicative": "1h10"
+        },
+        "glossary": [
+          {
+            "slug": "diagnostic-financier-p06",
+            "term": "Diagnostic financier",
+            "simple_definition": "Démarche d'évaluation globale de la santé d'une entreprise croisant rentabilité (SIG/CAF/ROE), équilibre structurel (FRNG/BFR/TN/ratios) et flux (TFT) afin d'aboutir à des préconisations.",
+            "dcg_definition": "Démarche d'évaluation globale de la santé d'une entreprise croisant rentabilité (SIG/CAF/ROE), équilibre structurel (FRNG/BFR/TN/ratios) et flux (TFT) afin d'aboutir à des préconisations.",
+            "example": "Note de synthèse remise au comité de direction d'Atelier Nova.",
+            "confusion_a_eviter": "Ne jamais se limiter à un seul indicateur (une entreprise rentable peut déposer le bilan par crise de trésorerie !)."
+          },
+          {
+            "slug": "crise-de-croissance-p06",
+            "term": "Crise de croissance (effet ciseau BFR)",
+            "simple_definition": "Tension de trésorerie frappant une entreprise rentable en forte expansion dont le BFR croît plus vite que le FRNG.",
+            "dcg_definition": "Tension de trésorerie frappant une entreprise rentable en forte expansion dont le BFR croît plus vite que le FRNG.",
+            "example": "CA +18 % mais TN passant à -40 000 € chez Atelier Nova.",
+            "confusion_a_eviter": "Se soigne par la maîtrise du DSO et le financement long terme, non par l'arrêt des ventes."
+          },
+          {
+            "slug": "note-de-synthese-financiere-p06",
+            "term": "Note de synthèse managériale",
+            "simple_definition": "Document professionnel structuré (En-tête, Intro, Diagnostic forces/faiblesses chiffré, Plan d'actions hiérarchisé) destiné à éclairer une décision de direction ou de financement.",
+            "dcg_definition": "Document professionnel structuré (En-tête, Intro, Diagnostic forces/faiblesses chiffré, Plan d'actions hiérarchisé) destiné à éclairer une décision de direction ou de financement.",
+            "example": "Note de 1 à 2 pages avec tableaux synthétiques et recommandations CT/MLT.",
+            "confusion_a_eviter": "Éviter la paraphrase des annexes : toujours interpréter et conclure."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Méthodologie et plan type d'une note de diagnostic financier",
+              "level": "Débutant → Examen",
+              "explanation": "Une **note de diagnostic financier** répond à une commande précise (demande d'emprunt, crise de trésorerie, baisse de rentabilité) et suit un plan professionnel en **4 temps** :\n1. **En-tête professionnel et introduction** : Émetteur, Destinataire, Date, Objet ; rappel du contexte et de la problématique.\n2. **Axe 1 — Activité, profitabilité et rentabilité** : évolution du CA, de la VA, de l'EBE, de la CAF et de la rentabilité (`ROCE`/`ROE`/effet de levier) -> identifier les **forces** et les **points de vigilance**.\n3. **Axe 2 — Structure financière, BFR et trésorerie** : couverture des emplois stables (`FRNG`), évolution du `BFR` expliquée par les délais de rotation (`DSO`, `DPO`, stocks), solvabilité (`D/CP`, `D/CAF`) et diagnostic de la trésorerie (`TN` et `TFT`).\n4. **Conclusion et préconisations hiérarchisées** : répondre clairement à la question posée et proposer **3 à 5 actions concrètes** (court terme : relance clients, stocks, escompte ; moyen terme : emprunt long terme, modération des dividendes, hausse de prix ou maîtrise des coûts).",
+              "method_steps": [
+                "Étape 1 : Poser les décalages de paiement ou formules d'agios (1. Méthodologie et plan type d'une note de diagnostic financier).",
+                "Étape 2 : Vérifier les soldes mensuels et structurer les recommandations pour la direction."
+              ],
+              "pitfalls": [
+                "Rédiger une liste de chiffres bruts sans aucune interprétation ni lien de causalité entre les tableaux (ex. ne pas relier la baisse de TN à la hausse du DSO ou à un investissement autofinancé)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Adapter le diagnostic à la situation type de l'entreprise",
+              "level": "Débutant → Examen",
+              "explanation": "| Profil financier observé | Symptômes clés | Préconisations prioritaires |\n| :--- | :--- | :--- |\n| **Crise de croissance** | CA et EBE en forte hausse, mais **BFR explose** -> `TN < 0` malgré une bonne rentabilité. | Renforcer le FRNG (emprunt MLT ou capital), réduire le DSO clients (acomptes, relances, affacturage), optimiser les stocks. |\n| **Crise de rentabilité** | Baisse du taux de marge / EBE, CAF insuffisante, effet de massue (`Re < i`). | Réviser les prix de vente, réduire les charges variables et fixes (coûts spécifiques P5), abandonner les gammes à MCS < 0. |\n| **Sur-endettement** | `D/CP > 1`, `D/CAF > 4 ans`, frais financiers lourds. | Augmentation de capital, cession d'actifs non stratégiques, gel des dividendes, renégociation de la dette. |",
+              "method_steps": [
+                "Étape 1 : Poser les décalages de paiement ou formules d'agios (2. Adapter le diagnostic à la situation type de l'entreprise).",
+                "Étape 2 : Vérifier les soldes mensuels et structurer les recommandations pour la direction."
+              ],
+              "pitfalls": [
+                "Rédiger une liste de chiffres bruts sans aucune interprétation ni lien de causalité entre les tableaux (ex. ne pas relier la baisse de TN à la hausse du DSO ou à un investissement autofinancé)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Une note de diagnostic ne se contente pas de répéter les chiffres : elle **explique les causes** (ex. hausse du BFR liée au dérapage du DSO de 45 à 60 j) et **propose des solutions**.",
+            "Plan type infaillible : En-tête + Intro -> 1. Performance & rentabilité -> 2. Structure & trésorerie -> 3. Préconisations hiérarchisées (CT / MLT).",
+            "Toujours adapter le vocabulaire et l'angle au destinataire (le banquier regarde `D/CAF`, `D/CP` et `FTA` ; l'associé regarde `ROE` et dividendes ; le dirigeant regarde `EBE`, `BFR` et `TN`)."
+          ],
+          "common_pitfalls": [
+            "Rédiger une liste de chiffres bruts sans aucune interprétation ni lien de causalité entre les tableaux (ex. ne pas relier la baisse de TN à la hausse du DSO ou à un investissement autofinancé).",
+            "Oublier le formalisme de la note professionnelle à l'examen (Émetteur / Destinataire / Date / Objet / Titres structurés / Ton neutre et précis).",
+            "Proposer un nouvel emprunt bancaire à une entreprise déjà surendettée (`D/CAF > 4 ans` et `D/CP > 1,5`) : il faut au contraire proposer un renforcement des capitaux propres !"
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Une note de diagnostic ne se contente pas de répéter les chiffres : elle **explique les causes** (ex. hausse du BFR liée au dérapage du DSO de 45 à 60 j) et **propose des solutions**.",
+            "Plan type infaillible : En-tête + Intro -> 1. Performance & rentabilité -> 2. Structure & trésorerie -> 3. Préconisations hiérarchisées (CT / MLT).",
+            "Toujours adapter le vocabulaire et l'angle au destinataire (le banquier regarde `D/CAF`, `D/CP` et `FTA` ; l'associé regarde `ROE` et dividendes ; le dirigeant regarde `EBE`, `BFR` et `TN`)."
+          ],
+          "exam_tips": [
+            "Rédiger une liste de chiffres bruts sans aucune interprétation ni lien de causalité entre les tableaux (ex. ne pas relier la baisse de TN à la hausse du DSO ou à un investissement autofinancé).",
+            "Oublier le formalisme de la note professionnelle à l'examen (Émetteur / Destinataire / Date / Objet / Titres structurés / Ton neutre et précis).",
+            "Proposer un nouvel emprunt bancaire à une entreprise déjà surendettée (`D/CAF > 4 ans` et `D/CP > 1,5`) : il faut au contraire proposer un renforcement des capitaux propres !"
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p04-c13",
+          "title": "Quiz de validation — Rédaction d'une note de diagnostic financier et préconisations managériales",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p04-c13-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Symptôme crise de croissance",
+              "prompt": "Une entreprise voit son CA et son EBE augmenter fortement, mais sa trésorerie devient négative à cause de l'explosion de ses stocks et créances clients. De quelle situation s'agit-il ?",
+              "choices": [
+                "A. Une crise de croissance (dérapage du BFR).",
+                "B. Une cessation d'activité.",
+                "C. Un excédent de trésorerie.",
+                "D. Un effet de levier négatif."
+              ],
+              "answer": "A",
+              "explanation_correct": "Une croissance rapide non accompagnée d'un renforcement du FRNG ou d'une maîtrise du BFR provoque une crise de trésorerie malgré de bons bénéfices.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "C": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Priorité d'une note de diagnostic",
+              "prompt": "Quelle est la qualité essentielle d'une bonne note de diagnostic financier à l'examen (E5) ?",
+              "choices": [
+                "A. Recopier l'intégralité des bilans et comptes de résultat.",
+                "B. Croiser les indicateurs (rentabilité, structure, flux) pour expliquer les causes et formuler des préconisations concrètes.",
+                "C. Ne mentionner que les points positifs.",
+                "D. Éviter tout chiffre."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le diagnostic explique les mécanismes de cause à effet et débouche sur des recommandations opérationnelles.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "C": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Préconisation face au surendettement",
+              "prompt": "Quelle recommandation est la plus pertinente pour une entreprise dont le ratio `Dettes / CAF` atteint 5,5 ans et `Dettes / CP` atteint 2,1 ?",
+              "choices": [
+                "A. Souscrire un nouvel emprunt bancaire à 7 ans.",
+                "B. Augmenter les dividendes versés aux associés.",
+                "C. Renforcer les fonds propres (augmentation de capital), geler les dividendes et céder des actifs non stratégiques.",
+                "D. Allonger les délais de paiement accordés aux clients."
+              ],
+              "answer": "C",
+              "explanation_correct": "Une entreprise surendettée doit restaurer ses capitaux propres et son désendettement plutôt que d'accroître sa dette.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "B": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Attente prioritaire des actionnaires",
+              "prompt": "Quel indicateur mesure directement la rémunération des fonds investis par les associés/actionnaires ?",
+              "choices": [
+                "A. Le délai fournisseurs (DPO).",
+                "B. La rentabilité financière (ROE = Résultat net / Capitaux propres).",
+                "C. Le taux de TVA.",
+                "D. Le stock d'alerte."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le ROE (rentabilité financière) mesure le rendement des capitaux propres apportés par les associés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "C": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière.",
+                "D": "Proposition inexacte au regard des règles de gestion de trésorerie et d'analyse financière."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Entreprise rentable en faillite",
+              "prompt": "Une entreprise dégageant un bénéfice net positif peut néanmoins se retrouver en cessation de paiements si sa trésorerie s'effondre.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : la cessation de paiements est un problème de liquidité (trésorerie), pas de résultat comptable.",
+              "distractor_explanations": {
+                "Faux": "Oui : la cessation de paiements est un problème de liquidité (trésorerie), pas de résultat comptable."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Formalisme de la note",
+              "prompt": "Une note de diagnostic financier doit comporter un en-tête professionnel (Émetteur, Destinataire, Date, Objet) et des parties clairement titrées.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, la présentation professionnelle fait partie intégrante des critères d'évaluation en BTS CG.",
+              "distractor_explanations": {
+                "Faux": "Oui, la présentation professionnelle fait partie intégrante des critères d'évaluation en BTS CG."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Diagnostic à un seul ratio",
+              "prompt": "Le seul calcul du résultat net suffit à établir un diagnostic financier complet.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Un diagnostic fiable exige de croiser rentabilité (SIG/CAF), structure financière (FRNG/BFR/TN/ratios) et dynamique des flux (TFT).",
+              "distractor_explanations": {
+                "Vrai": "Un diagnostic fiable exige de croiser rentabilité (SIG/CAF), structure financière (FRNG/BFR/TN/ratios) et dynamique des flux (TFT)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-08",
+              "order": 8,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Gain de trésorerie d'une baisse de DSO",
+              "prompt": "Une entreprise réalise un CA TTC de 3 600 000 € (soit 10 000 €/jour sur 360 j). Si elle réduit son DSO clients de 60 jours à 45 jours (-15 jours), combien de trésorerie libère-t-elle (en €) ?",
+              "formula_config": {
+                "formula": "(ca / 360) * j",
+                "variables": {
+                  "ca": 3600000,
+                  "j": 15
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 150000.0,
+              "explanation_correct": "15 jours × (3 600 000 / 360) = 15 × 10 000 = 150 000 € de trésorerie libérée !"
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Évolution relative de l'EBE",
+              "prompt": "L'EBE passe de 200 000 € en N-1 à 230 000 € en N. Quel est son taux de croissance (en %) ?",
+              "formula_config": {
+                "formula": "((n - n1) / n1) * 100",
+                "variables": {
+                  "n": 230000,
+                  "n1": 200000
+                },
+                "tolerance": 0.01,
+                "unit": "%"
+              },
+              "answer": 15.0,
+              "explanation_correct": "((230 000 - 200 000) / 200 000) × 100 = +15,0 %."
+            },
+            {
+              "slug": "q-btscg-p06-p04-c13-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Quantification d'un plan d'actions trésorerie",
+              "prompt": "Pour résorber un déficit de trésorerie de -40 000 €, la direction décide de : réduire les stocks de 25 000 €, accélérer l'encaissement clients de 35 000 € et réduire les dividendes de 10 000 €. Calculez le gain total de trésorerie et la nouvelle trésorerie nette.",
+              "table_config": {
+                "title": "Impact chiffré du plan d'actions (en €)",
+                "columns": [
+                  "Élément",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Gain total de trésorerie du plan d'actions",
+                    "editable": true,
+                    "expected": 70000
+                  },
+                  {
+                    "label": "Nouvelle trésorerie nette (-40 000 + Gain)",
+                    "editable": true,
+                    "expected": 30000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 70000,
+                "row_1": 30000
+              },
+              "explanation_correct": "Gain = 25 000 + 35 000 + 10 000 = +70 000 € ; Nouvelle TN = -40 000 + 70 000 = +30 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p04-c13-g",
+            "title": "Exercice 13.1 — Diagnostiquer une crise de croissance (Atelier Nova)",
+            "enonce": "En 2026, le CA d'Atelier Nova progresse de +18 %, son EBE de +15 % et son ROE atteint 15 %. Pourtant, sa trésorerie nette passe de +15 000 € à -40 000 € car son DSO a glissé de 45 à 60 jours et elle a autofinancé un investissement de 110 000 €. Quel est le diagnostic et quelles 2 actions recommander ?",
+            "expected_method": "Travailler en TTC pour les encaissements/décaissements et en HT pour les dotations (exclues).",
+            "detailed_correction": "- **Diagnostic** : **crise de croissance** typique (excellente rentabilité, mais déséquilibre financier dû à la hausse du BFRE et à un investissement insuffisamment financé par ressources durables).\n- **Préconisations** : 1) Court terme : réduire le DSO vers 45 j (relances, acomptes à la commande) ; 2) Moyen terme : consolider la trésorerie par un emprunt MLT (capacité d'endettement disponible car `D/CAF = 2 ans`)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p04-c13-e",
+            "title": "Exercice 13.2 — Cibler les attentes du banquier",
+            "enonce": "Quels sont les 3 ratios prioritaires qu'un banquier examine avant d'accorder un prêt de 150 000 € sur 5 ans à SAS Atelier Nova ?",
+            "expected_method": "Calculer les agios ou flux mensuels étape par étape et comparer les solutions.",
+            "detailed_correction": "1) **Capacité de remboursement (`Dettes financières / CAF < 3 à 4 ans`)** ; 2) **Autonomie financière (`Dettes financières / Capitaux propres <= 1`)** ; 3) **Couverture des emplois stables (`RS / ES > 1`)** et niveau du **FTA** (génération réelle de cash)."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p04-c13-t",
+            "title": "Exercice 13.3 — Choisir le bon levier face à une crise de rentabilité",
+            "enonce": "Une entreprise a une trésorerie positive mais un EBE en chute libre (-35 %) et une rentabilité économique (2 %) inférieure au taux de sa dette (4,5 %). Quelle est la priorité absolue ?",
+            "questions": [
+              "Structurer le diagnostic financier et formuler des préconisations chiffrées."
+            ],
+            "detailed_correction": "Restaurer d'urgence la **rentabilité opérationnelle** (hausse des prix, maîtrise des achats et charges de personnel, analyse des marges par produit) pour sortir de l'**effet de massue** (`Re < i`) avant toute nouvelle dette."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p06-p04",
+      "title": "Cas de synthèse Partie 4 — Budget de trésorerie T1 2027, arbitrage escompte/découvert et note de diagnostic (SAS Atelier Nova)",
+      "duree_indicative": "50 min",
+      "contexte": "Vous préparez la gestion de trésorerie de janvier et février 2027 de **SAS Atelier Nova** (trésorerie au 01/01 = **+12 000 €**) :\n- **Encaissements TTC** : Janvier = 150 000 € ; Février = 190 000 €.\n- **Décaissements hors TVA** : Janvier = 165 000 € ; Février = 155 000 €.\n- **TVA** : TVA à décaisser de décembre 2026 (bilan) = **9 000 €** ; Janvier (TVA collectée = 26 000 €, TVA déductible = 19 000 €).\n- Pour couvrir le déficit de fin janvier pendant **10 jours**, la banque propose un découvert à **9 %** ou l'escompte d'une LCR de **24 000 €** à **45 jours** au taux de **6 %** (commission 15 € HT).",
+      "annexes": [],
+      "questions": [
+        "1. Calculez la TVA décaissée en janvier et en février, puis établissez le budget de trésorerie de janvier et février.",
+        "2. Comparez le coût HT du découvert (10 jours sur le déficit exact de fin janvier) et de l'escompte (LCR de 24 000 € à 45 j) et choisissez la meilleure solution.",
+        "3. Rédigez une recommandation synthétique à la direction pour prévenir ces tensions récurrentes."
+      ],
+      "detailed_correction": "1. **Budget de TVA et de trésorerie** :\n   - TVA décaissée en janvier = **9 000 €** (TVA déc. 2026) -> Total décaissements janvier = `165 000 + 9 000 = 174 000 €`.\n   - **Trésorerie fin janvier** = `12 000 + 150 000 - 174 000` = **-12 000 €** (déficit de 12 000 €).\n   - TVA due de janvier = `26 000 - 19 000` = **7 000 €** (décaissée en février) -> Total décaissements février = `155 000 + 7 000 = 162 000 €`.\n   - **Trésorerie fin février** = `-12 000 + 190 000 - 162 000` = **+16 000 €**.\n2. **Arbitrage Découvert vs Escompte** :\n   - **Découvert** (12 000 € pendant 10 j à 9 %) = `12 000 × 9 % × (10 / 360)` = **30,00 €**.\n   - **Escompte HT** (24 000 € pendant 45 j à 6 % + 15 €) = `180 + 15` = **195,00 €**.\n   - **Choix** : le **découvert** économise **165 €** car le besoin est court et inférieur au nominal de la LCR.\n3. **Recommandation** : instaurer un acompte de 30 % à la commande client et relancer les factures échues dès J+5 afin de lisser les encaissements de janvier."
+    }
+  }
+}

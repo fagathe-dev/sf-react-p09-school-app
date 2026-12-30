@@ -1,0 +1,39 @@
+# pyproject.toml — collecteur NovaShop (TP DE4 c02) : squelette à compléter.
+# Objectif : `pip install -e ".[dev]"` puis `ruff check .`, `mypy src` et `pytest` passent à 100 %.
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "novashop-collector"
+version = "0.1.0"
+description = "Collecteur des commandes NovaShop (API paginée -> PostgreSQL)"
+requires-python = ">=3.11"
+dependencies = [
+  # TODO : requests (ou httpx), pydantic, psycopg[binary], python-dotenv
+]
+
+[project.optional-dependencies]
+dev = [
+  # TODO : pytest, pytest-cov, ruff, mypy
+]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# TODO : choisissez les familles de règles (E, F, I, B, UP...)
+select = ["E", "F"]
+
+[tool.mypy]
+python_version = "3.12"
+# TODO : durcir (strict, disallow_untyped_defs...)
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

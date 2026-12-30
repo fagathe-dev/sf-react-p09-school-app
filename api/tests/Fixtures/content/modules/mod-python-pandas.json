@@ -1,0 +1,284 @@
+{
+  "schema_version": "1.0",
+  "module_slug": "mod-python-pandas",
+  "code": "PY-01",
+  "title": "Python & Pandas pour l'analyse de données",
+  "description": "Charger, nettoyer, transformer et agréger des données tabulaires avec Pandas dans un notebook Jupyter.",
+  "domain": "Python",
+  "level": "Intermédiaire",
+  "order": 2,
+  "estimated_hours": 16,
+  "tags": [
+    "Python",
+    "Pandas"
+  ],
+  "tools": [
+    "VS Code",
+    "Jupyter"
+  ],
+  "updated_at": "2026-12-11",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true
+  },
+  "business_case": {
+    "company": "ShopNova",
+    "sector": "E-commerce mode & maison",
+    "context": "ShopNova, e-commerçant de 120 salariés, centralise ses ventes, son catalogue et son support client dans un entrepôt de données MySQL."
+  },
+  "chapters": [
+    {
+      "slug": "mod-python-pandas-ch01-dataframe-nettoyage",
+      "code": "PY-01.1",
+      "title": "DataFrame : charger et nettoyer un jeu de données",
+      "order": 1,
+      "duration_minutes": 75,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Charger un CSV avec les bons types",
+          "Traiter valeurs manquantes et doublons",
+          "Agréger avec groupby"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Préparer en quelques lignes un jeu de données fiable pour un tableau de bord ou un modèle.",
+        "plan": [
+          "Charger avec les bons types",
+          "Nettoyer puis agréger"
+        ],
+        "duree_indicative": "75 min"
+      },
+      "glossary": [
+        {
+          "slug": "dataframe",
+          "term": "DataFrame",
+          "en": "DataFrame",
+          "simple_definition": "Tableau de données en mémoire, avec des colonnes nommées et typées.",
+          "technical_definition": "Structure 2D de Pandas indexée par lignes et colonnes, chaque colonne étant une Series d'un dtype homogène.",
+          "tags": [
+            "Python",
+            "Pandas"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "chargement",
+            "title": "Charger avec les bons types",
+            "explanation": "Un {{terme:dataframe|DataFrame}} se charge avec `pd.read_csv` ; typer les dates (`parse_dates`) et les catégories dès le chargement évite des erreurs silencieuses. Inspectez toujours `df.info()` et `df.isna().sum()` avant toute analyse.",
+            "code_block": {
+              "language": "python",
+              "code": "import pandas as pd\n\ndf = pd.read_csv(\n    \"shopnova_orders.csv\",\n    parse_dates=[\"ordered_at\"],\n    dtype={\"country\": \"category\", \"status\": \"category\"},\n)\ndf.info()\ndf.isna().sum()",
+              "caption": "Chargement typé et premier diagnostic"
+            }
+          },
+          {
+            "id": "groupby",
+            "title": "Nettoyer puis agréger",
+            "explanation": "Supprimez les doublons sur la clé métier, imputez ou excluez les manquants **selon la question posée**, puis agrégez avec `groupby().agg()`. {{hl:Ne remplacez jamais un manquant par 0 sans justification métier.}} Auto-test : `df.dropna()` supprime-t-il des colonnes ? {{secret:Non, par défaut il supprime les lignes contenant au moins un NaN (axis=0).}}",
+            "code_block": {
+              "language": "python",
+              "code": "clean = (\n    df.drop_duplicates(subset=\"order_id\")\n      .query(\"status == 'paid'\")\n      .assign(discount=lambda d: d[\"discount\"].fillna(0))\n)\nkpi = clean.groupby(\"country\", observed=True).agg(\n    nb_orders=(\"order_id\", \"count\"),\n    revenue=(\"total_amount\", \"sum\"),\n    avg_basket=(\"total_amount\", \"mean\"),\n).sort_values(\"revenue\", ascending=False)",
+              "caption": "Chaîne de nettoyage et KPI par pays"
+            },
+            "pitfalls": [
+              "Le SettingWithCopyWarning signale une modification d'une vue : préférez assign() ou .loc",
+              "groupby sur une catégorie sans observed=True crée des groupes vides"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Typer au chargement",
+          "Diagnostiquer avant de nettoyer",
+          "Chaîner les transformations"
+        ],
+        "interview_expectations": "Expliquer un choix d'imputation des manquants."
+      },
+      "memo": {
+        "title": "Mémo Pandas",
+        "syntax": [
+          {
+            "language": "python",
+            "code": "df.groupby(\"col\").agg(n=(\"id\", \"count\"), total=(\"x\", \"sum\"))",
+            "caption": "Agrégation nommée"
+          }
+        ]
+      },
+      "practice": {
+        "off_app_tp": {
+          "slug": "tp-pandas-cohortes",
+          "title": "Nettoyage et KPI clients ShopNova dans Jupyter",
+          "tools_required": [
+            "VS Code",
+            "Jupyter"
+          ],
+          "dataset_filename": "shopnova_orders.csv",
+          "estimated_minutes": 90,
+          "business_brief": "Le responsable CRM soupçonne des doublons et des montants aberrants dans l'export des commandes. Produisez un notebook qui fiabilise le fichier puis calcule le CA, le panier moyen et le nombre de clients actifs par mois.",
+          "deliverables": [
+            "Un notebook .ipynb exécuté de bout en bout",
+            "Un CSV nettoyé",
+            "Un graphique du CA mensuel"
+          ],
+          "audit_checklist": [
+            "Les doublons order_id sont supprimés",
+            "Les montants négatifs sont isolés et expliqués",
+            "Les dates sont de type datetime",
+            "Le notebook se ré-exécute sans erreur (Restart & Run All)"
+          ],
+          "solution_code": {
+            "language": "python",
+            "code": "import pandas as pd\n\ndf = pd.read_csv(\"shopnova_orders.csv\", parse_dates=[\"ordered_at\"])\ndf = df.drop_duplicates(subset=\"order_id\")\nanomalies = df[df[\"total_amount\"] < 0]\npaid = df[(df[\"status\"] == \"paid\") & (df[\"total_amount\"] >= 0)]\nmonthly = (paid.set_index(\"ordered_at\")\n               .resample(\"MS\")\n               .agg(revenue=(\"total_amount\", \"sum\"),\n                    orders=(\"order_id\", \"count\"),\n                    customers=(\"customer_id\", \"nunique\")))\nmonthly[\"avg_basket\"] = monthly[\"revenue\"] / monthly[\"orders\"]\nmonthly.plot(y=\"revenue\", title=\"CA mensuel\")",
+            "caption": "Corrigé : nettoyage + resample mensuel"
+          },
+          "storytelling_restitution": "Après suppression des doublons, le CA est inférieur de 3 % au chiffre communiqué jusqu'ici. Les montants négatifs correspondent à des avoirs saisis comme commandes : ils doivent sortir du périmètre des ventes. Le nombre de clients actifs progresse chaque mois, la croissance vient donc du volume et non du panier."
+        }
+      },
+      "quiz": {
+        "slug": "quiz-mod-python-pandas-ch01-dataframe-nettoyage",
+        "title": "Quiz d'audit — DataFrame : charger et nettoyer un jeu de données",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "py-01-1-q1",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Diagnostic",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Quelle méthode affiche les types et le nombre de valeurs non nulles par colonne ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "df.head()"
+              },
+              {
+                "key": "B",
+                "label": "df.info()"
+              },
+              {
+                "key": "C",
+                "label": "df.describe()"
+              },
+              {
+                "key": "D",
+                "label": "df.shape"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "info() résume dtypes et non-null count.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "py-01-1-q2",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "groupby",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : que produit ce bloc ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le CA par pays, trié décroissant"
+              },
+              {
+                "key": "B",
+                "label": "Le nombre de pays"
+              },
+              {
+                "key": "C",
+                "label": "Une erreur : sum n'existe pas"
+              },
+              {
+                "key": "D",
+                "label": "Le CA total"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "groupby + sum puis tri décroissant sur la Series obtenue.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "python",
+              "code": "(df.groupby(\"country\")[\"total_amount\"]\n   .sum()\n   .sort_values(ascending=False))"
+            }
+          },
+          {
+            "slug": "py-01-1-q3",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "Valeurs manquantes",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "df.dropna() supprime par défaut les colonnes contenant des valeurs manquantes.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "faux",
+            "explanation_correct": "Par défaut axis=0 : ce sont les lignes qui sont supprimées."
+          },
+          {
+            "slug": "py-01-1-q4",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Imputation",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : quel est le risque de cette ligne ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Aucun"
+              },
+              {
+                "key": "B",
+                "label": "Elle fausse le panier moyen en comptant les remises inconnues comme nulles"
+              },
+              {
+                "key": "C",
+                "label": "Elle supprime des lignes"
+              },
+              {
+                "key": "D",
+                "label": "Elle change le type de country"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Remplacer NaN par 0 est un choix métier : il biaise les moyennes si la remise était inconnue et non nulle.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "python",
+              "code": "df[\"discount\"] = df[\"discount\"].fillna(0)"
+            }
+          },
+          {
+            "slug": "py-01-1-q5",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "Chargement",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "parse_dates permet de convertir des colonnes en datetime dès la lecture du CSV.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est l'usage recommandé."
+          }
+        ]
+      }
+    }
+  ]
+}

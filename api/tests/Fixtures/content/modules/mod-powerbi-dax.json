@@ -1,0 +1,300 @@
+{
+  "schema_version": "1.0",
+  "module_slug": "mod-powerbi-dax",
+  "code": "BI-01",
+  "title": "Power BI & DAX : modéliser et mesurer",
+  "description": "Construire un modèle en étoile dans Power BI et écrire des mesures DAX robustes au contexte de filtre.",
+  "domain": "BI",
+  "level": "Intermédiaire",
+  "order": 3,
+  "estimated_hours": 12,
+  "tags": [
+    "DAX",
+    "Power BI",
+    "BI"
+  ],
+  "tools": [
+    "Power BI"
+  ],
+  "updated_at": "2026-12-11",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true
+  },
+  "business_case": {
+    "company": "ShopNova",
+    "sector": "E-commerce mode & maison",
+    "context": "ShopNova, e-commerçant de 120 salariés, centralise ses ventes, son catalogue et son support client dans un entrepôt de données MySQL."
+  },
+  "chapters": [
+    {
+      "slug": "mod-powerbi-dax-ch01-mesures-dax",
+      "code": "BI-01.1",
+      "title": "Modèle en étoile et mesures DAX",
+      "order": 1,
+      "duration_minutes": 70,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Distinguer table de faits et dimensions",
+          "Écrire une mesure avec CALCULATE",
+          "Comprendre le contexte de filtre"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Livrer des indicateurs justes quel que soit le filtre choisi par le métier.",
+        "plan": [
+          "Le modèle en étoile",
+          "Mesures et contexte de filtre"
+        ],
+        "duree_indicative": "70 min"
+      },
+      "glossary": [
+        {
+          "slug": "modele-en-etoile",
+          "term": "Modèle en étoile",
+          "en": "Star schema",
+          "simple_definition": "Organisation des tables autour d'une table de faits centrale reliée à des dimensions.",
+          "technical_definition": "Schéma dimensionnel (Kimball) : faits au grain défini, dimensions dénormalisées, relations 1-N à sens de filtre unique.",
+          "tags": [
+            "BI",
+            "Power BI"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "etoile",
+            "title": "Le modèle en étoile",
+            "explanation": "Un {{terme:modele-en-etoile|modèle en étoile}} place une table de faits (ventes) au centre, reliée en 1-N à des dimensions (date, produit, client). Les filtres se propagent des dimensions vers les faits.",
+            "visual_table": {
+              "title": "Faits vs dimensions",
+              "headers": [
+                "",
+                "Table de faits",
+                "Dimension"
+              ],
+              "rows": [
+                [
+                  "Contenu",
+                  "Événements mesurables",
+                  "Axes d'analyse"
+                ],
+                [
+                  "Volume",
+                  "Millions de lignes",
+                  "Centaines à milliers"
+                ],
+                [
+                  "Exemple",
+                  "FactSales",
+                  "DimDate, DimProduct"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "calculate",
+            "title": "Mesures et contexte de filtre",
+            "explanation": "Une mesure est évaluée **dans le contexte de filtre** du visuel. `CALCULATE` modifie ce contexte : c'est la fonction centrale de DAX. Auto-test : une colonne calculée réagit-elle aux segments du rapport ? {{secret:Non : elle est calculée au rafraîchissement, ligne par ligne ; seules les mesures réagissent aux filtres.}}",
+            "code_block": {
+              "language": "dax",
+              "code": "Total Sales = SUM ( FactSales[Amount] )\n\nSales France =\nCALCULATE ( [Total Sales], DimCustomer[Country] = \"France\" )\n\nSales YoY % =\nVAR Current = [Total Sales]\nVAR LastYear = CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( DimDate[Date] ) )\nRETURN DIVIDE ( Current - LastYear, LastYear )",
+              "caption": "Mesures de base, filtre et évolution N-1"
+            }
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Faits au centre, dimensions autour",
+          "Une mesure dépend du contexte de filtre",
+          "DIVIDE évite la division par zéro"
+        ]
+      },
+      "memo": {
+        "title": "Mémo DAX",
+        "syntax": [
+          {
+            "language": "dax",
+            "code": "Mesure = CALCULATE ( [Base], Filtre1, Filtre2 )",
+            "caption": "Patron CALCULATE"
+          }
+        ]
+      },
+      "practice": {
+        "off_app_tp": {
+          "slug": "tp-powerbi-dashboard-ventes",
+          "title": "Tableau de bord des ventes ShopNova sous Power BI",
+          "tools_required": [
+            "Power BI"
+          ],
+          "dataset_filename": "shopnova_orders.csv",
+          "estimated_minutes": 120,
+          "business_brief": "Le comité de direction veut un tableau de bord d'une page : CA, évolution N-1, panier moyen et top pays, filtrable par mois. Construisez le modèle en étoile (table de dates incluse) et les mesures DAX.",
+          "deliverables": [
+            "Un fichier .pbix",
+            "Une table de dates marquée comme telle",
+            "Quatre mesures DAX documentées"
+          ],
+          "audit_checklist": [
+            "La table de dates est continue et marquée",
+            "Aucune colonne calculée là où une mesure suffit",
+            "Les mesures utilisent DIVIDE",
+            "Les relations sont 1-N à sens unique"
+          ],
+          "solution_code": {
+            "language": "dax",
+            "code": "DimDate = CALENDAR ( DATE ( 2025, 1, 1 ), DATE ( 2026, 12, 31 ) )\n\nTotal Sales = SUM ( shopnova_orders[total_amount] )\nOrders = DISTINCTCOUNT ( shopnova_orders[order_id] )\nAvg Basket = DIVIDE ( [Total Sales], [Orders] )\nSales YoY % =\nVAR LY = CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( DimDate[Date] ) )\nRETURN DIVIDE ( [Total Sales] - LY, LY )",
+            "caption": "Corrigé : table de dates et mesures"
+          },
+          "storytelling_restitution": "Le tableau de bord montre une croissance de 10 % sur un an, portée par le second semestre. Le panier moyen est stable : la croissance vient du nombre de commandes. Message clé pour le comité : poursuivre l'investissement en acquisition plutôt qu'en montée en gamme."
+        }
+      },
+      "quiz": {
+        "slug": "quiz-mod-powerbi-dax-ch01-mesures-dax",
+        "title": "Quiz d'audit — Modèle en étoile et mesures DAX",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "bi-01-1-q1",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Modèle en étoile",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Dans un modèle en étoile, les filtres se propagent…",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Des faits vers les dimensions"
+              },
+              {
+                "key": "B",
+                "label": "Des dimensions vers les faits"
+              },
+              {
+                "key": "C",
+                "label": "Dans les deux sens par défaut"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement entre dimensions"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Relation 1-N : le côté 1 (dimension) filtre le côté N (faits).",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "bi-01-1-q2",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "CALCULATE",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Audit de code : que calcule cette mesure ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le total des ventes françaises, quel que soit le pays sélectionné"
+              },
+              {
+                "key": "B",
+                "label": "Le total des ventes tous pays"
+              },
+              {
+                "key": "C",
+                "label": "Une erreur de syntaxe"
+              },
+              {
+                "key": "D",
+                "label": "Le nombre de clients français"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le filtre de CALCULATE remplace le filtre existant sur Country.",
+            "distractor_explanations": {},
+            "code_snippet": {
+              "language": "dax",
+              "code": "Sales France = CALCULATE ( [Total Sales], DimCustomer[Country] = \"France\" )"
+            }
+          },
+          {
+            "slug": "bi-01-1-q3",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "Colonne vs mesure",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "Une colonne calculée est recalculée à chaque changement de segment.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "faux",
+            "explanation_correct": "Elle est figée au rafraîchissement du modèle."
+          },
+          {
+            "slug": "bi-01-1-q4",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "DAX",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Quelle fonction évite une erreur de division par zéro ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "DIV"
+              },
+              {
+                "key": "B",
+                "label": "DIVIDE"
+              },
+              {
+                "key": "C",
+                "label": "IFERROR"
+              },
+              {
+                "key": "D",
+                "label": "SAFE_DIVIDE"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "DIVIDE(numérateur, dénominateur[, alternative]).",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "bi-01-1-q5",
+            "type": "calcul",
+            "difficulty": "examen",
+            "notion_tested": "Évolution N-1",
+            "timeout_seconds": 120,
+            "points": 1,
+            "prompt": "Ventes 2026 : 132 000 € ; ventes 2025 : 120 000 €. Quelle est l'évolution en % (mesure Sales YoY %) ?",
+            "formula_config": {
+              "formula": "(current - last) / last * 100",
+              "variables": {
+                "current": 132000,
+                "last": 120000
+              },
+              "unit": "%",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 10,
+            "explanation_correct": "(132 000 − 120 000) / 120 000 = 10 %."
+          }
+        ]
+      }
+    }
+  ]
+}

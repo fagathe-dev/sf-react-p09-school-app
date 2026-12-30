@@ -1,0 +1,1935 @@
+{
+  "schema_version": "2.1",
+  "referentiel": "Arrêté du 4 août 2025 (NOR : MENS2523324A) — Applicable session 2027",
+  "source_officielle": "Arrêté du 4 août 2025 (NOR : MENS2523324A) — BO MESR n° 32 du 28/08/2025 — DSCG UE 5 Partie 4, ISO/IEC 27001/27002/22301, ANSSI EBIOS RM, Directive NIS 2 (UE 2022/2555), Règlement DORA (UE 2022/2554), Loi REEN (2021), RGESN, CSRD.",
+  "updated_at": "2026-12-05",
+  "diplome": "dscg",
+  "prerequisite_diploma_lock": "DCG_100_PERCENT_VALIDATED",
+  "ue_slug": "dscg-ue05",
+  "ue_code": "UE 5",
+  "ue_title": "Management des systèmes d'information",
+  "statut": "obligatoire",
+  "pole": "Transverse (SI, Langues, Comm.)",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "Groupe Nova — SA Groupe Nova (holding cotée sur Euronext Growth, 185 salariés), SAS Atelier Nova (usine mobilier éco-conçu), SARL Nova Distribution (showrooms et e-commerce), GmbH EcoHolz (filiale allemande)",
+    "partners": [
+      "Cabinet CyberNova (prestataire PASSI qualifié ANSSI pour les audits de sécurité et l'analyse EBIOS RM)",
+      "Hébergeur SecuCloud (datacenter Tier III certifié ISO 27001 hébergeant le site de secours PRA)"
+    ]
+  },
+  "parties": [
+    {
+      "slug": "dscg-ue05-p04",
+      "order": 4,
+      "title": "Partie 4 : Sécurité, continuité d'activité et durabilité du SI",
+      "official_hours": 30,
+      "chapters": [
+        {
+          "slug": "dscg-ue05-p04-c01",
+          "code": "Chapitre 4.1",
+          "order": 1,
+          "title": "Cybersécurité, cryptographie, ISO 27001 et EBIOS RM",
+          "duration_minutes": 100,
+          "updated_at": "2026-12-05",
+          "source_reference": "BO MESR n° 32 du 28/08/2025 (DSCG UE 5, Partie 4), ISO/IEC 27001/27002/22301, ANSSI EBIOS RM, Directive NIS 2 (UE 2022/2555), Règlement DORA (UE 2022/2554), Loi REEN (2021), RGESN, CSRD.",
+          "introduction": {
+            "position_dans_ue": "Partie 4 / Chapitre 4.1 — Critères DICT, typologie des menaces cyber, défense en profondeur, Zero Trust, SMSI et analyse des risques",
+            "objectives": [
+              "Évaluer les besoins de sécurité d'un actif informationnel selon les quatre critères DICT (Disponibilité, Intégrité, Confidentialité, Traçabilité)",
+              "Identifier les principales cybermenaces (rançongiciel, hameçonnage, fraude au président, DDoS, supply chain) et leurs contre-mesures",
+              "Distinguer cryptographie symétrique, asymétrique, hachage, infrastructure à clés publiques (PKI) et signature électronique eIDAS",
+              "Déployer une gouvernance de la sécurité fondée sur un SMSI (ISO 27001), le modèle Zero Trust et la méthode EBIOS RM de l'ANSSI"
+            ],
+            "prerequisites": [
+              "Audit SI, ITGC et conformité RGPD (Partie 3)",
+              "Architectures Cloud, API et urbanisation du SI (Partie 1)"
+            ],
+            "utilite_pratique_et_examen": "La cybersécurité n'est plus une simple affaire d'administrateurs réseau : elle est devenue un risque stratégique de premier ordre pour la pérennité de l'entreprise et la fiabilité de l'information financière. Une attaque par rançongiciel (ransomware) peut paralyser la facturation, la paie et la production industrielle pendant plusieurs semaines, tandis qu'une fraude au président (FOVI) peut détourner plusieurs centaines de milliers d'euros en quelques heures. Pour le candidat au DSCG, maîtriser la sécurité du SI suppose de raisonner méthodiquement : qualifier les besoins de sécurité via les {{terme:criteres-dict-securite}}, comprendre les mécanismes cryptographiques ({{terme:cryptographie-asymetrique-pki}}), adopter une architecture {{terme:architecture-zero-trust}} et structurer la gouvernance autour d'un {{terme:smsi-iso-27001-p4}} piloté par une analyse de risques {{terme:methode-ebios-rm-anssi}}.",
+            "plan": [
+              "1. Les quatre critères DICT et la typologie des cybermenaces",
+              "2. Cryptographie, PKI, signature électronique eIDAS et modèle Zero Trust",
+              "3. Gouvernance SSI : SMSI (ISO 27001), PSSI et analyse de risques EBIOS RM"
+            ],
+            "duree_indicative": "1h40"
+          },
+          "course": {
+            "introduction": "La cybersécurité n'est plus une simple affaire d'administrateurs réseau : elle est devenue un risque stratégique de premier ordre pour la pérennité de l'entreprise et la fiabilité de l'information financière. Une attaque par rançongiciel (ransomware) peut paralyser la facturation, la paie et la production industrielle pendant plusieurs semaines, tandis qu'une fraude au président (FOVI) peut détourner plusieurs centaines de milliers d'euros en quelques heures. Pour le candidat au DSCG, maîtriser la sécurité du SI suppose de raisonner méthodiquement : qualifier les besoins de sécurité via les {{terme:criteres-dict-securite}}, comprendre les mécanismes cryptographiques ({{terme:cryptographie-asymetrique-pki}}), adopter une architecture {{terme:architecture-zero-trust}} et structurer la gouvernance autour d'un {{terme:smsi-iso-27001-p4}} piloté par une analyse de risques {{terme:methode-ebios-rm-anssi}}.",
+            "sections": [
+              {
+                "id": "sec-4-1-1",
+                "order": 1,
+                "title": "Les quatre critères DICT et la typologie des cybermenaces",
+                "explanation": "La sécurité des systèmes d'information (SSI) vise à protéger le patrimoine informationnel de l'organisation contre toute atteinte accidentelle ou malveillante. Elle s'évalue classiquement à travers quatre critères fondamentaux regroupés sous l'acronyme DICT ({{terme:criteres-dict-securite}}) :\n- Disponibilité (D) : garantir que les systèmes et les données sont accessibles et utilisables en temps voulu par les personnes autorisées (ex. : ERP accessible en période de clôture, site e-commerce en ligne) ;\n- Intégrité (I) : garantir que les données n'ont pas été altérées, modifiées ou détruites de manière non autorisée (ex. : RIB fournisseur non falsifié, écritures comptables inaltérables) ;\n- Confidentialité (C) : garantir que seules les personnes habilitées peuvent accéder aux informations sensibles (ex. : bulletins de paie, brevets, données personnelles clients, conditions tarifaires) ;\n- Traçabilité / Preuve (T) : garantir la capacité à imputer toute action à son auteur et à en conserver une preuve horodatée non répudiable (journaux d'audit / logs, signature électronique).\n\nFace à ces enjeux, la surface d'attaque s'est considérablement élargie (télétravail, Cloud, API, sous-traitants). Les principales menaces rencontrées par les PME et ETI sont :\n1. Le rançongiciel (ransomware) avec double extorsion : chiffrement massif des serveurs et postes (atteinte à la Disponibilité) accompagné d'une exfiltration préalable des données avec menace de publication publique (atteinte à la Confidentialité).\n2. L'hameçonnage (phishing) et le harponnage (spear phishing) : usurpation d'identité par courriel ou SMS pour dérober des identifiants ou faire exécuter une pièce jointe piégée.\n3. L'ingénierie sociale et la fraude au président (FOVI — Fraude aux Ordres de Virement Internationaux) ou fraude au faux RIB fournisseur : manipulation psychologique d'un comptable pour déclencher un virement urgent et confidentiel vers un compte frauduleux.\n4. Le déni de service distribué (DDoS) : saturation d'un serveur ou d'une bande passante par un réseau de machines zombies (botnet), rendant un service web indisponible.\n5. L'attaque par la chaîne d'approvisionnement (supply chain attack) : compromission d'un éditeur de logiciel ou d'un prestataire informatique pour rebondir vers ses clients (ex. : mise à jour logicielle piégée).",
+                "table": {
+                  "title": "Cartographie des menaces cyber et critères DICT impactés",
+                  "headers": [
+                    "Menace",
+                    "Critères DICT touchés",
+                    "Impact financier / métier",
+                    "Contre-mesures prioritaires"
+                  ],
+                  "rows": [
+                    [
+                      "Rançongiciel (double extorsion)",
+                      "Disponibilité + Confidentialité",
+                      "Arrêt d'activité, fuite de données, notification CNIL",
+                      "MFA, EDR, segmentation réseau, sauvegardes 3-2-1-1-0"
+                    ],
+                    [
+                      "Fraude au président / faux RIB",
+                      "Intégrité (processus) + Trésorerie",
+                      "Perte sèche de trésorerie (souvent non couverte)",
+                      "Contre-appel sur numéro connu, double signature bancaire"
+                    ],
+                    [
+                      "DDoS (déni de service)",
+                      "Disponibilité",
+                      "Perte de CA e-commerce, atteinte à l'image",
+                      "Protection anti-DDoS (WAF / CDN), surcapacité Cloud"
+                    ],
+                    [
+                      "Exfiltration / vol de base clients",
+                      "Confidentialité",
+                      "Sanction RGPD, perte d'avantage concurrentiel",
+                      "Chiffrement au repos, DLP, moindre privilège"
+                    ],
+                    [
+                      "Attaque supply chain",
+                      "Intégrité + Disponibilité + Confidentialité",
+                      "Compromission en cascade de l'ensemble du SI",
+                      "Clauses de sécurité fournisseurs, Zero Trust, audit PASSI"
+                    ]
+                  ]
+                },
+                "examples": [
+                  {
+                    "title": "Tentative de fraude au faux RIB chez SAS Atelier Nova",
+                    "context": "Une comptable fournisseurs reçoit un courriel semblant provenir du fournisseur historique de bois certifié, annonçant un changement de coordonnées bancaires en Allemagne et demandant le règlement d'une facture de 85 000 EUR.",
+                    "analysis": "La procédure de contrôle interne impose un contre-appel téléphonique sur le numéro enregistré dans le référentiel ERP (jamais celui figurant dans le courriel) et une validation du changement de RIB par la DAF. Le contre-appel révèle que le fournisseur n'a jamais changé de banque : la fraude est déjouée sans perte."
+                  }
+                ],
+                "pitfalls": [
+                  "Croire qu'un antivirus classique suffit contre un rançongiciel moderne : il faut une défense en profondeur combinant EDR (Endpoint Detection and Response), authentification multifacteur (MFA), segmentation réseau et sauvegardes immuables.",
+                  "Payer la rançon en cas de rançongiciel : l'ANSSI déconseille fermement le paiement (aucune garantie de récupération des clés, financement du cybercrime, risque de nouvelle attaque et non-remboursement par certaines polices cyber)."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c02"
+                ]
+              },
+              {
+                "id": "sec-4-1-2",
+                "order": 2,
+                "title": "Cryptographie, PKI, signature électronique eIDAS et modèle Zero Trust",
+                "explanation": "La cryptographie constitue le socle mathématique de la confiance numérique. Trois grandes familles de mécanismes doivent être distinguées avec précision :\n1. Le chiffrement symétrique (ex. : AES-256) : une même clé secrète sert à chiffrer et à déchiffrer le message. Très rapide, il est utilisé pour chiffrer des volumes importants (disques durs, bases de données, sauvegardes). Sa faiblesse réside dans l'échange sécurisé de la clé entre l'émetteur et le destinataire.\n2. Le chiffrement asymétrique ({{terme:cryptographie-asymetrique-pki}}, ex. : RSA, ECC) : chaque acteur possède une paire de clés mathématiquement liées — une clé publique diffusée librement et une clé privée conservée secrète. Pour assurer la confidentialité d'un message envoyé à Bob, Alice chiffre avec la clé publique de Bob (seul Bob pourra déchiffrer avec sa clé privée). Inversement, pour signer un document, Alice chiffre l'empreinte avec sa propre clé privée (tout le monde peut vérifier l'authenticité avec la clé publique d'Alice).\n3. Les fonctions de hachage cryptographique (ex. : SHA-256) : algorithme à sens unique qui transforme un fichier de taille quelconque en une empreinte numérique (hash) de taille fixe. La moindre modification d'un octet bouleverse totalement l'empreinte, ce qui garantit l'intégrité.\n\nDans la pratique (protocole HTTPS/TLS), on combine les deux : le chiffrement asymétrique sert à authentifier le serveur via un certificat numérique délivré par une Autorité de Certification (PKI) et à négocier une clé de session symétrique utilisée ensuite pour chiffrer rapidement les échanges. Le règlement européen eIDAS définit trois niveaux de signature électronique : simple, avancée et qualifiée (seule la signature qualifiée bénéficie d'une présomption légale d'équivalence avec la signature manuscrite dans toute l'UE).\n\nSur le plan architectural, la sécurité périmétrique traditionnelle (« château fort et douves » : confiance à l'intérieur du réseau d'entreprise, méfiance à l'extérieur) est devenue obsolète avec le Cloud et le télétravail. Elle cède la place au modèle {{terme:architecture-zero-trust}} (« ne jamais faire confiance, toujours vérifier ») : chaque requête — même interne — est authentifiée (MFA), autorisée selon le principe du moindre privilège (RBAC / PAM pour les comptes à privilèges) et inspectée dans un réseau micro-segmenté.",
+                "method_steps": [
+                  "Vérifier l'authentification forte (MFA) sur 100 % des accès distants, messageries Cloud et comptes d'administration.",
+                  "Séparer les comptes utilisateurs courants des comptes d'administration et protéger ces derniers par un bastion (PAM — Privileged Access Management).",
+                  "Chiffrer les données sensibles au repos (AES-256 sur postes portables et bases) et en transit (TLS 1.3).",
+                  "Micro-segmenter le réseau (VLAN, pare-feu internes) pour empêcher le déplacement latéral d'un attaquant entre la bureautique et l'usine (OT) ou les serveurs financiers."
+                ],
+                "examples": [
+                  {
+                    "title": "Signature électronique qualifiée des contrats et arrêtés chez Groupe Nova",
+                    "context": "La direction générale de Groupe Nova souhaite signer à distance les procès-verbaux d'assemblée et les contrats fournisseurs majeurs.",
+                    "analysis": "Un prestataire de services de confiance qualifié (PSCO) délivre un certificat eIDAS qualifié sur support sécurisé (MFA + vérification d'identité). La signature associe le hachage SHA-256 du PDF et le chiffrement par la clé privée du dirigeant, garantissant intégrité, authentification et non-répudiation."
+                  }
+                ],
+                "pitfalls": [
+                  "Confondre chiffrement (réversible avec une clé, protège la confidentialité) et hachage (irréversible, sert à vérifier l'intégrité et à stocker des mots de passe salés).",
+                  "Inverser les clés en cryptographie asymétrique : pour la confidentialité on chiffre avec la clé publique du destinataire ; pour la signature on chiffre l'empreinte avec sa propre clé privée."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c02"
+                ]
+              },
+              {
+                "id": "sec-4-1-3",
+                "order": 3,
+                "title": "Gouvernance SSI : SMSI (ISO 27001), PSSI et analyse de risques EBIOS RM",
+                "explanation": "La sécurité ne peut être traitée par des mesures techniques isolées ; elle exige un pilotage managérial structuré. La norme internationale ISO/IEC 27001 définit les exigences pour établir, mettre en œuvre, tenir à jour et améliorer en continu un Système de Management de la Sécurité de l'Information ({{terme:smsi-iso-27001-p4}}), selon la roue de Deming (PDCA : Plan-Do-Check-Act). Elle s'appuie sur la norme ISO/IEC 27002 (catalogue de 93 mesures de sécurité organisées en 4 thèmes : organisationnelles, personnes, physiques et technologiques) et se traduit concrètement par la Politique de Sécurité des Systèmes d'Information (PSSI), la charte informatique annexée au règlement intérieur et la nomination d'un RSSI (Responsable de la Sécurité des Systèmes d'Information) indépendant de la production informatique.\n\nPour dimensionner les mesures de sécurité de manière proportionnée aux enjeux métier, l'entreprise réalise une appréciation des risques (ISO 27005). En France, la méthode de référence publiée par l'ANSSI est {{terme:methode-ebios-rm-anssi}} (Expression des Besoins et Identification des Objectifs de Sécurité — Risk Manager). Elle articule cinq ateliers itératifs :\n- Atelier 1 (Cadrage et socle de sécurité) : recenser les valeurs métier, les biens supports, les événements redoutés et vérifier le socle d'hygiène réglementaire/normatif ;\n- Atelier 2 (Sources de risque) : identifier les attaquants pertinents (cybercriminels, concurrents, États, initiés malveillants) et leurs objectifs visés ;\n- Atelier 3 (Scénarios stratégiques) : cartographier l'écosystème (fournisseurs, filiales) et bâtir les chemins d'attaque de haut niveau ;\n- Atelier 4 (Scénarios opérationnels) : détailler les modes opératoires techniques (ex. : phishing puis élévation de privilèges puis déploiement du ransomware) et évaluer leur vraisemblance ;\n- Atelier 5 (Traitement du risque) : décider de la stratégie pour chaque risque (réduire, transférer via une cyber-assurance, éviter ou accepter) et formaliser le plan d'amélioration continue.",
+                "case_study": {
+                  "title": "Application d'EBIOS RM au déploiement de l'ERP Cloud chez Groupe Nova",
+                  "scenario": "Le RSSI de Groupe Nova pilote un atelier EBIOS RM avec la DAF et le cabinet CyberNova avant la bascule de l'ERP comptable.",
+                  "analysis": "Atelier 1 : valeur métier « Trésorerie et clôture comptable », événement redouté « Indisponibilité de l'ERP > 24 h ou falsification des virements ». Atelier 2 : source de risque « Groupe cybercriminel financier ». Atelier 3 : passage par un prestataire d'infogérance mal protégé. Atelier 4 : vol d'identifiant VPN sans MFA, rebond vers l'Active Directory, chiffrement. Atelier 5 : réduction du risque (MFA obligatoire, bastion PAM pour le prestataire, clause contractuelle de sécurité) et transfert partiel via une assurance cyber."
+                },
+                "pitfalls": [
+                  "Rattacher le RSSI au responsable d'exploitation informatique (conflit d'intérêts entre disponibilité rapide et contrôle de sécurité) : le RSSI doit idéalement être rattaché à la direction générale ou à la direction des risques.",
+                  "Croire qu'une cyber-assurance dispense d'investir dans la cybersécurité : les assureurs exigent désormais des prérequis stricts (MFA, EDR, sauvegardes hors ligne) sous peine de refus de garantie ou de déchéance."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c02",
+                  "dscg-ue05-p04-c03"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Les quatre critères de sécurité DICT sont : {{secret:Disponibilité}}, {{secret:Intégrité}}, {{secret:Confidentialité}} et {{secret:Traçabilité}}.",
+              "Le chiffrement symétrique (AES) utilise {{secret:une clé unique partagée}} ; le chiffrement asymétrique (RSA/ECC) utilise {{secret:une paire clé publique / clé privée}}.",
+              "Une fonction de hachage (SHA-256) est {{secret:irréversible}} et garantit {{secret:l'intégrité}} d'un fichier ou d'une écriture.",
+              "Le modèle Zero Trust repose sur le principe « {{secret:ne jamais faire confiance, toujours vérifier}} » (MFA, moindre privilège, micro-segmentation).",
+              "Un SMSI conforme à {{secret:ISO/IEC 27001}} est piloté en amélioration continue (PDCA) et s'appuie sur la méthode {{secret:EBIOS RM}} (5 ateliers ANSSI) pour l'analyse de risques."
+            ],
+            "rules_to_remember": [
+              "Signature électronique : on chiffre l'empreinte (hash) avec la clé privée de l'émetteur ; le destinataire vérifie avec la clé publique de l'émetteur certifiée par une PKI.",
+              "Règlement eIDAS : seule la signature électronique qualifiée bénéficie d'une présomption légale d'équivalence avec la signature manuscrite.",
+              "Les 4 options de traitement du risque : réduire (mesures), transférer (assurance/sous-traitance), éviter (renoncer à l'activité), accepter (risque résiduel validé par la direction)."
+            ],
+            "method_steps": [
+              "1. Qualifier l'actif métier selon la grille DICT (échelle 1 à 4).",
+              "2. Identifier les menaces réalistes (ransomware, FOVI, DDoS, supply chain) et l'écosystème exposé.",
+              "3. Combiner mesures organisationnelles (PSSI, sensibilisation, séparation des rôles), techniques (MFA, EDR, chiffrement, Zero Trust) et juridiques (clauses, assurance).",
+              "4. Piloter le SMSI par des audits réguliers (tests d'intrusion / pentests) et la revue de direction."
+            ],
+            "summary_table": {
+              "title": "Mécanismes cryptographiques — Comparatif express",
+              "headers": [
+                "Mécanisme",
+                "Clé utilisée",
+                "Critère DICT principal",
+                "Exemple d'usage"
+              ],
+              "rows": [
+                [
+                  "Chiffrement symétrique (AES-256)",
+                  "{{secret:Clé secrète unique}}",
+                  "Confidentialité",
+                  "Chiffrement de disques, bases de données, sauvegardes"
+                ],
+                [
+                  "Chiffrement asymétrique (RSA/ECC)",
+                  "{{secret:Clé publique + clé privée}}",
+                  "Confidentialité + Authentification",
+                  "Échange de clé TLS, signature électronique"
+                ],
+                [
+                  "Hachage (SHA-256)",
+                  "{{secret:Aucune clé (sens unique)}}",
+                  "Intégrité",
+                  "Empreinte de FEC, stockage de mots de passe salés"
+                ],
+                [
+                  "PKI / Certificat X.509",
+                  "Signé par une Autorité de Certification",
+                  "Confiance / Non-répudiation",
+                  "HTTPS, signature qualifiée eIDAS"
+                ]
+              ]
+            },
+            "common_confusions": [
+              "Chiffrement vs Hachage : le chiffrement est réversible avec la bonne clé, le hachage est à sens unique.",
+              "ISO 27001 vs ISO 27002 : ISO 27001 définit les exigences certifiables du SMSI ; ISO 27002 est un guide de bonnes pratiques détaillant les mesures de sécurité.",
+              "RSSI vs DPO : le RSSI protège l'ensemble du patrimoine informationnel (DICT) ; le DPO veille à la conformité juridique des traitements de données personnelles (RGPD)."
+            ],
+            "exam_expectations": [
+              "Savoir qualifier précisément les critères DICT impactés dans un scénario d'incident cyber proposé au cas DSCG.",
+              "Savoir proposer un plan d'action cyber structuré en mesures organisationnelles, techniques et humaines (et non une simple liste d'outils)."
+            ]
+          },
+          "memo": {
+            "title": "Mémo — Cybersécurité, Cryptographie & EBIOS RM",
+            "usage_note": "Grille d'analyse pour tout dossier sécurité du SI au DSCG UE 5.",
+            "formulas_or_rules": [
+              "DICT = Disponibilité + Intégrité + Confidentialité + Traçabilité",
+              "Risque = Gravité de l'événement redouté × Vraisemblance du scénario opérationnel",
+              "Confidentialité asymétrique = Chiffrer avec Clé Publique du destinataire",
+              "Signature numérique = Chiffrer le Hash avec sa propre Clé Privée"
+            ],
+            "procedures_checklists": [
+              "Hygiène ANSSI indispensable : MFA partout, mises à jour rapides (patch management), séparation des comptes admin (PAM), EDR, sauvegardes hors ligne, tests de restauration.",
+              "5 ateliers EBIOS RM : 1. Cadrage & socle → 2. Sources de risque → 3. Scénarios stratégiques → 4. Scénarios opérationnels → 5. Traitement du risque."
+            ],
+            "thresholds_deadlines": [
+              "eIDAS : 3 niveaux de signature (Simple, Avancée, Qualifiée — seule la qualifiée a une présomption légale forte).",
+              "ISO 27001 : certification valable 3 ans avec audits de surveillance annuels."
+            ],
+            "decision_table": {
+              "title": "Choisir la stratégie de traitement d'un risque cyber",
+              "headers": [
+                "Gravité / Vraisemblance",
+                "Décision recommandée",
+                "Action type"
+              ],
+              "rows": [
+                [
+                  "Élevée / Élevée",
+                  "Réduire en priorité absolue",
+                  "MFA, micro-segmentation, EDR, bastion PAM"
+                ],
+                [
+                  "Élevée / Faible",
+                  "Transférer + Plan de continuité",
+                  "Assurance cyber + PCA/PRA testé"
+                ],
+                [
+                  "Faible / Élevée",
+                  "Réduire à coût maîtrisé",
+                  "Sensibilisation phishing, durcissement standard"
+                ],
+                [
+                  "Faible / Faible",
+                  "Accepter formellement",
+                  "Validation écrite en comité des risques"
+                ]
+              ]
+            }
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-dscg-ue05-p04-c01-g",
+              "title": "Exercice guidé — Diagnostic DICT et contre-mesures suite à une intrusion sur un serveur de paie",
+              "enonce": "Un attaquant parvient à se connecter au VPN de SARL Nova Distribution à l'aide du mot de passe compromis d'un gestionnaire de paie (sans MFA). Il exfiltre la base des 185 bulletins de paie des trois dernières années, puis déploie un rançongiciel qui chiffre le serveur de paie 48 heures avant le virement des salaires. 1) Qualifiez l'incident au regard des quatre critères DICT. 2) Proposez quatre mesures prioritaires (techniques et organisationnelles) pour prévenir la récurrence.",
+              "hints": [
+                "Mobilisez la grille méthodologique du mémo et justifiez chaque étape."
+              ],
+              "expected_method": "Démarche structurée étape par étape conforme aux attentes du DSCG UE 5.",
+              "detailed_correction": "1. Qualification DICT : (a) Confidentialité gravement atteinte par l'exfiltration des données personnelles sensibles (salaires, NIR, IBAN) — notification CNIL requise sous 72 h ; (b) Disponibilité gravement atteinte par le chiffrement du serveur à 48 h de l'échéance de paie ; (c) Intégrité compromise ou incertaine sur les données chiffrées/manipulées ; (d) Traçabilité indispensable via les journaux VPN et Active Directory pour reconstituer la chronologie. 2. Contre-mesures techniques : activer immédiatement l'authentification multifacteur (MFA) sur le VPN et les applications critiques ; déployer un EDR sur les postes et serveurs et micro-segmenter le VLAN Paie/RH (approche Zero Trust). 3. Contre-mesures organisationnelles : réviser les habilitations selon le moindre privilège, imposer une politique de mots de passe robustes + gestionnaire, et organiser des campagnes de sensibilisation au phishing. 4. Résilience : disposer d'une sauvegarde immuable hors ligne testée régulièrement pour restaurer le serveur sans payer de rançon. Synthèse : Incident à impact majeur sur la Confidentialité et la Disponibilité (double extorsion) ; remédiation prioritaire par MFA, EDR, micro-segmentation Zero Trust, sensibilisation et sauvegarde hors ligne."
+            },
+            "autonomous_exercise": {
+              "slug": "prac-dscg-ue05-p04-c01-a",
+              "title": "Exercice autonome — Mécanisme d'une signature électronique eIDAS sur un contrat",
+              "enonce": "La directrice financière de Groupe Nova (Alice) doit transmettre un engagement bancaire de 2 M EUR à la banque (Bob) en garantissant à la fois la confidentialité du document, son intégrité et l'authenticité de sa signature. Expliquez étape par étape quelles clés (symétrique, publique, privée) et quelle fonction de hachage sont utilisées lors de l'envoi par Alice puis lors de la vérification par Bob.",
+              "detailed_correction": "1. Intégrité et signature (Alice) : Alice calcule l'empreinte (hash SHA-256) du contrat, puis chiffre cette empreinte avec sa propre clé privée (certifiée par une PKI qualifiée eIDAS) pour obtenir la signature électronique. 2. Confidentialité (Alice) : le contrat et sa signature sont chiffrés avec une clé symétrique de session (AES-256), elle-même chiffrée avec la clé publique de Bob. 3. Déchiffrement (Bob) : Bob utilise sa clé privée pour récupérer la clé de session AES, puis déchiffre le contrat et la signature. 4. Vérification (Bob) : Bob déchiffre la signature avec la clé publique d'Alice (vérifiée via le certificat PKI) pour retrouver le hash d'origine, recalcule le hash SHA-256 du contrat reçu et constate l'égalité parfaite. Synthèse : Combinaison hybride : SHA-256 + clé privée d'Alice (signature/intégrité) et AES-256 + clé publique de Bob (confidentialité)."
+            },
+            "transversal_case": {
+              "slug": "prac-dscg-ue05-p04-c01-t",
+              "title": "Cas transversal — Évaluation quantitative du risque cyber (ALE) et arbitrage d'investissement",
+              "enonce": "Avant l'audit ISO 27001, CyberNova évalue le risque d'indisponibilité par rançongiciel chez Groupe Nova. Le coût estimé d'un sinistre majeur (SLE — Single Loss Expectancy) est de 450 000 EUR. Sans mesure additionnelle, la probabilité annuelle d'occurrence (ARO — Annualized Rate of Occurrence) est estimée à 20 % (0,20). Le déploiement d'un socle Zero Trust (MFA + EDR + bastion PAM) coûte 55 000 EUR par an et ramène l'ARO à 4 % (0,04). 1) Calculez l'espérance annuelle de perte (ALE = SLE × ARO) avant et après déploiement. 2) Calculez le bénéfice net annuel de sécurité et formulez votre recommandation au comité des risques.",
+              "questions": [
+                "Analysez la situation et formulez des préconisations chiffrées et argumentées."
+              ],
+              "detailed_correction": "1. ALE avant projet = 450 000 × 0,20 = 90 000 EUR/an. 2. ALE après projet = 450 000 × 0,04 = 18 000 EUR/an. La réduction d'exposition annuelle s'élève à 90 000 - 18 000 = 72 000 EUR/an. 3. Bénéfice net annuel de l'investissement sécurité = 72 000 - 55 000 = +17 000 EUR/an (ROI positif dès la première année, hors effet favorable sur la prime d'assurance cyber et la réputation). 4. Recommandation : approuver le déploiement du socle Zero Trust (stratégie de réduction du risque dans l'atelier 5 d'EBIOS RM) et couvrir le risque résiduel (18 000 EUR d'ALE) par une cyber-assurance. Synthèse : ALE avant = 90 000 EUR/an ; ALE après = 18 000 EUR/an ; gain net annuel = +17 000 EUR/an → projet fortement recommandé."
+            }
+          },
+          "glossary": [
+            {
+              "slug": "criteres-dict-securite",
+              "term": "Critères DICT",
+              "simple_definition": "Les quatre propriétés fondamentales de la sécurité des systèmes d'information : Disponibilité, Intégrité, Confidentialité et Traçabilité (preuve/non-répudiation).",
+              "definition": "Les quatre propriétés fondamentales de la sécurité des systèmes d'information : Disponibilité, Intégrité, Confidentialité et Traçabilité (preuve/non-répudiation).",
+              "category": "Cybersécurité",
+              "aliases": [
+                "DICT",
+                "DIC",
+                "CIA triad"
+              ]
+            },
+            {
+              "slug": "cryptographie-asymetrique-pki",
+              "term": "Cryptographie asymétrique et PKI",
+              "simple_definition": "Mécanisme cryptographique utilisant une paire de clés (publique et privée) adossée à une Infrastructure à Clés Publiques (PKI) qui émet des certificats numériques garantissant l'identité des acteurs.",
+              "definition": "Mécanisme cryptographique utilisant une paire de clés (publique et privée) adossée à une Infrastructure à Clés Publiques (PKI) qui émet des certificats numériques garantissant l'identité des acteurs.",
+              "category": "Cybersécurité",
+              "aliases": [
+                "PKI",
+                "Chiffrement asymétrique",
+                "IGC"
+              ]
+            },
+            {
+              "slug": "architecture-zero-trust",
+              "term": "Architecture Zero Trust",
+              "simple_definition": "Modèle de sécurité fondé sur le principe « ne jamais faire confiance, toujours vérifier », exigeant authentification forte (MFA), moindre privilège et micro-segmentation pour chaque accès, même interne.",
+              "definition": "Modèle de sécurité fondé sur le principe « ne jamais faire confiance, toujours vérifier », exigeant authentification forte (MFA), moindre privilège et micro-segmentation pour chaque accès, même interne.",
+              "category": "Cybersécurité",
+              "aliases": [
+                "Zero Trust",
+                "Confiance zéro"
+              ]
+            },
+            {
+              "slug": "smsi-iso-27001-p4",
+              "term": "SMSI (ISO/IEC 27001)",
+              "simple_definition": "Système de Management de la Sécurité de l'Information piloté selon le cycle d'amélioration continue PDCA pour protéger durablement les actifs informationnels d'une organisation.",
+              "definition": "Système de Management de la Sécurité de l'Information piloté selon le cycle d'amélioration continue PDCA pour protéger durablement les actifs informationnels d'une organisation.",
+              "category": "Gouvernance SSI",
+              "aliases": [
+                "SMSI",
+                "ISO 27001"
+              ]
+            },
+            {
+              "slug": "methode-ebios-rm-anssi",
+              "term": "Méthode EBIOS RM",
+              "simple_definition": "Méthode d'appréciation et de traitement des risques numériques publiée par l'ANSSI, structurée en cinq ateliers reliant enjeux métier, écosystème, scénarios d'attaque et plan de traitement.",
+              "definition": "Méthode d'appréciation et de traitement des risques numériques publiée par l'ANSSI, structurée en cinq ateliers reliant enjeux métier, écosystème, scénarios d'attaque et plan de traitement.",
+              "category": "Gouvernance SSI",
+              "aliases": [
+                "EBIOS RM",
+                "EBIOS Risk Manager"
+              ]
+            }
+          ],
+          "quiz": {
+            "slug": "quiz-dscg-ue05-p04-c01",
+            "title": "Quiz de validation — Chapitre 4.1",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dscg-ue05-p04-c01-001",
+                "order": 1,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Critères DICT",
+                "prompt": "Une falsification du RIB d'un fournisseur dans le référentiel ERP porte prioritairement atteinte au critère de sécurité :",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Intégrité"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Disponibilité"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Confidentialité"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Scalabilité"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "L'altération non autorisée d'une donnée (modification frauduleuse d'un RIB) constitue une atteinte à l'intégrité.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-002",
+                "order": 2,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Double extorsion",
+                "prompt": "Un rançongiciel avec double extorsion (chiffrement des serveurs + vol et menace de publication des données) porte atteinte simultanément à :",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "La Disponibilité et la Confidentialité"
+                  },
+                  {
+                    "key": "B",
+                    "label": "La Traçabilité et l'Interopérabilité"
+                  },
+                  {
+                    "key": "C",
+                    "label": "La seule Disponibilité"
+                  },
+                  {
+                    "key": "D",
+                    "label": "La seule Intégrité"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "Le chiffrement bloque l'accès aux systèmes (Disponibilité) et l'exfiltration/menace de divulgation viole la Confidentialité.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-003",
+                "order": 3,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Cryptographie asymétrique",
+                "prompt": "Pour signer électroniquement un document et permettre à tout destinataire de vérifier son authenticité, l'émetteur chiffre l'empreinte (hash) avec :",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Une clé symétrique diffusée en clair"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Sa propre clé privée"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Sa propre clé publique"
+                  },
+                  {
+                    "key": "D",
+                    "label": "La clé publique du destinataire"
+                  }
+                ],
+                "answer": "B",
+                "explanation_correct": "Seul l'émetteur possède sa clé privée : chiffrer le hash avec elle prouve l'origine et l'intégrité ; chacun vérifie avec sa clé publique.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-004",
+                "order": 4,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Fonction de hachage",
+                "prompt": "Une fonction de hachage cryptographique comme SHA-256 est réversible dès lors que l'on connaît l'algorithme utilisé.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "faux",
+                "explanation_correct": "Une fonction de hachage est à sens unique (irréversible) : il est mathématiquement impossible de reconstituer le fichier d'origine à partir de son empreinte.",
+                "distractor_explanations": {
+                  "vrai": "Une fonction de hachage est à sens unique (irréversible) : il est mathématiquement impossible de reconstituer le fichier d'origine à partir de son empreinte."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-005",
+                "order": 5,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Règlement eIDAS",
+                "prompt": "Dans le cadre du règlement européen eIDAS, quel niveau de signature électronique bénéficie d'une présomption légale d'équivalence avec la signature manuscrite ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "La signature électronique qualifiée"
+                  },
+                  {
+                    "key": "B",
+                    "label": "La signature électronique simple"
+                  },
+                  {
+                    "key": "C",
+                    "label": "La signature scannée en PDF"
+                  },
+                  {
+                    "key": "D",
+                    "label": "La signature par simple case à cocher"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "Seule la signature électronique qualifiée (reposant sur un certificat qualifié et un dispositif qualifié de création) bénéficie de la présomption légale d'équivalence.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-006",
+                "order": 6,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Zero Trust",
+                "prompt": "Quel principe fonde l'architecture de sécurité Zero Trust ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Ne jamais faire confiance par défaut, même à l'intérieur du réseau, et vérifier chaque accès (MFA, moindre privilège)"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Faire pleinement confiance à tout utilisateur connecté au réseau local de l'entreprise"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Supprimer totalement le chiffrement pour accélérer l'inspection réseau"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Confier l'ensemble des droits d'administration à un seul compte partagé"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "Zero Trust abandonne la confiance implicite liée à la localisation réseau au profit d'une vérification continue de chaque identité, terminal et requête.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-007",
+                "order": 7,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "EBIOS RM",
+                "prompt": "Combien d'ateliers comporte la méthode d'analyse de risques EBIOS RM publiée par l'ANSSI ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "12 ateliers"
+                  },
+                  {
+                    "key": "B",
+                    "label": "5 ateliers"
+                  },
+                  {
+                    "key": "C",
+                    "label": "2 ateliers"
+                  },
+                  {
+                    "key": "D",
+                    "label": "8 ateliers"
+                  }
+                ],
+                "answer": "B",
+                "explanation_correct": "EBIOS RM s'articule en 5 ateliers : Cadrage et socle, Sources de risque, Scénarios stratégiques, Scénarios opérationnels, Traitement du risque.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-008",
+                "order": 8,
+                "difficulty": "entrainement",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "ISO 27001 vs ISO 27002",
+                "prompt": "La norme ISO/IEC 27001 est la norme certifiable qui définit les exigences d'un SMSI, tandis qu'ISO/IEC 27002 fournit un catalogue de mesures de sécurité de référence.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "ISO 27001 porte sur le système de management (certifiable) et s'appuie sur le référentiel de mesures décrit dans ISO 27002.",
+                "distractor_explanations": {
+                  "faux": "ISO 27001 porte sur le système de management (certifiable) et s'appuie sur le référentiel de mesures décrit dans ISO 27002."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-009",
+                "order": 9,
+                "difficulty": "entrainement",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Espérance annuelle de perte (ALE)",
+                "prompt": "Un risque de rançongiciel présente un coût unitaire estimé (SLE) de 450 000 EUR et une probabilité annuelle d'occurrence (ARO) de 0,20. Calculez l'espérance annuelle de perte (ALE) en euros.",
+                "formula_config": {
+                  "formula": "sle * aro",
+                  "variables": {
+                    "sle": 450000,
+                    "aro": 0.2
+                  },
+                  "unit": "EUR",
+                  "tolerance": 1,
+                  "decimals": 0
+                },
+                "answer": 90000,
+                "explanation_correct": "ALE = SLE × ARO = 450 000 × 0,20 = 90 000 EUR par an."
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c01-010",
+                "order": 10,
+                "difficulty": "examen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Bénéfice net d'une mesure de cybersécurité",
+                "prompt": "Un dispositif Zero Trust coûtant 55 000 EUR/an ramène l'ALE d'un risque de 90 000 EUR/an à 18 000 EUR/an. Calculez le bénéfice net annuel (en EUR) de cet investissement sécurité.",
+                "formula_config": {
+                  "formula": "(ale_avant - ale_apres) - cout",
+                  "variables": {
+                    "ale_avant": 90000,
+                    "ale_apres": 18000,
+                    "cout": 55000
+                  },
+                  "unit": "EUR",
+                  "tolerance": 1,
+                  "decimals": 0
+                },
+                "answer": 17000,
+                "explanation_correct": "Réduction d'ALE = 90 000 - 18 000 = 72 000 EUR ; bénéfice net = 72 000 - 55 000 = 17 000 EUR/an."
+              }
+            ]
+          }
+        },
+        {
+          "slug": "dscg-ue05-p04-c02",
+          "code": "Chapitre 4.2",
+          "order": 2,
+          "title": "Continuité d'activité (PCA/PRA), sauvegarde résiliente et directives NIS 2 / DORA",
+          "duration_minutes": 95,
+          "updated_at": "2026-12-05",
+          "source_reference": "BO MESR n° 32 du 28/08/2025 (DSCG UE 5, Partie 4), ISO/IEC 27001/27002/22301, ANSSI EBIOS RM, Directive NIS 2 (UE 2022/2555), Règlement DORA (UE 2022/2554), Loi REEN (2021), RGESN, CSRD.",
+          "introduction": {
+            "position_dans_ue": "Partie 4 / Chapitre 4.2 — BIA, RTO/RPO, règle 3-2-1-1-0, sites de secours et nouvelles obligations européennes de résilience cyber",
+            "objectives": [
+              "Distinguer Plan de Continuité d'Activité (PCA) et Plan de Reprise d'Activité (PRA) et conduire un Bilan d'Impact sur l'Activité (BIA)",
+              "Définir, calculer et arbitrer les objectifs RTO (DMIA) et RPO (PDMA) ainsi que le taux de disponibilité (SLA)",
+              "Appliquer la règle de sauvegarde résiliente 3-2-1-1-0 et choisir l'architecture de site de secours adaptée (chaud, tiède, froid)",
+              "Maîtriser les obligations clés de la directive européenne NIS 2 et du règlement DORA (gouvernance, notification 24 h / 72 h, gestion des tiers)"
+            ],
+            "prerequisites": [
+              "Cybersécurité, critères DICT et analyse de risques EBIOS RM (Ch. 4.1)"
+            ],
+            "utilite_pratique_et_examen": "En cybersécurité moderne, la question n'est plus de savoir si une entreprise subira un incident majeur (cyberattaque, incendie de datacenter, panne Cloud), mais quand elle le subira et combien de temps elle pourra survivre sans son SI. La résilience opérationnelle repose sur la préparation d'un {{terme:plan-continuite-reprise-pca-pra}} calibré par deux indicateurs chiffrés incontournables — le {{terme:rto-rpo-dmia-pdma}} — et par des sauvegardes respectant la {{terme:regle-sauvegarde-32110}}. Parallèlement, le législateur européen a considérablement durci le cadre réglementaire avec la {{terme:directive-nis2-cyber}} (pour les entités essentielles et importantes) et le {{terme:reglement-dora-resilience}} (pour le secteur financier).",
+            "plan": [
+              "1. PCA, PRA, BIA et pilotage par les objectifs RTO (DMIA) et RPO (PDMA)",
+              "2. Stratégie de sauvegarde résiliente : la règle 3-2-1-1-0",
+              "3. Cadre réglementaire européen : directive NIS 2 et règlement DORA"
+            ],
+            "duree_indicative": "1h35"
+          },
+          "course": {
+            "introduction": "En cybersécurité moderne, la question n'est plus de savoir si une entreprise subira un incident majeur (cyberattaque, incendie de datacenter, panne Cloud), mais quand elle le subira et combien de temps elle pourra survivre sans son SI. La résilience opérationnelle repose sur la préparation d'un {{terme:plan-continuite-reprise-pca-pra}} calibré par deux indicateurs chiffrés incontournables — le {{terme:rto-rpo-dmia-pdma}} — et par des sauvegardes respectant la {{terme:regle-sauvegarde-32110}}. Parallèlement, le législateur européen a considérablement durci le cadre réglementaire avec la {{terme:directive-nis2-cyber}} (pour les entités essentielles et importantes) et le {{terme:reglement-dora-resilience}} (pour le secteur financier).",
+            "sections": [
+              {
+                "id": "sec-4-2-1",
+                "order": 1,
+                "title": "PCA, PRA, BIA et pilotage par les objectifs RTO (DMIA) et RPO (PDMA)",
+                "explanation": "Deux plans complémentaires assurent la survie de l'entreprise en cas de sinistre majeur ({{terme:plan-continuite-reprise-pca-pra}}) :\n- Le Plan de Continuité d'Activité (PCA, norme ISO 22301) est un dispositif global, piloté par la direction générale, qui vise à maintenir les activités métier vitales (en mode dégradé si nécessaire : locaux de repli, procédures papier, communication de crise, ressources humaines) pendant une crise majeure ;\n- Le Plan de Reprise d'Activité (PRA / DRP — Disaster Recovery Plan) est le volet informatique du PCA : il décrit les procédures techniques, infrastructures et sauvegardes permettant de redémarrer le SI après un sinistre.\n\nLe dimensionnement du PCA/PRA commence par un Bilan d'Impact sur l'Activité (BIA — Business Impact Analysis). Le BIA recense les processus critiques et fixe pour chacun deux objectifs contractuels ({{terme:rto-rpo-dmia-pdma}}) :\n1. Le RTO (Recovery Time Objective) ou DMIA (Durée Maximale d'Interruption Admissible) : durée maximale acceptable entre la survenance du sinistre et le redémarrage du service informatique. Exemple : un RTO de 4 heures impose que l'ERP soit de nouveau opérationnel au plus tard 4 heures après la panne.\n2. Le RPO (Recovery Point Objective) ou PDMA (Perte de Données Maximale Admissible) : ancienneté maximale des données acceptée lors de la restauration, c'est-à-dire la quantité de travail perdue entre la dernière sauvegarde saine et l'instant du sinistre. Exemple : une sauvegarde quotidienne à minuit implique un RPO pouvant atteindre 24 heures si le sinistre survient à 23 h 50.\n\nPlus le RTO et le RPO tendent vers zéro, plus le coût d'infrastructure croît de manière exponentielle (réplication synchrone, double datacenter actif-actif). L'arbitrage consiste donc à classer les applications par criticité (Tier 1 : ERP/Trésorerie avec RTO 4 h / RPO 15 min ; Tier 2 : CRM avec RTO 24 h / RPO 4 h ; Tier 3 : archivage interne avec RTO 72 h / RPO 24 h).",
+                "table": {
+                  "title": "Typologie des sites de secours (PRA) selon le RTO et le coût",
+                  "headers": [
+                    "Type de site",
+                    "Principe technique",
+                    "RTO typique",
+                    "Coût",
+                    "Usage recommandé"
+                  ],
+                  "rows": [
+                    [
+                      "Site chaud (Hot site / Actif-Actif)",
+                      "Infrastructure dupliquée en temps réel, réplication synchrone",
+                      "Quelques secondes à 1 h",
+                      "Très élevé",
+                      "Banques, e-commerce 24/7, santé"
+                    ],
+                    [
+                      "Site tiède (Warm site)",
+                      "Serveurs installés, restauration des sauvegardes récentes requise",
+                      "2 h à 24 h",
+                      "Modéré à élevé",
+                      "ERP d'ETI/PME (ex. Groupe Nova)"
+                    ],
+                    [
+                      "Site froid (Cold site)",
+                      "Locaux vides ou capacité Cloud à provisionner à la demande",
+                      "24 h à plusieurs jours",
+                      "Faible",
+                      "Applications non critiques / Tier 3"
+                    ]
+                  ]
+                },
+                "examples": [
+                  {
+                    "title": "Calcul de l'indisponibilité annuelle autorisée par un SLA",
+                    "context": "L'hébergeur SecuCloud propose deux niveaux de SLA pour l'ERP Cloud de Groupe Nova : 99,5 % (offre Standard) ou 99,9 % (offre Critique), sur une base annuelle de 8 760 heures (365 × 24).",
+                    "analysis": "Un SLA de 99,5 % tolère 0,5 % d'indisponibilité, soit 8 760 × 0,005 = 43,8 heures d'arrêt par an. Un SLA de 99,9 % ne tolère que 0,1 %, soit 8,76 heures par an (environ 44 minutes par mois). Si le coût d'arrêt de l'ERP est de 4 000 EUR/h, la réduction du risque justifie l'offre 99,9 %."
+                  }
+                ],
+                "pitfalls": [
+                  "Confondre RTO (durée d'arrêt acceptable après l'incident — axe futur) et RPO (perte de données acceptable avant l'incident — axe passé).",
+                  "Rédiger un PRA sur papier sans jamais le tester : un PRA non testé au moins une fois par an (exercice de bascule et de restauration réelle) échoue dans la majorité des crises réelles."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c01"
+                ]
+              },
+              {
+                "id": "sec-4-2-2",
+                "order": 2,
+                "title": "Stratégie de sauvegarde résiliente : la règle 3-2-1-1-0",
+                "explanation": "Face aux rançongiciels modernes, qui ciblent en priorité les serveurs de sauvegarde connectés au réseau avant de chiffrer la production, l'ancienne règle 3-2-1 ne suffit plus. Les bonnes pratiques ANSSI et industrielles imposent désormais la {{terme:regle-sauvegarde-32110}} :\n- 3 copies des données (la donnée de production + 2 sauvegardes) ;\n- 2 supports de stockage différents (ex. : baie de disques locale + stockage objet Cloud ou bandes LTO) ;\n- 1 copie externalisée hors site (pour résister à un incendie, une inondation ou un vol sur le site principal) ;\n- 1 copie hors ligne (air-gapped) ou immuable (WORM — Write Once Read Many, empêchant même un administrateur compromis de supprimer ou chiffrer la sauvegarde pendant la période de rétention) ;\n- 0 erreur vérifiée grâce à des tests de restauration automatisés et périodiques.\n\nOn distingue par ailleurs trois modes techniques de sauvegarde qui influent directement sur le temps de restauration (RTO) et l'espace disque : la sauvegarde complète (copie intégrale, restauration rapide mais volumineuse), la sauvegarde différentielle (copie tout ce qui a changé depuis la dernière complète : restauration en deux étapes) et la sauvegarde incrémentale (copie uniquement ce qui a changé depuis la sauvegarde précédente : rapide et légère, mais nécessite toute la chaîne complète + incréments pour restaurer).",
+                "method_steps": [
+                  "Isoler l'infrastructure de sauvegarde dans un domaine d'administration distinct de l'Active Directory de production (pas de comptes partagés).",
+                  "Activer le verrouillage d'objet (Object Lock / immutabilité) sur la copie externalisée.",
+                  "Planifier des tests de restauration trimestriels mesurant le temps réel de reprise par rapport au RTO cible.",
+                  "Inclure dans le périmètre de sauvegarde les données SaaS (Microsoft 365, Google Workspace, ERP Cloud) : le modèle de responsabilité partagée laisse la sauvegarde des données à la charge du client."
+                ],
+                "examples": [
+                  {
+                    "title": "Déploiement de la règle 3-2-1-1-0 chez Groupe Nova",
+                    "context": "Suite à l'audit CyberNova, la DSI constate que les sauvegardes ERP étaient stockées sur un NAS connecté au même réseau local que les serveurs.",
+                    "analysis": "Groupe Nova met en place : (1) production sur baie SAN ; (2) copie locale sur appliance dédiée isolée ; (3) réplication externalisée vers SecuCloud avec verrouillage immuable (Object Lock 30 jours) ; (4) test mensuel automatisé de restauration d'une base comptable en bac à sable (0 erreur)."
+                  }
+                ],
+                "pitfalls": [
+                  "Croire que la réplication en temps réel (RAID ou synchro OneDrive/SharePoint) remplace une sauvegarde : si un fichier est chiffré par un rançongiciel ou supprimé par erreur, la corruption est immédiatement répliquée sur tous les miroirs.",
+                  "Oublier de sauvegarder les configurations réseau (pare-feu, annuaire Active Directory) et les clés de chiffrement : sans elles, les données sauvegardées restent inexploitables."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c01"
+                ]
+              },
+              {
+                "id": "sec-4-2-3",
+                "order": 3,
+                "title": "Cadre réglementaire européen : directive NIS 2 et règlement DORA",
+                "explanation": "Pour élever durablement le niveau de cybersécurité en Europe, deux textes majeurs redéfinissent les obligations des dirigeants et des DSI :\n\n1. La {{terme:directive-nis2-cyber}} (Network and Information Security 2, UE 2022/2555) élargit fortement le périmètre de NIS 1 en distinguant les Entités Essentielles (EE : énergie, transports, santé, banque, infrastructures numériques, administration, grandes entreprises de secteurs hautement critiques) et les Entités Importantes (EI : industrie manufacturière, agroalimentaire, gestion des déchets, services postaux, fournisseurs numériques, dès 50 salariés ou 10 M EUR de CA dans les secteurs visés). Elle impose :\n- Une responsabilité directe des organes de direction (approbation des mesures cyber, formation obligatoire, responsabilité en cas de manquement) ;\n- Dix mesures minimales de gestion des risques (analyse de risques, PCA/PRA, sécurité de la chaîne d'approvisionnement, MFA, chiffrement, gestion des vulnérabilités) ;\n- Une notification graduée des incidents significatifs au CSIRT national (ANSSI en France) : alerte précoce sous 24 heures, notification d'incident sous 72 heures, rapport final sous 1 mois ;\n- Des sanctions pouvant atteindre 10 M EUR ou 2 % du CA mondial pour les EE (7 M EUR ou 1,4 % pour les EI).\n\n2. Le {{terme:reglement-dora-resilience}} (Digital Operational Resilience Act, UE 2022/2554, applicable depuis janvier 2025) s'applique directement (sans transposition) à l'ensemble du secteur financier européen (banques, assureurs, sociétés de gestion, prestataires crypto) et à leurs prestataires TIC critiques (hyperscalers Cloud, éditeurs majeurs). Il repose sur cinq piliers : gouvernance et gestion des risques TIC, notification des incidents majeurs, tests de résilience opérationnelle numérique (dont tests d'intrusion avancés TLPT), gestion des risques liés aux prestataires tiers TIC (registre des contrats, stratégies de sortie / réversibilité) et partage d'informations sur les menaces.",
+                "case_study": {
+                  "title": "Éligibilité de Groupe Nova à NIS 2 et plan de mise en conformité",
+                  "scenario": "Groupe Nova emploie 185 salariés pour 42 M EUR de CA dans la fabrication de mobilier (secteur manufacturier) et travaille comme fournisseur pour de grands donneurs d'ordre européens.",
+                  "analysis": "Même si la fabrication de mobilier n'est pas en soi un secteur hautement critique NIS 2, les grands clients EE/EI de Groupe Nova lui imposent par ruissellement (« sécurité de la chaîne d'approvisionnement ») des clauses NIS 2 : notification d'incident sous 24 h, MFA, PRA testé et audit annuel. Par ailleurs, si la filiale industrielle entrait dans un secteur annexe II, Groupe Nova serait qualifié d'Entité Importante (seuil > 50 salariés et > 10 M EUR de CA)."
+                },
+                "pitfalls": [
+                  "Confondre les délais de notification RGPD (72 h à la CNIL pour violation de données personnelles) et NIS 2 (alerte précoce sous 24 h au CSIRT + notification complète sous 72 h + rapport final sous 1 mois pour incident cyber significatif).",
+                  "Croire qu'une PME non directement soumise à NIS 2 ou DORA n'est pas concernée : l'obligation de sécuriser la chaîne d'approvisionnement répercute contractuellement ces exigences sur tous les sous-traitants."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c01",
+                  "dscg-ue05-p04-c03"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Le {{secret:PCA}} maintient l'activité métier globale (ISO 22301), tandis que le {{secret:PRA}} assure le redémarrage technique du système d'information.",
+              "Le {{secret:RTO (DMIA)}} mesure la durée maximale d'interruption admissible ; le {{secret:RPO (PDMA)}} mesure la perte maximale de données admissible.",
+              "La règle de sauvegarde résiliente est {{secret:3-2-1-1-0}} : 3 copies, 2 supports, 1 hors site, 1 {{secret:hors ligne ou immuable}}, 0 erreur vérifiée.",
+              "La directive {{secret:NIS 2}} impose une alerte précoce sous {{secret:24 heures}}, une notification sous {{secret:72 heures}} et engage la responsabilité directe des dirigeants.",
+              "Le règlement {{secret:DORA}} encadre la résilience opérationnelle numérique du secteur financier européen et de ses prestataires TIC critiques selon {{secret:5 piliers}}."
+            ],
+            "rules_to_remember": [
+              "Indisponibilité annuelle maximale autorisée (en heures) = 8 760 × (1 - taux SLA).",
+              "Une réplication synchrone ou un RAID assure la haute disponibilité matérielle mais ne remplace jamais une sauvegarde immuable contre un rançongiciel.",
+              "Sous DORA, toute entité financière doit disposer d'une stratégie de sortie (réversibilité) pour ses prestataires Cloud critiques."
+            ],
+            "method_steps": [
+              "1. Réaliser un BIA pour hiérarchiser les processus métier et fixer RTO et RPO par niveau de criticité.",
+              "2. Choisir le site de secours (chaud, tiède, froid) et la stratégie de sauvegarde 3-2-1-1-0 cohérents avec ces objectifs.",
+              "3. Organiser des tests de restauration et des exercices de gestion de crise annuels.",
+              "4. Aligner la gouvernance, les contrats fournisseurs et la procédure de notification sur NIS 2 / DORA."
+            ],
+            "summary_table": {
+              "title": "Comparatif NIS 2 vs DORA vs RGPD (notifications d'incident)",
+              "headers": [
+                "Texte",
+                "Périmètre",
+                "Autorité destinataire",
+                "Délai principal"
+              ],
+              "rows": [
+                [
+                  "RGPD",
+                  "Toute organisation traitant des données personnelles",
+                  "CNIL",
+                  "{{secret:72 heures}}"
+                ],
+                [
+                  "NIS 2",
+                  "Entités Essentielles (EE) et Importantes (EI)",
+                  "CSIRT / ANSSI",
+                  "{{secret:24 h (alerte) / 72 h / 1 mois}}"
+                ],
+                [
+                  "DORA",
+                  "Secteur financier UE et prestataires TIC critiques",
+                  "Autorité financière (ACPR / AMF)",
+                  "{{secret:Notification rapide graduée (4 h / 72 h / 1 mois)}}"
+                ]
+              ]
+            },
+            "common_confusions": [
+              "RTO vs RPO : RTO = temps de reprise (combien de temps sans SI ?), RPO = fraîcheur des données (combien d'heures de saisies perdues ?).",
+              "Haute disponibilité (HA) vs Sauvegarde : la HA protège contre une panne matérielle, la sauvegarde immuable protège contre la corruption logique et les rançongiciels."
+            ],
+            "exam_expectations": [
+              "Savoir calculer une durée d'indisponibilité à partir d'un SLA et chiffrer le coût d'un arrêt d'activité pour justifier un PRA.",
+              "Savoir vérifier si une architecture de sauvegarde respecte la règle 3-2-1-1-0 et identifier ses failles."
+            ]
+          },
+          "memo": {
+            "title": "Mémo — PCA/PRA, Sauvegarde 3-2-1-1-0 & NIS 2 / DORA",
+            "usage_note": "Repères chiffrés et délais légaux pour les études de cas de continuité d'activité.",
+            "formulas_or_rules": [
+              "Indisponibilité max annuelle (h) = 8 760 × (1 - SLA)",
+              "Coût d'une interruption = Durée d'arrêt (h) × Coût horaire de perte d'exploitation + Frais de reprise",
+              "3-2-1-1-0 = 3 copies, 2 médias, 1 hors site, 1 hors ligne/immuable, 0 erreur testée"
+            ],
+            "procedures_checklists": [
+              "Étapes d'un PRA : 1. Détection & isolation → 2. Activation cellule de crise → 3. Bascule / restauration sur environnement sain → 4. Vérification d'intégrité → 5. Retour à la normale (reprise arrière).",
+              "5 piliers DORA : Risques TIC, Incidents, Tests (TLPT), Tiers TIC (réversibilité), Partage d'infos."
+            ],
+            "thresholds_deadlines": [
+              "SLA 99 % = 87,6 h/an ; SLA 99,5 % = 43,8 h/an ; SLA 99,9 % = 8,76 h/an ; SLA 99,99 % = 52,56 min/an.",
+              "NIS 2 : alerte 24 h, notification 72 h, rapport final 1 mois ; sanctions jusqu'à 10 M EUR ou 2 % CA (EE)."
+            ],
+            "decision_table": {
+              "title": "Arbitrage du type de sauvegarde",
+              "headers": [
+                "Type",
+                "Temps de sauvegarde",
+                "Temps de restauration (RTO)",
+                "Espace disque"
+              ],
+              "rows": [
+                [
+                  "Complète",
+                  "Long",
+                  "Très rapide (1 jeu)",
+                  "Élevé"
+                ],
+                [
+                  "Différentielle",
+                  "Moyen",
+                  "Rapide (Complète + dernière diff.)",
+                  "Moyen"
+                ],
+                [
+                  "Incrémentale",
+                  "Très rapide",
+                  "Plus long (Complète + tous les incréments)",
+                  "Faible"
+                ]
+              ]
+            }
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-dscg-ue05-p04-c02-g",
+              "title": "Exercice guidé — Audit d'une politique de sauvegarde et calcul d'impact RTO/RPO",
+              "enonce": "La filiale SAS Atelier Nova effectue une sauvegarde quotidienne de son ERP à 2 h 00 du matin sur un serveur NAS situé dans la même salle informatique, accessible via un compte administrateur Windows identique à celui de la production. Aucune restauration n'a été testée depuis 18 mois. Un rançongiciel frappe l'usine à 16 h 00. 1) Quels critères de la règle 3-2-1-1-0 ne sont pas respectés ? 2) En supposant qu'une sauvegarde externe saine de 2 h 00 ait existé, quel aurait été le RPO réel subi ? 3) Proposez une refonte complète de la stratégie.",
+              "hints": [
+                "Mobilisez la grille méthodologique du mémo et justifiez chaque étape."
+              ],
+              "expected_method": "Démarche structurée étape par étape conforme aux attentes du DSCG UE 5.",
+              "detailed_correction": "1. Non-conformités 3-2-1-1-0 : pas de copie hors site (même salle : risque incendie), pas de copie hors ligne/immuable (NAS connecté + compte admin partagé → le ransomware chiffre aussi le NAS), pas de 0 erreur (aucun test depuis 18 mois), probablement 1 seule sauvegarde au lieu de 2 supports distincts. 2. RPO réel subi : entre 2 h 00 et 16 h 00, soit 14 heures de mouvements de stocks, commandes et écritures perdus à ressaisir. 3. Refonte : ajouter une sauvegarde incrémentale toutes les heures (RPO ≤ 1 h), isoler le serveur de sauvegarde hors Active Directory, répliquer vers un stockage objet Cloud immuable (Object Lock) et automatiser un test de restauration mensuel. Synthèse : 4 règles sur 5 violées (hors site, immuable, supports distincts, tests) ; RPO subi = 14 h ; refonte par Object Lock Cloud + isolation AD + sauvegardes horaires."
+            },
+            "autonomous_exercise": {
+              "slug": "prac-dscg-ue05-p04-c02-a",
+              "title": "Exercice autonome — Arbitrage économique d'un site de secours (PRA) selon le SLA",
+              "enonce": "Le site e-commerce de SARL Nova Distribution génère une marge horaire moyenne de 1 500 EUR/h (fonctionnement 8 760 h/an). L'hébergeur actuel garantit un SLA de 99,5 % (offre à 18 000 EUR/an). Une offre supérieure avec site de secours tiède garantit un SLA de 99,9 % pour 48 000 EUR/an. 1) Calculez la durée maximale d'indisponibilité annuelle (en heures) pour chaque offre. 2) Calculez le coût maximal de perte de marge associé et déterminez si le surcoût de l'offre 99,9 % est économiquement justifié.",
+              "detailed_correction": "1. Indisponibilité max 99,5 % = 8 760 × (1 - 0,995) = 43,8 heures/an. Indisponibilité max 99,9 % = 8 760 × (1 - 0,999) = 8,76 heures/an. Gain maximal = 35,04 heures/an. 2. Exposition maximale en marge : 43,8 × 1 500 = 65 700 EUR/an (offre 99,5 %) contre 8,76 × 1 500 = 13 140 EUR/an (offre 99,9 %), soit une réduction d'exposition maximale de 52 560 EUR/an. 3. Comparaison au surcoût : le surcoût de l'offre 99,9 % est de 48 000 - 18 000 = 30 000 EUR/an, inférieur à la réduction d'exposition de 52 560 EUR/an (gain net potentiel de 22 560 EUR/an, sans compter l'image de marque). L'offre 99,9 % est justifiée. Synthèse : Indisponibilité : 43,8 h vs 8,76 h ; réduction d'exposition = 52 560 EUR > surcoût de 30 000 EUR → offre 99,9 % recommandée."
+            },
+            "transversal_case": {
+              "slug": "prac-dscg-ue05-p04-c02-t",
+              "title": "Cas transversal — Gestion d'une crise cyber sous NIS 2 et coordination PCA/PRA",
+              "enonce": "Une filiale européenne de logistique industrielle (120 salariés, 28 M EUR de CA, qualifiée d'Entité Importante au titre de NIS 2) découvre à 9 h 00 le mardi qu'un attaquant a chiffré son WMS (gestion d'entrepôt) et exfiltré des fichiers clients contenant des données personnelles. 1) Quelles sont les échéances légales de notification auprès des autorités (CSIRT/ANSSI et CNIL) ? 2) Distinguez les actions relevant du PCA et celles relevant du PRA dans les 24 premières heures.",
+              "questions": [
+                "Analysez la situation et formulez des préconisations chiffrées et argumentées."
+              ],
+              "detailed_correction": "1. Notifications légales : au titre de NIS 2 auprès du CSIRT/ANSSI, alerte précoce avant mercredi 9 h 00 (24 h), notification d'incident détaillée avant vendredi 9 h 00 (72 h), rapport final sous 1 mois. Au titre du RGPD auprès de la CNIL (violation de données personnelles), notification sous 72 h (avant vendredi 9 h 00) et information des personnes concernées si le risque est élevé. 2. Actions PCA (continuité métier) : activation de la cellule de crise de direction, passage en procédure manuelle/papier pour les expéditions prioritaires, communication transparente aux clients et transporteurs, dépôt de plainte et déclaration à l'assureur cyber. 3. Actions PRA (reprise informatique) : isolement réseau des serveurs compromis (sans éteindre la mémoire vive pour préserver les preuves forensiques), analyse de la cause racine (CSIRT/CERT), reconstruction sur environnement sain et restauration depuis la sauvegarde immuable hors ligne. Synthèse : NIS 2 : 24 h / 72 h / 1 mois (CSIRT) + RGPD : 72 h (CNIL) ; coordination stricte entre PCA (mode dégradé métier, communication) et PRA (isolement, forensique, restauration saine)."
+            }
+          },
+          "glossary": [
+            {
+              "slug": "plan-continuite-reprise-pca-pra",
+              "term": "PCA et PRA",
+              "simple_definition": "Le Plan de Continuité d'Activité (PCA) organise le maintien des processus métier essentiels en cas de sinistre ; le Plan de Reprise d'Activité (PRA) est son volet technique dédié au redémarrage du SI.",
+              "definition": "Le Plan de Continuité d'Activité (PCA) organise le maintien des processus métier essentiels en cas de sinistre ; le Plan de Reprise d'Activité (PRA) est son volet technique dédié au redémarrage du SI.",
+              "category": "Résilience SI",
+              "aliases": [
+                "PCA",
+                "PRA",
+                "BCP",
+                "DRP"
+              ]
+            },
+            {
+              "slug": "rto-rpo-dmia-pdma",
+              "term": "RTO (DMIA) et RPO (PDMA)",
+              "simple_definition": "Indicateurs de reprise : le RTO (Durée Maximale d'Interruption Admissible) fixe le délai maximal de redémarrage après incident ; le RPO (Perte de Données Maximale Admissible) fixe l'ancienneté maximale des données restaurées.",
+              "definition": "Indicateurs de reprise : le RTO (Durée Maximale d'Interruption Admissible) fixe le délai maximal de redémarrage après incident ; le RPO (Perte de Données Maximale Admissible) fixe l'ancienneté maximale des données restaurées.",
+              "category": "Résilience SI",
+              "aliases": [
+                "RTO",
+                "RPO",
+                "DMIA",
+                "PDMA"
+              ]
+            },
+            {
+              "slug": "regle-sauvegarde-32110",
+              "term": "Règle de sauvegarde 3-2-1-1-0",
+              "simple_definition": "Standard de sauvegarde anti-rançongiciel : 3 copies des données, sur 2 supports différents, 1 copie hors site, 1 copie hors ligne ou immuable (WORM), et 0 erreur vérifiée par tests de restauration.",
+              "definition": "Standard de sauvegarde anti-rançongiciel : 3 copies des données, sur 2 supports différents, 1 copie hors site, 1 copie hors ligne ou immuable (WORM), et 0 erreur vérifiée par tests de restauration.",
+              "category": "Résilience SI",
+              "aliases": [
+                "3-2-1-1-0",
+                "Sauvegarde immuable"
+              ]
+            },
+            {
+              "slug": "directive-nis2-cyber",
+              "term": "Directive NIS 2",
+              "simple_definition": "Directive européenne (UE 2022/2555) renforçant la cybersécurité des Entités Essentielles et Importantes : gouvernance par les dirigeants, gestion des risques, chaîne d'approvisionnement et notification 24 h / 72 h / 1 mois.",
+              "definition": "Directive européenne (UE 2022/2555) renforçant la cybersécurité des Entités Essentielles et Importantes : gouvernance par les dirigeants, gestion des risques, chaîne d'approvisionnement et notification 24 h / 72 h / 1 mois.",
+              "category": "Conformité cyber",
+              "aliases": [
+                "NIS 2",
+                "NIS2"
+              ]
+            },
+            {
+              "slug": "reglement-dora-resilience",
+              "term": "Règlement DORA",
+              "simple_definition": "Règlement européen (Digital Operational Resilience Act, applicable depuis 2025) imposant aux entités financières et à leurs prestataires TIC critiques cinq piliers de résilience opérationnelle numérique.",
+              "definition": "Règlement européen (Digital Operational Resilience Act, applicable depuis 2025) imposant aux entités financières et à leurs prestataires TIC critiques cinq piliers de résilience opérationnelle numérique.",
+              "category": "Conformité cyber",
+              "aliases": [
+                "DORA",
+                "Digital Operational Resilience Act"
+              ]
+            }
+          ],
+          "quiz": {
+            "slug": "quiz-dscg-ue05-p04-c02",
+            "title": "Quiz de validation — Chapitre 4.2",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dscg-ue05-p04-c02-001",
+                "order": 1,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "RTO vs RPO",
+                "prompt": "Quel indicateur mesure la quantité maximale de données qu'une entreprise accepte de perdre entre la dernière sauvegarde valide et l'instant d'un sinistre ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Le PUE"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Le TCO"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Le RPO (PDMA)"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Le RTO (DMIA)"
+                  }
+                ],
+                "answer": "C",
+                "explanation_correct": "Le RPO (Recovery Point Objective / Perte de Données Maximale Admissible) définit le point de reprise dans le temps.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-002",
+                "order": 2,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "PCA vs PRA",
+                "prompt": "Quelle affirmation distingue correctement le PCA du PRA ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Le PRA remplace le PCA dans les entreprises industrielles"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Le PCA ne concerne que les serveurs Cloud et le PRA les locaux"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Le PRA est obligatoire au titre du PCG et le PCA est facultatif"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Le PCA couvre la continuité globale des activités métier, dont le PRA constitue le volet de redémarrage informatique"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "Le PRA (Disaster Recovery Plan) est la déclinaison technique SI du Plan de Continuité d'Activité (PCA, ISO 22301).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-003",
+                "order": 3,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Règle 3-2-1-1-0",
+                "prompt": "Dans la règle de sauvegarde 3-2-1-1-0, que signifie le second chiffre « 1 » ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "1 heure maximum pour restaurer tous les serveurs"
+                  },
+                  {
+                    "key": "B",
+                    "label": "1 sauvegarde complète par an"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Au moins 1 copie hors ligne (air-gapped) ou immuable (WORM) protégée contre le chiffrement"
+                  },
+                  {
+                    "key": "D",
+                    "label": "1 seul administrateur autorisé à accéder au réseau"
+                  }
+                ],
+                "answer": "C",
+                "explanation_correct": "L'ajout du second « 1 » (copie hors ligne ou immuable) répond spécifiquement à la menace des rançongiciels ciblant les sauvegardes en ligne.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-004",
+                "order": 4,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Réplication vs Sauvegarde",
+                "prompt": "Une réplication synchrone en temps réel entre deux serveurs suffit à protéger une base comptable contre un rançongiciel.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "faux",
+                "explanation_correct": "La réplication synchrone recopie instantanément les fichiers chiffrés ou corrompus sur le second serveur ; seule une sauvegarde immuable et historisée protège.",
+                "distractor_explanations": {
+                  "vrai": "La réplication synchrone recopie instantanément les fichiers chiffrés ou corrompus sur le second serveur ; seule une sauvegarde immuable et historisée protège."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-005",
+                "order": 5,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Site de secours",
+                "prompt": "Quel type de site de secours (PRA) permet un RTO très court (quelques secondes à moins d'une heure) mais engendre le coût le plus élevé ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Archivage sur bandes LTO"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Site chaud (Hot site / Actif-Actif)"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Site froid (Cold site)"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Site tiède (Warm site)"
+                  }
+                ],
+                "answer": "B",
+                "explanation_correct": "Un site chaud maintient une infrastructure dupliquée et synchronisée en permanence, minimisant le RTO au prix d'un coût maximal.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-006",
+                "order": 6,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Directive NIS 2",
+                "prompt": "En cas d'incident cyber significatif, dans quel délai maximal une entité soumise à la directive NIS 2 doit-elle transmettre une alerte précoce au CSIRT (ANSSI) ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "1 mois"
+                  },
+                  {
+                    "key": "B",
+                    "label": "24 heures"
+                  },
+                  {
+                    "key": "C",
+                    "label": "72 heures"
+                  },
+                  {
+                    "key": "D",
+                    "label": "7 jours"
+                  }
+                ],
+                "answer": "B",
+                "explanation_correct": "NIS 2 impose une notification en trois temps : alerte précoce sous 24 h, notification d'incident sous 72 h et rapport final sous 1 mois.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-007",
+                "order": 7,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Règlement DORA",
+                "prompt": "Quel secteur est directement visé par le règlement européen DORA (applicable depuis janvier 2025) ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Exclusivement les éditeurs de jeux vidéo"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Uniquement les entreprises agricoles"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Le secteur financier européen (banques, assureurs, sociétés de gestion) et ses prestataires TIC critiques"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Uniquement les collectivités territoriales françaises"
+                  }
+                ],
+                "answer": "C",
+                "explanation_correct": "DORA (Digital Operational Resilience Act) harmonise la résilience opérationnelle numérique de tout le secteur financier européen et de ses fournisseurs TIC critiques.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-008",
+                "order": 8,
+                "difficulty": "entrainement",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Responsabilité des dirigeants NIS 2",
+                "prompt": "La directive NIS 2 engage la responsabilité directe des organes de direction, qui doivent approuver les mesures de cybersécurité et suivre une formation dédiée.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "NIS 2 fait de la cybersécurité un sujet de gouvernance au plus haut niveau, avec responsabilité directe des dirigeants et obligation de formation.",
+                "distractor_explanations": {
+                  "faux": "NIS 2 fait de la cybersécurité un sujet de gouvernance au plus haut niveau, avec responsabilité directe des dirigeants et obligation de formation."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-009",
+                "order": 9,
+                "difficulty": "entrainement",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Indisponibilité maximale SLA",
+                "prompt": "Un contrat Cloud garantit un taux de disponibilité (SLA) de 99,5 % sur une année de 8 760 heures. Calculez la durée maximale d'indisponibilité annuelle autorisée (en heures).",
+                "formula_config": {
+                  "formula": "heures * (1 - sla)",
+                  "variables": {
+                    "heures": 8760,
+                    "sla": 0.995
+                  },
+                  "unit": "heures",
+                  "tolerance": 0.1,
+                  "decimals": 1
+                },
+                "answer": 43.8,
+                "explanation_correct": "8 760 × (1 - 0,995) = 8 760 × 0,005 = 43,8 heures d'indisponibilité maximale par an."
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c02-010",
+                "order": 10,
+                "difficulty": "examen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Coût maximal d'indisponibilité",
+                "prompt": "Avec un SLA de 99,9 % (soit 8,76 heures d'indisponibilité maximale par an) et une perte de marge horaire de 1 500 EUR/h, calculez l'exposition financière annuelle maximale en euros.",
+                "formula_config": {
+                  "formula": "heures * (1 - sla) * cout_h",
+                  "variables": {
+                    "heures": 8760,
+                    "sla": 0.999,
+                    "cout_h": 1500
+                  },
+                  "unit": "EUR",
+                  "tolerance": 1,
+                  "decimals": 0
+                },
+                "answer": 13140,
+                "explanation_correct": "8 760 × 0,001 × 1 500 = 8,76 × 1 500 = 13 140 EUR/an."
+              }
+            ]
+          }
+        },
+        {
+          "slug": "dscg-ue05-p04-c03",
+          "code": "Chapitre 4.3",
+          "order": 3,
+          "title": "Numérique responsable, Green IT, PUE et Cas de synthèse Groupe Nova",
+          "duration_minutes": 110,
+          "updated_at": "2026-12-05",
+          "source_reference": "BO MESR n° 32 du 28/08/2025 (DSCG UE 5, Partie 4), ISO/IEC 27001/27002/22301, ANSSI EBIOS RM, Directive NIS 2 (UE 2022/2555), Règlement DORA (UE 2022/2554), Loi REEN (2021), RGESN, CSRD.",
+          "introduction": {
+            "position_dans_ue": "Partie 4 / Chapitre 4.3 — Empreinte environnementale du numérique, Green IT vs IT for Green, loi REEN, éco-conception et synthèse transversale UE 5",
+            "objectives": [
+              "Analyser l'empreinte environnementale du numérique (ACV, poids prépondérant de la fabrication des terminaux, consommation des datacenters et réseaux)",
+              "Distinguer Green IT (sobriété, allongement de durée de vie, PUE, éco-conception RGESN) et IT for Green (décarbonation des métiers par le SI)",
+              "Calculer et interpréter l'indicateur PUE (Power Usage Effectiveness) d'un datacenter ainsi que l'empreinte carbone d'un parc informatique",
+              "Résoudre un cas de synthèse complet DSCG UE 5 articulant cybersécurité, continuité d'activité (RTO/RPO/NIS 2) et numérique responsable"
+            ],
+            "prerequisites": [
+              "Cybersécurité, cryptographie et EBIOS RM (Ch. 4.1)",
+              "Continuité d'activité, sauvegarde 3-2-1-1-0 et NIS 2 / DORA (Ch. 4.2)"
+            ],
+            "utilite_pratique_et_examen": "Le programme 2025 du DSCG UE 5 intègre pleinement la dimension environnementale et sociétale des systèmes d'information, en résonance directe avec la directive CSRD (reporting de durabilité). Le secteur numérique représente aujourd'hui environ 3 à 4 % des émissions mondiales de gaz à effet de serre (et environ 2,5 % en France, selon l'étude ADEME-ARCEP) avec une croissance rapide portée par le streaming, le Cloud et l'IA générative. Le manager du SI doit donc maîtriser deux démarches complémentaires : le {{terme:green-it-sobriete-numerique}} (réduire l'empreinte propre du SI, notamment via la mesure du {{terme:indicateur-pue-datacenter}} et l'{{terme:ecoconception-numerique-rgesn}}, encadrée par la {{terme:loi-reen-empreinte-numerique}}) et l'{{terme:it-for-green-decarbonation}} (mettre le SI au service de la transition écologique des métiers).",
+            "plan": [
+              "1. Empreinte du numérique (ACV) : Green IT vs IT for Green",
+              "2. Efficacité des datacenters (PUE, WUE) et cadre réglementaire (Loi REEN, CSRD)",
+              "3. Cas de synthèse transversal UE 5 — Crise cyber, résilience et numérique responsable chez Groupe Nova"
+            ],
+            "duree_indicative": "1h50"
+          },
+          "course": {
+            "introduction": "Le programme 2025 du DSCG UE 5 intègre pleinement la dimension environnementale et sociétale des systèmes d'information, en résonance directe avec la directive CSRD (reporting de durabilité). Le secteur numérique représente aujourd'hui environ 3 à 4 % des émissions mondiales de gaz à effet de serre (et environ 2,5 % en France, selon l'étude ADEME-ARCEP) avec une croissance rapide portée par le streaming, le Cloud et l'IA générative. Le manager du SI doit donc maîtriser deux démarches complémentaires : le {{terme:green-it-sobriete-numerique}} (réduire l'empreinte propre du SI, notamment via la mesure du {{terme:indicateur-pue-datacenter}} et l'{{terme:ecoconception-numerique-rgesn}}, encadrée par la {{terme:loi-reen-empreinte-numerique}}) et l'{{terme:it-for-green-decarbonation}} (mettre le SI au service de la transition écologique des métiers).",
+            "sections": [
+              {
+                "id": "sec-4-3-1",
+                "order": 1,
+                "title": "Empreinte du numérique (ACV) : Green IT vs IT for Green",
+                "explanation": "L'Analyse de Cycle de Vie (ACV) d'un système d'information évalue ses impacts de l'extraction des minerais (terres rares, métaux critiques) jusqu'à la fin de vie (DEEE — Déchets d'Équipements Électriques et Électroniques), en passant par la fabrication, le transport et l'utilisation. Un constat majeur ressort des études ADEME-ARCEP : en France (où l'électricité est fortement décarbonée), environ 75 à 80 % de l'empreinte carbone du numérique provient de la phase de fabrication des équipements — et les terminaux utilisateurs (ordinateurs portables, smartphones, écrans) pèsent pour les deux tiers à trois quarts de l'impact total, loin devant les datacenters (15 à 20 %) et les réseaux (5 à 15 %).\n\nCe diagnostic oriente directement les priorités du {{terme:green-it-sobriete-numerique}} (ou IT durable, qui vise à réduire l'empreinte écologique du SI lui-même) :\n1. Allonger la durée de vie des équipements (passer le renouvellement d'un PC portable de 3 ans à 5 ou 6 ans réduit son empreinte annuelle amortie de 40 à 50 %), privilégier le matériel reconditionné, réparable (indice de réparabilité/durabilité) et recycler les DEEE via des filières certifiées ;\n2. Rationaliser le parc (éviter la multiplication des écrans et smartphones, supprimer les serveurs « zombies » sous-utilisés grâce à la virtualisation et au FinOps/GreenOps) ;\n3. Pratiquer l'{{terme:ecoconception-numerique-rgesn}} des applications et sites web (Référentiel Général d'Écoconception de Services Numériques — RGESN) : limiter le poids des pages, éviter l'obsolescence logicielle (ne pas forcer le renouvellement matériel par des mises à jour trop lourdes), optimiser les requêtes IA et nettoyer les données obsolètes (dark data).\n\nÀ l'inverse, l'{{terme:it-for-green-decarbonation}} (ou Green by IT) consiste à utiliser les technologies numériques pour réduire l'empreinte environnementale des autres secteurs d'activité : optimisation des tournées logistiques par algorithme, pilotage énergétique des bâtiments (GTB / capteurs IoT), visioconférence remplaçant des déplacements aériens, traçabilité carbone (bilan GES, passeport produit numérique). Attention toutefois à l'effet rebond (paradoxe de Jevons) : un gain d'efficacité unitaire peut stimuler une hausse des usages qui annule tout ou partie de l'économie attendue.",
+                "table": {
+                  "title": "Green IT vs IT for Green — Articulation stratégique",
+                  "headers": [
+                    "Dimension",
+                    "Green IT (Informatique durable)",
+                    "IT for Green (Green by IT)"
+                  ],
+                  "rows": [
+                    [
+                      "Objectif",
+                      "Réduire l'empreinte environnementale propre du SI",
+                      "Utiliser le SI pour décarboner les processus métier"
+                    ],
+                    [
+                      "Leviers clés",
+                      "Allongement durée de vie, reconditionné, PUE, RGESN, FinOps/GreenOps",
+                      "Optimisation logistique, smart building, télétravail, bilan carbone automatisé"
+                    ],
+                    [
+                      "Indicateurs",
+                      "kgCO2e/poste/an, PUE, taux de reconditionné, poids des pages web",
+                      "tCO2e évitées (scope 1/2/3), kWh économisés sur les sites industriels"
+                    ],
+                    [
+                      "Risque principal",
+                      "Obsolescence logicielle forçant le rachat matériel",
+                      "Effet rebond (hausse des volumes annulée par la facilité d'usage)"
+                    ]
+                  ]
+                },
+                "examples": [
+                  {
+                    "title": "Impact carbone de l'allongement de la durée de vie du parc PC chez Groupe Nova",
+                    "context": "Groupe Nova dispose de 185 PC portables dont la fabrication émet 300 kgCO2e par machine et l'usage en France 15 kgCO2e/an. Le renouvellement actuel a lieu tous les 3 ans.",
+                    "analysis": "Sur 3 ans, l'empreinte annuelle par poste est de (300 / 3) + 15 = 115 kgCO2e/an, soit 21 275 kgCO2e/an pour le parc. En allongeant la durée de vie à 5 ans (via ajout de RAM/SSD et garantie étendue), l'empreinte tombe à (300 / 5) + 15 = 75 kgCO2e/an, soit 13 875 kgCO2e/an — une économie immédiate de 7 400 kgCO2e/an (-34,8 %) et une réduction majeure du TCO."
+                  }
+                ],
+                "pitfalls": [
+                  "Se focaliser uniquement sur la suppression des courriels anciens (impact marginal) en oubliant le levier n° 1 : l'allongement de la durée de vie des terminaux et la lutte contre le suréquipement.",
+                  "Oublier l'effet rebond lors d'un projet IT for Green ou d'IA générative (une requête d'IA générative consomme nettement plus d'électricité et d'eau de refroidissement qu'une recherche web classique)."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c01",
+                  "dscg-ue05-p04-c02"
+                ]
+              },
+              {
+                "id": "sec-4-3-2",
+                "order": 2,
+                "title": "Efficacité des datacenters (PUE, WUE) et cadre réglementaire (Loi REEN, CSRD)",
+                "explanation": "Pour mesurer l'efficacité énergétique d'un centre de données (datacenter), l'indicateur universel est le {{terme:indicateur-pue-datacenter}} (Power Usage Effectiveness), défini par le consortium The Green Grid :\nPUE = Énergie totale consommée par le datacenter / Énergie consommée par les équipements informatiques (IT).\nUn PUE théorique parfait vaut 1,0 (100 % de l'électricité alimente les serveurs, zéro perte en refroidissement, onduleurs ou éclairage). Un vieux datacenter d'entreprise sur site présente souvent un PUE compris entre 1,8 et 2,5, tandis qu'un datacenter moderne bien conçu (confinement d'allées froides/chaudes, free cooling, récupération de chaleur fatale) atteint un PUE de 1,15 à 1,30. Il se complète désormais par le WUE (Water Usage Effectiveness, litres d'eau par kWh IT) et le CUE (Carbon Usage Effectiveness, kgCO2e par kWh IT).\n\nSur le plan réglementaire, la France s'est dotée dès 2021 de la {{terme:loi-reen-empreinte-numerique}} (Réduire l'Empreinte Environnementale du Numérique), qui impose la sensibilisation à la sobriété numérique, l'intégration de critères de réparabilité et de réemploi dans la commande publique, et une stratégie numérique responsable pour les collectivités de plus de 50 000 habitants. Au niveau européen, la directive CSRD (normes ESRS E1 Changement climatique et E5 Ressources et économie circulaire) oblige les entreprises concernées à intégrer les émissions de leur SI (y compris Scope 3 amont : fabrication du matériel et Cloud des fournisseurs) dans leur état de durabilité audité.",
+                "method_steps": [
+                  "Calculer le PUE du datacenter (ou demander au fournisseur Cloud son PUE, son WUE et son mix électrique).",
+                  "Intégrer l'empreinte SI dans le bilan carbone (Scope 2 pour l'électricité consommée sur site, Scope 3 pour la fabrication des terminaux et les services Cloud/SaaS).",
+                  "Déployer une démarche GreenOps couplée au FinOps : éteindre les environnements de test/recette la nuit et le week-end, redimensionner les instances Cloud (right-sizing).",
+                  "Inscrire des clauses Numérique Responsable (indice de réparabilité, PUE cible, réversibilité, écoconception RGESN) dans tous les appels d'offres SI."
+                ],
+                "examples": [
+                  {
+                    "title": "Calcul et interprétation du PUE de la salle serveur de Groupe Nova vs SecuCloud",
+                    "context": "La salle serveur historique de Groupe Nova consomme 180 000 kWh/an au total, dont 90 000 kWh/an pour les serveurs IT. Le datacenter SecuCloud affiche un PUE contractuel de 1,25.",
+                    "analysis": "Le PUE de la salle interne est de 180 000 / 90 000 = 2,00 (la moitié de l'électricité est perdue en climatisation et onduleurs). En migrant les 90 000 kWh IT chez SecuCloud (PUE 1,25), l'énergie totale tombe à 90 000 × 1,25 = 112 500 kWh/an, soit une économie de 67 500 kWh/an (-37,5 %)."
+                  }
+                ],
+                "pitfalls": [
+                  "Croire qu'un PUE inférieur à 1 est possible : l'énergie totale inclut toujours l'énergie IT plus les pertes/refroidissement, donc le PUE est mathématiquement toujours supérieur ou égal à 1,0.",
+                  "Oublier que la migration vers le Cloud ne réduit les émissions que si elle s'accompagne d'une sobriété des ressources (FinOps/GreenOps) et d'un choix de région à mix électrique bas carbone (ex. France ou pays nordiques)."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c02"
+                ]
+              },
+              {
+                "id": "sec-4-3-3",
+                "order": 3,
+                "title": "Cas de synthèse transversal UE 5 — Crise cyber, résilience et numérique responsable chez Groupe Nova",
+                "explanation": "Ce cas de synthèse mobilise l'ensemble des compétences de la Partie 4 (et fait écho aux enjeux de gouvernance et d'audit SI des Parties 1 à 3) dans les conditions de l'épreuve du DSCG UE 5 :\n\nContexte : SA Groupe Nova (185 salariés, 42 M EUR de CA) vient de migrer son ERP vers l'hébergeur SecuCloud (datacenter France, PUE = 1,25, certifié ISO 27001). Lors d'un exercice de crise annuel piloté avec CyberNova, le comité de direction examine trois dossiers interdépendants :\n- Dossier 1 (Sécurité & EBIOS RM) : le prestataire d'infogérance accédait encore au VPN sans MFA avec un compte administrateur générique partagé. Le RSSI propose un socle Zero Trust (MFA + bastion PAM + EDR).\n- Dossier 2 (Continuité d'activité & NIS 2) : le BIA fixe un RTO de 4 heures et un RPO de 1 heure pour l'ERP comptable. La sauvegarde actuelle est quotidienne à 2 h 00 sur le même cluster SecuCloud. Un grand client européen soumis à NIS 2 exige désormais une notification d'incident sous 24 h et la preuve de tests de restauration semestriels.\n- Dossier 3 (Numérique responsable & CSRD) : dans le cadre de son reporting volontaire aligné CSRD, la DAF souhaite réduire de 30 % l'empreinte carbone annuelle du parc de 185 PC portables (actuellement renouvelés tous les 3 ans, 300 kgCO2e de fabrication + 15 kgCO2e/an d'usage) et mesurer le gain énergétique de la fermeture de l'ancienne salle serveur interne (PUE 2,00, 90 000 kWh IT/an).",
+                "case_study": {
+                  "title": "Synthèse des préconisations retenues par le comité de direction Groupe Nova",
+                  "scenario": "Le comité de direction attend une feuille de route intégrée sur 12 mois reliant cybersécurité, PRA et Green IT.",
+                  "analysis": "1) Sécurité : suppression immédiate du compte admin générique, comptes nominatifs + MFA + bastion PAM (traçabilité et Zero Trust), intégration dans le SMSI ISO 27001. 2) PRA : passage à des sauvegardes incrémentales horaires (RPO ≤ 1 h) avec copie immuable Object Lock sur un second site géographique (règle 3-2-1-1-0), bascule sur site tiède SecuCloud (RTO ≤ 4 h), procédure de notification graduée 24 h / 72 h / 1 mois conforme NIS 2 et tests semestriels documentés. 3) Numérique responsable : passage du renouvellement PC de 3 ans à 5 ans (-34,8 % d'empreinte, soit -7,4 tCO2e/an, objectif de -30 % dépassé) et fermeture de la salle interne au profit de SecuCloud PUE 1,25 (-67 500 kWh/an)."
+                },
+                "pitfalls": [
+                  "À l'examen du DSCG UE 5, traiter les dossiers sécurité, PRA et Green IT comme des silos indépendants : pensez toujours aux synergies (ex. : la rationalisation Cloud/FinOps réduit simultanément la surface d'attaque, les coûts et l'empreinte carbone)."
+                ],
+                "linked_chapters": [
+                  "dscg-ue05-p04-c01",
+                  "dscg-ue05-p04-c02"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "En France, environ {{secret:75 à 80 %}} de l'empreinte carbone du numérique provient de la {{secret:fabrication des équipements}} (principalement les terminaux).",
+              "Le {{secret:Green IT}} réduit l'empreinte propre du SI ; l'{{secret:IT for Green}} utilise le SI pour décarboner les autres activités métier.",
+              "Le levier n° 1 du Green IT en entreprise est {{secret:l'allongement de la durée de vie des terminaux}} (de 3 à 5–6 ans) et le recours au reconditionné.",
+              "Le {{secret:PUE}} (Power Usage Effectiveness) égale {{secret:Énergie totale datacenter / Énergie IT}} ; il est toujours supérieur ou égal à 1,0.",
+              "La {{secret:loi REEN}} (2021), le référentiel d'écoconception {{secret:RGESN}} et la directive {{secret:CSRD}} (Scope 3 SI) structurent la conformité numérique responsable."
+            ],
+            "rules_to_remember": [
+              "Empreinte carbone annuelle d'un terminal = (Émissions de fabrication / Durée de vie en années) + Émissions annuelles d'usage.",
+              "PUE = Énergie totale du datacenter / Énergie IT (plus il est proche de 1,0, meilleure est l'efficacité énergétique).",
+              "Toujours anticiper l'effet rebond (paradoxe de Jevons) lors de l'évaluation d'un projet IT for Green ou IA."
+            ],
+            "method_steps": [
+              "1. Réaliser un inventaire ACV du parc (terminaux, serveurs, Cloud) pour identifier les postes les plus émetteurs.",
+              "2. Actionner prioritairement l'allongement de durée de vie, le reconditionné et la rationalisation des équipements.",
+              "3. Optimiser l'hébergement (PUE ≤ 1,3, mix électrique bas carbone, GreenOps) et éco-concevoir les services (RGESN).",
+              "4. Intégrer les indicateurs SI (tCO2e, PUE, taux de réemploi) dans le reporting CSRD."
+            ],
+            "summary_table": {
+              "title": "Indicateurs clés du numérique responsable",
+              "headers": [
+                "Indicateur",
+                "Formule / Définition",
+                "Valeur cible / Repère"
+              ],
+              "rows": [
+                [
+                  "PUE",
+                  "{{secret:Énergie totale / Énergie IT}}",
+                  "1,15 à 1,30 (datacenter moderne) ; ≥ 1,0 toujours"
+                ],
+                [
+                  "WUE",
+                  "Volume d'eau consommé (L) / Énergie IT (kWh)",
+                  "Le plus bas possible (free cooling sans eau)"
+                ],
+                [
+                  "Durée de vie PC",
+                  "Âge moyen avant renouvellement",
+                  "{{secret:5 à 6 ans}} (vs 3 ans classiquement)"
+                ],
+                [
+                  "RGESN",
+                  "Référentiel Général d'Écoconception",
+                  "Critères de sobriété logicielle et web"
+                ]
+              ]
+            },
+            "common_confusions": [
+              "Green IT vs IT for Green : le premier réduit l'impact du SI lui-même, le second utilise le SI pour réduire l'impact des métiers.",
+              "Dématérialisation = zéro carbone : faux ! Le stockage massif de données, la vidéo et l'IA générative consomment matériel, électricité et eau."
+            ],
+            "exam_expectations": [
+              "Savoir calculer un PUE, une économie d'énergie liée à la migration vers un datacenter efficient et l'empreinte carbone amortie d'un parc informatique.",
+              "Savoir relier les enjeux Green IT aux obligations de reporting de durabilité (CSRD / Scope 3)."
+            ]
+          },
+          "memo": {
+            "title": "Mémo — Numérique Responsable, Green IT & PUE",
+            "usage_note": "Formules et ordres de grandeur essentiels pour les dossiers RSE/SI du DSCG UE 5.",
+            "formulas_or_rules": [
+              "PUE = Énergie totale consommée par le datacenter / Énergie consommée par les équipements IT (toujours ≥ 1,0)",
+              "Énergie totale datacenter = Énergie IT × PUE",
+              "Empreinte annuelle d'un parc = Nombre de postes × [(Fabrication / Durée de vie) + Usage annuel]"
+            ],
+            "procedures_checklists": [
+              "Plan Green IT en 5 actions : 1. Allonger durée de vie (5–6 ans) → 2. Acheter reconditionné/réparable → 3. Éco-concevoir (RGESN) → 4. Choisir datacenter PUE ≤ 1,3 bas carbone → 5. GreenOps (extinction nocturne / purge dark data)."
+            ],
+            "thresholds_deadlines": [
+              "Fabrication des terminaux = ~75 à 80 % de l'empreinte carbone du numérique en France (ADEME-ARCEP).",
+              "Numérique = ~3 à 4 % des émissions mondiales de GES (~2,5 % en France)."
+            ],
+            "decision_table": {
+              "title": "Priorisation des leviers de réduction d'empreinte SI",
+              "headers": [
+                "Levier",
+                "Impact carbone",
+                "Impact financier (TCO)",
+                "Priorité"
+              ],
+              "rows": [
+                [
+                  "Allonger durée de vie PC (3 → 5 ans)",
+                  "Très fort (-35 % à -45 %)",
+                  "Très favorable (CAPEX réduit)",
+                  "Priorité 1"
+                ],
+                [
+                  "Migration salle PUE 2,0 → Cloud PUE 1,25",
+                  "Fort (-37,5 % énergie)",
+                  "Favorable si FinOps",
+                  "Priorité 1"
+                ],
+                [
+                  "Écoconception (RGESN) + GreenOps",
+                  "Moyen à fort",
+                  "Favorable (moins de ressources)",
+                  "Priorité 2"
+                ],
+                [
+                  "Tri/suppression d'e-mails anciens",
+                  "Faible (pédagogique)",
+                  "Négligeable",
+                  "Complément"
+                ]
+              ]
+            }
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-dscg-ue05-p04-c03-g",
+              "title": "Exercice guidé — Calcul du PUE et des économies énergétiques lors d'une migration datacenter",
+              "enonce": "La salle serveur interne d'une PME consomme 210 000 kWh par an au total, dont 100 000 kWh pour les équipements IT. La DSI étudie une migration vers un datacenter colocalisé certifié ISO 27001 affichant un PUE garanti de 1,25 (pour la même charge IT de 100 000 kWh/an). Le prix de l'électricité est de 0,20 EUR/kWh. 1) Calculez le PUE actuel de la salle interne. 2) Calculez l'énergie totale consommée après migration, l'économie en kWh et l'économie financière annuelle.",
+              "hints": [
+                "Mobilisez la grille méthodologique du mémo et justifiez chaque étape."
+              ],
+              "expected_method": "Démarche structurée étape par étape conforme aux attentes du DSCG UE 5.",
+              "detailed_correction": "1. PUE actuel = 210 000 / 100 000 = 2,10 (performance médiocre : 1,10 kWh d'infrastructure dépensé pour chaque kWh IT). 2. Énergie totale après migration = 100 000 × 1,25 = 125 000 kWh/an. 3. Économie d'énergie = 210 000 - 125 000 = 85 000 kWh/an (soit -40,5 %). 4. Économie financière sur la facture électrique = 85 000 × 0,20 = 17 000 EUR/an. Synthèse : PUE actuel = 2,10 ; consommation cible = 125 000 kWh/an ; économie = 85 000 kWh/an soit 17 000 EUR/an."
+            },
+            "autonomous_exercise": {
+              "slug": "prac-dscg-ue05-p04-c03-a",
+              "title": "Exercice autonome — Bilan carbone d'un parc informatique et allongement de la durée de vie",
+              "enonce": "Une ETI exploite un parc de 200 ordinateurs portables. Chaque PC émet 300 kgCO2e lors de sa fabrication et 15 kgCO2e/an en phase d'utilisation. Actuellement renouvelés tous les 3 ans, la DSI propose d'allonger leur durée de vie à 5 ans. 1) Calculez l'empreinte carbone annuelle totale du parc (en kgCO2e) avant et après la mesure. 2) Calculez l'économie annuelle en kgCO2e et en pourcentage.",
+              "detailed_correction": "1. Avant (durée de vie 3 ans) : par PC = (300 / 3) + 15 = 115 kgCO2e/an. Pour 200 PC = 200 × 115 = 23 000 kgCO2e/an (23 tCO2e/an). 2. Après (durée de vie 5 ans) : par PC = (300 / 5) + 15 = 75 kgCO2e/an. Pour 200 PC = 200 × 75 = 15 000 kgCO2e/an (15 tCO2e/an). 3. Économie annuelle = 23 000 - 15 000 = 8 000 kgCO2e/an (8 tCO2e/an), soit une baisse de 8 000 / 23 000 = 34,78 %. Synthèse : Empreinte réduite de 23 000 à 15 000 kgCO2e/an, soit -8 000 kgCO2e/an (-34,8 %)."
+            },
+            "transversal_case": {
+              "slug": "prac-dscg-ue05-p04-c03-t",
+              "title": "Cas transversal — Feuille de route intégrée Sécurité, PRA et Numérique Responsable (type DSCG UE 5)",
+              "enonce": "Vous êtes consultant en gouvernance SI auprès de la DAF de Groupe Nova. L'entreprise prépare simultanément son reporting CSRD (volet SI) et sa mise en conformité contractuelle NIS 2 exigée par ses grands clients. Construisez une note de synthèse structurée en 3 axes (Cybersécurité/EBIOS RM, Résilience PRA/3-2-1-1-0, Numérique responsable/GreenOps) montrant comment ces trois chantiers se renforcent mutuellement plutôt que de s'opposer.",
+              "questions": [
+                "Analysez la situation et formulez des préconisations chiffrées et argumentées."
+              ],
+              "detailed_correction": "1. Axe Cybersécurité & gouvernance : déployer un SMSI ISO 27001 piloté par EBIOS RM, généraliser MFA et bastion PAM (Zero Trust), sensibiliser aux fraudes (FOVI, phishing) et encadrer les sous-traitants. 2. Axe Résilience & conformité NIS 2 : aligner les RTO/RPO par criticité métier, basculer vers des sauvegardes 3-2-1-1-0 immuables testées semestriellement, et formaliser la procédure de notification 24 h / 72 h / 1 mois. 3. Axe Numérique responsable : allonger la durée de vie des terminaux à 5 ans, migrer vers un datacenter PUE ≤ 1,3 bas carbone, purger les dark data et pratiquer le FinOps/GreenOps. 4. Synergies clés : (a) purger les données obsolètes réduit à la fois le stockage carbone (Green IT), les volumes à sauvegarder/restaurer (RTO plus court) et l'exposition en cas de fuite (RGPD/cyber) ; (b) rationaliser les serveurs réduit la surface d'attaque, les licences et la consommation électrique. Synthèse : Note en 3 axes démontrant la convergence entre sobriété numérique (purge, rationalisation), réduction de la surface d'attaque et accélération du PRA."
+            }
+          },
+          "glossary": [
+            {
+              "slug": "green-it-sobriete-numerique",
+              "term": "Green IT (Sobriété numérique)",
+              "simple_definition": "Démarche visant à réduire l'empreinte environnementale propre des systèmes d'information tout au long de leur cycle de vie (allongement de durée de vie, reconditionné, écoconception, datacenters efficients).",
+              "definition": "Démarche visant à réduire l'empreinte environnementale propre des systèmes d'information tout au long de leur cycle de vie (allongement de durée de vie, reconditionné, écoconception, datacenters efficients).",
+              "category": "Numérique responsable",
+              "aliases": [
+                "Green IT",
+                "Informatique durable",
+                "Sobriété numérique"
+              ]
+            },
+            {
+              "slug": "it-for-green-decarbonation",
+              "term": "IT for Green (Green by IT)",
+              "simple_definition": "Utilisation des technologies numériques comme levier pour réduire l'empreinte écologique des autres processus métier (optimisation logistique, pilotage énergétique, suivi carbone).",
+              "definition": "Utilisation des technologies numériques comme levier pour réduire l'empreinte écologique des autres processus métier (optimisation logistique, pilotage énergétique, suivi carbone).",
+              "category": "Numérique responsable",
+              "aliases": [
+                "IT for Green",
+                "Green by IT"
+              ]
+            },
+            {
+              "slug": "indicateur-pue-datacenter",
+              "term": "PUE (Power Usage Effectiveness)",
+              "simple_definition": "Indicateur d'efficacité énergétique d'un datacenter égal au ratio Énergie totale consommée / Énergie consommée par les équipements informatiques (toujours supérieur ou égal à 1,0).",
+              "definition": "Indicateur d'efficacité énergétique d'un datacenter égal au ratio Énergie totale consommée / Énergie consommée par les équipements informatiques (toujours supérieur ou égal à 1,0).",
+              "category": "Numérique responsable",
+              "aliases": [
+                "PUE",
+                "Power Usage Effectiveness"
+              ]
+            },
+            {
+              "slug": "ecoconception-numerique-rgesn",
+              "term": "Écoconception numérique (RGESN)",
+              "simple_definition": "Conception de logiciels et services numériques économes en ressources matérielles, bande passante et énergie, guidée en France par le Référentiel Général d'Écoconception de Services Numériques (RGESN).",
+              "definition": "Conception de logiciels et services numériques économes en ressources matérielles, bande passante et énergie, guidée en France par le Référentiel Général d'Écoconception de Services Numériques (RGESN).",
+              "category": "Numérique responsable",
+              "aliases": [
+                "RGESN",
+                "Écoconception logicielle"
+              ]
+            },
+            {
+              "slug": "loi-reen-empreinte-numerique",
+              "term": "Loi REEN",
+              "simple_definition": "Loi française du 15 novembre 2021 visant à réduire l'empreinte environnementale du numérique (sensibilisation, réemploi, lutte contre l'obsolescence, stratégies locales numériques responsables).",
+              "definition": "Loi française du 15 novembre 2021 visant à réduire l'empreinte environnementale du numérique (sensibilisation, réemploi, lutte contre l'obsolescence, stratégies locales numériques responsables).",
+              "category": "Numérique responsable",
+              "aliases": [
+                "REEN",
+                "Loi REEN 2021"
+              ]
+            }
+          ],
+          "quiz": {
+            "slug": "quiz-dscg-ue05-p04-c03",
+            "title": "Quiz de validation — Chapitre 4.3",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dscg-ue05-p04-c03-001",
+                "order": 1,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "ACV du numérique",
+                "prompt": "En France (mix électrique bas carbone), quelle phase du cycle de vie représente la plus grande part (75 à 80 %) de l'empreinte carbone du numérique ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "L'envoi de courriels sans pièce jointe"
+                  },
+                  {
+                    "key": "B",
+                    "label": "La consommation électrique des réseaux mobiles uniquement"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Le transport maritime des serveurs"
+                  },
+                  {
+                    "key": "D",
+                    "label": "La fabrication des équipements (principalement les terminaux utilisateurs)"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "Selon les études ADEME-ARCEP, la fabrication des équipements — surtout les terminaux (PC, smartphones, écrans) — représente 75 à 80 % de l'empreinte carbone en France.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-002",
+                "order": 2,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Green IT vs IT for Green",
+                "prompt": "Déployer un algorithme d'optimisation des tournées de livraison pour réduire la consommation de carburant des camions relève de :",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "L'IT for Green (Green by IT)"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Le Green IT pur"
+                  },
+                  {
+                    "key": "C",
+                    "label": "La règle 3-2-1-1-0"
+                  },
+                  {
+                    "key": "D",
+                    "label": "La norme ISO 27002"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "L'IT for Green mobilise le numérique pour réduire l'empreinte environnementale d'un processus métier (ici la logistique).",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-003",
+                "order": 3,
+                "difficulty": "decouverte",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Levier prioritaire Green IT",
+                "prompt": "Quel est le levier le plus efficace pour réduire rapidement l'empreinte carbone du parc informatique d'une entreprise ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Allonger la durée de vie des terminaux (ex. de 3 à 5–6 ans) et privilégier le reconditionné"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Supprimer les anciens courriels une fois par an"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Remplacer tous les PC tous les 18 mois par des modèles plus récents"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Passer en thème sombre sur les écrans LCD"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "La fabrication dominant l'empreinte carbone, amortir chaque terminal sur 5–6 ans au lieu de 3 ans réduit l'empreinte annuelle de 35 à 50 %.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-004",
+                "order": 4,
+                "difficulty": "decouverte",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "Valeur du PUE",
+                "prompt": "Un datacenter extrêmement performant peut afficher un PUE (Power Usage Effectiveness) inférieur à 1,0.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "faux",
+                "explanation_correct": "L'énergie totale consommée inclut l'énergie IT plus les équipements annexes (refroidissement, onduleurs) : le PUE est donc toujours ≥ 1,0.",
+                "distractor_explanations": {
+                  "vrai": "L'énergie totale consommée inclut l'énergie IT plus les équipements annexes (refroidissement, onduleurs) : le PUE est donc toujours ≥ 1,0."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-005",
+                "order": 5,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Effet rebond",
+                "prompt": "Qu'appelle-t-on « effet rebond » (ou paradoxe de Jevons) dans un projet numérique ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "La réplication d'une attaque cyber vers un prestataire"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Le transfert d'une charge de calcul vers un site de secours"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Le fait qu'un gain d'efficacité unitaire stimule la hausse des usages au point d'annuler tout ou partie des économies attendues"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Le redémarrage automatique d'un serveur après une coupure électrique"
+                  }
+                ],
+                "answer": "C",
+                "explanation_correct": "Par exemple, des écrans plus sobres incitent à acheter des dalles plus grandes, ou des réseaux 5G plus efficients stimulent le streaming haute définition.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-006",
+                "order": 6,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "RGESN",
+                "prompt": "À quoi correspond le référentiel français RGESN ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Règlement Général Européen de Sécurité Numérique"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Référentiel de Gestion des Écritures et Stocks Normalisés"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Registre Global des Entreprises Soumises à NIS 2"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Référentiel Général d'Écoconception de Services Numériques"
+                  }
+                ],
+                "answer": "D",
+                "explanation_correct": "Le RGESN (élaboré par la DINUM, l'ADEME et l'ARCEP) rassemble les critères d'écoconception applicables aux sites web et logiciels.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-007",
+                "order": 7,
+                "difficulty": "entrainement",
+                "type": "vrai_faux",
+                "timeout_seconds": 50,
+                "notion_tested": "CSRD et SI",
+                "prompt": "Dans le cadre de la directive CSRD, l'empreinte liée à la fabrication du parc informatique et aux services Cloud utilisés par l'entreprise relève principalement du Scope 3.",
+                "choices": [
+                  {
+                    "key": "vrai",
+                    "label": "Vrai"
+                  },
+                  {
+                    "key": "faux",
+                    "label": "Faux"
+                  }
+                ],
+                "answer": "vrai",
+                "explanation_correct": "Les émissions indirectes amont (fabrication des terminaux achetés, services Cloud/SaaS hébergés chez des tiers) sont comptabilisées en Scope 3.",
+                "distractor_explanations": {
+                  "faux": "Les émissions indirectes amont (fabrication des terminaux achetés, services Cloud/SaaS hébergés chez des tiers) sont comptabilisées en Scope 3."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-008",
+                "order": 8,
+                "difficulty": "entrainement",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Synergie Cyber / PRA / Green IT",
+                "prompt": "Pourquoi la purge régulière des données obsolètes (dark data) crée-t-elle une triple synergie dans le pilotage du SI ?",
+                "choices": [
+                  {
+                    "key": "A",
+                    "label": "Elle réduit l'empreinte stockage (Green IT), accélère les sauvegardes/restaurations (PRA) et limite les données exposées en cas de fuite (RGPD/Cyber)"
+                  },
+                  {
+                    "key": "B",
+                    "label": "Elle permet de se dispenser de toute sauvegarde hors ligne"
+                  },
+                  {
+                    "key": "C",
+                    "label": "Elle ramène le PUE du datacenter en dessous de 1,0"
+                  },
+                  {
+                    "key": "D",
+                    "label": "Elle supprime l'obligation de notification NIS 2"
+                  }
+                ],
+                "answer": "A",
+                "explanation_correct": "Moins de données inutiles = moins d'énergie/stockage, un RTO plus court lors des restaurations et une surface d'exposition RGPD réduite.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "C": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable.",
+                  "D": "Proposition inexacte au regard des normes de cybersécurité, de résilience opérationnelle et de numérique responsable."
+                }
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-009",
+                "order": 9,
+                "difficulty": "decouverte",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Calcul du PUE",
+                "prompt": "Une salle serveur consomme 210 000 kWh/an au total, dont 100 000 kWh/an pour les équipements informatiques (IT). Calculez son PUE.",
+                "formula_config": {
+                  "formula": "e_totale / e_it",
+                  "variables": {
+                    "e_totale": 210000,
+                    "e_it": 100000
+                  },
+                  "unit": "",
+                  "tolerance": 0.01,
+                  "decimals": 2
+                },
+                "answer": 2.1,
+                "explanation_correct": "PUE = Énergie totale / Énergie IT = 210 000 / 100 000 = 2,10."
+              },
+              {
+                "slug": "q-dscg-ue05-p04-c03-010",
+                "order": 10,
+                "difficulty": "entrainement",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Empreinte carbone annuelle d'un parc PC",
+                "prompt": "Un parc de 200 PC portables (fabrication : 300 kgCO2e/PC, usage : 15 kgCO2e/an/PC) est renouvelé tous les 5 ans. Calculez l'empreinte carbone annuelle totale du parc (en kgCO2e).",
+                "formula_config": {
+                  "formula": "nb_pc * ((fab / duree) + usage)",
+                  "variables": {
+                    "nb_pc": 200,
+                    "fab": 300,
+                    "duree": 5,
+                    "usage": 15
+                  },
+                  "unit": "kgCO2e",
+                  "tolerance": 1,
+                  "decimals": 0
+                },
+                "answer": 15000,
+                "explanation_correct": "Par PC : (300 / 5) + 15 = 75 kgCO2e/an ; pour 200 PC : 200 × 75 = 15 000 kgCO2e/an."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

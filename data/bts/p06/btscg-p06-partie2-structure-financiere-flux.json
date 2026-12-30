@@ -1,0 +1,1132 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P6 (Analyse de la situation financière, PCG 2025)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 6 — Analyse de la situation financière), PCG 2025, Recommandation OEC",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p06-analyse-situation-financiere",
+  "ue_code": "P6",
+  "ue_title": "Analyse de la situation financière",
+  "statut": "obligatoire",
+  "pole": "Finance",
+  "file_name": "btscg-p06-partie2-structure-financiere-flux.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, CA HT 2 400 000 €, IS, clôture au 31/12/2026)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration)"
+  },
+  "partie": {
+    "slug": "btscg-p06-p02",
+    "order": 2,
+    "title": "Partie 2 — Analyse de la structure financière et des flux",
+    "description": "Bilan fonctionnel (valeurs brutes, retraitements CBC/EENE/crédit-bail/ICNE, FRNG/BFR/TN), ratios de structure, de rotation (stocks, DSO, DPO) et de liquidité, et analyse dynamique par le tableau de financement du PCG et le Tableau de Flux de Trésorerie (TFT / Free Cash-Flow).",
+    "chapters": [
+      {
+        "slug": "btscg-p06-p02-c04",
+        "code": "Chapitre 4",
+        "title": "Le bilan fonctionnel : construction, retraitements et équilibre financier (FRNG, BFR, TN)",
+        "order": 4,
+        "duration_minutes": 90,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG 2025 (Bilan fonctionnel), Référentiel BTS CG P6",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 4 — Malgré un résultat net confortable de 122 000 € en 2026, la trésorerie bancaire de SAS Atelier Nova est tendue. Vous devez construire le bilan fonctionnel (avec retraitements des concours bancaires courants, des effets escomptés non échus et du crédit-bail) et analyser l'équilibre `FRNG - BFR = Trésorerie nette`.",
+          "objectives": [
+            "Construire un bilan fonctionnel en valeurs brutes en classant les postes par cycle (investissement/financement, exploitation, hors exploitation, trésorerie).",
+            "Effectuer les principaux retraitements fonctionnels (amortissements/dépréciations, CBC, EENE, crédit-bail, ICNE, CCA/PCA).",
+            "Calculer et interpréter le FRNG, le BFRE, le BFRHE, le BFR global et la Trésorerie nette."
+          ],
+          "prerequisites": [
+            "SIG, CAF et rentabilité (P6 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Le bilan fonctionnel (FRNG/BFR/TN), les délais de rotation et le tableau de flux de trésorerie sont des incontournables de l'épreuve E5.",
+          "plan": [
+            "1. Architecture et retraitements du bilan fonctionnel",
+            "2. Équilibre financier : FRNG, BFR et Trésorerie nette"
+          ],
+          "duree_indicative": "1h30"
+        },
+        "glossary": [
+          {
+            "slug": "frng-fonds-roulement-p06",
+            "term": "FRNG (Fonds de Roulement Net Global)",
+            "simple_definition": "Excédent des ressources stables sur les emplois stables (`RS - ES`), constituant la marge de sécurité financière dédiée au financement du BFR.",
+            "dcg_definition": "Excédent des ressources stables sur les emplois stables (`RS - ES`), constituant la marge de sécurité financière dédiée au financement du BFR.",
+            "example": "+270 000 € chez SAS Atelier Nova.",
+            "confusion_a_eviter": "Un FRNG positif ne garantit pas une trésorerie positive si le BFR est supérieur au FRNG."
+          },
+          {
+            "slug": "bfr-besoin-fonds-roulement-p06",
+            "term": "BFR (Besoin en Fonds de Roulement)",
+            "simple_definition": "Décalage de trésorerie né du cycle d'exploitation et hors exploitation (`(ACE - PCE) + (ACHE - PCHE)`), lié aux stocks, créances clients et dettes fournisseurs.",
+            "dcg_definition": "Décalage de trésorerie né du cycle d'exploitation et hors exploitation (`(ACE - PCE) + (ACHE - PCHE)`), lié aux stocks, créances clients et dettes fournisseurs.",
+            "example": "+295 000 € chez Atelier Nova (supérieur au FRNG -> trésorerie négative).",
+            "confusion_a_eviter": "Peut être négatif (ressource) dans la grande distribution ou la restauration."
+          },
+          {
+            "slug": "retraitement-eene-cbc-p06",
+            "term": "Retraitement des CBC et EENE",
+            "simple_definition": "Reclassement des concours bancaires courants (CBC) des dettes financières vers la trésorerie passive, et réintégration des effets escomptés non échus (EENE) en créances clients (ACE) et en trésorerie passive.",
+            "dcg_definition": "Reclassement des concours bancaires courants (CBC) des dettes financières vers la trésorerie passive, et réintégration des effets escomptés non échus (EENE) en créances clients (ACE) et en trésorerie passive.",
+            "example": "35 000 € de CBC + 25 000 € d'EENE = 60 000 € de trésorerie passive.",
+            "confusion_a_eviter": "Oublier l'EENE sous-estime artificiellement le BFR et le recours au financement bancaire à court terme."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Architecture et retraitements du bilan fonctionnel",
+              "level": "Débutant → Examen",
+              "explanation": "Le bilan fonctionnel est établi **avant répartition du résultat** et en **valeurs brutes** à l'actif :\n\n| Emplois (Actif en valeurs brutes) | Ressources (Passif) |\n| :--- | :--- |\n| **Emplois stables (ES)** : Immobilisations brutes (+ valeur d'origine du crédit-bail). | **Ressources stables (RS)** : Capitaux propres + **Amortissements et dépréciations d'actif** + Provisions + Dettes financières stables (hors CBC et ICNE ; + VNC du crédit-bail). |\n| **Actif circulant d'exploitation (ACE)** : Stocks bruts, créances clients brutes (+ **EENE**), avances versées, CCA d'exploitation. | **Passif circulant d'exploitation (PCE)** : Dettes fournisseurs, dettes fiscales et sociales (hors IS), avances reçues, PCA d'exploitation. |\n| **Actif circulant hors exploitation (ACHE)** : Créances diverses, VMP non liquides, capital souscrit appelé non versé. | **Passif circulant hors exploitation (PCHE)** : Dettes sur immobilisations, dette d'IS, **ICNE** sur emprunts. |\n| **Trésorerie active (TA)** : Disponibilités (512/530) + VMP très liquides. | **Trésorerie passive (TP)** : **Concours bancaires courants (CBC)** + soldes créditeurs de banque + **EENE**. |",
+              "method_steps": [
+                "Étape 1 : Appliquer les retraitements fonctionnels ou la structure du tableau de flux (1. Architecture et retraitements du bilan fonctionnel).",
+                "Étape 2 : Vérifier la relation fondamentale d'équilibre et rédiger le diagnostic financier."
+              ],
+              "pitfalls": [
+                "Laisser les concours bancaires courants (CBC) dans les dettes financières stables : les CBC sont des découverts à court terme qui doivent impérativement être reclassés en **Trésorerie passive** !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Équilibre financier : FRNG, BFR et Trésorerie nette",
+              "level": "Débutant → Examen",
+              "explanation": "- **Fonds de Roulement Net Global (`FRNG`)** = `Ressources stables - Emplois stables` (doit normalement être **positif** : les emplois durables sont financés par des ressources durables, laissant une marge de sécurité pour financer le cycle d'exploitation).\n- **Besoin en Fonds de Roulement (`BFR`)** = `BFRE (ACE - PCE) + BFRHE (ACHE - PCHE)`.\n  - Dans l'industrie/négoce B2B : `BFR > 0` (stocks + délais clients > délais fournisseurs -> besoin de financement).\n  - Dans la grande distribution : `BFR < 0` (clients paient comptant, fournisseurs payés à 60 j -> **ressource en fonds de roulement**).\n- **Trésorerie nette (`TN`)** :\n\n> **Relation fondamentale** : `TN = FRNG - BFR = Trésorerie active - Trésorerie passive`\n\nUne crise de trésorerie (`TN < 0`) survient lorsque le `FRNG` est insuffisant pour couvrir un `BFR` trop élevé (ex. croissance rapide non financée ou retards de paiement clients).",
+              "method_steps": [
+                "Étape 1 : Appliquer les retraitements fonctionnels ou la structure du tableau de flux (2. Équilibre financier : FRNG, BFR et Trésorerie nette).",
+                "Étape 2 : Vérifier la relation fondamentale d'équilibre et rédiger le diagnostic financier."
+              ],
+              "pitfalls": [
+                "Laisser les concours bancaires courants (CBC) dans les dettes financières stables : les CBC sont des découverts à court terme qui doivent impérativement être reclassés en **Trésorerie passive** !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Bilan fonctionnel : actif en valeurs BRUTES, amortissements et dépréciations cumulés ajoutés aux Ressources stables.",
+            "Retraitements clés : CBC en Trésorerie passive ; EENE ajoutés à la fois en ACE (clients) et en Trésorerie passive ; ICNE sur emprunts en PCHE ; crédit-bail (VO en ES, amort. cumulés en RS propres, VNC en dettes fin.).",
+            "`FRNG = RS - ES` ; `BFR = (ACE - PCE) + (ACHE - PCHE)` ; `TN = FRNG - BFR = TA - TP`."
+          ],
+          "common_pitfalls": [
+            "Laisser les concours bancaires courants (CBC) dans les dettes financières stables : les CBC sont des découverts à court terme qui doivent impérativement être reclassés en **Trésorerie passive** !",
+            "Oublier de reclasser les amortissements et dépréciations d'actif dans les Ressources stables (sinon Actif brut != Passif fonctionnel).",
+            "Oublier la double inscription des EENE (Effets Escomptés Non Échus) : `+ EENE` en ACE (créances clients) ET `+ EENE` en Trésorerie passive."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Bilan fonctionnel : actif en valeurs BRUTES, amortissements et dépréciations cumulés ajoutés aux Ressources stables.",
+            "Retraitements clés : CBC en Trésorerie passive ; EENE ajoutés à la fois en ACE (clients) et en Trésorerie passive ; ICNE sur emprunts en PCHE ; crédit-bail (VO en ES, amort. cumulés en RS propres, VNC en dettes fin.).",
+            "`FRNG = RS - ES` ; `BFR = (ACE - PCE) + (ACHE - PCHE)` ; `TN = FRNG - BFR = TA - TP`."
+          ],
+          "exam_tips": [
+            "Laisser les concours bancaires courants (CBC) dans les dettes financières stables : les CBC sont des découverts à court terme qui doivent impérativement être reclassés en **Trésorerie passive** !",
+            "Oublier de reclasser les amortissements et dépréciations d'actif dans les Ressources stables (sinon Actif brut != Passif fonctionnel).",
+            "Oublier la double inscription des EENE (Effets Escomptés Non Échus) : `+ EENE` en ACE (créances clients) ET `+ EENE` en Trésorerie passive."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p02-c04",
+          "title": "Quiz de validation — Le bilan fonctionnel : construction, retraitements et équilibre financier (FRNG, BFR, TN)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p02-c04-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Valorisation actif bilan fonctionnel",
+              "prompt": "À quelle valeur figurent les postes d'actif dans le bilan fonctionnel ?",
+              "choices": [
+                "A. En valeurs nettes comptables.",
+                "B. En valeurs brutes (les amortissements et dépréciations étant regroupés en ressources stables).",
+                "C. En valeurs de marché liquidatives.",
+                "D. En valeurs résiduelles fiscales."
+              ],
+              "answer": "B",
+              "explanation_correct": "Dans le bilan fonctionnel, tout l'actif est en valeurs brutes et le cumul des amortissements/dépréciations est ajouté aux ressources stables.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Relation FRNG / BFR / TN",
+              "prompt": "Quelle est la relation fondamentale de l'équilibre financier fonctionnel ?",
+              "choices": [
+                "A. TN = FRNG + BFR",
+                "B. TN = FRNG - BFR",
+                "C. BFR = FRNG + TN",
+                "D. FRNG = BFR - TN"
+              ],
+              "answer": "B",
+              "explanation_correct": "Trésorerie nette = FRNG - BFR (ce qui équivaut aussi à Trésorerie active - Trésorerie passive).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Reclassement des CBC",
+              "prompt": "Dans quelle masse du bilan fonctionnel reclasse-t-on les Concours Bancaires Courants (CBC) ?",
+              "choices": [
+                "A. Ressources stables.",
+                "B. Passif circulant d'exploitation.",
+                "C. Passif circulant hors exploitation.",
+                "D. Trésorerie passive."
+              ],
+              "answer": "D",
+              "explanation_correct": "Les CBC (découverts bancaires) sont des financements de trésorerie à très court terme reclassés en Trésorerie passive.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "B": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Retraitement des EENE",
+              "prompt": "Comment retraite-t-on les Effets Escomptés Non Échus (EENE) dans le bilan fonctionnel ?",
+              "choices": [
+                "A. + EENE en Emplois stables et + EENE en Ressources stables.",
+                "B. + EENE en Actif circulant d'exploitation (clients) et + EENE en Trésorerie passive.",
+                "C. - EENE en Créances clients et - EENE en Trésorerie active.",
+                "D. Ils ne font l'objet d'aucun retraitement."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'escompte étant un crédit de trésorerie garanti par des créances clients, on réintègre les EENE en ACE et en Trésorerie passive.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "BFR négatif grande distribution",
+              "prompt": "Dans la grande distribution alimentaire, le BFR est généralement négatif (il constitue une ressource de financement).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : les clients paient comptant, les stocks tournent très vite et les fournisseurs sont payés à 30–60 jours.",
+              "distractor_explanations": {
+                "Faux": "Oui : les clients paient comptant, les stocks tournent très vite et les fournisseurs sont payés à 30–60 jours."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Dette d'IS dans le BFR",
+              "prompt": "La dette d'impôt sur les sociétés (compte 444) est classée en Passif Circulant Hors Exploitation (PCHE).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, contrairement à la TVA et aux dettes sociales (PCE), la dette d'IS relève du hors exploitation (PCHE).",
+              "distractor_explanations": {
+                "Faux": "Oui, contrairement à la TVA et aux dettes sociales (PCE), la dette d'IS relève du hors exploitation (PCHE)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Impact crédit-bail sur FRNG",
+              "prompt": "Le retraitement du crédit-bail dans le bilan fonctionnel modifie le montant du FRNG.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "On ajoute la valeur d'origine en ES et exactement le même montant (amort. cumulés + VNC) en RS : le FRNG reste rigoureusement inchangé.",
+              "distractor_explanations": {
+                "Vrai": "On ajoute la valeur d'origine en ES et exactement le même montant (amort. cumulés + VNC) en RS : le FRNG reste rigoureusement inchangé."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul FRNG",
+              "prompt": "Ressources stables = 950 000 €, Emplois stables = 720 000 €. Calculez le FRNG (en €).",
+              "formula_config": {
+                "formula": "rs - es",
+                "variables": {
+                  "rs": 950000,
+                  "es": 720000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 230000.0,
+              "explanation_correct": "FRNG = 950 000 - 720 000 = +230 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul Trésorerie nette",
+              "prompt": "FRNG = 230 000 €, BFRE = 260 000 €, BFRHE = -10 000 €. Calculez la Trésorerie nette (en €).",
+              "formula_config": {
+                "formula": "frng - (bfre + bfrhe)",
+                "variables": {
+                  "frng": 230000,
+                  "bfre": 260000,
+                  "bfrhe": -10000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": -20000.0,
+              "explanation_correct": "BFR = 260 000 - 10 000 = 250 000 € ; TN = 230 000 - 250 000 = -20 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p02-c04-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Équilibre fonctionnel complet",
+              "prompt": "RS = 1 200 000 €, ES = 900 000 €, ACE = 480 000 €, PCE = 240 000 € (BFRHE = 0). Complétez FRNG, BFR et TN.",
+              "table_config": {
+                "title": "Agrégats du bilan fonctionnel (en €)",
+                "columns": [
+                  "Agrégat",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "FRNG (RS - ES)",
+                    "editable": true,
+                    "expected": 300000
+                  },
+                  {
+                    "label": "BFR (ACE - PCE)",
+                    "editable": true,
+                    "expected": 240000
+                  },
+                  {
+                    "label": "Trésorerie nette (FRNG - BFR)",
+                    "editable": true,
+                    "expected": 60000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 300000,
+                "row_1": 240000,
+                "row_2": 60000
+              },
+              "explanation_correct": "FRNG = 300 000 € ; BFR = 240 000 € ; TN = +60 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p02-c04-g",
+            "title": "Exercice 4.1 — Calcul du FRNG, BFR et TN (SAS Atelier Nova)",
+            "enonce": "Au 31/12/2026, le bilan fonctionnel d'Atelier Nova présente : Ressources stables = 1 420 000 €, Emplois stables = 1 150 000 €, ACE = 620 000 €, PCE = 310 000 €, ACHE = 40 000 €, PCHE = 55 000 €, Trésorerie active = 35 000 €, Trésorerie passive = 60 000 €. Calculez FRNG, BFRE, BFRHE, BFR et TN (par les deux formules).",
+            "expected_method": "Vérifier l'équilibre Actif brut = Passif fonctionnel et calculer les agrégats.",
+            "detailed_correction": "- **FRNG** = `1 420 000 - 1 150 000` = **+270 000 €**.\n- **BFRE** = `620 000 - 310 000` = **+310 000 €** ; **BFRHE** = `40 000 - 55 000` = **-15 000 €**.\n- **BFR global** = `310 000 - 15 000` = **+295 000 €**.\n- **Trésorerie nette** = `FRNG - BFR = 270 000 - 295 000` = **-25 000 €** (vérification : `TA - TP = 35 000 - 60 000 = -25 000 €`)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p02-c04-e",
+            "title": "Exercice 4.2 — Retraitement des EENE et des CBC",
+            "enonce": "Au bilan comptable d'Atelier Nova figurent : Emprunts et dettes auprès des établissements de crédit = 435 000 € (dont 35 000 € de CBC et 5 000 € d'ICNE) ; Créances clients brutes = 280 000 € ; Effets escomptés non échus (en annexe) = 25 000 €. Indiquez les montants fonctionnels des Dettes financières stables, des Créances clients (ACE), du PCHE (ICNE) et de la Trésorerie passive.",
+            "expected_method": "Poser les formules exactes (TTC vs HT) et commenter l'évolution.",
+            "detailed_correction": "- **Dettes financières stables** = `435 000 - 35 000 - 5 000` = **395 000 €**.\n- **Créances clients (ACE)** = `280 000 + 25 000 (EENE)` = **305 000 €**.\n- **PCHE (ICNE)** = **5 000 €**.\n- **Trésorerie passive** = `35 000 (CBC) + 25 000 (EENE)` = **60 000 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p02-c04-t",
+            "title": "Exercice 4.3 — Retraitement du crédit-bail",
+            "enonce": "Atelier Nova utilise une machine en crédit-bail d'une valeur d'origine de 100 000 €, qui aurait été amortie de 40 000 € au 31/12/2026. Comment l'intégrer au bilan fonctionnel ?",
+            "questions": [
+              "Analyser la structure et les flux et proposer des leviers d'amélioration de la trésorerie."
+            ],
+            "detailed_correction": "- **Emplois stables** : `+100 000 €` (valeur d'origine).\n- **Ressources stables** : `+40 000 €` en ressources propres (amortissements cumulés) et `+60 000 €` en dettes financières stables (VNC). Total Actif = +100 000 €, Total Passif = +100 000 € -> **FRNG inchangé** !"
+          }
+        }
+      },
+      {
+        "slug": "btscg-p06-p02-c05",
+        "code": "Chapitre 5",
+        "title": "Analyse par les ratios de structure, de rotation (clients, fournisseurs, stocks) et de liquidité",
+        "order": 5,
+        "duration_minutes": 75,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code de commerce (art. L. 441-10 délais de paiement LME), Référentiel BTS CG P6",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 5 — Pour expliquer pourquoi le BFRE de SAS Atelier Nova a bondi de 60 000 € en 2026, vous devez calculer ses délais moyens de rotation (stocks, créances clients en jours de CA TTC, dettes fournisseurs en jours d'achats TTC) ainsi que ses ratios d'autonomie financière et de liquidité.",
+          "objectives": [
+            "Calculer et interpréter les ratios de structure financière (couverture des emplois stables, autonomie financière / gearing).",
+            "Calculer les délais de rotation des stocks, des créances clients (DSO) et des dettes fournisseurs (DPO) en respectant la cohérence HT / TTC.",
+            "Calculer les ratios de liquidité (générale, réduite, immédiate) et identifier les leviers d'action sur le BFR."
+          ],
+          "prerequisites": [
+            "SIG, CAF et rentabilité (P6 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Le bilan fonctionnel (FRNG/BFR/TN), les délais de rotation et le tableau de flux de trésorerie sont des incontournables de l'épreuve E5.",
+          "plan": [
+            "1. Ratios de structure et de liquidité",
+            "2. Ratios de rotation (explication du BFR, base 360 jours)"
+          ],
+          "duree_indicative": "1h15"
+        },
+        "glossary": [
+          {
+            "slug": "delai-clients-dso-p06",
+            "term": "Délai crédit clients (DSO)",
+            "simple_definition": "Nombre moyen de jours de chiffre d'affaires TTC que mettent les clients à régler leurs factures : `((Créances clients TTC + EENE - Avances) / CA TTC) × 360`.",
+            "dcg_definition": "Nombre moyen de jours de chiffre d'affaires TTC que mettent les clients à régler leurs factures : `((Créances clients TTC + EENE - Avances) / CA TTC) × 360`.",
+            "example": "55 jours chez Atelier Nova.",
+            "confusion_a_eviter": "Toujours utiliser le CA TTC au dénominateur."
+          },
+          {
+            "slug": "delai-fournisseurs-dpo-p06",
+            "term": "Délai crédit fournisseurs (DPO)",
+            "simple_definition": "Nombre moyen de jours d'achats TTC mis par l'entreprise pour régler ses fournisseurs : `((Dettes fournisseurs TTC - Avances) / Achats TTC) × 360`.",
+            "dcg_definition": "Nombre moyen de jours d'achats TTC mis par l'entreprise pour régler ses fournisseurs : `((Dettes fournisseurs TTC - Avances) / Achats TTC) × 360`.",
+            "example": "55 jours chez Atelier Nova.",
+            "confusion_a_eviter": "Un allongement du DPO réduit le BFR (mais ne doit pas dépasser les plafonds légaux LME)."
+          },
+          {
+            "slug": "autonomie-financiere-gearing-p06",
+            "term": "Ratio d'autonomie financière (Gearing)",
+            "simple_definition": "Rapport `Dettes financières / Capitaux propres` mesurant le poids de l'endettement par rapport aux fonds propres (norme bancaire <= 1).",
+            "dcg_definition": "Rapport `Dettes financières / Capitaux propres` mesurant le poids de l'endettement par rapport aux fonds propres (norme bancaire <= 1).",
+            "example": "0,50 chez Atelier Nova.",
+            "confusion_a_eviter": "Ne pas inclure les dettes d'exploitation (fournisseurs, fiscales/sociales) dans les dettes financières."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Ratios de structure et de liquidité",
+              "level": "Débutant → Examen",
+              "explanation": "| Ratio | Formule | Norme / Interprétation |\n| :--- | :--- | :--- |\n| **Couverture des emplois stables** | `Ressources stables / Emplois stables` | Doit être **> 1** (équivaut à `FRNG > 0`). |\n| **Autonomie financière (Endettement / Gearing)** | `Dettes financières / Capitaux propres` | Doit généralement être **<= 1** (les banquiers souhaitent que les associés apportent au moins autant que les prêteurs). |\n| **Liquidité générale** | `Actif circulant (y compris trésorerie) / Dettes à court terme` | Doit être **> 1** (capacité à honorer les dettes à moins d'un an). |\n| **Liquidité réduite** | `(Créances + Disponibilités) / Dettes à court terme` | Hors stocks (qui peuvent être longs à écouler). |",
+              "method_steps": [
+                "Étape 1 : Appliquer les retraitements fonctionnels ou la structure du tableau de flux (1. Ratios de structure et de liquidité).",
+                "Étape 2 : Vérifier la relation fondamentale d'équilibre et rédiger le diagnostic financier."
+              ],
+              "pitfalls": [
+                "Diviser les créances clients (qui sont TTC au bilan !) par le chiffre d'affaires HT : cela surestime le délai clients de 20 % !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Ratios de rotation (explication du BFR, base 360 jours)",
+              "level": "Débutant → Examen",
+              "explanation": "**Règle d'or de cohérence fiscale** : les créances clients et dettes fournisseurs étant comptabilisées **TTC** au bilan, il faut impérativement les diviser par un flux **TTC** ; les stocks étant comptabilisés **HT**, on les divise par un flux **HT** !\n\n- **Durée d'écoulement des stocks de marchandises** = `(Stock moyen HT / Coût d'achat des marchandises vendues HT) × 360`.\n- **Délai moyen crédit clients (DSO)** = `((Créances clients TTC + EENE - Avances clients) / Chiffre d'affaires TTC) × 360` (rappel LME : plafond légal **60 jours** date de facture ou 45 jours fin de mois).\n- **Délai moyen crédit fournisseurs (DPO)** = `((Dettes fournisseurs TTC - Avances fournisseurs) / Achats et charges externes TTC) × 360`.\n\n**Leviers pour réduire le BFR** : accélérer la rotation des stocks (flux tendus), réduire le DSO (relances clients, escompte de règlement, affacturage) et négocier le DPO fournisseurs (dans la limite légale LME).",
+              "method_steps": [
+                "Étape 1 : Appliquer les retraitements fonctionnels ou la structure du tableau de flux (2. Ratios de rotation (explication du BFR, base 360 jours)).",
+                "Étape 2 : Vérifier la relation fondamentale d'équilibre et rédiger le diagnostic financier."
+              ],
+              "pitfalls": [
+                "Diviser les créances clients (qui sont TTC au bilan !) par le chiffre d'affaires HT : cela surestime le délai clients de 20 % !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Cohérence HT/TTC impérative : Stocks HT / Flux HT ; Créances clients TTC / CA TTC ; Dettes fournisseurs TTC / Achats TTC.",
+            "Couverture des emplois stables (`RS / ES > 1`) ; Autonomie financière (`Dettes fin. / CP <= 1`) ; Liquidité générale (`Actif CT / Passif CT > 1`).",
+            "Le délai crédit clients (DSO) doit rester inférieur au délai fournisseurs (DPO) ou maîtrisé sous 60 jours (LME) pour éviter l'explosion du BFRE."
+          ],
+          "common_pitfalls": [
+            "Diviser les créances clients (qui sont TTC au bilan !) par le chiffre d'affaires HT : cela surestime le délai clients de 20 % !",
+            "Oublier d'ajouter les EENE aux créances clients dans le numérateur du délai clients.",
+            "Confondre le ratio `Dettes financières / CP` (qui doit être <= 1) et son inverse `CP / Dettes financières` (qui doit être >= 1)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Cohérence HT/TTC impérative : Stocks HT / Flux HT ; Créances clients TTC / CA TTC ; Dettes fournisseurs TTC / Achats TTC.",
+            "Couverture des emplois stables (`RS / ES > 1`) ; Autonomie financière (`Dettes fin. / CP <= 1`) ; Liquidité générale (`Actif CT / Passif CT > 1`).",
+            "Le délai crédit clients (DSO) doit rester inférieur au délai fournisseurs (DPO) ou maîtrisé sous 60 jours (LME) pour éviter l'explosion du BFRE."
+          ],
+          "exam_tips": [
+            "Diviser les créances clients (qui sont TTC au bilan !) par le chiffre d'affaires HT : cela surestime le délai clients de 20 % !",
+            "Oublier d'ajouter les EENE aux créances clients dans le numérateur du délai clients.",
+            "Confondre le ratio `Dettes financières / CP` (qui doit être <= 1) et son inverse `CP / Dettes financières` (qui doit être >= 1)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p02-c05",
+          "title": "Quiz de validation — Analyse par les ratios de structure, de rotation (clients, fournisseurs, stocks) et de liquidité",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p02-c05-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Dénominateur du DSO",
+              "prompt": "Pour calculer le délai moyen de paiement des clients (DSO), quel flux utilise-t-on au dénominateur ?",
+              "choices": [
+                "A. Le chiffre d'affaires HT.",
+                "B. Le chiffre d'affaires TTC.",
+                "C. Le résultat net.",
+                "D. L'EBE."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les créances clients au bilan étant TTC, le dénominateur doit impérativement être le CA TTC.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Norme couverture emplois stables",
+              "prompt": "Quelle valeur minimale doit atteindre le ratio de couverture des emplois stables (`RS / ES`) pour assurer l'équilibre financier ?",
+              "choices": [
+                "A. Supérieur à 0,5",
+                "B. Supérieur à 1",
+                "C. Inférieur à 1",
+                "D. Égal à 0"
+              ],
+              "answer": "B",
+              "explanation_correct": "RS / ES > 1 signifie que les ressources durables financent intégralement les emplois durables (`FRNG > 0`).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Impact réduction DSO sur le BFR",
+              "prompt": "Si une entreprise réussit à réduire son délai moyen de règlement clients de 60 jours à 40 jours, quel est l'effet sur son BFR et sa trésorerie ?",
+              "choices": [
+                "A. Le BFR augmente et la trésorerie baisse.",
+                "B. Le BFR diminue et la trésorerie s'améliore.",
+                "C. Aucun effet sur la trésorerie.",
+                "D. Le FRNG diminue."
+              ],
+              "answer": "B",
+              "explanation_correct": "Encaisser plus vite diminue les créances clients (ACE), donc réduit le BFRE et augmente immédiatement la trésorerie nette.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Ratio de liquidité réduite",
+              "prompt": "Quel élément est EXCLU du numérateur du ratio de liquidité réduite ?",
+              "choices": [
+                "A. Les disponibilités bancaires.",
+                "B. Les créances clients.",
+                "C. Les stocks.",
+                "D. Les valeurs mobilières de placement liquides."
+              ],
+              "answer": "C",
+              "explanation_correct": "La liquidité réduite exclut les stocks, jugés moins immédiatement transformables en liquidités.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "B": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Plafond légal LME",
+              "prompt": "En France (loi LME), le délai de paiement convenu entre professionnels ne peut dépasser 60 jours à compter de la date d'émission de la facture (ou 45 jours fin de mois).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, art. L. 441-10 du Code de commerce.",
+              "distractor_explanations": {
+                "Faux": "Oui, art. L. 441-10 du Code de commerce."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Délai de stockage HT",
+              "prompt": "Pour calculer la durée de rotation des stocks de marchandises, on utilise le coût d'achat des marchandises vendues HT (et non TTC).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, les stocks au bilan étant comptabilisés HT, le flux au dénominateur doit aussi être HT.",
+              "distractor_explanations": {
+                "Faux": "Oui, les stocks au bilan étant comptabilisés HT, le flux au dénominateur doit aussi être HT."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Ratio d'autonomie financière",
+              "prompt": "Un ratio `Dettes financières / Capitaux propres` égal à 0,40 traduit une forte autonomie financière.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : les dettes financières représentent moins de la moitié des capitaux propres (bien inférieur au seuil d'alerte de 1).",
+              "distractor_explanations": {
+                "Faux": "Oui : les dettes financières représentent moins de la moitié des capitaux propres (bien inférieur au seuil d'alerte de 1)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul DSO clients",
+              "prompt": "Créances clients TTC = 360 000 € (pas d'EENE), CA TTC = 2 160 000 €. Calculez le délai clients en jours (base 360 j).",
+              "formula_config": {
+                "formula": "(cl / ca) * 360",
+                "variables": {
+                  "cl": 360000,
+                  "ca": 2160000
+                },
+                "tolerance": 0.01,
+                "unit": "jours"
+              },
+              "answer": 60.0,
+              "explanation_correct": "(360 000 / 2 160 000) × 360 = 60 jours."
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul durée de stockage",
+              "prompt": "Stock moyen = 60 000 € HT, Coût d'achat des marchandises vendues = 480 000 € HT. Calculez la durée moyenne de stockage (en jours, base 360 j).",
+              "formula_config": {
+                "formula": "(sm / camv) * 360",
+                "variables": {
+                  "sm": 60000,
+                  "camv": 480000
+                },
+                "tolerance": 0.01,
+                "unit": "jours"
+              },
+              "answer": 45.0,
+              "explanation_correct": "(60 000 / 480 000) × 360 = 45 jours."
+            },
+            {
+              "slug": "q-btscg-p06-p02-c05-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Ratios de structure",
+              "prompt": "CP = 600 000 €, Dettes financières = 300 000 €, RS = 1 000 000 €, ES = 800 000 €. Calculez les ratios d'autonomie financière (D/CP) et de couverture des emplois stables (RS/ES).",
+              "table_config": {
+                "title": "Ratios de structure financière",
+                "columns": [
+                  "Ratio",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "Autonomie financière (Dettes fin. / CP)",
+                    "editable": true,
+                    "expected": 0.5
+                  },
+                  {
+                    "label": "Couverture des emplois stables (RS / ES)",
+                    "editable": true,
+                    "expected": 1.25
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 0.5,
+                "row_1": 1.25
+              },
+              "explanation_correct": "D/CP = 300 000 / 600 000 = 0,50 ; RS/ES = 1 000 000 / 800 000 = 1,25."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p02-c05-g",
+            "title": "Exercice 5.1 — Délais clients et fournisseurs (SAS Atelier Nova)",
+            "enonce": "En 2026, Atelier Nova réalise un CA HT de 2 400 000 € (TVA 20 % -> CA TTC = 2 880 000 €) et des achats/charges externes TTC de 1 440 000 €. Au bilan : créances clients = 415 000 €, EENE = 25 000 €, dettes fournisseurs = 220 000 €. Calculez le DSO et le DPO (base 360 j).",
+            "expected_method": "Vérifier l'équilibre Actif brut = Passif fonctionnel et calculer les agrégats.",
+            "detailed_correction": "- **Délai clients (DSO)** = `((415 000 + 25 000) / 2 880 000) × 360` = `(440 000 / 2 880 000) × 360` = **55,0 jours** (en hausse, proche du plafond LME de 60 j -> relances nécessaires).\n- **Délai fournisseurs (DPO)** = `(220 000 / 1 440 000) × 360` = **55,0 jours**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p02-c05-e",
+            "title": "Exercice 5.2 — Durée d'écoulement d'un stock de marchandises",
+            "enonce": "Stock initial = 80 000 € HT, Stock final = 100 000 € HT, Coût d'achat des marchandises vendues = 720 000 € HT. Calculez la durée moyenne de stockage (base 360 j).",
+            "expected_method": "Poser les formules exactes (TTC vs HT) et commenter l'évolution.",
+            "detailed_correction": "- Stock moyen = `(80 000 + 100 000) / 2` = **90 000 €**.\n- **Durée de stockage** = `(90 000 / 720 000) × 360` = **45 jours** (soit une rotation de `360 / 45 = 8 fois/an`)."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p02-c05-t",
+            "title": "Exercice 5.3 — Autonomie financière et couverture des emplois stables",
+            "enonce": "Capitaux propres = 800 000 €, Dettes financières = 400 000 €, Ressources stables = 1 420 000 €, Emplois stables = 1 150 000 €. Calculez les deux ratios de structure.",
+            "questions": [
+              "Analyser la structure et les flux et proposer des leviers d'amélioration de la trésorerie."
+            ],
+            "detailed_correction": "- **Autonomie financière (`D / CP`)** = `400 000 / 800 000` = **0,50** (<= 1 : bonne indépendance financière).\n- **Couverture des emplois stables (`RS / ES`)** = `1 420 000 / 1 150 000` = **1,23** (> 1 : structure équilibrée)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p06-p02-c06",
+        "code": "Chapitre 6",
+        "title": "Analyse dynamique par les tableaux de flux (tableau de financement du PCG et tableau de flux de trésorerie)",
+        "order": 6,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG 2025 (Tableau de financement), Recommandation OEC (Tableau de flux de trésorerie)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 6 — Pour comprendre exactement comment la trésorerie de SAS Atelier Nova est passée de +15 000 € fin 2025 à -25 000 € fin 2026 (soit une variation de -40 000 €), vous devez établir une analyse dynamique en flux : d'abord via le tableau de financement du PCG (`Delta FRNG - Delta BFR = Delta TN`), puis via le Tableau de Flux de Trésorerie (activité, investissement, financement).",
+          "objectives": [
+            "Comprendre l'apport de l'analyse dynamique par les flux par rapport à l'analyse statique du bilan.",
+            "Construire et interpréter les deux parties du tableau de financement du PCG (Tableau I : variation du FRNG ; Tableau II : variations du BFR et de la TN).",
+            "Construire et interpréter un Tableau de Flux de Trésorerie (FTA, FTI, FTF) et calculer le Free Cash-Flow."
+          ],
+          "prerequisites": [
+            "SIG, CAF et rentabilité (P6 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Le bilan fonctionnel (FRNG/BFR/TN), les délais de rotation et le tableau de flux de trésorerie sont des incontournables de l'épreuve E5.",
+          "plan": [
+            "1. Le Tableau de financement du PCG (variation du FRNG et de la TN)",
+            "2. Le Tableau de Flux de Trésorerie (TFT — approche OEC)"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "tableau-flux-tresorerie-tft-p06",
+            "term": "Tableau de Flux de Trésorerie (TFT)",
+            "simple_definition": "Document d'analyse dynamique expliquant la variation de trésorerie nette par trois flux : Activité (FTA), Investissement (FTI) et Financement (FTF).",
+            "dcg_definition": "Document d'analyse dynamique expliquant la variation de trésorerie nette par trois flux : Activité (FTA), Investissement (FTI) et Financement (FTF).",
+            "example": "FTA (+130 k€) + FTI (-222 k€) + FTF (+52 k€) = -40 k€.",
+            "confusion_a_eviter": "Ne pas y inclure les opérations sans flux monétaire (ex. incorporation de réserves au capital)."
+          },
+          {
+            "slug": "free-cash-flow-fcf-p06",
+            "term": "Free Cash-Flow (Flux de trésorerie disponible)",
+            "simple_definition": "Excédent de trésorerie dégagé par l'activité après financement des investissements nets (`FTA + FTI`), disponible pour rémunérer les prêteurs et les actionnaires.",
+            "dcg_definition": "Excédent de trésorerie dégagé par l'activité après financement des investissements nets (`FTA + FTI`), disponible pour rémunérer les prêteurs et les actionnaires.",
+            "example": "+60 000 € pour un FTA de 180 k€ et un FTI de -120 k€.",
+            "confusion_a_eviter": "Un Free Cash-Flow temporairement négatif n'est pas alarmant s'il reflète un gros investissement de croissance financé par emprunt."
+          },
+          {
+            "slug": "tableau-financement-pcg-p06",
+            "term": "Tableau de financement du PCG",
+            "simple_definition": "Tableau en deux parties expliquant l'évolution de la structure financière entre deux bilans : Tableau I (`Delta FRNG = Ressources durables - Emplois stables`) et Tableau II (`Delta FRNG - Delta BFR = Delta TN`).",
+            "dcg_definition": "Tableau en deux parties expliquant l'évolution de la structure financière entre deux bilans : Tableau I (`Delta FRNG = Ressources durables - Emplois stables`) et Tableau II (`Delta FRNG - Delta BFR = Delta TN`).",
+            "example": "Delta FRNG (+26 k€) - Delta BFR (+66 k€) = Delta TN (-40 k€).",
+            "confusion_a_eviter": "Les dividendes versés en N figurent en Emplois stables du Tableau I."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Le Tableau de financement du PCG (variation du FRNG et de la TN)",
+              "level": "Débutant → Examen",
+              "explanation": "Le tableau de financement explique le passage du bilan N-1 au bilan N en **deux volets** :\n- **Tableau I — Emplois et Ressources durables** :\n  - **Ressources durables** : CAF de l'exercice, cessions d'immobilisations, augmentation de capital en numéraire, nouveaux emprunts (dettes financières).\n  - **Emplois stables** : distributions de dividendes en N, acquisitions d'immobilisations, remboursements d'emprunts.\n  - **Solde** : `Ressources durables - Emplois stables = Variation du FRNG (Delta FRNG)`.\n- **Tableau II — Variation du BFR et de la Trésorerie** :\n  - Rappel des signes : une **hausse d'actif circulant** (stocks, clients) est un **Besoin (-)** ; une **hausse de passif circulant** (fournisseurs) est un **Dégagement (+)**.\n  - Vérification : `Delta FRNG - Delta BFR = Delta Trésorerie nette`.",
+              "method_steps": [
+                "Étape 1 : Appliquer les retraitements fonctionnels ou la structure du tableau de flux (1. Le Tableau de financement du PCG (variation du FRNG et de la TN)).",
+                "Étape 2 : Vérifier la relation fondamentale d'équilibre et rédiger le diagnostic financier."
+              ],
+              "pitfalls": [
+                "Inverser le signe de la variation du BFR dans le FTA : si le BFR AUGMENTE de +50 000 € (`Delta BFR = +50 000 €`), cela CONSOMME 50 000 € de trésorerie (`FTA = CAF - 50 000`) !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Le Tableau de Flux de Trésorerie (TFT — approche OEC)",
+              "level": "Débutant → Examen",
+              "explanation": "Privilégié par les analystes et banquiers, le **TFT** classe tous les flux de trésorerie en **trois fonctions** :\n\n| Flux du TFT | Composition | Diagnostic |\n| :--- | :--- | :--- |\n| **1. Flux net de trésorerie lié à l'activité (`FTA`)** | `CAF - Variation du BFR` (ou `ETE = EBE - Delta BFRE`, puis +/- autres flux encaissables/IS). | Doit être **nettement positif** : capacité du métier à générer du cash réel. |\n| **2. Flux net de trésorerie lié à l'investissement (`FTI`)** | `+ Cessions d'immobilisations (prix de cession) - Acquisitions d'immobilisations` | Généralement **négatif** en entreprise en croissance (investissements). |\n| **3. Flux net de trésorerie lié au financement (`FTF`)** | `+ Augmentation de capital + Nouveaux emprunts - Remboursements d'emprunts - Dividendes versés` | Explique comment l'entreprise finance ses investissements et rémunère ses apporteurs de capitaux. |\n\n> **Égalité fondamentale** : `FTA + FTI + FTF = Variation de la trésorerie nette (TN_N - TN_{N-1})`\n> **Free Cash-Flow (Flux de trésorerie disponible)** = `FTA + FTI` (cash restant après financement des investissements pour rembourser la dette ou verser des dividendes).",
+              "method_steps": [
+                "Étape 1 : Appliquer les retraitements fonctionnels ou la structure du tableau de flux (2. Le Tableau de Flux de Trésorerie (TFT — approche OEC)).",
+                "Étape 2 : Vérifier la relation fondamentale d'équilibre et rédiger le diagnostic financier."
+              ],
+              "pitfalls": [
+                "Inverser le signe de la variation du BFR dans le FTA : si le BFR AUGMENTE de +50 000 € (`Delta BFR = +50 000 €`), cela CONSOMME 50 000 € de trésorerie (`FTA = CAF - 50 000`) !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Tableau de financement PCG : Tableau I (`Ressources durables - Emplois stables = Delta FRNG`), Tableau II (`Delta FRNG - Delta BFR = Delta TN`).",
+            "Tableau de Flux de Trésorerie (TFT) : `FTA (CAF - Delta BFR) + FTI (Cessions - Acquisitions) + FTF (Capital + Emprunts - Remboursements - Dividendes) = Delta TN`.",
+            "Une augmentation du BFR consomme de la trésorerie (`- Delta BFR` dans le FTA) ; une baisse du BFR libère de la trésorerie.",
+            "Free Cash-Flow = `FTA + FTI` (flux de trésorerie généré par l'activité après paiement des investissements)."
+          ],
+          "common_pitfalls": [
+            "Inverser le signe de la variation du BFR dans le FTA : si le BFR AUGMENTE de +50 000 € (`Delta BFR = +50 000 €`), cela CONSOMME 50 000 € de trésorerie (`FTA = CAF - 50 000`) !",
+            "Classer les dividendes versés dans le flux d'activité (FTA) : les dividendes versés sont un flux de **financement (FTF)** (et un emploi stable dans le Tableau I du PCG).",
+            "Oublier de neutraliser les augmentations de capital par incorporation de réserves : elles ne génèrent aucun flux de trésorerie (exclus des tableaux de flux !)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Tableau de financement PCG : Tableau I (`Ressources durables - Emplois stables = Delta FRNG`), Tableau II (`Delta FRNG - Delta BFR = Delta TN`).",
+            "Tableau de Flux de Trésorerie (TFT) : `FTA (CAF - Delta BFR) + FTI (Cessions - Acquisitions) + FTF (Capital + Emprunts - Remboursements - Dividendes) = Delta TN`.",
+            "Une augmentation du BFR consomme de la trésorerie (`- Delta BFR` dans le FTA) ; une baisse du BFR libère de la trésorerie.",
+            "Free Cash-Flow = `FTA + FTI` (flux de trésorerie généré par l'activité après paiement des investissements)."
+          ],
+          "exam_tips": [
+            "Inverser le signe de la variation du BFR dans le FTA : si le BFR AUGMENTE de +50 000 € (`Delta BFR = +50 000 €`), cela CONSOMME 50 000 € de trésorerie (`FTA = CAF - 50 000`) !",
+            "Classer les dividendes versés dans le flux d'activité (FTA) : les dividendes versés sont un flux de **financement (FTF)** (et un emploi stable dans le Tableau I du PCG).",
+            "Oublier de neutraliser les augmentations de capital par incorporation de réserves : elles ne génèrent aucun flux de trésorerie (exclus des tableaux de flux !)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p02-c06",
+          "title": "Quiz de validation — Analyse dynamique par les tableaux de flux (tableau de financement du PCG et tableau de flux de trésorerie)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p02-c06-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Trois flux du TFT",
+              "prompt": "Quelles sont les trois catégories de flux du Tableau de Flux de Trésorerie (TFT) ?",
+              "choices": [
+                "A. Exploitation, Financier, Exceptionnel.",
+                "B. Activité, Investissement, Financement.",
+                "C. Stocks, Clients, Fournisseurs.",
+                "D. FRNG, BFR, Trésorerie."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le TFT ventile la variation de trésorerie en Flux d'Activité (FTA), Flux d'Investissement (FTI) et Flux de Financement (FTF).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Effet d'une hausse du BFR sur le FTA",
+              "prompt": "Dans le calcul du Flux de Trésorerie d'Activité (`FTA = CAF - Delta BFR`), quel est l'effet d'une AUGMENTATION du BFR de 40 000 € ?",
+              "choices": [
+                "A. Elle augmente le FTA de +40 000 €.",
+                "B. Elle diminue le FTA de -40 000 € (consommation de trésorerie).",
+                "C. Elle n'a aucun effet sur le FTA.",
+                "D. Elle s'inscrit en flux de financement."
+              ],
+              "answer": "B",
+              "explanation_correct": "Une hausse du BFR (plus de stocks/clients ou moins de dettes fournisseurs) immobilise du cash et réduit le FTA.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Classement des dividendes dans le TFT",
+              "prompt": "Dans quelle rubrique du TFT classe-t-on les dividendes versés aux associés au cours de l'exercice ?",
+              "choices": [
+                "A. Flux d'activité (FTA).",
+                "B. Flux d'investissement (FTI).",
+                "C. Flux de financement (FTF).",
+                "D. Ils sont exclus du TFT."
+              ],
+              "answer": "C",
+              "explanation_correct": "Les dividendes versés constituent une sortie de trésorerie liée au financement (rémunération des fonds propres).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "B": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Formule Free Cash-Flow",
+              "prompt": "Comment calcule-t-on le Free Cash-Flow (flux de trésorerie disponible) à partir du TFT ?",
+              "choices": [
+                "A. FTA + FTF",
+                "B. FTA + FTI",
+                "C. FTI + FTF",
+                "D. CAF + Emprunts nouveaux"
+              ],
+              "answer": "B",
+              "explanation_correct": "Free Cash-Flow = Flux d'activité (FTA) + Flux d'investissement (FTI, généralement négatif).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "C": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux).",
+                "D": "Proposition inexacte au regard des règles d'analyse financière (bilan fonctionnel et tableaux de flux)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-05",
+              "order": 5,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Incorporation de réserves au capital",
+              "prompt": "Une augmentation de capital par incorporation de réserves figure en flux positif dans le FTF du Tableau de Flux de Trésorerie.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "L'incorporation de réserves est un simple virement comptable au sein des capitaux propres sans aucun encaissement : elle est exclue du TFT.",
+              "distractor_explanations": {
+                "Vrai": "L'incorporation de réserves est un simple virement comptable au sein des capitaux propres sans aucun encaissement : elle est exclue du TFT."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Tableau I du tableau de financement",
+              "prompt": "Dans le Tableau I du tableau de financement du PCG, le solde `Ressources durables - Emplois stables` est égal à la variation du FRNG.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : Delta FRNG = Ressources durables - Emplois stables.",
+              "distractor_explanations": {
+                "Faux": "Oui : Delta FRNG = Ressources durables - Emplois stables."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Somme des flux du TFT",
+              "prompt": "La somme `FTA + FTI + FTF` doit toujours être exactement égale à `Trésorerie nette finale - Trésorerie nette initiale`.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, c'est la clé de bouclage absolue du TFT.",
+              "distractor_explanations": {
+                "Faux": "Oui, c'est la clé de bouclage absolue du TFT."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul FTA",
+              "prompt": "CAF = 150 000 €, BFR N-1 = 180 000 €, BFR N = 215 000 €. Calculez le Flux net de trésorerie d'activité (FTA, en €).",
+              "formula_config": {
+                "formula": "caf - (bfr1 - bfr0)",
+                "variables": {
+                  "caf": 150000,
+                  "bfr1": 215000,
+                  "bfr0": 180000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 115000.0,
+              "explanation_correct": "Delta BFR = +35 000 € ; FTA = 150 000 - 35 000 = +115 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul FTF",
+              "prompt": "Augmentation de capital en numéraire = 50 000 €, nouvel emprunt = 100 000 €, remboursements d'emprunts = 45 000 €, dividendes versés = 25 000 €. Calculez le FTF (en €).",
+              "formula_config": {
+                "formula": "cap + emp - remb - div",
+                "variables": {
+                  "cap": 50000,
+                  "emp": 100000,
+                  "remb": 45000,
+                  "div": 25000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 80000.0,
+              "explanation_correct": "FTF = 50 000 + 100 000 - 45 000 - 25 000 = +80 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p02-c06-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Synthèse TFT",
+              "prompt": "FTA = +140 000 €, FTI = -190 000 €, FTF = +30 000 €, Trésorerie initiale = +45 000 €. Calculez le Free Cash-Flow, Delta TN et la Trésorerie finale.",
+              "table_config": {
+                "title": "Bouclage du Tableau de Flux de Trésorerie (en €)",
+                "columns": [
+                  "Indicateur",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Free Cash-Flow (FTA + FTI)",
+                    "editable": true,
+                    "expected": -50000
+                  },
+                  {
+                    "label": "Variation de trésorerie nette (FTA + FTI + FTF)",
+                    "editable": true,
+                    "expected": -20000
+                  },
+                  {
+                    "label": "Trésorerie nette finale",
+                    "editable": true,
+                    "expected": 25000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": -50000,
+                "row_1": -20000,
+                "row_2": 25000
+              },
+              "explanation_correct": "FCF = 140 000 - 190 000 = -50 000 € ; Delta TN = -20 000 € ; TN finale = 45 000 - 20 000 = +25 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p02-c06-g",
+            "title": "Exercice 6.1 — Tableau de Flux de Trésorerie (SAS Atelier Nova)",
+            "enonce": "En 2026, Atelier Nova a : CAF = 196 000 €, hausse du BFR (`Delta BFR`) = +66 000 €, acquisitions d'immobilisations = 240 000 €, cessions d'immobilisations = 18 000 €, nouvel emprunt = 150 000 €, remboursements d'emprunts = 66 000 €, dividendes versés = 32 000 €. Trésorerie initiale = +15 000 €. Calculez FTA, FTI, FTF, Delta TN et Trésorerie finale.",
+            "expected_method": "Vérifier l'équilibre Actif brut = Passif fonctionnel et calculer les agrégats.",
+            "detailed_correction": "- **FTA (Activité)** = `196 000 - 66 000` = **+130 000 €**.\n- **FTI (Investissement)** = `18 000 - 240 000` = **-222 000 €**.\n- **FTF (Financement)** = `150 000 - 66 000 - 32 000` = **+52 000 €**.\n- **Variation de trésorerie (`Delta TN`)** = `130 000 - 222 000 + 52 000` = **-40 000 €**.\n- **Trésorerie finale** = `15 000 - 40 000` = **-25 000 €** (concordance exacte !)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p02-c06-e",
+            "title": "Exercice 6.2 — Tableau I du tableau de financement PCG",
+            "enonce": "À partir des mêmes données que l'exercice 6.1, calculez les Ressources durables, les Emplois stables et la Variation du FRNG (`Delta FRNG`), puis vérifiez `Delta FRNG - Delta BFR = Delta TN`.",
+            "expected_method": "Poser les formules exactes (TTC vs HT) et commenter l'évolution.",
+            "detailed_correction": "- **Ressources durables** = `196 000 (CAF) + 18 000 (cessions) + 150 000 (emprunt)` = **364 000 €**.\n- **Emplois stables** = `32 000 (dividendes) + 240 000 (acquisitions) + 66 000 (remboursements)` = **338 000 €**.\n- **Delta FRNG** = `364 000 - 338 000` = **+26 000 €**.\n- Vérification : `Delta FRNG (+26 000) - Delta BFR (+66 000)` = **-40 000 €** = `Delta TN` !"
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p02-c06-t",
+            "title": "Exercice 6.3 — Interprétation du Free Cash-Flow",
+            "enonce": "Une entreprise dégage un FTA de +180 000 € et un FTI de -120 000 €. Calculez son Free Cash-Flow et commentez.",
+            "questions": [
+              "Analyser la structure et les flux et proposer des leviers d'amélioration de la trésorerie."
+            ],
+            "detailed_correction": "`Free Cash-Flow = 180 000 - 120 000` = **+60 000 €** : l'activité autofinance intégralement les investissements de l'année et dégage un excédent de 60 000 € pour désendetter l'entreprise ou verser des dividendes."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p06-p02",
+      "title": "Cas de synthèse Partie 2 — Diagnostic fonctionnel, délais de rotation et TFT 2026 (SAS Atelier Nova)",
+      "duree_indicative": "50 min",
+      "contexte": "Au 31/12/2026, le bilan fonctionnel de **SAS Atelier Nova** affiche : RS = 1 300 000 €, ES = 1 020 000 €, ACE = 540 000 € (dont créances clients + EENE = 360 000 €), PCE = 220 000 € (dont fournisseurs = 180 000 €), BFRHE = 0 €. En 2026, CA TTC = 2 160 000 €, achats et charges externes TTC = 1 200 000 €. Données de flux 2026 : CAF = 180 000 €, hausse du BFR = +50 000 €, acquisitions d'immobilisations = 210 000 €, cessions = 10 000 €, nouvel emprunt = 100 000 €, remboursements d'emprunts = 50 000 €, dividendes versés = 30 000 €. Trésorerie initiale (fin 2025) = +10 000 €.",
+      "annexes": [],
+      "questions": [
+        "1. Calculez le FRNG, le BFR et la Trésorerie nette au 31/12/2026, ainsi que le ratio de couverture des emplois stables.",
+        "2. Calculez le délai clients (DSO) et le délai fournisseurs (DPO) en jours (base 360 j).",
+        "3. Établissez le Tableau de Flux de Trésorerie (FTA, FTI, FTF), vérifiez la trésorerie finale et formulez 2 recommandations."
+      ],
+      "detailed_correction": "1. **Équilibre fonctionnel 2026** :\n   - **FRNG** = `1 300 000 - 1 020 000` = **+280 000 €** (`RS/ES = 1,27 > 1`).\n   - **BFR** = `540 000 - 220 000` = **+320 000 €**.\n   - **Trésorerie nette** = `280 000 - 320 000` = **-40 000 €** (déséquilibre dû au BFR > FRNG).\n2. **Délais de rotation** :\n   - **DSO clients** = `(360 000 / 2 160 000) × 360` = **60,0 jours** (au plafond LME).\n   - **DPO fournisseurs** = `(180 000 / 1 200 000) × 360` = **54,0 jours**.\n3. **Tableau de Flux de Trésorerie (TFT)** :\n   - **FTA** = `180 000 - 50 000` = **+130 000 €**.\n   - **FTI** = `10 000 - 210 000` = **-200 000 €** (Free Cash-Flow = -70 000 €).\n   - **FTF** = `100 000 - 50 000 - 30 000` = **+20 000 €**.\n   - **Delta TN** = `130 000 - 200 000 + 20 000` = **-50 000 €** -> Trésorerie finale = `+10 000 - 50 000` = **-40 000 €** (bouclage exact !).\n   - **Recommandations** : (1) ramener le DSO clients de 60 j à 45 j (relances, acomptes à la commande) pour libérer ~90 000 € de cash ; (2) financer l'investissement de 210 k€ par un emprunt plus important afin de restaurer le FRNG."
+    }
+  }
+}

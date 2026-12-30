@@ -1,0 +1,1999 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "chef-de-projet"
+  ],
+  "module_slug": "mod-risques-qualite-projet",
+  "module_code": "Module PM6",
+  "module_title": "Gestion des risques, qualité projet & pilotage par la valeur acquise",
+  "statut": "obligatoire",
+  "pole": "Gestion de Projet & Gouvernance",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 12 magasins physiques + site web + app mobile, prestataire logistique externe NexaLogistics)",
+    "project_context": "Refonte de l'OMS (Order Management System) et synchronisation temps réel des stocks magasins/entrepôt (budget initial de référence BAC = 120 000 €, durée cible 6 mois, implication d'un intégrateur externe sous SLA).",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce — Sponsor, membre du CCB et décisionnaire des réserves de management)",
+      "Karim Benali (Responsable Relation Client & SAV — Suivi des incidents externes et qualité perçue)",
+      "Sophie Laurent (Directrice Administrative et Financière — Contrôle budgétaire, EVM et validation des réserves)",
+      "Thomas Girard (Lead Tech / Architecte SI — Évaluation technique des risques, SLA et dette qualité)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-risques-qualite-projet-c01",
+      "code": "Chapitre 1",
+      "title": "Management des risques : identification, cotation (P × I), EMV et réserves budgétaires",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "PMI PMBOK Guide (7e éd. & 6e éd. — Project Risk Management), norme ISO 31000:2018 (Management du risque — Lignes directrices), ISO 21502:2020 (Management de projet).",
+      "introduction": {
+        "position_dans_module": "Module Risques & Qualité Projet / Chapitre 1 — Un projet sans risque identifié n'est pas un projet sûr : c'est un projet aveugle. Apprendre à formuler un risque sans confusion, le coter objectivement (criticité brute vs résiduelle) et chiffrer une réserve budgétaire défendable devant la DAF.",
+        "objectives": [
+          "Distinguer un **risque** (événement incertain futur — menace ou opportunité) d'un **problème avéré** (*issue*) et le formuler selon la structure *Cause → Risque → Conséquence*.",
+          "Construire et hiérarchiser une **matrice Probabilité × Impact (`P × I`)** en distinguant criticité **brute** et criticité **résiduelle**.",
+          "Chiffrer l'exposition financière d'un risque par la **Valeur Monétaire Attendue (`EMV = P × I`)**.",
+          "Distinguer **réserve de contingence** (risques identifiés, dans la baseline du Chef de Projet) et **réserve de management** (imprévus inconnus, sous autorité du Sponsor)."
+        ],
+        "prerequisites": [
+          "Notions de base de cadrage projet (WBS, budget initial, triangle coût-délai-périmètre)."
+        ],
+        "utilite_pratique_et_metier": "Demander « +15 % de marge de sécurité au doigt mouillé » est presque systématiquement retoqué par une direction financière. Présenter un registre de risques chiffré en `EMV` transforme une demande arbitraire en provision rationnelle et pilotable.",
+        "plan": [
+          "1. Définition, formulation *Cause → Risque → Conséquence* et techniques d'identification",
+          "2. Analyse qualitative : matrice `P × I`, criticité brute vs résiduelle et risques secondaires",
+          "3. Analyse quantitative : `EMV` et distinction contingence vs réserve de management"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "risque-vs-probleme-metalangage",
+          "term": "Risque (menace / opportunité) vs Problème (*Issue*)",
+          "en": "Risk (Threat / Opportunity) vs Issue",
+          "simple_definition": "Un **risque** est un événement *incertain* qui ne s'est pas encore produit (probabilité entre 1 % et 99 %) ; dès qu'il survient (100 %), il devient un **problème avéré** (*issue*). En management de projet, un risque peut être négatif (**menace**) ou positif (**opportunité**).",
+          "technical_definition": "La norme ISO 31000 définit le risque comme *« l'effet de l'incertitude sur l'atteinte des objectifs »*. Pour éviter les libellés vagues (« retard API »), on utilise le métalangage **« À cause de [fait/cause actuelle], il existe un risque que [événement incertain], ce qui entraînerait [impact mesurable sur coût/délai/qualité] »**.",
+          "example": "**À cause de** la documentation partielle de l'API NexaLogistics, **il existe un risque que** l'intégration prenne 2 semaines supplémentaires, **ce qui entraînerait** un décalage de la MEP après le lancement commercial et `12 k€` de surcoût.",
+          "confusion_a_eviter": "Inscrire « Manque de serveur de pré-prod aujourd'hui » dans la liste des risques : si le serveur manque *déjà*, c'est un **problème (*issue*)** à traiter immédiatement, pas un risque futur."
+        },
+        {
+          "slug": "matrice-probabilite-impact",
+          "term": "Matrice `P × I`, criticité brute vs résiduelle",
+          "en": "Probability & Impact Matrix (Inherent vs Residual Risk)",
+          "simple_definition": "Tableau croisant la vraisemblance d'un risque (`P`, ex. 1 à 5) et la gravité de ses conséquences (`I`, ex. 1 à 5) pour classer les priorités (`Vert / Jaune / Rouge`) avant et après mesures de protection.",
+          "technical_definition": "**Criticité brute (inhérente)** = `P_brute × I_brut` (sans action préventive spécifique). **Criticité résiduelle** = `P_res × I_res` (une fois le plan d'atténuation appliqué). Les niveaux 1 à 5 doivent être **ancrés sur des seuils chiffrés explicites** propres au projet (ex. `I = 4` signifie « surcoût de 15 k€ à 40 k€ ou retard de 2 à 4 semaines ») afin d'éviter les notes subjectives.",
+          "example": "Un risque de fuite de données passe d'une criticité **brute** `4 × 5 = 20` (critique/rouge) à une criticité **résiduelle** `2 × 3 = 6` (modérée/jaune) après chiffrement, tests RBAC automatisés et audit — soit une baisse de score de **70 %** *(attention : l'échelle ordinale est conventionnelle, le score aide à classer mais ne remplace pas l'impact réel en euros)*.",
+          "confusion_a_eviter": "Noter la gravité d'un risque de 1 à 5 sans avoir défini la légende des paliers en euros/jours : un développeur et la DAF n'ont pas du tout la même notion de « fort impact »."
+        },
+        {
+          "slug": "valeur-monetaire-attendue-emv",
+          "term": "Valeur Monétaire Attendue (`EMV`)",
+          "en": "Expected Monetary Value (EMV)",
+          "simple_definition": "Coût (ou gain) moyen pondéré par la probabilité d'apparition : on multiplie simplement la probabilité du risque par son impact financier.",
+          "technical_definition": "$EMV = P \\times \\text{Impact}$ (négatif pour une menace, positif pour une opportunité). Sur un seul risque binaire, on ne paiera pas réellement l'`EMV` (on paiera `0 €` ou `40 000 €`), mais agrégée sur un **portefeuille de risques indépendants**, la somme des `EMV` fournit une estimation rationnelle et transparente de la réserve de contingence.",
+          "example": "Menace de retard prestataire : `P = 30 %`, pénalité/surcoût = `−40 000 €` → **`EMV = −12 000 €`**. Opportunité de remise anticipée : `P = 60 %`, économie = `+15 000 €` → **`EMV = +9 000 €`**.",
+          "confusion_a_eviter": "Sur un risque unique existentiel à faible probabilité mais impact fatal (ex. `P = 2 %`, amende `5 M€`, `EMV = 100 k€`), `100 k€` de réserve ne sauvent pas l'entreprise : on traite ce cas par **évitement ou transfert (assurance)**, pas uniquement par l'`EMV`."
+        },
+        {
+          "slug": "reserves-contingence-vs-management",
+          "term": "Réserve de contingence vs Réserve de management",
+          "en": "Contingency Reserve vs Management Reserve",
+          "simple_definition": "La **réserve de contingence** couvre les risques *identifiés* dans le registre (le Chef de Projet peut la mobiliser) ; la **réserve de management** couvre les imprévus *inconnus* (seul le Sponsor/Direction peut la débloquer).",
+          "technical_definition": "Dans le référentiel PMI : `Estimations des coûts d'activités + Réserve de contingence` (*known-unknowns*, souvent calibrée via la somme des `EMV`) = **Référence de base des coûts (`PMB` / `BAC`)**. On y ajoute la **Réserve de management** (*unknown-unknowns*, typiquement un forfait de 5 % à 15 % selon la maturité technologique) pour obtenir le **Budget total autorisé**.",
+          "example": "Base activités = `200 k€` + Contingence (`25 k€`) = **Baseline `225 k€`** (suivie en EVM) + Réserve de management (`20 k€`) = **Budget total `245 k€`**.",
+          "confusion_a_eviter": "Inclure la réserve de management dans le `BAC` suivi chaque mois par le Chef de Projet : son déblocage passe par une demande formelle auprès du Sponsor/CCB."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-risques-qualite-projet-c01",
+        "title": "Quiz de validation — Identification, Matrice P × I & EMV",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-rq-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Calcul de l'EMV d'une menace",
+            "prompt": "Une menace d'indisponibilité de l'API NexaLogistics pendant la migration a une probabilité estimée de **`30 %` (`0,30`)** et un impact financier de **`−40 000 €`**. Quelle est sa **Valeur Monétaire Attendue (`EMV`)** en euros (avec le signe négatif) ?",
+            "formula_config": {
+              "formula": "p * impact",
+              "variables": {
+                "p": 0.3,
+                "impact": -40000
+              },
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": -12000,
+            "explanation_correct": "`EMV = 0,30 × (−40 000 €) = −12 000 €`."
+          },
+          {
+            "slug": "q-rq-c01-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Dimensionnement de la réserve de contingence",
+            "prompt": "Le registre des risques recense 3 menaces indépendantes : `R1` (`P = 0,30`, coût `40 000 €`), `R2` (`P = 0,20`, coût `25 000 €`) et `R3` (`P = 0,10`, coût `80 000 €`). Quel montant de **réserve de contingence** (somme des valeurs absolues des EMV, en €) proposez-vous à la DAF ?",
+            "formula_config": {
+              "formula": "0.30 * 40000 + 0.20 * 25000 + 0.10 * 80000",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 25000,
+            "explanation_correct": "`12 000 + 5 000 + 8 000 = 25 000 €` de réserve de contingence justifiable ligne par ligne."
+          },
+          {
+            "slug": "q-rq-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Budget total autorisé (Base + Contingence + Management)",
+            "prompt": "L'estimation des tâches d'un projet est **`200 000 €`**. La réserve de contingence vaut **`25 000 €`** et la réserve de management est fixée à **`10 %` de l'estimation des tâches** (`20 000 €`). Quel est le **budget total autorisé** (en €) ?",
+            "formula_config": {
+              "formula": "200000 + 25000 + 200000 * 0.10",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 245000,
+            "explanation_correct": "Baseline (`BAC/PMB`) = `200 000 + 25 000 = 225 000 €`. Budget total = `225 000 + 20 000 = 245 000 €`."
+          },
+          {
+            "slug": "q-rq-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Réduction relative du score de criticité",
+            "prompt": "Un risque passe d'une criticité **brute** de `4 × 5 = 20` à une criticité **résiduelle** de `2 × 3 = 6` après mise en place de contrôles préventifs. Quel pourcentage de réduction du score de criticité cela représente-t-il (`(20 − 6) / 20 × 100`) ?",
+            "formula_config": {
+              "formula": "(20 - 6) / 20 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 70.0,
+            "explanation_correct": "`(20 − 6) / 20 × 100 = 14 / 20 × 100 = 70,0 %` (score ramené en zone modérée, à garder sous surveillance)."
+          },
+          {
+            "slug": "q-rq-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Risque vs Problème avéré",
+            "prompt": "Votre développeur backend vient de poser son arrêt maladie ce matin pour 3 semaines. Comment enregistrez-vous cet événement ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Comme un **problème avéré (*Issue*)** — l'événement s'est déjà réalisé (`P = 100 %`) et demande un plan d'action immédiat"
+              },
+              {
+                "key": "B",
+                "label": "Comme un risque futur de probabilité 20 %"
+              },
+              {
+                "key": "C",
+                "label": "Comme une opportunité commerciale"
+              },
+              {
+                "key": "D",
+                "label": "On ne le trace nulle part"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un risque réalisé quitte la section *Risques* pour passer dans le journal des *Problèmes (Issues)* (en revanche, le *retard éventuel de la MEP* qu'il pourrait provoquer reste un risque ou un impact à piloter).",
+            "distractor_explanations": {
+              "B": "L'arrêt maladie n'est plus incertain.",
+              "C": "Faux.",
+              "D": "Tout événement majeur impactant capacité ou délai doit être tracé."
+            }
+          },
+          {
+            "slug": "q-rq-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Formulation rigoureuse d'un risque",
+            "prompt": "Laquelle de ces 4 formulations respecte le métalangage **Cause → Risque → Conséquence** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "« À cause d'un unique expert connaissant l'ancien ERP, il existe un risque de blocage de la reprise de données en cas d'absence, entraînant jusqu'à 3 semaines de retard »"
+              },
+              {
+                "key": "B",
+                "label": "« Retard projet »"
+              },
+              {
+                "key": "C",
+                "label": "« L'ancien ERP est vieux »"
+              },
+              {
+                "key": "D",
+                "label": "« Problème d'équipe »"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Séparer la cause (fait observable), le risque (événement incertain) et la conséquence (impact mesurable) permet d'agir à la source (prévention) *et* sur l'impact (contingence).",
+            "distractor_explanations": {
+              "B": "N'énonce qu'une conséquence vague.",
+              "C": "N'énonce qu'un fait/constat actuel (la cause), pas l'événement incertain.",
+              "D": "Trop flou pour définir une action concrète."
+            }
+          },
+          {
+            "slug": "q-rq-c01-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Qui autorise la réserve de management ?",
+            "prompt": "Une réforme fiscale imprévisible (*unknown-unknown*, absente du registre des risques) impose 15 k€ de développements supplémentaires. Quelle réserve mobiliser et qui l'autorise ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **réserve de management**, sur approbation formelle du **Sponsor / Direction** (hors délégation directe du Chef de Projet)"
+              },
+              {
+                "key": "B",
+                "label": "La réserve de contingence sans en informer personne"
+              },
+              {
+                "key": "C",
+                "label": "Le budget de formation SAV sans accord"
+              },
+              {
+                "key": "D",
+                "label": "Le calcul de criticité résiduelle"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La réserve de management finance les imprévus *non identifiés* et se transfère vers la baseline après validation formelle.",
+            "distractor_explanations": {
+              "B": "La réserve de contingence couvre les risques *identifiés* dans le registre.",
+              "C": "Réallocation sauvage hors gouvernance.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-rq-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Un risque peut être positif (opportunité)",
+            "prompt": "Vrai ou Faux : Dans la norme ISO 31000 et le PMBOK, le terme « risque projet » englobe aussi bien les **menaces** (effets négatifs) que les **opportunités** (événements incertains à effet positif sur le coût, le délai ou la valeur).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Par exemple, la sortie anticipée d'un connecteur officiel gratuit chez un partenaire ou une remise volume fournisseur sont des opportunités à suivre dans le même registre.",
+            "distractor_explanations": {
+              "faux": "Contrairement au langage courant, le vocabulaire projet normalisé est symétrique (menaces + opportunités)."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Identifier et formuler un risque (sans le confondre avec un problème)",
+            "level": "Fondamentaux — ISO 31000",
+            "explanation": "L'identification des risques est une démarche **collective et continue** (pas un tableau rempli seul le jour 1 puis oublié). Utilisez quatre sources complémentaires : **atelier *pre-mortem*** (*« Imaginons que nous sommes dans 6 mois et que le projet a échoué : pourquoi ? »* — libère la parole bien mieux que « quels sont vos risques ? »), checklists par catégorie (**RBS — *Risk Breakdown Structure*** : Technique, Données, Externe/Prestataire, Organisationnel, Légal/RGPD, Financier), retours d'expérience (*lessons learned*) de projets passés, et revue des hypothèses fragiles.\n\n**Formulation normalisée (**{{terme:risque-vs-probleme-metalangage|Risque vs Problème}}**) :**\n> *« À cause de **[cause actuelle]**, il existe un risque que **[événement incertain]**, ce qui entraînerait **[impact mesurable]**. »*",
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Analyse qualitative : matrice `P × I` ancrée sur des seuils",
+            "level": "Essentiel — Priorisation",
+            "explanation": "Pour que la **{{terme:matrice-probabilite-impact|matrice `P × I`}}** soit objective, définissez d'abord l'échelle du projet (les seuils ci-dessous sont un gabarit illustratif pour un projet de ~120 k€ / 6 mois, à calibrer selon l'enjeu réel) :",
+            "table": {
+              "title": "Échelle indicative Probabilité × Impact (projet ~120 k€ / 6 mois)",
+              "headers": [
+                "Note",
+                "Probabilité (`P`)",
+                "Impact Coût",
+                "Impact Délai",
+                "Impact Qualité / Métier"
+              ],
+              "rows": [
+                [
+                  "**1**",
+                  "Très faible (< 10 %)",
+                  "< 2 k€",
+                  "< 2 jours",
+                  "Gêne cosmétique mineure"
+                ],
+                [
+                  "**2**",
+                  "Faible (10–25 %)",
+                  "2 à 6 k€",
+                  "2 à 5 jours",
+                  "Dégradation mineure avec contournement simple"
+                ],
+                [
+                  "**3**",
+                  "Modérée (25–50 %)",
+                  "6 à 15 k€",
+                  "1 à 2 semaines",
+                  "Fonction importante dégradée temporairement"
+                ],
+                [
+                  "**4**",
+                  "Forte (50–75 %)",
+                  "15 à 35 k€",
+                  "2 à 4 semaines",
+                  "Impact majeur client / chiffre d'affaires"
+                ],
+                [
+                  "**5**",
+                  "Très forte (> 75 %)",
+                  "> 35 k€",
+                  "> 1 mois",
+                  "Non-conformité légale, panne critique ou fuite RGPD"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Zones usuelles sur 25 : **`1–4` Vert** (surveiller), **`5–11` Jaune/Orange** (plan d'action suivi), **`12–25` Rouge** (critique, escalade COPIL obligatoire). Pensez à noter chaque risque **deux fois** : criticité **brute** (sans action) puis **résiduelle** (après action préventive)."
+            ],
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Analyse quantitative : `EMV` et structure des réserves budgétaires",
+            "level": "Financier — Dialogue DAF",
+            "explanation": "Pour les risques majeurs, calculez la **{{terme:valeur-monetaire-attendue-emv|Valeur Monétaire Attendue (`EMV = P × Impact`)}}** afin de bâtir un budget structuré distinguant **{{terme:reserves-contingence-vs-management|réserve de contingence et réserve de management}}** :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Empilement budgétaire PMI (exemple projet 200 k€)",
+              "code": "+------------------------------------------------------------+ 245 000 € (Budget total autorisé)\n|  Réserve de management (unknown-unknowns : 10 % = 20 k€)   | -> Débloquée par le SPONSOR\n+============================================================+ 225 000 € (Baseline coût / PMB / BAC)\n|  Réserve de contingence (known-unknowns : Σ EMV = 25 k€)   | -> Pilotée par le CHEF DE PROJET\n|    • R1 Retard API (30 % × 40 k€)          = 12 000 €      |\n|    • R2 Reprise données sales (20 % × 25k) =  5 000 €      |\n|    • R3 Indispo expert ERP (10 % × 80 k€)  =  8 000 €      |\n+------------------------------------------------------------+ 200 000 € (Estimation tâches WBS)\n|  Coût de base des lots de travaux (dev, infra, recette)    |\n+------------------------------------------------------------+       0 €"
+            },
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Un {{secret:risque}} est incertain (`1–99 %`, menace **ou** opportunité) ; réalisé (`100 %`), il devient un {{secret:problème (*issue*)}}.",
+          "Toujours formuler un risque en 3 temps : {{secret:Cause → Risque → Conséquence mesurable}}.",
+          "L'atelier {{secret:*pre-mortem*}} (imaginer l'échec futur pour remonter ses causes) enrichit efficacement l'identification.",
+          "Noter la {{secret:criticité brute}} puis la {{secret:criticité résiduelle}} (`P × I`) sur une échelle ancrée en euros et en jours.",
+          "{{secret:`EMV = P × Impact`}} dimensionne la {{secret:réserve de contingence}} (risques identifiés, dans le `BAC`), distincte de la {{secret:réserve de management}} (imprévus inconnus, autorisée par le Sponsor)."
+        ],
+        "rules_to_remember": [
+          "L'`EMV` seule ne suffit pas sur un risque {{secret:rare mais catastrophique}} (ex. amende RGPD majeure) : prévoir évitement ou transfert.",
+          "Relire et mettre à jour le registre des risques à {{secret:chaque COPIL / fin de Sprint}} (un registre figé ne protège plus rien)."
+        ],
+        "method_steps": [
+          "1. Animer un *pre-mortem* + balayer la checklist RBS et formuler en *Cause → Risque → Conséquence*.",
+          "2. Coter `P_brute × I_brut` avec des seuils chiffrés convenus avec le sponsor.",
+          "3. Calculer l'`EMV` des risques majeurs pour justifier la réserve de contingence devant la DAF."
+        ],
+        "summary_table": {
+          "headers": [
+            "Type de réserve",
+            "Couvre quoi ?",
+            "Dans la baseline (`BAC`) ?",
+            "Décideur"
+          ],
+          "rows": [
+            [
+              "**Contingence**",
+              "{{secret:Risques identifiés (*known-unknowns*)}}",
+              "Oui",
+              "{{secret:Chef de Projet}}"
+            ],
+            [
+              "**Management**",
+              "{{secret:Imprévus inconnus (*unknown-unknowns*)}}",
+              "Non",
+              "{{secret:Sponsor / Direction}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Cause actuelle (« API mal documentée ») ≠ Risque (« +2 semaines d'intégration ») ≠ Conséquence (« +12 k€ »).",
+          "Réserve de contingence (calculée par `EMV`) ≠ *padding* (gonflage caché et non justifié de chaque estimation de tâche)."
+        ],
+        "professional_expectations": "Rédiger des risques précis et actionnables et justifier une réserve budgétaire chiffrée sans recourir à des marges arbitraires."
+      },
+      "memo": {
+        "title": "Mémento Risques — Formulation, P × I & EMV",
+        "usage_note": "Gabarit de calcul et d'échelle avant COPIL de lancement.",
+        "formulas_or_rules": [
+          "Criticité = Probabilité (1–5) × Impact (1–5)",
+          "EMV = Probabilité (0–1) × Impact (€)   [négatif si menace, positif si opportunité]",
+          "Baseline (BAC) = Coût de base WBS + Réserve de contingence (Σ EMV)",
+          "Budget total autorisé = Baseline (BAC) + Réserve de management"
+        ],
+        "procedures_checklists": [
+          "RBS express (6 axes à balayer) : [1] Technique / Perf → [2] Qualité des données → [3] Prestataires / APIs externes → [4] Humain / Disponibilité → [5] Légal / Sécurité / RGPD → [6] Budget / Marché."
+        ],
+        "thresholds_deadlines": [
+          "Chaque risque classé en zone rouge (`≥ 12/25`) doit obligatoirement avoir un **propriétaire nommé (`Risk Owner`)**, un **signal déclencheur (*trigger*)** et un **plan d'action daté**."
+        ],
+        "decision_table": {
+          "headers": [
+            "Type d'événement",
+            "Où le noter ?"
+          ],
+          "rows": [
+            [
+              "Pourrait arriver le mois prochain (`P = 40 %`)",
+              "Registre des **Risques**"
+            ],
+            [
+              "Est arrivé ce matin (`P = 100 %`)",
+              "Journal des **Problèmes (*Issues*)**"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-rq-c01-guided",
+          "title": "Exercice guidé — Calculer l'EMV net d'un mini-portefeuille (menaces + opportunité)",
+          "enonce": "Calculez l'EMV de chaque ligne puis l'**EMV net** : (1) Menace `R1` : `P = 25 %`, coût `−20 000 €` ; (2) Menace `R2` : `P = 15 %`, coût `−30 000 €` ; (3) Opportunité `O1` : `P = 50 %`, économie `+8 000 €`.",
+          "hints": [
+            "Indice 1 : Gardez le signe `−` pour les menaces et `+` pour l'opportunité avant d'additionner."
+          ],
+          "expected_method": "3 produits `P × I` puis somme algébrique.",
+          "detailed_correction": "- `EMV(R1) = 0,25 × (−20 000) = −5 000 €`\n- `EMV(R2) = 0,15 × (−30 000) = −4 500 €`\n- `EMV(O1) = 0,50 × (+8 000) = +4 000 €`\n- **EMV net = `−5 000 − 4 500 + 4 000 = −5 500 €`** *(note prudente DAF : on provisionne généralement les menaces `9 500 €` sans anticiper le gain incertain d'`O1` tant qu'il n'est pas sécurisé)*."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-rq-c01-auto",
+          "title": "Exercice autonome — Reformuler 2 risques vagues en *Cause → Risque → Conséquence*",
+          "enonce": "Reformulez proprement : (a) *« Problème Stripe »* ; (b) *« Les utilisateurs ne vont pas aimer »*.",
+          "detailed_correction": "(a) *« À cause de l'absence de contrôle d'idempotence sur l'endpoint webhook, il existe un risque qu'un retry réseau Stripe déclenche une double expédition de commande, entraînant des coûts logistiques de retour et des litiges clients. »*\n(b) *« À cause d'une implication tardive des équipes SAV durant la conception, il existe un risque que les conseillers contournent le nouveau CRM au profit d'Excel, réduisant l'adoption active sous 50 % à J+30. »*"
+        },
+        "off_app_tp": {
+          "slug": "tp-rq-c01-registre-emv",
+          "title": "TP Hors-Appli — Monter un registre des risques avec matrice dynamique et calcul EMV",
+          "tools_required": [
+            "Excel / Google Sheets (ou Notion)"
+          ],
+          "dataset_filename": "registre_risques_oms_novashop.xlsx",
+          "business_brief": "Créez l'onglet `Risques` pour la refonte OMS NovaShop (`120 k€`), rédigez 6 risques réalistes (1 par axe RBS) en *Cause → Risque → Conséquence*, calculez automatiquement criticité brute, résiduelle (avec mise en forme conditionnelle Vert/Jaune/Rouge) et `EMV`, puis totalisez la réserve de contingence.",
+          "deliverables": [
+            "1. Tableau structuré `t_risques` avec 6 lignes renseignées et totaux automatiques."
+          ],
+          "audit_checklist": [
+            "Chaque risque a exactement 1 propriétaire nommé (jamais « l'équipe » ou « IT »)."
+          ],
+          "solution_code": "Criticité brute : =[@P_Brute]*[@I_Brut]\nEMV (€)         : =[@Prob_Pct]*[@Impact_EUR]",
+          "storytelling_restitution": "Placer en haut de l'onglet les 3 chiffres clés (Nb risques rouges, Exposition EMV totale, % réserve consommée) permet de projeter le tableau directement en COPIL."
+        }
+      }
+    },
+    {
+      "slug": "mod-risques-qualite-projet-c02",
+      "code": "Chapitre 2",
+      "title": "Stratégies de réponse aux risques, arbres de décision, RAID log et gestion de crise",
+      "order": 2,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-12",
+      "source_reference": "PMI PMBOK Guide (Plan Risk Responses & Implement Risk Responses), ISO 31000:2018 (Traitement du risque), ISO 22301 (Continuité d'activité — PCA/PRA).",
+      "introduction": {
+        "position_dans_module": "Module Risques & Qualité Projet / Chapitre 2 — Lister des risques ne protège personne si aucune décision concrète n'y est rattachée. Choisir la bonne stratégie de réponse (menaces et opportunités), arbitrer une option de protection par arbre de décision, piloter le **RAID log** et réagir calmement en cas de crise.",
+        "objectives": [
+          "Sélectionner la stratégie adaptée à chaque **menace** (Éviter, Transférer, Atténuer, Accepter, Escalader) et à chaque **opportunité** (Exploiter, Partager, Améliorer, Accepter).",
+          "Distinguer **action préventive** (avant), **plan de contingence / contournement** (si le risque survient) et **risque secondaire**.",
+          "Arbitrer rationnellement entre deux investissements de mitigation grâce à un **arbre de décision** chiffré en coût espéré.",
+          "Structurer un **RAID log** opérationnel et conduire une communication de crise structurée (faits, impact, action, prochain point)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Criticité `P × I` et `EMV`."
+        ],
+        "utilite_pratique_et_metier": "En entretien de Chef de Projet, la question « Racontez-moi un gros risque ou une crise que vous avez géré » tombe très souvent. Maîtriser le triptyque *Prévention / Contingence / Repli*, le RAID log et les réflexes de crise donne une réponse immédiatement structurée.",
+        "plan": [
+          "1. Les stratégies de réponse (menaces & opportunités) et risques secondaires",
+          "2. Arbitrer une protection par arbre de décision & maîtriser le RAID log",
+          "3. Gestion de crise, escalade maîtrisée et notions PCA / PRA (`RTO` / `RPO`)"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "strategies-reponse-menaces",
+          "term": "Stratégies de réponse aux menaces (Éviter, Transférer, Atténuer, Accepter, Escalader)",
+          "en": "Threat Response Strategies",
+          "simple_definition": "Les 5 choix possibles face à une menace : la supprimer à la racine (**Éviter**), la confier à un tiers (**Transférer**), réduire sa probabilité ou son impact (**Atténuer**), vivre avec (**Accepter**) ou la remonter si elle dépasse votre périmètre (**Escalader**).",
+          "technical_definition": "**Éviter (*Avoid*) :** modifier le plan ou le périmètre pour ramener `P = 0` ou contourner totalement l'exposition (ex. abandonner une techno instable). **Transférer (*Transfer*) :** déplacer l'impact *financier* vers un tiers moyennant un coût (assurance, contrat forfaitaire, pénalités SLA) — *attention : cela ne supprime généralement pas l'impact réputationnel !*. **Atténuer (*Mitigate*) :** agir en amont pour abaisser `P` et/ou `I` (prototype/POC, double compétence, tests de charge). **Accepter (*Accept*) :** *passive* (rien avant) ou *active* (provisionner une réserve / plan de contingence). **Escalader (*Escalate*) :** transmettre au niveau programme/direction.",
+          "example": "Souscrire une assurance cyber à `4 500 €` pour couvrir un risque de `90 000 €` (`P = 8 %`, `EMV = 7 200 €`) est un **transfert** économiquement pertinent (gain espéré : `2 700 €`).",
+          "confusion_a_eviter": "Croire que **transférer** un risque via un contrat forfaitaire rend le Chef de Projet indifférent à sa réalisation : si le prestataire fait défaut, les clients finaux se retournent contre *votre* entreprise."
+        },
+        {
+          "slug": "strategies-reponse-opportunites",
+          "term": "Stratégies de réponse aux opportunités (Exploiter, Partager, Améliorer, Accepter)",
+          "en": "Opportunity Response Strategies",
+          "simple_definition": "Le symétrique exact des menaces pour les bonnes surprises : tout faire pour qu'elle arrive (**Exploiter**), s'allier à un partenaire (**Partager**), augmenter ses chances (**Améliorer**) ou la prendre si elle passe (**Accepter**).",
+          "technical_definition": "**Exploiter (*Exploit*)** est le miroir d'*Éviter* (viser `P = 100 %`, ex. affecter le meilleur architecte pour décrocher un lancement avant les soldes). **Partager (*Share*)** est le miroir de *Transférer* (co-entreprise, prime de succès partagée avec un prestataire). **Améliorer (*Enhance*)** est le miroir d'*Atténuer* (augmenter `P` ou le gain). **Accepter (*Accept*)** : profiter de l'aubaine sans dépenser d'effort préalable.",
+          "example": "Proposer un bonus de `3 000 €` à l'intégrateur s'il livre le connecteur OMS 2 semaines avant le Black Friday (générant `40 000 €` de marge additionnelle estimée) = **Partager**.",
+          "confusion_a_eviter": "N'utiliser que les verbes négatifs (« atténuer une opportunité » est un contresens)."
+        },
+        {
+          "slug": "raid-log",
+          "term": "Journal **RAID** (*RAID Log*)",
+          "en": "RAID Log (Risks, Assumptions, Issues, Dependencies)",
+          "simple_definition": "Tableau de bord de pilotage unique à 4 onglets utilisé au quotidien par le Chef de Projet pour suivre tout ce qui peut faire dérailler la livraison.",
+          "technical_definition": "Acronyme de : **R**isks (Risques — futurs incertains), **A**ssumptions (Hypothèses — ce qu'on tient pour vrai pour planifier, ex. *« l'API externe sera dispo le 1er mars »* ; *note : certaines équipes utilisent aussi `A` pour **Actions***), **I**ssues (Problèmes — avérés aujourd'hui) et **D**ependencies (Dépendances — internes ou externes, ex. équipe Infra qui doit ouvrir le firewall avant les tests). Un **risque secondaire** est un nouveau risque *créé par* la réponse à un risque initial (ex. embaucher un renfort externe réduit le risque de retard mais crée un risque d'onboarding/sécurité).",
+          "example": "Une hypothèse `A-02` non vérifiée (*« Les fiches produits ERP ont toutes un poids renseigné »*) devient souvent un problème `I-07` majeur la semaine de la migration.",
+          "confusion_a_eviter": "Confondre **Action préventive** (lancée *avant* que le risque n'arrive) et **Plan de contingence / repli (*fallback*)** (déclenché *uniquement* si le signal *trigger* s'allume)."
+        },
+        {
+          "slug": "pca-pra-rto-rpo",
+          "term": "Continuité d'activité : PCA / PRA, `RTO` et `RPO`",
+          "en": "BCP / DRP, RTO & RPO",
+          "simple_definition": "Face à une panne majeure, le **`RTO`** est la *durée maximale de coupure* tolérée avant reprise ; le **`RPO`** est la *quantité maximale de données perdues* acceptable (exprimée en temps depuis la dernière sauvegarde).",
+          "technical_definition": "**PCA (*Plan de Continuité d'Activité*) :** procédures métier/IT pour continuer à opérer même en mode dégradé (ex. encaissement hors ligne en magasin). **PRA (*Plan de Reprise d'Activité*) :** volet technique permettant de redémarrer le SI après un sinistre. **`RTO` (*Recovery Time Objective*) :** temps cible pour rétablir le service. **`RPO` (*Recovery Point Objective*) :** ancienneté maximale admissible de la sauvegarde (un `RPO = 1 h` impose au moins une sauvegarde/réplication toutes les heures ; un dump quotidien à 02h00 ne garantit qu'un `RPO = 24 h`).",
+          "example": "Si un e-commerce subit un crash à 17h00 et que sa dernière sauvegarde date de 02h00, la perte potentielle atteint **15 heures** de commandes (`RPO` non tenu si la cible était `1 h`).",
+          "confusion_a_eviter": "Inverser `RTO` (**T**ime = temps d'arrêt vers le *futur* pour réparer) et `RPO` (**P**oint = point de sauvegarde dans le *passé* -> données perdues)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-risques-qualite-projet-c02",
+        "title": "Quiz d'audit — Réponses aux risques, Arbre de décision & RAID",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-rq-c02-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 70,
+            "notion_tested": "Arbitrage par arbre de décision (coût espéré)",
+            "prompt": "Pour héberger l'OMS, comparez deux options :\n- **Option A (standard) :** coût fixe `10 000 €`, risque de `25 %` d'une panne coûtant `60 000 €`.\n- **Option B (redondante) :** coût fixe `18 000 €`, risque de `5 %` d'une panne coûtant `40 000 €`.\nQuelle est l'**économie espérée** en choisissant l'Option B plutôt que l'Option A (en €) ?",
+            "formula_config": {
+              "formula": "(10000 + 0.25 * 60000) - (18000 + 0.05 * 40000)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 5000,
+            "explanation_correct": "Coût espéré A = `10 000 + 15 000 = 25 000 €`. Coût espéré B = `18 000 + 2 000 = 20 000 €`. L'option redondante économise **5 000 €** en valeur attendue (tout en réduisant fortement le risque extrême)."
+          },
+          {
+            "slug": "q-rq-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Rentabilité espérée d'un transfert (assurance)",
+            "prompt": "Une cyber-attaque pèse `90 000 €` avec une probabilité annuelle estimée à **`8 %` (`0,08`)**. Une assurance couvrant 100 % du sinistre coûte **`4 500 €/an`** de prime. Quel est le gain espéré (`EMV_sinistre − prime`, en €) de souscrire cette assurance ?",
+            "formula_config": {
+              "formula": "0.08 * 90000 - 4500",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 2700,
+            "explanation_correct": "`EMV = 0,08 × 90 000 = 7 200 €`. Gain espéré = `7 200 − 4 500 = +2 700 €/an`."
+          },
+          {
+            "slug": "q-rq-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Identifier la stratégie Éviter vs Atténuer vs Transférer",
+            "prompt": "Face au risque d'instabilité d'une toute nouvelle librairie JavaScript en version bêta, l'équipe décide de la **retirer complètement de l'architecture** et d'utiliser un composant standard déjà éprouvé. De quelle stratégie s'agit-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Éviter (*Avoid*)** (suppression complète de la cause du risque)"
+              },
+              {
+                "key": "B",
+                "label": "Transférer (*Transfer*)"
+              },
+              {
+                "key": "C",
+                "label": "Accepter passivement"
+              },
+              {
+                "key": "D",
+                "label": "Partager une opportunité"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Changer le choix technique pour ramener la probabilité de ce risque à zéro correspond exactement à l'**évitement**.",
+            "distractor_explanations": {
+              "B": "Aucun tiers ne reprend le risque ici.",
+              "C": "L'équipe agit activement en modifiant son architecture.",
+              "D": "Il s'agit d'une menace, pas d'une opportunité."
+            }
+          },
+          {
+            "slug": "q-rq-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Stratégie d'opportunité : Partager",
+            "prompt": "Vous n'avez pas l'expertise interne pour répondre seul à un très gros appel d'offres et vous vous associez en groupement avec un cabinet partenaire pour maximiser les chances de le remporter. Quelle stratégie d'opportunité appliquez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Partager (*Share*)**"
+              },
+              {
+                "key": "B",
+                "label": "Atténuer (*Mitigate*)"
+              },
+              {
+                "key": "C",
+                "label": "Éviter (*Avoid*)"
+              },
+              {
+                "key": "D",
+                "label": "Accepter passivement"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Confier tout ou partie de la propriété d'une opportunité au partenaire le mieux placé pour la capturer s'appelle **Partager**.",
+            "distractor_explanations": {
+              "B": "Stratégie réservée aux *menaces*.",
+              "C": "Stratégie réservée aux *menaces*.",
+              "D": "Monter un partenariat est une démarche très active."
+            }
+          },
+          {
+            "slug": "q-rq-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Distinction RTO vs RPO",
+            "prompt": "La DAF exige qu'en cas de panne grave de la base commandes, **au maximum 15 minutes de transactions** puissent être perdues, et que le site soit **remis en ligne en moins de 2 heures**. Quelles valeurs correspondent respectivement au `RPO` et au `RTO` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`RPO = 15 minutes`** (perte de données max) et **`RTO = 2 heures`** (durée d'interruption max)"
+              },
+              {
+                "key": "B",
+                "label": "`RPO = 2 heures` et `RTO = 15 minutes`"
+              },
+              {
+                "key": "C",
+                "label": "Les deux valent `2 heures`"
+              },
+              {
+                "key": "D",
+                "label": "Les deux mesurent le budget du serveur"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "**P**oint (`RPO`) = fraîcheur du dernier point de sauvegarde (`15 min`) ; **T**ime (`RTO`) = temps maximal de remise en service (`2 h`).",
+            "distractor_explanations": {
+              "B": "Inversé (erreur fréquente).",
+              "C": "Deux contraintes techniques très différentes (fréquence de backup vs vitesse de restauration).",
+              "D": "Ce sont des objectifs temporels."
+            }
+          },
+          {
+            "slug": "q-rq-c02-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Définition d'un risque secondaire",
+            "prompt": "Pour **atténuer** le risque de retard sur les tests manuels, vous recrutez 2 prestataires intérimaires en urgence, ce qui crée un **nouveau risque d'erreur de manipulation** ou de temps pris aux seniors pour les former. Comment nomme-t-on ce nouveau risque ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **risque secondaire**"
+              },
+              {
+                "key": "B",
+                "label": "Une réserve de management"
+              },
+              {
+                "key": "C",
+                "label": "Un *RPO*"
+              },
+              {
+                "key": "D",
+                "label": "Un risque résiduel (qui est ce qu'il reste du *même* risque initial)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un **risque secondaire** découle directement de la mise en œuvre d'un plan de réponse (à noter aussi dans le registre s'il est significatif).",
+            "distractor_explanations": {
+              "B": "Ligne budgétaire.",
+              "C": "Indicateur de reprise de données.",
+              "D": "Le risque *résiduel* est la part restante du risque de retard initial ; le risque d'erreur des nouveaux venus est un *nouveau* risque (secondaire)."
+            }
+          },
+          {
+            "slug": "q-rq-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Escalade constructive au Sponsor",
+            "prompt": "Un blocage critique dépasse votre autorité (l'équipe Infrastructure d'une autre direction refuse d'ouvrir un flux réseau à J-10 de la MEP). Quelle est la **meilleure façon d'escalader** auprès du Sponsor ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Présenter de façon factuelle : **le problème**, **son impact daté/chiffré**, **2 options de sortie** (avec avantages/inconvénients) et **votre recommandation** pour décision"
+              },
+              {
+                "key": "B",
+                "label": "Envoyer un mail émotif accusant le responsable Infrastructure"
+              },
+              {
+                "key": "C",
+                "label": "Attendre la veille de la MEP pour éviter de déranger le Sponsor"
+              },
+              {
+                "key": "D",
+                "label": "Escalader sans proposer aucune piste de solution"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Escalader tôt avec des faits et des options chiffrées est un acte de professionnalisme : on demande au Sponsor un *arbitrage*, pas de faire le diagnostic à notre place.",
+            "distractor_explanations": {
+              "B": "Envenime le conflit et ralentit la résolution.",
+              "C": "La pire erreur projet : la mauvaise surprise tardive.",
+              "D": "Moins efficace : préparer 2–3 scénarios accélère la décision."
+            }
+          },
+          {
+            "slug": "q-rq-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Limite du transfert contractuel",
+            "prompt": "Vrai ou Faux : Transférer un risque à un prestataire via des pénalités de retard supprime totalement l'exposition de votre entreprise aux conséquences du retard.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Les pénalités compensent une partie du coût financier (souvent plafonnées à 5–10 % du contrat), mais elles ne livrent pas le logiciel à temps et ne protègent ni le manque à gagner commercial ni l'image client.",
+            "distractor_explanations": {
+              "vrai": "Le transfert porte sur l'impact financier, presque jamais sur la responsabilité finale envers vos clients."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Choisir la bonne stratégie de réponse (Menaces & Opportunités)",
+            "level": "Essentiel — Plan de traitement",
+            "explanation": "Alignez systématiquement la réponse (**{{terme:strategies-reponse-menaces|menaces}}** et **{{terme:strategies-reponse-opportunites|opportunités}}**) sur la criticité : inutile de dépenser `20 k€` pour prévenir un risque dont l'impact maximal est `5 k€`.",
+            "table": {
+              "title": "Synthèse des stratégies de réponse (PMI)",
+              "headers": [
+                "Objectif",
+                "Pour une **Menace**",
+                "Pour une **Opportunité**",
+                "Exemple NovaShop"
+              ],
+              "rows": [
+                [
+                  "Passer à `0 %` ou `100 %`",
+                  "**Éviter** (*Avoid*)",
+                  "**Exploiter** (*Exploit*)",
+                  "Retirer une lib instable / dédier un senior pour finir avant le Black Friday"
+                ],
+                [
+                  "Impliquer un tiers",
+                  "**Transférer** (*Transfer*)",
+                  "**Partager** (*Share*)",
+                  "Assurance cyber ou forfait / bonus de livraison anticipée"
+                ],
+                [
+                  "Agir sur `P` ou `I`",
+                  "**Atténuer** (*Mitigate*)",
+                  "**Améliorer** (*Enhance*)",
+                  "POC technique 3 j, tests de charge / négocier remise volume"
+                ],
+                [
+                  "Ne pas changer le plan",
+                  "**Accepter** (actif/passif)",
+                  "**Accepter**",
+                  "Provisionner une contingence / prendre le gain s'il survient"
+                ],
+                [
+                  "Hors périmètre projet",
+                  "**Escalader**",
+                  "**Escalader**",
+                  "Sujet légal groupe ou conflit inter-directions"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Pour chaque risque rouge, prévoyez (1) l'**action préventive** (avant), (2) le **déclencheur (*trigger*)** observable qui alerte, (3) le **plan de contingence / contournement** (si ça arrive) et (4) les éventuels **risques secondaires** induits."
+            ],
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Arbre de décision et pilotage quotidien via le RAID log",
+            "level": "Pratique — Arbitrage & Suivi",
+            "explanation": "L'**arbre de décision** prolonge l'`EMV` pour comparer plusieurs options coûteuses (les carrés `[]` représentent vos **décisions**, les cercles `()` représentent le **hasard** dont les probabilités somment à `100 %`) :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Arbre de décision — Infra Standard vs Redondante (calcul du coût espéré)",
+              "code": "                     +-- 25 % Panne majeure (60 k€)  --> Total = 70 k€\n       +-- [A: Std   ( )\n       |    10 k€]   +-- 75 % Pas de panne (0 €)     --> Total = 10 k€\n  [?] -+                 => Coût espéré A = 10 + 0,25×60 = 25 000 €\n       |\n       +-- [B: Red.  ( )-- 5 % Panne (40 k€)         --> Total = 58 k€\n            18 k€]   +-- 95 % Pas de panne (0 €)     --> Total = 18 k€\n                         => Coût espéré B = 18 + 0,05×40 = 20 000 €  (✅ GAIN : 5 000 €)"
+            },
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c01",
+              "mod-risques-qualite-projet-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. RAID log, gestion de crise & continuité (`PCA/PRA`, `RTO`/`RPO`)",
+            "level": "Opérationnel — Pilotage sous tension",
+            "explanation": "Centralisez les 4 registres dans un seul **{{terme:raid-log|RAID log}}** revu chaque semaine en comité projet : **R**isques, **A**ssumptions (Hypothèses — à convertir en faits vérifiés le plus tôt possible !), **I**ssues (Problèmes ouverts) et **D**ependencies (Dépendances inter-équipes / prestataires).\n\n**Réflexes de gestion de crise (panne critique, faille sécu, rupture prestataire) :**\n1. **Qualifier et contenir d'abord** (activer le mode dégradé du **{{terme:pca-pra-rto-rpo|PCA/PRA}}** en gardant en tête vos cibles **`RTO`** et **`RPO`**).\n2. **Désigner deux rôles distincts :** un *Incident Commander* qui coordonne et communique, et un *Tech Lead* qui répare sans être interrompu toutes les 3 minutes par des appels.\n3. **Communiquer factuellement à cadence fixe** (ex. toutes les 30 ou 60 min, même pour dire *« investigation toujours en cours »*) : *Ce qui se passe · Impact client · Action en cours · Heure du prochain point*.\n4. **Clôturer par un post-mortem sans blâme** (*blameless*) et mettre à jour le RAID log.",
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "5 réponses aux **menaces** : {{secret:Éviter, Transférer, Atténuer, Accepter (actif/passif), Escalader}}.",
+          "4 réponses aux **opportunités** : {{secret:Exploiter, Partager, Améliorer, Accepter}} (+ Escalader).",
+          "Un {{secret:risque secondaire}} est un nouveau risque créé par le plan de réponse lui-même ; le {{secret:risque résiduel}} est ce qui reste du risque initial.",
+          "Le {{secret:RAID log}} centralise {{secret:Risks, Assumptions (hypothèses), Issues (problèmes) et Dependencies}}.",
+          "En reprise après sinistre : {{secret:`RTO`}} = durée max de coupure ; {{secret:`RPO`}} = perte max de données (fraîcheur de sauvegarde)."
+        ],
+        "rules_to_remember": [
+          "Toujours proportionner le coût d'une mitigation à l'{{secret:`EMV`}} (ou au risque existentiel) via un {{secret:arbre de décision}}.",
+          "En escalade au Sponsor : apporter {{secret:les faits, l'impact daté/chiffré, 2 options et 1 recommandation}}."
+        ],
+        "method_steps": [
+          "1. Affecter à chaque risque une stratégie, un owner, un *trigger* et un plan de contingence si critique.",
+          "2. Vérifier chaque semaine les hypothèses (`A`) et dépendances (`D`) du RAID log avant qu'elles ne deviennent des problèmes (`I`).",
+          "3. En crise, séparer pilotage/communication et résolution technique, et informer à cadence fixe."
+        ],
+        "summary_table": {
+          "headers": [
+            "Concept",
+            "Temporel / Nature",
+            "Exemple"
+          ],
+          "rows": [
+            [
+              "Action préventive",
+              "{{secret:Avant réalisation}}",
+              "Ajouter un test de charge avant le Black Friday"
+            ],
+            [
+              "Plan de contingence",
+              "{{secret:Si le *trigger* s'allume}}",
+              "Activer une file d'attente virtuelle si CPU > 85 %"
+            ],
+            [
+              "`RTO`",
+              "{{secret:Durée d'arrêt (vers le futur)}}",
+              "Site rétabli en < 2 heures"
+            ],
+            [
+              "`RPO`",
+              "{{secret:Données perdues (vers le passé)}}",
+              "Sauvegarde max vieille de 15 minutes"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Risque résiduel (reste du même risque après action) ≠ risque secondaire (nouveau risque engendré par l'action).",
+          "`RTO` (temps de reprise du service) ≠ `RPO` (perte maximale de données tolérée)."
+        ],
+        "professional_expectations": "Maintenir un RAID log vivant, utiliser des arbres de décision simples pour arbitrer un surcoût de sécurité et garder une communication factuelle en crise."
+      },
+      "memo": {
+        "title": "Mémento Réponses, RAID & Crise",
+        "usage_note": "Antisèche pour comités projet et situations de blocage.",
+        "formulas_or_rules": [
+          "Coût espéré d'une branche = Coût fixe + Σ (Pi × Coût_incident_i)   avec Σ Pi = 1",
+          "Flash crise (4 lignes) : [1] Fait/Statut → [2] Impact réel → [3] Action en cours → [4] Heure du prochain point",
+          "Transfert contractuel = transfère tout ou partie du coût financier, pas la réputation client"
+        ],
+        "procedures_checklists": [
+          "Revue hebdo RAID (15 min) : [1] Nouveaux risques apparus ? → [2] Hypothèses à confirmer cette semaine ? → [3] Problèmes en retard de résolution ? → [4] Dépendances externes à relancer à J-10 ?"
+        ],
+        "thresholds_deadlines": [
+          "Vérifier qu'un `RPO = 1 h` est physiquement cohérent avec la fréquence des sauvegardes (et que la restauration tient effectivement dans le `RTO`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Probabilité / Impact menace",
+            "Stratégie typique"
+          ],
+          "rows": [
+            [
+              "Forte P + Fort I (zone rouge)",
+              "**Éviter** ou **Atténuer** fortement + contingence"
+            ],
+            [
+              "Faible P + Très fort I (catastrophe)",
+              "**Transférer** (assurance) + **PRA**"
+            ],
+            [
+              "Faible P + Faible I (zone verte)",
+              "**Accepter** passivement"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-rq-c02-guided",
+          "title": "Exercice guidé — Arbre de décision Interne vs Prestataire",
+          "enonce": "Pour développer un connecteur ERP : **Option Interne** = `12 000 €` fixes, avec `40 %` de risque de dépassement coûtant `20 000 €`. **Option Prestataire forfait** = `18 500 €` fixes, avec `10 %` de risque de frais additionnels de `5 000 €`. Quelle option a le coût espéré le plus bas, et de combien ?",
+          "hints": [
+            "Indice 1 : Comparez `12 000 + 0,40 × 20 000` et `18 500 + 0,10 × 5 000`."
+          ],
+          "expected_method": "Coût espéré de chaque option → différence.",
+          "detailed_correction": "- **Interne :** `12 000 + 8 000 =` **20 000 €**.\n- **Prestataire forfait :** `18 500 + 500 =` **19 000 €**.\n- Le **forfait prestataire** est moins cher de **1 000 €** en coût espéré *et* offre une variance financière bien plus faible (sous réserve de spécifications claires)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-rq-c02-auto",
+          "title": "Exercice autonome — Classer 4 énoncés dans le RAID log",
+          "enonce": "Classez en `Risk`, `Assumption`, `Issue` ou `Dependency` : (1) Nous partons du principe que la validation juridique des CGV prendra 5 jours max. (2) L'équipe Infra doit livrer le certificat SSL avant que QA puisse lancer les tests Stripe. (3) L'API de staging est coupée depuis 14h suite à une erreur de config. (4) Une grève des transporteurs en décembre pourrait allonger les délais de livraison.",
+          "detailed_correction": "(1) **`Assumption`** (hypothèse à confirmer avec le juridique). (2) **`Dependency`** (dépendance interne bloquante). (3) **`Issue`** (problème avéré en cours). (4) **`Risk`** (événement futur incertain)."
+        },
+        "off_app_tp": {
+          "slug": "tp-rq-c02-flash-crise-raid",
+          "title": "TP Hors-Appli — Rédiger un flash de crise + compléter les onglets A/I/D du RAID",
+          "tools_required": [
+            "Excel / Notion / éditeur texte"
+          ],
+          "dataset_filename": "scenario_crise_oms_novashop.txt",
+          "business_brief": "Mardi 10h15, 2 jours après le lancement OMS, la synchro des stocks magasins est bloquée depuis 45 min (risque de vendre des articles épuisés sur le web ; 120 commandes déjà concernées). Rédigez : (1) le **message flash de crise** initial aux directions (10h20), (2) les 4 lignes correspondantes ajoutées au RAID log.",
+          "deliverables": [
+            "1. Un e-mail/message Teams structuré en 4 blocs (Fait, Impact, Action, Prochain point à 11h00).",
+            "2. Un extrait RAID log cohérent (`R`, `A`, `I`, `D`)."
+          ],
+          "audit_checklist": [
+            "Ton neutre et factuel (aucun blâme individuel).",
+            "Heure précise du prochain point indiquée."
+          ],
+          "solution_code": "[INCIDENT P1 — OMS Stocks] Point #1 — Mardi 10h20\n• Statut  : Synchro stocks magasins->web interrompue depuis 09h30 (erreur timeout file RabbitMQ).\n• Impact  : Stocks web figés à 09h30 ; ~120 commandes passées à contrôler (risque rupture partielle).\n• Actions : Thomas (Tech) redémarre le worker et isole le message bloquant ; Karim prépare un export de contrôle commandes.\n• Prochain point : Mardi 11h00 (ou plus tôt dès rétablissement).",
+          "storytelling_restitution": "Un premier flash calme et précis envoyé en moins de 15 minutes évite les appels paniqués sur les développeurs et rassure immédiatement le sponsor."
+        }
+      }
+    },
+    {
+      "slug": "mod-risques-qualite-projet-c03",
+      "code": "Chapitre 3",
+      "title": "Management de la qualité projet : assurance vs contrôle, coût de la non-qualité (COQ), PDCA et outils qualité",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Norme ISO 9001:2015 (Systèmes de management de la qualité), PMI PMBOK Guide (Project Quality Management), Kaoru Ishikawa (Guide to Quality Control), Philip Crosby (Cost of Quality).",
+      "introduction": {
+        "position_dans_module": "Module Risques & Qualité Projet / Chapitre 3 — En gestion de projet, la qualité ne signifie pas « luxe ou perfection » (*grade*), mais **conformité aux exigences et aptitude à l'usage**. Comprendre l'économie de la prévention (COQ/CNQ), la roue de Deming (PDCA) et les outils classiques de résolution de problèmes.",
+        "objectives": [
+          "Distinguer **qualité** vs **classe/gamme (*grade*)**, et **prévention** vs **inspection** (*Assurance Qualité* vs *Contrôle Qualité*).",
+          "Calculer le **coût de la qualité (`COQ`)** et la part du **coût de la non-qualité (`CNQ`)** pour justifier des investissements préventifs.",
+          "Appliquer les outils fondamentaux de diagnostic : **diagramme de Pareto (80/20)**, **diagramme d'Ishikawa (arête de poisson / 5M–6M)** et **QQOQCCP**.",
+          "Animer une boucle d'amélioration continue **PDCA (roue de Deming)** et calculer un rendement cumulé (`RTY`)."
+        ],
+        "prerequisites": [
+          "Module Recette UAT (Chapitres 1 & 2) : Tests et anomalies."
+        ],
+        "utilite_pratique_et_metier": "Savoir prouver chiffres en main que dépenser `10 k€` en prévention (revues de code, tests automatisés, checklists) économise `45 k€` d'avoirs clients et de *rework* en production parle immédiatement à un comité de direction.",
+        "plan": [
+          "1. Qualité vs Gamme (*grade*), Assurance (QA) vs Contrôle (QC) et *Gold Plating*",
+          "2. Économie de la qualité : Coût de la Qualité (`COQ`) et de la Non-Qualité (`CNQ`)",
+          "3. Roue de Deming (`PDCA`) et outils opérationnels (Pareto, Ishikawa 6M, QQOQCCP, *RTY*)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "assurance-vs-controle-qualite",
+          "term": "Assurance Qualité (QA) vs Contrôle Qualité (QC)",
+          "en": "Quality Assurance (QA) vs Quality Control (QC)",
+          "simple_definition": "L'**Assurance Qualité (QA)** vérifie que nos *façons de travailler* (processus) préviennent les défauts ; le **Contrôle Qualité (QC)** inspecte les *livrables* finis pour attraper les défauts avant le client.",
+          "technical_definition": "**QA (orientée processus / prévention) :** audits, *Definition of Done*, revues de code, templates de specs, formation, CI/CD. **QC (orienté produit / détection) :** exécution des tests UAT, inspection des livrables, mesure du temps de réponse, contrôle des totaux d'une migration. **Qualité vs Gamme (*Grade*) :** un logiciel simple sans bug = *basse gamme, haute qualité* (acceptable !). Un logiciel ultra-riche bourré de crashs = *haute gamme, basse qualité* (inacceptable !).",
+          "example": "Rendre obligatoire la revue par un pair sur chaque Pull Request = **QA**. Exécuter le cahier de recette `TC-01..TC-15` pour vérifier le portail = **QC**.",
+          "confusion_a_eviter": "Éviter le ***Gold Plating*** (sur-qualité non demandée : ajouter gratuitement des animations ou options hors cahier des charges), qui consomme du budget et introduit des risques de bugs sans valeur validée."
+        },
+        {
+          "slug": "cout-qualite-non-qualite-coq",
+          "term": "Coût de la Qualité (`COQ`) & Non-Qualité (`CNQ`)",
+          "en": "Cost of Quality (COQ) & Cost of Poor Quality (COPQ)",
+          "simple_definition": "La qualité ne coûte pas cher : c'est la **non-qualité** (reprendre un code cassé, gérer les retours clients, rembourser des avoirs, perdre des clients) qui coûte généralement le plus cher.",
+          "technical_definition": "Décomposition classique en 4 postes : **Coût de conformité** = **(1) Prévention** (formation, revues specs, CI/CD) + **(2) Évaluation / Détection** (tests QA, audits). **Coût de non-conformité (`CNQ` / `COPQ`)** = **(3) Défaillances internes** (correction de bugs avant MEP, *rework*, retards) + **(4) Défaillances externes** (incidents prod, SAV, avoirs, pénalités SLA, perte d'image/churn).",
+          "example": "Sur NovaShop : Prévention `8 k€` + Évaluation `12 k€` = `20 k€` (25 %) face à Défaillances internes `15 k€` + Externes `45 k€` = **`60 k€` de non-qualité (75 %)** → fort levier de ROI à renforcer la prévention.",
+          "confusion_a_eviter": "Couper le budget de tests et de revues (`Évaluation / Prévention`) pour « faire des économies » déplace presque toujours la facture en défaillances externes bien plus lourdes."
+        },
+        {
+          "slug": "pareto-ishikawa-qqoqccp",
+          "term": "Pareto (80/20), Ishikawa (6M) & QQOQCCP",
+          "en": "Pareto Chart, Fishbone (Ishikawa) & 5W2H",
+          "simple_definition": "Trois outils visuels simples pour ne pas bricoler à l'aveugle face à des incidents récurrents : **QQOQCCP** décrit le problème, **Pareto** cible les 2 causes qui font ~80 % du volume, et **Ishikawa** remonte aux causes racines.",
+          "technical_definition": "**QQOQCCP (*5W2H*) :** *Qui, Quoi, Où, Quand, Comment, Combien, Pourquoi*. **Diagramme de Pareto :** barres triées par fréquence décroissante + courbe de `% cumulé` pour prioriser le *vital few* (souvent ~20 % des causes génèrent une grande part des effets). **Diagramme d'Ishikawa (arête de poisson / causes-effets) :** classe les causes potentielles en **6M** : **M**ain-d'œuvre, **M**éthodes, **M**atériel (infra/outils), **M**atière (données/entrées), **M**ilieu (environnement/saisonnalité) et **M**esure (monitoring/KPI).",
+          "example": "Sur 200 tickets OMS, 2 causes sur 5 (synchro stock `96` + timeout webhook `64`) représentent **`160 / 200 = 80,0 %`** du volume → inutile de passer 3 semaines sur les 8 tickets « divers ».",
+          "confusion_a_eviter": "Sur un diagramme d'Ishikawa, un atelier brainstorme des causes *hypothétiques* : il faut ensuite les **vérifier dans les données** (logs, SQL) avant d'investir."
+        },
+        {
+          "slug": "roue-deming-pdca",
+          "term": "Roue de Deming (`PDCA`) & rendement cumulé (`RTY`)",
+          "en": "PDCA Cycle & Rolled Throughput Yield (RTY)",
+          "simple_definition": "**`PDCA`** est le cycle continu en 4 étapes pour améliorer progressivement un processus : **P**lanifier, **D**éployer, **V**érifier, **A**juster. Le **`RTY`** mesure la probabilité qu'un dossier traverse *toutes* les étapes sans aucune erreur.",
+          "technical_definition": "Popularisé par W. Edwards Deming (d'après Shewhart) : **Plan** (analyser le problème, fixer l'objectif mesurable et le plan d'action), **Do** (tester la solution à petite échelle), **Check** (mesurer les résultats réels vs objectif), **Act** (standardiser si réussi — la « cale » empêche la roue de redescendre — ou corriger et relancer un cycle). **`RTY` (*Rolled Throughput Yield*) :** produit des taux de conformité au 1er passage (`FPY`) de chaque étape séquentielle : $RTY = FPY_1 \\times FPY_2 \\times \\dots \\times FPY_k$.",
+          "example": "Un flux commande en 3 étapes fiables respectivement à `90 %`, `95 %` et `90 %` laisse en réalité passer sans erreur seulement `0,90 × 0,95 × 0,90 =` **77,0 %** des commandes (23 % nécessitent une reprise !).",
+          "confusion_a_eviter": "Sauter l'étape **Check** (enchaîner `Plan → Do → Plan → Do` sans jamais vérifier si l'action précédente a réellement réduit les incidents)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-risques-qualite-projet-c03",
+        "title": "Quiz d'audit — Qualité, COQ, Pareto & PDCA",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-rq-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Part du coût de non-qualité (CNQ / COQ)",
+            "prompt": "Sur un trimestre, les coûts qualité de NovaShop sont : Prévention = `8 000 €`, Évaluation/Tests = `12 000 €`, Défaillances internes (rework) = `15 000 €`, Défaillances externes (avoirs/SAV) = `45 000 €`. Quelle part du **COQ total** représente la **non-qualité (`CNQ = internes + externes`)** (en %) ?",
+            "formula_config": {
+              "formula": "(15000 + 45000) / (8000 + 12000 + 15000 + 45000) * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 75.0,
+            "explanation_correct": "Total `COQ = 80 000 €`. Non-qualité `CNQ = 15 000 + 45 000 = 60 000 €`. `60 000 / 80 000 × 100 = 75,0 %`."
+          },
+          {
+            "slug": "q-rq-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Pourcentage cumulé de Pareto",
+            "prompt": "Sur **`200` tickets incidents OMS**, la répartition est : Synchro stock = `96`, Timeout webhook = `64`, Export PDF = `20`, UI mobile = `12`, Divers = `8`. Quel **pourcentage cumulé** représentent les **2 premières causes** (`(96 + 64) / 200 × 100`) ?",
+            "formula_config": {
+              "formula": "(96 + 64) / 200 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 80.0,
+            "explanation_correct": "`160 / 200 × 100 = 80,0 %` des incidents proviennent de seulement 2 causes sur 5 → priorité absolue de correction."
+          },
+          {
+            "slug": "q-rq-c03-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Rendement cumulé (Rolled Throughput Yield — RTY)",
+            "prompt": "Un traitement de commande passe par 3 étapes indépendantes dont les taux de conformité au premier passage (`FPY`) sont **`0,90`**, **`0,95`** et **`0,90`**. Quel pourcentage de commandes traverse les 3 étapes **sans aucune erreur** (`0,90 × 0,95 × 0,90 × 100`, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "0.90 * 0.95 * 0.90 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 77.0,
+            "explanation_correct": "`0,90 × 0,95 × 0,90 = 0,7695 ≈ 77,0 %` (les erreurs se cumulent multiplicativement : 23 % des commandes subissent au moins une reprise !)."
+          },
+          {
+            "slug": "q-rq-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Assurance Qualité (QA) vs Contrôle Qualité (QC)",
+            "prompt": "Parmi ces deux actions, laquelle relève de l'**Assurance Qualité (QA)** et laquelle relève du **Contrôle Qualité (QC)** ? (1) Auditer si l'équipe applique bien sa *Definition of Done* et ses revues de code ; (2) Tester 15 factures PDF générées pour repérer d'éventuelles erreurs de TVA.",
+            "choices": [
+              {
+                "key": "A",
+                "label": "(1) **Assurance Qualité (QA — processus/prévention)** et (2) **Contrôle Qualité (QC — livrable/détection)**"
+              },
+              {
+                "key": "B",
+                "label": "(1) QC et (2) QA"
+              },
+              {
+                "key": "C",
+                "label": "Les deux sont du *Gold Plating*"
+              },
+              {
+                "key": "D",
+                "label": "Les deux sont des défaillances externes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "QA = confiance dans le *processus* ; QC = inspection du *produit*.",
+            "distractor_explanations": {
+              "B": "Inversé.",
+              "C": "Le *Gold Plating* consiste à ajouter des fonctions non demandées.",
+              "D": "Ce sont des coûts de *conformité*, pas des défaillances."
+            }
+          },
+          {
+            "slug": "q-rq-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Qualité vs Gamme (Grade)",
+            "prompt": "Un outil interne minimaliste ne fait que 3 fonctions simples (exactement celles demandées), sans aucun bug et avec un temps de réponse rapide. Comment le qualifier selon le PMBOK ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Basse gamme (*low grade*), haute qualité** — parfaitement conforme et satisfaisant"
+              },
+              {
+                "key": "B",
+                "label": "Haute gamme, basse qualité"
+              },
+              {
+                "key": "C",
+                "label": "Basse qualité car il n'a pas d'IA générative intégrée"
+              },
+              {
+                "key": "D",
+                "label": "Non conforme"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La *gamme* désigne la richesse fonctionnelle ; la *qualité* désigne la conformité aux exigences. Une basse gamme peut être irréprochable ; une basse qualité est un problème.",
+            "distractor_explanations": {
+              "B": "Ce serait un outil plein d'options mais instable.",
+              "C": "Confond gamme/luxe et qualité.",
+              "D": "Toutes les exigences demandées sont satisfaites."
+            }
+          },
+          {
+            "slug": "q-rq-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Gold Plating (sur-qualité)",
+            "prompt": "Un développeur décide de son propre chef de passer 2 jours supplémentaires non prévus pour ajouter un mode 3D animé sur le tableau des factures « pour faire plaisir au client ». Comment qualifie-t-on cette pratique ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Du ***Gold Plating*** (à éviter : consomme du temps, crée de la dette technique et peut introduire des bugs sans validation de valeur)"
+              },
+              {
+                "key": "B",
+                "label": "Une excellente pratique d'assurance qualité"
+              },
+              {
+                "key": "C",
+                "label": "Une réserve de contingence"
+              },
+              {
+                "key": "D",
+                "label": "Un diagramme d'Ishikawa"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si l'idée semble bonne, elle doit être proposée au Product Owner / CCB pour arbitrage dans le backlog — jamais ajoutée en cachette dans le périmètre en cours.",
+            "distractor_explanations": {
+              "B": "La qualité consiste à livrer *exactement* ce qui est convenu, proprement.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-rq-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Les 6M d'Ishikawa",
+            "prompt": "À quoi sert un **diagramme d'Ishikawa (arête de poisson / 5M–6M)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Structurer collectivement la recherche des **causes racines potentielles** d'un défaut selon 6 familles (Main-d'œuvre, Méthodes, Matériel, Matière/Données, Milieu, Mesure)"
+              },
+              {
+                "key": "B",
+                "label": "Calculer la date de fin sur le chemin critique"
+              },
+              {
+                "key": "C",
+                "label": "Remplacer le schéma en étoile Power BI"
+              },
+              {
+                "key": "D",
+                "label": "Négocier un contrat d'assurance"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "On le couple souvent avec la méthode des **5 Pourquoi** sur les branches les plus probables, puis on vérifie dans les données.",
+            "distractor_explanations": {
+              "B": "C'est le rôle de PERT / Gantt.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-rq-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Rôle de l'étape Check dans PDCA",
+            "prompt": "Vrai ou Faux : Dans la roue de Deming (**PDCA**), on ne standardise une amélioration (étape `Act`) qu'après avoir objectivement **mesuré** son effet réel par rapport à l'objectif lors de l'étape **`Check`**.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Sans mesure `Check`, impossible de savoir si le changement a amélioré la situation, n'a rien changé ou l'a dégradée.",
+            "distractor_explanations": {
+              "faux": "C'est le fondement même de l'amélioration continue empirique."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Qualité vs Gamme, QA vs QC et chasse au *Gold Plating*",
+            "level": "Fondamentaux — ISO 9001 / PMI",
+            "explanation": "La qualité projet s'appuie sur trois distinctions nettes (**{{terme:assurance-vs-controle-qualite|QA vs QC}}**) :\n- **Qualité vs Gamme (*Grade*) :** la qualité mesure la *conformité aux exigences* (pas la quantité d'options). Livrer un MVP sobre et fiable = haute qualité.\n- **Assurance (QA) vs Contrôle (QC) :** la **prévention** (bon processus, `DoD`, revue de code, CI/CD) coûte généralement bien moins cher que l'**inspection** (trouver les défauts à la fin) — mais les deux se complètent.\n- **Zéro *Gold Plating* :** ne pas ajouter de fonctionnalités non demandées sans passage par le PO / CCB.",
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Coût de la Qualité (`COQ`) vs Coût de la Non-Qualité (`CNQ`)",
+            "level": "Économie — Business Case qualité",
+            "explanation": "Classer les dépenses qualité selon le modèle **{{terme:cout-qualite-non-qualite-coq|`COQ` / `CNQ`}}** permet de convaincre la DAF d'investir en prévention :",
+            "table": {
+              "title": "Les 4 catégories du COQ (exemple trimestriel NovaShop = 80 k€)",
+              "headers": [
+                "Famille",
+                "Poste",
+                "Exemples concrets",
+                "Montant"
+              ],
+              "rows": [
+                [
+                  "**Conformité** (25 %)",
+                  "Prévention",
+                  "Revues specs, formation, linting/CI, templates",
+                  "8 000 €"
+                ],
+                [
+                  "**Conformité** (25 %)",
+                  "Évaluation / Détection",
+                  "Tests QA/UAT, audits sécurité, contrôles data",
+                  "12 000 €"
+                ],
+                [
+                  "**Non-conformité / `CNQ`** (75 %)",
+                  "Défaillances internes",
+                  "Bugs corrigés avant MEP, *rework*, re-tests",
+                  "15 000 €"
+                ],
+                [
+                  "**Non-conformité / `CNQ`** (75 %)",
+                  "Défaillances externes",
+                  "Pannes prod, SAV, avoirs, pénalités SLA, churn",
+                  "45 000 €"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Boîte à outils qualité : QQOQCCP, Pareto, Ishikawa (6M) & `PDCA`",
+            "level": "Pratique — Résolution de problèmes",
+            "explanation": "Enchaînez ces **{{terme:pareto-ishikawa-qqoqccp|outils qualité}}** dans l'ordre logique, à l'intérieur d'une boucle **{{terme:roue-deming-pdca|`PDCA` (Deming)}}** :\n1. **Cadrer (`QQOQCCP`) :** qui est touché, quoi exactement, où, quand, comment, combien (€ / tickets), pourquoi est-ce prioritaire.\n2. **Prioriser (`Pareto 80/20`) :** traiter d'abord les 20–30 % de causes concentrant l'essentiel du volume.\n3. **Diagnostiquer (`Ishikawa 6M` + `5 Pourquoi`) :** explorer Main-d'œuvre, Méthodes, Matériel, Matière/Données, Milieu et Mesure, puis **valider dans les logs/données**.\n4. **Améliorer (`PDCA` & `RTY`) :** tester le correctif (`Do`), vérifier la baisse réelle des tickets (`Check`) et ancrer dans la checklist/CI (`Act`).",
+            "code_block": {
+              "language": "bash",
+              "caption": "Diagramme d'Ishikawa (6M) simplifié — Écarts de stock OMS NovaShop",
+              "code": "  Main-d'œuvre         Méthodes             Matière (Données)\n       \\                  \\                        \\\n  - Manque formation   - Inventaire annuel    - SKU en double\n  - Saisie rush          seulement            - Codes-barres absents\n         \\                  \\                        \\\n  ========+==================+========================+========> [ÉCARTS DE STOCK OMS]\n         /                  /                        /\n  - Douchettes HS      - Période soldes       - Alerte monitoring\n  - Timeout réseau     - Livraisons de nuit     désactivée\n       /                  /                        /\n    Matériel            Milieu                  Mesure"
+            },
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:Qualité}} = conformité aux exigences ; {{secret:Gamme (*grade*)}} = richesse fonctionnelle (éviter le {{secret:*Gold Plating*}}).",
+          "{{secret:QA (Assurance)}} porte sur les **processus** (prévention) ; {{secret:QC (Contrôle)}} porte sur les **livrables** (détection).",
+          "{{secret:`COQ`}} = Conformité (`Prévention + Évaluation`) + Non-conformité / {{secret:`CNQ`}} (`Défaillances internes + externes`).",
+          "Trio de diagnostic : {{secret:`QQOQCCP`}} (cadrer) → {{secret:`Pareto`}} (prioriser ~80/20) → {{secret:`Ishikawa 6M`}} (explorer les causes racines avant vérification data).",
+          "{{secret:`PDCA`}} (*Plan, Do, Check, Act*) ancre l'amélioration continue ; {{secret:`RTY`}} = produit des taux `FPY` de chaque étape."
+        ],
+        "rules_to_remember": [
+          "Les causes listées sur un {{secret:Ishikawa}} sont des hypothèses tant qu'elles ne sont pas confirmées par les données.",
+          "Ne jamais sauter l'étape {{secret:`Check`}} dans un cycle `PDCA`."
+        ],
+        "method_steps": [
+          "1. Cadrer le défaut avec `QQOQCCP` et chiffrer son `CNQ`.",
+          "2. Tracer un `Pareto` pour isoler les 1 à 2 causes majeures.",
+          "3. Animer un `Ishikawa 6M`, tester la cause dans les données et piloter le correctif en `PDCA`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Outil qualité",
+            "Rôle exact"
+          ],
+          "rows": [
+            [
+              "`QQOQCCP`",
+              "{{secret:Décrire factuellement le problème sous 7 angles}}"
+            ],
+            [
+              "`Pareto`",
+              "{{secret:Hiérarchiser les causes par volume et `%` cumulé}}"
+            ],
+            [
+              "`Ishikawa (6M)`",
+              "{{secret:Cartographier les causes racines par famille}}"
+            ],
+            [
+              "`PDCA` (Deming)",
+              "{{secret:Boucle itérative Plan → Do → Check → Act}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "QA (processus / prévention) ≠ QC (produit / test).",
+          "Basse gamme (simple et sans bug = OK) ≠ basse qualité (instable = KO)."
+        ],
+        "professional_expectations": "Justifier les actions qualité par le coût de la non-qualité (`CNQ`) et mener un diagnostic structuré Pareto + Ishikawa devant des métiers."
+      },
+      "memo": {
+        "title": "Mémento Qualité — COQ, 6M & PDCA",
+        "usage_note": "Référence rapide pour ateliers d'amélioration continue et bilans qualité.",
+        "formulas_or_rules": [
+          "COQ = (Prévention + Évaluation) + (Défaillances internes + Défaillances externes)",
+          "Part CNQ (%) = (Internes + Externes) / COQ × 100",
+          "RTY = FPY_1 × FPY_2 × ... × FPY_k"
+        ],
+        "procedures_checklists": [
+          "6M d'Ishikawa : Main-d'œuvre | Méthodes | Matériel | Matière (Données) | Milieu | Mesure.",
+          "QQOQCCP : Qui | Quoi | Où | Quand | Comment | Combien | Pourquoi."
+        ],
+        "thresholds_deadlines": [
+          "Sur un tableau de Pareto, traiter en priorité les catégories situées sous la barre des ~70–80 % cumulés."
+        ],
+        "decision_table": {
+          "headers": [
+            "Situation qualité",
+            "Outil à lancer"
+          ],
+          "rows": [
+            [
+              "« On a trop d'incidents mais on ne sait pas par où commencer »",
+              "**Diagramme de Pareto**"
+            ],
+            [
+              "« On a isolé l'incident n°1 mais on ignore pourquoi il revient »",
+              "**Ishikawa 6M** + **5 Pourquoi**"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-rq-c03-guided",
+          "title": "Exercice guidé — Classer 4 dépenses dans la matrice `COQ`",
+          "enonce": "Classez en *Prévention*, *Évaluation*, *Défaillance interne* ou *Défaillance externe* : (a) `3 000 €` d'avoirs remboursés après une panne de facturation en prod ; (b) `2 000 €` de formation Git/tests pour l'équipe ; (c) `4 000 €` de correction de bugs trouvés pendant la UAT ; (d) `2 500 €` d'audit de sécurité avant MEP.",
+          "hints": [
+            "Indice 1 : Avant MEP = interne ; chez le client = externe."
+          ],
+          "expected_method": "Conformité vs Non-conformité → sous-catégorie exacte.",
+          "detailed_correction": "(a) **Défaillance externe** (`CNQ`). (b) **Prévention** (conformité). (c) **Défaillance interne** (`CNQ`). (d) **Évaluation / Détection** (conformité)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-rq-c03-auto",
+          "title": "Exercice autonome — Vérifier l'effet cumulatif sur le `RTY`",
+          "enonce": "Un processus de création de fiche article a 4 étapes fiables chacune à `95 %` (`0,95`). Calculez le `RTY` (`0,95^4 × 100`, arrondi à 0,1 % près).",
+          "detailed_correction": "`0,95 × 0,95 × 0,95 × 0,95 = 0,8145 ≈` **81,5 %** (près d'1 fiche sur 5 comporte au moins une erreur malgré 95 % de qualité locale à chaque étape !)."
+        },
+        "off_app_tp": {
+          "slug": "tp-rq-c03-pareto-ishikawa-sav",
+          "title": "TP Hors-Appli — Construire le Pareto (barres + courbe cumulée) des incidents OMS",
+          "tools_required": [
+            "Excel / Power BI ou Python (Matplotlib)"
+          ],
+          "dataset_filename": "incidents_oms_q3_novashop.csv",
+          "business_brief": "À partir des 200 tickets trimestriels, triez les causes par volume décroissant, calculez `%` et `% cumulé`, tracez le graphique de Pareto, puis rédigez un diagramme d'Ishikawa 6M sur la cause n°1 (`Synchro stock`, 96 tickets).",
+          "deliverables": [
+            "1. Un graphique de Pareto propre (barres décroissantes + courbe cumulée avec repère 80 %).",
+            "2. Un Ishikawa 6M + 2 actions `PDCA` mesurables."
+          ],
+          "audit_checklist": [
+            "Les catégories sont bien triées du plus grand au plus petit (la catégorie « Divers/Autres » reste placée en *dernier*)."
+          ],
+          "solution_code": "Cause           | Nb  | %      | % Cumulé\nSynchro stock   |  96 | 48,0 % |  48,0 %\nTimeout webhook |  64 | 32,0 % |  80,0 %  <-- Vital few !\nExport PDF      |  20 | 10,0 % |  90,0 %\nUI mobile       |  12 |  6,0 % |  96,0 %\nDivers          |   8 |  4,0 % | 100,0 %",
+          "storytelling_restitution": "Montrer que 2 chantiers ciblés éliminent potentiellement jusqu'à 80 % des tickets SAV convainc immédiatement le COPIL de prioriser la dette technique."
+        }
+      }
+    },
+    {
+      "slug": "mod-risques-qualite-projet-c04",
+      "code": "Chapitre 4",
+      "title": "Maîtrise des changements (`CCB`), valeur acquise (`EVM`), suivi prestataires (`SLA`) & TP synthèse",
+      "order": 4,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-12",
+      "source_reference": "PMI PMBOK Guide & Practice Standard for Earned Value Management (EVM), ISO 21502:2020 (Contrôle des changements), ITIL 4 (Service Level Management — SLA/OLA/SLI/SLO).",
+      "introduction": {
+        "position_dans_module": "Module Risques & Qualité Projet / Chapitre 4 — Détecter tôt les dérives budget/délai grâce à la **Valeur Acquise (`EVM`)**, cadrer les demandes de changement en cours de route (`CCB`) pour stopper le *scope creep*, piloter objectivement un prestataire via ses **SLA** — et boucler le module avec le TP synthèse complet NovaShop.",
+        "objectives": [
+          "Décrire un processus formel de **maîtrise des changements** (*Change Request* → étude d'impact → arbitrage **`CCB`** → mise à jour baseline).",
+          "Calculer et interpréter les indicateurs fondamentaux de la **Valeur Acquise (`EVM`)** : `PV`, `EV`, `AC`, `CV`, `SV`, `CPI`, `SPI`, `EAC` et `VAC`.",
+          "Piloter un fournisseur/prestataire : types de contrats (forfait, régie, hybride), calcul du temps d'indisponibilité **SLA** (`99 %` vs `99,9 %`) et distinction `SLA / SLO / SLI`.",
+          "Consolider risques, qualité, EVM et Change Request dans une note de pilotage COPIL complète."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 3 : Baseline budgétaire (`BAC`), RAID log, `COQ` et Pareto."
+        ],
+        "utilite_pratique_et_metier": "Regarder uniquement « Budget dépensé vs Budget prévu » (`AC` vs `PV`) est un piège classique : avoir dépensé `50 k€` sur `50 k€` prévus à mi-parcours paraît parfait… jusqu'à découvrir que vous n'avez achevé que **35 %** du travail ! L'`EVM` dévoile immédiatement la réalité.",
+        "plan": [
+          "1. Maîtrise des changements (`Change Request` & `CCB`) contre le *scope creep*",
+          "2. Pilotage par la Valeur Acquise (`EVM`) : `CPI`, `SPI`, `EAC` et `VAC`",
+          "3. Contrats, suivi prestataires (`SLA` / `SLO` / `SLI`) & TP synthèse complet"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "change-control-ccb",
+          "term": "Maîtrise des changements (*Change Request* & `CCB`)",
+          "en": "Integrated Change Control & Change Control Board (CCB)",
+          "simple_definition": "Guichet unique par lequel passe toute demande de modification du périmètre, du délai ou du budget une fois validés : on chiffre son impact *avant* qu'un comité (`CCB`) dise oui, non ou plus tard.",
+          "technical_definition": "Protocole anti-*scope creep* (dérive rampante du périmètre) en 5 étapes : (1) Enregistrer la **Change Request (`CR-XX`)** par écrit, (2) Analyser l'**impact multi-axes** (coût, délai, risques, qualité, tests, dépendances), (3) Présenter au **`CCB`** (*Change Control Board* : Sponsor, CdP, référent métier, Lead Tech), (4) Statuer (`Approuvée`, `Reportée V2`, `Rejetée`), (5) Mettre à jour la **baseline** et informer l'équipe.",
+          "example": "En plein mois 3, un directeur demande d'ajouter un connecteur marketplace Amazon (`CR-04`). Le CdP ne dit ni « oui tout de suite » ni « non par principe » : il chiffre `+18 k€` et `+3 semaines` et soumet à arbitrage du CCB.",
+          "confusion_a_eviter": "Accepter oralement « trois petits ajouts de rien du tout » autour de la machine à café sans mettre à jour ni la date ni le budget : c'est la cause première des retards silencieux."
+        },
+        {
+          "slug": "earned-value-management-evm",
+          "term": "Gestion par la Valeur Acquise (`EVM` : `PV`, `EV`, `AC`)",
+          "en": "Earned Value Management (EVM)",
+          "simple_definition": "Méthode qui croise **au même instant** ce qui devait être fait (`PV`), la valeur du travail *réellement terminé* (`EV`) et ce qu'on a déjà payé (`AC`) pour mesurer objectivement la santé coût et délai.",
+          "technical_definition": "`BAC` (*Budget at Completion*) = budget de référence total. **`PV` (*Planned Value*)** = valeur planifiée à la date T (`% prévu × BAC`). **`EV` (*Earned Value*)** = valeur acquise du travail *achevé* (`% réel × BAC`). **`AC` (*Actual Cost*)** = coût réel dépensé. Écarts : **`CV = EV − AC`** (coût) et **`SV = EV − PV`** (délai) — positif = favorable, négatif = dérive.",
+          "example": "Pour `BAC = 120 k€` à mi-parcours : 50 % prévus (`PV = 60 k€`), 40 % terminés (`EV = 48 k€`), `AC = 64 k€` → **`CV = −16 k€`** (surcoût) et **`SV = −12 k€`** (retard).",
+          "confusion_a_eviter": "En `EVM`, `EV` vient **toujours en premier** dans les soustractions (`EV − AC`, `EV − PV`) et au **numérateur** dans les ratios (`EV / AC`, `EV / PV`) !"
+        },
+        {
+          "slug": "indices-cpi-spi-eac",
+          "term": "Indices `CPI`, `SPI` et prévision à terminaison (`EAC`, `VAC`)",
+          "en": "CPI, SPI, EAC & VAC Forecasting",
+          "simple_definition": "Ratios faciles à lire : **`< 1` = alerte** (surcoût ou retard), **`= 1` = dans les clous**, **`> 1` = en avance / sous budget**. `EAC` projette combien le projet va *vraiment* coûter au final si la tendance continue.",
+          "technical_definition": "**`CPI = EV / AC`** (*Cost Performance Index* : valeur produite par euro dépensé). **`SPI = EV / PV`** (*Schedule Performance Index* : rythme d'avancement vs planning). Si l'efficacité actuelle se maintient jusqu'au bout (hypothèse typique), l'estimation à terminaison vaut **`EAC = BAC / CPI`**, le reste à dépenser **`ETC = EAC − AC`**, et l'écart final projeté **`VAC = BAC − EAC`**.",
+          "example": "Avec `BAC = 120 k€`, `EV = 48 k€`, `AC = 64 k€`, `PV = 60 k€` : **`CPI = 0,75`** (chaque euro dépensé produit 0,75 € de valeur), **`SPI = 0,80`** (20 % de retard), **`EAC = 120 / 0,75 = 160 k€`** (projection de **`−40 k€`** de dépassement final si rien ne change !).",
+          "confusion_a_eviter": "Surveillez que `SPI` converge mécaniquement vers **`1,00`** à la toute fin du projet (même avec 6 mois de retard !), car une fois 100 % livré, `EV = PV = BAC`."
+        },
+        {
+          "slug": "contrats-sla-slo-sli",
+          "term": "Contrats (forfait / régie) & `SLA` / `SLO` / `SLI`",
+          "en": "Contracts (Fixed-Price / T&M) & SLA / SLO / SLI",
+          "simple_definition": "En **forfait**, le prix et le périmètre sont figés (obligation de résultat) ; en **régie**, on paie au temps passé (obligation de moyens). Le **`SLA`** fixe contractuellement le niveau de service attendu (ex. disponibilité `99,9 %` = ~43 min d'arrêt max par mois).",
+          "technical_definition": "Triptyque SRE / ITIL : **`SLI` (*Indicator*)** = métrique réellement mesurée (ex. `99,94 %` de requêtes HTTP non-5xx ce mois-ci) ; **`SLO` (*Objective*)** = cible interne de pilotage (souvent plus stricte que le SLA, ex. `99,95 %`, pour alerter *avant* la rupture) ; **`SLA` (*Agreement*)** = engagement contractuel avec le client/fournisseur assorti de **pénalités / avoirs** (ex. `99,9 %`). L'**`OLA`** encadre un accord entre deux équipes *internes*.",
+          "example": "Sur un mois de 30 jours (`43 200 min`) : `SLA 99,0 %` autorise **`432 min`** (`7,2 h`) d'indisponibilité ; `SLA 99,9 %` réduit ce droit à l'erreur (*error budget*) à **`43,2 min`**.",
+          "confusion_a_eviter": "Signer un **forfait** alors que le besoin est encore très flou entraîne presque inévitablement des avenants coûteux et des tensions juridiques (préférer régie encadrée ou forfait par lots courts après cadrage)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-risques-qualite-projet-c04",
+        "title": "Quiz d'audit — Change Control, EVM & SLA",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-rq-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Calcul du CPI (Cost Performance Index)",
+            "prompt": "Sur la refonte OMS NovaShop (`BAC = 120 000 €`), à mi-parcours : `PV = 60 000 €`, `EV = 48 000 €` et `AC = 64 000 €`. Calculez l'indice de performance coût **`CPI = EV / AC`** (arrondi à 0,01 près).",
+            "formula_config": {
+              "formula": "ev / ac",
+              "variables": {
+                "ev": 48000,
+                "ac": 64000
+              },
+              "unit": "",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 0.75,
+            "explanation_correct": "`CPI = 48 000 / 64 000 = 0,75` (`< 1` → dépassement budgétaire : chaque euro dépensé ne produit que 0,75 € de valeur acquise)."
+          },
+          {
+            "slug": "q-rq-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Calcul du SPI (Schedule Performance Index)",
+            "prompt": "Avec les mêmes données (`BAC = 120 000 €`, `PV = 60 000 €`, `EV = 48 000 €`, `AC = 64 000 €`), calculez l'indice de performance délai **`SPI = EV / PV`** (arrondi à 0,01 près).",
+            "formula_config": {
+              "formula": "ev / pv",
+              "variables": {
+                "ev": 48000,
+                "pv": 60000
+              },
+              "unit": "",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 0.8,
+            "explanation_correct": "`SPI = 48 000 / 60 000 = 0,80` (`< 1` → retard planning : 80 % du rythme prévu)."
+          },
+          {
+            "slug": "q-rq-c04-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Projection EAC (Estimate at Completion)",
+            "prompt": "En supposant que la tendance `CPI = 0,75` se poursuive jusqu'à la fin du projet (`BAC = 120 000 €`), quel est le **coût final projeté `EAC = BAC / CPI`** (en €) ?",
+            "formula_config": {
+              "formula": "bac / cpi",
+              "variables": {
+                "bac": 120000,
+                "cpi": 0.75
+              },
+              "unit": "€",
+              "tolerance": 10,
+              "decimals": 0
+            },
+            "answer": 160000,
+            "explanation_correct": "`EAC = 120 000 / 0,75 = 160 000 €`, soit un dépassement final estimé **`VAC = BAC − EAC = −40 000 €`** (alerte majeure dès mi-parcours !)."
+          },
+          {
+            "slug": "q-rq-c04-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Budget d'indisponibilité d'un SLA 99,9 %",
+            "prompt": "Un contrat hébergeur garantit un **SLA de disponibilité de `99,9 %`** sur un mois de 30 jours (`30 × 24 × 60 = 43 200 minutes`). Combien de **minutes d'indisponibilité maximale** sont autorisées sur le mois (`43 200 × 0,001`, arrondi à 0,1 min près) ?",
+            "formula_config": {
+              "formula": "43200 * (1 - 0.999)",
+              "variables": {},
+              "unit": "min",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 43.2,
+            "explanation_correct": "`43 200 × 0,001 = 43,2 minutes` par mois (~8,8 heures sur une année complète de 365 jours)."
+          },
+          {
+            "slug": "q-rq-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Lecture combinée CPI > 1 et SPI < 1",
+            "prompt": "Un projet affiche **`CPI = 1,12`** et **`SPI = 0,85`**. Quelle est sa situation réelle ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Sous le budget** (dépense moins que prévu pour le travail accompli) mais **en retard** sur le planning"
+              },
+              {
+                "key": "B",
+                "label": "En dépassement de budget et en avance sur le planning"
+              },
+              {
+                "key": "C",
+                "label": "À la fois en surcoût et en retard"
+              },
+              {
+                "key": "D",
+                "label": "À la fois sous budget et en avance"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`CPI > 1` = favorable côté coûts ; `SPI < 1` = défavorable côté délais (cas typique d'un projet sous-staffé qui avance moins vite mais brûle moins de budget).",
+            "distractor_explanations": {
+              "B": "Inversé (`C` = Cost, `S` = Schedule).",
+              "C": "Correspondrait à `CPI < 1` et `SPI < 1`.",
+              "D": "Correspondrait à `CPI > 1` et `SPI > 1`."
+            }
+          },
+          {
+            "slug": "q-rq-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Premier réflexe face à une demande de changement (CR)",
+            "prompt": "À mi-projet, un responsable métier vous demande directement dans le couloir d'ajouter un nouveau module d'export comptable non prévu au cahier des charges. Quel est votre **premier réflexe** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Formaliser une **Change Request (`CR`)** et **évaluer son impact** (coût, délai, risques, qualité) avant de la soumettre au **`CCB`** pour arbitrage"
+              },
+              {
+                "key": "B",
+                "label": "Demander aux développeurs de le coder discrètement le week-end"
+              },
+              {
+                "key": "C",
+                "label": "Refuser définitivement sans évaluer la valeur métier"
+              },
+              {
+                "key": "D",
+                "label": "Modifier silencieusement la date de livraison finale"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un changement bien géré n'est pas interdit : il est simplement *tracé, chiffré et décidé consciemment* par les instances légitimes.",
+            "distractor_explanations": {
+              "B": "Crée du *scope creep* et épuise l'équipe.",
+              "C": "Si la valeur business dépasse largement le coût, le CCB peut tout à fait l'approuver.",
+              "D": "On ne modifie jamais une baseline sans accord du Sponsor."
+            }
+          },
+          {
+            "slug": "q-rq-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Distinction SLI / SLO / SLA",
+            "prompt": "Quelle différence distingue un **`SLO`** d'un **`SLA`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **`SLO`** est un **objectif interne** de pilotage (souvent un peu plus strict) ; le **`SLA`** est l'**engagement contractuel** externe assorti de pénalités/avoirs"
+              },
+              {
+                "key": "B",
+                "label": "Le `SLA` est mesuré par un serveur et le `SLO` est signé par le juge"
+              },
+              {
+                "key": "C",
+                "label": "Le `SLO` s'applique uniquement aux contrats en régie"
+              },
+              {
+                "key": "D",
+                "label": "Ce sont deux synonymes exacts"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Ex. `SLA = 99,9 %` (contrat), `SLO = 99,95 %` (cible interne d'alerte précoce), `SLI = 99,96 %` (mesure observée).",
+            "distractor_explanations": {
+              "B": "La mesure réelle est le `SLI` (*Indicator*).",
+              "C": "Faux.",
+              "D": "La nuance contractuelle/pénalités est essentielle."
+            }
+          },
+          {
+            "slug": "q-rq-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Choix Forfait vs Régie lorsque le besoin est flou",
+            "prompt": "Vrai ou Faux : Lorsqu'un projet est très innovant et que les spécifications détaillées ne sont pas encore stables, un contrat au **forfait strict** (périmètre et prix fermes dès le jour 1) transfère facilement tout le risque sans effet de bord.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Sur un besoin flou, un forfait strict provoque soit un prix fortement majoré par le prestataire (marge de risque), soit des avenants constants et une dégradation de la qualité. Mieux vaut un **cadrage forfaitaire court** puis une réalisation itérative (régie encadrée / forfait par lots).",
+            "distractor_explanations": {
+              "vrai": "Un forfait exige un cahier des charges clair et stabilisé."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Stopper le *scope creep* grâce à la maîtrise des changements (`CCB`)",
+            "level": "Gouvernance — Périmètre",
+            "explanation": "Un projet qui échoue dérape rarement d'un coup de 6 mois : il dérape d'un jour par semaine par acceptation informelle de « petits ajouts ». Le processus **{{terme:change-control-ccb|*Change Control* & `CCB`}}** suit 5 étapes immuables : **1. Enregistrer (`CR-XX`)** → **2. Analyser l'impact** (coût, délai, risques, QA, équipe) → **3. Décider en `CCB`** (`Approuver + ajuster baseline` / `Échanger à iso-budget en sortant une autre fonction` / `Reporter V2` / `Rejeter`) → **4. Mettre à jour la baseline & la RTM** → **5. Communiquer**.",
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Pilotage par la Valeur Acquise (`EVM`) en 1 tableau",
+            "level": "Financier — Contrôle de dérive",
+            "explanation": "La **{{terme:earned-value-management-evm|Valeur Acquise (`EVM`)}}** et ses **{{terme:indices-cpi-spi-eac|indices `CPI` / `SPI` / `EAC`}}** donnent un diagnostic précoce objectif *(rappel mnémotechnique : `EV` toujours en premier !)* :",
+            "table": {
+              "title": "Tableau récapitulatif EVM — Exemple OMS NovaShop à M+3 (`BAC = 120 k€`)",
+              "headers": [
+                "Indicateur",
+                "Formule",
+                "Valeur M+3",
+                "Lecture"
+              ],
+              "rows": [
+                [
+                  "`PV` (Planifié)",
+                  "`% prévu × BAC` (`50 %`)",
+                  "`60 000 €`",
+                  "Travail censé être fini à M+3"
+                ],
+                [
+                  "`EV` (Acquis)",
+                  "`% réel × BAC` (`40 %`)",
+                  "`48 000 €`",
+                  "Valeur du travail *vraiment* achevé"
+                ],
+                [
+                  "`AC` (Réel)",
+                  "Factures + temps passés",
+                  "`64 000 €`",
+                  "Coût réellement consommé"
+                ],
+                [
+                  "`CV` (Écart coût)",
+                  "`EV − AC`",
+                  "**`−16 000 €`**",
+                  "Négatif = **surcoût**"
+                ],
+                [
+                  "`SV` (Écart délai)",
+                  "`EV − PV`",
+                  "**`−12 000 €`**",
+                  "Négatif = **retard**"
+                ],
+                [
+                  "`CPI` (Indice coût)",
+                  "`EV / AC`",
+                  "**`0,75`**",
+                  "`< 1` = 0,75 € acquis / 1 € dépensé"
+                ],
+                [
+                  "`SPI` (Indice délai)",
+                  "`EV / PV`",
+                  "**`0,80`**",
+                  "`< 1` = 80 % du rythme prévu"
+                ],
+                [
+                  "`EAC` (Coût final)",
+                  "`BAC / CPI` *(tendance)*",
+                  "**`160 000 €`**",
+                  "Hypothèse : `CPI` constant jusqu'au bout"
+                ],
+                [
+                  "`VAC` (Écart final)",
+                  "`BAC − EAC`",
+                  "**`−40 000 €`**",
+                  "Dépassement projeté sans correctif"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Méfiance envers l'avancement subjectif « c'est fini à 90 % » (*syndrome du 90 % qui dure 3 mois*) : mesurez `EV` avec des règles objectives (ex. `0 / 100` sur les petites tâches, jalons livrés ou Story Points réellement `Done`)."
+            ],
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Contrats fournisseurs & pilotage des `SLA` / `SLO` / `SLI`",
+            "level": "Externe — Achats & Run",
+            "explanation": "Adaptez le mode contractuel (**{{terme:contrats-sla-slo-sli|Forfait, Régie & `SLA`/`SLO`/`SLI`}}**) à l'incertitude du périmètre :\n- **Forfait :** périmètre précis et stable, obligation de résultat, risque de productivité chez le prestataire.\n- **Régie (temps passé / TJM) :** besoin évolutif ou exploratoire, obligation de moyens, pilotage quotidien côté client.\n- **Hybride / forfait par lots (ou agilité à budget plafonné) :** bon compromis entre maîtrise budgétaire et flexibilité.\n\n**Repères rapides de disponibilité SLA (mois de 30 j = 43 200 min / an = 365 j) :**\n- `99,0 %` (« deux 9 ») → `432 min/mois` (`7,2 h`) · ~`3,65 j/an`.\n- `99,5 %` → `216 min/mois` (`3,6 h`) · ~`1,83 j/an`.\n- `99,9 %` (« trois 9 ») → **`43,2 min/mois`** · ~`8,8 h/an`.\n- `99,99 %` (« quatre 9 ») → `4,3 min/mois` · ~`52,6 min/an` *(coût d'infrastructure généralement beaucoup plus élevé — à dimensionner selon le vrai coût d'une heure d'arrêt !)*.",
+            "linked_chapters": [
+              "mod-risques-qualite-projet-c02",
+              "mod-risques-qualite-projet-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Toute modification de baseline passe par une {{secret:Change Request (`CR`)}}, une étude d'impact multi-axes et une décision du {{secret:`CCB`}}.",
+          "En {{secret:`EVM`}}, `EV` est toujours en premier : {{secret:`CV = EV − AC`}}, {{secret:`SV = EV − PV`}}, {{secret:`CPI = EV / AC`}}, {{secret:`SPI = EV / PV`}}.",
+          "Indices `CPI` / `SPI` : {{secret:`< 1` = dérive}} (surcoût ou retard) ; {{secret:`> 1` = favorable}}.",
+          "Projection typique : {{secret:`EAC = BAC / CPI`}}, `ETC = EAC − AC` et `VAC = BAC − EAC` (hypothèse de maintien de la tendance actuelle).",
+          "{{secret:`SLI`}} = mesure réelle | {{secret:`SLO`}} = cible interne | {{secret:`SLA`}} = engagement contractuel avec pénalités (`99,9 %` = **43,2 min/mois**)."
+        ],
+        "rules_to_remember": [
+          "Ne jamais comparer uniquement `AC` vs `PV` sans `EV` : cela cache un retard d'avancement.",
+          "Sur un besoin flou, préférer un {{secret:cadrage court + lots itératifs}} plutôt qu'un forfait strict figé."
+        ],
+        "method_steps": [
+          "1. Mesurer `PV`, `EV` (règle objective `0/100` ou `Done`) et `AC` à chaque jalon mensuel.",
+          "2. Calculer `CPI`, `SPI` et `EAC` ; si `< 0,90`, déclencher un plan de redressement (re-scoping, *fast-tracking*, renfort).",
+          "3. Faire arbitrer toute nouvelle demande par le `CCB` et contrôler mensuellement les `SLI` prestataires face aux `SLA`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Contrat",
+            "Obligation",
+            "Périmètre",
+            "Risque productivité"
+          ],
+          "rows": [
+            [
+              "**Forfait**",
+              "{{secret:Résultat}}",
+              "Figé / détaillé",
+              "Prestataire"
+            ],
+            [
+              "**Régie (TJM)**",
+              "{{secret:Moyens}}",
+              "Évolutif",
+              "Client"
+            ],
+            [
+              "**Forfait par lots**",
+              "{{secret:Résultat par incrément}}",
+              "Révisable entre lots",
+              "Partagé"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`EV` (valeur *budgétée* du travail fait) ≠ `AC` (factures *réelles* payées).",
+          "`SLO` (cible interne d'alerte) ≠ `SLA` (engagement contractuel avec pénalités)."
+        ],
+        "professional_expectations": "Alerter la direction dès mi-parcours avec un diagnostic EVM chiffré, encadrer fermement les *Change Requests* et négocier des SLA réalistes."
+      },
+      "memo": {
+        "title": "Mémento EVM, Change Control & SLA",
+        "usage_note": "Antisèche pour comités de pilotage (COPIL) et revues prestataires.",
+        "formulas_or_rules": [
+          "CV = EV − AC   |   SV = EV − PV   (positif = bien)",
+          "CPI = EV / AC  |   SPI = EV / PV  (> 1 = bien)",
+          "EAC = BAC / CPI   |   ETC = EAC − AC   |   VAC = BAC − EAC",
+          "SLA (30 j = 43 200 min) : 99 % = 432 min | 99,9 % = 43,2 min | 99,99 % = 4,3 min"
+        ],
+        "procedures_checklists": [
+          "Fiche Change Request (`CR-XX`) : [1] Demandeur & date → [2] Description exacte → [3] Valeur métier attendue → [4] Impact Coût (€) / Délai (j) / Risques → [5] Option alternative (dé-scoping équivalent) → [6] Décision CCB + signature."
+        ],
+        "thresholds_deadlines": [
+          "Seuils d'alerte EVM usuels (feux COPIL, à adapter) : `Vert` ≥ 0,95 | `Orange` 0,85 – 0,94 | `Rouge` < 0,85."
+        ],
+        "decision_table": {
+          "headers": [
+            "Option de redressement si `SPI < 0,85`",
+            "Effet secondaire à surveiller"
+          ],
+          "rows": [
+            [
+              "*Fast-tracking* (paralléliser des tâches)",
+              "Augmente le risque de *rework* / défauts"
+            ],
+            [
+              "*Crashing* (ajouter des ressources sur chemin critique)",
+              "Augmente le coût `AC` (loi de Brooks sur les tâches complexes)"
+            ],
+            [
+              "*De-scoping* (reporter du `Should/Could` en V1.1)",
+              "Préserve date, budget et qualité (à valider en CCB)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-rq-c04-guided",
+          "title": "Exercice guidé — Calculer `CPI`, `SPI` et `EAC` d'un projet en avance",
+          "enonce": "Un projet a `BAC = 80 000 €`. À mi-parcours : `PV = 40 000 €`, `EV = 44 000 €` (55 % terminé) et `AC = 40 000 €`. Calculez `CPI`, `SPI` et `EAC` (arrondi à l'euro) et interprétez.",
+          "hints": [
+            "Indice 1 : `EV > PV` et `EV > AC` → les deux indices sont `> 1` !"
+          ],
+          "expected_method": "`CPI = EV / AC`, `SPI = EV / PV`, `EAC = BAC / CPI`.",
+          "detailed_correction": "- **`CPI = 44 000 / 40 000 = 1,10`** (sous budget).\n- **`SPI = 44 000 / 40 000 = 1,10`** (en avance).\n- **`EAC = 80 000 / 1,10 ≈ 72 727 €`** (économie projetée `VAC ≈ +7 273 €` si la tendance se maintient)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-rq-c04-auto",
+          "title": "Exercice autonome — Arbitrer un *SLA* `99,9 %` vs `99,99 %`",
+          "enonce": "L'hébergeur propose `99,9 %` à `500 €/mois` (max 43,2 min d'arrêt/mois) ou `99,99 %` à `4 500 €/mois` (max 4,3 min d'arrêt/mois, soit +`4 000 €/mois`). Une heure de panne sur votre intranet interne coûte environ `600 €`. Quelle offre choisissez-vous ?",
+          "detailed_correction": "Le gain maximal théorique d'arrêt évité est `43,2 − 4,3 = 38,9 min/mois` (`0,65 h`), soit une perte maximale évitée d'environ `0,65 × 600 =` **390 €/mois** — plus de **10× inférieure** au surcoût de `4 000 €/mois` ! Choisir **`99,9 %` à `500 €/mois`**."
+        },
+        "off_app_tp": {
+          "slug": "tp-rq-c04-synthese-copil-oms",
+          "title": "TP Hors-Appli (Synthèse Module) — Dossier COPIL Risques, Qualité, EVM & Change Request (OMS NovaShop)",
+          "tools_required": [
+            "Excel / Google Sheets + Notion / PowerPoint (1–3 slides COPIL)"
+          ],
+          "dataset_filename": "tp_copil_oms_m3_novashop.txt",
+          "business_brief": "Vous préparez le **COPIL de mi-parcours (M+3 / 6)** de la refonte OMS NovaShop (`BAC = 120 000 €`, incluant `25 000 €` de réserve de contingence ; réserve de management hors BAC = `15 000 €`).\n- **Avancement EVM à M+3 :** `PV = 60 000 €` (50 %), `EV = 48 000 €` (40 %), `AC = 64 000 €`.\n- **Qualité pilote (200 tickets) :** `96` synchro stock, `64` timeout webhook, `20` export PDF, `12` UI mobile, `8` divers. Coûts qualité : conformité `20 k€`, non-conformité `60 k€` (`75 %`).\n- **Risques :** 2 menaces majeures ouvertes (`R1` retard API NexaLogistics `P = 30 %, I = −40 k€` ; `R2` qualité fiches articles `P = 20 %, I = −25 k€`) + arbitrage hébergement Standard (`10 k€` + `25 % × 60 k€`) vs Redondant (`18 k€` + `5 % × 40 k€`).\n- **Demande hors scope (`CR-04`) :** ajout du connecteur marketplace Amazon (`+18 k€`, `+3 semaines`).\n\nProduisez le pack COPIL de 3 pages permettant à Claire Moreau et Sophie Laurent de trancher.",
+          "deliverables": [
+            "1. **Page 1 — Météo globale & EVM :** `CV`, `SV`, `CPI`, `SPI`, `EAC`, `VAC`, statut feu **Rouge**, et 2 options de redressement (*de-scoping* vs *crashing*).",
+            "2. **Page 2 — Risques & Qualité :** extrait RAID (formulation *Cause → Risque → Conséquence*, EMV, stratégies), arbitrage arbre de décision (`Standard` vs `Redondant`), et synthèse Pareto (`80 %` sur 2 causes) + `CNQ = 75 %`.",
+            "3. **Page 3 — Fiche d'arbitrage `CR-04` (CCB) :** recommandation argumentée (*Reporter en V1.1*) et décisions attendues du COPIL."
+          ],
+          "audit_checklist": [
+            "Chiffres EVM exacts : `CV = −16 k€`, `SV = −12 k€`, `CPI = 0,75`, `SPI = 0,80`, `EAC = 160 k€`, `VAC = −40 k€`.",
+            "Arbre de décision : `Redondant = 20 k€` vs `Standard = 25 k€` → économie espérée **`+5 k€`**.",
+            "Recommandation `CR-04` cohérente avec un projet déjà en feu rouge (`SPI = 0,80`, `CPI = 0,75`)."
+          ],
+          "solution_code": "=== SYNTHÈSE EXÉCUTIVE COPIL M+3 — OMS NOVASHOP (MÉTÉO : ROUGE) ===\n1. EVM (BAC 120 k€) : PV=60k | EV=48k (40%) | AC=64k -> CV=-16k | SV=-12k | CPI=0,75 | SPI=0,80\n   Projection tendance : EAC = 160 k€ (VAC = -40 k€) | ETC = 96 k€\n2. Risques          : R1 EMV = -12 k€ | R2 EMV = -5 k€ | Hébergement : valider Option B Redondante (20 k€ vs 25 k€ espérés)\n3. Qualité pilote   : 80 % des 200 tickets viennent de Synchro stock (96) + Timeout webhook (64) | CNQ = 75 % (60/80 k€)\n4. 3 décisions demandées au COPIL :\n   • D1 (CR-04 Amazon, +18k / +3 sem.) : REPORTER en V1.1 pour ne pas aggraver la dérive.\n   • D2 (Hébergement)                  : VALIDER Option B Redondante (+8 k€ fixes, -5 k€ coût espéré).\n   • D3 (Redressement M4–M6)           : Dé-scoper les 3 fonctions 'Could' (~18 k€) + geler 1 semaine sur les 2 causes Pareto.",
+          "storytelling_restitution": "Présenter une météo rouge transparente dès M+3 — accompagnée d'un diagnostic chiffré (EVM + Pareto) et de 3 décisions claires — donne au Sponsor le pouvoir d'agir alors qu'il reste 60 % du projet à réaliser."
+        }
+      }
+    }
+  ]
+}

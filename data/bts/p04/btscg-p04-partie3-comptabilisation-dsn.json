@@ -1,0 +1,1160 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P4 (actualisé 2026 : PCG 2025, DSN, CUFPA/SOLTéA)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 4 — Gestion des relations sociales), PCG 2025 (ANC n° 2022-06), Code du travail, CGI, GIP-MDS",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p04-relations-sociales",
+  "ue_code": "P4",
+  "ue_title": "Gestion des relations sociales",
+  "statut": "obligatoire",
+  "pole": "Social",
+  "file_name": "btscg-p04-partie3-comptabilisation-dsn.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, 35 salariés, convention collective Ameublement, clôture au 31/12)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, 14 salariés)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration, 4 salariés)"
+  },
+  "partie": {
+    "slug": "btscg-p04-p03",
+    "order": 3,
+    "title": "Partie 3 — Comptabilisation de la paie et déclarations sociales",
+    "description": "Enregistrement comptable de la paie (PCG 2025 : 421, 425, 427, 4282, 431, 437, 4382, 4421, 641, 645), Déclaration Sociale Nominative (DSN, signalements 5 jours, CRM, contrôles), taxes et participations assises sur les salaires (CFP, taxe d'apprentissage/SOLTéA, PEEC, taxe sur les salaires).",
+    "chapters": [
+      {
+        "slug": "btscg-p04-p03-c09",
+        "code": "Chapitre 9",
+        "title": "Enregistrement comptable de la paie, des charges sociales, acomptes et saisies sur salaire",
+        "order": 9,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG 2025 (ANC n° 2022-06 : comptes 421, 425, 427, 4282, 431, 437, 4382, 4421, 641, 645)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 9 — Vous devez comptabiliser l'écriture de paie (OD de paie) de novembre 2026 de la SAS Atelier Nova (35 salariés) à partir du livre de paie : salaires bruts 92 000 €, cotisations salariales URSSAF 14 500 €, AGIRC-ARRCO/mutuelle salariales 5 700 €, retenue PAS 5 800 €, acomptes versés en milieu de mois 2 500 €, saisie-attribution sur salaire d'un salarié 400 €, et cotisations patronales URSSAF 26 800 € et retraite/mutuelle 9 400 €.",
+          "objectives": [
+            "Enregistrer le livre de paie mensuel (salaires bruts, retenues salariales, PAS, acomptes, oppositions et net à payer).",
+            "Comptabiliser les cotisations sociales patronales et les règlements aux salariés, organismes sociaux et Trésor public.",
+            "Enregistrer à la clôture la provision (dette) pour congés payés acquis non pris et les charges sociales afférentes."
+          ],
+          "prerequisites": [
+            "Élaboration du bulletin de paie et cotisations sociales (P4 Partie 2)."
+          ],
+          "utilite_pratique_et_examen": "Savoir comptabiliser la paie en PCG 2025, contrôler la DSN et calculer les taxes assises sur les salaires est systématiquement évalué à l'épreuve E41.",
+          "plan": [
+            "1. Comptabilisation des acomptes, salaires bruts et retenues",
+            "2. Comptabilisation des charges patronales et des règlements",
+            "3. Travaux d'inventaire : dette de congés payés au 31/12"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "od-de-paie-p04",
+            "term": "OD de paie (Opération Diverse de paie)",
+            "simple_definition": "Écriture comptable mensuelle centralisant le livre de paie : constatation des salaires bruts (641), des retenues (431, 437, 4421, 425, 427), du net à payer (421) et des charges patronales (645).",
+            "dcg_definition": "Écriture comptable mensuelle centralisant le livre de paie : constatation des salaires bruts (641), des retenues (431, 437, 4421, 425, 427), du net à payer (421) et des charges patronales (645).",
+            "example": "Importation automatique de l'OD de paie du logiciel de paie vers le PGI.",
+            "confusion_a_eviter": "Ne jamais enregistrer les cotisations salariales dans un compte de charge 645."
+          },
+          {
+            "slug": "compte-427-oppositions-p04",
+            "term": "Oppositions sur salaire (compte 427)",
+            "simple_definition": "Retenue obligatoire opérée par l'employeur sur la fraction saisissable du salaire net suite à une saisie-attribution, pension alimentaire ou SATD, enregistrée au crédit du 427.",
+            "dcg_definition": "Retenue obligatoire opérée par l'employeur sur la fraction saisissable du salaire net suite à une saisie-attribution, pension alimentaire ou SATD, enregistrée au crédit du 427.",
+            "example": "Retenue de 400 € versée directement au créancier ou au Trésor.",
+            "confusion_a_eviter": "L'employeur doit toujours laisser au salarié le solde bancaire insaisissable (montant du RSA)."
+          },
+          {
+            "slug": "dettes-provisionnees-cp-4282-p04",
+            "term": "Dettes provisionnées pour congés à payer (4282 / 4382)",
+            "simple_definition": "Charges à payer constatées à la clôture au titre des droits à congés payés acquis par les salariés et non encore pris (6412/4282 et 645/4382).",
+            "dcg_definition": "Charges à payer constatées à la clôture au titre des droits à congés payés acquis par les salariés et non encore pris (6412/4282 et 645/4382).",
+            "example": "48 000 € de CP + 18 240 € de charges sociales enregistrés au 31/12.",
+            "confusion_a_eviter": "Ce sont des dettes de classe 4 (charges à payer), pas des provisions de classe 15."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Comptabilisation des acomptes, salaires bruts et retenues",
+              "level": "Débutant → Examen",
+              "explanation": "La comptabilisation de la paie se déroule en **quatre temps** :\n\n### Temps 1 : Versement d'un acompte en cours de mois\n- Débit **{{compte:425}}** (*Personnel — Avances et acomptes*) / Crédit **{{compte:512}}** (*Banques*).\n\n### Temps 2 : Constatation des salaires bruts et des retenues (fin de mois)\n- **Au Débit** : **{{compte:6411}}** (*Salaires, appointements*), **{{compte:6412}}** (*Congés payés*), **{{compte:6413}}** (*Primes et gratifications*), **{{compte:6414}}** (*Indemnités et avantages divers*).\n- **Au Crédit** :\n  - **{{compte:431}}** (*Sécurité sociale / URSSAF*) : cotisations salariales URSSAF + CSG/CRDS ;\n  - **{{compte:437}}** (*Autres organismes sociaux*) : cotisations salariales AGIRC-ARRCO, mutuelle, prévoyance ;\n  - **{{compte:4421}}** (*Prélèvements à la source — IR*) : retenue PAS prélevée pour le compte de la DGFiP ;\n  - **{{compte:425}}** : soldé pour le montant des acomptes récupérés sur la paie ;\n  - **{{compte:427}}** (*Personnel — Oppositions*) : saisies sur salaire / avis à tiers détenteur retenus et à reverser au créancier ;\n  - **{{compte:421}}** (*Personnel — Rémunérations dues*) : **Net à payer** aux salariés.",
+              "method_steps": [
+                "Étape 1 : Identifier les comptes PCG 2025 ou règles déclaratives applicables (1. Comptabilisation des acomptes, salaires bruts et retenues).",
+                "Étape 2 : Vérifier l'équilibre comptable (Débit = Crédit) et la cohérence avec la DSN."
+              ],
+              "pitfalls": [
+                "Enregistrer la retenue de prélèvement à la source (PAS) en charge (compte 63 ou 64) : le PAS est supporté par le salarié, c'est uniquement une dette envers l'État au crédit du {{compte:4421}} !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Comptabilisation des charges patronales et des règlements",
+              "level": "Débutant → Examen",
+              "explanation": "### Temps 3 : Constatation des charges sociales patronales (fin de mois)\n- **Au Débit** : **{{compte:6451}}** (*Cotisations à l'URSSAF*, après déduction de la RGCP), **{{compte:6453}}** (*Cotisations aux caisses de retraite*), **{{compte:6454}}** (*Cotisations aux ASSEDIC / chômage-AGS*), **{{compte:6451}}/{{compte:6453}}** ou **{{compte:647}}** (prévoyance/mutuelle/œuvres sociales).\n- **Au Crédit** : **{{compte:431}}** (URSSAF + chômage/AGS recouvrés par l'URSSAF) et **{{compte:437}}** (AGIRC-ARRCO, mutuelle, prévoyance).\n\n### Temps 4 : Règlements (banque {{compte:512}})\n- Virement des salaires nets : Débit **{{compte:421}}** / Crédit **{{compte:512}}**.\n- Paiement URSSAF, caisses de retraite/prévoyance, PAS (DGFiP) et oppositions : Débit **{{compte:431}}**, **{{compte:437}}**, **{{compte:4421}}**, **{{compte:427}}** / Crédit **{{compte:512}}**.",
+              "method_steps": [
+                "Étape 1 : Identifier les comptes PCG 2025 ou règles déclaratives applicables (2. Comptabilisation des charges patronales et des règlements).",
+                "Étape 2 : Vérifier l'équilibre comptable (Débit = Crédit) et la cohérence avec la DSN."
+              ],
+              "pitfalls": [
+                "Enregistrer la retenue de prélèvement à la source (PAS) en charge (compte 63 ou 64) : le PAS est supporté par le salarié, c'est uniquement une dette envers l'État au crédit du {{compte:4421}} !"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Travaux d'inventaire : dette de congés payés au 31/12",
+              "level": "Débutant → Examen",
+              "explanation": "À la clôture de l'exercice, les droits à congés payés acquis par les salariés mais non encore pris constituent une **dette certaine** (charge à payer) :\n- Débit **{{compte:6412}}** (*Congés payés*) / Crédit **{{compte:4282}}** (*Dettes provisionnées pour congés à payer*).\n- Débit **{{compte:6451}}** (et 6453/6454) / Crédit **{{compte:4382}}** (*Charges sociales sur congés à payer*).\nCes écritures sont **extournées** à l'ouverture de l'exercice N+1 (le 01/01/N+1) ; elles sont fiscalement déductibles (régime de droit commun).",
+              "method_steps": [
+                "Étape 1 : Identifier les comptes PCG 2025 ou règles déclaratives applicables (3. Travaux d'inventaire : dette de congés payés au 31/12).",
+                "Étape 2 : Vérifier l'équilibre comptable (Débit = Crédit) et la cohérence avec la DSN."
+              ],
+              "pitfalls": [
+                "Enregistrer la retenue de prélèvement à la source (PAS) en charge (compte 63 ou 64) : le PAS est supporté par le salarié, c'est uniquement une dette envers l'État au crédit du {{compte:4421}} !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Acompte versé en cours de mois : Débit {{compte:425}} / Crédit {{compte:512}}, puis soldé au crédit du {{compte:425}} lors de l'OD de paie.",
+            "OD de paie : Débit {{compte:641}} (Brut) = Crédit {{compte:431}} (URSSAF sal.) + {{compte:437}} (Retraite/mutuelle sal.) + {{compte:4421}} (PAS) + {{compte:425}} (Acomptes) + {{compte:427}} (Oppositions) + {{compte:421}} (Net à payer).",
+            "Charges patronales : Débit {{compte:6451}}/{{compte:6453}}/{{compte:6454}} / Crédit {{compte:431}} et {{compte:437}}.",
+            "Clôture 31/12 : dette de congés payés en {{compte:6412}} / {{compte:4282}} et charges sociales afférentes en {{compte:6451}} / {{compte:4382}}."
+          ],
+          "common_pitfalls": [
+            "Enregistrer la retenue de prélèvement à la source (PAS) en charge (compte 63 ou 64) : le PAS est supporté par le salarié, c'est uniquement une dette envers l'État au crédit du {{compte:4421}} !",
+            "Oublier de créditer le compte {{compte:425}} lors de la paie de fin de mois après avoir versé un acompte : le compte 425 ne serait jamais soldé et le net à payer (421) serait trop élevé.",
+            "Enregistrer les cotisations salariales au débit du compte 645 : le compte 645 enregistre EXCLUSIVEMENT les charges PATRONALES (les cotisations salariales sont déjà incluses dans le salaire brut en 641)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Acompte versé en cours de mois : Débit {{compte:425}} / Crédit {{compte:512}}, puis soldé au crédit du {{compte:425}} lors de l'OD de paie.",
+            "OD de paie : Débit {{compte:641}} (Brut) = Crédit {{compte:431}} (URSSAF sal.) + {{compte:437}} (Retraite/mutuelle sal.) + {{compte:4421}} (PAS) + {{compte:425}} (Acomptes) + {{compte:427}} (Oppositions) + {{compte:421}} (Net à payer).",
+            "Charges patronales : Débit {{compte:6451}}/{{compte:6453}}/{{compte:6454}} / Crédit {{compte:431}} et {{compte:437}}.",
+            "Clôture 31/12 : dette de congés payés en {{compte:6412}} / {{compte:4282}} et charges sociales afférentes en {{compte:6451}} / {{compte:4382}}."
+          ],
+          "exam_tips": [
+            "Enregistrer la retenue de prélèvement à la source (PAS) en charge (compte 63 ou 64) : le PAS est supporté par le salarié, c'est uniquement une dette envers l'État au crédit du {{compte:4421}} !",
+            "Oublier de créditer le compte {{compte:425}} lors de la paie de fin de mois après avoir versé un acompte : le compte 425 ne serait jamais soldé et le net à payer (421) serait trop élevé.",
+            "Enregistrer les cotisations salariales au débit du compte 645 : le compte 645 enregistre EXCLUSIVEMENT les charges PATRONALES (les cotisations salariales sont déjà incluses dans le salaire brut en 641)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p04-p03-c09",
+          "title": "Quiz de validation — Enregistrement comptable de la paie, des charges sociales, acomptes et saisies sur salaire",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p04-p03-c09-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte net à payer",
+              "prompt": "Quel compte enregistre le montant net à payer aux salariés lors de l'OD de paie ?",
+              "choices": [
+                "A. 421 — Personnel, rémunérations dues",
+                "B. 425 — Personnel, avances et acomptes",
+                "C. 431 — Sécurité sociale",
+                "D. 6411 — Salaires, appointements"
+              ],
+              "answer": "A",
+              "explanation_correct": "Le net à payer aux salariés est porté au crédit du compte 421, puis soldé lors du virement bancaire (421 / 512).",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte acompte sur salaire",
+              "prompt": "Quel compte est débité lors du versement d'un acompte de quinzaine à un salarié ?",
+              "choices": [
+                "A. 421",
+                "B. 425",
+                "C. 427",
+                "D. 6411"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'acompte versé est une créance temporaire sur le salarié enregistrée au débit du 425 (crédit 512), puis soldée au crédit du 425 en fin de mois.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte charges patronales",
+              "prompt": "Les cotisations sociales SALARIALES sont-elles enregistrées au débit du compte 645 ?",
+              "choices": [
+                "A. Oui, avec les cotisations patronales.",
+                "B. Non, elles sont déjà incluses dans le salaire brut (641) et créditées en 431/437.",
+                "C. Oui, uniquement pour la CSG/CRDS.",
+                "D. Non, elles sont enregistrées au débit du compte 631."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le compte 645 enregistre exclusivement les charges sociales patronales. Les cotisations salariales sont retenues sur le brut (641) et portées au crédit des 431/437.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Comptes clôture CP",
+              "prompt": "Quels comptes sont crédités à la clôture pour la dette de congés payés et les charges sociales afférentes ?",
+              "choices": [
+                "A. 151 et 153",
+                "B. 421 et 431",
+                "C. 4282 et 4382",
+                "D. 425 et 427"
+              ],
+              "answer": "C",
+              "explanation_correct": "La dette de congés payés est enregistrée au crédit du 4282 (par le débit du 6412) et les charges sociales au crédit du 4382 (par le débit du 645).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "B": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "PAS non charge employeur",
+              "prompt": "La retenue de prélèvement à la source (PAS) constitue une charge d'exploitation pour l'employeur.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Le PAS est un impôt personnel du salarié collecté par l'employeur : il n'impacte aucun compte de classe 6 (uniquement le crédit du 4421).",
+              "distractor_explanations": {
+                "Vrai": "Le PAS est un impôt personnel du salarié collecté par l'employeur : il n'impacte aucun compte de classe 6 (uniquement le crédit du 4421)."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Compte 427 oppositions",
+              "prompt": "Une saisie sur salaire retenue sur le bulletin d'un salarié est enregistrée au crédit du compte 427 (Personnel — Oppositions).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, le 427 est crédité lors de l'OD de paie puis débité lors du règlement au créancier saisissant.",
+              "distractor_explanations": {
+                "Faux": "Oui, le 427 est crédité lors de l'OD de paie puis débité lors du règlement au créancier saisissant."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Solde compte 421 après virement",
+              "prompt": "Après le virement des salaires du mois, le compte 421 doit normalement présenter un solde nul.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : crédité du net à payer lors de l'OD de paie, puis débité du même montant lors du virement bancaire.",
+              "distractor_explanations": {
+                "Faux": "Oui : crédité du net à payer lors de l'OD de paie, puis débité du même montant lors du virement bancaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul net à payer (421)",
+              "prompt": "Salaires bruts = 50 000 €, cotisations salariales totales = 11 000 €, PAS = 3 200 €, acomptes déjà versés = 1 500 €. Calculez le montant à porter au crédit du compte 421 (en €).",
+              "formula_config": {
+                "formula": "brut - cot - pas - ac",
+                "variables": {
+                  "brut": 50000,
+                  "cot": 11000,
+                  "pas": 3200,
+                  "ac": 1500
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 34300.0,
+              "explanation_correct": "Compte 421 = 50 000 - 11 000 - 3 200 - 1 500 = 34 300 €."
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Coût total employeur",
+              "prompt": "Salaires bruts = 60 000 €, cotisations salariales = 13 200 €, cotisations patronales (nettes de RGCP) = 21 600 €. Quel est le coût total pour l'employeur (en €) ?",
+              "formula_config": {
+                "formula": "brut + pat",
+                "variables": {
+                  "brut": 60000,
+                  "pat": 21600
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 81600.0,
+              "explanation_correct": "Coût employeur = Brut (60 000) + Charges patronales (21 600) = 81 600 € (les cotisations salariales sont déjà dans le brut)."
+            },
+            {
+              "slug": "q-btscg-p04-p03-c09-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Équilibre OD de paie",
+              "prompt": "Complétez les crédits manquants de l'OD de paie : Brut (6411) = 40 000 €, URSSAF sal. (431) = 6 400 €, Retraite sal. (437) = 2 400 €, PAS (4421) = 2 200 €, Acomptes (425) = 1 000 €.",
+              "table_config": {
+                "title": "Équilibre de l'OD de paie (en €)",
+                "columns": [
+                  "Compte",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Débit 6411 — Salaires bruts",
+                    "editable": false,
+                    "value": 40000
+                  },
+                  {
+                    "label": "Total des retenues (431 + 437 + 4421 + 425)",
+                    "editable": true,
+                    "expected": 12000
+                  },
+                  {
+                    "label": "Crédit 421 — Net à payer",
+                    "editable": true,
+                    "expected": 28000
+                  }
+                ]
+              },
+              "answer": {
+                "row_1": 12000,
+                "row_2": 28000
+              },
+              "explanation_correct": "Retenues = 6 400 + 2 400 + 2 200 + 1 000 = 12 000 € ; Net à payer (421) = 40 000 - 12 000 = 28 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p04-p03-c09-g",
+            "title": "Exercice 9.1 — OD de paie mensuelle complète (SAS Atelier Nova)",
+            "enonce": "À partir du livre de paie de novembre 2026 de SAS Atelier Nova : salaires bruts 92 000 €, cotisations salariales URSSAF 14 500 €, retraite/mutuelle salariales 5 700 €, PAS 5 800 €, acomptes déjà versés 2 500 €, saisie sur salaire 400 €. Calculez le net à payer (421) et passez l'écriture.",
+            "expected_method": "Poser les écritures comptables équilibrées ou les formules fiscales.",
+            "detailed_correction": "- **Net à payer (421)** = `92 000 - 14 500 - 5 700 - 5 800 - 2 500 - 400` = **63 100 €**.\n- **Écriture** : Débit `6411` 92 000 € / Crédit `431` 14 500 €, `437` 5 700 €, `4421` 5 800 €, `425` 2 500 €, `427` 400 €, `421` 63 100 €."
+          },
+          "exam_exercise": {
+            "slug": "prac-p04-p03-c09-e",
+            "title": "Exercice 9.2 — Charges patronales et coût total employeur",
+            "enonce": "Pour le même mois (brut 92 000 €), les charges patronales s'élèvent à : URSSAF nettes de RGCP 22 400 €, chômage/AGS 3 900 € (recouvrés par l'URSSAF), retraite complémentaire AGIRC-ARRCO 6 800 €, mutuelle/prévoyance 2 600 €. Passez l'écriture et calculez le coût total employeur.",
+            "expected_method": "Vérifier les seuils d'effectif, échéances et comptes PCG 2025.",
+            "detailed_correction": "- **Écriture** : Débit `6451` 22 400 €, `6454` 3 900 €, `6453` 9 400 € (6 800 + 2 600) / Crédit `431` 26 300 € (22 400 + 3 900), `437` 9 400 €.\n- **Coût total employeur** = `92 000 (brut) + 35 700 (charges pat.)` = **127 700 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p04-p03-c09-t",
+            "title": "Exercice 9.3 — Provision de congés payés au 31/12/2026",
+            "enonce": "Au 31/12/2026, les congés payés acquis non pris des salariés d'Atelier Nova sont évalués à 48 000 € brut, avec un taux moyen de charges patronales de 38 %. Passez les écritures d'inventaire.",
+            "questions": [
+              "Résoudre le cas complet en justifiant les écritures et contrôles."
+            ],
+            "detailed_correction": "- **Congés payés** : Débit `6412` 48 000 € / Crédit `4282` 48 000 €.\n- **Charges sociales sur CP** (`48 000 × 38 % = 18 240 €`) : Débit `6451` 18 240 € / Crédit `4382` 18 240 €."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p04-p03-c10",
+        "code": "Chapitre 10",
+        "title": "La Déclaration Sociale Nominative (DSN) : déclarations mensuelles, signalements d'événements et contrôles",
+        "order": 10,
+        "duration_minutes": 75,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code de la sécurité sociale (art. L. 133-5-3 s., R. 133-14), GIP-MDS / net-entreprises.fr",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 10 — Chez SAS Atelier Nova (35 salariés), vous êtes chargé(e) de transmettre la DSN mensuelle d'octobre 2026, de déclarer un arrêt maladie survenu le 12 novembre et de contrôler le rapprochement entre la DSN, les comptes rendus métiers (CRM) et la balance comptable.",
+          "objectives": [
+            "Comprendre le principe, le périmètre et les échéances de la DSN mensuelle (le 5 ou le 15 du mois M+1).",
+            "Identifier les trois signalements d'événements obligatoires et leur délai légal de 5 jours ouvrés.",
+            "Exploiter les Comptes Rendus Métiers (CRM) et réaliser les contrôles de cohérence entre paie, DSN et comptabilité."
+          ],
+          "prerequisites": [
+            "Élaboration du bulletin de paie et cotisations sociales (P4 Partie 2)."
+          ],
+          "utilite_pratique_et_examen": "Savoir comptabiliser la paie en PCG 2025, contrôler la DSN et calculer les taxes assises sur les salaires est systématiquement évalué à l'épreuve E41.",
+          "plan": [
+            "1. Principe, périmètre et échéances de la DSN mensuelle",
+            "2. Les signalements d'événements (délai de 5 jours ouvrés)",
+            "3. Contrôles DSN, CRM et rapprochement comptable"
+          ],
+          "duree_indicative": "1h15"
+        },
+        "glossary": [
+          {
+            "slug": "dsn-declaration-sociale-nominative-p04",
+            "term": "DSN (Déclaration Sociale Nominative)",
+            "simple_definition": "Déclaration mensuelle dématérialisée issue de la paie, transmise le 5 ou le 15 du mois M+1 sur net-entreprises.fr, regroupant les cotisations sociales, le PAS et le Montant Net Social.",
+            "dcg_definition": "Déclaration mensuelle dématérialisée issue de la paie, transmise le 5 ou le 15 du mois M+1 sur net-entreprises.fr, regroupant les cotisations sociales, le PAS et le Montant Net Social.",
+            "example": "Dépôt le 15 de chaque mois pour SAS Atelier Nova (35 salariés).",
+            "confusion_a_eviter": "Ne remplace pas la DPAE (qui reste obligatoire avant toute embauche)."
+          },
+          {
+            "slug": "crm-compte-rendu-metier-p04",
+            "term": "CRM (Compte Rendu Métier)",
+            "simple_definition": "Fichier retour mis à disposition par les organismes destinataires de la DSN (DGFiP, URSSAF, retraite) contenant les anomalies détectées et les nouveaux taux PAS à appliquer.",
+            "dcg_definition": "Fichier retour mis à disposition par les organismes destinataires de la DSN (DGFiP, URSSAF, retraite) contenant les anomalies détectées et les nouveaux taux PAS à appliquer.",
+            "example": "Importation du CRM DGFiP dans le logiciel de paie avant le calcul des bulletins du mois suivant.",
+            "confusion_a_eviter": "Doit être consulté systématiquement après chaque envoi de DSN."
+          },
+          {
+            "slug": "signalement-fctu-dsn-p04",
+            "term": "Signalement FCTU (Fin de Contrat de Travail Unique)",
+            "simple_definition": "Signalement événementiel DSN transmis dans les 5 jours ouvrés suivant la fin d'un contrat de travail, générant automatiquement l'attestation employeur France Travail.",
+            "dcg_definition": "Signalement événementiel DSN transmis dans les 5 jours ouvrés suivant la fin d'un contrat de travail, générant automatiquement l'attestation employeur France Travail.",
+            "example": "Envoi du FCTU au terme d'un CDD ou d'une rupture conventionnelle.",
+            "confusion_a_eviter": "Obligatoire dans les 5 jours ouvrés même si la DSN mensuelle est déposée quelques jours plus tard."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Principe, périmètre et échéances de la DSN mensuelle",
+              "level": "Débutant → Examen",
+              "explanation": "La **Déclaration Sociale Nominative (DSN)** est un fichier mensuel normé généré directement à partir du logiciel de paie et transmis sur **net-entreprises.fr** (ou MSA). Elle a remplacé la quasi-totalité des anciennes déclarations sociales (DUCS, DADS-U, bordereaux URSSAF/AGIRC-ARRCO/prévoyance, déclarations PAS, Montant Net Social, OETH/DOETH).\n\n**Échéances légales de dépôt et de télérèglement** :\n- **Le 5 du mois M+1** (à midi) : entreprises de **>= 50 salariés** pratiquant la paie dans le mois (non décalée) ;\n- **Le 15 du mois M+1** (à midi) : entreprises de **< 50 salariés** (comme SAS Atelier Nova, 35 salariés) et entreprises >= 50 salariés en décalage de paie.\n*Attention* : les **pénalités** pour défaut, retard ou inexactitude s'élèvent à 1,5 % du PMSS par salarié et par mois de retard.",
+              "method_steps": [
+                "Étape 1 : Identifier les comptes PCG 2025 ou règles déclaratives applicables (1. Principe, périmètre et échéances de la DSN mensuelle).",
+                "Étape 2 : Vérifier l'équilibre comptable (Débit = Crédit) et la cohérence avec la DSN."
+              ],
+              "pitfalls": [
+                "Oublier de transmettre un signalement FCTU dans les 5 jours ouvrés en pensant que la DSN mensuelle suffit : le salarié ne pourrait pas s'inscrire rapidement à France Travail."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Les signalements d'événements (délai de 5 jours ouvrés)",
+              "level": "Débutant → Examen",
+              "explanation": "Entre deux DSN mensuelles, trois événements majeurs doivent faire l'objet d'un **signalement événementiel** dans les **5 jours ouvrés** suivant leur connaissance par l'employeur :\n1. **Signalement d'arrêt de travail** (maladie, maternité, paternité, AT/MP) : déclenche le calcul et le paiement rapide des IJSS par la CPAM (et active la subrogation le cas échéant).\n2. **Signalement de reprise anticipée** de travail (lorsque le salarié reprend avant la date de fin prévue de son arrêt) : permet d'interrompre le versement des IJSS et d'éviter un indu.\n3. **Signalement de Fin de Contrat de Travail Unique (FCTU)** : génère automatiquement l'attestation employeur destinée à **France Travail** (ex-Pôle emploi) pour l'indemnisation chômage.",
+              "method_steps": [
+                "Étape 1 : Identifier les comptes PCG 2025 ou règles déclaratives applicables (2. Les signalements d'événements (délai de 5 jours ouvrés)).",
+                "Étape 2 : Vérifier l'équilibre comptable (Débit = Crédit) et la cohérence avec la DSN."
+              ],
+              "pitfalls": [
+                "Oublier de transmettre un signalement FCTU dans les 5 jours ouvrés en pensant que la DSN mensuelle suffit : le salarié ne pourrait pas s'inscrire rapidement à France Travail."
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Contrôles DSN, CRM et rapprochement comptable",
+              "level": "Débutant → Examen",
+              "explanation": "- **Comptes Rendus Métiers (CRM)** : après chaque dépôt, les organismes (URSSAF, DGFiP, caisses de retraite) retournent des CRM sur le tableau de bord DSN. Le **CRM DGFiP** transmet les nouveaux taux PAS à intégrer dans le logiciel de paie pour le mois suivant ; le **CRM URSSAF** signale d'éventuelles anomalies d'assiette ou de taux.\n- **Correction d'erreur** : avant l'échéance (5 ou 15), on dépose une **DSN annule et remplace** ; après l'échéance, on corrige **en différentiel** (bloc de régularisation) dans la DSN du mois suivant.\n- **Contrôle comptabilité / DSN** : à chaque clôture mensuelle et annuelle, le comptable rapproche le total des cotisations déclarées en DSN (URSSAF, retraite, prévoyance, PAS) avec les crédits des comptes **{{compte:431}}**, **{{compte:437}}** et **{{compte:4421}}** ; après paiement, ces comptes doivent être soldés.",
+              "method_steps": [
+                "Étape 1 : Identifier les comptes PCG 2025 ou règles déclaratives applicables (3. Contrôles DSN, CRM et rapprochement comptable).",
+                "Étape 2 : Vérifier l'équilibre comptable (Débit = Crédit) et la cohérence avec la DSN."
+              ],
+              "pitfalls": [
+                "Oublier de transmettre un signalement FCTU dans les 5 jours ouvrés en pensant que la DSN mensuelle suffit : le salarié ne pourrait pas s'inscrire rapidement à France Travail."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Échéances DSN : le 5 du mois M+1 (>= 50 salariés, paie non décalée) ou le 15 du mois M+1 (< 50 salariés ou paie décalée).",
+            "Trois signalements d'événements dans les 5 jours ouvrés : arrêt de travail, reprise anticipée, fin de contrat de travail (FCTU -> France Travail).",
+            "Correction d'erreur : « annule et remplace » avant l'échéance (5 ou 15), puis correction en différentiel sur la DSN M+1 après l'échéance.",
+            "Exploitation obligatoire des CRM (notamment le CRM DGFiP pour actualiser les taux PAS) et rapprochement mensuel DSN / balance ({{compte:431}}, {{compte:437}}, {{compte:4421}})."
+          ],
+          "common_pitfalls": [
+            "Oublier de transmettre un signalement FCTU dans les 5 jours ouvrés en pensant que la DSN mensuelle suffit : le salarié ne pourrait pas s'inscrire rapidement à France Travail.",
+            "Déposer une DSN « annule et remplace » après la date limite du 15 : après l'échéance, elle est rejetée et la correction doit se faire en différentiel dans la DSN du mois suivant.",
+            "Ne pas intégrer les CRM DGFiP avant la paie suivante : on risquerait d'appliquer un ancien taux PAS erroné."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Échéances DSN : le 5 du mois M+1 (>= 50 salariés, paie non décalée) ou le 15 du mois M+1 (< 50 salariés ou paie décalée).",
+            "Trois signalements d'événements dans les 5 jours ouvrés : arrêt de travail, reprise anticipée, fin de contrat de travail (FCTU -> France Travail).",
+            "Correction d'erreur : « annule et remplace » avant l'échéance (5 ou 15), puis correction en différentiel sur la DSN M+1 après l'échéance.",
+            "Exploitation obligatoire des CRM (notamment le CRM DGFiP pour actualiser les taux PAS) et rapprochement mensuel DSN / balance ({{compte:431}}, {{compte:437}}, {{compte:4421}})."
+          ],
+          "exam_tips": [
+            "Oublier de transmettre un signalement FCTU dans les 5 jours ouvrés en pensant que la DSN mensuelle suffit : le salarié ne pourrait pas s'inscrire rapidement à France Travail.",
+            "Déposer une DSN « annule et remplace » après la date limite du 15 : après l'échéance, elle est rejetée et la correction doit se faire en différentiel dans la DSN du mois suivant.",
+            "Ne pas intégrer les CRM DGFiP avant la paie suivante : on risquerait d'appliquer un ancien taux PAS erroné."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p04-p03-c10",
+          "title": "Quiz de validation — La Déclaration Sociale Nominative (DSN) : déclarations mensuelles, signalements d'événements et contrôles",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p04-p03-c10-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Échéance DSN < 50 salariés",
+              "prompt": "Quelle est la date limite mensuelle de dépôt de la DSN pour une entreprise de 35 salariés ?",
+              "choices": [
+                "A. Le 1er du mois M+1.",
+                "B. Le 5 du mois M+1.",
+                "C. Le 15 du mois M+1.",
+                "D. Le 30 du mois M+1."
+              ],
+              "answer": "C",
+              "explanation_correct": "Les entreprises de moins de 50 salariés déposent leur DSN au plus tard le 15 du mois M+1 à midi (le 5 pour les >= 50 salariés hors décalage de paie).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "B": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Délai signalement événementiel",
+              "prompt": "Dans quel délai un signalement d'arrêt de travail ou de fin de contrat (FCTU) doit-il être transmis en DSN ?",
+              "choices": [
+                "A. 24 heures.",
+                "B. 5 jours ouvrés.",
+                "C. 15 jours calendaires.",
+                "D. 1 mois."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les signalements d'événements DSN (arrêt, reprise anticipée, FCTU) doivent être transmis dans les 5 jours ouvrés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Rôle du CRM DGFiP",
+              "prompt": "Quelle information essentielle est transmise à l'employeur via le Compte Rendu Métier (CRM) de la DGFiP ?",
+              "choices": [
+                "A. Le montant de la CFE.",
+                "B. Les taux actualisés de prélèvement à la source (PAS) de chaque salarié.",
+                "C. Les attestations France Travail.",
+                "D. Le montant des IJSS maladie."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le CRM DGFiP retourne les taux personnalisés/individualisés de PAS à intégrer dans le logiciel de paie.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Correction DSN après échéance",
+              "prompt": "Comment corrige-t-on une erreur sur une DSN lorsque la date d'échéance du 15 est déjà dépassée ?",
+              "choices": [
+                "A. En envoyant une DSN annule et remplace.",
+                "B. En corrigeant en différentiel dans la DSN du mois suivant.",
+                "C. En envoyant un courrier recommandé à l'URSSAF.",
+                "D. En attendant la clôture de l'exercice."
+              ],
+              "answer": "B",
+              "explanation_correct": "Après l'échéance, la DSN annule et remplace n'est plus acceptée ; la régularisation s'effectue en différentiel sur la DSN M+1.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "DSN et DPAE",
+              "prompt": "La DSN mensuelle a supprimé l'obligation d'effectuer une DPAE avant l'embauche d'un nouveau salarié.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "La DPAE reste strictement obligatoire avant toute prise de poste ; la DSN ne la remplace pas.",
+              "distractor_explanations": {
+                "Vrai": "La DPAE reste strictement obligatoire avant toute prise de poste ; la DSN ne la remplace pas."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Signalement reprise anticipée",
+              "prompt": "Si un salarié reprend son poste avant la fin prévue de son arrêt maladie, l'employeur doit envoyer un signalement de reprise anticipée en DSN.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, dans les 5 jours ouvrés, afin de stopper le versement des IJSS par la CPAM.",
+              "distractor_explanations": {
+                "Faux": "Oui, dans les 5 jours ouvrés, afin de stopper le versement des IJSS par la CPAM."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Échéance >= 50 salariés",
+              "prompt": "Une entreprise de 80 salariés qui paie ses salaires le 30 du mois doit déposer sa DSN le 5 du mois suivant.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : >= 50 salariés avec paie dans le mois -> échéance au 5 du mois M+1.",
+              "distractor_explanations": {
+                "Faux": "Oui : >= 50 salariés avec paie dans le mois -> échéance au 5 du mois M+1."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-08",
+              "order": 8,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Pénalité retard DSN",
+              "prompt": "Une entreprise de 20 salariés dépose sa DSN avec 1 mois de retard. Sachant que la pénalité est de 1,5 % du PMSS 2026 (4 005 €) par salarié, calculez la pénalité totale (en €).",
+              "formula_config": {
+                "formula": "nb * pmss * 0.015",
+                "variables": {
+                  "nb": 20,
+                  "pmss": 4005
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 1201.5,
+              "explanation_correct": "Pénalité = 20 × (4 005 × 1,5 %) = 20 × 60,075 = 1 201,50 €."
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Contrôle solde 431",
+              "prompt": "Le compte 431 a été crédité de 14 200 € (part salariale) et de 26 800 € (part patronale). L'entreprise télérègle 41 000 € via la DSN. Quel est le solde final du compte 431 (en €) ?",
+              "formula_config": {
+                "formula": "sal + pat - pay",
+                "variables": {
+                  "sal": 14200,
+                  "pat": 26800,
+                  "pay": 41000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 0.0,
+              "explanation_correct": "Total dû = 14 200 + 26 800 = 41 000 € ; paiement = 41 000 € -> solde = 0 € (cohérence validée)."
+            },
+            {
+              "slug": "q-btscg-p04-p03-c10-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Échéances DSN",
+              "prompt": "Indiquez le jour du mois M+1 (échéance légale) pour le dépôt de la DSN selon l'effectif (paie non décalée).",
+              "table_config": {
+                "title": "Échéances DSN mensuelles",
+                "columns": [
+                  "Catégorie d'entreprise (paie non décalée)",
+                  "Jour limite M+1"
+                ],
+                "rows": [
+                  {
+                    "label": "Entreprise de 50 salariés et plus",
+                    "editable": true,
+                    "expected": 5
+                  },
+                  {
+                    "label": "Entreprise de moins de 50 salariés",
+                    "editable": true,
+                    "expected": 15
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 5,
+                "row_1": 15
+              },
+              "explanation_correct": "Le 5 du mois M+1 pour les >= 50 salariés (paie non décalée) et le 15 du mois M+1 pour les < 50 salariés."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p04-p03-c10-g",
+            "title": "Exercice 10.1 — Calendrier DSN et signalement (SAS Atelier Nova)",
+            "enonce": "SAS Atelier Nova (35 salariés) paie ses salaires d'octobre le 30 octobre 2026. 1) Quelle est la date limite de dépôt de la DSN d'octobre ? 2) Un salarié remet un arrêt maladie le mardi 10 novembre : quelle formalité accomplir et dans quel délai ?",
+            "expected_method": "Poser les écritures comptables équilibrées ou les formules fiscales.",
+            "detailed_correction": "1) Effectif < 50 salariés -> date limite le **15 novembre 2026 à midi** (reportée au premier jour ouvré suivant si le 15 tombe un week-end/jour férié : en 2026 le 15 novembre est un dimanche -> **lundi 16 novembre 2026 à midi**).\n2) Transmettre un **signalement d'arrêt de travail** via la DSN dans les **5 jours ouvrés** (soit au plus tard le mardi 17 novembre, en tenant compte du 11 novembre férié)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p04-p03-c10-e",
+            "title": "Exercice 10.2 — Rapprochement balance comptable / DSN",
+            "enonce": "Fin novembre 2026, la DSN d'octobre a été payée le 16 novembre. Pourtant, le compte 431 présente un solde créditeur résiduel de 420 € et le compte 4421 présente un solde nul. Que devez-vous vérifier ?",
+            "expected_method": "Vérifier les seuils d'effectif, échéances et comptes PCG 2025.",
+            "detailed_correction": "- Le compte `4421` (PAS) est soldé -> cohérence parfaite entre paie, DSN et télérèglement DGFiP.\n- Le compte `431` (URSSAF) a un écart créditeur de **420 €** : il faut comparer le bordereau récapitulatif URSSAF de la DSN d'octobre avec le grand livre du `431` (cause fréquente : erreur de paramétrage d'une réduction RGCP ou de taux AT/MP entre le logiciel de paie et l'OD comptable, ou régularisation d'un mois antérieur)."
+          },
+          "transversal_case": {
+            "slug": "prac-p04-p03-c10-t",
+            "title": "Exercice 10.3 — Correction d'une erreur DSN",
+            "enonce": "Le 12 décembre (avant l'échéance du 15), vous constatez une erreur de prime sur la DSN de novembre déjà envoyée. Que faites-vous ? Et si vous découvrez l'erreur le 18 décembre ?",
+            "questions": [
+              "Résoudre le cas complet en justifiant les écritures et contrôles."
+            ],
+            "detailed_correction": "- **Le 12 décembre (avant l'échéance)** : émettre une **DSN annule et remplace** après correction du bulletin.\n- **Le 18 décembre (après l'échéance)** : impossible d'annuler ; il faut régulariser **en différentiel** dans la DSN de décembre (déposée au 15 janvier)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p04-p03-c11",
+        "code": "Chapitre 11",
+        "title": "Taxes et participations assises sur les salaires (apprentissage, formation professionnelle, taxe sur les salaires)",
+        "order": 11,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code du travail (art. L. 6131-1 s. CUFPA), CGI (art. 231 Taxe sur les salaires), PCG 2025 (6311, 6312, 6333, 6334)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 11 — Vous préparez la clôture 2026 de la SAS Atelier Nova (35 salariés, masse salariale brute annuelle 1 100 000 €, soumise à la TVA à 100 %) et d'une association partenaire non soumise à la TVA (masse salariale 180 000 €). Vous devez calculer et comptabiliser la taxe d'apprentissage (part principale 0,59 % et solde 0,09 % SOLTéA), la contribution formation professionnelle (1,00 %) et vérifier l'assujettissement à la PEEC et à la taxe sur les salaires.",
+          "objectives": [
+            "Calculer et comptabiliser la taxe d'apprentissage (0,68 % : part principale 0,59 % mensuelle + solde 0,09 % SOLTéA) et la contribution formation professionnelle (0,55 % ou 1,00 %).",
+            "Connaître le seuil et le taux de la Participation des Employeurs à l'Effort de Construction (PEEC : 0,45 % dès 50 salariés).",
+            "Identifier le champ d'application et les principes de calcul de la taxe sur les salaires (employeurs non assujettis à la TVA)."
+          ],
+          "prerequisites": [
+            "Élaboration du bulletin de paie et cotisations sociales (P4 Partie 2)."
+          ],
+          "utilite_pratique_et_examen": "Savoir comptabiliser la paie en PCG 2025, contrôler la DSN et calculer les taxes assises sur les salaires est systématiquement évalué à l'épreuve E41.",
+          "plan": [
+            "1. Contribution Unique à la Formation Professionnelle et à l'Alternance (CUFPA)",
+            "2. La Taxe sur les Salaires (TS — art. 231 CGI)"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "cufpa-formation-apprentissage-p04",
+            "term": "CUFPA (Contribution Unique Formation & Alternance)",
+            "simple_definition": "Ensemble regroupant la Contribution à la Formation Professionnelle (0,55 % ou 1,00 %) et la Taxe d'Apprentissage (0,68 % = 0,59 % + 0,09 %), recouvré par l'URSSAF via la DSN.",
+            "dcg_definition": "Ensemble regroupant la Contribution à la Formation Professionnelle (0,55 % ou 1,00 %) et la Taxe d'Apprentissage (0,68 % = 0,59 % + 0,09 %), recouvré par l'URSSAF via la DSN.",
+            "example": "1,68 % au total pour une PME de 35 salariés hors Alsace-Moselle.",
+            "confusion_a_eviter": "La part principale (0,59 %) est mensuelle, mais le solde (0,09 %) reste annuel (mai N+1 / SOLTéA)."
+          },
+          {
+            "slug": "soltea-apprentissage-p04",
+            "term": "SOLTéA",
+            "simple_definition": "Plateforme numérique nationale gérée par la Caisse des Dépôts permettant aux employeurs d'affecter librement le solde de 0,09 % de leur taxe d'apprentissage aux établissements d'enseignement habilités.",
+            "dcg_definition": "Plateforme numérique nationale gérée par la Caisse des Dépôts permettant aux employeurs d'affecter librement le solde de 0,09 % de leur taxe d'apprentissage aux établissements d'enseignement habilités.",
+            "example": "Choix d'un lycée professionnel ou d'un établissement préparant au BTS CG / DCG.",
+            "confusion_a_eviter": "Le paiement passe par la DSN d'avril (URSSAF), seule la répartition se fait sur SOLTéA."
+          },
+          {
+            "slug": "taxe-sur-les-salaires-p04",
+            "term": "Taxe sur les salaires (art. 231 CGI)",
+            "simple_definition": "Impôt progressif (4,25 % / 8,50 % / 13,60 %) dû par les employeurs non assujettis à la TVA sur au moins 90 % de leur chiffre d'affaires (compte 6311).",
+            "dcg_definition": "Impôt progressif (4,25 % / 8,50 % / 13,60 %) dû par les employeurs non assujettis à la TVA sur au moins 90 % de leur chiffre d'affaires (compte 6311).",
+            "example": "Banques, compagnies d'assurance, cliniques, associations.",
+            "confusion_a_eviter": "Ne concerne pas les entreprises commerciales soumises à la TVA sur l'ensemble de leurs ventes."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Contribution Unique à la Formation Professionnelle et à l'Alternance (CUFPA)",
+              "level": "Débutant → Examen",
+              "explanation": "La CUFPA est recouvrée directement par l'**URSSAF via la DSN** :\n\n| Contribution | Seuil & Taux | Recouvrement | Compte PCG 2025 |\n| :--- | :--- | :--- | :---: |\n| **Contribution Formation Professionnelle (CFP)** | **0,55 %** (< 11 salariés) ; **1,00 %** (>= 11 salariés) + 1 % CPF-CDD sur masse salariale CDD. | Mensuel via DSN (URSSAF). | {{compte:6333}} |\n| **Taxe d'apprentissage — Part principale** | **0,59 %** de la masse salariale brute (0,44 % en Alsace-Moselle). | Mensuel via DSN (URSSAF). | {{compte:6312}} |\n| **Taxe d'apprentissage — Solde** | **0,09 %** de la masse salariale brute (non dû en Alsace-Moselle). | Annuel sur la DSN d'**avril N+1** (paiement mai N+1) + répartition aux écoles sur la plateforme **SOLTéA**. | {{compte:6312}} (charge à payer au 31/12 en {{compte:447}} / {{compte:4386}}) |\n| **PEEC (Effort de construction)** | **0,45 %** de la masse salariale brute N-1 si effectif **>= 50 salariés**. | Annuel (Action Logement / prêts salariés). | {{compte:6334}} |",
+              "method_steps": [
+                "Étape 1 : Identifier les comptes PCG 2025 ou règles déclaratives applicables (1. Contribution Unique à la Formation Professionnelle et à l'Alternance (CUFPA)).",
+                "Étape 2 : Vérifier l'équilibre comptable (Débit = Crédit) et la cohérence avec la DSN."
+              ],
+              "pitfalls": [
+                "Oublier de constater en charge à payer au 31/12/N le solde de 0,09 % de la taxe d'apprentissage (payé seulement en mai N+1)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. La Taxe sur les Salaires (TS — art. 231 CGI)",
+              "level": "Débutant → Examen",
+              "explanation": "- **Champ d'application** : due uniquement par les employeurs **non assujettis à la TVA** ou qui ne l'ont pas été sur au moins **90 % de leur chiffre d'affaires** de l'année N-1 (banques, assurances, professions médicales, associations sans activité lucrative). Les entreprises commerciales assujetties à la TVA à 100 % (comme SAS Atelier Nova) en sont **totalement exonérées**.\n- **Calcul** : appliquée **individuellement par salarié** selon un barème progressif à 3 tranches (**4,25 %**, **8,50 %**, **13,60 %**), puis multipliée par le **rapport d'assujettissement** (`CA non soumis à TVA / CA total`).\n- **Allègements** : franchise si TS annuelle < 1 200 € ; décote entre 1 200 € et 2 040 € ; abattement spécial pour les associations (environ 23 600 €).\n- **Comptabilisation** : Débit **{{compte:6311}}** (*Taxe sur les salaires*) / Crédit **{{compte:447}}** (impôt fiscalement déductible).",
+              "method_steps": [
+                "Étape 1 : Identifier les comptes PCG 2025 ou règles déclaratives applicables (2. La Taxe sur les Salaires (TS — art. 231 CGI)).",
+                "Étape 2 : Vérifier l'équilibre comptable (Débit = Crédit) et la cohérence avec la DSN."
+              ],
+              "pitfalls": [
+                "Oublier de constater en charge à payer au 31/12/N le solde de 0,09 % de la taxe d'apprentissage (payé seulement en mai N+1)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "CFP : 0,55 % (< 11 salariés) ou 1,00 % (>= 11 salariés) — compte {{compte:6333}}, recouvrée mensuellement en DSN.",
+            "Taxe d'apprentissage : 0,68 % = 0,59 % part principale (mensuelle en DSN) + 0,09 % solde annuel (DSN d'avril N+1 + affectation SOLTéA) — compte {{compte:6312}}.",
+            "PEEC (effort de construction) : 0,45 % à partir de 50 salariés — compte {{compte:6334}}.",
+            "Taxe sur les salaires ({{compte:6311}}) : concerne uniquement les employeurs non assujettis à la TVA (ou sur < 90 % de leur CA) ; barème individuel 4,25 % / 8,50 % / 13,60 %."
+          ],
+          "common_pitfalls": [
+            "Oublier de constater en charge à payer au 31/12/N le solde de 0,09 % de la taxe d'apprentissage (payé seulement en mai N+1).",
+            "Calculer la PEEC (0,45 %) pour une entreprise de 35 salariés : le seuil légal de la PEEC est de 50 salariés (relevé de 20 à 50 par la loi PACTE).",
+            "Soumettre à la taxe sur les salaires une entreprise industrielle ou commerciale assujettie à la TVA sur 100 % de ses ventes : elle en est totalement exonérée."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "CFP : 0,55 % (< 11 salariés) ou 1,00 % (>= 11 salariés) — compte {{compte:6333}}, recouvrée mensuellement en DSN.",
+            "Taxe d'apprentissage : 0,68 % = 0,59 % part principale (mensuelle en DSN) + 0,09 % solde annuel (DSN d'avril N+1 + affectation SOLTéA) — compte {{compte:6312}}.",
+            "PEEC (effort de construction) : 0,45 % à partir de 50 salariés — compte {{compte:6334}}.",
+            "Taxe sur les salaires ({{compte:6311}}) : concerne uniquement les employeurs non assujettis à la TVA (ou sur < 90 % de leur CA) ; barème individuel 4,25 % / 8,50 % / 13,60 %."
+          ],
+          "exam_tips": [
+            "Oublier de constater en charge à payer au 31/12/N le solde de 0,09 % de la taxe d'apprentissage (payé seulement en mai N+1).",
+            "Calculer la PEEC (0,45 %) pour une entreprise de 35 salariés : le seuil légal de la PEEC est de 50 salariés (relevé de 20 à 50 par la loi PACTE).",
+            "Soumettre à la taxe sur les salaires une entreprise industrielle ou commerciale assujettie à la TVA sur 100 % de ses ventes : elle en est totalement exonérée."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p04-p03-c11",
+          "title": "Quiz de validation — Taxes et participations assises sur les salaires (apprentissage, formation professionnelle, taxe sur les salaires)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p04-p03-c11-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Taux CFP >= 11 salariés",
+              "prompt": "Quel est le taux de la Contribution à la Formation Professionnelle (CFP) pour une entreprise de 35 salariés ?",
+              "choices": [
+                "A. 0,45 %",
+                "B. 0,55 %",
+                "C. 0,68 %",
+                "D. 1,00 %"
+              ],
+              "answer": "D",
+              "explanation_correct": "Le taux de CFP est de 0,55 % pour les entreprises de moins de 11 salariés et de 1,00 % à partir de 11 salariés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "B": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Décomposition taxe d'apprentissage",
+              "prompt": "Comment se décompose le taux global de 0,68 % de la taxe d'apprentissage (hors Alsace-Moselle) ?",
+              "choices": [
+                "A. 0,50 % part principale + 0,18 % solde.",
+                "B. 0,59 % part principale + 0,09 % solde (SOLTéA).",
+                "C. 0,60 % part principale + 0,08 % solde.",
+                "D. 0,68 % en une seule fois en mai N+1."
+              ],
+              "answer": "B",
+              "explanation_correct": "La taxe d'apprentissage (0,68 %) comprend 0,59 % mensuels en DSN et 0,09 % de solde annuel affecté via SOLTéA.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Seuil PEEC",
+              "prompt": "À partir de quel effectif la Participation des Employeurs à l'Effort de Construction (PEEC — 0,45 %) est-elle obligatoire ?",
+              "choices": [
+                "A. 11 salariés",
+                "B. 20 salariés",
+                "C. 50 salariés",
+                "D. 250 salariés"
+              ],
+              "answer": "C",
+              "explanation_correct": "Depuis la loi PACTE, le seuil d'assujettissement à la PEEC (0,45 %) est fixé à 50 salariés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "B": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Redevable taxe sur les salaires",
+              "prompt": "Quelle entreprise est redevable de la taxe sur les salaires (compte 6311) ?",
+              "choices": [
+                "A. Toute entreprise employant plus de 11 salariés.",
+                "B. Uniquement les employeurs non assujettis à la TVA (ou sur moins de 90 % de leur CA).",
+                "C. Uniquement les sociétés soumises à l'IS.",
+                "D. Uniquement les entreprises de plus de 50 salariés."
+              ],
+              "answer": "B",
+              "explanation_correct": "La taxe sur les salaires concerne les employeurs non assujettis à la TVA ou assujettis sur moins de 90 % de leur CA N-1.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "C": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN.",
+                "D": "Proposition inexacte au regard du PCG 2025, du Code du travail et de la réglementation DSN."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Plateforme SOLTéA",
+              "prompt": "La plateforme SOLTéA permet aux entreprises de choisir les écoles bénéficiaires du solde de 0,09 % de la taxe d'apprentissage.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, les fonds sont recouvrés par l'URSSAF sur la DSN d'avril N+1 puis répartis selon les choix saisis sur SOLTéA.",
+              "distractor_explanations": {
+                "Faux": "Oui, les fonds sont recouvrés par l'URSSAF sur la DSN d'avril N+1 puis répartis selon les choix saisis sur SOLTéA."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Taux CPF-CDD",
+              "prompt": "Les rémunérations versées au titre des CDD supportent une contribution supplémentaire CPF-CDD de 1 %.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, contribution spécifique de 1 % assise sur la masse salariale des CDD (art. L. 6331-6 C. trav.).",
+              "distractor_explanations": {
+                "Faux": "Oui, contribution spécifique de 1 % assise sur la masse salariale des CDD (art. L. 6331-6 C. trav.)."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Compte 6312",
+              "prompt": "La taxe d'apprentissage est comptabilisée au débit du compte 6312.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : 6312 (Taxe d'apprentissage), 6333 (Formation professionnelle), 6334 (PEEC), 6311 (Taxe sur les salaires).",
+              "distractor_explanations": {
+                "Faux": "Oui : 6312 (Taxe d'apprentissage), 6333 (Formation professionnelle), 6334 (PEEC), 6311 (Taxe sur les salaires)."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul solde TA 0,09 %",
+              "prompt": "Une PME a une masse salariale brute annuelle de 800 000 € en 2026. Calculez le solde de taxe d'apprentissage (0,09 %) à provisionner au 31/12/2026 (en €).",
+              "formula_config": {
+                "formula": "ms * 0.0009",
+                "variables": {
+                  "ms": 800000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 720.0,
+              "explanation_correct": "Solde TA = 800 000 × 0,09 % = 720 €."
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul CFP < 11 salariés",
+              "prompt": "Une TPE de 6 salariés a une masse salariale brute annuelle de 200 000 € (sans CDD). Calculez sa CFP annuelle (0,55 %, en €).",
+              "formula_config": {
+                "formula": "ms * 0.0055",
+                "variables": {
+                  "ms": 200000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 1100.0,
+              "explanation_correct": "CFP (< 11 sal.) = 200 000 × 0,55 % = 1 100 €."
+            },
+            {
+              "slug": "q-btscg-p04-p03-c11-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Calcul CUFPA complète (>= 11 sal.)",
+              "prompt": "Pour une PME de 35 salariés (masse salariale annuelle = 1 000 000 €, sans CDD), calculez la CFP, la TA part principale et le solde TA.",
+              "table_config": {
+                "title": "CUFPA annuelle (en €)",
+                "columns": [
+                  "Contribution",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "CFP (1,00 % — compte 6333)",
+                    "editable": true,
+                    "expected": 10000
+                  },
+                  {
+                    "label": "Taxe d'apprentissage part principale (0,59 % — 6312)",
+                    "editable": true,
+                    "expected": 5900
+                  },
+                  {
+                    "label": "Taxe d'apprentissage solde (0,09 % — 6312)",
+                    "editable": true,
+                    "expected": 900
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 10000,
+                "row_1": 5900,
+                "row_2": 900
+              },
+              "explanation_correct": "CFP = 10 000 € ; TA principale = 5 900 € ; TA solde = 900 € (total CUFPA = 16 800 €)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p04-p03-c11-g",
+            "title": "Exercice 11.1 — Calcul de la CUFPA 2026 (SAS Atelier Nova)",
+            "enonce": "SAS Atelier Nova (35 salariés, hors Alsace-Moselle) a une masse salariale brute annuelle 2026 de 1 100 000 € (sans CDD). Calculez : 1) la CFP annuelle ; 2) la part principale de taxe d'apprentissage ; 3) le solde de taxe d'apprentissage à provisionner au 31/12/2026 ; 4) est-elle soumise à la PEEC ?",
+            "expected_method": "Poser les écritures comptables équilibrées ou les formules fiscales.",
+            "detailed_correction": "1) **CFP** (>= 11 sal. -> 1,00 %) : `1 100 000 × 1,00 %` = **11 000 €** (`6333`).\n2) **TA part principale** (0,59 %) : `1 100 000 × 0,59 %` = **6 490 €** (`6312`).\n3) **TA solde** (0,09 %) : `1 100 000 × 0,09 %` = **990 €** (Débit `6312` 990 € / Crédit `4386` 990 € au 31/12/2026).\n4) **PEEC** : **Non** (effectif 35 < 50 salariés)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p04-p03-c11-e",
+            "title": "Exercice 11.2 — CFP d'une TPE (< 11 salariés)",
+            "enonce": "Maison Lemaire emploie 4 salariés pour une masse salariale brute annuelle de 120 000 € (dont 15 000 € de CDD). Calculez sa CFP et sa contribution CPF-CDD.",
+            "expected_method": "Vérifier les seuils d'effectif, échéances et comptes PCG 2025.",
+            "detailed_correction": "- **CFP** (< 11 salariés -> 0,55 %) : `120 000 × 0,55 %` = **660 €**.\n- **Contribution CPF-CDD** (1 % sur les salaires CDD) : `15 000 × 1 %` = **150 €**.\n- **Total formation (`6333`)** = **810 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p04-p03-c11-t",
+            "title": "Exercice 11.3 — Champ d'application de la taxe sur les salaires",
+            "enonce": "Indiquez si les structures suivantes sont redevables de la taxe sur les salaires : a) SAS Atelier Nova (CA 100 % soumis à TVA) ; b) Une banque (CA soumis à TVA à 15 % et exonéré à 85 %) ; c) Un cabinet dentaire (exonéré de TVA).",
+            "questions": [
+              "Résoudre le cas complet en justifiant les écritures et contrôles."
+            ],
+            "detailed_correction": "a) **Exonérée** (assujettie à la TVA sur >= 90 % de son CA).\nb) **Redevable** (rapport d'assujettissement = 85 %).\nc) **Redevable** (rapport d'assujettissement = 100 %, sous réserve de franchise/décote)."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p04-p03",
+      "title": "Cas de synthèse Partie 3 — Clôture sociale 2026, OD de paie, DSN et CUFPA (SAS Atelier Nova)",
+      "duree_indicative": "45 min",
+      "contexte": "Au 31 décembre 2026, vous finalisez la clôture sociale de **SAS Atelier Nova** (35 salariés, TVA 100 %, masse salariale annuelle 2026 = **1 200 000 €**) :\n1. **Paie de décembre 2026** : salaires bruts 100 000 €, cotisations salariales URSSAF 15 800 €, retraite/mutuelle salariales 6 200 €, PAS 6 400 €, acomptes versés le 15 décembre 3 000 €, charges patronales URSSAF/chômage 28 500 € et retraite/mutuelle 10 100 €.\n2. **Inventaire social** : dette de congés payés acquis non pris = 52 000 € (taux moyen de charges patronales = 40 %) ; solde de taxe d'apprentissage 2026 (0,09 %) à provisionner.\n3. **DSN** : la DSN de décembre est déposée en janvier 2027 et un salarié quitte l'entreprise le 31 décembre.",
+      "annexes": [],
+      "questions": [
+        "1. Passez l'OD de paie de décembre 2026 (salaires + charges patronales) et calculez le net à payer (421).",
+        "2. Passez les écritures d'inventaire au 31/12/2026 (dette CP + charges sociales + solde TA 0,09 %).",
+        "3. Précisez la date limite de dépôt de la DSN de décembre 2026 et la formalité DSN liée au départ du salarié du 31 décembre."
+      ],
+      "detailed_correction": "1. **OD de paie de décembre 2026** :\n   - Net à payer (`421`) = `100 000 - 15 800 - 6 200 - 6 400 - 3 000` = **68 600 €**.\n   - Salaires : Débit `6411` 100 000 € / Crédit `431` 15 800 €, `437` 6 200 €, `4421` 6 400 €, `425` 3 000 €, `421` 68 600 €.\n   - Charges patronales : Débit `6451`/`6454` 28 500 €, `6453` 10 100 € / Crédit `431` 28 500 €, `437` 10 100 €.\n2. **Écritures d'inventaire au 31/12/2026** :\n   - Congés payés : Débit `6412` 52 000 € / Crédit `4282` 52 000 € ; Charges sociales (`52 000 × 40 % = 20 800 €`) : Débit `6451` 20 800 € / Crédit `4382` 20 800 €.\n   - Solde taxe d'apprentissage 2026 (`1 200 000 × 0,09 % = 1 080 €`) : Débit `6312` 1 080 € / Crédit `4386` 1 080 € (SAS Atelier Nova n'est pas soumise à la PEEC car < 50 sal., ni à la taxe sur les salaires car assujettie TVA 100 %).\n3. **DSN** : dépôt au plus tard le **15 janvier 2027 à midi** (< 50 salariés) ; envoi d'un **signalement FCTU** dans les **5 jours ouvrés** suivant le 31 décembre."
+    }
+  }
+}

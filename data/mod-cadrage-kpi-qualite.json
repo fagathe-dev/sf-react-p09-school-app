@@ -1,0 +1,2084 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-10",
+  "tracks": [
+    "data-analyst",
+    "business-analyst"
+  ],
+  "module_slug": "mod-cadrage-kpi-qualite",
+  "module_code": "Module 1",
+  "module_title": "Cadrage métier, KPI & Qualité des données",
+  "statut": "obligatoire",
+  "pole": "Fondamentaux Data & Métier",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, catalogue de 4 200 références, 12 magasins physiques + site web + app mobile, base PostgreSQL, CRM Salesforce et exports Excel)",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Acquisition)",
+      "Karim Benali (Responsable Relation Client & SAV)",
+      "Sophie Laurent (Directrice Administrative et Financière)",
+      "Thomas Girard (Lead Data Engineer / Référent SI)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-cadrage-kpi-qualite-c01",
+      "code": "Chapitre 1.1",
+      "title": "Cycle de vie d'une analyse et cadrage du besoin métier (5 Pourquoi, RACI, Business Case)",
+      "order": 1,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-10",
+      "source_reference": "BABOK Guide v3 (IIBA — Business Analysis Planning & Strategy Analysis), méthode des 5 Pourquoi (Toyoda), matrice RACI et cycle CRISP-DM adapté à l'analyse décisionnelle.",
+      "introduction": {
+        "position_dans_module": "Module 1 / Chapitre 1.1 — Point de départ indispensable avant toute requête SQL ou graphique : transformer une demande brute et floue d'un métier en une question décisionnelle chiffrée, bornée et actionnable.",
+        "objectives": [
+          "Reformuler une demande métier vague en question décisionnelle actionnable reliée à un levier concret.",
+          "Remonter à la cause racine d'un problème opérationnel grâce à la méthode des 5 Pourquoi.",
+          "Clarifier les rôles et responsabilités des parties prenantes autour d'un projet data avec une matrice RACI.",
+          "Construire un mini Business Case (coûts, gains attendus, ROI) pour prioriser une analyse ou un tableau de bord."
+        ],
+        "prerequisites": [
+          "Aucun prérequis technique (SQL ou Python non requis à cette étape)."
+        ],
+        "utilite_pratique_et_metier": "Plus de la moitié des tableaux de bord créés en entreprise ne sont jamais consultés parce qu'ils répondent à la demande littérale du demandeur (« Fais-moi un export des ventes ») plutôt qu'à la décision qu'il doit prendre. Cadrer en amont évite des semaines de travail inutile.",
+        "plan": [
+          "1. De la demande brute à la question décisionnelle : le cycle de vie d'une analyse",
+          "2. Diagnostic amont : entretiens métiers et méthode des 5 Pourquoi",
+          "3. Gouvernance projet : périmètre MVP, matrice RACI et Business Case"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "cadrage-besoin-metier",
+          "term": "Cadrage du besoin métier",
+          "en": "Business Scoping / Problem Framing",
+          "simple_definition": "Étape préparatoire consistant à clarifier le problème réel d'un service, la décision à prendre et les données nécessaires avant de toucher au moindre outil.",
+          "technical_definition": "Phase initiale du cycle analytique visant à traduire une problématique opérationnelle exprimée en langage naturel en hypothèses vérifiables, indicateurs cibles (KPI), périmètre temporel/fonctionnel et critères de succès.",
+          "example": "Plutôt que d'extraire 3 ans d'historique de tickets SAV sur demande de Karim Benali, le cadrage révèle qu'il veut décider s'il doit renforcer l'équipe logistique le lundi matin pour réduire les retards de livraison.",
+          "confusion_a_eviter": "Ne jamais confondre le recueil d'une solution demandée par le métier (« Je veux un camembert des ventes par région ») avec l'identification du besoin réel (« Je veux identifier les 3 régions en sous-performance pour réallouer mon budget publicitaire »)."
+        },
+        {
+          "slug": "methode-5-pourquoi",
+          "term": "Méthode des 5 Pourquoi",
+          "en": "5 Whys Root Cause Analysis",
+          "simple_definition": "Technique d'interrogation consistant à poser successivement la question « Pourquoi ? » (environ 5 fois) pour dépasser les symptômes visibles et identifier la cause profonde d'un problème.",
+          "technical_definition": "Outil d'analyse causale itérative issu du système de production Toyota permettant de remonter d'un effet constaté (baisse d'un KPI, anomalie de donnée) jusqu'à sa cause racine organisationnelle, processus ou système.",
+          "example": "Le taux de retour augmente → Pourquoi ? Les clients reçoivent la mauvaise taille → Pourquoi ? Le guide des tailles est faux sur mobile → Pourquoi ? L'import catalogue ne met pas à jour la table des correspondances.",
+          "confusion_a_eviter": "S'arrêter au premier « Pourquoi » conduit à traiter un symptôme (ex. envoyer un bon d'achat) sans corriger le défaut source."
+        },
+        {
+          "slug": "matrice-raci",
+          "term": "Matrice RACI",
+          "en": "RACI Responsibility Assignment Matrix",
+          "simple_definition": "Tableau qui précise qui fait quoi sur chaque livrable d'un projet afin d'éviter les doublons ou les oublis.",
+          "technical_definition": "Grille d'attribution des responsabilités croisant les tâches/livrables et les acteurs selon 4 rôles : R (Responsible — réalise), A (Accountable — valide et rend des comptes, unique par tâche), C (Consulted — apporte son expertise avant décision), I (Informed — tenu informé des résultats).",
+          "example": "Sur la définition du KPI « Taux de marge nette » chez NovaShop : le Data Analyst est R (rédige la formule SQL), la DAF Sophie Laurent est A (valide officiellement la règle), le Lead Data Engineer est C, les chefs de produit sont I.",
+          "confusion_a_eviter": "Il ne doit y avoir qu'un seul « A » (Accountable / Approbateur) par ligne : si tout le monde valide, personne n'est responsable en cas de désaccord."
+        },
+        {
+          "slug": "business-case-roi",
+          "term": "Business Case et Retour sur Investissement (ROI)",
+          "en": "Business Case & Return on Investment",
+          "simple_definition": "Dossier synthétique qui justifie le lancement d'une étude ou d'un outil en comparant ce qu'il coûte (temps, licences) à ce qu'il va rapporter ou économiser.",
+          "technical_definition": "Document d'aide à l'arbitrage budgétaire chiffrant le contexte, les options envisagées, les coûts complets (développement, maintenance, conduite du changement), les bénéfices quantifiables et le ROI = (Gains − Coûts) / Coûts.",
+          "example": "Automatiser un reporting hebdomadaire qui consomme 4 heures de travail manuel par semaine (soit ~8 000 €/an) grâce à un développement de 2 500 € dégage un ROI de +220 % dès la première année.",
+          "confusion_a_eviter": "Oublier les coûts cachés de maintenance et de nettoyage des données lors de l'estimation des coûts d'un projet BI."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-cadrage-kpi-qualite-c01",
+        "title": "Quiz de validation — Chapitre 1.1",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m1-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cadrage du besoin métier",
+            "prompt": "Un directeur commercial vous demande : « Peux-tu m'extraire un fichier Excel avec toutes les ventes des 24 derniers mois ? ». Quelle est la meilleure première réaction d'un Data Analyst ou Business Analyst ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Lancer immédiatement une requête SELECT * FROM ventes sur 2 ans et lui envoyer le CSV"
+              },
+              {
+                "key": "B",
+                "label": "Lui demander quelle décision il souhaite prendre avec ces chiffres et sur quel périmètre précis"
+              },
+              {
+                "key": "C",
+                "label": "Construire directement un dashboard Power BI de 12 pages pour anticiper toutes ses questions"
+              },
+              {
+                "key": "D",
+                "label": "Refuser la demande tant qu'il n'a pas rédigé un cahier des charges de 30 pages"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Identifier la décision cible et le périmètre évite d'extraire des millions de lignes inutiles et permet de proposer directement l'indicateur pertinent.",
+            "distractor_explanations": {
+              "A": "Extraire sans cadrage fait perdre du temps et risque de produire des chiffres inadaptés au besoin réel.",
+              "C": "Sur-développer un dashboard sans cadrage génère de la surcharge cognitive et un fort risque de rejet.",
+              "D": "Un cadrage agile repose sur un échange ciblé de 15 minutes, pas sur une bureaucratie bloquante."
+            }
+          },
+          {
+            "slug": "q-m1-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Matrice RACI",
+            "prompt": "Dans une matrice RACI, quelle règle stricte s'applique à la lettre A (Accountable / Approbateur) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il doit y avoir exactement un seul A par tâche ou livrable"
+              },
+              {
+                "key": "B",
+                "label": "Le A désigne uniquement le prestataire externe qui code la solution"
+              },
+              {
+                "key": "C",
+                "label": "Toutes les parties prenantes doivent avoir la lettre A pour garantir le consensus"
+              },
+              {
+                "key": "D",
+                "label": "La lettre A est facultative si un R est déjà désigné"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un seul décideur ultime (Accountable) par ligne garantit une validation claire et évite la dilution des responsabilités.",
+            "distractor_explanations": {
+              "B": "Le prestataire qui exécute est R (Responsible), pas A.",
+              "C": "Multiplier les A bloque les validations en cas de désaccord entre services.",
+              "D": "Chaque tâche doit obligatoirement avoir un R (qui fait) et un A (qui valide)."
+            }
+          },
+          {
+            "slug": "q-m1-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Méthode des 5 Pourquoi",
+            "prompt": "Vrai ou Faux : La méthode des 5 Pourquoi vise à remonter d'un symptôme opérationnel (ex. hausse des réclamations) jusqu'à la cause racine technique ou organisationnelle.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "En enchaînant les « Pourquoi ? » factuels, on évite de traiter uniquement les symptômes en surface.",
+            "distractor_explanations": {
+              "faux": "C'est précisément l'objectif de l'analyse des causes racines par les 5 Pourquoi."
+            }
+          },
+          {
+            "slug": "q-m1-c01-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Qualification des parties prenantes RACI",
+            "prompt": "Lors de la création du référentiel des KPI financiers de NovaShop, le Lead Data Engineer est sollicité pour vérifier la disponibilité des champs dans PostgreSQL avant validation par la DAF. Quelle lettre RACI lui attribuez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "C (Consulted — Consulté)"
+              },
+              {
+                "key": "B",
+                "label": "A (Accountable — Approbateur)"
+              },
+              {
+                "key": "C",
+                "label": "I (Informed — Informé en fin de projet)"
+              },
+              {
+                "key": "D",
+                "label": "Aucune lettre car il n'est pas financier"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Il apporte une expertise technique indispensable en amont de la décision (communication bidirectionnelle), ce qui correspond au rôle Consulted (C).",
+            "distractor_explanations": {
+              "B": "C'est la DAF qui valide la définition financière du KPI (A).",
+              "C": "Un acteur simplement informé (I) n'est pas sollicité avant la prise de décision.",
+              "D": "La faisabilité technique des données conditionne la définition du KPI."
+            }
+          },
+          {
+            "slug": "q-m1-c01-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Périmètre MVP vs Cible",
+            "prompt": "Pourquoi recommande-t-on de livrer un périmètre MVP (Minimum Viable Product) lors d'un premier projet de tableau de bord métier ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour livrer rapidement 3 à 5 indicateurs critiques fiables et ajuster la suite selon les retours réels des utilisateurs"
+              },
+              {
+                "key": "B",
+                "label": "Pour éviter d'avoir à vérifier la qualité des données sources"
+              },
+              {
+                "key": "C",
+                "label": "Pour supprimer définitivement toute documentation technique"
+              },
+              {
+                "key": "D",
+                "label": "Parce que les outils BI ne supportent pas plus de 5 graphiques"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le MVP réduit l'effet tunnel, apporte de la valeur métier dès les premières semaines et valide l'adoption avant d'investir dans des fonctionnalités secondaires.",
+            "distractor_explanations": {
+              "B": "La fiabilité des données reste impérative dès le MVP.",
+              "C": "Un MVP doit rester documenté (dictionnaire de données minimal).",
+              "D": "La limite est cognitive et méthodologique, pas technique."
+            }
+          },
+          {
+            "slug": "q-m1-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Question décisionnelle",
+            "prompt": "Vrai ou Faux : « Quel est le chiffre d'affaires par mois ? » est une question décisionnelle complète, car elle indique immédiatement quelle action mener.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "C'est une question descriptive. Une question décisionnelle précise le levier d'action : « Sur quelles catégories de produits le CA baisse-t-il afin de déclencher une campagne promotionnelle ciblée ? ».",
+            "distractor_explanations": {
+              "vrai": "Connaître le CA mensuel brut ne dit pas encore quelle décision prendre ni quel seuil déclenche une action."
+            }
+          },
+          {
+            "slug": "q-m1-c01-007",
+            "order": 7,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Évaluation des gains dans un Business Case",
+            "prompt": "Dans un Business Case pour un projet d'automatisation d'un reporting financier, quel élément constitue un gain quantifiable direct ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La réduction de 15 heures par mois de ressaisie manuelle valorisée au coût horaire chargé des analystes"
+              },
+              {
+                "key": "B",
+                "label": "Le fait que les graphiques aient des couleurs plus modernes"
+              },
+              {
+                "key": "C",
+                "label": "L'achat de 10 nouvelles licences Power BI Pro"
+              },
+              {
+                "key": "D",
+                "label": "Le temps passé en réunion de cadrage"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le temps libéré sur des tâches répétitives à faible valeur ajoutée est un gain chiffrable directement comparable au coût du projet.",
+            "distractor_explanations": {
+              "B": "L'esthétique seule n'est pas un gain financier quantifiable.",
+              "C": "L'achat de licences est un coût, pas un gain.",
+              "D": "Le temps de cadrage fait partie de l'investissement initial."
+            }
+          },
+          {
+            "slug": "q-m1-c01-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Calcul du ROI d'un projet Data",
+            "prompt": "L'automatisation d'un suivi de ruptures de stock chez NovaShop coûte 12 000 € (développement et intégration) et génère 18 000 € de gains estimés dès la première année. Calculez le ROI net de la première année (en %, arrondi à 0,1 % près).",
+            "formula_config": {
+              "formula": "(gains - couts) / couts * 100",
+              "variables": {
+                "gains": 18000,
+                "couts": 12000
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 50.0,
+            "explanation_correct": "ROI = (18 000 − 12 000) / 12 000 × 100 = 6 000 / 12 000 × 100 = 50,0 %."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. De la demande brute à la question décisionnelle : le cycle de vie d'une analyse",
+            "level": "Fondamentaux — Cadrage",
+            "explanation": "L'erreur la plus coûteuse d'un Data Analyst ou d'un Business Analyst junior consiste à ouvrir immédiatement SQL, Excel ou Python dès qu'un manager formule une demande. En entreprise, les demandes arrivent presque toujours sous forme de **demandes de données brutes** (*« Sors-moi les ventes par région »*) ou de **demandes de solutions** (*« Fais-moi un tableau de bord avec 10 graphiques »*), rarement sous forme de problème clairement posé.\n\nLe **{{terme:cadrage-besoin-metier|cadrage du besoin métier}}** consiste à inverser cette logique en partant de la **décision** : *si ce chiffre monte ou baisse demain matin, quelle action concrète allez-vous déclencher ?* S'il n'y a aucune action associée, l'indicateur n'est pas prioritaire.\n\n**Les 5 étapes du cycle de vie d'une analyse décisionnelle :**\n1. **Cadrage métier :** clarifier le contexte, le sponsor, la décision visée, le périmètre (dates, canaux, pays) et les KPI cibles.\n2. **Inventaire et audit des sources :** vérifier où réside la donnée (base transactionnelle, CRM, fichiers Excel) et évaluer sa fiabilité.\n3. **Préparation et modélisation :** nettoyer, croiser et structurer les données en conservant la bonne granularité.\n4. **Exploration et analyse :** tester les hypothèses statistiques, isoler les anomalies et identifier les causes racines.\n5. **Restitution et suivi (Data Storytelling) :** présenter les conclusions chiffrées, formuler des recommandations actionnables et mesurer l'impact après mise en œuvre.",
+            "method_steps": [
+              "Étape 1 : Poser la question du levier (« Quelle décision concrète prenez-vous si l'indicateur passe sous tel seuil ? »).",
+              "Étape 2 : Borner le périmètre exact (période d'analyse, exclusions métier comme les commandes annulées ou les tests internes).",
+              "Étape 3 : Formaliser un brief d'une page validé par le demandeur avant de lancer l'extraction."
+            ],
+            "examples": {
+              "simple": "Demande brute : « Donne-moi la liste des clients inactifs. » → Question décisionnelle : « Quels clients ayant commandé au moins 2 fois l'an dernier n'ont pas acheté depuis 90 jours afin de leur envoyer une offre de réactivation ciblée ? »",
+              "metier": "Chez NovaShop, Claire Moreau demande un suivi du trafic mobile. Après cadrage, le vrai besoin est de comprendre pourquoi la conversion mobile a chuté de 1,8 point depuis la refonte du tunnel de paiement afin de prioriser un correctif technique."
+            },
+            "pitfalls": [
+              "Dire « oui » à toutes les demandes d'extraction ad-hoc sans questionner le besoin : vous devenez un simple distributeur de fichiers CSV sans valeur ajoutée.",
+              "Oublier de définir les règles d'exclusion dès le cadrage (ex. faut-il inclure les commandes remboursées ou les achats internes des salariés dans le chiffre d'affaires ?)."
+            ],
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Diagnostic amont : mener un entretien métier et appliquer les 5 Pourquoi",
+            "level": "Pratique — Investigation",
+            "explanation": "Lorsqu'un indicateur se dégrade, les acteurs métiers ont souvent une intuition immédiate de la cause — et cette intuition est fréquemment partielle ou biaisée. Pour dépasser les symptômes, l'analyste combine un **entretien structuré** avec la **{{terme:methode-5-pourquoi|méthode des 5 Pourquoi}}**.\n\n**La grille d'entretien de cadrage en 6 questions :**\n- **Contexte :** Quel événement ou constat déclenche cette demande aujourd'hui ?\n- **Objectif :** Quel résultat chiffré cherchez-vous à atteindre ou corriger ?\n- **Décision :** Qui va utiliser cette analyse et pour arbitrer quoi ?\n- **Définitions :** Comment définissez-vous précisément chaque terme (ex. un « client actif », une « marge nette ») ?\n- **Fréquence & format :** S'agit-il d'une étude ponctuelle (*one-shot*) ou d'un pilotage récurrent (hebdomadaire/mensuel) ?\n- **Échéance :** À quelle date la décision doit-elle être prise ?\n\nUne fois le symptôme posé, l'enchaînement des **5 Pourquoi** force à distinguer l'effet apparent de la cause racine systémique. Le chiffre « 5 » n'est pas rigide (parfois 3 ou 6 niveaux suffisent), l'essentiel est de vérifier chaque maillon par des faits ou des données plutôt que par des opinions.",
+            "table": {
+              "title": "Exemple d'application des 5 Pourquoi sur une baisse de marge chez NovaShop",
+              "headers": [
+                "Niveau",
+                "Question posée",
+                "Constat factuel vérifié"
+              ],
+              "rows": [
+                [
+                  "Symptôme",
+                  "Que constate-t-on ?",
+                  "La marge nette sur les commandes e-commerce a baissé de 3,2 points au Q3."
+                ],
+                [
+                  "Pourquoi 1 ?",
+                  "Pourquoi la marge nette baisse-t-elle ?",
+                  "Les frais de port offerts aux clients ont augmenté de 28 %."
+                ],
+                [
+                  "Pourquoi 2 ?",
+                  "Pourquoi les frais de port offerts augmentent-ils ?",
+                  "De plus en plus de commandes déclenchent la livraison gratuite dès 50 € alors que le colis est volumineux."
+                ],
+                [
+                  "Pourquoi 3 ?",
+                  "Pourquoi ces colis volumineux déclenchent-ils la gratuité ?",
+                  "Le seuil de franco de port (50 €) est calculé uniquement sur le montant panier sans tenir compte du poids ou du volume."
+                ],
+                [
+                  "Pourquoi 4 (Cause racine)",
+                  "Pourquoi le poids n'est-il pas pris en compte ?",
+                  "Le champ `poids_kg` n'est pas obligatoire dans le back-office catalogue et reste à 0 sur 40 % des nouvelles références."
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Transformer les 5 Pourquoi en recherche de coupable humain (« C'est la faute de tel service ») au lieu de chercher une défaillance de processus ou de système d'information."
+            ],
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Gouvernance projet : périmètre MVP, matrice RACI et Business Case",
+            "level": "Méthodologie — Pilotage",
+            "explanation": "Dès qu'une analyse dépasse le simple contrôle ponctuel pour devenir un projet structurant (nouveau tableau de bord directionnel, refonte d'un référentiel KPI, automatisation d'un flux), trois outils sécurisent son exécution :\n\n**1. Le découpage MVP vs Cible**\nPlutôt que de viser un livrable exhaustif dans 4 mois, on livre d'abord un **MVP (*Minimum Viable Product*)** en 2 à 3 semaines contenant les 3 à 5 indicateurs critiques fiabilisés. Les filtres secondaires et vues détaillées sont ajoutés dans une version 2 après validation par les utilisateurs.\n\n**2. La {{terme:matrice-raci|matrice RACI}}**\nElle lève toute ambiguïté sur les rôles autour des données et des livrables :\n- **R (*Responsible*) :** celui qui réalise la tâche (ex. Data Analyst).\n- **A (*Accountable*) :** le décideur unique qui valide officiellement la règle métier ou le livrable (ex. Directeur métier).\n- **C (*Consulted*) :** les experts sollicités avant décision (ex. Data Engineer, Juriste RGPD).\n- **I (*Informed*) :** les destinataires tenus informés de l'avancement.\n\n**3. Le {{terme:business-case-roi|Business Case et le ROI}}**\nPour obtenir l'arbitrage d'un sponsor, on chiffre le ratio `ROI = (Gains annuels − Coûts complets) / Coûts complets` ainsi que le délai de retour sur investissement (*payback*). Un projet dont les coûts dépassent les gains financiers ou stratégiques doit être abandonné ou simplifié.",
+            "case_study": {
+              "title": "Application guidée — Cadrage du pilotage des retours clients chez NovaShop",
+              "enonce": "Karim Benali (Responsable Relation Client) vous demande un dashboard complet des retours produits sur 5 ans avec prédiction par IA des clients à risque. Le budget temps disponible est de 10 jours-homme (valorisés 500 €/jour). Le coût annuel actuel des retours évitables est estimé à 45 000 €, et un premier filtrage ciblé permettrait d'en éviter 30 % dès la première année.\n1. Proposez un découpage MVP vs V2.\n2. Établissez la matrice RACI pour la définition et la validation du taux de retour officiel.\n3. Calculez le coût du MVP, les gains annuels attendus et le ROI de la première année.",
+              "correction_detaillee": "1. **Découpage MVP vs V2 :**\n- *MVP (Semaines 1-2)* : taux de retour sur les 12 derniers mois par catégorie, motif de retour et fournisseur, avec alerte sur les 10 références les plus retournées.\n- *V2 (Mois 2)* : analyse par transporteur, suivi des délais de remboursement et scoring prédictif.\n2. **Matrice RACI sur le KPI « Taux de retour officiel » :**\n- Data Analyst : **R** (calcule et documente la formule).\n- Karim Benali (Relation Client) : **A** (valide la définition métier).\n- Sophie Laurent (DAF) : **C** (vérifie la cohérence avec les avoirs comptables).\n- Thomas Girard (Data Engineer) : **C** (confirme la disponibilité des statuts logistiques).\n- Équipe Service Client : **I** (informée du nouvel indicateur).\n3. **Chiffrage Business Case (Année 1) :**\n- Coût du MVP = 10 jours × 500 € = **5 000 €**.\n- Gains annuels estimés = 30 % × 45 000 € = **13 500 €**.\n- **ROI Année 1** = (13 500 − 5 000) / 5 000 = 8 500 / 5 000 = **+170 %** (rentabilisé en moins de 5 mois)."
+            },
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c02",
+              "mod-cadrage-kpi-qualite-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Toujours partir de la {{secret:décision métier}} et du levier d'action avant d'extraire la moindre donnée.",
+          "La méthode des {{secret:5 Pourquoi}} permet de remonter d'un symptôme visible à la cause racine dans le processus ou le système d'information.",
+          "Dans une matrice RACI, il ne doit y avoir qu'un seul {{secret:Accountable (A)}} par tâche pour garantir une validation claire.",
+          "Livrer un {{secret:MVP}} en 2 à 3 semaines évite l'effet tunnel et valide rapidement l'utilité réelle auprès des utilisateurs.",
+          "Le ROI d'un projet analytique se calcule par la formule {{secret:(Gains − Coûts) / Coûts}}."
+        ],
+        "rules_to_remember": [
+          "Une demande de données sans {{secret:critère de décision}} associé doit être reformulée avant exécution.",
+          "Toujours distinguer le {{secret:demandeur}} (qui exprime un besoin) de l'{{secret:approbateur (A)}} (qui valide la règle métier officielle)."
+        ],
+        "method_steps": [
+          "1. Conduire l'entretien de cadrage (Contexte, Objectif, Décision, Définitions, Fréquence, Échéance).",
+          "2. Appliquer les 5 Pourquoi pour isoler les causes racines à vérifier dans les données.",
+          "3. Borner le périmètre MVP, attribuer le RACI et valider le Business Case."
+        ],
+        "summary_table": {
+          "headers": [
+            "Rôle RACI",
+            "Signification",
+            "Règle d'attribution"
+          ],
+          "rows": [
+            [
+              "R — Responsible",
+              "{{secret:Réalise la tâche ou l'analyse}}",
+              "Au moins 1 par ligne"
+            ],
+            [
+              "A — Accountable",
+              "{{secret:Valide et assume la responsabilité finale}}",
+              "Strictement 1 seul par ligne"
+            ],
+            [
+              "C — Consulted",
+              "{{secret:Apporte son expertise avant la décision}}",
+              "Communication bidirectionnelle"
+            ],
+            [
+              "I — Informed",
+              "{{secret:Tenu informé des résultats}}",
+              "Communication descendante"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Demande de solution (« Fais-moi un tableau Excel ») ≠ besoin métier réel (« Réduire les ruptures de stock »).",
+          "Responsible (celui qui produit le livrable) ≠ Accountable (celui qui approuve officiellement la règle métier)."
+        ],
+        "professional_expectations": "Savoir structurer une note de cadrage concise, challenger poliment une demande floue et aligner les parties prenantes avant toute phase technique."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Cadrage métier & Gouvernance projet",
+        "usage_note": "Checklist à parcourir lors de chaque nouvelle demande d'analyse ou de tableau de bord.",
+        "formulas_or_rules": [
+          "ROI projet = (Gains quantifiés − Coûts complets) / Coûts complets",
+          "Délai de récupération (Payback en mois) = (Coûts complets / Gains annuels) × 12",
+          "Règle RACI : 1 seul A par ligne, au moins 1 R par ligne"
+        ],
+        "procedures_checklists": [
+          "Checklist entretien de cadrage (15 min) : [1] Quelle décision prenez-vous avec ce chiffre ? → [2] Quel périmètre (dates, canaux, exclusions) ? → [3] Quelle définition exacte des indicateurs ? → [4] Qui valide (A) ? → [5] Quelle échéance ?"
+        ],
+        "thresholds_deadlines": [
+          "Durée cible d'un cadrage initial : 1 à 2 jours maximum ; livraison d'un premier MVP : 2 à 3 semaines."
+        ],
+        "decision_table": {
+          "headers": [
+            "Situation rencontrée lors du cadrage",
+            "Action recommandée"
+          ],
+          "rows": [
+            [
+              "Deux directions donnent une définition différente du même KPI",
+              "Escalade vers l'approbateur (A) unique et inscription dans le dictionnaire de données"
+            ],
+            [
+              "Demande urgente avec 25 indicateurs souhaités",
+              "Isoler les 4 KPI vitaux pour un MVP immédiat et planifier le reste en V2"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m1-c01-guided",
+          "title": "Exercice guidé — Reformuler une demande floue et appliquer les 5 Pourquoi",
+          "enonce": "Claire Moreau (Directrice E-commerce) vous envoie ce message : « Salut, les ventes ont baissé la semaine dernière sur le site, fais-moi un point complet sur tous nos produits et nos campagnes pub d'ici demain. »\n1. Identifiez les 3 informations manquantes pour cadrer la demande.\n2. Formulez 3 questions précises à lui poser en 5 minutes.\n3. Proposez une question décisionnelle reformulée.",
+          "hints": [
+            "Indice 1 : Quelle est la base de comparaison de la « baisse » (semaine précédente, même semaine N-1, budget) ?",
+            "Indice 2 : Cherche-t-elle à couper une campagne publicitaire précise ou à ajuster les prix ?"
+          ],
+          "expected_method": "Diagnostic des ambiguïtés → Questions ciblées → Reformulation orientée décision.",
+          "detailed_correction": "1. **Ambiguïtés :** référence de comparaison absente (vs S-1 ou vs N-1 ?), métrique non précisée (CA brut, volume de commandes ou marge ?), décision envisagée inconnue.\n2. **Questions à poser :** (a) Compare-t-on à la semaine précédente ou à N-1, et sur le CA ou le nombre de commandes ? (b) Une campagne ou une catégorie particulière vous inquiète-t-elle ? (c) Souhaitez-vous réallouer le budget publicitaire dès cette semaine selon les résultats ?\n3. **Question décisionnelle :** « Sur quels canaux d'acquisition et catégories de produits le volume de commandes a-t-il reculé par rapport à la moyenne des 4 dernières semaines, afin de réajuster nos enchères publicitaires dès jeudi ? »"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m1-c01-auto",
+          "title": "Exercice autonome — Arbitrage Business Case entre deux projets BI",
+          "enonce": "La direction générale de NovaShop doit arbitrer entre deux projets :\n- **Projet A (Automatisation reporting stocks) :** coût 8 000 €, gain annuel estimé 20 000 € (réduction des surstocks).\n- **Projet B (Refonte graphique de 15 rapports existants) :** coût 15 000 €, gain annuel estimé 16 500 €.\nCalculez le ROI et le délai de récupération (en mois) de chaque projet, puis recommandez lequel prioriser.",
+          "detailed_correction": "- **Projet A :** ROI = (20 000 − 8 000) / 8 000 = **+150 %** ; Payback = (8 000 / 20 000) × 12 = **4,8 mois**.\n- **Projet B :** ROI = (16 500 − 15 000) / 15 000 = **+10 %** ; Payback = (15 000 / 16 500) × 12 = **10,9 mois**.\n- **Recommandation :** Prioriser le **Projet A**, qui dégage un ROI 15 fois supérieur et s'amortit en moins de 5 mois."
+        },
+        "off_app_tp": {
+          "slug": "tp-m1-c01-note-cadrage",
+          "title": "TP Hors-Appli — Rédiger une note de cadrage complète et sa matrice RACI",
+          "tools_required": [
+            "Éditeur Markdown / Notion / Word ou Google Docs"
+          ],
+          "dataset_filename": "brief_direction_logistique_novashop.txt",
+          "business_brief": "Le directeur logistique de NovaShop constate que les avis clients 1 étoile mentionnent de plus en plus souvent des retards de livraison. Il souhaite « un outil de suivi des transporteurs ». À vous de rédiger la note de cadrage complète avant tout accès à la base de données.",
+          "deliverables": [
+            "1. Un arbre des 5 Pourquoi formulant 3 hypothèses de causes racines à tester dans les données.",
+            "2. La question décisionnelle principale et 3 KPI associés.",
+            "3. Le périmètre MVP vs V2 et une matrice RACI sur 5 tâches clés."
+          ],
+          "audit_checklist": [
+            "Vérifier que chaque ligne de la matrice RACI possède exactement un seul A.",
+            "Vérifier que la question décisionnelle mentionne explicitement l'action métier à déclencher (ex. renégociation ou bascule de flux transporteur)."
+          ],
+          "solution_code": "# Note de Cadrage — Pilotage de la performance transporteurs (NovaShop)\n\n## 1. Question décisionnelle\nQuels transporteurs et zones géographiques présentent un taux de retard > 8 % sur les 90 derniers jours, afin de réallouer les volumes d'expédition dès le mois prochain ?\n\n## 2. Hypothèses (5 Pourquoi)\n- H1 : Saturation d'un transporteur spécifique sur les colis > 15 kg.\n- H2 : Retard de remise des colis par l'entrepôt interne (cutoff dépassé) imputé à tort au transporteur.\n- H3 : Délais promis sur le site e-commerce irréalistes pour les zones rurales.\n\n## 3. Périmètre MVP\n- Période : 90 derniers jours glissants (commandes expédiées uniquement).\n- KPI : Taux de livraison à l'heure (OTD %), Délai médian de transit, Taux de réclamation transport.",
+          "storytelling_restitution": "Un cadrage rigoureux évite de blâmer un transporteur si le retard provient en réalité de la préparation en entrepôt : le MVP isole immédiatement la responsabilité entre l'entrepôt et le transporteur."
+        }
+      }
+    },
+    {
+      "slug": "mod-cadrage-kpi-qualite-c02",
+      "code": "Chapitre 1.2",
+      "title": "Métriques, KPI actionnables et concepts analytiques métier (Cohortes, Funnels, LTV/CAC)",
+      "order": 2,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-10",
+      "source_reference": "Lean Analytics (A. Croll & B. Yoskovitz), AARRR Pirate Metrics (D. McClure), contrôle de gestion commercial et pilotage SaaS / E-commerce.",
+      "introduction": {
+        "position_dans_module": "Module 1 / Chapitre 1.2 — Apprendre à concevoir des indicateurs qui déclenchent des décisions pertinentes plutôt que des chiffres flatteurs mais inutiles (vanity metrics).",
+        "objectives": [
+          "Distinguer une métrique brute, une vanity metric et un KPI actionnable.",
+          "Construire et interpréter un entonnoir de conversion (funnel) pour localiser les points de friction.",
+          "Comprendre la logique d'une analyse de cohortes pour mesurer la rétention réelle dans le temps.",
+          "Calculer et interpréter les ratios clés d'acquisition et de rentabilité client (CAC, LTV, ratio LTV/CAC, churn, panier moyen, YoY/MoM)."
+        ],
+        "prerequisites": [
+          "Chapitre 1.1 : Cadrage du besoin et question décisionnelle."
+        ],
+        "utilite_pratique_et_metier": "Un analyste qui présente un cumul de visiteurs en hausse alors que la rétention s'effondre masque un problème vital. Maîtriser les KPI métier permet de parler le langage des décideurs (marketing, produit, finance).",
+        "plan": [
+          "1. Métrique brute, vanity metric et KPI actionnable (critères SMART)",
+          "2. Analyse des parcours : entonnoirs de conversion (funnels) et analyse de cohortes",
+          "3. Équation économique client : CAC, LTV, Churn et variations temporelles (YoY, MoM)"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "kpi-vs-vanity-metric",
+          "term": "KPI actionnable vs Vanity Metric",
+          "en": "Actionable KPI vs Vanity Metric",
+          "simple_definition": "Un KPI actionnable aide à prendre une décision concrète ; une vanity metric (métrique flatteuse) fait plaisir à voir mais ne permet pas d'agir.",
+          "technical_definition": "Un KPI (Key Performance Indicator) est un ratio ou une mesure normalisée directement reliée à un objectif stratégique et sensible à une action opérationnelle, contrairement à une vanity metric (souvent un volume cumulé brut) qui augmente mécaniquement sans refléter la santé réelle de l'activité.",
+          "example": "Le « nombre total d'inscrits cumulés depuis la création du site » augmente toujours (vanity metric) ; le « taux de clients actifs à 30 jours parmi les nouveaux inscrits » mesure la vraie traction (KPI actionnable).",
+          "confusion_a_eviter": "Une métrique brute (ex. 15 000 visites) n'est pas mauvaise en soi, mais elle doit être mise en perspective (taux de conversion, coût par visite) pour devenir actionnable."
+        },
+        {
+          "slug": "entonnoir-conversion-funnel",
+          "term": "Entonnoir de conversion (Funnel)",
+          "en": "Conversion Funnel",
+          "simple_definition": "Représentation des étapes successives d'un parcours client (visite → panier → paiement) permettant de voir à quelle étape on perd le plus de monde.",
+          "technical_definition": "Modèle séquentiel mesurant le taux de passage d'une étape N à une étape N+1 (conversion d'étape) ainsi que le taux de conversion global de l'entrée à la sortie afin d'isoler les goulots d'étranglement.",
+          "example": "Sur NovaShop : 100 000 visites → 20 000 vues produit (20 %) → 5 000 ajouts panier (25 %) → 1 000 paiements (20 %). La chute de 80 % entre panier et paiement signale un problème sur les frais de port ou le paiement.",
+          "confusion_a_eviter": "Ne pas confondre le taux de conversion d'étape (paiements / ajouts panier = 20 %) et le taux de conversion global (paiements / visites = 1 %)."
+        },
+        {
+          "slug": "analyse-cohortes-retention",
+          "term": "Analyse de cohortes",
+          "en": "Cohort Analysis",
+          "simple_definition": "Méthode consistant à regrouper les clients selon leur mois (ou semaine) d'arrivée et à suivre leur comportement dans le temps sans mélanger anciens et nouveaux clients.",
+          "technical_definition": "Segmentation longitudinale regroupant des individus partageant un événement initial commun (ex. mois de première commande) afin d'observer l'évolution de leur taux de rétention ou de leur panier à M+1, M+2, M+3 indépendamment de la croissance globale des acquisitions.",
+          "example": "La cohorte des clients acquis pendant le Black Friday présente une rétention de seulement 8 % à M+2 contre 26 % pour les cohortes acquises hors promotion.",
+          "confusion_a_eviter": "Regarder un taux de rétention global moyen masque souvent la dégradation des cohortes les plus récentes."
+        },
+        {
+          "slug": "ltv-cac-ratio",
+          "term": "LTV, CAC et ratio LTV / CAC",
+          "en": "Customer Lifetime Value & Customer Acquisition Cost",
+          "simple_definition": "Comparaison entre ce que rapporte un client sur toute sa durée de vie (LTV) et ce qu'il a coûté à acquérir en marketing/commercial (CAC).",
+          "technical_definition": "CAC = Dépenses d'acquisition / Nouveaux clients acquis. LTV = Marge brute moyenne par client et par période / Taux d'attrition (Churn) de la période. Un modèle économique sain vise généralement un ratio LTV / CAC supérieur à 3.",
+          "example": "Si un client coûte 80 € à acquérir (CAC) et génère 320 € de marge brute cumulée sur sa durée de vie (LTV), le ratio LTV/CAC est de 4,0.",
+          "confusion_a_eviter": "Calculer la LTV sur le chiffre d'affaires brut au lieu de la marge brute surestime gravement la rentabilité réelle de l'acquisition."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-cadrage-kpi-qualite-c02",
+        "title": "Quiz de validation — Chapitre 1.2",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m1-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Vanity Metric vs KPI actionnable",
+            "prompt": "Parmi les indicateurs suivants présentés en comité de direction, lequel est typiquement une « vanity metric » ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le nombre total cumulé de téléchargements de l'application depuis son lancement en 2021"
+              },
+              {
+                "key": "B",
+                "label": "Le taux de rétention à 30 jours des nouveaux utilisateurs inscrits ce mois-ci"
+              },
+              {
+                "key": "C",
+                "label": "Le taux de conversion du tunnel de paiement par type d'appareil"
+              },
+              {
+                "key": "D",
+                "label": "La marge nette par commande après déduction des frais de retour"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un compteur cumulé depuis l'origine ne peut que monter et ne permet pas de savoir si les utilisateurs actuels utilisent réellement l'application ou génèrent de la valeur.",
+            "distractor_explanations": {
+              "B": "La rétention à 30 jours est un KPI actionnable clé.",
+              "C": "Le taux de conversion par appareil permet d'isoler un bug mobile ou desktop.",
+              "D": "La marge nette est directement liée à la rentabilité opérationnelle."
+            }
+          },
+          {
+            "slug": "q-m1-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Analyse de cohortes",
+            "prompt": "Quel biais majeur l'analyse de cohortes permet-elle d'éviter par rapport à un graphique global des ventes mensuelles ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Masquer la perte rapide des nouveaux clients derrière l'afflux massif de budgets publicitaires"
+              },
+              {
+                "key": "B",
+                "label": "Supprimer le besoin de nettoyer les valeurs nulles en base"
+              },
+              {
+                "key": "C",
+                "label": "Remplacer la comptabilité générale"
+              },
+              {
+                "key": "D",
+                "label": "Éviter d'avoir à segmenter les clients par date d'acquisition"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En isolant chaque génération de clients selon sa date d'arrivée, on voit immédiatement si les nouveaux clients reviennent ou partent plus vite qu'avant.",
+            "distractor_explanations": {
+              "B": "L'analyse de cohortes exige au contraire des dates de première commande propres.",
+              "C": "C'est un outil analytique, pas comptable.",
+              "D": "La segmentation par date d'entrée est le principe même de la cohorte."
+            }
+          },
+          {
+            "slug": "q-m1-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Calcul de la LTV",
+            "prompt": "Vrai ou Faux : Pour comparer sainement la LTV au Coût d'Acquisition Client (CAC), il faut calculer la LTV à partir de la marge brute générée par le client et non de son chiffre d'affaires brut.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Le CAC doit être remboursé par la marge dégagée par le client (après coût d'achat des marchandises/services), pas par le chiffre d'affaires brut.",
+            "distractor_explanations": {
+              "faux": "Utiliser le CA brut surestime la LTV dès que le taux de marge brute est inférieur à 100 %."
+            }
+          },
+          {
+            "slug": "q-m1-c02-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Variations YoY vs MoM",
+            "prompt": "Pour évaluer les ventes de décembre d'une enseigne de jouets ou de décoration très saisonnière, quelle comparaison temporelle est la plus pertinente ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le glissement annuel YoY (Décembre N vs Décembre N-1)"
+              },
+              {
+                "key": "B",
+                "label": "La variation mensuelle MoM (Décembre N vs Novembre N)"
+              },
+              {
+                "key": "C",
+                "label": "La comparaison avec le mois d'août de la même année"
+              },
+              {
+                "key": "D",
+                "label": "Le cumul depuis la création de l'entreprise"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En présence d'une forte saisonnalité, comparer décembre à novembre (MoM) montre toujours un bond artificiel ; le YoY neutralise l'effet saisonnier.",
+            "distractor_explanations": {
+              "B": "Le MoM est biaisé par la saisonnalité de Noël.",
+              "C": "Août et décembre n'ont pas la même saisonnalité.",
+              "D": "Un cumul masque les inflexions récentes."
+            }
+          },
+          {
+            "slug": "q-m1-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Indicateurs avancés vs retardés",
+            "prompt": "Lequel de ces indicateurs est un indicateur avancé (Leading Indicator) du futur chiffre d'affaires B2B ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le nombre de devis qualifiés envoyés ce mois-ci"
+              },
+              {
+                "key": "B",
+                "label": "Le chiffre d'affaires facturé au trimestre dernier"
+              },
+              {
+                "key": "C",
+                "label": "Le résultat net comptable de l'exercice clos"
+              },
+              {
+                "key": "D",
+                "label": "Le montant des créances clients déjà encaissées"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un indicateur avancé (devis envoyés, essais gratuits activés) prédit la performance future et permet d'agir avant que le CA ne baisse.",
+            "distractor_explanations": {
+              "B": "Le CA passé est un indicateur retardé (lagging indicator).",
+              "C": "Le résultat clos constate le passé.",
+              "D": "L'encaissement intervient en fin de cycle."
+            }
+          },
+          {
+            "slug": "q-m1-c02-006",
+            "order": 6,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Diagnostic d'entonnoir (Funnel)",
+            "prompt": "Sur NovaShop, le taux de passage de « Visite » à « Ajout au panier » est stable à 18 %, mais le taux de passage de « Ajout au panier » à « Commande payée » chute brutalement de 35 % à 14 % depuis mardi. Quelle piste prioritaire investiguez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un dysfonctionnement sur l'étape de livraison/paiement (code promo cassé, frais de port, bug PSP)"
+              },
+              {
+                "key": "B",
+                "label": "La qualité des visuels de la page d'accueil"
+              },
+              {
+                "key": "C",
+                "label": "Le référencement naturel (SEO) sur Google"
+              },
+              {
+                "key": "D",
+                "label": "La baisse du budget publicitaire sur les réseaux sociaux"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Puisque les visiteurs ajoutent toujours autant au panier, le problème se situe strictement entre le panier et la validation du paiement.",
+            "distractor_explanations": {
+              "B": "Les visiteurs franchissent déjà la page d'accueil et les fiches produits.",
+              "C": "Le SEO affecte le volume d'entrée en haut d'entonnoir, pas la chute brutale post-panier.",
+              "D": "Une baisse de pub réduit le trafic entrant, pas le taux de finalisation du panier."
+            }
+          },
+          {
+            "slug": "q-m1-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Taux de conversion global d'un funnel",
+            "prompt": "NovaShop enregistre 50 000 visiteurs uniques sur une campagne, 10 000 ajouts au panier et 1 500 commandes payées. Calculez le taux de conversion global (visiteurs → commandes payées) en % (arrondi à 0,1 % près).",
+            "formula_config": {
+              "formula": "commandes / visiteurs * 100",
+              "variables": {
+                "commandes": 1500,
+                "visiteurs": 50000
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 3.0,
+            "explanation_correct": "Taux de conversion global = 1 500 / 50 000 × 100 = 3,0 %."
+          },
+          {
+            "slug": "q-m1-c02-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Calcul de la LTV (Valeur Vie Client)",
+            "prompt": "Un client moyen de NovaShop génère une marge brute annuelle de 120 € et le taux d'attrition (churn) annuel est de 25 %. Calculez sa LTV (Valeur Vie Client sur marge brute) en euros.",
+            "formula_config": {
+              "formula": "marge_annuelle / churn",
+              "variables": {
+                "marge_annuelle": 120,
+                "churn": 0.25
+              },
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 480,
+            "explanation_correct": "Durée de vie moyenne = 1 / 0,25 = 4 ans. LTV = 120 € × 4 = 480 €."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Métrique brute, Vanity Metric et KPI actionnable",
+            "level": "Fondamentaux — Indicateurs",
+            "explanation": "Toutes les données chiffrées ne se valent pas. Le rôle du Data Analyst est d'opérer un tri strict entre trois catégories d'indicateurs :\n\n- **La métrique brute :** une mesure factuelle non contextualisée (ex. *42 000 sessions*, *310 tickets ouverts*). Utile comme matière première de calcul, mais insuffisante seule pour juger d'une performance.\n- **La {{terme:kpi-vs-vanity-metric|Vanity Metric (métrique flatteuse)}} :** un chiffre spectaculaire qui donne l'illusion du succès sans jamais éclairer une décision. L'exemple classique est le compteur cumulé (*« 500 000 inscrits depuis 2020 »*) ou le nombre de pages vues sans taux d'engagement.\n- **Le KPI actionnable (*Key Performance Indicator*) :** un indicateur (souvent un ratio, un taux ou une variation) qui remplit quatre critères :\n  1. **Comparatif :** il prend sens face à une cible, une période passée ou un segment.\n  2. **Compréhensible :** tout manager en connaît la formule exacte.\n  3. **Actionnable :** sa variation indique clairement quel levier activer.\n  4. **Équilibré :** on associe souvent un KPI de volume et un KPI de qualité/rentabilité (ex. volume de nouveaux clients + taux de marge nette) pour éviter les effets pervers.\n\n**Indicateurs avancés (*Leading*) vs retardés (*Lagging*) :**\nUn indicateur **retardé** mesure un résultat déjà acquis (chiffre d'affaires clos, résultat net, attrition constatée). Un indicateur **avancé** mesure une activité prédictive permettant d'agir avant qu'il ne soit trop tard (taux d'activation à J+7, nombre de devis qualifiés, fréquence d'utilisation).",
+            "table": {
+              "title": "Transformer une Vanity Metric en KPI actionnable",
+              "headers": [
+                "Domaine",
+                "Vanity Metric (à éviter en une)",
+                "KPI actionnable (à privilégier)"
+              ],
+              "rows": [
+                [
+                  "Acquisition",
+                  "Nombre total de visiteurs sur le site",
+                  "Taux de conversion par canal et Coût d'Acquisition Client (CAC)"
+                ],
+                [
+                  "Produit / App",
+                  "Nombre total de comptes créés",
+                  "Taux d'utilisateurs actifs hebdomadaires (WAU / inscrits)"
+                ],
+                [
+                  "Commercial",
+                  "Chiffre d'affaires brut avant retours",
+                  "Marge nette après remises et retours par segment client"
+                ],
+                [
+                  "Relation Client",
+                  "Nombre d'appels traités par jour",
+                  "Taux de résolution au premier contact (FCR) et score CSAT"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Piloter une équipe sur un seul KPI sans garde-fou : si vous primez les commerciaux uniquement sur le volume de CA, ils accorderont des remises excessives qui détruiront la marge."
+            ],
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Analyse des parcours : entonnoirs de conversion et analyse de cohortes",
+            "level": "Méthodologie — Croissance & Rétention",
+            "explanation": "Deux outils analytiques structurent l'étude du comportement des clients dans le temps :\n\n**1. L'{{terme:entonnoir-conversion-funnel|entonnoir de conversion (Funnel)}}**\nInspiré du cadre **AARRR** (*Acquisition, Activation, Rétention, Recommandation, Revenu*), l'entonnoir décompose un parcours en étapes séquentielles. On calcule à chaque marche le **taux de passage d'étape** (`Étape N+1 / Étape N`) et le **taux de conversion global** (`Étape finale / Étape initiale`). L'optimisation porte toujours en priorité sur l'étape présentant la plus forte déperdition relative ou le correctif technique le plus rapide.\n\n**2. L'{{terme:analyse-cohortes-retention|analyse de cohortes}}**\nLa moyenne globale est l'ennemie de l'analyste produit : si vous acquérez 10 000 nouveaux clients par mois grâce à la publicité, votre chiffre d'affaires total peut progresser alors même que 90 % de vos clients ne reviennent jamais après leur premier achat (phénomène du *seau percé*). L'analyse de cohortes regroupe les clients par mois de première commande (`Cohorte Janvier`, `Cohorte Février`...) et mesure le pourcentage encore actif à `M+1`, `M+2`, `M+3`... Elle permet de vérifier objectivement si une amélioration produit ou un programme de fidélité augmente réellement la rétention.",
+            "examples": {
+              "simple": "Si 1 000 clients commandent en janvier et que 280 recommandent en février (M+1), la rétention M+1 de la cohorte Janvier est de 28 %.",
+              "metier": "Chez NovaShop, la matrice de cohortes montre que les clients dont la première commande est livrée avec plus de 48 h de retard ont une rétention à M+3 de 6 %, contre 29 % pour ceux livrés à l'heure."
+            },
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Équation économique client : CAC, LTV, Churn et variations temporelles",
+            "level": "Finance & Métier — Rentabilité",
+            "explanation": "Pour relier l'analyse opérationnelle à la rentabilité financière, tout Data Analyst ou Business Analyst doit maîtriser quatre formules standards :\n\n- **Panier Moyen (AOV — *Average Order Value*) :** `Chiffre d'affaires / Nombre de commandes`.\n- **Taux d'attrition (*Churn Rate*) :** `Clients perdus sur la période / Clients actifs en début de période` (complémentaire du **Taux de rétention** = `1 − Churn`).\n- **Coût d'Acquisition Client (CAC) :** `Total des dépenses marketing et commerciales d'acquisition / Nombre de nouveaux clients acquis`.\n- **Valeur Vie Client ({{terme:ltv-cac-ratio|LTV — Lifetime Value}}) :** `Marge brute moyenne par client et par période / Taux de churn de la période`. Le ratio **LTV / CAC** mesure la création de valeur : en dessous de 1, chaque nouveau client fait perdre de l'argent ; autour de **3 ou plus**, le modèle d'acquisition est sain.\n\n**Comparer dans le temps sans biais :**\n- **MoM (*Month-over-Month*) :** variation d'un mois par rapport au mois précédent `(M − M-1) / M-1`. Pertinent pour mesurer l'impact immédiat d'une action récente, mais sensible à la saisonnalité.\n- **YoY (*Year-over-Year*) :** glissement annuel par rapport au même mois de l'année précédente `(N − N-1) / N-1`. Indispensable dès que l'activité est saisonnière (soldes, rentrée, fêtes).",
+            "case_study": {
+              "title": "Application guidée — Diagnostic de rentabilité d'acquisition chez NovaShop",
+              "enonce": "Claire Moreau compare deux canaux d'acquisition sur le dernier trimestre :\n- **Canal A (Recherche payante / SEA) :** budget 30 000 €, 600 nouveaux clients acquis, marge brute annuelle moyenne par client = 110 €, churn annuel = 20 %.\n- **Canal B (Réseaux sociaux / Ads) :** budget 24 000 €, 800 nouveaux clients acquis, marge brute annuelle moyenne par client = 75 €, churn annuel = 50 %.\nCalculez pour chaque canal le CAC, la LTV et le ratio LTV/CAC, puis indiquez sur quel canal réallouer le budget.",
+              "correction_detaillee": "1. **Canal A (SEA) :**\n- CAC = 30 000 / 600 = **50 €**.\n- LTV = 110 € / 0,20 = **550 €** (durée de vie moyenne = 5 ans).\n- Ratio LTV / CAC = 550 / 50 = **11,0**.\n2. **Canal B (Social Ads) :**\n- CAC = 24 000 / 800 = **30 €** (semble moins cher en apparence !).\n- LTV = 75 € / 0,50 = **150 €** (durée de vie moyenne = 2 ans).\n- Ratio LTV / CAC = 150 / 30 = **5,0**.\n3. **Recommandation :** Bien que le Canal B affiche un CAC facial plus bas (30 € vs 50 €), le Canal A génère plus du double de valeur nette par euro investi (LTV/CAC de 11,0 vs 5,0) grâce à une fidélité bien supérieure. Il faut maintenir ou renforcer le Canal A et travailler la rétention des clients issus du Canal B."
+            },
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c01",
+              "mod-cadrage-kpi-qualite-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Une {{secret:vanity metric}} est un chiffre flatteur (souvent cumulé) qui ne permet pas de prendre une décision opérationnelle.",
+          "Un {{secret:entonnoir de conversion (funnel)}} mesure le taux de passage à chaque étape afin de localiser le principal point de friction.",
+          "L'{{secret:analyse de cohortes}} suit des générations de clients par date d'entrée pour mesurer la rétention réelle sans biais de croissance.",
+          "La LTV se calcule sur la {{secret:marge brute}} divisée par le {{secret:taux de churn}}, et un ratio LTV/CAC sain dépasse généralement {{secret:3}}.",
+          "En présence de saisonnalité, privilégier le glissement annuel {{secret:YoY}} plutôt que la variation mensuelle MoM."
+        ],
+        "rules_to_remember": [
+          "Toujours calculer la LTV à partir de la {{secret:marge brute}} et jamais à partir du chiffre d'affaires brut.",
+          "Ne jamais juger un canal d'acquisition uniquement sur son {{secret:CAC}} sans vérifier la rétention et la LTV associées."
+        ],
+        "method_steps": [
+          "1. Sélectionner 3 à 5 KPI actionnables reliés à des décisions concrètes.",
+          "2. Décomposer le parcours en entonnoir pour identifier l'étape qui fuit.",
+          "3. Segmenter par cohortes et comparer YoY pour neutraliser la saisonnalité."
+        ],
+        "summary_table": {
+          "headers": [
+            "KPI",
+            "Formule",
+            "Question métier éclairée"
+          ],
+          "rows": [
+            [
+              "Taux de conversion",
+              "{{secret:Conversions / Visiteurs uniques}}",
+              "Quelle proportion du trafic transforme ?"
+            ],
+            [
+              "CAC",
+              "{{secret:Dépenses acquisition / Nouveaux clients}}",
+              "Combien coûte un nouveau client ?"
+            ],
+            [
+              "LTV",
+              "{{secret:Marge brute par période / Taux de churn}}",
+              "Combien rapporte un client sur sa durée de vie ?"
+            ],
+            [
+              "Variation YoY",
+              "{{secret:(Valeur_N − Valeur_N-1) / Valeur_N-1}}",
+              "Quelle est la croissance hors saisonnalité ?"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Taux de conversion d'étape (étape N → N+1) ≠ taux de conversion global (entrée → achat final).",
+          "Variation MoM (sensible à la saisonnalité) ≠ glissement annuel YoY (neutralise la saisonnalité)."
+        ],
+        "professional_expectations": "Savoir concevoir un arbre de KPI cohérent et éviter les pièges d'interprétation liés aux moyennes globales ou aux compteurs cumulés."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Formulaire des KPI métier",
+        "usage_note": "Formules standards à intégrer dans vos requêtes SQL, mesures DAX et notes de cadrage.",
+        "formulas_or_rules": [
+          "Taux de rétention = 1 − Taux de churn",
+          "Panier moyen (AOV) = Chiffre d'affaires HT / Nombre de commandes valides",
+          "CAC = Coûts marketing & vente d'acquisition / Nouveaux clients acquis",
+          "LTV = (Panier moyen × Fréquence d'achat × Taux de marge brute) / Taux de churn",
+          "Ratio LTV / CAC cible >= 3,0"
+        ],
+        "procedures_checklists": [
+          "Valider un KPI avant publication : [1] Numérateur et dénominateur exacts définis → [2] Règle sur les annulations/retours tranchée → [3] Période de référence (YoY vs MoM) fixée → [4] Seuil d'alerte convenu avec le métier."
+        ],
+        "thresholds_deadlines": [
+          "Ratio LTV / CAC < 1 = destruction de valeur à chaque acquisition ; LTV / CAC >= 3 = modèle sain."
+        ],
+        "decision_table": {
+          "headers": [
+            "Observation analytique",
+            "Diagnostic & Action prioritaire"
+          ],
+          "rows": [
+            [
+              "CAC faible mais LTV/CAC < 1,5",
+              "Clients opportunistes à fort churn → cibler des audiences plus qualifiées et travailler l'onboarding"
+            ],
+            [
+              "Chute brutale sur une seule marche du funnel",
+              "Friction technique ou tarifaire ciblée → auditer l'étape précise avant d'augmenter le trafic"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m1-c02-guided",
+          "title": "Exercice guidé — Diagnostic d'un entonnoir de conversion e-commerce",
+          "enonce": "Sur le site mobile de NovaShop en octobre : 80 000 sessions → 24 000 vues fiches produits → 4 800 ajouts au panier → 720 commandes payées.\n1. Calculez les trois taux de conversion d'étape ainsi que le taux de conversion global.\n2. Sachant que sur ordinateur (desktop), le taux de passage « Ajout panier → Commande payée » est de 32 %, quelle conclusion opérationnelle tirez-vous ?",
+          "hints": [
+            "Indice 1 : Divisez chaque étape par l'étape immédiatement précédente.",
+            "Indice 2 : Comparez le 720 / 4 800 mobile aux 32 % du desktop."
+          ],
+          "expected_method": "Calcul des 4 taux → Comparaison mobile vs desktop → Recommandation prioritaire.",
+          "detailed_correction": "1. **Taux calculés :**\n- Session → Vue produit : 24 000 / 80 000 = **30,0 %**.\n- Vue produit → Ajout panier : 4 800 / 24 000 = **20,0 %**.\n- Ajout panier → Commande payée : 720 / 4 800 = **15,0 %**.\n- Conversion globale : 720 / 80 000 = **0,9 %**.\n2. **Conclusion :** Le passage panier → paiement sur mobile (15 %) est plus de deux fois inférieur au desktop (32 %). Il faut auditer en priorité l'ergonomie du formulaire de paiement mobile (Apple Pay, clavier numérique, affichage des frais de port)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m1-c02-auto",
+          "title": "Exercice autonome — Lecture d'une table de cohortes",
+          "enonce": "Voici le taux de clients encore actifs sur deux cohortes de NovaShop :\n- **Cohorte Mars (1 000 clients) :** M+1 = 30 %, M+2 = 22 %, M+3 = 19 %.\n- **Cohorte Juin (1 500 clients, campagne promo −40 %) :** M+1 = 14 %, M+2 = 7 %, M+3 = 4 %.\nAnalysez l'effet réel de la campagne de juin et formulez une recommandation marketing.",
+          "detailed_correction": "- **Analyse :** La campagne de juin a augmenté le volume initial de +50 % (1 500 vs 1 000), mais la rétention à M+3 s'effondre à **4 %** (soit seulement 60 clients fidélisés contre 190 pour mars). Les remises agressives de −40 % ont attiré des chasseurs de primes non fidèles.\n- **Recommandation :** Abandonner les remises massives à l'acquisition au profit d'un bon d'achat valable sur la **deuxième commande** (M+1) pour stimuler le réachat."
+        },
+        "off_app_tp": {
+          "slug": "tp-m1-c02-arbre-kpi",
+          "title": "TP Hors-Appli — Construire l'arbre des KPI et le tableau de cohortes sous Excel",
+          "tools_required": [
+            "Excel ou LibreOffice Calc"
+          ],
+          "dataset_filename": "novashop_cohortes_trimestre.csv",
+          "business_brief": "Claire Moreau souhaite un tableau synthétique comparant l'évolution de la rétention des 6 dernières cohortes mensuelles et le calcul du ratio LTV/CAC par canal d'acquisition.",
+          "deliverables": [
+            "1. Un onglet « Arbre des KPI » reliant la North Star Metric (Marge nette récurrente) à 6 KPI opérationnels.",
+            "2. Un onglet « Cohortes » avec mise en forme conditionnelle par intensité de rétention.",
+            "3. Une synthèse de 5 lignes identifiant la cohorte la plus performante et l'action recommandée."
+          ],
+          "audit_checklist": [
+            "Vérifier que la colonne M+0 vaut toujours 100 %.",
+            "Vérifier que la LTV utilise bien la marge brute et non le CA TTC."
+          ],
+          "solution_code": "Formule Excel rétention cohorte : =SIERREUR(Clients_Actifs_M_plus_k / $Clients_Initiaux_M0; \"\")\nFormule LTV : =(Panier_Moyen * Frequence_Annuelle * Taux_Marge_Brute) / Taux_Churn_Annuel",
+          "storytelling_restitution": "Constat : malgré +22 % de nouveaux clients au Q2, la rétention à M+2 a reculé de 6 points. Action : concentrer les efforts CRM sur les 30 premiers jours post-achat."
+        }
+      }
+    },
+    {
+      "slug": "mod-cadrage-kpi-qualite-c03",
+      "code": "Chapitre 1.3",
+      "title": "Qualité des données (Data Quality) : les 6 dimensions, valeurs manquantes et valeurs aberrantes",
+      "order": 3,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-10",
+      "source_reference": "DAMA-DMBOK v2 (Data Quality Management), typologie des données manquantes de Donald Rubin (MCAR, MAR, MNAR) et règles de détection des outliers (Tukey IQR, Z-score).",
+      "introduction": {
+        "position_dans_module": "Module 1 / Chapitre 1.3 — Avant d'analyser ou de modéliser une donnée, il faut auditer sa fiabilité : une formule juste sur une source corrompue produit une décision fausse (« Garbage In, Garbage Out »).",
+        "objectives": [
+          "Évaluer un jeu de données selon les 6 dimensions standards de la qualité des données.",
+          "Distinguer les trois mécanismes de valeurs manquantes (MCAR, MAR, MNAR) afin de choisir entre suppression, conservation ou imputation.",
+          "Détecter les valeurs aberrantes (outliers) avec l'écart interquartile (IQR) et arbitrer entre erreur de saisie et fait métier exceptionnel.",
+          "Conduire un profilage complet (Data Profiling) d'un fichier brut avant nettoyage."
+        ],
+        "prerequisites": [
+          "Chapitres 1.1 et 1.2 : Cadrage métier et définition des KPI."
+        ],
+        "utilite_pratique_et_metier": "En pratique, 60 à 70 % du temps d'une analyse sert à inspecter et nettoyer des données imparfaites (doublons clients, dates inversées, montants négatifs, champs vides). Savoir diagnostiquer ces anomalies évite les biais majeurs.",
+        "plan": [
+          "1. Les 6 dimensions de la qualité des données et le Data Profiling",
+          "2. Typologie et traitement des valeurs manquantes (MCAR, MAR, MNAR)",
+          "3. Détection et arbitrage métier des valeurs aberrantes (Outliers)"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "six-dimensions-data-quality",
+          "term": "Les 6 dimensions de la qualité des données",
+          "en": "Six Dimensions of Data Quality",
+          "simple_definition": "Grille de contrôle en 6 points permettant de vérifier si un fichier ou une base de données est fiable avant de l'utiliser.",
+          "technical_definition": "Cadre référentiel évaluant : (1) la Complétude (absence de valeurs manquantes critiques), (2) l'Unicité (absence de doublons), (3) l'Exactitude (conformité au réel), (4) la Cohérence (absence de contradiction entre tables), (5) la Validité (respect du format/domaine) et (6) la Fraîcheur (actualisation à jour).",
+          "example": "Un client présent deux fois sous deux identifiants différents viole l'unicité ; une date de livraison antérieure à la date de commande viole la cohérence.",
+          "confusion_a_eviter": "Une donnée peut être valide techniquement (format date `2099-01-01` valide) tout en étant inexacte sur le plan métier."
+        },
+        {
+          "slug": "donnees-manquantes-mcar-mar-mnar",
+          "term": "Données manquantes : MCAR, MAR et MNAR",
+          "en": "Missing Completely At Random / At Random / Not At Random",
+          "simple_definition": "Classification permettant de savoir si une case vide est due au pur hasard ou si le fait qu'elle soit vide cache une information importante.",
+          "technical_definition": "Taxonomie de Rubin (1976) : MCAR (manquant complètement au hasard, indépendant de toute variable), MAR (manquant au hasard conditionnellement à une autre variable observée, ex. canal d'entrée), et MNAR (manquant non au hasard : la valeur manquante dépend de la variable elle-même ou d'une règle métier).",
+          "example": "Dans une table `commandes`, le champ `date_annulation` est NULL sur 95 % des lignes : c'est un MNAR porteur de sens (la commande n'est pas annulée !). Supprimer ces lignes détruirait 95 % des ventes valides.",
+          "confusion_a_eviter": "Ne jamais remplacer mécaniquement toutes les valeurs NULL par 0 ou par la moyenne sans avoir identifié s'il s'agit d'un MCAR, MAR ou MNAR."
+        },
+        {
+          "slug": "valeurs-aberrantes-outliers-iqr",
+          "term": "Valeurs aberrantes (Outliers) et règle de Tukey (IQR)",
+          "en": "Outliers & Interquartile Range Rule",
+          "simple_definition": "Valeurs très éloignées du reste des observations, qui peuvent résulter soit d'une erreur de saisie, soit d'un événement réel exceptionnel.",
+          "technical_definition": "Observation située en dehors des bornes statistiques usuelles : selon la méthode de Tukey, toute valeur inférieure à `Q1 − 1,5 × IQR` ou supérieure à `Q3 + 1,5 × IQR` (avec `IQR = Q3 − Q1`) est signalée comme candidate outlier.",
+          "example": "Un panier e-commerce à 45 000 € chez NovaShop peut être soit une erreur de quantité (1 000 chaises au lieu de 10), soit une vraie commande d'un grand hôtel B2B.",
+          "confusion_a_eviter": "Ne jamais supprimer un outlier sans enquête métier : supprimer les 5 plus gros clients B2B fausse totalement le chiffre d'affaires réel."
+        },
+        {
+          "slug": "profilage-donnees-data-profiling",
+          "term": "Profilage des données (Data Profiling)",
+          "en": "Data Profiling",
+          "simple_definition": "Examen statistique et structurel rapide d'une table brute dès sa réception (nombre de lignes, colonnes, types, valeurs nulles, min/max, valeurs distinctes).",
+          "technical_definition": "Processus d'inspection systématique des métadonnées et distributions d'un jeu de données source (cardinalité, taux de complétude, formats, distributions) destiné à détecter les anomalies avant toute jointure ou agrégation.",
+          "example": "Exécuter `.info()`, `.describe()` et `.isna().sum()` en Pandas ou un profilage de colonnes dans Power Query dès l'ouverture d'un fichier CSV.",
+          "confusion_a_eviter": "Commencer par joindre 4 tables avant d'avoir profilé chaque table individuellement rend le débogage des doublons presque impossible."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-cadrage-kpi-qualite-c03",
+        "title": "Quiz de validation — Chapitre 1.3",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m1-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Les 6 dimensions de la qualité des données",
+            "prompt": "Dans la table `commandes` de NovaShop, vous repérez 140 lignes où la `date_livraison` est antérieure à la `date_commande`. Quelle dimension de la qualité des données est directement en défaut ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La cohérence (Consistency)"
+              },
+              {
+                "key": "B",
+                "label": "La complétude (Completeness)"
+              },
+              {
+                "key": "C",
+                "label": "L'unicité (Uniqueness)"
+              },
+              {
+                "key": "D",
+                "label": "La fraîcheur (Timeliness)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les deux champs sont renseignés et au bon format, mais leur relation logique est impossible : il s'agit d'une incohérence métier.",
+            "distractor_explanations": {
+              "B": "Aucune valeur n'est manquante ici.",
+              "C": "Il ne s'agit pas d'un doublon d'enregistrement.",
+              "D": "La fraîcheur concerne le délai de mise à jour des données."
+            }
+          },
+          {
+            "slug": "q-m1-c03-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Données manquantes MNAR",
+            "prompt": "Dans une table `clients`, la colonne `date_resiliation_abonnement` est vide (`NULL`) pour 88 % des clients. Quelle action devez-vous entreprendre ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Conserver ces lignes intactes car le NULL signifie que l'abonnement est toujours actif (MNAR porteur de sens)"
+              },
+              {
+                "key": "B",
+                "label": "Supprimer les 88 % de lignes contenant un NULL avant toute analyse"
+              },
+              {
+                "key": "C",
+                "label": "Remplacer tous les NULL par la date moyenne de résiliation des autres clients"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer la colonne car elle contient trop de valeurs manquantes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'absence de date de résiliation porte une information métier essentielle (client actif). Supprimer ou imputer ces lignes détruirait la base active.",
+            "distractor_explanations": {
+              "B": "Vous élimineriez tous les clients actifs !",
+              "C": "Vous déclareriez résiliés des clients toujours abonnés.",
+              "D": "Cette colonne est indispensable pour calculer le churn."
+            }
+          },
+          {
+            "slug": "q-m1-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage sur les valeurs aberrantes",
+            "prompt": "Vrai ou Faux : Toute valeur située au-delà de Q3 + 1,5 × IQR doit être automatiquement supprimée du jeu de données avant de calculer le chiffre d'affaires total.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "La règle de Tukey sert à détecter les outliers pour les auditer : s'il s'agit d'une vraie commande B2B importante, la supprimer fausserait le chiffre d'affaires.",
+            "distractor_explanations": {
+              "vrai": "Il faut toujours distinguer une erreur de saisie (à corriger) d'une observation extrême légitime (à conserver)."
+            }
+          },
+          {
+            "slug": "q-m1-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Données manquantes MAR",
+            "prompt": "Vous constatez que le champ `telephone` est manquant sur 90 % des clients inscrits via l'application mobile (où le champ est facultatif) contre 5 % sur le site web (où il est obligatoire). De quel mécanisme s'agit-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "MAR (Missing At Random — dépendant d'une autre variable observée : le canal)"
+              },
+              {
+                "key": "B",
+                "label": "MCAR (Missing Completely At Random — pur hasard uniforme)"
+              },
+              {
+                "key": "C",
+                "label": "Erreur d'encodage UTF-8"
+              },
+              {
+                "key": "D",
+                "label": "Produit cartésien SQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La probabilité que la donnée manque est entièrement expliquée par une autre colonne observée (`canal_inscription`).",
+            "distractor_explanations": {
+              "B": "Si c'était MCAR, le taux de manque serait identique sur mobile et sur web.",
+              "C": "L'encodage affecte les caractères spéciaux, pas l'absence liée au formulaire.",
+              "D": "Aucun rapport avec une jointure."
+            }
+          },
+          {
+            "slug": "q-m1-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Dimension Unicité",
+            "prompt": "Un client apparaît sous deux lignes dans le CRM : `Jean Dupont (jean.dupont@mail.fr)` et `J. DUPONT (jean.dupont@mail.fr)`. Quelle dimension qualité est affectée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'unicité (Uniqueness)"
+              },
+              {
+                "key": "B",
+                "label": "La validité syntaxique"
+              },
+              {
+                "key": "C",
+                "label": "La fraîcheur"
+              },
+              {
+                "key": "D",
+                "label": "L'asymétrie statistique"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une même entité réelle (le client) est représentée plusieurs fois dans le référentiel, ce qui fausse le comptage des clients uniques.",
+            "distractor_explanations": {
+              "B": "Les formats des champs sont valides.",
+              "C": "Ce n'est pas un problème de retard de chargement.",
+              "D": "L'asymétrie est une propriété statistique, pas une dimension de qualité."
+            }
+          },
+          {
+            "slug": "q-m1-c03-006",
+            "order": 6,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Imputation en présence d'outliers",
+            "prompt": "Si vous devez imputer (remplacer) quelques valeurs manquantes purement aléatoires (MCAR) sur une variable numérique fortement asymétrique contenant des valeurs extrêmes (ex. revenus ou paniers), quelle mesure privilégiez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La médiane (ou la médiane par segment), car elle est insensible aux valeurs extrêmes"
+              },
+              {
+                "key": "B",
+                "label": "La moyenne arithmétique globale, même en présence de valeurs extrêmes"
+              },
+              {
+                "key": "C",
+                "label": "La valeur maximale de la colonne"
+              },
+              {
+                "key": "D",
+                "label": "Zéro systématiquement"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La moyenne est tirée vers le haut par les outliers ; la médiane préserve la tendance centrale réelle de la distribution.",
+            "distractor_explanations": {
+              "B": "La moyenne est biaisée par les valeurs extrêmes.",
+              "C": "Imparfait et fortement biaisé.",
+              "D": "Zéro crée un pic artificiel inexistant dans les données."
+            }
+          },
+          {
+            "slug": "q-m1-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Détection d'outliers — Règle de Tukey (IQR)",
+            "prompt": "Sur la distribution des paniers de NovaShop, le premier quartile Q1 vaut 42 € et le troisième quartile Q3 vaut 82 €. Calculez le seuil supérieur au-delà duquel un panier est signalé comme valeur aberrante selon Tukey (`Q3 + 1,5 × IQR`) en euros.",
+            "formula_config": {
+              "formula": "q3 + 1.5 * (q3 - q1)",
+              "variables": {
+                "q1": 42,
+                "q3": 82
+              },
+              "unit": "€",
+              "tolerance": 0.5,
+              "decimals": 0
+            },
+            "answer": 142,
+            "explanation_correct": "IQR = 82 − 42 = 40 €. Seuil supérieur = 82 + (1,5 × 40) = 82 + 60 = 142 €."
+          },
+          {
+            "slug": "q-m1-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Taux de complétude réel",
+            "prompt": "Une table `clients` contient 25 000 lignes au total, dont 1 750 lignes ont le `code_postal` à `NULL` et 250 lignes contiennent une chaîne vide `\"\"`. Quel est le taux de complétude réel de cette colonne (en %, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(total - nulls - vides) / total * 100",
+              "variables": {
+                "total": 25000,
+                "nulls": 1750,
+                "vides": 250
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 92.0,
+            "explanation_correct": "Valeurs réellement renseignées = 25 000 − 1 750 − 250 = 23 000. Taux de complétude = 23 000 / 25 000 × 100 = 92,0 %."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Les 6 dimensions de la qualité des données et le Data Profiling",
+            "level": "Fondamentaux — Audit Qualité",
+            "explanation": "Avant de calculer un indicateur, un Data Analyst réalise systématiquement un **{{terme:profilage-donnees-data-profiling|profilage des données (Data Profiling)}}** en évaluant la source sur **{{terme:six-dimensions-data-quality|6 dimensions standards}}** :\n\n1. **Complétude (*Completeness*) :** proportion de valeurs renseignées sur les champs obligatoires (attention aux faux vides : chaînes `\"\"`, espaces `\" \"`, valeurs sentinelles comme `99999` ou `01/01/1900`).\n2. **Unicité (*Uniqueness*) :** absence de doublons exacts (lignes identiques) ou de doublons flous (même client saisi avec deux orthographes).\n3. **Exactitude (*Accuracy*) :** fidélité de la donnée à la réalité physique ou comptable (ex. un stock affiché à 50 unités en base alors que l'entrepôt est vide).\n4. **Cohérence (*Consistency*) :** harmonie entre plusieurs colonnes ou tables (ex. `date_paiement >= date_commande`, ou le total d'une facture égal à la somme de ses lignes).\n5. **Validité (*Validity*) :** conformité au format, au type et au domaine de valeurs autorisées (ex. code postal français sur 5 chiffres, statut appartenant à une liste fermée).\n6. **Fraîcheur (*Timeliness*) :** disponibilité de la donnée dans le délai requis pour la décision (ex. un export des ventes de la veille disponible avant 8h00).",
+            "table": {
+              "title": "Grille d'audit rapide d'un fichier brut",
+              "headers": [
+                "Dimension",
+                "Contrôle technique immédiat",
+                "Exemple d'anomalie détectée"
+              ],
+              "rows": [
+                [
+                  "Complétude",
+                  "Compter NULL, chaînes vides et codes sentinelles",
+                  "12 % des commandes sans `canal_vente`"
+                ],
+                [
+                  "Unicité",
+                  "Comparer `COUNT(*)` vs `COUNT(DISTINCT id)`",
+                  "340 commandes importées deux fois lors d'un relancement batch"
+                ],
+                [
+                  "Cohérence",
+                  "Tests logiques inter-colonnes et inter-tables",
+                  "Montant TTC inférieur au montant HT"
+                ],
+                [
+                  "Validité",
+                  "Vérifier types, expressions régulières et listes de valeurs",
+                  "Dates mélangées (`JJ/MM/AAAA` et `MM/JJ/AAAA`)"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Ne vérifier que les `NULL` techniques en oubliant les chaînes vides `\"\"`, les textes `'N/A'` ou les codes par défaut `'00000'`."
+            ],
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Typologie et traitement des valeurs manquantes (MCAR, MAR, MNAR)",
+            "level": "Méthodologie — Nettoyage",
+            "explanation": "Face à des valeurs manquantes, la pire réaction est d'appliquer un traitement automatique aveugle (`dropna()` ou remplacement par `0`). Il faut d'abord identifier le mécanisme d'absence (**{{terme:donnees-manquantes-mcar-mar-mnar|MCAR, MAR ou MNAR}}**) :\n\n- **MCAR (*Missing Completely At Random*) :** la donnée manque par pur hasard, sans lien avec aucune variable (ex. perte aléatoire de paquets réseau sur 0,2 % des relevés). *Traitement :* suppression des lignes si le volume est minime (< 2-3 %) ou imputation simple (médiane/mode).\n- **MAR (*Missing At Random*) :** le manque est lié à une autre variable observée (ex. le code postal manque uniquement sur les commandes express retrait magasin). *Traitement :* ne pas supprimer les lignes (sinon vous éliminez tout le canal retrait magasin !), mais segmenter l'analyse ou imputer par sous-groupe.\n- **MNAR (*Missing Not At Random*) :** l'absence de valeur porte elle-même une signification métier (ex. `date_remboursement IS NULL` signifie que la commande n'a pas été remboursée ; ou un sondage où les clients très mécontents refusent de noter). *Traitement :* **conserver la valeur manquante** ou créer une modalité explicite (`'Non concerné'` / `'Non renseigné'`).",
+            "examples": {
+              "simple": "Remplacer par 0 des notes de satisfaction manquantes transforme des clients qui n'ont pas répondu en clients extrêmement insatisfaits.",
+              "metier": "Dans le CRM NovaShop, le champ `siret` est NULL sur 92 % des fiches : c'est un MNAR normal car 92 % des clients sont des particuliers B2C."
+            },
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Détection et arbitrage métier des valeurs aberrantes (Outliers)",
+            "level": "Statistique & Métier — Arbitrage",
+            "explanation": "Une **{{terme:valeurs-aberrantes-outliers-iqr|valeur aberrante (outlier)}}** est une observation qui s'écarte fortement du reste de la distribution. On la repère visuellement par une boîte à moustaches (*boxplot*) et mathématiquement par la **règle de Tukey** :\n- Calculer le 1er quartile `Q1` (25 %), le 3e quartile `Q3` (75 %) et l'écart interquartile `IQR = Q3 − Q1`.\n- Toute valeur `< Q1 − 1,5 × IQR` ou `> Q3 + 1,5 × IQR` est isolée pour audit.\n\n**Règle d'or de l'arbitrage :**\n1. **Erreur de saisie ou de capteur** (ex. âge = 195 ans, quantité = −4, prix = 0,01 € au lieu de 100 €) → **corriger** à partir de la source ou **exclure** avec traçabilité.\n2. **Fait réel exceptionnel** (ex. une commande B2B de 25 000 € sur un site habituellement à 65 € de panier) → **conserver** dans les totaux financiers, mais isoler le segment B2B lors du calcul du panier moyen B2C (ou utiliser la **médiane**).",
+            "case_study": {
+              "title": "Application guidée — Audit qualité d'un extrait de commandes NovaShop",
+              "enonce": "Vous auditez un export de 10 000 lignes de commandes :\n- 200 lignes ont exactement le même `commande_id` en double.\n- Sur les montants de panier, `Q1 = 35 €`, `médiane = 52 €`, `Q3 = 75 €`, `moyenne = 118 €`, et 15 commandes dépassent `5 000 €` (toutes passées par des comptes avec un numéro SIRET renseigné).\n- 450 lignes ont `date_expedition IS NULL` et `statut = 'en_preparation'`.\nQuel diagnostic et quelles règles de nettoyage appliquez-vous ?",
+              "correction_detaillee": "1. **Doublons (`commande_id`) :** Violation de l'**unicité**. Dédupliquer strictement avant toute somme de chiffre d'affaires (sinon le CA est artificiellement gonflé).\n2. **Outliers (> 5 000 €) :** Seuil Tukey = 75 + 1,5 × (75 − 35) = **135 €**. Les 15 commandes > 5 000 € expliquent pourquoi la moyenne (118 €) est plus du double de la médiane (52 €). Comme elles ont un SIRET, ce sont de **vraies commandes B2B** : les conserver dans le CA global, mais séparer les segments B2C et B2B dans le reporting.\n3. **`date_expedition IS NULL` :** Absence **MNAR** cohérente avec le statut `'en_preparation'`. Ne surtout pas supprimer ces 450 commandes !"
+            },
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Les 6 dimensions de la qualité des données sont : {{secret:complétude, unicité, exactitude, cohérence, validité et fraîcheur}}.",
+          "Avant toute jointure, effectuer un {{secret:Data Profiling}} sur chaque table individuelle.",
+          "Une valeur manquante {{secret:MNAR}} porte une information métier et ne doit jamais être supprimée aveuglément.",
+          "La règle de Tukey définit une borne supérieure d'outlier à {{secret:Q3 + 1,5 × IQR}}.",
+          "Un outlier légitime (ex. gros client B2B) doit être {{secret:conservé et segmenté}}, jamais effacé."
+        ],
+        "rules_to_remember": [
+          "Toujours vérifier les doublons d'identifiants ({{secret:unicité}}) avant de calculer une somme ou un comptage.",
+          "Documenter chaque règle de nettoyage appliquée afin que l'analyse reste {{secret:reproductible et auditable}}."
+        ],
+        "method_steps": [
+          "1. Profiler chaque table (volumétrie, types, NULL, doublons, min/max).",
+          "2. Classifier les valeurs manquantes (MCAR / MAR / MNAR) avant de traiter.",
+          "3. Isoler les outliers via IQR et arbitrer avec le métier (erreur vs segment exceptionnel)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Type d'anomalie",
+            "Test de détection",
+            "Traitement recommandé"
+          ],
+          "rows": [
+            [
+              "Doublon exact",
+              "{{secret:COUNT(*) > COUNT(DISTINCT id)}}",
+              "Déduplication stricte avant agrégation"
+            ],
+            [
+              "Manquant MNAR",
+              "{{secret:Corrélé à un statut ou règle métier}}",
+              "Conserver ou labelliser 'Non concerné'"
+            ],
+            [
+              "Outlier erreur de saisie",
+              "{{secret:Valeur impossible (ex. prix < 0)}}",
+              "Corriger à la source ou exclure avec log"
+            ],
+            [
+              "Outlier métier légitime",
+              "{{secret:Valeur > Q3 + 1,5 × IQR validée}}",
+              "Conserver et créer un segment dédié"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Validité (respect du format technique) ≠ Exactitude (conformité avec la réalité terrain).",
+          "Supprimer un outlier statistique ≠ corriger une erreur de données."
+        ],
+        "professional_expectations": "Savoir auditer méthodiquement un fichier brut, chiffrer l'ampleur des anomalies et justifier chaque règle de nettoyage auprès des métiers."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Checklist Audit Qualité & Outliers",
+        "usage_note": "Protocole systématique à exécuter sur tout nouveau jeu de données brut.",
+        "formulas_or_rules": [
+          "Taux de complétude = (Lignes totales − NULL − Vides − Sentinelles) / Lignes totales",
+          "IQR (Écart interquartile) = Q3 − Q1",
+          "Bornes de Tukey : [Q1 − 1,5 × IQR ; Q3 + 1,5 × IQR]"
+        ],
+        "procedures_checklists": [
+          "Protocole d'inspection en 5 minutes : [1] Nombre de lignes et unicité de la clé primaire → [2] Types de colonnes (dates/montants en texte ?) → [3] Taux de NULL et chaînes vides → [4] Min/Max/Médiane/Moyenne → [5] Cohérence des dates et montants négatifs."
+        ],
+        "thresholds_deadlines": [
+          "Suppression directe envisageable uniquement pour du MCAR pur représentant < 2 à 3 % du volume total."
+        ],
+        "decision_table": {
+          "headers": [
+            "Anomalie détectée",
+            "Impact si ignorée",
+            "Action"
+          ],
+          "rows": [
+            [
+              "Clé primaire dupliquée",
+              "Explosion des sommes lors des jointures",
+              "Dédupliquer en conservant l'enregistrement le plus récent"
+            ],
+            [
+              "Montants négatifs non documentés",
+              "Sous-estimation du CA (avoirs mélangés aux ventes)",
+              "Séparer ventes brutes et avoirs/remboursements"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m1-c03-guided",
+          "title": "Exercice guidé — Diagnostiquer 4 anomalies sur un export CRM",
+          "enonce": "Vous recevez un fichier `export_clients.csv` de 50 000 lignes contenant :\n(a) 1 200 lignes avec `date_naissance = '1900-01-01'` ;\n(b) 350 adresses email sans `@` ;\n(c) 800 clients présents en double avec le même `email` mais deux `client_id` ;\n(d) 4 000 lignes avec `date_derniere_commande IS NULL`.\nAssociez chaque anomalie à sa dimension qualité (ou mécanisme MCAR/MAR/MNAR) et proposez le traitement adapté.",
+          "hints": [
+            "Indice 1 : `'1900-01-01'` est une valeur sentinelle masquant une donnée manquante.",
+            "Indice 2 : Un client inscrit à la newsletter n'a pas forcément encore commandé."
+          ],
+          "expected_method": "Qualification de chaque anomalie → Règle de nettoyage argumentée.",
+          "detailed_correction": "- **(a) `'1900-01-01'` :** Défaut de **complétude** (valeur sentinelle) et d'**exactitude** → convertir en `NULL` pour ne pas fausser le calcul de l'âge moyen.\n- **(b) Email sans `@` :** Défaut de **validité** syntaxique → isoler et rejeter pour les campagnes emailing.\n- **(c) Double `client_id` :** Défaut d'**unicité** → fusionner les fiches sur l'email en conservant l'historique des commandes.\n- **(d) `date_derniere_commande IS NULL` :** Mécanisme **MNAR** légitime (prospects inscrits n'ayant pas encore acheté) → conserver et segmenter « Prospects » vs « Clients »."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m1-c03-auto",
+          "title": "Exercice autonome — Calcul des bornes de Tukey sur les délais de livraison",
+          "enonce": "Les délais de livraison (en jours) d'un échantillon de 11 commandes sont : `2, 2, 3, 3, 3, 4, 4, 4, 5, 6, 19`.\n1. Déterminez Q1, la médiane (Q2), Q3 et l'IQR.\n2. Calculez la borne supérieure de Tukey (`Q3 + 1,5 × IQR`) et identifiez la valeur aberrante.",
+          "detailed_correction": "1. **Quartiles (série triée de 11 valeurs) :**\n- Médiane (6e valeur) = **4 jours**.\n- Q1 (3e valeur) = **3 jours**.\n- Q3 (9e valeur) = **5 jours**.\n- IQR = 5 − 3 = **2 jours**.\n2. **Borne supérieure :** 5 + (1,5 × 2) = **8 jours**. La livraison en **19 jours** dépasse 8 jours et constitue une valeur aberrante à investiguer (colis perdu puis retrouvé)."
+        },
+        "off_app_tp": {
+          "slug": "tp-m1-c03-audit-csv",
+          "title": "TP Hors-Appli — Audit qualité complet d'un export CRM dégradé",
+          "tools_required": [
+            "Excel (Power Query) ou Python (Pandas)"
+          ],
+          "dataset_filename": "novashop_crm_brut_anomalies.csv",
+          "business_brief": "Avant de migrer le fichier clients vers le Data Warehouse, vous devez produire un rapport d'audit qualité recensant toutes les anomalies présentes dans `novashop_crm_brut_anomalies.csv`.",
+          "deliverables": [
+            "1. Un tableau de synthèse mesurant les 6 dimensions de la qualité sur le fichier.",
+            "2. La liste des valeurs sentinelles et doublons détectés.",
+            "3. Le script ou les étapes Power Query de nettoyage documentées."
+          ],
+          "audit_checklist": [
+            "Vérifier l'encodage des caractères accentués (UTF-8 vs Windows-1252).",
+            "Contrôler le nombre de lignes avant et après déduplication."
+          ],
+          "solution_code": "# Audit rapide sous Python Pandas\nimport pandas as pd\ndf = pd.read_csv('novashop_crm_brut_anomalies.csv', sep=';', encoding='utf-8')\nprint('Lignes brutes:', len(df))\nprint('Doublons email:', df['email'].duplicated().sum())\nprint('Taux complétude (%):\\n', (1 - df.isna().mean()) * 100)",
+          "storytelling_restitution": "Constat : 14 % des fiches clients présentent des doublons ou des codes postaux invalides. Recommandation : ajouter un contrôle de saisie obligatoire à l'inscription pour bloquer les anomalies à la source."
+        }
+      }
+    },
+    {
+      "slug": "mod-cadrage-kpi-qualite-c04",
+      "code": "Chapitre 1.4",
+      "title": "Gouvernance des données, dictionnaire de données, lignage (Data Lineage) et conformité RGPD",
+      "order": 4,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-10",
+      "source_reference": "Règlement Général sur la Protection des Données (UE 2016/679 — RGPD), référentiels CNIL (durées de conservation, anonymisation) et DAMA-DMBOK v2 (Data Governance).",
+      "introduction": {
+        "position_dans_module": "Module 1 / Chapitre 1.4 — Clôturer le socle fondamental en sécurisant la pérennité et la légalité des analyses : documenter les définitions métier, tracer l'origine des chiffres et respecter les règles du RGPD.",
+        "objectives": [
+          "Rédiger un dictionnaire de données fonctionnel et technique éliminant les divergences de calcul entre services.",
+          "Comprendre et documenter le lignage des données (Data Lineage) de la source jusqu'au tableau de bord.",
+          "Distinguer clairement l'anonymisation (irréversible) de la pseudonymisation (réversible) au regard du RGPD.",
+          "Appliquer les principes clés du RGPD dans les travaux d'analyse (minimisation, finalité, durée de conservation, droits des personnes)."
+        ],
+        "prerequisites": [
+          "Chapitres 1.1 à 1.3 : Cadrage, KPI et qualité des données."
+        ],
+        "utilite_pratique_et_metier": "Rien ne décrédibilise plus une équipe Data que deux rapports affichant un chiffre d'affaires différent pour le même mois, ou l'extraction non sécurisée d'un fichier contenant des données personnelles en violation du RGPD.",
+        "plan": [
+          "1. Le dictionnaire de données et la gouvernance des définitions métier",
+          "2. Traçabilité et lignage des données (Data Lineage)",
+          "3. Conformité RGPD pour le Data Analyst : minimisation, anonymisation et durées de conservation"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "dictionnaire-de-donnees",
+          "term": "Dictionnaire de données",
+          "en": "Data Dictionary / Business Glossary",
+          "simple_definition": "Référentiel documenté qui décrit chaque table, chaque colonne et la formule officielle de chaque indicateur de l'entreprise.",
+          "technical_definition": "Catalogue de métadonnées regroupant le nom technique du champ, son type, sa source, sa règle de gestion métier, les valeurs autorisées, la formule de calcul des KPI associés et le propriétaire métier (Data Owner).",
+          "example": "Le dictionnaire de données NovaShop précise que `ca_net_ht` exclut les commandes au statut `cancelled` ou `refunded`, déduit les remises commerciales et exclut les frais de port refacturés.",
+          "confusion_a_eviter": "Un dictionnaire de données ne se limite pas aux types techniques (`VARCHAR`, `INT`) : sa valeur principale réside dans les règles d'exclusion et définitions métier validées."
+        },
+        {
+          "slug": "data-lineage-lignage",
+          "term": "Lignage des données (Data Lineage)",
+          "en": "Data Lineage",
+          "simple_definition": "Carte d'identité du parcours d'une donnée, montrant d'où elle vient, quelles transformations elle a subies et dans quels rapports elle est utilisée.",
+          "technical_definition": "Traçabilité complète du cycle de vie d'une donnée depuis son système source (ingestion), à travers ses étapes de nettoyage, jointure et agrégation (ETL/ELT), jusqu'à sa restitution finale (BI), permettant l'analyse d'impact et l'audit.",
+          "example": "Grâce au Data Lineage, on sait immédiatement que si la table `paiements_stripe` subit un retard de synchronisation, 3 dashboards financiers Power BI seront impactés.",
+          "confusion_a_eviter": "Ne pas confondre Data Lineage (le flux et les transformations subies par la donnée) et Data Catalog (l'inventaire descriptif des tables disponibles)."
+        },
+        {
+          "slug": "anonymisation-vs-pseudonymisation",
+          "term": "Anonymisation vs Pseudonymisation",
+          "en": "Anonymization vs Pseudonymization",
+          "simple_definition": "L'anonymisation efface définitivement tout lien avec une personne ; la pseudonymisation remplace le nom par un code mais permet encore de retrouver la personne avec une clé.",
+          "technical_definition": "Au sens du RGPD, la pseudonymisation (ex. hachage d'un email ou remplacement par un `user_uuid` avec table de correspondance) reste une donnée personnelle soumise au RGPD ; l'anonymisation (agrégation, suppression irréversible des identifiants et quasi-identifiants) fait sortir la donnée du champ du RGPD.",
+          "example": "Remplacer `jean.dupont@mail.fr` par `USR_89412` dans un export analytique est une pseudonymisation (on peut remonter au client via la table `users`), pas une anonymisation.",
+          "confusion_a_eviter": "Croire que supprimer simplement la colonne « Nom » suffit à anonymiser un fichier : la combinaison `code_postal + date_naissance + sexe` permet souvent de ré-identifier une personne."
+        },
+        {
+          "slug": "rgpd-minimisation-conservation",
+          "term": "Principes RGPD : minimisation et limitation de conservation",
+          "en": "GDPR Data Minimization & Storage Limitation",
+          "simple_definition": "Interdiction de collecter ou d'extraire des données personnelles inutiles à l'analyse, et obligation de supprimer les données nominatives une fois le délai légal expiré.",
+          "technical_definition": "Articles 5.1.c et 5.1.e du RGPD : les données à caractère personnel doivent être adéquates, pertinentes et limitées à ce qui est nécessaire au regard des finalités (minimisation), et conservées sous forme identifiable pendant une durée n'excédant pas celle nécessaire aux finalités.",
+          "example": "Pour analyser les ventes par département, extraire uniquement les 2 premiers chiffres du code postal plutôt que l'adresse postale complète, le nom et le téléphone du client.",
+          "confusion_a_eviter": "Conserver indéfiniment sur son poste local des exports CSV contenant les emails et téléphones de milliers de clients après la fin d'une étude."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-cadrage-kpi-qualite-c04",
+        "title": "Quiz de validation — Chapitre 1.4",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m1-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Anonymisation vs Pseudonymisation",
+            "prompt": "Vous extrayez une table clients en remplaçant le nom et l'email par un identifiant interne `client_id` présent dans votre base de production. Comment le RGPD qualifie-t-il ce fichier ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il s'agit d'une pseudonymisation : les données restent des données personnelles soumises au RGPD"
+              },
+              {
+                "key": "B",
+                "label": "Il s'agit d'une anonymisation complète : le RGPD ne s'applique plus du tout"
+              },
+              {
+                "key": "C",
+                "label": "Ce fichier peut être publié librement sur Internet sans précaution"
+              },
+              {
+                "key": "D",
+                "label": "C'est une violation automatique de la loi"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Dès lors qu'une table de correspondance permet de relier `client_id` à une personne physique, la donnée est pseudonymisée et reste pleinement protégée par le RGPD.",
+            "distractor_explanations": {
+              "B": "L'anonymisation exige une impossibilité irréversible de ré-identification.",
+              "C": "Un fichier pseudonymisé reste confidentiel et soumis au RGPD.",
+              "D": "La pseudonymisation est une bonne pratique de sécurité encouragée par le RGPD, mais ne dispense pas des règles de protection."
+            }
+          },
+          {
+            "slug": "q-m1-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principe de minimisation RGPD",
+            "prompt": "Vous devez analyser la répartition géographique des ventes par région française. Quelle pratique respecte le principe de minimisation du RGPD ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "N'extraire que le département ou la région et le montant de commande, sans nom, email ni adresse postale"
+              },
+              {
+                "key": "B",
+                "label": "Faire un SELECT * sur la table clients incluant téléphone, IBAN et adresse complète au cas où"
+              },
+              {
+                "key": "C",
+                "label": "Envoyer le fichier complet des clients par email personnel pour travailler chez soi"
+              },
+              {
+                "key": "D",
+                "label": "Conserver une copie locale du fichier sur une clé USB non chiffrée"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La minimisation impose de ne traiter que les attributs strictement nécessaires à la finalité de l'analyse.",
+            "distractor_explanations": {
+              "B": "Extraire des données sensibles inutiles (« au cas où ») viole l'article 5.1.c du RGPD.",
+              "C": "Transférer des données personnelles vers une messagerie personnelle est une faille de sécurité grave.",
+              "D": "Un support amovible non chiffré expose fortement aux fuites de données."
+            }
+          },
+          {
+            "slug": "q-m1-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Utilité du dictionnaire de données",
+            "prompt": "Vrai ou Faux : Le dictionnaire de données permet d'éviter que le service commercial et le service financier calculent deux montants de chiffre d'affaires différents pour un même mois.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "En formalisant une règle unique validée (ex. prise en compte de la date de facturation vs date de commande, traitement des avoirs), tous les rapports utilisent la même définition.",
+            "distractor_explanations": {
+              "faux": "L'alignement des définitions métier est précisément la mission première d'un dictionnaire de données."
+            }
+          },
+          {
+            "slug": "q-m1-c04-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Data Lineage (Lignage)",
+            "prompt": "Un développeur backend s'apprête à renommer la colonne `montant_remise` en `discount_amount` dans la base de production. Quel outil de gouvernance permet d'identifier à l'avance tous les scripts et dashboards Power BI qui vont casser ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le lignage des données (Data Lineage)"
+              },
+              {
+                "key": "B",
+                "label": "La règle de Tukey (IQR)"
+              },
+              {
+                "key": "C",
+                "label": "Le taux de conversion global"
+              },
+              {
+                "key": "D",
+                "label": "La matrice BCG"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le Data Lineage cartographie les dépendances de bout en bout et permet l'analyse d'impact avant toute modification de schéma.",
+            "distractor_explanations": {
+              "B": "L'IQR sert à détecter des valeurs aberrantes.",
+              "C": "C'est un KPI marketing.",
+              "D": "C'est un outil de stratégie de portefeuille."
+            }
+          },
+          {
+            "slug": "q-m1-c04-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Gouvernance des rôles (Data Owner vs Data Steward)",
+            "prompt": "Dans une organisation gouvernée, qui est légitime pour trancher la définition métier officielle du KPI « Client actif » ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le Data Owner (propriétaire métier, ex. Directeur Commercial ou Marketing)"
+              },
+              {
+                "key": "B",
+                "label": "L'administrateur réseau qui gère les serveurs"
+              },
+              {
+                "key": "C",
+                "label": "Le stagiaire qui réalise l'extraction ponctuelle"
+              },
+              {
+                "key": "D",
+                "label": "Le fournisseur du logiciel de dataviz"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le Data Owner détient la responsabilité métier du domaine et valide les règles de gestion, tandis que le Data Steward veille à leur application et documentation.",
+            "distractor_explanations": {
+              "B": "L'équipe infrastructure gère les serveurs, pas les règles de gestion commerciale.",
+              "C": "Un analyste propose et documente, mais le métier tranche.",
+              "D": "L'éditeur logiciel est extérieur à l'entreprise."
+            }
+          },
+          {
+            "slug": "q-m1-c04-006",
+            "order": 6,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Risque de ré-identification",
+            "prompt": "Vous partagez un tableau statistique ne contenant ni nom ni email, mais affichant : `Ville = Saint-Rémy-de-Chevreuse, Âge = 31 ans, Profession = Développeur Symfony, Montant salaire = ...`. Pourquoi ce fichier n'est-il pas véritablement anonyme ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce que le croisement de quasi-identifiants rares (commune + âge + profession) permet d'isoler un individu unique"
+              },
+              {
+                "key": "B",
+                "label": "Parce que le fichier est au format CSV"
+              },
+              {
+                "key": "C",
+                "label": "Parce que la ville comporte un trait d'union"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement si le fichier dépasse 1 million de lignes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La CNIL rappelle que l'anonymisation exige d'empêcher l'individualisation et l'inférence par croisement de variables indirectes (quasi-identifiants).",
+            "distractor_explanations": {
+              "B": "Le format de fichier ne détermine pas l'anonymat.",
+              "C": "Sans rapport.",
+              "D": "Plus le groupe est petit, plus le risque de ré-identification est élevé !"
+            }
+          },
+          {
+            "slug": "q-m1-c04-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Durée de conservation RGPD",
+            "prompt": "Vrai ou Faux : En France (référentiel CNIL), les données d'un prospect n'ayant eu aucune interaction avec l'entreprise ne peuvent pas être conservées indéfiniment à des fins de prospection commerciale (limite usuelle de 3 ans).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "La CNIL fixe une durée de conservation de référence de 3 ans à compter du dernier contact émanant du prospect.",
+            "distractor_explanations": {
+              "faux": "Conserver indéfiniment des prospects inactifs contrevient au principe de limitation de la durée de conservation."
+            }
+          },
+          {
+            "slug": "q-m1-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Purge RGPD — Limitation de conservation",
+            "prompt": "La base marketing de NovaShop contient 80 000 fiches prospects. Un audit révèle que 35 % d'entre elles n'ont eu aucune interaction depuis plus de 3 ans et doivent être supprimées au titre du RGPD. Combien de fiches prospects actives reste-t-il en base après cette purge ?",
+            "formula_config": {
+              "formula": "total * (1 - taux_purge)",
+              "variables": {
+                "total": 80000,
+                "taux_purge": 0.35
+              },
+              "unit": "fiches",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 52000,
+            "explanation_correct": "Fiches purgées = 80 000 × 0,35 = 28 000. Fiches restantes = 80 000 − 28 000 = 52 000."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Le dictionnaire de données et la gouvernance des définitions métier",
+            "level": "Gouvernance — Référentiels",
+            "explanation": "Dans une entreprise en croissance, chaque service finit par créer ses propres extractions Excel et ses propres définitions : le marketing compte le chiffre d'affaires à la commande passée, la logistique à l'expédition, et la comptabilité à l'émission de la facture. Le **{{terme:dictionnaire-de-donnees|dictionnaire de données}}** met fin à cette « guerre des chiffres » en établissant une source de vérité partagée.\n\n**Contenu indispensable d'une fiche de dictionnaire de données :**\n- **Identifiant et nom métier :** libellé clair compréhensible par tous (ex. *Chiffre d'affaires net HT*).\n- **Mapping technique :** table(s) et colonne(s) sources exactes (ex. `factures.montant_ht − avoirs.montant_ht`).\n- **Règles de gestion et exclusions :** filtres appliqués (`statut = 'validee'`, exclusion des commandes internes).\n- **Granularité et fréquence de mise à jour :** ex. calculé quotidiennement à 06h00 à la maille facture.\n- **Data Owner (Propriétaire métier) :** le responsable qui valide officiellement toute évolution de la règle.",
+            "table": {
+              "title": "Extrait type du dictionnaire de données NovaShop",
+              "headers": [
+                "Champ / KPI",
+                "Source technique",
+                "Règle métier officielle",
+                "Data Owner"
+              ],
+              "rows": [
+                [
+                  "`client_actif_90j`",
+                  "`commandes.client_id`",
+                  "Client ayant au moins 1 commande payée non remboursée sur les 90 derniers jours glissants",
+                  "Directrice E-commerce"
+                ],
+                [
+                  "`ca_net_ht`",
+                  "`factures.total_ht`",
+                  "Montant HT facturé net des remises et avoirs émis sur la période, hors frais de port",
+                  "DAF"
+                ],
+                [
+                  "`taux_retour`",
+                  "`retours` / `lignes_cmd`",
+                  "Quantité d'articles retournés validés / Quantité d'articles expédiés sur le même mois",
+                  "Resp. Relation Client"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Rédiger un dictionnaire de données dans un fichier statique jamais mis à jour : il doit vivre au plus près des requêtes SQL ou de l'outil BI."
+            ],
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Traçabilité et lignage des données (Data Lineage)",
+            "level": "Architecture & Audit — Traçabilité",
+            "explanation": "Le **{{terme:data-lineage-lignage|lignage des données (Data Lineage)}}** décrit le chemin complet parcouru par une donnée, depuis sa saisie dans une application source jusqu'à son affichage dans un graphique décisionnel.\n\nIl répond à deux questions critiques au quotidien :\n1. **En amont (*Upstream* — audit d'anomalie) :** *« Ce KPI de marge semble faux ce matin : de quelles tables provient-il et quelle transformation a modifié le calcul ? »*\n2. **En aval (*Downstream* — analyse d'impact) :** *« L'équipe IT va modifier le format du champ `code_pays` dans le CRM : quels scripts Python, requêtes SQL et rapports Power BI vont être cassés ? »*",
+            "examples": {
+              "simple": "Source `crm_clients` → Nettoyage Power Query (dédoublonnage) → Table `dim_clients` → Mesure DAX `Nb Clients Actifs` → Tuile KPI page 1 du dashboard.",
+              "metier": "Lorsqu'un chiffre paraît suspect en comité de direction chez NovaShop, le Data Lineage permet en 3 minutes d'isoler que le flux d'import des retours magasins de la veille n'a pas tourné."
+            },
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Conformité RGPD : minimisation, anonymisation et durées de conservation",
+            "level": "Conformité & Éthique — Réglementation",
+            "explanation": "Manipuler des données clients, salariés ou prospects engage la responsabilité juridique de l'entreprise au titre du **RGPD**. Trois réflexes protègent l'analyste et l'organisation :\n\n1. **{{terme:rgpd-minimisation-conservation|Minimisation}} :** ne jamais extraire de données nominatives (nom, prénom, email, téléphone, adresse IP, IBAN) si l'analyse porte sur des tendances agrégées. Préférer un code département ou une tranche d'âge.\n2. **{{terme:anonymisation-vs-pseudonymisation|Pseudonymisation vs Anonymisation}} :**\n   - Remplacer un email par un identifiant technique (`user_id`) est une **pseudonymisation** : utile pour protéger l'affichage à l'écran, mais le fichier reste une donnée personnelle soumise au RGPD car le lien existe toujours en base.\n   - L'**anonymisation** est irréversible (agrégation par groupes suffisamment larges, suppression de tout identifiant et quasi-identifiant permettant d'isoler une personne).\n3. **Limitation de conservation et sécurité locale :** ne pas stocker d'exports nominatifs non chiffrés sur son bureau ou dans des dossiers partagés ouverts, et purger les extractions temporaires dès la fin de l'étude.",
+            "case_study": {
+              "title": "Application guidée — Sécuriser une étude de géomarketing chez NovaShop",
+              "enonce": "Claire Moreau vous demande d'analyser la répartition géographique des paniers moyens clients en France afin de décider où ouvrir le prochain magasin physique. Un collègue vous propose d'exporter la table `clients` complète (nom, prénom, email, téléphone, adresse exacte, date de naissance, montant total acheté) dans un fichier Excel partagé sur Teams.\n1. Quels sont les 3 risques RGPD de cette approche ?\n2. Comment structurer l'extraction pour respecter strictement le RGPD sans perdre d'information utile à la décision ?",
+              "correction_detaillee": "1. **Risques RGPD :** (a) Violation du principe de **minimisation** (nom, email, téléphone et adresse exacte sont inutiles pour choisir une ville d'implantation) ; (b) exposition inutile de données personnelles dans un espace partagé Teams accessible à des personnes non habilitées ; (c) risque de conservation incontrôlée de copies Excel.\n2. **Extraction conforme :**\n- N'extraire depuis SQL que : `LEFT(code_postal, 2) AS departement`, `ville`, `nb_commandes`, `ca_total_ht` (aucun nom, email, téléphone ni adresse).\n- Agréger directement les résultats par commune/département en supprimant les communes comptant moins de 5 clients (évite toute ré-identification indirecte)."
+            },
+            "linked_chapters": [
+              "mod-cadrage-kpi-qualite-c01",
+              "mod-cadrage-kpi-qualite-c02",
+              "mod-cadrage-kpi-qualite-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:dictionnaire de données}} fixe une définition métier et technique unique pour chaque champ et chaque KPI.",
+          "Le {{secret:Data Lineage}} assure la traçabilité des transformations de la source jusqu'au tableau de bord.",
+          "La {{secret:pseudonymisation}} reste soumise au RGPD, contrairement à l'{{secret:anonymisation}} qui est irréversible.",
+          "Le principe de {{secret:minimisation}} interdit d'extraire des données personnelles inutiles à la finalité de l'analyse."
+        ],
+        "rules_to_remember": [
+          "Ne jamais conserver d'exports nominatifs locaux au-delà de la durée strictement nécessaire à l'étude.",
+          "Tout KPI officiel doit avoir un {{secret:Data Owner}} métier identifié."
+        ],
+        "method_steps": [
+          "1. Documenter chaque KPI validé dans le dictionnaire de données (formule, source, exclusions, owner).",
+          "2. Tracer le lignage des flux critiques pour faciliter l'audit d'anomalies.",
+          "3. Appliquer le filtre RGPD (minimisation + agrégation) dès la requête d'extraction."
+        ],
+        "summary_table": {
+          "headers": [
+            "Concept",
+            "Définition clé",
+            "Impact opérationnel"
+          ],
+          "rows": [
+            [
+              "Dictionnaire de données",
+              "{{secret:Référentiel des règles et formules métier}}",
+              "Élimine les écarts de chiffres entre services"
+            ],
+            [
+              "Data Lineage",
+              "{{secret:Cartographie source → transformations → BI}}",
+              "Accélère le diagnostic d'erreur et l'analyse d'impact"
+            ],
+            [
+              "Pseudonymisation",
+              "{{secret:Remplacement par un identifiant réversible}}",
+              "Protège la lecture mais reste soumis au RGPD"
+            ],
+            [
+              "Anonymisation",
+              "{{secret:Suppression irréversible de tout lien individuel}}",
+              "Sort du champ d'application du RGPD"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Pseudonymisation (réversible via clé ou table de correspondance) ≠ Anonymisation (irréversible).",
+          "Data Catalog (inventaire des tables) ≠ Data Lineage (parcours et transformations des données)."
+        ],
+        "professional_expectations": "Garantir la traçabilité des chiffres produits et intégrer systématiquement les réflexes de protection des données personnelles."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Gouvernance, Dictionnaire & RGPD",
+        "usage_note": "Référentiel de conformité et de documentation pour vos livrables Data.",
+        "formulas_or_rules": [
+          "Règle RGPD Minimisation : N'extraire que les colonnes strictement indispensables à la question décisionnelle",
+          "Durée conservation CNIL prospection : 3 ans maximum après le dernier contact actif du prospect",
+          "Seuil d'agrégation conseillé contre la ré-identification : masquer ou regrouper les cellules < 5 individus"
+        ],
+        "procedures_checklists": [
+          "Checklist RGPD avant extraction : [1] Ai-je retiré nom, email, téléphone, adresse exacte et IP ? → [2] Puis-je agréger directement en SQL avant export ? → [3] Le fichier est-il stocké dans un espace sécurisé à accès restreint ? → [4] Date de suppression prévue ?"
+        ],
+        "thresholds_deadlines": [
+          "3 ans : durée maximale de référence CNIL pour conserver les données d'un prospect inactif."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin d'analyse",
+            "Niveau d'identification autorisé"
+          ],
+          "rows": [
+            [
+              "Reporting directionnel ou étude géographique",
+              "Données agrégées / anonymisées uniquement"
+            ],
+            [
+              "Analyse de cohortes ou parcours individuel",
+              "Identifiant technique pseudonymisé (`client_uuid`) sans nom ni coordonnées"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m1-c04-guided",
+          "title": "Exercice guidé — Arbitrer un conflit de définition sur le chiffre d'affaires",
+          "enonce": "En réunion mensuelle chez NovaShop, le Directeur Commercial annonce un CA de 1 250 000 € pour novembre, tandis que la DAF annonce 1 140 000 €. Après vérification, l'écart provient de : (1) 60 000 € de commandes passées le 30 novembre mais expédiées et facturées le 2 décembre ; (2) 30 000 € d'avoirs/retours déduits par la DAF ; (3) 20 000 € de frais de port refacturés inclus par le commercial.\nRédigez la fiche du dictionnaire de données permettant de réconcilier les deux visions.",
+          "hints": [
+            "Indice 1 : Ne supprimez pas forcément l'indicateur commercial, mais nommez-les différemment !",
+            "Indice 2 : Distinguez « Volume d'affaires commandé » et « Chiffre d'affaires net facturé »."
+          ],
+          "expected_method": "Distinction des deux concepts → Fiche dictionnaire précise (formule, date de référence, owner).",
+          "detailed_correction": "- **Indicateur 1 — Volume d'affaires commandé brut (1 250 000 €) :** somme des commandes validées à la `date_commande`, frais de port inclus, avant retours. *Data Owner : Directeur Commercial* (pilote l'activité commerciale instantanée).\n- **Indicateur 2 — Chiffre d'affaires net facturé HT (1 140 000 €) :** somme des factures émises à la `date_facturation`, net des avoirs et hors frais de port. *Data Owner : DAF* (pilote le revenu comptable).\n- **Résultat :** Les deux chiffres sont justes mais mesurent deux réalités différentes ; les nommer distinctement dans le dictionnaire supprime toute confusion."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m1-c04-auto",
+          "title": "Exercice autonome — Audit RGPD d'une demande d'export",
+          "enonce": "Un chef de produit vous demande d'exporter dans un CSV partagé la liste des 15 000 clients ayant acheté un produit défectueux avec leur nom, email, téléphone, adresse postale et détail de commande afin de préparer un rappel produit. Cette demande est-elle légitime au regard du RGPD et quelles mesures de sécurité imposez-vous ?",
+          "detailed_correction": "- **Légitimité :** Oui, la finalité (rappel produit / sécurité et exécution du contrat) est parfaitement légitime et exige des données nominatives pour contacter les clients.\n- **Mesures obligatoires :** (1) Restreindre les colonnes au strict nécessaire (retirer les données bancaires ou historiques d'achats non concernés) ; (2) ne jamais déposer le fichier sur un dossier public ou l'envoyer en clair par email, mais utiliser un espace chiffré à accès nominatif limité aux seuls agents chargés du rappel ; (3) fixer une date de suppression du fichier temporaire dès la clôture de la campagne de rappel."
+        },
+        "off_app_tp": {
+          "slug": "tp-m1-c04-dictionnaire-donnees",
+          "title": "TP Hors-Appli — Rédiger le dictionnaire de données et le lignage d'un mini-système",
+          "tools_required": [
+            "Excel / Notion / Markdown + Draw.io (pour le schéma de lignage)"
+          ],
+          "dataset_filename": "schema_tables_novashop_m1.txt",
+          "business_brief": "Vous devez documenter le dictionnaire de données complet (8 champs + 4 KPI officiels) et dessiner le schéma de Data Lineage relient les 3 tables sources (`clients`, `commandes`, `retours`) au tableau de bord de direction.",
+          "deliverables": [
+            "1. Un tableau Dictionnaire de données (Nom technique, Libellé métier, Type, Règle de gestion, Sensibilité RGPD, Data Owner).",
+            "2. Un schéma visuel de Data Lineage (Sources → Nettoyage/Jointures → KPI finaux).",
+            "3. Une note de 5 lignes précisant les règles d'anonymisation/pseudonymisation appliquées."
+          ],
+          "audit_checklist": [
+            "Vérifier que chaque colonne nominative est classée « Donnée personnelle RGPD ».",
+            "Vérifier que chaque KPI précise le traitement des commandes annulées et des retours."
+          ],
+          "solution_code": "| Champ | Type | Règle métier | Classification RGPD | Owner |\n|---|---|---|---|---|\n| `client_uuid` | UUID | Identifiant technique unique | Pseudonymisé (RGPD) | Data Eng |\n| `departement` | VARCHAR(2) | 2 premiers chiffres code postal | Non identifiant (si agrégé) | Marketing |\n| `ca_net_ht` | DECIMAL(10,2) | Somme HT hors annulées et hors port | Donnée financière | DAF |",
+          "storytelling_restitution": "Un dictionnaire de données clair et un lignage documenté réduisent de moitié le temps de recette des futurs tableaux de bord et sécurisent la conformité RGPD."
+        }
+      }
+    }
+  ]
+}

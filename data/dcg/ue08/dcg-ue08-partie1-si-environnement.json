@@ -1,0 +1,1847 @@
+{
+  "schema_version": "2.1",
+  "referentiel": "Arrêté du 4 août 2025 (NOR : MENS2523324A) — Applicable session 2027",
+  "source_officielle": "Arrêté du 4 août 2025 — Programme officiel DCG UE 8 Systèmes d'information de gestion",
+  "updated_at": "2026-12-05",
+  "diplome": "dcg",
+  "ue_slug": "dcg-ue08",
+  "ue_code": "UE 8",
+  "ue_title": "Systèmes d'information de gestion",
+  "statut": "obligatoire",
+  "pole": "Systèmes d'Information",
+  "file_name": "dcg-ue08-partie1-si-environnement.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "Atelier Nova SAS (PME industrielle lyonnaise, 56 salariés, déployant un PGI SaaS et la facturation électronique 2026-2027)",
+    "context": "Systèmes d'information de gestion 2026 — Programme DCG Session 2027 (Arrêté du 4 août 2025)"
+  },
+  "parties": [
+    {
+      "slug": "dcg-ue08-p01",
+      "order": 1,
+      "title": "Partie 1 — Le système d'information dans son environnement",
+      "official_hours": 35,
+      "description": "Concepts du SI (Le Moigne, Reix), architectures matérielles/réseaux et Cloud (IaaS/PaaS/SaaS), PGI/ERP et urbanisation, gouvernance (MOA/MOE, SLA, ITIL/COBIT) et échanges dématérialisés (XML/JSON, EDI, Factur-X 2026-2027).",
+      "chapters": [
+        {
+          "slug": "dcg-ue08-p01-c01",
+          "code": "Chapitre 1",
+          "title": "Concepts fondamentaux du système d'information",
+          "order": 1,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 1, Chapitre 1",
+          "introduction": {
+            "position_dans_ue": "Partie 1 / Chapitre 1 — Distinction donnée/information/connaissance, modèle systémique (Le Moigne), quatre fonctions du SI et rôles du SI dans la prise de décision.",
+            "objectives": [
+              "Distinguer donnée, information et connaissance",
+              "Situer le système d'information entre le système de pilotage et le système opérant (modèle de Le Moigne)",
+              "Décrire les quatre fonctions clés d'un SI (collecter, stocker, traiter, diffuser)",
+              "Identifier les critères de qualité de l'information (pertinence, fiabilité, actualité, accessibilité)"
+            ],
+            "prerequisites": [
+              "Notions de base sur l'organisation de l'entreprise et l'environnement numérique."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre fonde l'analyse des dossiers d'architecture, de gouvernance et de dématérialisation de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Donnée, information, connaissance et approche systémique",
+              "2. Fonctions, qualités et finalités du SI"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "systeme-information-dcg-ue08",
+              "term": "Système d'information (SI)",
+              "simple_definition": "Ensemble organisé de ressources (matériels, logiciels, personnel, données, procédures) permettant d'acquérir, de traiter, de stocker et de communiquer des informations dans une organisation (Reix).",
+              "dcg_definition": "Ensemble organisé de ressources (matériels, logiciels, personnel, données, procédures) permettant d'acquérir, de traiter, de stocker et de communiquer des informations dans une organisation (Reix).",
+              "example": "Le SIC d'Atelier Nova SAS reliant facturation, paie et comptabilité.",
+              "confusion_a_eviter": "Ne se réduit pas aux ordinateurs et logiciels."
+            },
+            {
+              "slug": "systeme-pilotage-dcg-ue08",
+              "term": "Système de pilotage",
+              "simple_definition": "Sous-système de l'entreprise chargé de définir les objectifs, contrôler les performances et prendre les décisions de régulation.",
+              "dcg_definition": "Sous-système de l'entreprise chargé de définir les objectifs, contrôler les performances et prendre les décisions de régulation.",
+              "example": "Comité de direction analysant un tableau de bord mensuel.",
+              "confusion_a_eviter": "À distinguer du système opérant qui exécute les tâches productives."
+            },
+            {
+              "slug": "donnee-vs-information-dcg-ue08",
+              "term": "Donnée vs Information",
+              "simple_definition": "La donnée est un fait élémentaire brut ; l'information est une donnée interprétée dans un contexte qui réduit l'incertitude du décideur.",
+              "dcg_definition": "La donnée est un fait élémentaire brut ; l'information est une donnée interprétée dans un contexte qui réduit l'incertitude du décideur.",
+              "example": "« 12 % » est une donnée ; « Taux de marge brute en baisse à 12 % » est une information.",
+              "confusion_a_eviter": "Accumuler des données brutes ne garantit pas une bonne information."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Donnée, information, connaissance et approche systémique",
+                "level": "Licence DCG → Examen",
+                "explanation": "Une **donnée** est un fait brut, isolé et non interprété (ex. `14250`, `2026-03-15`). Une **information** est une donnée contextualisée qui a du sens pour un destinataire et réduit son incertitude (ex. « CA HT du client Dupont au 15/03/2026 = 14 250 € »). La **connaissance** résulte de l'appropriation et de l'expérience permettant d'agir.\n\nSelon le modèle systémique de **Jean-Louis Le Moigne**, l'entreprise se décompose en trois sous-systèmes :\n- **Système opérant (SO)** : réalise les activités de production et de vente.\n- **Système de pilotage (SP)** : fixe les objectifs, contrôle et prend les décisions stratégiques et tactiques.\n- **Système d'information (SI)** : assure le couplage entre le SO et le SP (il capte les événements du SO, les mémorise et fournit les tableaux de bord au SP, puis transmet les directives du SP au SO).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Donnée, information, connaissance et approche systémique).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Ne jamais confondre système d'information (concept organisationnel global) et système informatique (support technique automatisé)."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Fonctions, qualités et finalités du SI",
+                "level": "Licence DCG → Examen",
+                "explanation": "Tout SI remplit **quatre fonctions fondamentales** : **collecter** (saisie, capteurs, EDI, OCR), **stocker** (bases de données, archivage probant), **traiter** (calculs, tris, agrégations, IA) et **diffuser** (tableaux de bord, portails, alertes).\n\nPour éclairer la décision (modèle IMC d'Herbert Simon : Intelligence, Modélisation, Choix), l'information doit réunir quatre qualités : **fiabilité** (exacte et vérifiable), **pertinence** (adaptée au décideur), **actualité** (disponible au bon moment) et **accessibilité/sécurité** (délivrée aux seuls utilisateurs habilités).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Fonctions, qualités et finalités du SI).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Ne pas confondre l'outil informatique (matériel/logiciel) avec le système d'information global qui inclut aussi les acteurs et les processus."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Distinguer donnée, information et connaissance",
+              "Situer le système d'information entre le système de pilotage et le système opérant (modèle de Le Moigne)",
+              "Décrire les quatre fonctions clés d'un SI (collecter, stocker, traiter, diffuser)",
+              "Identifier les critères de qualité de l'information (pertinence, fiabilité, actualité, accessibilité)"
+            ],
+            "common_pitfalls": [
+              "Réduire le SI à la seule informatique (le SI comprend aussi les ressources humaines, les données et les procédures).",
+              "Oublier de relier les choix technologiques (Cloud, PGI, API) aux besoins métiers, aux coûts (TCO) et à la sécurité."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Distinguer donnée, information et connaissance",
+              "Situer le système d'information entre le système de pilotage et le système opérant (modèle de Le Moigne)",
+              "Décrire les quatre fonctions clés d'un SI (collecter, stocker, traiter, diffuser)",
+              "Identifier les critères de qualité de l'information (pertinence, fiabilité, actualité, accessibilité)"
+            ],
+            "exam_tips": [
+              "Structurer toute réponse d'analyse SI en : contexte métier -> diagnostic/risques -> solution technique et organisationnelle -> indicateurs de suivi."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p01-c01",
+            "title": "Quiz de validation — Concepts fondamentaux du système d'information",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p01-c01-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Définition du SI (Reix)",
+                "prompt": "Selon Robert Reix, un système d'information se compose de :",
+                "choices": [
+                  "A. Uniquement de serveurs et de logiciels",
+                  "B. Matériels, logiciels, données, personnel et procédures",
+                  "C. Uniquement d'une base de données SQL",
+                  "D. Uniquement du service informatique (DSI)"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le SI associe des composantes techniques, humaines et organisationnelles.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Donnée vs information",
+                "prompt": "Une donnée brute isolée possède toujours la même valeur décisionnelle qu'une information contextualisée.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Sans contexte ni interprétation, une donnée brute ne réduit pas l'incertitude.",
+                "distractor_explanations": {
+                  "Vrai": "Sans contexte ni interprétation, une donnée brute ne réduit pas l'incertitude."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Modèle de Le Moigne",
+                "prompt": "Dans le modèle systémique de Le Moigne, quel sous-système exécute la production et les ventes ?",
+                "choices": [
+                  "A. Le système de pilotage",
+                  "B. Le système opérant",
+                  "C. Le système d'information",
+                  "D. Le système réglementaire"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le système opérant assure les opérations courantes de transformation et de vente.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Fonctions du SI",
+                "prompt": "Laquelle de ces actions NE fait PAS partie des 4 fonctions fondamentales d'un SI ?",
+                "choices": [
+                  "A. Collecter",
+                  "B. Stocker",
+                  "C. Traiter",
+                  "D. Fabriquer physiquement des produits"
+                ],
+                "answer": "D",
+                "explanation_correct": "Les 4 fonctions du SI sont collecter, stocker, traiter et diffuser.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "B": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "SI et informatique",
+                "prompt": "Une petite entreprise sans ordinateur possède tout de même un système d'information.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Un SI peut reposer sur des supports papier, des registres et des échanges humains.",
+                "distractor_explanations": {
+                  "Faux": "Un SI peut reposer sur des supports papier, des registres et des échanges humains."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Modèle IMC d'Herbert Simon",
+                "prompt": "Quelles sont les trois phases du processus de décision selon Herbert Simon (modèle IMC) ?",
+                "choices": [
+                  "A. Information, Management, Contrôle",
+                  "B. Intelligence, Modélisation, Choix",
+                  "C. Import, Maintenance, Clôture",
+                  "D. Intégration, Mesure, Coût"
+                ],
+                "answer": "B",
+                "explanation_correct": "Intelligence (comprendre le problème), Modélisation (concevoir des solutions), Choix (décider).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Qualité de l'information",
+                "prompt": "Un tableau de bord exact mais reçu 3 mois après la clôture souffre principalement d'un manque de :",
+                "choices": [
+                  "A. Fiabilité",
+                  "B. Actualité (fraîcheur)",
+                  "C. Confidentialité",
+                  "D. Traçabilité"
+                ],
+                "answer": "B",
+                "explanation_correct": "L'information arrive trop tard pour permettre une décision corrective.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Gain de temps par automatisation",
+                "prompt": "Un cabinet traite 1 200 factures/mois. La saisie manuelle prend 4 min/facture contre 0,5 min avec OCR. Calculer le temps gagné par mois (en heures).",
+                "formula_config": {
+                  "formula": "(1200 * (4 - 0.5)) / 60",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "heures"
+                },
+                "answer": 70.0,
+                "explanation_correct": "1 200 × 3,5 min = 4 200 min = 70 heures gagnées par mois."
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Surcharge informationnelle",
+                "prompt": "Fournir un volume maximal d'informations non filtrées améliore systématiquement la qualité des décisions.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "L'infobésité nuit à la pertinence et ralentit la prise de décision.",
+                "distractor_explanations": {
+                  "Vrai": "L'infobésité nuit à la pertinence et ralentit la prise de décision."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c01-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Fonctions du SI",
+                "prompt": "Associer chaque opération à sa fonction du SI (Collecter, Stocker, Traiter, Diffuser).",
+                "table_config": {
+                  "title": "Les 4 fonctions du SI",
+                  "columns": [
+                    "Opération",
+                    "Fonction du SI"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Numérisation OCR d'une facture fournisseur",
+                      "editable": true,
+                      "expected": "Collecter"
+                    },
+                    {
+                      "label": "Calcul automatique de la déclaration de TVA",
+                      "editable": true,
+                      "expected": "Traiter"
+                    },
+                    {
+                      "label": "Envoi du tableau de bord mensuel au DAF",
+                      "editable": true,
+                      "expected": "Diffuser"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "Collecter",
+                  "row_1": "Traiter",
+                  "row_2": "Diffuser"
+                },
+                "explanation_correct": "Chaque outil numérique s'inscrit dans une ou plusieurs des 4 fonctions du SI."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p01-c01-g",
+              "title": "Qualification donnée / information / connaissance",
+              "enonce": "Classer : (1) 48,5 ; (2) Le délai moyen de paiement clients est passé à 48,5 jours en Q1 ; (3) Relancer les clients dès J+30 réduit les impayés de 40 %.",
+              "expected_method": "Identifier le degré de contextualisation et d'actionnabilité.",
+              "detailed_correction": "(1) Donnée brute ; (2) Information contextualisée ; (3) Connaissance actionnable issue de l'expérience."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p01-c01-e",
+              "title": "Modèle de Le Moigne appliqué au SIC",
+              "enonce": "Expliquer comment un logiciel de comptabilité relie le système opérant et le système de pilotage lors d'une vente client.",
+              "expected_method": "Décrire les flux ascendants (remontée d'info) et descendants (décisions).",
+              "detailed_correction": "Le SO émet la facture ; le SI l'enregistre et met à jour le CA et les créances ; le SP consulte le tableau de bord et décide le cas échéant de bloquer les livraisons au client en retard."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p01-c01-t",
+              "title": "Audit de la qualité de l'information",
+              "enonce": "Une PME édite son compte de résultat analytique avec 45 jours de retard et des erreurs de saisie sur les stocks. Quelles qualités de l'information font défaut ?",
+              "questions": [
+                "Relier chaque dysfonctionnement aux 4 critères de qualité."
+              ],
+              "detailed_correction": "Défaut d'actualité (45 jours de retard empêchent toute action corrective rapide) et défaut de fiabilité (erreurs de stocks faussant les marges)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p01-c02",
+          "code": "Chapitre 2",
+          "title": "Architecture technologique, réseaux et Cloud computing",
+          "order": 2,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 1, Chapitre 2",
+          "introduction": {
+            "position_dans_ue": "Partie 1 / Chapitre 2 — Architectures client-serveur et 3-tiers, réseaux (LAN/WAN, TCP/IP, DNS, VPN), virtualisation et modèles Cloud (IaaS, PaaS, SaaS).",
+            "objectives": [
+              "Comparer architectures centralisées, client-serveur (2-tiers) et multi-niveaux (3-tiers)",
+              "Expliquer le fonctionnement des réseaux informatiques (LAN, WAN, TCP/IP, DNS, pare-feu, VPN)",
+              "Distinguer les modèles de services Cloud (IaaS, PaaS, SaaS) et les modes de déploiement (public, privé, hybride)",
+              "Évaluer les bénéfices et risques (réversibilité, localisation, dépendance) de la migration vers le Cloud"
+            ],
+            "prerequisites": [
+              "Notions de base sur l'organisation de l'entreprise et l'environnement numérique."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre fonde l'analyse des dossiers d'architecture, de gouvernance et de dématérialisation de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Architectures logicielles et réseaux d'entreprise",
+              "2. Virtualisation et Cloud computing (IaaS, PaaS, SaaS)"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "architecture-3-tiers-dcg-ue08",
+              "term": "Architecture 3-tiers",
+              "simple_definition": "Architecture applicative séparant la couche présentation (client léger), la couche logique métier (serveur applicatif) et la couche données (SGBD).",
+              "dcg_definition": "Architecture applicative séparant la couche présentation (client léger), la couche logique métier (serveur applicatif) et la couche données (SGBD).",
+              "example": "Application comptable web accédée via navigateur.",
+              "confusion_a_eviter": "Contrairement au client lourd 2-tiers, aucune installation métier n'est requise sur le poste utilisateur."
+            },
+            {
+              "slug": "cloud-saas-dcg-ue08",
+              "term": "SaaS (Software as a Service)",
+              "simple_definition": "Modèle de Cloud dans lequel l'application est hébergée, maintenue et mise à jour par l'éditeur, et consommée à la demande par abonnement via Internet.",
+              "dcg_definition": "Modèle de Cloud dans lequel l'application est hébergée, maintenue et mise à jour par l'éditeur, et consommée à la demande par abonnement via Internet.",
+              "example": "PGI comptable ou outil de paie en ligne.",
+              "confusion_a_eviter": "Ne nécessite pas de gérer l'infrastructure ni les serveurs (contrairement à l'IaaS)."
+            },
+            {
+              "slug": "vpn-dcg-ue08",
+              "term": "VPN (Virtual Private Network)",
+              "simple_definition": "Réseau privé virtuel créant un tunnel chiffré à travers un réseau public (Internet) pour sécuriser les connexions distantes.",
+              "dcg_definition": "Réseau privé virtuel créant un tunnel chiffré à travers un réseau public (Internet) pour sécuriser les connexions distantes.",
+              "example": "Télétravail d'un collaborateur comptable accédant au serveur du cabinet.",
+              "confusion_a_eviter": "Un VPN protège le transport des données mais ne dispense pas d'authentification forte (MFA)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Architectures logicielles et réseaux d'entreprise",
+                "level": "Licence DCG → Examen",
+                "explanation": "L'architecture **client-serveur 2-tiers** fait dialoguer un client lourd (installé sur le poste) avec un serveur de base de données. L'architecture **3-tiers** (web moderne) sépare trois couches indépendantes :\n1. **Présentation** (client léger : navigateur web).\n2. **Traitement métier** (serveur applicatif).\n3. **Données** (serveur SGBD).\n\nLes réseaux relient ces équipements : **LAN** (réseau local d'un site), **WAN** (réseau étendu reliant plusieurs sites ou Internet). La communication repose sur la suite de protocoles **TCP/IP** (adressage IP, routage, contrôle d'intégrité), le **DNS** (traduit les noms de domaine en adresses IP) et le **VPN** (tunnel chiffré sécurisant l'accès distant ou le télétravail).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Architectures logicielles et réseaux d'entreprise).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Ne pas confondre l'outil informatique (matériel/logiciel) avec le système d'information global qui inclut aussi les acteurs et les processus."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Virtualisation et Cloud computing (IaaS, PaaS, SaaS)",
+                "level": "Licence DCG → Examen",
+                "explanation": "La **virtualisation** consiste à exécuter plusieurs serveurs virtuels isolés sur une seule machine physique via un hyperviseur, optimisant les coûts et la continuité d'activité.\n\nLe **Cloud computing** (informatique en nuage) fournit des ressources à la demande facturées à l'usage (passage du CAPEX en OPEX) selon trois niveaux de service :\n- **IaaS (Infrastructure as a Service)** : location de serveurs virtuels, stockage et réseau (ex. AWS EC2, OVHcloud) ; le client gère l'OS et les applications.\n- **PaaS (Platform as a Service)** : plateforme prête à développer et déployer des applications (ex. Azure App Service).\n- **SaaS (Software as a Service)** : logiciel clé en main accessible par navigateur sur abonnement (ex. Pennylane, Sage Active, Microsoft 365).\n\nPoints de vigilance contractuels : **réversibilité des données** (clause de sortie), **localisation des datacenters** (conformité RGPD en UE) et **disponibilité (SLA)**.",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Virtualisation et Cloud computing (IaaS, PaaS, SaaS)).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Ne pas confondre SaaS (l'utilisateur consomme le logiciel fini) et IaaS (la DSI administre elle-même ses machines virtuelles)."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Comparer architectures centralisées, client-serveur (2-tiers) et multi-niveaux (3-tiers)",
+              "Expliquer le fonctionnement des réseaux informatiques (LAN, WAN, TCP/IP, DNS, pare-feu, VPN)",
+              "Distinguer les modèles de services Cloud (IaaS, PaaS, SaaS) et les modes de déploiement (public, privé, hybride)",
+              "Évaluer les bénéfices et risques (réversibilité, localisation, dépendance) de la migration vers le Cloud"
+            ],
+            "common_pitfalls": [
+              "Réduire le SI à la seule informatique (le SI comprend aussi les ressources humaines, les données et les procédures).",
+              "Oublier de relier les choix technologiques (Cloud, PGI, API) aux besoins métiers, aux coûts (TCO) et à la sécurité."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Comparer architectures centralisées, client-serveur (2-tiers) et multi-niveaux (3-tiers)",
+              "Expliquer le fonctionnement des réseaux informatiques (LAN, WAN, TCP/IP, DNS, pare-feu, VPN)",
+              "Distinguer les modèles de services Cloud (IaaS, PaaS, SaaS) et les modes de déploiement (public, privé, hybride)",
+              "Évaluer les bénéfices et risques (réversibilité, localisation, dépendance) de la migration vers le Cloud"
+            ],
+            "exam_tips": [
+              "Structurer toute réponse d'analyse SI en : contexte métier -> diagnostic/risques -> solution technique et organisationnelle -> indicateurs de suivi."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p01-c02",
+            "title": "Quiz de validation — Architecture technologique, réseaux et Cloud computing",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p01-c02-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Modèle SaaS",
+                "prompt": "Quel modèle Cloud permet d'utiliser un logiciel de paie via un simple navigateur web sans gérer ni serveurs ni mises à jour ?",
+                "choices": [
+                  "A. IaaS",
+                  "B. PaaS",
+                  "C. SaaS",
+                  "D. LAN"
+                ],
+                "answer": "C",
+                "explanation_correct": "En SaaS, l'éditeur gère l'infrastructure, le système et le logiciel.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "B": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Architecture 3-tiers",
+                "prompt": "Dans une architecture 3-tiers, les trois couches sont : présentation, logique métier et données.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Cette séparation facilite la maintenance, la sécurité et la montée en charge.",
+                "distractor_explanations": {
+                  "Faux": "Cette séparation facilite la maintenance, la sécurité et la montée en charge."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Rôle du DNS",
+                "prompt": "À quoi sert le protocole DNS sur un réseau ?",
+                "choices": [
+                  "A. Chiffrer les mots de passe",
+                  "B. Traduire un nom de domaine lisible en adresse IP numérique",
+                  "C. Sauvegarder les bases SQL",
+                  "D. Remplacer un pare-feu"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le Domain Name System joue le rôle d'annuaire entre noms de domaine et adresses IP.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Risque Cloud",
+                "prompt": "Quelle clause contractuelle protège l'entreprise contre la perte ou le blocage de ses données en cas de changement de fournisseur Cloud ?",
+                "choices": [
+                  "A. La clause de non-concurrence",
+                  "B. La clause de réversibilité",
+                  "C. La clause de réserve de propriété",
+                  "D. La clause pénale de retard"
+                ],
+                "answer": "B",
+                "explanation_correct": "La réversibilité organise la restitution des données dans un format standard exploitable.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "CAPEX vs OPEX",
+                "prompt": "Le passage d'une infrastructure interne (On-Premise) au Cloud SaaS transforme généralement des dépenses d'investissement (CAPEX) en charges d'exploitation (OPEX).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "L'abonnement mensuel remplace l'achat de serveurs et de licences perpétuelles.",
+                "distractor_explanations": {
+                  "Faux": "L'abonnement mensuel remplace l'achat de serveurs et de licences perpétuelles."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Coût SaaS sur 3 ans",
+                "prompt": "Une PME souscrit un PGI SaaS pour 25 utilisateurs à 35 € HT/mois par utilisateur. Calculer le coût total sur 3 ans (en € HT).",
+                "formula_config": {
+                  "formula": "25 * 35 * 36",
+                  "variables": {},
+                  "tolerance": 0.5,
+                  "unit": "€"
+                },
+                "answer": 31500.0,
+                "explanation_correct": "25 × 35 × 36 mois = 31 500 € HT."
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Réseau local vs étendu",
+                "prompt": "Le réseau informatique reliant uniquement les postes situés dans les locaux d'un même bâtiment est un :",
+                "choices": [
+                  "A. WAN",
+                  "B. LAN",
+                  "C. VPN",
+                  "D. SaaS"
+                ],
+                "answer": "B",
+                "explanation_correct": "LAN = Local Area Network (réseau local).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Virtualisation",
+                "prompt": "Quel est le principal avantage de la virtualisation des serveurs ?",
+                "choices": [
+                  "A. Supprimer le besoin de sauvegarde",
+                  "B. Mutualiser le matériel physique et faciliter la reprise d'activité",
+                  "C. Éliminer le besoin de réseau",
+                  "D. Remplacer les logiciels métiers"
+                ],
+                "answer": "B",
+                "explanation_correct": "La virtualisation améliore le taux d'utilisation du matériel et simplifie les sauvegardes/reprises.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "VPN",
+                "prompt": "Un VPN permet de sécuriser les communications d'un salarié en télétravail en créant un tunnel chiffré sur Internet.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Le chiffrement empêche l'interception des flux transitant sur un réseau public.",
+                "distractor_explanations": {
+                  "Faux": "Le chiffrement empêche l'interception des flux transitant sur un réseau public."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c02-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Modèles Cloud",
+                "prompt": "Associer chaque besoin au modèle Cloud adapté (IaaS, PaaS ou SaaS).",
+                "table_config": {
+                  "title": "Choix du modèle Cloud",
+                  "columns": [
+                    "Besoin de l'entreprise",
+                    "Modèle Cloud"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Louer des serveurs virtuels et du stockage brut",
+                      "editable": true,
+                      "expected": "IaaS"
+                    },
+                    {
+                      "label": "Disposer d'un environnement prêt pour développer ses apps",
+                      "editable": true,
+                      "expected": "PaaS"
+                    },
+                    {
+                      "label": "Utiliser un logiciel de comptabilité en ligne par abonnement",
+                      "editable": true,
+                      "expected": "SaaS"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "IaaS",
+                  "row_1": "PaaS",
+                  "row_2": "SaaS"
+                },
+                "explanation_correct": "IaaS = Infrastructure, PaaS = Plateforme, SaaS = Logiciel fini."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p01-c02-g",
+              "title": "Choix IaaS / PaaS / SaaS",
+              "enonce": "Un cabinet d'expertise comptable de 15 collaborateurs sans informaticien interne souhaite renouveler son outil de production comptable. Quel modèle Cloud recommander ?",
+              "expected_method": "Comparer les compétences requises et le niveau de maintenance de chaque modèle.",
+              "detailed_correction": "Le SaaS est le plus adapté : aucune administration de serveur, mises à jour réglementaires automatiques (PCG 2025, facturation électronique), accès nomade sécurisé et coût prévisible par utilisateur."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p01-c02-e",
+              "title": "Clause de réversibilité",
+              "enonce": "Pourquoi la clause de réversibilité est-elle indispensable dans un contrat SaaS ?",
+              "expected_method": "Analyser le risque de dépendance vis-à-vis de l'éditeur (vendor lock-in).",
+              "detailed_correction": "Elle garantit à l'entreprise de pouvoir récupérer l'intégralité de ses données (FEC, pièces justificatives, historiques) dans un format ouvert exploitable en cas de changement d'éditeur ou de défaillance."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p01-c02-t",
+              "title": "Comparaison coût On-Premise vs SaaS sur 3 ans",
+              "enonce": "Solution On-Premise : serveur + licence = 24 000 € + maintenance 3 000 €/an. Solution SaaS : 20 utilisateurs × 40 €/mois. Comparer le TCO sur 3 ans.",
+              "questions": [
+                "Additionner tous les coûts directs sur 36 mois."
+              ],
+              "detailed_correction": "On-Premise = 24 000 + 9 000 = 33 000 €. SaaS = 20 × 40 × 36 = 28 800 €. Le SaaS est moins coûteux de 4 200 € sur 3 ans et évite la sortie initiale de trésorerie (CAPEX)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p01-c03",
+          "code": "Chapitre 3",
+          "title": "Architecture applicative, PGI/ERP et urbanisation du SI",
+          "order": 3,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 1, Chapitre 3",
+          "introduction": {
+            "position_dans_ue": "Partie 1 / Chapitre 3 — Progiciels de gestion intégrés (PGI/ERP), base de données unique, intégration applicative (EAI, ESB, API), urbanisation du SI et licences logicielles.",
+            "objectives": [
+              "Définir les caractéristiques clés d'un PGI/ERP (unicité de la base, modularité, temps réel, traçabilité)",
+              "Comparer approche PGI intégré vs approche Best-of-Breed (interopérabilité par API/EAI)",
+              "Expliquer les principes de l'urbanisation du SI (cartographie en zones, quartiers, îlots)",
+              "Distinguer logiciels propriétaires, progiciels paramétrables et logiciels libres (Open Source)"
+            ],
+            "prerequisites": [
+              "Notions de base sur l'organisation de l'entreprise et l'environnement numérique."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre fonde l'analyse des dossiers d'architecture, de gouvernance et de dématérialisation de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Le PGI / ERP : cœur du système d'information de gestion",
+              "2. Urbanisation du SI, Best-of-Breed et intégration (API / EAI)"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "pgi-erp-dcg-ue08",
+              "term": "PGI / ERP",
+              "simple_definition": "Progiciel de Gestion Intégré combinant plusieurs modules métiers autour d'une base de données unique pour garantir saisie unique et cohérence en temps réel.",
+              "dcg_definition": "Progiciel de Gestion Intégré combinant plusieurs modules métiers autour d'une base de données unique pour garantir saisie unique et cohérence en temps réel.",
+              "example": "SAP, Microsoft Dynamics 365, Sage X3, Odoo.",
+              "confusion_a_eviter": "Ne pas confondre avec une simple suite de logiciels indépendants échangés par exports CSV."
+            },
+            {
+              "slug": "urbanisation-si-dcg-ue08",
+              "term": "Urbanisation du SI",
+              "simple_definition": "Démarche d'architecture visant à structurer le SI en blocs modulaires indépendants pour améliorer son agilité et sa pérennité.",
+              "dcg_definition": "Démarche d'architecture visant à structurer le SI en blocs modulaires indépendants pour améliorer son agilité et sa pérennité.",
+              "example": "Remplacer des interfaces point-à-point par un socle d'API normalisées.",
+              "confusion_a_eviter": "L'urbanisation concerne l'alignement métiers-applications, pas uniquement le réseau."
+            },
+            {
+              "slug": "best-of-breed-dcg-ue08",
+              "term": "Approche Best-of-Breed",
+              "simple_definition": "Stratégie consistant à sélectionner le meilleur progiciel spécialisé pour chaque métier et à les interconnecter (via API ou EAI) plutôt qu'un ERP unique.",
+              "dcg_definition": "Stratégie consistant à sélectionner le meilleur progiciel spécialisé pour chaque métier et à les interconnecter (via API ou EAI) plutôt qu'un ERP unique.",
+              "example": "Associer un CRM spécialisé, un logiciel de paie dédié et un outil comptable.",
+              "confusion_a_eviter": "Exige une forte maîtrise de l'interopérabilité et des référentiels communs (MDM)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Le PGI / ERP : cœur du système d'information de gestion",
+                "level": "Licence DCG → Examen",
+                "explanation": "Un **Progiciel de Gestion Intégré (PGI / ERP)** couvre les principaux processus de l'entreprise (achats, ventes, stocks, production, comptabilité, paie, RH) autour d'une **base de données unique et partagée** :\n- **Saisie unique** de l'information (ex. la validation d'une facture de vente met à jour automatiquement les stocks, le compte client et le journal des ventes).\n- **Cohérence et temps réel** : fin des doubles saisies et des écarts entre services.\n- **Traçabilité et contrôle interne** : gestion fine des droits utilisateurs, journalisation des actions (piste d'audit).\n\nLimites : coût d'acquisition et d'intégration élevé, projet long nécessitant une forte **conduite du changement**, et risque de rigidité si l'entreprise multiplie les **développements spécifiques** (qui compliquent les futures montées de version).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Le PGI / ERP : cœur du système d'information de gestion).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Ne pas confondre l'outil informatique (matériel/logiciel) avec le système d'information global qui inclut aussi les acteurs et les processus."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Urbanisation du SI, Best-of-Breed et intégration (API / EAI)",
+                "level": "Licence DCG → Examen",
+                "explanation": "Face au « plat de spaghettis » applicatif (applications silotées reliées par des interfaces point-à-point fragiles), l'**urbanisation du SI** applique la métaphore de la ville : découpage en **zones, quartiers et îlots** faiblement couplés.\n\nPlutôt qu'un PGI monolithique unique, certaines entreprises optent pour une approche **Best-of-Breed** (choisir le meilleur logiciel spécialisé par métier : CRM Salesforce, paie Silae, comptabilité Sage) reliés par :\n- **EAI / ESB** (bus d'entreprise centralisant les échanges) ;\n- **API REST** (interfaces de programmation standardisées permettant des échanges fluides en temps réel).\n\nOn distingue enfin les **logiciels propriétaires** (code source fermé, licence payante) des **logiciels libres / Open Source** (code ouvert, ex. Odoo Community, PostgreSQL — gratuits en licence mais générant tout de même des coûts d'intégration et de maintenance dans le TCO).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Urbanisation du SI, Best-of-Breed et intégration (API / EAI)).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Un logiciel Open Source n'est pas « gratuit » en coût total de possession (TCO) : il faut budgéter l'hébergement, le paramétrage, la formation et la maintenance."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Définir les caractéristiques clés d'un PGI/ERP (unicité de la base, modularité, temps réel, traçabilité)",
+              "Comparer approche PGI intégré vs approche Best-of-Breed (interopérabilité par API/EAI)",
+              "Expliquer les principes de l'urbanisation du SI (cartographie en zones, quartiers, îlots)",
+              "Distinguer logiciels propriétaires, progiciels paramétrables et logiciels libres (Open Source)"
+            ],
+            "common_pitfalls": [
+              "Réduire le SI à la seule informatique (le SI comprend aussi les ressources humaines, les données et les procédures).",
+              "Oublier de relier les choix technologiques (Cloud, PGI, API) aux besoins métiers, aux coûts (TCO) et à la sécurité."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Définir les caractéristiques clés d'un PGI/ERP (unicité de la base, modularité, temps réel, traçabilité)",
+              "Comparer approche PGI intégré vs approche Best-of-Breed (interopérabilité par API/EAI)",
+              "Expliquer les principes de l'urbanisation du SI (cartographie en zones, quartiers, îlots)",
+              "Distinguer logiciels propriétaires, progiciels paramétrables et logiciels libres (Open Source)"
+            ],
+            "exam_tips": [
+              "Structurer toute réponse d'analyse SI en : contexte métier -> diagnostic/risques -> solution technique et organisationnelle -> indicateurs de suivi."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p01-c03",
+            "title": "Quiz de validation — Architecture applicative, PGI/ERP et urbanisation du SI",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p01-c03-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Principe fondamental du PGI",
+                "prompt": "Quelle caractéristique technique définit un véritable PGI (ERP) ?",
+                "choices": [
+                  "A. L'utilisation d'un tableur partagé",
+                  "B. L'unicité de la base de données partagée par les modules métiers",
+                  "C. L'obligation d'être hébergé en interne",
+                  "D. L'absence de contrôle des accès"
+                ],
+                "answer": "B",
+                "explanation_correct": "La base de données unique élimine la redondance et assure la mise à jour en temps réel.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Logiciel Open Source et TCO",
+                "prompt": "Le coût total de possession (TCO) d'un logiciel Open Source est toujours égal à zéro.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "La licence est gratuite mais l'intégration, la formation, l'hébergement et la maintenance ont un coût.",
+                "distractor_explanations": {
+                  "Vrai": "La licence est gratuite mais l'intégration, la formation, l'hébergement et la maintenance ont un coût."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Développements spécifiques",
+                "prompt": "Quel est le principal risque lié à la multiplication des développements spécifiques dans un PGI ?",
+                "choices": [
+                  "A. Améliorer trop vite la productivité",
+                  "B. Compliquer et renchérir les montées de version ultérieures de l'éditeur",
+                  "C. Supprimer la base de données",
+                  "D. Empêcher l'accès au Cloud"
+                ],
+                "answer": "B",
+                "explanation_correct": "Les développements spécifiques doivent être recodés ou retestés à chaque mise à jour majeure.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Approche Best-of-Breed",
+                "prompt": "Choisir le meilleur logiciel spécialisé pour chaque fonction (paie, CRM, comptabilité) puis les connecter via API relève d'une stratégie :",
+                "choices": [
+                  "A. Monolithique",
+                  "B. Best-of-Breed",
+                  "C. Client lourd",
+                  "D. D'archivage légal"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le Best-of-Breed privilégie la performance fonctionnelle par métier au prix d'une intégration maîtrisée.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Urbanisation du SI",
+                "prompt": "L'urbanisation du SI vise à réduire le couplage rigide entre applications afin de rendre le SI plus agile face aux évolutions métiers.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Elle évite les architectures 'plat de spaghettis' difficiles à faire évoluer.",
+                "distractor_explanations": {
+                  "Faux": "Elle évite les architectures 'plat de spaghettis' difficiles à faire évoluer."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Intégration applicative",
+                "prompt": "Quel mécanisme moderne permet à deux applications SaaS d'échanger des données en temps réel de façon normalisée ?",
+                "choices": [
+                  "A. Un envoi postal",
+                  "B. Une API (Application Programming Interface)",
+                  "C. Une disquette",
+                  "D. Une saisie manuelle double"
+                ],
+                "answer": "B",
+                "explanation_correct": "Les API REST/JSON sont le standard d'interconnexion temps réel.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Calcul du TCO d'un PGI",
+                "prompt": "Licences initiales = 30 k€, Intégration/formation = 25 k€, Maintenance annuelle = 8 k€/an sur 5 ans. Calculer le TCO sur 5 ans (en k€).",
+                "formula_config": {
+                  "formula": "30 + 25 + 8 * 5",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "k€"
+                },
+                "answer": 95.0,
+                "explanation_correct": "30 + 25 + 40 = 95 k€."
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Saisie unique en PGI",
+                "prompt": "Dans un PGI, la validation d'une facture de vente peut générer automatiquement l'écriture comptable correspondante.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "L'intégration comptable automatique est l'un des gains majeurs d'un PGI.",
+                "distractor_explanations": {
+                  "Faux": "L'intégration comptable automatique est l'un des gains majeurs d'un PGI."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Architecture point-à-point",
+                "prompt": "Pour interconnecter 6 applications deux à deux sans bus d'échange (EAI), combien d'interfaces bidirectionnelles faut-il créer ? (n*(n-1)/2)",
+                "choices": [
+                  "A. 6",
+                  "B. 12",
+                  "C. 15",
+                  "D. 30"
+                ],
+                "answer": "C",
+                "explanation_correct": "6 × 5 / 2 = 15 interfaces, contre seulement 6 connexions avec un bus EAI/ESB.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "B": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c03-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "PGI vs Best-of-Breed",
+                "prompt": "Associer chaque caractéristique à l'approche correspondante (PGI intégré ou Best-of-Breed).",
+                "table_config": {
+                  "title": "Choix d'architecture applicative",
+                  "columns": [
+                    "Caractéristique",
+                    "Approche"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Base de données unique et native",
+                      "editable": true,
+                      "expected": "PGI intégré"
+                    },
+                    {
+                      "label": "Meilleur outil spécialisé par métier connecté par API",
+                      "editable": true,
+                      "expected": "Best-of-Breed"
+                    },
+                    {
+                      "label": "Fournisseur éditeur unique",
+                      "editable": true,
+                      "expected": "PGI intégré"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "PGI intégré",
+                  "row_1": "Best-of-Breed",
+                  "row_2": "PGI intégré"
+                },
+                "explanation_correct": "Le choix dépend de la taille, de la maturité IT et de la spécificité des métiers."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p01-c03-g",
+              "title": "Paramétrage vs développement spécifique",
+              "enonce": "Lors du déploiement d'un PGI, un service commercial réclame un développement spécifique lourd pour conserver son ancien écran de saisie. Que conseiller ?",
+              "expected_method": "Analyser l'impact sur le coût, les délais et les futures mises à jour.",
+              "detailed_correction": "Privilégier le paramétrage standard du PGI et adapter légèrement la procédure métier : les développements spécifiques alourdissent le coût initial et bloquent ou renchérissent chaque montée de version."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p01-c03-e",
+              "title": "PGI unique vs Best-of-Breed",
+              "enonce": "Comparer les avantages et limites d'un PGI intégré par rapport à une architecture Best-of-Breed pour une ETI industrielle.",
+              "expected_method": "Opposer unicité de la base de données et richesse fonctionnelle spécialisée.",
+              "detailed_correction": "PGI : cohérence native, fournisseur unique, mais parfois moins pointu sur un métier spécifique. Best-of-Breed : excellence fonctionnelle par métier, mais coûts d'interfaçage (API) et gouvernance multi-éditeurs plus complexe."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p01-c03-t",
+              "title": "TCO d'un ERP Open Source",
+              "enonce": "Un dirigeant affirme qu'un ERP Open Source (licence 0 €) ne coûtera rien. Quels postes de coûts devez-vous intégrer dans le TCO ?",
+              "questions": [
+                "Recenser les coûts cachés d'un projet SI."
+              ],
+              "detailed_correction": "Hébergement/infrastructure, intégration et paramétrage par un prestataire, reprise des données, formation des utilisateurs, maintenance évolutive et support technique."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p01-c04",
+          "code": "Chapitre 4",
+          "title": "Gouvernance, alignement stratégique et acteurs du SI",
+          "order": 4,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 1, Chapitre 4",
+          "introduction": {
+            "position_dans_ue": "Partie 1 / Chapitre 4 — Alignement stratégique (Henderson & Venkatraman), schéma directeur SI, rôles MOA/MOE/AMOA, infogérance, SLA et référentiels de gouvernance (ITIL, COBIT).",
+            "objectives": [
+              "Expliquer le modèle d'alignement stratégique du SI (Henderson & Venkatraman)",
+              "Distinguer les rôles et responsabilités de la MOA, de la MOE et de l'AMOA dans un projet SI",
+              "Maîtriser les enjeux de l'externalisation / infogérance et les indicateurs de contrat de service (SLA)",
+              "Identifier l'apport des référentiels de gouvernance et de gestion des services (COBIT, ITIL)"
+            ],
+            "prerequisites": [
+              "Notions de base sur l'organisation de l'entreprise et l'environnement numérique."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre fonde l'analyse des dossiers d'architecture, de gouvernance et de dématérialisation de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Alignement stratégique et gouvernance du SI",
+              "2. Acteurs des projets SI (MOA/MOE) et infogérance (SLA)"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "moa-moe-dcg-ue08",
+              "term": "MOA / MOE",
+              "simple_definition": "Séparation des rôles dans un projet SI : la Maîtrise d'Ouvrage (métiers) définit le besoin et valide ; la Maîtrise d'Œuvre (IT) conçoit et réalise la solution.",
+              "dcg_definition": "Séparation des rôles dans un projet SI : la Maîtrise d'Ouvrage (métiers) définit le besoin et valide ; la Maîtrise d'Œuvre (IT) conçoit et réalise la solution.",
+              "example": "Le DAF (MOA) rédige le cahier des charges ; l'intégrateur PGI (MOE) paramètre le logiciel.",
+              "confusion_a_eviter": "En cas de dérive du projet, la responsabilité finale du besoin appartient toujours à la MOA."
+            },
+            {
+              "slug": "sla-dcg-ue08",
+              "term": "SLA (Service Level Agreement)",
+              "simple_definition": "Contrat de niveau de service fixant des engagements chiffrés de performance et de disponibilité (taux de disponibilité, GTI, GTR) d'un prestataire informatique.",
+              "dcg_definition": "Contrat de niveau de service fixant des engagements chiffrés de performance et de disponibilité (taux de disponibilité, GTI, GTR) d'un prestataire informatique.",
+              "example": "Disponibilité garantie de 99,9 % avec GTR maximale de 4 heures.",
+              "confusion_a_eviter": "Ne pas confondre GTI (prise en charge de l'incident) et GTR (résolution complète du service)."
+            },
+            {
+              "slug": "itil-cobit-dcg-ue08",
+              "term": "ITIL & COBIT",
+              "simple_definition": "Référentiels internationaux : ITIL encadre la gestion opérationnelle des services IT (incidents, changements) ; COBIT encadre la gouvernance globale et l'audit du SI.",
+              "dcg_definition": "Référentiels internationaux : ITIL encadre la gestion opérationnelle des services IT (incidents, changements) ; COBIT encadre la gouvernance globale et l'audit du SI.",
+              "example": "Mise en place d'un service desk ITIL pour traiter les tickets utilisateurs.",
+              "confusion_a_eviter": "ITIL est orienté gestion des services, COBIT est orienté gouvernance et contrôle."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Alignement stratégique et gouvernance du SI",
+                "level": "Licence DCG → Examen",
+                "explanation": "La **gouvernance du SI** garantit que les investissements informatiques créent de la valeur pour l'entreprise tout en maîtrisant les risques. Le modèle d'**alignement stratégique de Henderson et Venkatraman (SAM)** croise quatre domaines : stratégie d'entreprise, stratégie SI, organisation/processus métiers et infrastructure SI.\n\nLe **Schéma Directeur du SI (SDSI)** décline la stratégie globale en feuille de route SI sur 3 à 5 ans (portefeuille de projets, budget, priorités). Deux référentiels majeurs encadrent la gouvernance :\n- **COBIT** : gouvernance globale, alignement stratégique, maîtrise des risques et audit du SI.\n- **ITIL** : bonnes pratiques de gestion des services informatiques au quotidien (centre de services / Helpdesk, gestion des incidents, gestion des changements).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Alignement stratégique et gouvernance du SI).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Ne pas confondre l'outil informatique (matériel/logiciel) avec le système d'information global qui inclut aussi les acteurs et les processus."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Acteurs des projets SI (MOA/MOE) et infogérance (SLA)",
+                "level": "Licence DCG → Examen",
+                "explanation": "Tout projet SI sépare clairement deux responsabilités :\n- **Maîtrise d'ouvrage (MOA)** : représente les directions métiers (ex. DAF, DRH) ; elle définit le **quoi** (expression des besoins, cahier des charges fonctionnel, budget, recette fonctionnelle et conduite du changement).\n- **Maîtrise d'œuvre (MOE)** : représente la DSI ou un prestataire ESN ; elle réalise le **comment** (architecture technique, développement/paramétrage, tests techniques, mise en production).\n- **Assistance à maîtrise d'ouvrage (AMOA)** : cabinet conseil aidant la MOA à formaliser ses besoins et piloter le prestataire.\n\nLorsqu'une entreprise confie l'exploitation ou la maintenance de son SI à un prestataire (**infogérance**, **TMA** — Tierce Maintenance Applicative), elle contractualise des engagements mesurables dans un **SLA (Service Level Agreement)** : taux de disponibilité (ex. 99,9 %), **GTI** (Garantie de Temps d'Intervention) et **GTR** (Garantie de Temps de Rétablissement), assortis de pénalités en cas de non-respect.",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Acteurs des projets SI (MOA/MOE) et infogérance (SLA)).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "La MOA ne code pas (elle exprime le besoin et valide la recette métier) ; la MOE ne décide pas de la stratégie métier (elle conçoit et livre la solution technique)."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Expliquer le modèle d'alignement stratégique du SI (Henderson & Venkatraman)",
+              "Distinguer les rôles et responsabilités de la MOA, de la MOE et de l'AMOA dans un projet SI",
+              "Maîtriser les enjeux de l'externalisation / infogérance et les indicateurs de contrat de service (SLA)",
+              "Identifier l'apport des référentiels de gouvernance et de gestion des services (COBIT, ITIL)"
+            ],
+            "common_pitfalls": [
+              "Réduire le SI à la seule informatique (le SI comprend aussi les ressources humaines, les données et les procédures).",
+              "Oublier de relier les choix technologiques (Cloud, PGI, API) aux besoins métiers, aux coûts (TCO) et à la sécurité."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Expliquer le modèle d'alignement stratégique du SI (Henderson & Venkatraman)",
+              "Distinguer les rôles et responsabilités de la MOA, de la MOE et de l'AMOA dans un projet SI",
+              "Maîtriser les enjeux de l'externalisation / infogérance et les indicateurs de contrat de service (SLA)",
+              "Identifier l'apport des référentiels de gouvernance et de gestion des services (COBIT, ITIL)"
+            ],
+            "exam_tips": [
+              "Structurer toute réponse d'analyse SI en : contexte métier -> diagnostic/risques -> solution technique et organisationnelle -> indicateurs de suivi."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p01-c04",
+            "title": "Quiz de validation — Gouvernance, alignement stratégique et acteurs du SI",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p01-c04-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Rôle de la MOA",
+                "prompt": "Dans un projet SI, qui est responsable de la définition des besoins métiers et de la validation (recette) fonctionnelle ?",
+                "choices": [
+                  "A. La MOE (Maîtrise d'œuvre)",
+                  "B. La MOA (Maîtrise d'ouvrage)",
+                  "C. L'hébergeur réseau",
+                  "D. Le fournisseur matériel"
+                ],
+                "answer": "B",
+                "explanation_correct": "La MOA représente les utilisateurs métiers (commanditaire du projet).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "GTI vs GTR",
+                "prompt": "La GTI (Garantie de Temps d'Intervention) garantit la remise en service complète du système dans le délai imparti.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "La GTI garantit seulement la prise en charge ; c'est la GTR (Garantie de Temps de Rétablissement) qui garantit le retour à la normale.",
+                "distractor_explanations": {
+                  "Vrai": "La GTI garantit seulement la prise en charge ; c'est la GTR (Garantie de Temps de Rétablissement) qui garantit le retour à la normale."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Référentiel ITIL",
+                "prompt": "Quel référentiel de bonnes pratiques est spécifiquement dédié à la gestion des services informatiques (incidents, problèmes, changements) ?",
+                "choices": [
+                  "A. PCG",
+                  "B. ITIL",
+                  "C. IFRS",
+                  "D. COSO"
+                ],
+                "answer": "B",
+                "explanation_correct": "ITIL (Information Technology Infrastructure Library) est le standard mondial de gestion des services IT.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Modèle d'alignement stratégique",
+                "prompt": "Quels auteurs ont formalisé le modèle de référence de l'alignement stratégique du SI (SAM) ?",
+                "choices": [
+                  "A. Modigliani et Miller",
+                  "B. Henderson et Venkatraman",
+                  "C. Keynes et Ricardo",
+                  "D. Walras et Pareto"
+                ],
+                "answer": "B",
+                "explanation_correct": "Henderson et Venkatraman (1993) ont conçu le Strategic Alignment Model.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Temps d'indisponibilité SLA",
+                "prompt": "Un contrat SLA garantit une disponibilité de 99,9 % sur une année de 8 760 heures. Calculer la durée maximale d'indisponibilité autorisée par an (en heures).",
+                "formula_config": {
+                  "formula": "8760 * (1 - 0.999)",
+                  "variables": {},
+                  "tolerance": 0.05,
+                  "unit": "heures"
+                },
+                "answer": 8.76,
+                "explanation_correct": "8 760 × 0,001 = 8,76 heures par an."
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Schéma directeur SI",
+                "prompt": "Le schéma directeur du SI (SDSI) traduit la stratégie de l'entreprise en plan d'évolution pluriannuel du SI.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Il assure la cohérence entre priorités métiers, budgets et projets SI sur 3 à 5 ans.",
+                "distractor_explanations": {
+                  "Faux": "Il assure la cohérence entre priorités métiers, budgets et projets SI sur 3 à 5 ans."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Rôle de l'AMOA",
+                "prompt": "Quel est le rôle d'un consultant AMOA (Assistance à Maîtrise d'Ouvrage) ?",
+                "choices": [
+                  "A. Développer le code source du logiciel",
+                  "B. Accompagner les métiers (MOA) dans l'expression des besoins et le pilotage du projet",
+                  "C. Remplacer le commissaire aux comptes",
+                  "D. Vendre des serveurs"
+                ],
+                "answer": "B",
+                "explanation_correct": "L'AMOA joue un rôle d'interface et de conseil auprès de la MOA.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "TMA",
+                "prompt": "Que signifie le sigle TMA dans les contrats informatiques ?",
+                "choices": [
+                  "A. Taux Moyen d'Amortissement",
+                  "B. Tierce Maintenance Applicative",
+                  "C. Tableau de Management Analytique",
+                  "D. Transfert de Masse Automatisé"
+                ],
+                "answer": "B",
+                "explanation_correct": "La TMA consiste à confier la maintenance corrective et évolutive d'une application à un prestataire externe.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "COBIT",
+                "prompt": "Le référentiel COBIT est orienté vers la gouvernance globale, l'alignement stratégique et l'audit du SI.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "COBIT (édité par l'ISACA) relie gouvernance d'entreprise et contrôle du SI.",
+                "distractor_explanations": {
+                  "Faux": "COBIT (édité par l'ISACA) relie gouvernance d'entreprise et contrôle du SI."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c04-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Acteurs du projet SI",
+                "prompt": "Attribuer chaque mission à l'acteur compétent (MOA ou MOE).",
+                "table_config": {
+                  "title": "Répartition MOA / MOE",
+                  "columns": [
+                    "Mission",
+                    "Acteur"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Exprimer le besoin métier et fixer le budget",
+                      "editable": true,
+                      "expected": "MOA"
+                    },
+                    {
+                      "label": "Paramétrer le PGI et réaliser les tests techniques",
+                      "editable": true,
+                      "expected": "MOE"
+                    },
+                    {
+                      "label": "Prononcer la recette fonctionnelle définitive",
+                      "editable": true,
+                      "expected": "MOA"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "MOA",
+                  "row_1": "MOE",
+                  "row_2": "MOA"
+                },
+                "explanation_correct": "La clarté de la frontière MOA/MOE est un facteur clé de succès des projets SI."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p01-c04-g",
+              "title": "Répartition des rôles MOA / MOE",
+              "enonce": "Dans un projet de migration comptable, attribuer chaque tâche à la MOA ou à la MOE : (1) Rédiger le cahier des charges fonctionnel ; (2) Configurer les serveurs et les API ; (3) Valider la recette métier sur un jeu d'essai réel.",
+              "expected_method": "Rappeler : MOA = Quoi / Métiers ; MOE = Comment / Technique.",
+              "detailed_correction": "(1) MOA ; (2) MOE ; (3) MOA (avec support technique de la MOE)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p01-c04-e",
+              "title": "Calcul d'indisponibilité tolérée (SLA)",
+              "enonce": "Un hébergeur garantit un SLA de disponibilité de 99,5 % sur une année de 8 760 heures. Combien d'heures d'indisponibilité maximale cela représente-t-il par an ?",
+              "expected_method": "Calculer (1 - 0,995) × 8 760 heures.",
+              "detailed_correction": "0,005 × 8 760 = 43,8 heures d'indisponibilité maximale par an (soit près de 2 jours)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p01-c04-t",
+              "title": "Arbitrage internalisation vs infogérance",
+              "enonce": "Quels sont les deux avantages et les deux risques majeurs de l'infogérance pour une PME ?",
+              "questions": [
+                "Équilibrer gains économiques/expertise et risques de dépendance/sécurité."
+              ],
+              "detailed_correction": "Avantages : accès à une expertise pointue 24/7 et variabilisation des coûts. Risques : perte de maîtrise interne (savoir-faire), dépendance vis-à-vis du prestataire et exposition des données sensibles."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p01-c05",
+          "code": "Chapitre 5",
+          "title": "Échanges dématérialisés, interopérabilité et facturation électronique",
+          "order": 5,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 1, Chapitre 5",
+          "introduction": {
+            "position_dans_ue": "Partie 1 / Chapitre 5 — Formats d'échange (CSV, XML, JSON, XBRL), EDI/EDIFACT, réforme de la facturation électronique 2026-2027 (Factur-X, PA/PDP, PPF, e-invoicing/e-reporting) et Cas de synthèse Partie 1.",
+            "objectives": [
+              "Comparer les formats d'échange de données structurées (CSV, XML, JSON, XBRL)",
+              "Expliquer le fonctionnement de l'EDI et des échanges inter-entreprises",
+              "Maîtriser l'architecture et le calendrier de la facturation électronique obligatoire en France (2026-2027)",
+              "Conduire un diagnostic d'architecture et de dématérialisation SI (Cas de synthèse Partie 1)"
+            ],
+            "prerequisites": [
+              "Notions de base sur l'organisation de l'entreprise et l'environnement numérique."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre fonde l'analyse des dossiers d'architecture, de gouvernance et de dématérialisation de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Formats d'échange structurés et EDI",
+              "2. Réforme de la facturation électronique 2026-2027 et Cas de synthèse Partie 1"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "factur-x-dcg-ue08",
+              "term": "Factur-X",
+              "simple_definition": "Format hybride franco-allemand de facture électronique combinant un fichier PDF/A-3 lisible par l'humain et un fichier XML structuré intégré pour traitement automatique.",
+              "dcg_definition": "Format hybride franco-allemand de facture électronique combinant un fichier PDF/A-3 lisible par l'humain et un fichier XML structuré intégré pour traitement automatique.",
+              "example": "Facture B2B émise via une PDP et intégrée automatiquement dans le PGI comptable.",
+              "confusion_a_eviter": "Ne pas confondre avec un PDF simple (image non structurée) qui ne répond pas à la réforme 2026-2027."
+            },
+            {
+              "slug": "pdp-plateforme-agreee-dcg-ue08",
+              "term": "Plateforme de Dématérialisation Partenaire (PDP)",
+              "simple_definition": "Plateforme privée immatriculée par l'administration fiscale chargée d'émettre, contrôler, transmettre les factures électroniques (e-invoicing) et déclarer les données (e-reporting).",
+              "dcg_definition": "Plateforme privée immatriculée par l'administration fiscale chargée d'émettre, contrôler, transmettre les factures électroniques (e-invoicing) et déclarer les données (e-reporting).",
+              "example": "Opérateur agréé interconnecté au PGI d'une PME dès septembre 2026.",
+              "confusion_a_eviter": "Toutes les entreprises doivent recevoir via une plateforme agréée dès le 01/09/2026."
+            },
+            {
+              "slug": "xml-json-dcg-ue08",
+              "term": "XML vs JSON",
+              "simple_definition": "Formats textuels normalisés d'échange de données structurées : XML utilise des balises hiérarchiques validables (XSD), JSON utilise des paires clé-valeur légères pour les API web.",
+              "dcg_definition": "Formats textuels normalisés d'échange de données structurées : XML utilise des balises hiérarchiques validables (XSD), JSON utilise des paires clé-valeur légères pour les API web.",
+              "example": "XML pour Factur-X et SEPA ; JSON pour les API REST entre applications SaaS.",
+              "confusion_a_eviter": "Contrairement au CSV, XML et JSON gèrent nativement des structures arborescentes complexes."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Formats d'échange structurés et EDI",
+                "level": "Licence DCG → Examen",
+                "explanation": "L'**interopérabilité** est la capacité de systèmes hétérogènes à échanger et exploiter des données sans ressaisie. Elle s'appuie sur des formats standardisés :\n- **CSV** : texte tabulaire simple (séparateur `;` ou `,`), léger mais sans hiérarchie ni typage strict (utilisé pour le **FEC**).\n- **XML** : langage à balises hiérarchique et strictement validable par un schéma (**XSD**) — base de la **DSN**, de **Factur-X** et des flux bancaires **SEPA**.\n- **JSON** : format clé-valeur léger, standard des **API REST** web et mobiles.\n- **XBRL / iXBRL** : dialecte XML dédié au reporting financier et extra-financier (états ESEF des sociétés cotées, CSRD).\n\nL'**EDI (Échange de Données Informatisé)** automatise les échanges d'ordinateur à ordinateur (commandes, avis d'expédition, factures) selon des normes strictes (ex. **EDIFACT** dans la grande distribution).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Formats d'échange structurés et EDI).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Ne pas confondre l'outil informatique (matériel/logiciel) avec le système d'information global qui inclut aussi les acteurs et les processus."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Réforme de la facturation électronique 2026-2027 et Cas de synthèse Partie 1",
+                "level": "Licence DCG → Examen",
+                "explanation": "La réforme française de la **facturation électronique (e-invoicing)** et de la transmission des données de transaction (**e-reporting**, pour le B2C et l'international) s'applique obligatoirement selon le calendrier légal :\n- **1er septembre 2026** : obligation de **réception** pour **toutes** les entreprises assujetties à la TVA, et obligation d'**émission** pour les grandes entreprises et ETI.\n- **1er septembre 2027** : obligation d'**émission** pour les PME, TPE et micro-entreprises.\n\nL'architecture repose sur des **Plateformes de Dématérialisation Partenaires (PDP / Plateformes Agréées)** immatriculées par l'État et l'annuaire central du **Portail Public de Facturation (PPF)**. Les factures doivent respecter un des trois formats du socle : **UBL**, **CII** ou **Factur-X** (format hybride combinant un PDF/A-3 lisible par l'humain et un fichier XML structuré lisible par le PGI).\n\n**Cas de synthèse Partie 1 — Atelier Nova SAS** : PME de 56 salariés disposant de 4 logiciels non connectés (devis/factures, stocks sur tableur, comptabilité On-Premise vieillissante, paie externalisée). Diagnostic : ressaisies multiples, absence de piste d'audit fluide, non-conformité à l'échéance du 01/09/2026. Recommandation : déploiement d'un PGI SaaS modulaire (architecture 3-tiers, contrat avec SLA 99,9 % et clause de réversibilité), raccordement à une PDP agréée pour Factur-X, pilotage MOA (DAF) / MOE (intégrateur).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser la terminologie et les schémas d'architecture (Réforme de la facturation électronique 2026-2027 et Cas de synthèse Partie 1).",
+                  "Étape 2 : Justifier les choix techniques et organisationnels au regard des enjeux métiers de l'entreprise."
+                ],
+                "pitfalls": [
+                  "Un simple fichier PDF envoyé par e-mail n'est PAS une facture électronique au sens de la réforme 2026-2027 : il faut des données structurées (Factur-X, UBL ou CII) transitant par une plateforme agréée (PDP)."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Comparer les formats d'échange de données structurées (CSV, XML, JSON, XBRL)",
+              "Expliquer le fonctionnement de l'EDI et des échanges inter-entreprises",
+              "Maîtriser l'architecture et le calendrier de la facturation électronique obligatoire en France (2026-2027)",
+              "Conduire un diagnostic d'architecture et de dématérialisation SI (Cas de synthèse Partie 1)"
+            ],
+            "common_pitfalls": [
+              "Réduire le SI à la seule informatique (le SI comprend aussi les ressources humaines, les données et les procédures).",
+              "Oublier de relier les choix technologiques (Cloud, PGI, API) aux besoins métiers, aux coûts (TCO) et à la sécurité."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Comparer les formats d'échange de données structurées (CSV, XML, JSON, XBRL)",
+              "Expliquer le fonctionnement de l'EDI et des échanges inter-entreprises",
+              "Maîtriser l'architecture et le calendrier de la facturation électronique obligatoire en France (2026-2027)",
+              "Conduire un diagnostic d'architecture et de dématérialisation SI (Cas de synthèse Partie 1)"
+            ],
+            "exam_tips": [
+              "Structurer toute réponse d'analyse SI en : contexte métier -> diagnostic/risques -> solution technique et organisationnelle -> indicateurs de suivi."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p01-c05",
+            "title": "Quiz de validation — Échanges dématérialisés, interopérabilité et facturation électronique",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p01-c05-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Format Factur-X",
+                "prompt": "Qu'est-ce que le format Factur-X ?",
+                "choices": [
+                  "A. Un fichier Excel protégé par mot de passe",
+                  "B. Un format hybride combinant un PDF/A-3 lisible et un fichier XML structuré",
+                  "C. Une photo JPEG d'une facture papier",
+                  "D. Un protocole réseau sans fil"
+                ],
+                "answer": "B",
+                "explanation_correct": "Factur-X allie lisibilité humaine (PDF/A-3) et intégration automatique (XML).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "PDF par e-mail et réforme 2026",
+                "prompt": "Envoyer un simple fichier PDF par e-mail suffira à respecter l'obligation de facturation électronique B2B en 2026-2027.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Un PDF simple ne contient pas de données structurées et ne transite pas par une plateforme agréée (PDP).",
+                "distractor_explanations": {
+                  "Vrai": "Un PDF simple ne contient pas de données structurées et ne transite pas par une plateforme agréée (PDP)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Échéance réception 2026",
+                "prompt": "À compter du 1er septembre 2026, quelle obligation s'applique à TOUTES les entreprises assujetties à la TVA en France (y compris les PME/TPE) ?",
+                "choices": [
+                  "A. L'émission obligatoire en e-invoicing",
+                  "B. La réception obligatoire des factures électroniques via une plateforme agréée",
+                  "C. La suppression de la comptabilité générale",
+                  "D. Le passage obligatoire aux IFRS"
+                ],
+                "answer": "B",
+                "explanation_correct": "La réception est obligatoire pour toutes les entreprises dès le 01/09/2026 ; l'émission pour les PME/TPE intervient au 01/09/2027.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "E-reporting",
+                "prompt": "Quelles opérations relèvent du e-reporting (transmission de données de transaction) plutôt que du e-invoicing ?",
+                "choices": [
+                  "A. Les ventes B2B domestiques entre entreprises françaises",
+                  "B. Les ventes B2C (aux particuliers) et les opérations internationales",
+                  "C. Les écritures de paie",
+                  "D. Les amortissements comptables"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le e-invoicing couvre le B2B domestique ; le e-reporting couvre le B2C et l'international.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Format JSON",
+                "prompt": "Quel format textuel léger est le standard privilégié des API REST modernes ?",
+                "choices": [
+                  "A. JSON",
+                  "B. PDF",
+                  "C. EDIFACT",
+                  "D. JPEG"
+                ],
+                "answer": "A",
+                "explanation_correct": "JSON (JavaScript Object Notation) est léger, lisible et nativement géré par les applications web.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Format XBRL",
+                "prompt": "Le standard XBRL est un langage dérivé d'XML utilisé pour le reporting financier et extra-financier normalisé (ex. format ESEF).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "XBRL permet d'étiqueter chaque indicateur financier et CSRD pour une analyse automatisée.",
+                "distractor_explanations": {
+                  "Faux": "XBRL permet d'étiqueter chaque indicateur financier et CSRD pour une analyse automatisée."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Rôle du schéma XSD",
+                "prompt": "Dans un échange au format XML, à quoi sert un fichier XSD ?",
+                "choices": [
+                  "A. À compresser les images",
+                  "B. À vérifier automatiquement la conformité structurelle et le typage du document XML",
+                  "C. À chiffrer le disque dur",
+                  "D. À imprimer la facture"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le XSD (XML Schema Definition) définit la grammaire et les règles de validation d'un document XML.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des concepts et architectures des SIG (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Économie dématérialisation factures",
+                "prompt": "Une PME émet 3 000 factures/an. Coût papier = 9 €/facture ; coût Factur-X = 2,50 €/facture. Calculer l'économie annuelle (en €).",
+                "formula_config": {
+                  "formula": "3000 * (9 - 2.5)",
+                  "variables": {},
+                  "tolerance": 0.5,
+                  "unit": "€"
+                },
+                "answer": 19500.0,
+                "explanation_correct": "3 000 × 6,50 € = 19 500 € économisés par an."
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "EDI",
+                "prompt": "L'EDI (Échange de Données Informatisé) permet de transférer des documents commerciaux d'ordinateur à ordinateur sans ressaisie humaine.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Il repose sur des messages normalisés comme EDIFACT.",
+                "distractor_explanations": {
+                  "Faux": "Il repose sur des messages normalisés comme EDIFACT."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p01-c05-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Formats d'échange",
+                "prompt": "Associer chaque cas d'usage au format le plus adapté (CSV, JSON, Factur-X).",
+                "table_config": {
+                  "title": "Choix du format de données",
+                  "columns": [
+                    "Cas d'usage",
+                    "Format"
+                  ],
+                  "rows": [
+                    {
+                      "label": "API REST temps réel entre SaaS",
+                      "editable": true,
+                      "expected": "JSON"
+                    },
+                    {
+                      "label": "Facture électronique B2B hybride 2026",
+                      "editable": true,
+                      "expected": "Factur-X"
+                    },
+                    {
+                      "label": "Export tabulaire simple à plat (type FEC)",
+                      "editable": true,
+                      "expected": "CSV"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "JSON",
+                  "row_1": "Factur-X",
+                  "row_2": "CSV"
+                },
+                "explanation_correct": "Choisir le bon format garantit l'interopérabilité et la conformité réglementaire."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p01-c05-g",
+              "title": "Calendrier facturation électronique",
+              "enonce": "Une PME de 40 salariés vend à la fois à des entreprises françaises (B2B) et à des particuliers (B2C). Quelles sont ses obligations au 01/09/2026 puis au 01/09/2027 ?",
+              "expected_method": "Distinguer réception vs émission et e-invoicing vs e-reporting.",
+              "detailed_correction": "Au 01/09/2026 : obligation de RÉCEPTION des factures électroniques (choix d'une PDP). Au 01/09/2027 : obligation d'ÉMISSION en e-invoicing (B2B France) et de transmission en e-reporting (ventes B2C)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p01-c05-e",
+              "title": "Choix d'un format d'échange",
+              "enonce": "Justifier le choix entre CSV, XML et JSON pour : (1) un fichier d'écritures comptables (FEC) ; (2) une API temps réel entre un site e-commerce et un PGI ; (3) un fichier Factur-X.",
+              "expected_method": "Relier chaque usage aux forces du format.",
+              "detailed_correction": "(1) CSV (ou texte tabulé normé DGFiP, structure plate) ; (2) JSON (léger, natif pour les API REST) ; (3) XML intégré dans PDF/A-3 (Factur-X validé par schéma XSD)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p01-c05-t",
+              "title": "Synthèse d'urbanisation SI (Atelier Nova)",
+              "enonce": "Atelier Nova SAS cumule des ressaisies entre ventes, stocks et comptabilité. Présenter un plan de transformation en 3 étapes (architecture, acteurs, conformité 2026).",
+              "questions": [
+                "Mobiliser les concepts des 5 chapitres de la Partie 1."
+              ],
+              "detailed_correction": "1. Gouvernance : désigner le DAF comme MOA et recruter un intégrateur MOE avec cahier des charges. 2. Architecture : migrer vers un PGI SaaS (base unique, SLA 99,9 %, réversibilité). 3. Interopérabilité : raccorder une PDP agréée pour Factur-X avant le 01/09/2026."
+            }
+          }
+        }
+      ],
+      "cas_de_synthese": {
+        "slug": "synth-dcg-ue08-p01",
+        "title": "Cas de synthèse Partie 1 — Transformation du SI d'Atelier Nova SAS",
+        "context": "Atelier Nova SAS (56 salariés) utilise 4 outils cloisonnés (facturation, stocks sur tableur, compta On-Premise, paie externe) et doit se mettre en conformité avec la facturation électronique au 01/09/2026.",
+        "questions": [
+          "Diagnostiquer les dysfonctionnements du SI actuel à l'aide du modèle de Le Moigne et des qualités de l'information.",
+          "Proposer une architecture cible (PGI SaaS 3-tiers, SLA, clause de réversibilité, PDP Factur-X).",
+          "Définir la gouvernance du projet (rôles MOA, MOE, AMOA et conduite du changement)."
+        ],
+        "correction": "Remplacer les outils silotés par un PGI SaaS (base unique, 3-tiers, SLA 99,9 %, réversibilité) connecté à une PDP agréée Factur-X avant le 01/09/2026, piloté par le DAF (MOA) et un intégrateur (MOE)."
+      }
+    }
+  ]
+}

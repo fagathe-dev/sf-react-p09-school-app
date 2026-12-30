@@ -1,0 +1,1839 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "data-engineer"
+  ],
+  "module_slug": "mod-de-dataops-filrouge",
+  "module_code": "Module DE9",
+  "module_title": "DataOps, Sécurité & RGPD, IaC (Terraform), FinOps & Projet fil rouge Data Engineer",
+  "statut": "obligatoire",
+  "pole": "Data Engineering, DataOps & Portfolio",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 à 50 000 commandes/mois, CA annuel 18,0 M€, stack Docker + PostgreSQL + Parquet/DuckDB + dbt + Apache Airflow + GitHub Actions)",
+    "project_context": "Industrialisation complète, sécurisation RGPD, gouvernance, provisionnement Terraform et maîtrise FinOps de la plateforme analytique — jusqu'au **Projet fil rouge final Data Engineer** et sa soutenance *System Design*.",
+    "stakeholders": [
+      "Thomas Girard (Lead Data Engineer — Revue d'architecture ADR, pattern WAP et System Design)",
+      "Nadia Cherif (Ingénieure DevOps / SRE — Observabilité, error budgets, Terraform et IAM)",
+      "Sophie Laurent (Directrice Administrative et Financière — FinOps plateforme, coûts unitaires et audits)",
+      "Claire Moreau (Directrice E-commerce — SLA fraîcheur 08h00 et conformité marketing/RGPD)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-de-dataops-filrouge-c01",
+      "code": "Chapitre 1",
+      "title": "Observabilité data (5 piliers), `SLI`/`SLO`/`SLA`, *data lineage* & *data contracts*",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Data Quality Fundamentals (Barr Moses, Lior Gavish & Molly Vorwerck, O'Reilly, 2022), Data Contracts (Andrew Jones, O'Reilly, 2023), OpenLineage & Site Reliability Engineering (Google).",
+      "introduction": {
+        "position_dans_module": "Module DataOps & Fil Rouge DE / Chapitre 1 — Être prévenu par le Directeur Commercial à 09h15 que « le dashboard est vide » alors que tous vos DAGs Airflow sont **verts** est le cauchemar du Data Engineer (*silent data failure*). L'**observabilité data** et les ***data contracts*** permettent de détecter ces anomalies *avant* les métiers.",
+        "objectives": [
+          "Maîtriser les **5 piliers de l'observabilité data** (fraîcheur, volume, distribution, schéma, lignage).",
+          "Distinguer **`SLI`**, **`SLO`**, **`SLA`**, calculer un ***error budget*** mensuel et suivre **`MTTD`** / **`MTTR`**.",
+          "Exploiter le ***data lineage*** (OpenLineage / Marquez / dbt) pour mener une **analyse d'impact** *avant* un changement et un **diagnostic amont (*root cause*)** *après* un incident.",
+          "Formaliser un ***data contract*** YAML versionné entre équipe productrice (backend) et équipe consommatrice (data)."
+        ],
+        "prerequisites": [
+          "Modules `DE6` (`dbt test`, `source freshness`, *model contracts*) et `DE7` (Airflow alerting)."
+        ],
+        "utilite_pratique_et_metier": "Une détection d'anomalie simple par *z-score* sur le volume quotidien (ou via un outil comme Elementary, Soda ou Monte Carlo) repère immédiatement une chute de `45 000` à `32 000` lignes (`z = −5,2`), même quand aucun code Python n'a planté.",
+        "plan": [
+          "1. Les 5 piliers de l'observabilité data & détection des *silent failures*",
+          "2. Piloter la fiabilité : `SLI` / `SLO` / `SLA`, *error budget*, `MTTD` & `MTTR`",
+          "3. *Data lineage* (OpenLineage) & *data contracts* YAML entre équipes"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "observabilite-data-5-piliers",
+          "term": "Observabilité data : les 5 piliers",
+          "en": "The 5 Pillars of Data Observability",
+          "simple_definition": "Savoir à tout moment si vos données sont **fiables**, même quand tous les jobs sont verts, en surveillant 5 signaux : **Fraîcheur**, **Volume**, **Distribution**, **Schéma** et **Lignage**.",
+          "technical_definition": "Cadre popularisé par Barr Moses (*Data Quality Fundamentals*) : (1) **Fraîcheur (*Freshness*)** : la table a-t-elle été mise à jour dans la fenêtre attendue ? (2) **Volume** : le nombre de lignes est-il cohérent avec la tendance (ex. test *z-score* `|z| > 3`) ? (3) **Distribution** : les valeurs restent-elles plausibles (`%` nulls, moyenne, `min`/`max`, catégories inattendues) ? (4) **Schéma** : une colonne a-t-elle été ajoutée, supprimée ou retypée (*schema drift*) ? (5) **Lignage (*Lineage*)** : d'où vient la donnée et quels dashboards sont touchés ?",
+          "example": "Volume habituel : moyenne `45 000` lignes (`σ = 2 500`). Ce matin : `32 000` lignes → **`z = (32 000 − 45 000) / 2 500 = −5,2`** → alerte automatique immédiate !",
+          "confusion_a_eviter": "Confondre **monitoring** (vérifier des seuils connus : *« est-ce que le DAG a retourné exit 0 ? »*) et **observabilité** (comprendre *pourquoi* une anomalie inconnue est apparue et quel est son rayon d'impact grâce aux logs, métriques et *lineage*)."
+        },
+        {
+          "slug": "sli-slo-sla-error-budget",
+          "term": "`SLI`, `SLO`, `SLA`, *error budget*, `MTTD` & `MTTR`",
+          "en": "SLI/SLO/SLA, Error Budget, MTTD & MTTR",
+          "simple_definition": "Le ***SLI*** mesure la réalité (`99,7 %`), le ***SLO*** fixe la cible interne (`99,5 %`), le ***SLA*** formalise l'engagement avec le métier/client (`99,0 %`). L'***error budget*** (`100 % − SLO`) est la marge d'indisponibilité tolérée sur la période.",
+          "technical_definition": "Sur un mois de 30 jours (`43 200 min`), `SLO = 99,5 %` accorde un ***error budget* de `43 200 × 0,005 = 216,0 minutes`**. Tant qu'il reste du budget, l'équipe livre vite des nouveautés ; si le budget est épuisé, on priorise temporairement la stabilisation/dette. **`MTTD`** (*Mean Time To Detect*) = temps moyen entre l'apparition d'un incident et sa détection. **`MTTR`** (*Mean Time To Recovery*) = temps moyen entre la détection et le retour à la normale.",
+          "example": "Sur 3 pannes résolues en `25`, `40` et `55` minutes : **`MTTR = (25 + 40 + 55) / 3 = 40 minutes`**.",
+          "confusion_a_eviter": "Viser un `SLO` de **`100 %`** (irréaliste et infiniment coûteux : interdit toute évolution rapide)."
+        },
+        {
+          "slug": "data-lineage-impact-analysis",
+          "term": "*Data lineage* (amont / aval) & **OpenLineage**",
+          "en": "Data Lineage & OpenLineage Standard",
+          "simple_definition": "Carte généalogique de la donnée reliant la table applicative → Kafka/Airflow → `dbt` → dashboard Power BI. Vers l'**amont**, elle trouve la cause d'un bug ; vers l'**aval**, elle liste qui prévenir avant une modification.",
+          "technical_definition": "Le lignage existe au niveau **table** et au niveau **colonne** (*column-level lineage*, permettant de savoir exactement quels KPI lisent `amount_ht`). **OpenLineage** (projet ouvert LF AI & Data, souvent visualisé via **Marquez**, OpenMetadata ou DataHub) standardise la collecte automatique d'événements d'exécution (`START`, `COMPLETE`, `FAIL`) entre Airflow, Spark, dbt et Flink.",
+          "example": "*Analyse d'impact aval :* avant de renommer `segment` dans `stg_clients`, le lignage révèle que 3 marts dbt et 2 rapports Power BI de la DAF seraient cassés.",
+          "confusion_a_eviter": "Maintenir une cartographie de flux dessinée à la main sur PowerPoint : elle est généralement périmée dès le trimestre suivant — privilégier le **lignage généré automatiquement** depuis les métadonnées (`dbt`, OpenLineage)."
+        },
+        {
+          "slug": "data-contracts-yaml",
+          "term": "*Data contracts* (contrat producteur ↔ consommateur)",
+          "en": "Data Contracts (YAML / ODCS)",
+          "simple_definition": "Accord écrit **et exécutable** (fichier YAML versionné en Git, vérifié en CI) signé entre l'équipe qui *produit* la donnée (ex. backend checkout) et celle qui la *consomme* (équipe data) : schéma, sémantique, fraîcheur et politique de versionnement.",
+          "technical_definition": "Émerge autour de standards ouverts comme **ODCS (*Open Data Contract Standard*)**. Contient : propriétaire (*owner*), schéma typé & contraintes (`not_null`, `enum`), **sémantique métier** (ex. « `amount_cents` est toujours HT hors frais de port »), **classification PII/RGPD**, engagements `SLO` (fraîcheur, disponibilité) et **règle de dépréciation** (ex. préavis de 30 jours avant de supprimer une colonne). Vérifié automatiquement dès la **CI du producteur** (approche *shift-left*).",
+          "example": "Au lieu de découvrir à 03h00 que le backend a changé `'paid'` en `'completed'`, le *data contract* bloque la PR backend avant la mise en production.",
+          "confusion_a_eviter": "Croire qu'un *data contract* est uniquement un outil technique YAML : il est d'abord un **accord organisationnel** de responsabilité entre deux équipes."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dataops-filrouge-c01",
+        "title": "Quiz technique — Observabilité, SLO & Data Contracts",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de9-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Error budget mensuel pour SLO 99,5 %",
+            "prompt": "Une plateforme data fixe un **`SLO` de disponibilité de `99,5 %`** sur un mois de 30 jours (`43 200 minutes`). Quel est son ***error budget*** mensuel (en minutes, `43 200 × (1 − 0,995)`) ?",
+            "formula_config": {
+              "formula": "43200 * (1 - 0.995)",
+              "variables": {},
+              "unit": "min",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 216.0,
+            "explanation_correct": "`43 200 × 0,005 = 216,0 minutes` (`3 h 36 min`) d'indisponibilité tolérée sur le mois."
+          },
+          {
+            "slug": "q-de9-c01-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Détection d'anomalie de volume par z-score",
+            "prompt": "Une table reçoit habituellement **`45 000` lignes/jour** (écart-type **`2 500`**). Ce matin, le pipeline est vert mais n'a chargé que **`32 000` lignes**. Calculez le **`z-score`** (`(32 000 − 45 000) / 2 500`, avec le signe négatif).",
+            "formula_config": {
+              "formula": "(32000 - 45000) / 2500",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": -5.2,
+            "explanation_correct": "`−13 000 / 2 500 = −5,2` (`|z| > 3` → chute très anormale malgré le statut vert du DAG !)."
+          },
+          {
+            "slug": "q-de9-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Calcul du MTTR moyen",
+            "prompt": "Sur le trimestre, 3 incidents data ont été résolus (entre détection et rétablissement) en **`25`**, **`40`** et **`55` minutes**. Quel est le **`MTTR`** moyen (en minutes) ?",
+            "formula_config": {
+              "formula": "(25 + 40 + 55) / 3",
+              "variables": {},
+              "unit": "min",
+              "tolerance": 0.1,
+              "decimals": 0
+            },
+            "answer": 40,
+            "explanation_correct": "`120 / 3 = 40 minutes`."
+          },
+          {
+            "slug": "q-de9-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Identifier les 5 piliers de l'observabilité data",
+            "prompt": "Lequel de ces éléments **ne fait pas** partie des **5 piliers classiques de l'observabilité data** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **palette graphique CSS** du site vitrine"
+              },
+              {
+                "key": "B",
+                "label": "La **fraîcheur** (*freshness*) et le **volume**"
+              },
+              {
+                "key": "C",
+                "label": "La **distribution** (taux de nulls, `min`/`max`, outliers)"
+              },
+              {
+                "key": "D",
+                "label": "Le **schéma** et le **lignage** (*lineage*)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les 5 piliers sont : Fraîcheur, Volume, Distribution, Schéma et Lignage.",
+            "distractor_explanations": {
+              "B": "Piliers 1 et 2.",
+              "C": "Pilier 3.",
+              "D": "Piliers 4 et 5."
+            }
+          },
+          {
+            "slug": "q-de9-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Usage aval vs amont du data lineage",
+            "prompt": "L'équipe backend envisage de **supprimer la colonne `legacy_channel`**. Dans quelle direction parcourez-vous le ***data lineage*** pour lister tous les modèles dbt et dashboards Power BI qui risquent de casser ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Vers l'**aval (*downstream* — analyse d'impact)**"
+              },
+              {
+                "key": "B",
+                "label": "Vers l'amont (*upstream* — recherche de cause racine)"
+              },
+              {
+                "key": "C",
+                "label": "Par ordre alphabétique des serveurs"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement dans les logs de la veille"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Avant un changement = parcours **aval** (*impact analysis*). Après un chiffre faux sur un dashboard = parcours **amont** (*root cause analysis*).",
+            "distractor_explanations": {
+              "B": "L'amont indique d'où vient la donnée, pas qui la consomme.",
+              "C": "Faux.",
+              "D": "Un dashboard mensuel peut ne pas avoir tourné la veille."
+            }
+          },
+          {
+            "slug": "q-de9-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principe shift-left des data contracts",
+            "prompt": "Que signifie l'approche ***shift-left*** incarnée par un ***data contract*** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Déplacer la détection des ruptures de schéma **le plus tôt possible en amont** (dès la CI du producteur), plutôt que de réparer en urgence dans le DWH à 03h00"
+              },
+              {
+                "key": "B",
+                "label": "Décaler toutes les dates SQL d'un jour vers la gauche"
+              },
+              {
+                "key": "C",
+                "label": "Confier les tests uniquement aux utilisateurs finaux Power BI"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer les colonnes de droite d'un CSV"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Corriger une incompatibilité avant le *merge* de la PR backend coûte quelques minutes au lieu de plusieurs heures de *backfill* et d'incident métier.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "C'est l'exact opposé (détection la plus tardive possible !).",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de9-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Silent data failure malgré DAG vert",
+            "prompt": "Vrai ou Faux : Un DAG Airflow peut terminer au statut **vert (`success`)** alors que la table finale contient **0 nouvelle ligne** ou **90 % de `NULL`** (ex. si une API renvoie `HTTP 200` avec `{\"data\": []}`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est la définition exacte d'une *silent data failure* : la santé d'exécution technique ≠ la santé des données elles-mêmes.",
+            "distractor_explanations": {
+              "faux": "Airflow ne vérifie par défaut que les codes de sortie `0` des processus."
+            }
+          },
+          {
+            "slug": "q-de9-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Que faire quand l'error budget mensuel est épuisé",
+            "prompt": "Le 20 du mois, le pipeline `orders` a déjà consommé **100 % de son *error budget*** (`216 min` de panne cumulée). Quelle décision gouvernance SRE est habituellement prise ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Ralentir/geler temporairement les évolutions risquées et **dédier le temps d'ingénierie à la fiabilisation** (tests, alerting, dette)"
+              },
+              {
+                "key": "B",
+                "label": "Désactiver toutes les alertes jusqu'au 1er du mois suivant"
+              },
+              {
+                "key": "C",
+                "label": "Déployer deux fois plus de changements non testés"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer le tableau de suivi `SLO`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'*error budget* transforme un débat émotionnel (« vitesse vs qualité ») en règle objective partagée entre produit et ingénierie.",
+            "distractor_explanations": {
+              "B": "Casser le thermomètre ne fait pas baisser la fièvre.",
+              "C": "Aggrave l'instabilité.",
+              "D": "Faux."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Les 5 piliers de l'observabilité data & détection d'anomalies",
+            "level": "DataOps — Fiabilité",
+            "explanation": "Un orchestrateur vérifie si vos **tâches** ont tourné ; l'**{{terme:observabilite-data-5-piliers|observabilité data (5 piliers : Fraîcheur, Volume, Distribution, Schéma, Lignage)}}** vérifie si vos **données** ont du sens. En pratique, démarrez simplement (`dbt source freshness` + tests `not_null`/`unique`/volume + package open-source type **Elementary** ou **Soda Core**) avant d'évaluer des plateformes payantes dédiées (Monte Carlo, Datadog Data Observability).",
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `SLI` / `SLO` / `SLA`, *error budget*, `MTTD` & `MTTR`",
+            "level": "SRE Data — Mesure",
+            "explanation": "Formalisez des **{{terme:sli-slo-sla-error-budget|`SLO` réalistes assortis d'un *error budget*}}** (jamais 100 %) et mesurez deux temps opérationnels clés : **`MTTD`** (vitesse de détection — améliorée par les tests et l'observabilité) et **`MTTR`** (vitesse de résolution — améliorée par le *lineage*, le *Time Travel*, `Clear` Airflow et les *runbooks*). Pour une table batch quotidienne `08h00`, un `SLI` parlant est le **« `%` de jours ouvrés où `fct_orders` est livrée et tests verts avant `08h00` »** (ex. `SLO = 98 %`).",
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. *Data lineage* (OpenLineage) & exemple de *data contract* YAML",
+            "level": "Gouvernance — Shift-left",
+            "explanation": "Associez un **{{terme:data-lineage-impact-analysis|*data lineage* automatisé (`dbt` + OpenLineage)}}** (amont = diagnostic, aval = impact) à des **{{terme:data-contracts-yaml|*data contracts* YAML}}** sur vos flux critiques :",
+            "code_block": {
+              "language": "yaml",
+              "caption": "contracts/orders_v1.yaml — Exemple simplifié de data contract producteur/consommateur",
+              "code": "contract: novashop.orders\nversion: 1.0.0\nowner: squad-checkout@novashop.test\nslo:\n  freshness_max_hours: 2\n  availability_percent: 99.5\ndeprecation_notice_days: 30\nschema:\n  - name: order_id\n    type: bigint\n    required: true\n    unique: true\n  - name: customer_email\n    type: string\n    pii: true\n    retention_months: 36\n  - name: amount_cents_ht\n    type: integer\n    required: true\n    min: 0\n    description: \"Montant net HT en centimes d'euro, hors frais de port.\"\n  - name: status\n    type: string\n    allowed_values: [validee, annulee, remboursee]"
+            },
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "5 piliers de l'{{secret:observabilité data}} : {{secret:Fraîcheur, Volume, Distribution, Schéma, Lignage}} (attrapent les *silent data failures* malgré un DAG vert).",
+          "{{secret:`SLI`}} (mesure) · {{secret:`SLO`}} (cible interne) · {{secret:`SLA`}} (engagement) · {{secret:*error budget* = `100 % − SLO`}}.",
+          "{{secret:`MTTD`}} = temps moyen de **détection** ; {{secret:`MTTR`}} = temps moyen de **rétablissement**.",
+          "{{secret:*Data lineage*}} (ex. `dbt`, OpenLineage) : **amont** = *root cause* ; **aval** = analyse d'impact avant changement.",
+          "{{secret:*Data contract*}} YAML : accord exécutable producteur ↔ consommateur vérifié dès la CI amont (*shift-left*)."
+        ],
+        "rules_to_remember": [
+          "Vérifier aussi les **métriques métier/volume** (`z-score`), pas seulement `exit 0`.",
+          "Ne pas viser un `SLO` de `100 %` : conserver un *error budget* permettant d'innover."
+        ],
+        "method_steps": [
+          "1. Identifier les 3 à 5 tables *Tier-1* critiques de l'entreprise (ex. `fct_orders`).",
+          "2. Définir `SLI`/`SLO` fraîcheur + volume + un *data contract* YAML signé avec l'équipe productrice.",
+          "3. Collecter automatiquement le *lineage* et suivre `MTTD`/`MTTR` trimestre par trimestre."
+        ],
+        "summary_table": {
+          "headers": [
+            "Direction *lineage*",
+            "Moment",
+            "Question répondue"
+          ],
+          "rows": [
+            [
+              "**Amont (*upstream*)**",
+              "Après un incident",
+              "{{secret:Quelle source/tâche a introduit l'erreur ?}}"
+            ],
+            [
+              "**Aval (*downstream*)**",
+              "Avant une PR/migration",
+              "{{secret:Quels modèles et dashboards vais-je casser ?}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`MTTD` (temps pour *s'apercevoir* de la panne) ≠ `MTTR` (temps pour *réparer* la panne).",
+          "Monitoring technique (`CPU`, `exit 0`) ≠ observabilité data (volume, nulls, distribution, schéma, lignage)."
+        ],
+        "professional_expectations": "Détecter les défaillances silencieuses avant les utilisateurs métier et mettre en place des contrats clairs avec les équipes productrices."
+      },
+      "memo": {
+        "title": "Mémento Observabilité & Data Contracts",
+        "usage_note": "Formules SRE appliquées à la data.",
+        "formulas_or_rules": [
+          "Error budget mensuel (30 j = 43 200 min) = 43 200 × (1 − SLO)",
+          "Z-score volume = (Volume_jour − Moyenne_historique) / Écart_type_historique",
+          "MTTR = Σ durées_résolution / Nb_incidents"
+        ],
+        "procedures_checklists": [
+          "Éléments d'un *data contract* : [1] Owner → [2] Schéma + types + bornes → [3] Sens métier (HT/TTC, devise) → [4] Tags `pii` + rétention → [5] `SLO` fraîcheur → [6] Préavis de dépréciation."
+        ],
+        "thresholds_deadlines": [
+          "Tenir compte de la **saisonnalité hebdomadaire** dans les alertes volume (comparer le dimanche aux *dimanches* précédents pour éviter les faux positifs !)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Outil open-source",
+            "Usage rapide"
+          ],
+          "rows": [
+            [
+              "**Elementary** / **Soda Core**",
+              "Anomalies volume/fraîcheur + rapport visuel au-dessus de dbt"
+            ],
+            [
+              "**OpenLineage** + **Marquez**",
+              "Lignage cross-outils (Airflow + Spark + dbt)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de9-c01-guided",
+          "title": "Exercice guidé — Part d'*error budget* consommée par un incident",
+          "enonce": "Votre `SLO` mensuel est `99,5 %` (`error budget = 216 min`). Un incident survient à `06h00`, est détecté à `06h12` (`12 min`) et résolu à `07h00` (`48 min`). Quelle **part (%)** de votre *error budget* mensuel cet unique incident a-t-il consommée ?",
+          "hints": [
+            "Indice 1 : Indisponibilité totale = `12 + 48 = 60 min`."
+          ],
+          "expected_method": "`(MTTD + MTTR) / error_budget × 100`.",
+          "detailed_correction": "Durée totale = `60 min` → `60 / 216 × 100 ≈` **`27,8 %`** du budget mensuel."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de9-c01-auto",
+          "title": "Exercice autonome — Pourquoi un `z-score` naïf sur les 14 derniers jours sonne faux chaque dimanche ?",
+          "enonce": "NovaShop fait `50 000` commandes en semaine et `22 000` le dimanche. Que se passe-t-il avec un `z-score` global sur les 14 derniers jours, et comment le corriger simplement ?",
+          "detailed_correction": "La moyenne 14 j (~`42 000`) est tirée par la semaine, donc chaque dimanche tombe à `z < −3` (faux positif !). **Correction :** comparer chaque jour au **même jour de la semaine** (*day-of-week*, ex. les 8 derniers dimanches)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de9-c01-data-contract",
+          "title": "TP Hors-Appli — Rédiger le *data contract* YAML d'un flux critique NovaShop",
+          "tools_required": [
+            "Éditeur texte / YAML + Python (`pyyaml`)"
+          ],
+          "dataset_filename": "contracts_orders_v1.yaml",
+          "business_brief": "Rédigez `contracts/orders_v1.yaml` (owner, `SLO`, schéma, tags `pii`, rétention, dépréciation) et un mini script Python validant un échantillon de lignes contre les champs `required`, `min` et `allowed_values` du contrat (intégrable en CI).",
+          "deliverables": [
+            "1. `contracts/orders_v1.yaml` + `src/validate_contract.py`."
+          ],
+          "audit_checklist": [
+            "Un changement cassant simulé renvoie bien un code de sortie `1`."
+          ],
+          "solution_code": "python src/validate_contract.py contracts/orders_v1.yaml sample_orders.json",
+          "storytelling_restitution": "Ce contrat versionné dans Git matérialise concrètement la collaboration *shift-left* entre équipe produit et équipe data."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-dataops-filrouge-c02",
+      "code": "Chapitre 2",
+      "title": "Sécurité, gouvernance & conformité **RGPD** (IAM, chiffrement, anonymisation & droit à l'effacement)",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Règlement (UE) 2016/679 (RGPD — principes art. 5, droit à l'effacement art. 17, sanctions art. 83 — à valider avec un DPO/juriste), guides sécurité & anonymisation de la CNIL, DAMA-DMBOK v2.",
+      "introduction": {
+        "position_dans_module": "Module DataOps & Fil Rouge DE / Chapitre 2 — Un Data Engineer détient souvent les clés de la quasi-totalité des données clients et financières de l'entreprise. Appliquer dès la conception (*security & privacy by design*) les bons contrôles d'accès, de chiffrement et de conformité RGPD.",
+        "objectives": [
+          "Appliquer le **principe du moindre privilège** (`IAM`, `RBAC`, séparation des rôles `ingestor / transformer / reader`, **`RLS`** et *column masking*).",
+          "Distinguer **chiffrement en transit (`TLS`)** et **au repos (`AES-256` / `KMS`)**, et gérer les comptes de service sans mot de passe statique lorsque possible.",
+          "Différencier juridiquement et techniquement **pseudonymisation** (réversible → reste soumise au RGPD) et **anonymisation** (irréversible).",
+          "Mettre en œuvre le **droit à l'effacement (art. 17 RGPD)** et la **limitation de conservation** dans un DWH / Lakehouse (y compris *crypto-shredding*)."
+        ],
+        "prerequisites": [
+          "Module `DE5` (partitionnement `DROP`) et `DE8` (Lakehouse `VACUUM` / `expire_snapshots`)."
+        ],
+        "utilite_pratique_et_metier": "Au-delà du risque de fuite d'image, les manquements graves au RGPD exposent l'entreprise à des plafonds de sanctions administratives très élevés *(art. 83 : jusqu'à 20 M€ ou 4 % du chiffre d'affaires annuel mondial, selon la catégorie d'infraction — analyse juridique à valider avec votre DPO)*. Intégrer la conformité dès le schéma évite des refontes douloureuses.",
+        "plan": [
+          "1. Contrôle d'accès (`IAM`, `RBAC`, `RLS`, *masking*) & chiffrement (`TLS` / `KMS`)",
+          "2. Principes RGPD clés : anonymisation vs pseudonymisation (et pièges du hachage)",
+          "3. Droit à l'effacement, purge automatisée, *crypto-shredding* & catalogue data"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "iam-moindre-privilege-rbac",
+          "term": "Moindre privilège, `RBAC`, `RLS` & *data masking*",
+          "en": "Least Privilege, RBAC, Row-Level Security & Masking",
+          "simple_definition": "Chaque utilisateur ou pipeline ne reçoit **que le strict minimum de droits** nécessaires à son rôle : un dashboard BI n'a jamais besoin du droit `DROP TABLE`, et le directeur de Lyon ne voit que les lignes de Lyon (`RLS`).",
+          "technical_definition": "**`RBAC` (*Role-Based Access Control*) :** on attribue les permissions à des **rôles fonctionnels** (`role_ingestor` écrit uniquement dans `raw`, `role_dbt` lit `raw` et écrit dans `staging`/`marts`, `role_bi_reader` a `SELECT` seul sur `marts`), puis on assigne les humains/comptes de service à ces rôles. **`RLS` (*Row-Level Security*) :** filtre transparent appliqué ligne par ligne selon le rôle connecté (natif PostgreSQL `CREATE POLICY`, BigQuery, Snowflake, Power BI). **Dynamic Data Masking :** masque les colonnes sensibles à la volée (ex. `c***@novashop.fr` pour un analyste, complet pour le SAV habilité).",
+          "example": "`GRANT USAGE ON SCHEMA marts TO role_bi_reader; GRANT SELECT ON ALL TABLES IN SCHEMA marts TO role_bi_reader;` — jamais de compte partagé `postgres` / `superuser` dans Power BI !",
+          "confusion_a_eviter": "Créer un seul utilisateur BDD partagé `team_data` avec droits admin pour Airflow, dbt, Power BI et 5 analystes : impossible d'auditer qui a fait quoi ni de révoquer 1 seul accès lors d'un départ."
+        },
+        {
+          "slug": "chiffrement-transit-repos-kms",
+          "term": "Chiffrement en transit (`TLS`) & au repos (`AES-256` / `KMS`)",
+          "en": "Encryption in Transit & at Rest (KMS)",
+          "simple_definition": "**En transit** protège la donnée pendant qu'elle voyage sur le réseau (`HTTPS` / `TLS`, `sslmode=require` en PostgreSQL) ; **au repos** protège les fichiers stockés sur disque/S3/backups si un support est dérobé.",
+          "technical_definition": "En cloud, le chiffrement **au repos** (`SSE-S3` / `SSE-KMS` en `AES-256`) est généralement activé par défaut ; l'utilisation d'une clé gérée dans un **`KMS`** (*Key Management Service*, idéalement *CMEK — Customer-Managed Encryption Key*) ajoute le journal d'audit d'utilisation des clés et la **rotation périodique**. Pour éviter les mots de passe statiques en CI/CD (GitHub Actions → AWS/GCP), privilégier l'authentification par jetons temporaires **`OIDC`** (fédération d'identité).",
+          "example": "Forcer `sslmode=verify-full` (ou au minimum `require`) dans la chaîne de connexion PostgreSQL empêche l'interception en clair sur le réseau.",
+          "confusion_a_eviter": "Croire que le chiffrement au repos empêche une **injection SQL** ou un utilisateur muni d'un `SELECT` légitime de lire les données : la base déchiffre automatiquement pour tout client authentifié autorisé."
+        },
+        {
+          "slug": "anonymisation-vs-pseudonymisation",
+          "term": "**Pseudonymisation** vs **Anonymisation** (RGPD)",
+          "en": "Pseudonymization vs Anonymization",
+          "simple_definition": "**Pseudonymiser** (remplacer `claire@nova.fr` par un token ou un hash `SHA256`) réduit le risque mais reste **réversible / recoupable** → la donnée **reste personnelle (soumise au RGPD)**. **Anonymiser** rend toute ré-identification **raisonnablement irréversible** → sort du champ du RGPD.",
+          "technical_definition": "Selon les guides de la CNIL (3 critères : *individualisation, corrélation, inférence*) : un simple `SHA256(email)` **sans sel secret** est **trivialement cassable** par attaque par dictionnaire/force brute ! Un `HMAC-SHA256(email, secret_key)` (avec clé secrète stockée séparément) est une **bonne pseudonymisation** (utile pour des jointures analytiques sans afficher l'e-mail), mais reste *pseudonyme* tant que la clé existe. L'anonymisation véritable recourt à l'**agrégation** suffisante (`k`-anonymat), à la généralisation (tranche d'âge `30–39 ans`, département) ou au bruitage (*differential privacy*).",
+          "example": "Pour alimenter un environnement `staging`/`dev`, ne jamais copier la table `prod.clients` en clair : générer des données synthétiques (`Faker`) ou fortement pseudonymisées/anonymisées.",
+          "confusion_a_eviter": "Affirmer au DPO « c'est anonymisé, j'ai fait `MD5(email)` ! » : le DPO et la CNIL considèrent cela comme une **pseudonymisation faible**, toujours soumise au RGPD."
+        },
+        {
+          "slug": "gouvernance-catalogue-rgpd",
+          "term": "Catalogue de données, purge & ***crypto-shredding***",
+          "en": "Data Catalog, Retention Purge & Crypto-Shredding",
+          "simple_definition": "Un **catalogue** (OpenMetadata, DataHub, Unity Catalog, Purview) recense toutes les tables, leurs propriétaires (*data stewards*) et les colonnes `PII`. Le ***crypto-shredding*** répond au droit à l'effacement dans des archives/backups immuables en **détruisant la clé de chiffrement unique de l'utilisateur**.",
+          "technical_definition": "Deux stratégies complémentaires pour l'effacement RGPD (art. 17) et la limitation de conservation (art. 5) : (1) **Séparation PII / Faits (*PII Vault*)** : isoler `nom/email/adresse` dans une table restreinte `pii.customers` liée par `customer_uuid` aux faits anonymes ; effacer un client revient à supprimer/écraser sa **seule ligne** dans `pii.customers` (les agrégats historiques `CA = 18,0 M€` restent intacts !) + purger les snapshots (`VACUUM`) / vieilles partitions (`DROP PARTITION`). (2) ***Crypto-shredding* :** chiffrer les PII de chaque client avec une clé dédiée `K_user` (dans un KMS/table de clés) ; détruire `K_user` rend illisibles ses données même dans les logs Kafka ou sauvegardes froides *(à valider avec votre DPO)*.",
+          "example": "Sur `48` mois de logs (`50 Go/mois`), une durée de conservation fixée à **`36` mois** conduit à purger **`12` mois = `600 Go`** (`25,0 %` d'espace économisé en bonus !).",
+          "confusion_a_eviter": "Supprimer les lignes dans `fct_ventes` lorsqu'un client demande l'effacement de son compte : cela fausse le **CA comptable historique** (qui doit de surcroît être conservé légalement en France — ex. pièces comptables 10 ans, à vérifier avec la DAF/DPO) ! On efface/anonymise **les données identifiantes**, pas la transaction financière agrégée."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dataops-filrouge-c02",
+        "title": "Quiz technique — Sécurité, IAM & RGPD Data",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de9-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Volume libéré par purge RGPD (36 mois)",
+            "prompt": "Une table partitionnée par mois contient **`48` mois** à **`50 Go/mois`**. La politique de conservation RGPD impose de ne garder que **`36` mois**. Combien de **Go** sont purgés en supprimant les `12` plus vieilles partitions (`(48 − 36) × 50`) ?",
+            "formula_config": {
+              "formula": "(48 - 36) * 50",
+              "variables": {},
+              "unit": "Go",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 600,
+            "explanation_correct": "`12 × 50 = 600 Go` libérés (`25,0 %` de la table) — conformité **et** économie FinOps."
+          },
+          {
+            "slug": "q-de9-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Hachage simple d'un e-mail : pseudonymisation vs anonymisation",
+            "prompt": "Pour partager la table `clients` avec un prestataire marketing, un développeur remplace `email` par `SHA256(email)` (sans sel). Au regard du RGPD (et des guides CNIL usuels), cette colonne est-elle considérée comme **anonymisée** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Non** : c'est une **pseudonymisation** (et vulnérable au dictionnaire sans sel secret) ; la table **reste soumise au RGPD**"
+              },
+              {
+                "key": "B",
+                "label": "Oui, `SHA256` sort toujours automatiquement du RGPD"
+              },
+              {
+                "key": "C",
+                "label": "Oui, dès qu'on renomme la colonne en `col_1`"
+              },
+              {
+                "key": "D",
+                "label": "Oui, si le fichier est au format Parquet"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si l'on possède une liste d'e-mails courants, il suffit de les hacher en `SHA256` pour retrouver immédiatement les correspondances (préférer `HMAC-SHA256` avec clé secrète pour pseudonymiser, ou vraie agrégation pour anonymiser).",
+            "distractor_explanations": {
+              "B": "Confusion très fréquente en entretien et en audit.",
+              "C": "Renommer une colonne ne masque rien.",
+              "D": "Le format de fichier ne change pas le statut juridique."
+            }
+          },
+          {
+            "slug": "q-de9-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Effacement RGPD sans fausser le CA historique (PII Vault)",
+            "prompt": "Un client demande la suppression de son compte (`art. 17 RGPD`). Quelle conception DWH permet à la fois de **respecter l'effacement des PII** et de **conserver un chiffre d'affaires comptable historique intact** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Isoler les PII dans une table dédiée (**`pii.customers`**) liée par `customer_uuid` : **effacer/écraser uniquement sa ligne PII** (sans supprimer la vente dans `fct_ventes`), puis purger les snapshots (`VACUUM`)"
+              },
+              {
+                "key": "B",
+                "label": "Exécuter `DELETE FROM fct_ventes WHERE client_id = 42` et modifier les bilans comptables des 5 dernières années"
+              },
+              {
+                "key": "C",
+                "label": "Refuser systématiquement toute demande client"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer toute la base PostgreSQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'obligation légale de conservation comptable coexiste ainsi proprement avec la suppression des données personnelles non nécessaires *(détails à valider avec votre DPO)*.",
+            "distractor_explanations": {
+              "B": "Altère la piste d'audit financière/comptable.",
+              "C": "Violation potentielle du RGPD.",
+              "D": "Absurde."
+            }
+          },
+          {
+            "slug": "q-de9-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principe du moindre privilège (RBAC) pour Power BI",
+            "prompt": "Quels droits SQL PostgreSQL devez-vous accorder au compte technique utilisé par **Power BI** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un rôle dédié `role_bi_reader` ayant **`USAGE` + `SELECT` uniquement sur le schéma `marts` (`gold`)**"
+              },
+              {
+                "key": "B",
+                "label": "Le rôle `SUPERUSER` (`postgres`) pour éviter toute erreur de permission"
+              },
+              {
+                "key": "C",
+                "label": "`INSERT`, `UPDATE`, `DELETE` et `DROP` sur toute la base"
+              },
+              {
+                "key": "D",
+                "label": "Le même mot de passe que le serveur SSH"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Moindre privilège strict + comptes séparés (`ingestor`, `dbt`, `bi_reader`) pour limiter le rayon d'action d'une compromission et tracer chaque accès.",
+            "distractor_explanations": {
+              "B": "Faille critique de sécurité.",
+              "C": "Un outil de lecture BI n'a pas à écrire ni supprimer des tables.",
+              "D": "Pas de réutilisation de mots de passe."
+            }
+          },
+          {
+            "slug": "q-de9-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principe du crypto-shredding",
+            "prompt": "Comment fonctionne le ***crypto-shredding*** pour rendre illisibles les données personnelles d'un utilisateur jusque dans des sauvegardes ou topics immuables ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les PII de chaque utilisateur sont chiffrées avec une **clé propre (`K_user`)** ; pour effacer l'utilisateur, on **détruit définitivement `K_user`**"
+              },
+              {
+                "key": "B",
+                "label": "On mine des bitcoins sur la base PostgreSQL"
+              },
+              {
+                "key": "C",
+                "label": "On compresse le fichier CSV deux fois en ZIP"
+              },
+              {
+                "key": "D",
+                "label": "On débranche le disque dur"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Patron utile sur les archives/backups froids ou journaux immuables (en validant la gestion de clés `KMS` et l'approche avec le DPO).",
+            "distractor_explanations": {
+              "B": "Aucun lien avec les cryptomonnaies.",
+              "C": "La compression n'est pas du chiffrement.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de9-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ce que fait Row-Level Security (RLS)",
+            "prompt": "Dans une table unique `marts.fct_ventes` contenant les 12 magasins NovaShop, quel mécanisme garantit qu'un directeur de magasin connecté ne peut lire **que les lignes de son propre magasin** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **sécurité au niveau des lignes (`RLS` — *Row-Level Security*)**"
+              },
+              {
+                "key": "B",
+                "label": "Le chiffrement `TLS` réseau"
+              },
+              {
+                "key": "C",
+                "label": "Un `DROP PARTITION`"
+              },
+              {
+                "key": "D",
+                "label": "Un `ORDER BY magasin_id`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Évite de dupliquer 12 tables ou 12 dashboards identiques tout en appliquant le filtre côté moteur.",
+            "distractor_explanations": {
+              "B": "Protège la connexion, pas la visibilité entre lignes.",
+              "C": "Supprime les données.",
+              "D": "Simple tri."
+            }
+          },
+          {
+            "slug": "q-de9-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Authentification OIDC en CI/CD",
+            "prompt": "Pour déployer depuis **GitHub Actions** vers **AWS / GCP**, pourquoi recommande-t-on la fédération **`OIDC`** plutôt qu'une paire de clés statiques `AWS_ACCESS_KEY_ID` / `SECRET` stockée dans GitHub Secrets ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`OIDC` émet des **jetons temporaires à courte durée de vie** (quelques minutes, sans secret long terme à faire tourner ni risque de fuite durable)"
+              },
+              {
+                "key": "B",
+                "label": "`OIDC` rend AWS gratuit"
+              },
+              {
+                "key": "C",
+                "label": "`OIDC` désactive `HTTPS`"
+              },
+              {
+                "key": "D",
+                "label": "`OIDC` est un format de fichier colonnaire"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'élimination des credentials statiques à durée de vie infinie est une bonne pratique cloud/IAM majeure.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de9-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Limite du chiffrement au repos face à un compte autorisé",
+            "prompt": "Vrai ou Faux : Le chiffrement **au repos** (`AES-256` sur disque/S3) suffit à lui seul à empêcher un utilisateur ou une requête SQL autorisée sur le serveur de lire des colonnes `PII` en clair.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Le chiffrement au repos protège le support physique/stockage ; la protection contre les accès applicatifs/humains excessifs repose sur **`IAM`/`RBAC`, `RLS` et le *masking***.",
+            "distractor_explanations": {
+              "vrai": "Défense en profondeur : il faut cumuler transit + repos + `RBAC` + masking + audit logs."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Défense en profondeur : `RBAC`, `RLS`, *masking* & chiffrement",
+            "level": "Sécurité — IAM & Réseau",
+            "explanation": "Appliquez le **{{terme:iam-moindre-privilege-rbac|moindre privilège (`RBAC` + `RLS` + *masking*)}}** et le **{{terme:chiffrement-transit-repos-kms|chiffrement en transit (`TLS`) et au repos (`AES-256` / `KMS`)}}** dès la création de la base PostgreSQL :",
+            "code_block": {
+              "language": "sql",
+              "caption": "Séparation des 3 rôles SQL + exemple de Row-Level Security (PostgreSQL 16)",
+              "code": "-- 1. Rôles fonctionnels distincts (zéro compte admin partagé)\nCREATE ROLE role_ingestor   NOINHERIT;\nCREATE ROLE role_dbt        NOINHERIT;\nCREATE ROLE role_bi_reader  NOINHERIT;\n\nGRANT USAGE, CREATE ON SCHEMA raw TO role_ingestor;\nGRANT USAGE ON SCHEMA raw TO role_dbt;\nGRANT SELECT ON ALL TABLES IN SCHEMA raw TO role_dbt;\nGRANT USAGE, CREATE ON SCHEMA marts TO role_dbt;\nGRANT USAGE ON SCHEMA marts TO role_bi_reader;\nGRANT SELECT ON ALL TABLES IN SCHEMA marts TO role_bi_reader;\n\n-- 2. Exemple de Row-Level Security (RLS) par magasin\nALTER TABLE marts.fct_ventes ENABLE ROW LEVEL SECURITY;\nCREATE POLICY p_store_scope ON marts.fct_ventes\n    FOR SELECT\n    USING (store_code = current_setting('app.current_store', true));"
+            },
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. RGPD : **anonymisation vs pseudonymisation** & minimisation",
+            "level": "Conformité — Privacy by design",
+            "explanation": "Les principes clés du RGPD (art. 5 — *finalité explicite, minimisation, exactitude, limitation de conservation, intégrité/confidentialité*) se traduisent très concrètement pour le Data Engineer : ne collectez que les champs utiles, ne recopiez **pas** la production en `dev` (utilisez des données synthétiques `Faker`), et ne confondez jamais **{{terme:anonymisation-vs-pseudonymisation|pseudonymisation (`HMAC-SHA256` avec clé secrète, reste RGPD) et anonymisation irréversible}}**.",
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. `PII Vault`, purge automatisée, *crypto-shredding* & catalogue",
+            "level": "Gouvernance — Cycle de vie",
+            "explanation": "Appuyez-vous sur **{{terme:gouvernance-catalogue-rgpd|un `PII Vault`, des purges planifiées (`DROP PARTITION` + `VACUUM`), le *crypto-shredding* (si archives immuables) et un catalogue de données}}** (ex. OpenMetadata, DataHub, Unity Catalog, Microsoft Purview) documentant propriétaire (*Data Owner* / *Steward*), classification (`Public`, `Interne`, `Confidentiel`, `PII`) et durée de conservation. *(Toujours faire valider durées légales et procédures d'effacement par le DPO / service juridique.)*",
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c01",
+              "mod-de-dataops-filrouge-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Séparer les rôles {{secret:`RBAC`}} (`role_ingestor`, `role_dbt`, `role_bi_reader`) selon le **moindre privilège** (jamais `SUPERUSER` dans Power BI).",
+          "Compléter par {{secret:`RLS`}} (filtrage par ligne) et ***dynamic data masking*** (masquage de colonnes sensibles).",
+          "Cumuler chiffrement {{secret:en transit (`TLS`)}} + {{secret:au repos (`AES-256` / `KMS`)}} + jetons temporaires **`OIDC`** en CI/CD (pas de clés statiques longues).",
+          "{{secret:Pseudonymisation}} (`HMAC-SHA256` avec clé secrète ; éviter `SHA256` nu sans sel) reste **soumise au RGPD** ; seule l'{{secret:anonymisation irréversible}} en sort.",
+          "Isoler les PII dans un {{secret:`PII Vault`}} pour effacer un client sans altérer le CA comptable (+ `VACUUM` / `DROP PARTITION` / *crypto-shredding*)."
+        ],
+        "rules_to_remember": [
+          "Ne jamais copier des données personnelles de `prod` en clair dans les environnements `dev` / tests.",
+          "Valider toute durée légale de conservation et procédure d'effacement avec le **DPO** / service juridique."
+        ],
+        "method_steps": [
+          "1. Classifier chaque colonne (`PII` ou non) dès le *data contract* et isoler les PII dans un schéma dédié.",
+          "2. Créer des rôles `RBAC` dédiés par pipeline/usage + `TLS` + `RLS` si multi-entités.",
+          "3. Automatiser les purges de rétention (`DROP PARTITION` / `VACUUM`) et enregistrer les métadonnées dans un catalogue."
+        ],
+        "summary_table": {
+          "headers": [
+            "Technique",
+            "Protège contre",
+            "Sort du RGPD ?"
+          ],
+          "rows": [
+            [
+              "`TLS` (`sslmode=require`)",
+              "{{secret:Écoute réseau (transit)}}",
+              "Non"
+            ],
+            [
+              "`AES-256` / `KMS`",
+              "{{secret:Vol disque / bucket (repos)}}",
+              "Non"
+            ],
+            [
+              "`HMAC-SHA256(email, key)`",
+              "{{secret:Lecture directe de l'e-mail}}",
+              "{{secret:Non (pseudonymisation)}}"
+            ],
+            [
+              "Agrégation + `k`-anonymat",
+              "{{secret:Ré-identification individuelle}}",
+              "{{secret:Oui (si irréversible, voir DPO)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`SHA256(email)` sans sel (faible, ré-identifiable par dictionnaire) ≠ `anonymisation`.",
+          "Chiffrement au repos (protège le disque) ≠ contrôle d'accès `RBAC`/`RLS` (protège contre les requêtes excessives)."
+        ],
+        "professional_expectations": "Concevoir des schémas *privacy by design* (`PII Vault`, rôles `RBAC` stricts, purges automatisées) en dialogue constructif avec sécurité et DPO."
+      },
+      "memo": {
+        "title": "Mémento Sécurité & RGPD Data",
+        "usage_note": "Points de repère techniques (validation juridique auprès du DPO).",
+        "formulas_or_rules": [
+          "Volume purgé = (Mois_stockés − Mois_rétention) × Volume_mensuel",
+          "PostgreSQL RLS : ALTER TABLE t ENABLE ROW LEVEL SECURITY; CREATE POLICY ...",
+          "Pseudonymisation Python : hmac.new(secret_key, email.encode(), 'sha256').hexdigest()"
+        ],
+        "procedures_checklists": [
+          "Revue sécurité plateforme : [1] Zéro compte admin partagé ? → [2] `TLS` forcé ? → [3] `KMS` activé ? → [4] `OIDC` en CI ? → [5] `dev` sans PII réelles ? → [6] Purge + `VACUUM` automatisés ?"
+        ],
+        "thresholds_deadlines": [
+          "En cas de violation de données personnelles, le RGPD (art. 33) prévoit un délai de notification à l'autorité (CNIL) de **72 heures** maximum en principe — alerter immédiatement le DPO/RSSI."
+        ],
+        "decision_table": {
+          "headers": [
+            "Demande",
+            "Réponse technique"
+          ],
+          "rows": [
+            [
+              "Droit à l'effacement sur DWH analytique",
+              "Purger dans `pii.customers` + `VACUUM`, garder `fct_ventes` sans PII"
+            ],
+            [
+              "Donner `dev` à un nouveau stagiaire",
+              "Jeu synthétique (`Faker`) + accès zéro à `prod`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de9-c02-guided",
+          "title": "Exercice guidé — Pseudonymiser proprement en Python avec `HMAC-SHA256`",
+          "enonce": "Écrivez une fonction `pseudo_email(email: str, secret: bytes) -> str` qui normalise l'e-mail (`strip().lower()`) puis calcule son `HMAC-SHA256` hexadécimal (16 premiers caractères ou complet).",
+          "hints": [
+            "Indice 1 : `import hashlib, hmac`."
+          ],
+          "expected_method": "Normalisation → `hmac.new(secret, ..., hashlib.sha256).hexdigest()`.",
+          "detailed_correction": "```python\nimport hashlib, hmac\n\ndef pseudo_email(email: str, secret: bytes) -> str:\n    norm = email.strip().lower().encode('utf-8')\n    return hmac.new(secret, norm, hashlib.sha256).hexdigest()\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de9-c02-auto",
+          "title": "Exercice autonome — Repérer 3 failles de sécurité dans une pratique courante",
+          "enonce": "Un analyste exporte `prod.clients` (180 000 e-mails/adresses) sur son PC en CSV via le compte partagé `postgres`, puis le charge dans un outil web inconnu pour tracer un nuage de points. Relevez 3 violations.",
+          "detailed_correction": "1. **Absence de moindre privilège / traçabilité** (compte partagé `postgres`). 2. **Exfiltration locale de PII** non chiffrée (`clients.csv` sur poste). 3. **Transfert non autorisé vers un sous-traitant tiers** hors cadre RGPD (pas de `DPA` ni validation DPO)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de9-c02-rbac-rls-pg",
+          "title": "TP Hors-Appli — Tester `RBAC` et `RLS` sur PostgreSQL 16",
+          "tools_required": [
+            "PostgreSQL 16 (Docker)"
+          ],
+          "dataset_filename": "security_rbac_rls.sql",
+          "business_brief": "Créez les rôles `role_ingestor`, `role_dbt` et `role_bi_reader` + une politique `RLS` filtrant `marts.fct_ventes` par `app.current_store`. Vérifiez que `role_bi_reader` reçoit bien `permission denied` sur `raw.orders` et `DROP TABLE`, et ne voit que `PAR-01` après `SET app.current_store = 'PAR-01'`.",
+          "deliverables": [
+            "1. Script `sql/security_rbac_rls.sql` + traces de validation des refus attendus."
+          ],
+          "audit_checklist": [
+            "`RESET ROLE` exécuté en fin de script de test ; aucun mot de passe commité."
+          ],
+          "solution_code": "SET ROLE role_bi_reader;\nSET app.current_store = 'PAR-01';\nSELECT DISTINCT store_code FROM marts.fct_ventes;  -- doit afficher uniquement PAR-01",
+          "storytelling_restitution": "Savoir écrire et tester une vraie politique `RLS` PostgreSQL démontre une maîtrise concrète de la sécurité en base."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-dataops-filrouge-c03",
+      "code": "Chapitre 3",
+      "title": "Infrastructure as Code (`Terraform`), déploiement **`WAP`** / *Blue-Green* & **FinOps plateforme**",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Terraform (HashiCorp — State, Plan/Apply), FinOps Foundation Framework, Write-Audit-Publish (Michelle Yi / Lakehouse pattern).",
+      "introduction": {
+        "position_dans_module": "Module DataOps & Fil Rouge DE / Chapitre 3 — Cliquer à la main dans une console cloud (*ClickOps*) crée des environnements `dev` et `prod` impossibles à reproduire à l'identique. Découvrir l'**Infrastructure as Code (`Terraform`)**, le patron de publication sûre **Write-Audit-Publish (`WAP`)** et les leviers **FinOps** d'une plateforme data.",
+        "objectives": [
+          "Comprendre la boucle **Terraform** (`init → plan → apply → destroy`) et le rôle critique du **state distant verrouillé** (ne jamais commiter `terraform.tfstate`).",
+          "Mettre en œuvre le patron ***Write-Audit-Publish* (`WAP`)** / *Blue-Green* pour ne **jamais** exposer une table corrompue en production.",
+          "Piloter les coûts globaux d'une plateforme data (**FinOps** : *auto-suspend*, *tiering* stockage chaud/froid, tagging, **coût unitaire**).",
+          "Appliquer les réflexes de base d'**éco-conception data** (sobriété = alignée avec FinOps)."
+        ],
+        "prerequisites": [
+          "Modules `DE4` (Git/CI/Docker) et `DE8` (stockage objet & snapshots Lakehouse)."
+        ],
+        "utilite_pratique_et_metier": "Avec le patron **WAP** (*Write-Audit-Publish*), vous écrivez le chargement du jour dans une table tampon ou une **branche Iceberg** invisible (`Write`), vous passez tous vos tests dbt/qualité (`Audit`), puis vous basculez le pointeur vers `prod` en 1 milliseconde (`Publish`) uniquement si tout est vert !",
+        "plan": [
+          "1. Infrastructure as Code (`Terraform`) : HCL, `plan`/`apply` & *remote state*",
+          "2. Déploiements data sans coupure : *Write-Audit-Publish* (`WAP`) & *Blue-Green*",
+          "3. FinOps plateforme (compute, stockage, tagging, coût unitaire) & sobriété"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "iac-terraform-state",
+          "term": "Infrastructure as Code (`Terraform` & *remote state*)",
+          "en": "Infrastructure as Code (Terraform & Remote State)",
+          "simple_definition": "Décrire buckets S3, bases PostgreSQL, rôles IAM et budgets dans des **fichiers `.tf` versionnés sur Git** (au lieu de cliquer manuellement en console), afin de créer `dev`, `staging` et `prod` à l'identique.",
+          "technical_definition": "Langage déclaratif **HCL** (*on décrit l'état désiré, Terraform calcule le diff*). Cycle : **`terraform fmt` / `validate`** → **`terraform init`** (télécharge les providers) → **`terraform plan`** (aperçu *dry-run* des créations/modifications/suppressions — affiché dans la Pull Request !) → **`terraform apply`**. Le fichier **`terraform.tfstate`** garde la correspondance entre le code et les vraies ressources cloud : en équipe, le stocker en **backend distant chiffré avec verrou (*locking*)** (ex. bucket S3 + verrouillage natif/DynamoDB, ou GCS), **jamais** dans Git (car il peut contenir des secrets en clair !).",
+          "example": "`terraform plan` révèle en PR qu'un changement de nom de bucket provoquerait **`1 to destroy, 1 to add`** — évitant la suppression accidentelle des données de prod.",
+          "confusion_a_eviter": "Modifier une ressource manuellement en console cloud après l'avoir créée avec Terraform : cela crée un ***infrastructure drift*** (écart entre le code et la réalité)."
+        },
+        {
+          "slug": "deploiement-blue-green-wap",
+          "term": "Patrons **Write-Audit-Publish (`WAP`)** & *Blue-Green*",
+          "en": "Write-Audit-Publish (WAP) & Blue-Green Deployment",
+          "simple_definition": "Écrire dans une zone **cachée** (`Write`), exécuter les **tests qualité** (`Audit`), puis rendre visible instantanément en **prod** (`Publish`) uniquement si tout passe. En cas d'échec, la prod reste sur la version saine de la veille.",
+          "technical_definition": "**En SQL classique (*Blue-Green* / swap atomique) :** charger `fct_orders_next`, exécuter les tests `unique`/`not_null`/volume ; si OK, basculer dans une transaction `ALTER TABLE fct_orders RENAME TO fct_orders_old; ALTER TABLE fct_orders_next RENAME TO fct_orders;` (ou `SWAP WITH` sous Snowflake). **Sur Lakehouse (Iceberg / Nessie / lakeFS) :** fonctionnement « Git for Data » — écrire sur une branche `audit_2026_12_12`, auditer, puis `MERGE` atomique vers `main` **sans copier un seul octet** (*zero-copy*).",
+          "example": "Si un test `SUM(ca_ht)` échoue pendant `Audit`, les dirigeants consultent sereinement le dashboard propre de la veille pendant que l'équipe corrige `fct_orders_next`.",
+          "confusion_a_eviter": "Écraser `prod.fct_orders` directement via `CREATE OR REPLACE TABLE` puis lancer les tests *après* : pendant l'alerte, tous les utilisateurs voient déjà les données cassées."
+        },
+        {
+          "slug": "finops-plateforme-data",
+          "term": "**FinOps** plateforme data & *unit economics*",
+          "en": "Data Platform FinOps & Unit Economics",
+          "simple_definition": "L'objectif du FinOps n'est pas de dépenser `0 €`, mais de **maximiser la valeur par euro cloud** grâce à 3 boucles (FinOps Foundation) : **Informer** (tags, visibilité), **Optimiser** (*auto-suspend*, *tiering*), **Opérer** (alertes budget).",
+          "technical_definition": "Quatre leviers à fort ROI : (1) ***Auto-suspend* / extinction hors horaires** (couper un warehouse de `24 h/j` à `4 h/j` utiles économise **`83,3 %`** du *compute* !), (2) **Tiering stockage (*lifecycle*)** (déplacer `50 To` d'archives chaudes `23 $/To` vers froides `4 $/To` économise **`950 $/mois`**, tarifs illustratifs à vérifier), (3) **Tagging obligatoire** (`env`, `team`, `domain`, `cost_center` via Terraform) pour imputer chaque facture (*showback* / *chargeback*), (4) **Coût unitaire** (`coût plateforme / commande` ou `/ actif` : une facture qui monte de `+20 %` pendant que le volume double est un **succès** FinOps !).",
+          "example": "`1 800 €/mois` de plateforme pour `45 000` commandes traitées = **`0,04 €` par commande**.",
+          "confusion_a_eviter": "Couper un coût de `100 $/mois` en faisant travailler 2 Data Engineers seniors pendant 2 semaines (`> 10 000 €` de temps interne) : toujours prioriser les plus gros postes de la facture."
+        },
+        {
+          "slug": "monitoring-alerting-runbooks",
+          "term": "Environnements isolés (`dev` / `staging` / `prod`) & éco-conception",
+          "en": "Environment Promotion & Green Data Engineering",
+          "simple_definition": "Ne jamais tester une modification directement en **`prod`** : avancer `dev` (échantillon/synthétique) → `staging` (pré-prod iso-code) → `prod` (déployée uniquement par CI/CD). La sobriété numérique rejoint presque toujours le FinOps.",
+          "technical_definition": "Promotion immuable : **le même artefact** (tag Git / image Docker `v1.4.2`) passe de `staging` à `prod` (seules les variables d'environnement changent). **Réflexes Green IT / éco-conception :** supprimer les tables et dashboards orphelins jamais consultés depuis 90 jours, choisir une **région cloud bas-carbone** (ex. France/Europe du Nord selon contraintes latence/RGPD), compresser en `Parquet`/`Zstd`, préférer l'incrémental au *full refresh* et éviter de stocker 6 copies inutiles du même export.",
+          "example": "Auditer les logs BI trimestriellement permet souvent d'archiver une part notable de rapports inutilisés qui déclenchaient pourtant des calculs quotidiens coûteux.",
+          "confusion_a_eviter": "Reconstruire un `staging` avec un `COPY` intégral de `50 To` de prod chaque matin alors qu'une fenêtre glissante anonymisée (ou un *zero-copy clone* Snowflake/Iceberg) suffit."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dataops-filrouge-c03",
+        "title": "Quiz technique — Terraform, WAP & FinOps",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de9-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Économie compute grâce à l'auto-suspend",
+            "prompt": "Un entrepôt cloud virtuel tournait **`24 heures/jour`** en continu. Après activation de l'`auto-suspend`, il ne tourne plus que **`4 heures/jour`** effectives. Quel **pourcentage** du coût *compute* est économisé (`(24 − 4) / 24 × 100`, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(24 - 4) / 24 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 83.3,
+            "explanation_correct": "`20 / 24 × 100 ≈ 83,3 %` d'économie immédiate sans perdre en performance utilisateur."
+          },
+          {
+            "slug": "q-de9-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Économie tiering stockage chaud -> froid (illustratif)",
+            "prompt": "Vous basculez **`50 To`** d'archives Bronze peu consultées d'une classe standard (**`23 $/To/mois`**, tarif illustratif) vers une classe froide (**`4 $/To/mois`**). Quelle **économie mensuelle** (en $) réalisez-vous ?",
+            "formula_config": {
+              "formula": "50 * (23 - 4)",
+              "variables": {},
+              "unit": "$/mois",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 950,
+            "explanation_correct": "`50 × 19 = 950 $/mois` (`11 400 $/an`, hors éventuels frais ponctuels de transition/restauration)."
+          },
+          {
+            "slug": "q-de9-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Coût unitaire FinOps par commande",
+            "prompt": "La plateforme data NovaShop coûte **`1 800 €/mois`** (stockage + compute + orchestration) pour traiter **`45 000` commandes/mois**. Quel est le **coût unitaire par commande** (`1 800 / 45 000`, en €) ?",
+            "formula_config": {
+              "formula": "1800 / 45000",
+              "variables": {},
+              "unit": "€/commande",
+              "tolerance": 0.001,
+              "decimals": 2
+            },
+            "answer": 0.04,
+            "explanation_correct": "`1 800 / 45 000 = 0,04 €` (4 centimes) par commande traitée."
+          },
+          {
+            "slug": "q-de9-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Stockage sécurisé de terraform.tfstate",
+            "prompt": "Dans un projet Terraform travaillé à 4 ingénieurs, **où** faut-il stocker le fichier **`terraform.tfstate`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Dans un **backend distant chiffré avec verrouillage (*state locking*, ex. S3/GCS)** — et **jamais** commité dans Git (peut contenir des secrets et provoquer des écrasements concurrents)"
+              },
+              {
+                "key": "B",
+                "label": "Commité en clair sur une branche Git publique"
+              },
+              {
+                "key": "C",
+                "label": "Envoyé par Slack chaque soir"
+              },
+              {
+                "key": "D",
+                "label": "Sur une clé USB unique"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le verrou empêche deux `terraform apply` simultanés de corrompre l'état de l'infrastructure.",
+            "distractor_explanations": {
+              "B": "Risque majeur de fuite de secrets + conflits de merge destructifs.",
+              "C": "Pas de verrouillage ni de sécurité.",
+              "D": "Point de défaillance unique."
+            }
+          },
+          {
+            "slug": "q-de9-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle de terraform plan",
+            "prompt": "À quoi sert la commande **`terraform plan`** exécutée automatiquement sur une Pull Request ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Afficher en **aperçu (*dry-run*) sans rien modifier** exactement quelles ressources seront créées, modifiées ou **détruites** avant approbation"
+              },
+              {
+                "key": "B",
+                "label": "Supprimer immédiatement toute la production"
+              },
+              {
+                "key": "C",
+                "label": "Lancer les tests `pytest`"
+              },
+              {
+                "key": "D",
+                "label": "Actualiser un dashboard Power BI"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Relire attentivement toute ligne rouge `- destroy` dans `terraform plan` évite les accidents d'infrastructure majeurs.",
+            "distractor_explanations": {
+              "B": "C'est `terraform destroy` (ou un `apply` imprudent).",
+              "C": "Hors rôle Terraform.",
+              "D": "Hors rôle Terraform."
+            }
+          },
+          {
+            "slug": "q-de9-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principe Write-Audit-Publish (WAP)",
+            "prompt": "Dans quel ordre s'exécutent les 3 étapes du patron de déploiement data **`WAP`** (*Write-Audit-Publish*) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**1. Écrire** dans une table tampon / branche cachée → **2. Auditer** (tests qualité/volume) → **3. Basculer (publier)** atomiquement vers `prod` uniquement si l'audit est vert"
+              },
+              {
+                "key": "B",
+                "label": "Publier en prod → Écrire → Ignorer l'audit"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer la prod → Auditer une table vide → Écrire"
+              },
+              {
+                "key": "D",
+                "label": "Auditer le CSV brut → Compresser en ZIP → Envoyer par mail"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les consommateurs BI ne voient jamais de table intermédiaire ni de lot ayant échoué aux tests.",
+            "distractor_explanations": {
+              "B": "Expose des données cassées aux métiers.",
+              "C": "Coupe le service pendant le chargement.",
+              "D": "Ne décrit pas `WAP`."
+            }
+          },
+          {
+            "slug": "q-de9-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi le tagging cloud est indispensable en FinOps",
+            "prompt": "La facture cloud de NovaShop bondit de `+4 000 €` ce mois-ci. Quel mécanisme Terraform mis en place dès le départ permet d'identifier en 10 secondes **quel projet et quelle équipe** sont à l'origine du pic ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **tagging / labeling obligatoire** de chaque ressource (`env`, `team`, `project`, `cost_center`)"
+              },
+              {
+                "key": "B",
+                "label": "La suppression du `terraform.tfstate`"
+              },
+              {
+                "key": "C",
+                "label": "Le renommage des colonnes SQL"
+              },
+              {
+                "key": "D",
+                "label": "L'utilisation de `:latest` dans Docker"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est le pilier **Informer** du FinOps (*showback* / *chargeback*).",
+            "distractor_explanations": {
+              "B": "Catastrophique et sans rapport.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de9-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Infrastructure drift (ClickOps après Terraform)",
+            "prompt": "Vrai ou Faux : Modifier manuellement une règle réseau ou un bucket dans la console cloud après l'avoir provisionné via Terraform crée un ***infrastructure drift*** (désynchronisation entre le code Git et la réalité).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Toute modification (hors urgence extrême réconciliée ensuite) doit repasser par une Pull Request Terraform (`plan` → `apply`).",
+            "distractor_explanations": {
+              "faux": "Le prochain `terraform apply` risque sinon d'écraser involontairement votre réglage manuel."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Provisionner proprement avec `Terraform` (HCL & *remote state*)",
+            "level": "IaC — Reproductibilité infra",
+            "explanation": "Avec **{{terme:iac-terraform-state|Terraform}}**, vos buckets S3, règles de rétention RGPD, rôles IAM et budgets sont relus en Pull Request comme du code Python ou SQL :",
+            "code_block": {
+              "language": "hcl",
+              "caption": "infra/main.tf — Bucket Data Lake chiffré, bloqué au public, tagué FinOps + lifecycle",
+              "code": "resource \"aws_s3_bucket\" \"lake\" {\n  bucket = \"novashop-lake-${var.env}\"\n  tags = {\n    env         = var.env\n    team        = \"data-platform\"\n    cost_center = \"analytics\"\n    managed_by  = \"terraform\"\n  }\n}\n\nresource \"aws_s3_bucket_public_access_block\" \"lake\" {\n  bucket                  = aws_s3_bucket.lake.id\n  block_public_acls       = true\n  block_public_policy     = true\n  ignore_public_acls      = true\n  restrict_public_buckets = true\n}\n\nresource \"aws_s3_bucket_lifecycle_configuration\" \"bronze_tiering\" {\n  bucket = aws_s3_bucket.lake.id\n  rule {\n    id     = \"bronze-to-cold-and-expire\"\n    status = \"Enabled\"\n    filter { prefix = \"bronze/\" }\n    transition { days = 90; storage_class = \"GLACIER\" }\n    expiration { days = 1095 } # 3 ans RGPD (à valider avec le DPO)\n  }\n}"
+            },
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Publier sans casser la prod : **`WAP`** & *Blue-Green*",
+            "level": "Déploiement — Zéro donnée cassée",
+            "explanation": "Complétez vos tests unitaires et `DagBag` par le patron **{{terme:deploiement-blue-green-wap|*Write-Audit-Publish* (`WAP`)}}** (`Write` sur table tampon ou branche Iceberg/lakeFS → `Audit` via tests dbt/Soda → `Publish` par swap atomique / merge *zero-copy*) et la promotion **{{terme:monitoring-alerting-runbooks|`dev` → `staging` → `prod`}}** à partir d'un unique artefact tagué.",
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. **FinOps plateforme** & éco-conception data",
+            "level": "Coûts & Sobriété — 3 boucles",
+            "explanation": "Pilotez la plateforme avec les 3 boucles **{{terme:finops-plateforme-data|FinOps (`Informer → Optimiser → Opérer`)}}** :\n- **Informer :** tagging 100 % Terraform, tableau de bord coûts par équipe et **coût unitaire** (`€/commande`).\n- **Optimiser :** *auto-suspend* court, modèles incrémentaux, compaction Parquet/`Zstd`, *tiering* chaud → froid, suppression des tables/dashboards zombies (non lus depuis 90 jours).\n- **Opérer :** budgets cloud avec alertes automatiques à `50 %`, `80 %` et `100 %` du prévisionnel mensuel.",
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:`Terraform`}} (HCL) versionne l'infra en Git (`init → plan → apply`) ; stocker {{secret:`terraform.tfstate`}} dans un **backend distant chiffré avec verrou** (jamais dans Git).",
+          "Patron {{secret:*Write-Audit-Publish* (`WAP`)}} : écrire en tampon/branche cachée, passer les tests qualité, puis basculer atomiquement en `prod` si OK.",
+          "Promouvoir le **même artefact** immuable de `dev` → `staging` → `prod` (zéro *ClickOps* → zéro *infrastructure drift*).",
+          "{{secret:FinOps}} (`Informer · Optimiser · Opérer`) : *auto-suspend*, *tiering* chaud/froid, tagging obligatoire (`env`, `team`, `cost_center`), alertes budget et **coût unitaire**.",
+          "La **sobriété numérique** (archiver rapports zombies, `Parquet`/`Zstd`, incrémental, région bas-carbone) réduit conjointement coûts et empreinte."
+        ],
+        "rules_to_remember": [
+          "Toujours bloquer l'accès public (`block_public_acls/policy = true`) sur les buckets Data Lake.",
+          "Relire attentivement toute action **`destroy`** affichée par `terraform plan` avant de merger."
+        ],
+        "method_steps": [
+          "1. Provisionner `dev`/`staging`/`prod` via Terraform avec tags FinOps et *remote state* verrouillé.",
+          "2. Sécuriser la publication des tables critiques (`Tier-1`) par swap atomique ou branche `WAP`.",
+          "3. Configurer des alertes budget (`50 / 80 / 100 %`) et une revue trimestrielle des coûts/objets inutilisés."
+        ],
+        "summary_table": {
+          "headers": [
+            "Commande Terraform",
+            "Action"
+          ],
+          "rows": [
+            [
+              "`terraform init`",
+              "{{secret:Initialiser providers et backend *remote state*}}"
+            ],
+            [
+              "`terraform plan`",
+              "{{secret:Prévisualiser le *diff* sans rien modifier}}"
+            ],
+            [
+              "`terraform apply`",
+              "{{secret:Appliquer les changements pour atteindre l'état désiré}}"
+            ],
+            [
+              "`terraform fmt / validate`",
+              "{{secret:Formater et vérifier la syntaxe HCL en CI}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Coût total en hausse (peut être sain si le volume d'activité triple !) ≠ **coût unitaire** en hausse (vraie dérive d'efficacité).",
+          "`terraform plan` (lecture / aperçu) ≠ `terraform apply` (modification réelle)."
+        ],
+        "professional_expectations": "Lire et écrire un module Terraform simple, appliquer le patron `WAP` sur les tables critiques et suivre les coûts unitaires de sa plateforme."
+      },
+      "memo": {
+        "title": "Mémento DataOps — Terraform, WAP & FinOps",
+        "usage_note": "Référence rapide infra et maîtrise des coûts.",
+        "formulas_or_rules": [
+          "Coût unitaire = Coût_mensuel_plateforme / Volume_métier_traité",
+          "Économie compute (%) = (Heures_avant − Heures_après) / Heures_avant × 100",
+          "`.gitignore` Terraform : .terraform/, *.tfstate, *.tfstate.backup, *.tfvars"
+        ],
+        "procedures_checklists": [
+          "Revue PR FinOps/IaC : [1] `terraform plan` joint sans `destroy` inattendu ? → [2] Tags `env`/`team`/`cost_center` présents ? → [3] Accès public bucket bloqué ? → [4] Règle *lifecycle* définie ?"
+        ],
+        "thresholds_deadlines": [
+          "Poser des seuils d'alerte budget cloud à `50 %`, `80 %` et `100 %` du mois (voire en *forecast*)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Moteur",
+            "Implémentation `WAP`"
+          ],
+          "rows": [
+            [
+              "PostgreSQL",
+              "Charger `tbl_next` → tests → transaction `ALTER TABLE RENAME`"
+            ],
+            [
+              "Apache Iceberg",
+              "Branche Nessie / Iceberg `audit` → tests → merge *zero-copy*"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de9-c03-guided",
+          "title": "Exercice guidé — Estimer une facture *compute* (type Snowflake, tarifs illustratifs)",
+          "enonce": "Un entrepôt taille M consomme `4 crédits/heure` à `3 $/crédit` (tarif illustratif). Grâce à `auto-suspend`, il tourne `2 heures/jour` pendant `30 jours`. Quelle est la facture mensuelle *compute* (en $) ?",
+          "hints": [
+            "Indice 1 : `4 × 3 × 2 × 30`."
+          ],
+          "expected_method": "Produit `crédits/h × $/crédit × h/j × j`.",
+          "detailed_correction": "`4 × 3 = 12 $/h` × `60 h/mois` = **`720 $/mois`**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de9-c03-auto",
+          "title": "Exercice autonome — Écrire le swap *Blue-Green* PostgreSQL en 4 lignes",
+          "enonce": "`marts.fct_orders_next` vient d'être chargée et validée par tous les tests. Écrivez la transaction SQL atomique qui la publie en `marts.fct_orders` tout en gardant `fct_orders_prev` pour rollback express.",
+          "detailed_correction": "```sql\nBEGIN;\nDROP TABLE IF EXISTS marts.fct_orders_prev;\nALTER TABLE marts.fct_orders      RENAME TO fct_orders_prev;\nALTER TABLE marts.fct_orders_next RENAME TO fct_orders;\nCOMMIT;\n```"
+        },
+        "off_app_tp": {
+          "slug": "tp-de9-c03-terraform-validate",
+          "title": "TP Hors-Appli — Valider un squelette Terraform (sans compte cloud payant)",
+          "tools_required": [
+            "Terraform CLI (gratuit) — optionnel : LocalStack ou MinIO"
+          ],
+          "dataset_filename": "infra_main.tf",
+          "business_brief": "Écrivez `infra/variables.tf`, `infra/main.tf` (bucket Médaillon privé, tags obligatoires, règle *lifecycle* 90 j froid / 3 ans purge) et `infra/.gitignore` (`*.tfstate`), puis exécutez `terraform fmt -check && terraform init -backend=false && terraform validate`.",
+          "deliverables": [
+            "1. Dossier `infra/` validé localement (et ajoutable comme job CI GitHub Actions)."
+          ],
+          "audit_checklist": [
+            "Aucun secret ni fichier `.tfstate` dans le dépôt."
+          ],
+          "solution_code": "terraform fmt -check -recursive\nterraform init -backend=false\nterraform validate",
+          "storytelling_restitution": "`terraform validate` en CI garantit la validité syntaxique et structurelle de votre infrastructure dès la PR."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-dataops-filrouge-c04",
+      "code": "Chapitre 4",
+      "title": "Architecture *System Design*, `ADR`, portfolio GitHub & **Projet fil rouge final Data Engineer**",
+      "order": 4,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-12",
+      "source_reference": "Fundamentals of Data Engineering (Reis & Housley), Designing Data-Intensive Applications (Martin Kleppmann), Michael Nygard (Architecture Decision Records — ADR).",
+      "introduction": {
+        "position_dans_module": "Module DataOps & Fil Rouge DE / Chapitre 4 — Dernier chapitre du parcours **Data Engineer** (et 23e module de la plateforme) ! Apprendre à **penser en architecte** (dimensionnement rapide *back-of-the-envelope*, `ADR`, entretien *System Design*), exposer un dépôt GitHub de niveau production et livrer le **Projet fil rouge final Data Engineer**.",
+        "objectives": [
+          "Conduire un exercice de ***Data System Design*** structuré en 5 étapes (exigences → volumétrie → schéma → architecture → risques/coûts).",
+          "Réaliser des **estimations rapides de volumétrie et de débit** (*back-of-the-envelope* : `Go/an`, compression, marge `SLA`).",
+          "Documenter ses choix techniques et compromis dans un **`ADR` (*Architecture Decision Record*)** d'une page.",
+          "Livrer et soutenir le **Projet fil rouge final Data Engineer — Plateforme « NovaShop Data Platform »**."
+        ],
+        "prerequisites": [
+          "Ensemble du parcours Data Engineer (`DE1` à `DE8` et chapitres 1 à 3 de `DE9`)."
+        ],
+        "utilite_pratique_et_metier": "En entretien Data Engineer, la différence entre un profil junior et un profil confirmé ne se joue pas sur la mémorisation d'un flag CLI, mais sur la capacité à **poser les bonnes questions de contrainte (volume, latence, budget, équipe, RGPD)** et à **justifier des compromis** simples et maintenables.",
+        "plan": [
+          "1. Méthode *System Design* en 5 étapes & dimensionnement *back-of-the-envelope*",
+          "2. Documenter ses choix (`ADR`) & vitrine GitHub Data Engineer",
+          "3. **PROJET FIL ROUGE FINAL DATA ENGINEER** — « NovaShop Data Platform »"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "system-design-entretien-de",
+          "term": "Démarche ***System Design*** Data (5 étapes)",
+          "en": "Data System Design Framework",
+          "simple_definition": "Face à un sujet ouvert (*« Concevez la plateforme data de NovaShop »*), résister à l'envie de dessiner Kafka+Spark tout de suite : **cadrer besoins, volumes et latence** d'abord, puis bâtir l'architecture la **plus simple** qui tient la charge.",
+          "technical_definition": "Canevas éprouvé pour 30–45 min d'entretien : (1) **Exigences fonctionnelles & non fonctionnelles** (qui consomme ? latence jour/min/s ? `SLO` ? budget ? taille équipe ? RGPD ?), (2) **Dimensionnement (*back-of-the-envelope*)** (lignes/j, `Go/an` brut vs Parquet, débit pointe `msg/s`), (3) **Modélisation** (étoile Kimball / Médaillon / `SCD2` / clé de partitionnement), (4) **Architecture bout en bout** (ingestion → stockage → transformation → orchestration → BI/ML), (5) **Points de défaillance, qualité, sécurité & FinOps** (*retries*, idempotence, `DLQ`, observabilité, `RBAC`/RGPD, coût unitaire, évolutions V2).",
+          "example": "Pour `50 000 cmd/j × 365 j × 2 Ko` brut = **`36,5 Go/an`** (~**`7,3 Go/an`** en Parquet compressé `5×`), recommander PostgreSQL/DuckDB + dbt + Airflow plutôt qu'un cluster Spark de 10 nœuds marque immédiatement des points de maturité.",
+          "confusion_a_eviter": "Citer 15 logos à la mode sur un tableau blanc sans savoir justifier *pourquoi* chacun est là ni ce qu'il coûte en exploitation."
+        },
+        {
+          "slug": "adr-architecture-decision-record",
+          "term": "`ADR` (*Architecture Decision Record*)",
+          "en": "Architecture Decision Record (ADR)",
+          "simple_definition": "Courte fiche Markdown d'1 page (`docs/adr/001-duckdb-vs-spark.md`) versionnée dans Git expliquant **quel choix technique a été fait, pourquoi, quelles alternatives ont été écartées et quels compromis sont acceptés**.",
+          "technical_definition": "Modèle classique (Michael Nygard) en 5 rubriques : **Titre & Statut** (`Proposé` / `Accepté` / `Remplacé par ADR-007`), **Contexte** (contraintes factuelles : volume, équipe, budget), **Décision** (1 phrase claire), **Alternatives évaluées** (avec pour/contre objectifs), **Conséquences & risques** (positifs, négatifs, et *condition de révision*, ex. « réévaluer Spark si le volume Silver dépasse 500 Go »). Les `ADR` sont **immuables** : on ne réécrit pas le passé, on ajoute un nouvel `ADR` qui supplante l'ancien.",
+          "example": "`ADR-002 : Choisir PostgreSQL + dbt Core plutôt que Data Vault 2.0 pour la V1 (2 DE, 3 sources, réévaluation à ≥ 6 sources)`.",
+          "confusion_a_eviter": "Ne garder les raisons d'un choix majeur que dans la tête d'un développeur ou un fil Slack perdu : un an plus tard, la nouvelle recrue ne sait plus pourquoi le choix existe."
+        },
+        {
+          "slug": "portfolio-github-de",
+          "term": "Dépôt GitHub portfolio **Data Engineer**",
+          "en": "Production-Grade Data Engineer Portfolio",
+          "simple_definition": "Contrairement au portfolio Data Analyst centré sur les graphiques et recommandations, le portfolio Data Engineer prouve en 1 clic que **votre plateforme démarre proprement (`docker compose up`), est testée (badge CI vert) et documentée (schéma d'architecture + `ADR`)**.",
+          "technical_definition": "Éléments distinctifs : (1) **Schéma d'architecture clair** en haut du `README.md` (SVG/PNG exporté depuis Excalidraw/Draw.io), (2) **Démarrage reproductible en 1 commande** (`make up` / `docker compose up --build`), (3) **Badges & preuves qualité** (`GitHub Actions CI`, `pytest`, `ruff`, `dbt build`, `DagBag`), (4) **Dossier `docs/adr/`** (2–3 `ADR` réalistes) + **1 *runbook*** d'incident, (5) **Données 100 % synthétiques/ouvertes** et zéro secret (`.env.example` uniquement).",
+          "example": "Un unique projet complet, propre, testé et dockerisé vaut largement mieux que 8 dépôts inachevés copiés de tutoriels.",
+          "confusion_a_eviter": "Livrer un `README.md` sans diagramme d'architecture ni commande pour tester localement."
+        },
+        {
+          "slug": "chaine-bout-en-bout-de",
+          "term": "Chaîne complète Data Engineer (de la source à la valeur)",
+          "en": "End-to-End Data Engineering Stack",
+          "simple_definition": "Assemblage cohérent des 9 modules du cursus : code Python propre/testé/dockerisé, modélisation DWH & SQL optimisé, ingestion idempotente + `dbt`, orchestration Airflow, ouverture Lakehouse/Kafka et discipline DataOps.",
+          "technical_definition": "De bout en bout : **Collecte** (`Python` / `dlt` / `COPY` / `DLQ` / `Kafka`) → **Stockage** (`PostgreSQL` partitionné / `S3-MinIO` + `Parquet` / `Iceberg-Delta`) → **Transformation** (`dbt Core` : `staging → intermediate → marts`, incrémental, `snapshots`, `DuckDB` / `Spark`) → **Orchestration** (`Airflow` : `TaskFlow`, `data_interval`, `Pools`, `Cosmos`, `Asset`) → **DataOps** (`GitHub Actions`, `DagBag`, `WAP`, observabilité, `RBAC`/`RLS`/RGPD, `Terraform`, FinOps).",
+          "example": "Latence bout en bout du pipeline quotidien NovaShop : `extract_api (4 min)` → `[load_orders (6 min), load_clients (3 min)]` → `dbt_build (8 min)` → `wap_publish & checks (3 min)` = **`21 min`** (marge de **`39 min` / `65,0 %`** sous le SLA de `60 min`).",
+          "confusion_a_eviter": "Oublier que la finalité ultime d'une plateforme data n'est pas sa beauté technique, mais la **fiabilité, la fraîcheur et l'utilité des décisions** qu'elle alimente."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dataops-filrouge-c04",
+        "title": "Quiz final — System Design, ADR & Synthèse DE",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de9-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Dimensionnement volumétrie annuelle brute (SI décimal)",
+            "prompt": "En *System Design*, estimez le volume annuel brut (convention décimale : `1 Go = 1 000 000 Ko`) pour **`50 000` commandes/jour**, **`365` jours/an**, et **`2 Ko`** par commande en JSON (`50 000 × 365 × 2 / 1 000 000`, en Go, à 0,1 près).",
+            "formula_config": {
+              "formula": "50000 * 365 * 2 / 1000000",
+              "variables": {},
+              "unit": "Go/an",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 36.5,
+            "explanation_correct": "`36 500 000 Ko = 36,5 Go/an` bruts — soit environ **`7,3 Go/an`** seulement en Parquet compressé `5×` !"
+          },
+          {
+            "slug": "q-de9-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Volume annuel après compression Parquet 5×",
+            "prompt": "Avec un facteur de compression Parquet de **`5×`** sur ces **`36,5 Go/an`** bruts, quel volume annuel (en Go, à 0,1 près) stocke-t-on en couche `Silver` ?",
+            "formula_config": {
+              "formula": "36.5 / 5",
+              "variables": {},
+              "unit": "Go/an",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 7.3,
+            "explanation_correct": "`36,5 / 5 = 7,3 Go/an` (largement dimensionné pour PostgreSQL ou DuckDB sans aucun cluster Spark !)."
+          },
+          {
+            "slug": "q-de9-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Marge SLA du pipeline fil rouge (chemin critique)",
+            "prompt": "Le pipeline quotidien NovaShop a la structure : `extract (4 min) >> [load_orders (6 min), load_clients (3 min)] >> dbt_build (8 min) >> publish (3 min)`. Son SLA maximal est **`60 minutes`**. Quelle **marge de sécurité** reste-t-il (en %, `(60 − duree_min) / 60 × 100`) ?",
+            "formula_config": {
+              "formula": "(60 - (4 + max(6, 3) + 8 + 3)) / 60 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 65.0,
+            "explanation_correct": "Durée critique = `4 + 6 + 8 + 3 = 21 min`. Marge = `39 min` → `39 / 60 × 100 = 65,0 %` (absorbe largement un *retry* sans rater le SLA `08h00`)."
+          },
+          {
+            "slug": "q-de9-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Première étape d'un entretien System Design Data",
+            "prompt": "En entretien technique, on vous demande : *« Concevez la plateforme data d'une marketplace de billetterie. »*. Quelle est la **toute première chose** à faire pendant les 5 premières minutes ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Poser des **questions de cadrage** (cas d'usage, latence requise, volumétrie/pics, budget, taille de l'équipe, contraintes RGPD/PCI) avant de citer le moindre outil"
+              },
+              {
+                "key": "B",
+                "label": "Dessiner immédiatement Kafka + Flink + Spark + Iceberg + Kubernetes"
+              },
+              {
+                "key": "C",
+                "label": "Écrire un `Dockerfile` complet de mémoire"
+              },
+              {
+                "key": "D",
+                "label": "Choisir la couleur des graphiques Power BI"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une bonne architecture découle toujours des **contraintes** (un volume de `10 Go/an` et un volume de `10 To/jour` appellent deux designs totalement différents).",
+            "distractor_explanations": {
+              "B": "Symptôme classique du *resume-driven development* (sur-ingénierie injustifiée).",
+              "C": "Trop bas niveau pour ouvrir un *System Design*.",
+              "D": "Hors sujet initial."
+            }
+          },
+          {
+            "slug": "q-de9-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle d'un ADR (Architecture Decision Record)",
+            "prompt": "À quoi sert un **`ADR` (`docs/adr/001-choix-moteur.md`)** versionné dans un dépôt Data Engineering ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Garder une trace concise et immuable du **contexte, de la décision, des alternatives écartées, des compromis et des conditions de révision** d'un choix d'architecture"
+              },
+              {
+                "key": "B",
+                "label": "Remplacer les tests unitaires `pytest`"
+              },
+              {
+                "key": "C",
+                "label": "Stocker les mots de passe des utilisateurs"
+              },
+              {
+                "key": "D",
+                "label": "Remplacer `terraform.tfstate`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Indispensable pour l'onboarding des nouveaux ingénieurs et pour éviter de re-débattre tous les 6 mois des mêmes choix.",
+            "distractor_explanations": {
+              "B": "Pure documentation d'architecture.",
+              "C": "Jamais de secrets dans Git.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de9-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Élément différenciant d'un portfolio GitHub Data Engineer",
+            "prompt": "Parmi ces ajouts, lequel donne **immédiatement** un niveau « production » à un dépôt GitHub portfolio Data Engineer ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **schéma d'architecture clair**, un démarrage reproductible **`docker compose up`**, une **CI GitHub Actions verte** (`ruff`/`pytest`/`dbt`/`DagBag`), **2 `ADR`** et **1 *runbook***"
+              },
+              {
+                "key": "B",
+                "label": "Uploader un CSV confidentiel de 2 Go dans `main`"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer le `README.md` pour que le recruteur lise directement les 40 fichiers Python"
+              },
+              {
+                "key": "D",
+                "label": "Mettre tout le code dans un seul fichier `script_final_v7.py` de 2 500 lignes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Cela démontre en un coup d'œil l'ensemble des réflexes génie logiciel + data + exploitation.",
+            "distractor_explanations": {
+              "B": "Faille RGPD + bloque Git.",
+              "C": "Un recruteur quitte le dépôt en 10 secondes sans `README`.",
+              "D": "Impossible à tester ni maintenir."
+            }
+          },
+          {
+            "slug": "q-de9-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Evolution d'un ADR (immutabilité)",
+            "prompt": "Deux ans après avoir écrit `ADR-001` (*« Utiliser DuckDB mono-nœud »*), le volume passe à 2 To/jour et vous migrez vers Spark. Comment mettre à jour `docs/adr/` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Marquer `ADR-001` comme **`Remplacé par ADR-012`** (sans effacer son contenu historique) et créer **`ADR-012`** documentant la migration vers Spark"
+              },
+              {
+                "key": "B",
+                "label": "Supprimer `ADR-001` pour faire comme s'il n'avait jamais existé"
+              },
+              {
+                "key": "C",
+                "label": "Ne rien écrire du tout"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer tout le dossier `docs/`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Conserver la chronologie des `ADR` préserve la mémoire technique de l'entreprise.",
+            "distractor_explanations": {
+              "B": "Fait perdre le contexte historique.",
+              "C": "La documentation devient immédiatement fausse.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de9-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Arbitrage sobriété architecturale",
+            "prompt": "Vrai ou Faux : Une architecture qui répond au besoin (`36,5 Go/an`, fraîcheur `08h00`, équipe de 2 ingénieurs) avec **PostgreSQL/DuckDB + dbt + Airflow + Docker** est souvent meilleure en *System Design* qu'une architecture distribuée multi-clusters 5× plus complexe et coûteuse.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "La simplicité maîtrisée (avec une piste d'évolution claire si les volumes décuplent) est la marque d'une ingénierie solide.",
+            "distractor_explanations": {
+              "faux": "Chaque brique distribuée ajoutée a un coût caché de maintenance, d'astreinte et de latence humaine."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Méthode *System Design* (5 étapes) & `ADR`",
+            "level": "Architecture — Entretien & Décision",
+            "explanation": "Déroulez la grille **{{terme:system-design-entretien-de|*System Design* en 5 étapes}}** (*Exigences → Volumétrie → Modélisation → Architecture → Résilience/RGPD/FinOps*), et figez vos décisions structurantes en **{{terme:adr-architecture-decision-record|`ADR` (*Architecture Decision Record*)}}** immuables (précisant toujours la **condition de révision** qui déclencherait le passage à l'étape supérieure).",
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Arborescence d'un portfolio GitHub Data Engineer",
+            "level": "Carrière — Vitrine technique",
+            "explanation": "Structurez votre **{{terme:portfolio-github-de|dépôt GitHub portfolio}}** autour de cette architecture prête à lancer :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Arborescence type du Projet fil rouge « novashop-data-platform »",
+              "code": "novashop-data-platform/\n├── README.md                       # Schéma d'archi, quickstart 1 cmd, chiffres clés, limites\n├── Makefile                        # up / down / test / lint / dbt-docs\n├── compose.yaml                    # Postgres DWH + Airflow + MinIO (healthchecks + volumes)\n├── .env.example                    # Variables factices uniquement (.env ignoré !)\n├── .github/workflows/ci.yml        # ruff + mypy + pytest + DagBag + terraform validate + docker build\n├── collector/                      # Dockerfile multi-stage non-root + src/ + tests/ (COPY + DLQ)\n├── dbt_novashop/                   # staging (view) -> snapshots (SCD2) -> marts (incremental + contrat)\n├── airflow/\n│   ├── dags/novashop_elt_daily.py  # TaskFlow, data_interval, Pool, callback, WAP\n│   └── tests/test_dags_integrity.py# Suite DagBag\n├── contracts/orders_v1.yaml        # Data contract producteur/consommateur (PII + SLO)\n├── infra/main.tf                   # Squelette Terraform (bucket privé + tags + lifecycle)\n└── docs/\n    ├── architecture.png            # Diagramme Excalidraw / Draw.io\n    ├── adr/001-stack-v1.md         # Justifie Postgres/DuckDB vs Spark\n    └── runbooks/elt_daily.md       # Fiche réflexe incident (< 1 page)"
+            },
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c01",
+              "mod-de-dataops-filrouge-c02",
+              "mod-de-dataops-filrouge-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Vue panoramique : la chaîne bout en bout Data Engineer",
+            "level": "Synthèse — Fin du parcours",
+            "explanation": "Félicitations ! Vous avez couvert l'ensemble de la **{{terme:chaine-bout-en-bout-de|chaîne complète Data Engineer}}** — de Python modulaire, Linux, Git et Docker jusqu'à Kimball/Data Vault, SQL `EXPLAIN`/`MERGE`/partitionnement, `dlt`/`dbt Core`, Apache Airflow, Lakehouse (`Parquet`/Iceberg/Delta), Spark/DuckDB/Polars, Kafka et DataOps (`Observabilité`, `RGPD`, `Terraform`, `FinOps`). Il ne reste qu'à cristalliser ce savoir dans le **Projet fil rouge final** ci-dessous.",
+            "linked_chapters": [
+              "mod-de-dataops-filrouge-c01",
+              "mod-de-dataops-filrouge-c02",
+              "mod-de-dataops-filrouge-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:*System Design* Data (5 étapes)}} : Exigences → Dimensionnement (`Go/an`, compression) → Modélisation → Architecture simple → Résilience, RGPD & FinOps.",
+          "Un {{secret:`ADR`}} (`docs/adr/`) trace contexte, décision, alternatives écartées, compromis et **condition de révision** (immuable : remplacé par un nouvel `ADR`, jamais supprimé).",
+          "Un {{secret:portfolio GitHub Data Engineer}} mise sur : schéma d'archi en tête, `docker compose up` en 1 commande, **CI verte**, `ADR`, *runbook* et zéro PII/secret.",
+          "Choisir l'architecture **la plus simple** qui répond aux contraintes réelles (ex. `36,5 Go/an` → PostgreSQL/DuckDB + dbt + Airflow plutôt que Spark sur-dimensionné).",
+          "La plateforme sert la **décision métier** : fraîcheur (`SLO`), qualité vérifiée (`WAP` / dbt), sécurité (`RBAC`/`RLS`/RGPD) et coût unitaire maîtrisé."
+        ],
+        "rules_to_remember": [
+          "Préciser vos unités en dimensionnement (`Ko`, `Mo`, `Go`, `To`, brut vs compressé Parquet).",
+          "Toujours prévoir une **marge de sécurité SLA** pour absorber un *retry* automatique sans retarder la livraison métier."
+        ],
+        "method_steps": [
+          "1. Cadrer volumétrie, latence `SLO` et contraintes RGPD + rédiger 2 `ADR`.",
+          "2. Assembler la stack dans `novashop-data-platform/` (`compose.yaml` + `Makefile` + CI).",
+          "3. Tester de bout en bout (y compris idempotence, `DLQ`, `RBAC`, `DagBag` et `WAP`) puis préparer la soutenance de 15 min."
+        ],
+        "summary_table": {
+          "headers": [
+            "Soutenance *System Design* (15 min)",
+            "Durée",
+            "Focus jury"
+          ],
+          "rows": [
+            [
+              "Cadrage, `SLO` & dimensionnement",
+              "2 min",
+              "{{secret:`36,5 Go/an` brut / `7,3 Go/an` Parquet, SLA `08h00`}}"
+            ],
+            [
+              "Architecture & `ADR`",
+              "4 min",
+              "{{secret:Diagramme + compromis (why not Spark/DV2)}}"
+            ],
+            [
+              "Démo technique / CI / `dbt` / Airflow",
+              "5 min",
+              "{{secret:Idempotence, `SCD2`, `WAP`, `DagBag` vert}}"
+            ],
+            [
+              "Observabilité, RGPD & FinOps",
+              "2 min",
+              "{{secret:5 piliers, `PII Vault`/`RLS`, `0,04 €/cmd`}}"
+            ],
+            [
+              "Limites & roadmap V2",
+              "2 min",
+              "{{secret:Passage Iceberg / Kafka si volumes ×50}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Complexité technique (empiler 15 outils) ≠ maturité d'architecture (justesse par rapport aux contraintes).",
+          "Modifier un ancien `ADR` en place ≠ créer un nouvel `ADR` qui le remplace."
+        ],
+        "professional_expectations": "Concevoir, déployer, tester, sécuriser et défendre oralement une plateforme data reproductible de bout en bout."
+      },
+      "memo": {
+        "title": "Mémento System Design & Soutenance DE",
+        "usage_note": "Ordres de grandeur utiles pour estimer vite au tableau blanc.",
+        "formulas_or_rules": [
+          "1 jour = 86 400 s (≈ 10^5 s)   |   1 mois (30 j) = 43 200 min   |   1 an ≈ 3,15 × 10^7 s",
+          "Volume/an (Go, SI) = (Lignes/j × 365 × Octets/ligne) / 10^9",
+          "Compression typique JSON/CSV -> Parquet : souvent 4× à 8× (selon données)"
+        ],
+        "procedures_checklists": [
+          "Checklist livraison fil rouge : [1] `docker compose up` sans intervention manuelle ? → [2] CI GitHub Actions verte ? → [3] Double run 100 % idempotent ? → [4] `RBAC` + `PII Vault` + 0 secret ? → [5] 2 `ADR` + 1 *runbook* + schéma `architecture.png` ?"
+        ],
+        "thresholds_deadlines": [
+          "En entretien *System Design*, consacrer les **5 premières minutes** aux questions de cadrage évite de partir sur une mauvaise architecture."
+        ],
+        "decision_table": {
+          "headers": [
+            "Si le jury demande…",
+            "Piste V2 à évoquer"
+          ],
+          "rows": [
+            [
+              "« Et si le volume est multiplié par 100 ? »",
+              "Parquet → **Apache Iceberg** sur S3 + **Spark** (ou BigQuery/Snowflake) + compaction/`CoW`/`MoR`"
+            ],
+            [
+              "« Et si la fraude exige < 1 seconde ? »",
+              "**Kafka** (`Avro` + *Schema Registry* + `DLQ`) + **Apache Flink** (*event time* + *watermark*)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de9-c04-guided",
+          "title": "Exercice guidé — Rédiger l'ossature de `ADR-001` (*PostgreSQL/DuckDB vs Spark*)",
+          "enonce": "Complétez en 4 phrases courtes (`Contexte`, `Décision`, `Conséquences`, `Révision`) l'`ADR-001` pour NovaShop (`36,5 Go/an` brut, `7,3 Go/an` Parquet, 2 Data Engineers, SLA `08h00`).",
+          "hints": [
+            "Indice 1 : Terminez par un seuil chiffré déclenchant la réévaluation de Spark."
+          ],
+          "expected_method": "4 rubriques factuelles concises.",
+          "detailed_correction": "- **Contexte :** NovaShop génère `~36,5 Go/an` bruts (`~7,3 Go/an` Parquet), avec un SLA matinal `08h00` et une équipe de 2 Data Engineers.\n- **Décision :** Utiliser **PostgreSQL 16 + dbt Core** (complété par **DuckDB** sur fichiers Parquet) plutôt qu'un cluster Apache Spark pour la V1.\n- **Conséquences :** Coût infra réduit, démarrage rapide, maintenance faible ; limité à la montée en charge verticale mono-nœud.\n- **Condition de révision :** Réévaluer Spark / DWH cloud managé si le volume actif dépasse ~`500 Go` ou si la durée de `dbt build` franchit `40 min`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de9-c04-auto",
+          "title": "Exercice autonome — Dimensionner la bande passante d'un pic ×10",
+          "enonce": "En temps normal, NovaShop reçoit `200 événements/s` de `1 Ko` chacun (`200 Ko/s`). Lors de l'ouverture du Black Friday (pic **×10**), quel débit en **`Mo/s`** (SI : `1 Mo = 1 000 Ko`) doit absorber le topic Kafka ?",
+          "detailed_correction": "`200 × 10 = 2 000 événements/s` × `1 Ko` = `2 000 Ko/s` = **`2,0 Mo/s`** (très facilement absorbé par un petit cluster Kafka / Redpanda bien partitionné !)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de9-c04-projet-fil-rouge-de",
+          "title": "PROJET FIL ROUGE FINAL (Parcours Data Engineer) — Plateforme complète « NovaShop Data Platform »",
+          "tools_required": [
+            "Docker Compose + Python 3.12 + PostgreSQL 16 + `dbt-postgres` + Apache Airflow + GitHub Actions + Terraform CLI (bonus : MinIO + Redpanda + DuckDB)"
+          ],
+          "dataset_filename": "brief_fil_rouge_data_engineer_novashop.md",
+          "business_brief": "Épreuve terminale du parcours **Data Engineer** (et 23e module du cursus multi-parcours). Construisez un dépôt GitHub de référence **`novashop-data-platform`** intégrant toute la chaîne sur données synthétiques (`Faker`, zéro PII réelle) dimensionnée pour NovaShop (**`50 000` cmd/j cible → `36,5 Go/an` brut / `7,3 Go/an` Parquet**, SLA quotidien **`08h00`**, fenêtre cible `≤ 60 min`, budget indicatif `1 800 €/mois` soit `0,04 €/cmd` sur `45 000` cmd/mois).\n\nLivrez la plateforme runnable en une commande (`docker compose up --build`), documentée et défendable lors d'une soutenance ***System Design* de 15 minutes**.",
+          "deliverables": [
+            "1. **Ingestion (`collector/`) :** package Python modulaire (`dataclass`/Pydantic, générateur, `timeout`, *backoff*, `logging`), chargement massif `COPY → TEMP → MERGE`, quarantaine `DLQ` + *circuit-breaker*, `watermark` + *lookback 3 j*, `Dockerfile` multi-stage non-root et tests `pytest`.",
+            "2. **Entrepôt & Transformation (`dbt_novashop/`) :** couches `staging` (`view`) → `snapshots` (`SCD Type 2` clients) → `marts` (`dim_date`, `dim_clients`, `fct_orders` `incremental` + `contract: enforced: true`, table partitionnée ou vue matérialisée), `source freshness`, tests génériques + 1 test singulier de réconciliation CA et `dbt docs`.",
+            "3. **Orchestration (`airflow/`) :** DAG `novashop_elt_daily.py` (`TaskFlow API`, `start_date` statique UTC, `catchup=False`, `data_interval`, `Pool`, retries exponentiels, `on_failure_callback`), publication sûre (`WAP` / swap) et suite `tests/test_dags_integrity.py` (`DagBag`).",
+            "4. **DataOps, Sécurité & IaC :** `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest`, `DagBag`, `terraform validate`, `docker build`), script SQL `RBAC` + `RLS` + `PII Vault`, `contracts/orders_v1.yaml` et squelette `infra/main.tf` (bucket privé + tags FinOps + *lifecycle*).",
+            "5. **Documentation & Bonus Lakehouse/Streaming :** `README.md` avec schéma `architecture.png`, `2 ADR` (`docs/adr/`), `1 runbook` (`docs/runbooks/`), et *(bonus)* brique MinIO/Delta-rs/Redpanda + DuckDB."
+          ],
+          "audit_checklist": [
+            "`cp .env.example .env && docker compose up --build` démarre sainement (`healthchecks` verts, zéro secret dans Git ni dans l'image).",
+            "CI GitHub Actions 100 % verte sur `main`.",
+            "Preuve d'idempotence (2 exécutions sur la même date logique `ds` = mêmes `COUNT(*)` et `SUM(ca_ht)`).",
+            "Preuve de sécurité : `role_bi_reader` limité à `SELECT` sur `marts` ; conteneur collector exécuté en utilisateur non-root.",
+            "Calculs de soutenance cohérents (`36,5 Go/an` brut, `7,3 Go/an` Parquet, durée critique `21 min` = `65,0 %` de marge sous 60 min, `error budget 99,5 % = 216 min/mois`)."
+          ],
+          "solution_code": "=== GRILLE D'AUTO-ÉVALUATION FIL ROUGE DATA ENGINEER (5 PILIERS) ===\n1. Génie logiciel & Docker (20 %) : Modulaire, pytest/ruff/mypy, Dockerfile multi-stage non-root, Compose\n2. DWH, SQL & dbt          (25 %) : Étoile/Médaillon, SCD2 snapshot, incremental + lookback, contract, tests\n3. Orchestration Airflow   (20 %) : TaskFlow, data_interval, Pool, callback, reprise Clear, test DagBag\n4. DataOps, RGPD & IaC     (20 %) : CI verte, data contract, RBAC/RLS/PII Vault, Terraform validate, FinOps\n5. Archi & Soutenance      (15 %) : README + diagramme, 2 ADR, 1 runbook, System Design 15 min + pistes V2",
+          "storytelling_restitution": "Ce dépôt de fin de cursus prouve votre autonomie complète de Data Engineer : concevoir, coder, tester, orchestrer, sécuriser, chiffrer et exploiter une plateforme data moderne."
+        }
+      }
+    }
+  ]
+}

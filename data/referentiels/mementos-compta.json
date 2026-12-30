@@ -1,0 +1,317 @@
+{
+  "schema_version": "1.1",
+  "slug": "ref-mementos",
+  "title": "Espace Mémento — Les 6 Planches Transversales DCG & DSCG",
+  "boards": [
+    {
+      "slug": "memento-01-ecritures-types",
+      "order": 1,
+      "title": "Planche 1 : Écritures Types (PCG 2025 — ANC 2022-06)",
+      "linked_ues": ["dcg-ue09", "dcg-ue10", "dscg-ue04"],
+      "description": "Schémas d'écritures prêts à l'emploi pour les opérations courantes, la TVA, la paie, les immobilisations et la clôture.",
+      "blocks": [
+        {
+          "id": "m1-b1",
+          "title": "1. Facture d'achat avec remise, escompte et port (Journal AC)",
+          "note": "Les {{hl:réductions commerciales (RRR)}} sur facture de doit ne se comptabilisent jamais séparément (on enregistre le {{secret:Net Commercial}}). L'{{hl:escompte}} se comptabilise toujours en {{pcg:765|765}}.",
+          "journal_entries": [
+            { "side": "D", "account": "607", "label": "Achats de marchandises", "formula": "{{secret:Net Commercial HT}}" },
+            { "side": "D", "account": "6241", "label": "Transports sur achats", "formula": "Port forfaitaire HT" },
+            { "side": "D", "account": "44566", "label": "TVA déductible sur ABS", "formula": "(Net Financier + Port) × {{taux:tva.taux_normal}} %" },
+            { "side": "C", "account": "401", "label": "Fournisseurs", "formula": "{{secret:Net à payer TTC}}" },
+            { "side": "C", "account": "765", "label": "Escomptes obtenus", "formula": "{{secret:Montant de l'escompte HT}}" }
+          ]
+        },
+        {
+          "id": "m1-b2",
+          "title": "2. Liquidation mensuelle de la TVA — CA3 (Journal OD)",
+          "note": "On solde les comptes de TVA collectée (débit) et déductible (crédit). Si Collectée > Déductible ⇒ {{pcg:44551|44551 TVA à décaisser}} ; sinon ⇒ {{pcg:44567|44567 Crédit de TVA}}.",
+          "journal_entries": [
+            { "side": "D", "account": "44571", "label": "TVA collectée", "formula": "Total TVA collectée du mois" },
+            { "side": "C", "account": "44562", "label": "TVA déductible sur immobilisations", "formula": "TVA sur immobilisations" },
+            { "side": "C", "account": "44566", "label": "TVA déductible sur ABS", "formula": "TVA sur biens & services" },
+            { "side": "C", "account": "44551", "label": "TVA à décaisser (si solde créditeur)", "formula": "{{secret:Collectée − Déductible}}" }
+          ]
+        },
+        {
+          "id": "m1-b3",
+          "title": "3. Cession d'une immobilisation corporelle — Réforme PCG 2025 (ANC 2022-06)",
+          "note": "{{hl:Attention réforme 2025 :}} les anciens comptes 675/775 sont remplacés par {{pcg:657|657}} et {{pcg:757|757}} (en résultat d'exploitation). Ne jamais oublier l'amortissement complémentaire jusqu'à la date de cession !",
+          "journal_entries": [
+            { "side": "D", "account": "462", "label": "Créances sur cessions d'immobilisations", "formula": "Prix de vente TTC" },
+            { "side": "C", "account": "757", "label": "Produits des cessions d'immo. incorp. et corp.", "formula": "{{secret:Prix de vente HT}}" },
+            { "side": "C", "account": "44571", "label": "TVA collectée", "formula": "Prix HT × {{taux:tva.taux_normal}} %" },
+            { "side": "D", "account": "2818", "label": "Amortissements cumulés (y compris complément N)", "formula": "{{secret:Total amortissements}}" },
+            { "side": "D", "account": "657", "label": "Valeurs comptables des immo. cédées", "formula": "{{secret:VNC = Valeur brute − Amort. cumulés}}" },
+            { "side": "C", "account": "2182", "label": "Immobilisation cédée (sortie du patrimoine)", "formula": "Valeur d'origine brute" }
+          ]
+        },
+        {
+          "id": "m1-b4",
+          "title": "4. Les 4 régularisations d'inventaire (Indépendance des exercices)",
+          "note": "À extourner (contre-passer) dès le 1er janvier N+1.",
+          "items": [
+            { "label": "CCA (Charge constatée d'avance — HT)", "value": "Débit {{pcg:486|486}} / Crédit compte de classe 6 — {{secret:Jamais de TVA}}" },
+            { "label": "PCA (Produit constaté d'avance — HT)", "value": "Débit compte de classe 7 / Crédit {{pcg:487|487}} — {{secret:Jamais de TVA}}" },
+            { "label": "FNP (Facture non parvenue — TTC)", "value": "Débit classe 6 (HT) + Débit {{pcg:44586|44586}} (TVA) / Crédit {{pcg:4081|4081}} (TTC)" },
+            { "label": "FAE (Facture à établir — TTC)", "value": "Débit {{pcg:4181|4181}} (TTC) / Crédit classe 7 (HT) + Crédit {{pcg:44587|44587}} (TVA)" }
+          ]
+        },
+        {
+          "id": "m1-b5",
+          "title": "5. Comptabilisation de la paie mensuelle",
+          "note": "En deux temps : constatation du salaire brut et retenues, puis constatation des charges patronales.",
+          "journal_entries": [
+            { "side": "D", "account": "641", "label": "Rémunérations du personnel", "formula": "{{secret:Salaire BRUT}}" },
+            { "side": "C", "account": "431", "label": "URSSAF (part salariale)", "formula": "Retenues sociales salariales" },
+            { "side": "C", "account": "4421", "label": "Prélèvement à la source (IR)", "formula": "Montant PAS retenu" },
+            { "side": "C", "account": "421", "label": "Personnel - Rémunérations dues", "formula": "{{secret:Net à payer au salarié}}" },
+            { "side": "D", "account": "645", "label": "Charges de sécurité sociale", "formula": "{{secret:Charges PATRONALES}}" },
+            { "side": "C", "account": "431", "label": "URSSAF & caisses (part patronale)", "formula": "Cotisations patronales dues" }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "memento-02-finance-gestion",
+      "order": 2,
+      "title": "Planche 2 : Formules de Finance & Contrôle de Gestion",
+      "linked_ues": ["dcg-ue06", "dcg-ue11", "dscg-ue02", "dscg-ue03"],
+      "description": "Cascade des SIG, CAF, équilibre du bilan fonctionnel, rentabilité d'investissement et pilotage par les coûts.",
+      "blocks": [
+        {
+          "id": "m2-b1",
+          "title": "1. Cascade des Soldes Intermédiaires de Gestion (SIG)",
+          "items": [
+            { "label": "Marge commerciale (MC)", "value": "{{secret:Ventes de marchandises (707) − Coût d'achat des marchandises vendues (607 ± 6037)}}" },
+            { "label": "Production de l'exercice", "value": "{{secret:Production vendue (701..706) + Production stockée (713) + Production immobilisée (72)}}" },
+            { "label": "Valeur Ajoutée (VA)", "value": "{{secret:Marge commerciale + Production de l'exercice − Consommations en provenance des tiers (601, 602, 606, 61, 62)}}" },
+            { "label": "Excédent Brut d'Exploitation (EBE)", "value": "{{secret:VA + Subventions d'exploitation (741) − Impôts et taxes (63) − Charges de personnel (64)}}" },
+            { "label": "Résultat d'Exploitation (RE)", "value": "{{secret:EBE + Reprises & autres produits (781, 75) − Dotations & autres charges (681, 65)}}" },
+            { "label": "RCAI (Résultat Courant Avant Impôts)", "value": "{{secret:RE + Produits financiers (76, 786) − Charges financières (66, 686)}}" }
+          ]
+        },
+        {
+          "id": "m2-b2",
+          "title": "2. Capacité d'Autofinancement (CAF) — Deux méthodes concordantes",
+          "items": [
+            { "label": "Méthode additive (à partir du Résultat Net)", "value": "{{secret:Résultat net + Dotations (68) − Reprises (78) + VNC immo cédées (657/667) − Produits cessions immo (757/767) − QP subventions virées (747)}}" },
+            { "label": "Méthode soustractive (à partir de l'EBE)", "value": "{{secret:EBE + Autres produits encaissables − Autres charges décaissables (hors cessions d'immobilisations et QP subventions)}}" },
+            { "label": "Autofinancement", "value": "{{secret:CAF − Dividendes distribués au cours de l'exercice}}" }
+          ]
+        },
+        {
+          "id": "m2-b3",
+          "title": "3. Bilan Fonctionnel & Équilibre Financier",
+          "items": [
+            { "label": "FRNG (Fonds de Roulement Net Global)", "value": "{{secret:Ressources stables − Emplois stables (en valeurs brutes)}}" },
+            { "label": "BFRE (Besoin en Fonds de Roulement d'Exploitation)", "value": "{{secret:Actif circulant d'exploitation (Stocks + Créances clients) − Passif circulant d'exploitation (Dettes fournisseurs, fiscales/sociales)}}" },
+            { "label": "Trésorerie Nette (TN)", "value": "{{secret:FRNG − BFR}}  ou  {{secret:Trésorerie active (50, 512, 530) − Trésorerie passive (Concours bancaires courants & CBC)}}" },
+            { "label": "Délai moyen clients (en jours)", "value": "{{secret:(Créances clients TTC / Chiffre d'affaires TTC) × 360}}" },
+            { "label": "Délai moyen fournisseurs (en jours)", "value": "{{secret:(Dettes fournisseurs TTC / Achats et services extérieurs TTC) × 360}}" }
+          ]
+        },
+        {
+          "id": "m2-b4",
+          "title": "4. Investissement, Coût du Capital & Contrôle de Gestion",
+          "items": [
+            { "label": "VAN (Valeur Actuelle Nette)", "value": "{{secret:− I₀ + Σ [ FNT_t × (1 + i)^(−t) ]}}  (Projet rentable si VAN > 0)" },
+            { "label": "TRI (Taux de Rentabilité Interne)", "value": "Taux d'actualisation `i` tel que {{secret:VAN = 0}}" },
+            { "label": "MEDAF (Coût des fonds propres)", "value": "{{secret:Rc = Rf + β × (Rm − Rf)}}" },
+            { "label": "CMPC / WACC (Coût Moyen Pondéré du Capital)", "value": "{{secret:Rc × [CP / (CP + D)] + Rd × (1 − Taux IS) × [D / (CP + D)]}}" },
+            { "label": "Seuil de Rentabilité (SR en €)", "value": "{{secret:Charges Fixes / Taux de Marge sur Coût Variable (TMCV)}}" },
+            { "label": "Point Mort (en jours)", "value": "{{secret:(Seuil de rentabilité / Chiffre d'affaires annuel) × 360}}" },
+            { "label": "Écart Global sur coûts", "value": "{{secret:Coût Réel − Coût Préétabli de la production réelle}} (= Écart sur Prix + Écart sur Quantité)" }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "memento-03-fiscal",
+      "order": 3,
+      "title": "Planche 3 : Mémento Fiscal 2026 (Taux, Seuils & 2058-A)",
+      "linked_ues": ["dcg-ue04", "dscg-ue01"],
+      "description": "Synthèse dynamique connectée à baremes-fiscaux-sociaux.json : TVA, IS, véhicules, cadeaux, IR, PFU et micro-entreprise.",
+      "blocks": [
+        {
+          "id": "m3-b1",
+          "title": "1. TVA — Taux et Seuils 2026",
+          "items": [
+            { "label": "Les 4 taux en France métropolitaine", "value": "Normal : {{hl:{{taux:tva.taux_normal}} %}} | Intermédiaire : {{hl:{{taux:tva.taux_intermediaire}} %}} | Réduit : {{hl:{{taux:tva.taux_reduit}} %}} | Super-réduit : {{hl:{{taux:tva.taux_super_reduit}} %}}" },
+            { "label": "Franchise en base 2026 — Ventes", "value": "Seuil de base : {{secret:{{taux:tva.franchise_ventes_base}} €}} (Seuil majoré : {{taux:tva.franchise_ventes_majore}} €)" },
+            { "label": "Franchise en base 2026 — Services", "value": "Seuil de base : {{secret:{{taux:tva.franchise_services_base}} €}} (Seuil majoré : {{taux:tva.franchise_services_majore}} €)" },
+            { "label": "Exigibilité (Règle d'or)", "value": "Livraisons de biens : {{secret:à la livraison}} (ou encaissement d'acompte). Prestations de services : {{secret:à l'encaissement}} (sauf option sur les débits)." },
+            { "label": "Cadeaux clients — TVA déductible", "value": "Déductible si valeur ≤ {{secret:{{taux:tva.plafond_cadeaux_clients_ttc}} € TTC}} par bénéficiaire et par an (port compris)." }
+          ]
+        },
+        {
+          "id": "m3-b2",
+          "title": "2. Impôt sur les Sociétés (IS) & Passage au Résultat Fiscal (2058-A)",
+          "items": [
+            { "label": "Formule du Résultat Fiscal", "value": "{{secret:Résultat comptable + Réintégrations fiscales − Déductions fiscales}}" },
+            { "label": "Taux d'IS 2026", "value": "Taux réduit PME : {{secret:{{taux:is.taux_reduit}} %}} jusqu'à {{secret:{{taux:is.plafond_taux_reduit}} €}} de bénéfice (si CA HT < 10 M€, capital libéré et détenu ≥ 75 % par des personnes physiques). Au-delà : {{secret:{{taux:is.taux_normal}} %}}." },
+            { "label": "Réintégrations classiques (Charges NON déductibles)", "value": "{{secret:IS (695)}}, {{secret:amendes et pénalités}}, {{secret:taxes sur l'affectation des véhicules (ex-TVS)}}, {{secret:amortissements excédentaires des véhicules de tourisme}}, {{secret:dépenses somptuaires}}." },
+            { "label": "Plafonds véhicules de tourisme (CO2)", "value": "< 20 g : {{taux:is.plafond_vehicule_electrique}} € | 20–49 g : {{taux:is.plafond_vehicule_hybride}} € | 50–160 g : {{taux:is.plafond_vehicule_standard}} € | > 160 g : {{taux:is.plafond_vehicule_polluant}} € (sur prix TTC)." },
+            { "label": "Déductions classiques", "value": "Régime mère-fille : déduction de 100 % des dividendes et réintégration d'une QPFC de {{secret:{{taux:is.quote_part_mere_fille}} %}}. PVLT sur titres de participation : déduction 100 % et réintégration QPFC de {{secret:{{taux:is.quote_part_pv_titres_participation}} %}}." }
+          ]
+        },
+        {
+          "id": "m3-b3",
+          "title": "3. Impôt sur le Revenu (IR 2026), PFU & Micro-Entreprise (2026-2028)",
+          "items": [
+            { "label": "Barème IR 2026 (par part)", "value": "0 % ≤ {{taux:ir.tranche_1_max}} € | 11 % ≤ {{taux:ir.tranche_2_max}} € | 30 % ≤ {{taux:ir.tranche_3_max}} € | 41 % ≤ {{taux:ir.tranche_4_max}} € | 45 % au-delà. Plafond QF : {{taux:ir.plafond_quotient_familial_demi_part}} € / demi-part." },
+            { "label": "PFU / Flat-tax 2026 (LFSS 2026)", "value": "Revenus mobiliers (dividendes, actions, crypto) : {{secret:{{taux:ir.pfu_total_mobiliers}} %}} ({{taux:ir.pfu_taux_ir}} % IR + {{taux:ir.ps_mobiliers}} % PS). Assurance-vie & immobilier : PS maintenus à {{taux:ir.ps_patrimoine_immobilier_av}} %." },
+            { "label": "Seuils Micro-Entreprise (2026-2028)", "value": "Ventes BIC : {{secret:{{taux:micro.seuil_ventes_bic}} €}} (abattement 71 %) | Services BIC & BNC : {{secret:{{taux:micro.seuil_services_bic_bnc}} €}} (abattement 50 % BIC / 34 % BNC)." }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "memento-04-juridique-societes",
+      "order": 4,
+      "title": "Planche 4 : Grand Tableau Comparatif des Formes Juridiques",
+      "linked_ues": ["dcg-ue01", "dcg-ue02", "dcg-ue03", "dscg-ue01"],
+      "description": "Comparaison synthétique des 7 statuts d'entreprise les plus évalués au DCG et au DSCG.",
+      "comparison_table": {
+        "columns": ["Statut", "Associés", "Capital min.", "Responsabilité", "Dirigeant & Statut social", "Régime fiscal", "Majorités clés (AG)"],
+        "rows": [
+          [
+            "EI (Loi 2022)",
+            "1 personne physique",
+            "Aucun",
+            "{{secret:Séparation auto. patrimoine pro / perso}}",
+            "Exploitant (TNS)",
+            "IR de plein droit (option IS possible)",
+            "Sans objet (décisions seul)"
+          ],
+          [
+            "EURL",
+            "1 associé unique",
+            "1 € libre",
+            "Limitée aux apports",
+            "Gérant associé unique = {{secret:TNS}}",
+            "IR si associé PP (option IS) / IS si associé PM",
+            "Décisions unilatérales consignées au registre"
+          ],
+          [
+            "SARL",
+            "2 à 100",
+            "1 € libre",
+            "Limitée aux apports",
+            "Gérant majoritaire (> 50 %) = {{secret:TNS}} ; minoritaire/égalitaire = {{secret:Assimilé salarié}}",
+            "IS de plein droit (option IR 5 ans ou SARL de famille)",
+            "AGO : > 50 % parts | AGE : {{secret:2/3 des parts}} (quorum 1/4 puis 1/5) | Cession tiers : majorité en nombre + ≥ 50 % parts"
+          ],
+          [
+            "SASU / SAS",
+            "1 (SASU) ou ≥ 2 (SAS), sans max.",
+            "1 € libre",
+            "Limitée aux apports",
+            "Président obligatoire = {{secret:Assimilé salarié}}",
+            "IS de plein droit (option IR temporaire 5 ans)",
+            "{{secret:Liberté statutaire quasi totale}} (unanimité imposée pour certaines clauses légales)"
+          ],
+          [
+            "SA (non cotée)",
+            "≥ 2 (≥ 7 si cotée)",
+            "{{secret:37 000 €}}",
+            "Limitée aux apports",
+            "PDG / DG (moniste) ou Directoire (dualiste) = Assimilé salarié",
+            "IS de plein droit (option IR 5 ans)",
+            "AGO : > 50 % voix (quorum 1/5) | AGE : {{secret:2/3 des voix}} (quorum 1/4 puis 1/5)"
+          ],
+          [
+            "SNC",
+            "≥ 2 (tous commerçants)",
+            "Aucun",
+            "{{secret:Indéfinie et solidaire}}",
+            "Gérant associé = TNS",
+            "IR de plein droit (transparence fiscale ; option IS)",
+            "Cession de parts : {{secret:unanimité obligatoire}} (fermée)"
+          ],
+          [
+            "Société Civile (SCI)",
+            "≥ 2 (objet civil)",
+            "Aucun",
+            "{{secret:Indéfinie et conjointe}} (proportionnelle aux parts)",
+            "Gérant (TNS ou non rémunéré)",
+            "IR (revenus fonciers) ou option IS irrévocable",
+            "Fixées par les statuts (à défaut, unanimité)"
+          ]
+        ]
+      }
+    },
+    {
+      "slug": "memento-05-methodologie",
+      "order": 5,
+      "title": "Planche 5 : Méthodologie d'Examen DCG & DSCG",
+      "linked_ues": ["dcg-ue01", "dcg-ue02", "dcg-ue03", "dcg-ue04", "dcg-ue06", "dcg-ue07", "dcg-ue13", "dscg-ue01", "dscg-ue04", "dscg-ue07"],
+      "description": "Les trames rédactionnelles attendues par les jurys pour maximiser ses points le jour J.",
+      "blocks": [
+        {
+          "id": "m5-b1",
+          "title": "1. Méthode du Cas Pratique Juridique (Le Syllogisme en 4 étapes)",
+          "items": [
+            { "label": "Étape 1 — Résumé qualifié des faits", "value": "Reformuler brièvement les faits en {{secret:termes juridiques}} (ex. : 'un commerçant', 'un contrat de vente', 'un salarié en CDI')." },
+            { "label": "Étape 2 — Problème de droit", "value": "Formuler une {{secret:question générale et impersonnelle}} sans citer les noms des parties (ex. : 'Quelles sont les conditions de validité d'une clause de non-concurrence ?')." },
+            { "label": "Étape 3 — Règle de droit (Majeure)", "value": "Énoncer les {{secret:articles de loi / principes jurisprudentiels}} applicables avec leurs conditions cumulatives." },
+            { "label": "Étape 4 — Application aux faits & Conclusion (Mineure + Solution)", "value": "Vérifier chaque condition sur le cas d'espèce (« En l'espèce... ») et donner une {{secret:réponse claire et tranchée}}." }
+          ]
+        },
+        {
+          "id": "m5-b2",
+          "title": "2. Plan structuré d'un Diagnostic Financier (UE 6 DCG / UE 2 DSCG)",
+          "items": [
+            { "label": "1. Activité & Profitabilité", "value": "Évolution du CA, taux de marge commerciale, part de la VA (répartition entre personnel/État/prêteurs/entreprise), taux d'EBE et CAF." },
+            { "label": "2. Structure Financière & Équilibre", "value": "Analyse FRNG vs BFR ⇒ Trésorerie Nette ; autonomie financière (Dettes financières / Capitaux propres ≤ 1) et capacité de remboursement (Dettes financières / CAF ≤ 3 à 4 ans)." },
+            { "label": "3. Rentabilité", "value": "Rentabilité économique (RE après IS / Actif économique) vs Rentabilité financière (RN / CP) ⇒ diagnostic de l'{{secret:effet de levier}}." },
+            { "label": "4. Conclusion & Préconisations", "value": "Forces / Faiblesses synthétiques + 2 à 3 recommandations chiffrées (réduction du BFR, augmentation de capital, refinancement)." }
+          ]
+        },
+        {
+          "id": "m5-b3",
+          "title": "3. Démarche d'Audit Légal & Contrôle Interne (DSCG UE 4)",
+          "items": [
+            { "label": "Phase 1 — Prise de connaissance", "value": "Compréhension de l'entité, du secteur et détermination du {{secret:seuil de signification}}." },
+            { "label": "Phase 2 — Évaluation du contrôle interne", "value": "Tests de conformité et de permanence, séparation des tâches, évaluation du risque d'anomalies significatives." },
+            { "label": "Phase 3 — Contrôle des comptes", "value": "Contrôles de substance (circularisation clients/banques, inventaire physique, coupure d'exercice / cut-off)." },
+            { "label": "Phase 4 — Opinion (Certification)", "value": "{{secret:Certification sans réserve}}, {{secret:certification avec réserve(s)}} ou {{secret:refus de certifier}}." }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "memento-06-anglais-sql",
+      "order": 6,
+      "title": "Planche 6 : Anglais Financier (FR ↔ EN) & Aide-Mémoire SQL",
+      "linked_ues": ["dcg-ue08", "dcg-ue12", "dscg-ue05", "dscg-ue06"],
+      "description": "Correspondances comptables anglo-saxonnes (IFRS / US GAAP) et requêtes SQL indispensables aux systèmes d'information de gestion.",
+      "blocks": [
+        {
+          "id": "m6-b1",
+          "title": "1. États Financiers & Vocabulaire Clé (FR ↔ EN)",
+          "items": [
+            { "label": "Bilan (Actif / Passif / Capitaux propres)", "value": "{{secret:Balance Sheet}} ({{secret:Assets}} / {{secret:Liabilities}} / {{secret:Shareholders' Equity}})" },
+            { "label": "Compte de Résultat (CA / EBE / Résultat Net)", "value": "{{secret:Income Statement (ou P&L)}} ({{secret:Revenue / Turnover}} / {{secret:EBITDA}} / {{secret:Net Income}})" },
+            { "label": "Tableau des flux de trésorerie", "value": "{{secret:Cash Flow Statement}}" },
+            { "label": "Immobilisations / Amortissements", "value": "{{secret:Fixed Assets (Non-current assets)}} / {{secret:Depreciation}} (corporelles) & {{secret:Amortization}} (incorporelles)" },
+            { "label": "Stocks / Créances clients / Dettes fournisseurs", "value": "{{secret:Inventories}} / {{secret:Accounts Receivable}} / {{secret:Accounts Payable}}" },
+            { "label": "BFR (Besoin en Fonds de Roulement)", "value": "{{secret:Working Capital Requirement (WCR)}}" },
+            { "label": "Commissaire aux comptes / Expert-comptable", "value": "{{secret:Statutory Auditor}} / {{secret:Chartered Accountant (UK) — CPA (US)}}" }
+          ]
+        },
+        {
+          "id": "m6-b2",
+          "title": "2. Aide-Mémoire SQL de Gestion (UE 8 DCG / UE 5 DSCG)",
+          "items": [
+            { "label": "Ordre d'exécution logique d'une requête", "value": "{{secret:FROM / JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY}}" },
+            { "label": "Différence WHERE vs HAVING", "value": "`WHERE` filtre les {{secret:lignes individuelles}} avant agrégation ; `HAVING` filtre les {{secret:groupes agrégés}} (ex. `HAVING SUM(montant) > 10000`)." },
+            { "label": "Jointure interne vs externe", "value": "`INNER JOIN` ne garde que les correspondances exactes ; `LEFT JOIN` conserve {{secret:toutes les lignes de la table de gauche}} même sans correspondance (ex. : clients sans commande)." },
+            { "label": "Requête type — Contrôle d'équilibre d'un journal", "value": "`SELECT id_ecriture FROM LIGNE_ECRITURE GROUP BY id_ecriture HAVING SUM(debit) <> SUM(credit);`" },
+            { "label": "Requête type — Chiffre d'affaires par client en 2026", "value": "`SELECT c.nom, SUM(l.qte * l.pu_ht) AS ca_ht FROM CLIENT c INNER JOIN FACTURE f ON c.id = f.id_client INNER JOIN LIGNE l ON f.id = l.id_facture WHERE f.date_facture BETWEEN '2026-01-01' AND '2026-12-31' GROUP BY c.id, c.nom ORDER BY ca_ht DESC;`" }
+          ]
+        }
+      ]
+    }
+  ]
+}

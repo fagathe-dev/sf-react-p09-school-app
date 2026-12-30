@@ -1,0 +1,1471 @@
+{
+  "schema_version": "2.1",
+  "referentiel": "Arrêté du 4 août 2025 (NOR : MENS2523324A) — Applicable session 2027",
+  "source_officielle": "Arrêté du 4 août 2025 — Programme officiel DCG UE 8 Systèmes d'information de gestion",
+  "updated_at": "2026-12-05",
+  "diplome": "dcg",
+  "ue_slug": "dcg-ue08",
+  "ue_code": "UE 8",
+  "ue_title": "Systèmes d'information de gestion",
+  "statut": "obligatoire",
+  "pole": "Systèmes d'Information",
+  "file_name": "dcg-ue08-partie3-si-performance-processus.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "Atelier Nova SAS (PME industrielle lyonnaise, 56 salariés, déployant un PGI SaaS, un PRA cybersécurité et une démarche Green IT)",
+    "context": "Systèmes d'information de gestion 2026 — Programme DCG Session 2027 (Arrêté du 4 août 2025)"
+  },
+  "parties": [
+    {
+      "slug": "dcg-ue08-p03",
+      "order": 3,
+      "title": "Partie 3 — Le SI au service de la performance des processus",
+      "official_hours": 35,
+      "description": "Approche processus et BPMN 2.0, optimisation et automatisation (workflow, Process Mining, P2P/O2C, 3-way matching, PAF), gestion de projet SI (Cycle en V, Scrum, PERT/chemin critique, conduite du changement) et évaluation/audit du SIG (TCO, ROI, ITGC, moindre privilège).",
+      "chapters": [
+        {
+          "slug": "dcg-ue08-p03-c14",
+          "code": "Chapitre 14",
+          "title": "Approche processus et modélisation des flux (BPMN 2.0)",
+          "order": 14,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 3, Chapitre 14",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 14 — Typologie des processus (métier, support, pilotage), diagramme de flux, modèle événements-résultats et notation BPMN 2.0 (couloirs, activités, passerelles).",
+            "objectives": [
+              "Classer les processus d'une organisation en processus métier, support et pilotage",
+              "Construire et lire un diagramme de flux entre acteurs internes et externes",
+              "Modéliser un processus de gestion en notation BPMN 2.0 (piscines, couloirs, événements, tâches, passerelles XOR/AND/OR)"
+            ],
+            "prerequisites": [
+              "Notions d'organisation de l'entreprise et fondamentaux du SI (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre prépare aux dossiers d'analyse des processus, de pilotage de projet SI, de cybersécurité, de conformité RGPD/FEC et de numérique responsable du DCG UE 8.",
+            "plan": [
+              "1. Approche processus et diagramme de flux",
+              "2. La modélisation BPMN 2.0"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "bpmn-2-dcg-ue08",
+              "term": "BPMN 2.0",
+              "simple_definition": "Notation graphique standardisée permettant de modéliser précisément les processus métiers (piscines, couloirs, événements, tâches, passerelles XOR/AND/OR).",
+              "dcg_definition": "Notation graphique standardisée permettant de modéliser précisément les processus métiers (piscines, couloirs, événements, tâches, passerelles XOR/AND/OR).",
+              "example": "Diagramme BPMN du processus de validation d'une facture fournisseur.",
+              "confusion_a_eviter": "Contrairement au MCD (données), BPMN modélise les traitements et l'ordre chronologique des activités."
+            },
+            {
+              "slug": "passerelle-xor-and-dcg-ue08",
+              "term": "Passerelles XOR et AND",
+              "simple_definition": "Symboles en losange du BPMN : XOR (X) choisit un seul chemin exclusif selon une condition ; AND (+) lance et synchronise plusieurs activités en parallèle.",
+              "dcg_definition": "Symboles en losange du BPMN : XOR (X) choisit un seul chemin exclusif selon une condition ; AND (+) lance et synchronise plusieurs activités en parallèle.",
+              "example": "XOR : « Montant > 5 000 € ? » (Oui -> DAF / Non -> Comptable) ; AND : expédier colis ET émettre facture en même temps.",
+              "confusion_a_eviter": "Ne pas utiliser AND lorsqu'il y a une condition Oui/Non."
+            },
+            {
+              "slug": "processus-metier-support-dcg-ue08",
+              "term": "Processus métier vs support",
+              "simple_definition": "Les processus métiers délivrent directement le produit ou service au client final ; les processus supports (SI, comptabilité, RH) fournissent les moyens aux autres processus.",
+              "dcg_definition": "Les processus métiers délivrent directement le produit ou service au client final ; les processus supports (SI, comptabilité, RH) fournissent les moyens aux autres processus.",
+              "example": "Vendre et livrer = métier ; tenir la paie = support.",
+              "confusion_a_eviter": "Un processus support est indispensable même s'il ne facture pas directement le client."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Approche processus et diagramme de flux",
+                "level": "Licence DCG → Examen",
+                "explanation": "Un **processus** est un ensemble d'activités corrélées qui transforme des éléments d'entrée (ex. commande client) en éléments de sortie créateurs de valeur (ex. produit livré et facturé). La cartographie distingue trois familles :\n- **Processus métiers (réalisation)** : au cœur de la création de valeur client (achats, production, vente, livraison).\n- **Processus supports (soutien)** : fournissent les ressources nécessaires (comptabilité, RH, maintenance, SI).\n- **Processus de pilotage (management)** : orientent et contrôlent l'entreprise (stratégie, contrôle de gestion, qualité).\n\nLe **diagramme de flux** représente les échanges d'informations (flux) entre acteurs internes et externes sans dimension chronologique détaillée.",
+                "method_steps": [
+                  "Étape 1 : Maîtriser les normes, méthodes et indicateurs clés (Approche processus et diagramme de flux).",
+                  "Étape 2 : Diagnostiquer les risques opérationnels, juridiques ou environnementaux et proposer des actions concrètes."
+                ],
+                "pitfalls": [
+                  "Toujours relier les dispositifs techniques (BPMN, Scrum, PRA, RGPD, Green IT) aux enjeux de contrôle interne et de création de valeur."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. La modélisation BPMN 2.0",
+                "level": "Licence DCG → Examen",
+                "explanation": "La norme internationale **BPMN 2.0 (Business Process Model and Notation)** décrit précisément l'enchaînement chronologique des activités :\n- **Piscines (Pools) et couloirs (Lanes)** : identifient les organisations et les acteurs/services internes (ex. Commercial, Magasin, Comptabilité).\n- **Événements (cercles)** : début (trait fin), intermédiaire (double trait : message, temporisateur/horloge), fin (trait épais).\n- **Activités / Tâches (rectangles arrondis)** : opérations manuelles, utilisateur ou automatisées (service).\n- **Passerelles (losanges)** : contrôlent les branchements :\n  - **XOR (X — exclusif)** : un seul chemin est emprunté selon une condition (ex. facture conforme OU non conforme).\n  - **AND (+ — parallèle)** : toutes les branches s'exécutent simultanément (et se synchronisent en convergence).\n  - **OR (O — inclusif)** : une ou plusieurs branches peuvent s'exécuter.\n- **Flux de séquence** (flèche pleine dans une piscine) vs **Flux de message** (flèche pointillée entre deux piscines).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser les normes, méthodes et indicateurs clés (La modélisation BPMN 2.0).",
+                  "Étape 2 : Diagnostiquer les risques opérationnels, juridiques ou environnementaux et proposer des actions concrètes."
+                ],
+                "pitfalls": [
+                  "Ne jamais utiliser une flèche pleine (flux de séquence) pour traverser la frontière entre deux piscines distinctes : entre deux organisations, on utilise obligatoirement un flux de message (flèche en pointillés)."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Classer les processus d'une organisation en processus métier, support et pilotage",
+              "Construire et lire un diagramme de flux entre acteurs internes et externes",
+              "Modéliser un processus de gestion en notation BPMN 2.0 (piscines, couloirs, événements, tâches, passerelles XOR/AND/OR)"
+            ],
+            "common_pitfalls": [
+              "Confondre les passerelles BPMN (XOR exclusif vs AND parallèle) ou les indicateurs PRA (RTO vs RPO).",
+              "Oublier les délais légaux impératifs (notification CNIL sous 72 h, conservation comptable 10 ans, remise du FEC sous 15 jours)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Classer les processus d'une organisation en processus métier, support et pilotage",
+              "Construire et lire un diagramme de flux entre acteurs internes et externes",
+              "Modéliser un processus de gestion en notation BPMN 2.0 (piscines, couloirs, événements, tâches, passerelles XOR/AND/OR)"
+            ],
+            "exam_tips": [
+              "À l'examen, appuyez toujours vos préconisations sur des critères mesurables (RTO/RPO, chemin critique, PUE, délai CNIL, séparation des tâches)."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p03-c14",
+            "title": "Quiz de validation — Approche processus et modélisation des flux (BPMN 2.0)",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p03-c14-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Passerelle exclusive BPMN",
+                "prompt": "En notation BPMN 2.0, quelle passerelle représente un choix exclusif (un seul chemin possible selon une condition) ?",
+                "choices": [
+                  "A. Passerelle AND (+)",
+                  "B. Passerelle XOR (X)",
+                  "C. Passerelle OR (O)",
+                  "D. Événement temporisateur"
+                ],
+                "answer": "B",
+                "explanation_correct": "XOR (eXclusive OR) oriente le flux vers une seule branche.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Flux entre deux piscines",
+                "prompt": "En BPMN 2.0, un échange d'information entre deux piscines (ex. Client et Entreprise) se représente par un flux de message en pointillés.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Les flux de séquence (traits pleins) restent strictement à l'intérieur d'une même piscine.",
+                "distractor_explanations": {
+                  "Faux": "Les flux de séquence (traits pleins) restent strictement à l'intérieur d'une même piscine."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Typologie des processus",
+                "prompt": "La comptabilité générale et la gestion du système d'information relèvent généralement des :",
+                "choices": [
+                  "A. Processus métiers",
+                  "B. Processus supports",
+                  "C. Processus externes",
+                  "D. Processus de production"
+                ],
+                "answer": "B",
+                "explanation_correct": "Ils fournissent des ressources et services internes indispensables aux processus métiers.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Passerelle parallèle AND",
+                "prompt": "Quelle passerelle BPMN permet de lancer deux tâches en même temps puis d'attendre que les deux soient terminées avant de poursuivre ?",
+                "choices": [
+                  "A. XOR (X)",
+                  "B. AND (+)",
+                  "C. Événement de fin",
+                  "D. Couloir"
+                ],
+                "answer": "B",
+                "explanation_correct": "Une passerelle AND divergente lance en parallèle ; une passerelle AND convergente synchronise l'arrivée des branches.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Couloirs (Lanes)",
+                "prompt": "Dans un diagramme BPMN, les couloirs (lanes) à l'intérieur d'une piscine servent à distinguer les différents acteurs ou services internes.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Chaque couloir montre clairement qui réalise quelle activité.",
+                "distractor_explanations": {
+                  "Faux": "Chaque couloir montre clairement qui réalise quelle activité."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Événement de fin BPMN",
+                "prompt": "Comment se représente un événement de fin en BPMN 2.0 ?",
+                "choices": [
+                  "A. Un cercle à trait fin",
+                  "B. Un cercle à trait épais",
+                  "C. Un losange",
+                  "D. Un rectangle"
+                ],
+                "answer": "B",
+                "explanation_correct": "Début = cercle fin ; Intermédiaire = double cercle ; Fin = cercle épais.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Diagramme de flux",
+                "prompt": "Quelle limite présente un simple diagramme de flux par rapport à un diagramme BPMN 2.0 ?",
+                "choices": [
+                  "A. Il ne montre pas les acteurs",
+                  "B. Il ne représente pas précisément la chronologie, les conditions ni le parallélisme des tâches",
+                  "C. Il interdit les acteurs externes",
+                  "D. Il remplace le SQL"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le diagramme de flux donne une vue macroscopique des échanges, sans séquencement détaillé.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Processus de pilotage",
+                "prompt": "Le contrôle budgétaire et la planification stratégique sont des processus de pilotage.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Ils orientent, mesurent et régulent la performance globale.",
+                "distractor_explanations": {
+                  "Faux": "Ils orientent, mesurent et régulent la performance globale."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Événement horloge",
+                "prompt": "Pour modéliser un traitement qui se déclenche automatiquement le 25 de chaque mois (ex. lancement de la paie), on utilise :",
+                "choices": [
+                  "A. Une passerelle XOR",
+                  "B. Un événement de début temporisateur (icône horloge)",
+                  "C. Une clé étrangère",
+                  "D. Un flux de message"
+                ],
+                "answer": "B",
+                "explanation_correct": "L'événement temporisateur (timer) déclenche un processus à une date ou fréquence définie.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c14-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Symboles BPMN 2.0",
+                "prompt": "Associer chaque élément BPMN à son symbole graphique.",
+                "table_config": {
+                  "title": "Grammaire visuelle BPMN",
+                  "columns": [
+                    "Élément BPMN",
+                    "Symbole"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Activité / Tâche",
+                      "editable": true,
+                      "expected": "Rectangle aux coins arrondis"
+                    },
+                    {
+                      "label": "Passerelle (XOR / AND)",
+                      "editable": true,
+                      "expected": "Losange"
+                    },
+                    {
+                      "label": "Flux de message inter-piscines",
+                      "editable": true,
+                      "expected": "Flèche en pointillés"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "Rectangle aux coins arrondis",
+                  "row_1": "Losange",
+                  "row_2": "Flèche en pointillés"
+                },
+                "explanation_correct": "La rigueur graphique BPMN rend le processus lisible par les métiers comme par les informaticiens."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p03-c14-g",
+              "title": "Classification de processus",
+              "enonce": "Classer en processus métier, support ou pilotage : (1) Élaborer le budget annuel ; (2) Fabriquer et expédier les commandes ; (3) Administrer le réseau informatique.",
+              "expected_method": "Identifier le destinataire final (client externe, services internes ou direction).",
+              "detailed_correction": "(1) Pilotage ; (2) Métier ; (3) Support."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p03-c14-e",
+              "title": "Choix des passerelles BPMN",
+              "enonce": "Dans le traitement d'une commande client : si le stock est suffisant, on lance simultanément la préparation du colis et l'édition de la facture ; sinon on envoie un avis de rupture. Quelles passerelles utiliser ?",
+              "expected_method": "Distinguer condition exclusive et parallélisme.",
+              "detailed_correction": "Une passerelle XOR (X) pour tester « Stock suffisant ? » ; puis sur la branche Oui, une passerelle AND (+) divergente pour lancer en parallèle préparation du colis et facturation."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p03-c14-t",
+              "title": "Détection d'erreurs sur un schéma BPMN",
+              "enonce": "Un étudiant relie la piscine 'Client' à la piscine 'Entreprise' par une flèche pleine et omet l'événement de fin. Corriger ces deux erreurs.",
+              "questions": [
+                "Appliquer les règles syntaxiques BPMN 2.0."
+              ],
+              "detailed_correction": "Entre deux piscines, remplacer la flèche pleine par un flux de message (trait pointillé) ; ajouter un événement de fin (cercle à bordure épaisse) sur chaque branche terminale."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p03-c15",
+          "code": "Chapitre 15",
+          "title": "Optimisation, workflow et automatisation des processus (P2P / O2C)",
+          "order": 15,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 3, Chapitre 15",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 15 — Amélioration continue (Kaizen) vs réingénierie (BPR), moteurs de workflow/BPMS, Process Mining, dématérialisation des cycles Achats (P2P) et Ventes (O2C) et Piste d'Audit Fiable (PAF).",
+            "objectives": [
+              "Distinguer amélioration continue (Kaizen) et réingénierie radicale des processus (BPR)",
+              "Expliquer l'apport d'un workflow (BPMS) et du Process Mining dans le pilotage des processus",
+              "Sécuriser et automatiser les cycles Achats (Procure-to-Pay) et Ventes (Order-to-Cash) avec 3-way matching et PAF"
+            ],
+            "prerequisites": [
+              "Notions d'organisation de l'entreprise et fondamentaux du SI (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre prépare aux dossiers d'analyse des processus, de pilotage de projet SI, de cybersécurité, de conformité RGPD/FEC et de numérique responsable du DCG UE 8.",
+            "plan": [
+              "1. Workflow, BPR, Kaizen et Process Mining",
+              "2. Cycles Achats (P2P), Ventes (O2C) et Piste d'Audit Fiable (PAF)"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "workflow-bpms-dcg-ue08",
+              "term": "Workflow (Flux de travaux)",
+              "simple_definition": "Automatisation de tout ou partie d'un processus métier dans lequel documents, informations et tâches circulent d'un acteur à un autre selon des règles de validation définies.",
+              "dcg_definition": "Automatisation de tout ou partie d'un processus métier dans lequel documents, informations et tâches circulent d'un acteur à un autre selon des règles de validation définies.",
+              "example": "Circuit de validation électronique des factures fournisseurs (bon à payer).",
+              "confusion_a_eviter": "Un workflow assure la traçabilité (qui a validé quoi et quand) pour le contrôle interne."
+            },
+            {
+              "slug": "process-mining-dcg-ue08",
+              "term": "Process Mining",
+              "simple_definition": "Technique d'analyse de données exploitant les journaux d'événements (logs) d'un PGI pour cartographier le déroulement réel des processus et détecter goulots ou déviations.",
+              "dcg_definition": "Technique d'analyse de données exploitant les journaux d'événements (logs) d'un PGI pour cartographier le déroulement réel des processus et détecter goulots ou déviations.",
+              "example": "Identifier que 18 % des factures contournent l'étape du bon de commande.",
+              "confusion_a_eviter": "Révèle le processus réellement exécuté, pas le processus théorique sur papier."
+            },
+            {
+              "slug": "three-way-matching-dcg-ue08",
+              "term": "Rapprochement tripartite (3-way matching)",
+              "simple_definition": "Contrôle interne automatisé du cycle achats vérifiant la concordance entre le bon de commande, le bon de réception et la facture fournisseur avant mise en paiement.",
+              "dcg_definition": "Contrôle interne automatisé du cycle achats vérifiant la concordance entre le bon de commande, le bon de réception et la facture fournisseur avant mise en paiement.",
+              "example": "Blocage automatique d'une facture dont la quantité facturée dépasse la quantité réceptionnée.",
+              "confusion_a_eviter": "Un 2-way matching (commande/facture) ne vérifie pas la réception effective des biens."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Workflow, BPR, Kaizen et Process Mining",
+                "level": "Licence DCG → Examen",
+                "explanation": "Pour améliorer la performance (délais, coûts, qualité), deux approches complémentaires existent :\n- **Amélioration continue (Kaizen / Lean)** : optimisations progressives et incrémentales (suppression des goulots d'étranglement, des ressaisies et des temps d'attente).\n- **Réingénierie des processus (BPR — Business Process Reengineering)** : refonte radicale de bout en bout (ex. passage du tout-papier à un processus 100 % dématérialisé).\n\nUn moteur de **Workflow / BPMS** automatise la circulation des documents et des validations selon des règles prédéfinies (ex. circuit de « bon à payer » avec seuils d'approbation par montant). Le **Process Mining** exploite les journaux d'événements (*event logs*) du PGI pour reconstituer le **processus réel** (souvent différent du processus théorique) et repérer instantanément les contournements, retards et risques de fraude.",
+                "method_steps": [
+                  "Étape 1 : Maîtriser les normes, méthodes et indicateurs clés (Workflow, BPR, Kaizen et Process Mining).",
+                  "Étape 2 : Diagnostiquer les risques opérationnels, juridiques ou environnementaux et proposer des actions concrètes."
+                ],
+                "pitfalls": [
+                  "Toujours relier les dispositifs techniques (BPMN, Scrum, PRA, RGPD, Green IT) aux enjeux de contrôle interne et de création de valeur."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Cycles Achats (P2P), Ventes (O2C) et Piste d'Audit Fiable (PAF)",
+                "level": "Licence DCG → Examen",
+                "explanation": "En gestion comptable, deux processus clés sont massivement automatisés dans les PGI :\n- **Cycle Procure-to-Pay (P2P — Achats)** : demande d'achat -> commande -> réception -> facture -> **contrôle 3-way matching** (rapprochement automatique Bon de commande / Bon de réception / Facture) -> bon à payer -> comptabilisation et paiement.\n- **Cycle Order-to-Cash (O2C — Ventes)** : devis -> commande -> contrôle encours crédit -> livraison -> facturation électronique -> lettrage encaissement et relance automatique.\n\nL'article 289 VII du CGI impose une **Piste d'Audit Fiable (PAF)** documentée garantissant le lien chronologique vérifiable entre la facture et la livraison/prestation réelle, ainsi que l'authenticité de l'origine, l'intégrité du contenu et la lisibilité de la facture.",
+                "method_steps": [
+                  "Étape 1 : Maîtriser les normes, méthodes et indicateurs clés (Cycles Achats (P2P), Ventes (O2C) et Piste d'Audit Fiable (PAF)).",
+                  "Étape 2 : Diagnostiquer les risques opérationnels, juridiques ou environnementaux et proposer des actions concrètes."
+                ],
+                "pitfalls": [
+                  "Automatiser un processus mal conçu ne fait qu'accélérer les erreurs : il faut TOUJOURS optimiser et simplifier le processus avant de l'informatiser."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Distinguer amélioration continue (Kaizen) et réingénierie radicale des processus (BPR)",
+              "Expliquer l'apport d'un workflow (BPMS) et du Process Mining dans le pilotage des processus",
+              "Sécuriser et automatiser les cycles Achats (Procure-to-Pay) et Ventes (Order-to-Cash) avec 3-way matching et PAF"
+            ],
+            "common_pitfalls": [
+              "Confondre les passerelles BPMN (XOR exclusif vs AND parallèle) ou les indicateurs PRA (RTO vs RPO).",
+              "Oublier les délais légaux impératifs (notification CNIL sous 72 h, conservation comptable 10 ans, remise du FEC sous 15 jours)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Distinguer amélioration continue (Kaizen) et réingénierie radicale des processus (BPR)",
+              "Expliquer l'apport d'un workflow (BPMS) et du Process Mining dans le pilotage des processus",
+              "Sécuriser et automatiser les cycles Achats (Procure-to-Pay) et Ventes (Order-to-Cash) avec 3-way matching et PAF"
+            ],
+            "exam_tips": [
+              "À l'examen, appuyez toujours vos préconisations sur des critères mesurables (RTO/RPO, chemin critique, PUE, délai CNIL, séparation des tâches)."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p03-c15",
+            "title": "Quiz de validation — Optimisation, workflow et automatisation des processus (P2P / O2C)",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p03-c15-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Cycle P2P",
+                "prompt": "Quels trois documents le contrôle automatisé « 3-way matching » rapproche-t-il avant de payer une facture fournisseur ?",
+                "choices": [
+                  "A. Devis, RIB et bilan",
+                  "B. Bon de commande, bon de réception et facture fournisseur",
+                  "C. FEC, liasse fiscale et relevé bancaire",
+                  "D. Contrat de travail, bulletin de paie et DSN"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le 3-way matching garantit que l'on ne paie que ce qui a été commandé ET effectivement reçu.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Process Mining",
+                "prompt": "Le Process Mining s'appuie sur les journaux d'événements (logs) du PGI pour reconstituer le fonctionnement réel des processus.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Il met en évidence les goulots d'étranglement et les contournements du contrôle interne.",
+                "distractor_explanations": {
+                  "Faux": "Il met en évidence les goulots d'étranglement et les contournements du contrôle interne."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "BPR vs Kaizen",
+                "prompt": "Une refonte radicale et complète d'un processus métier de bout en bout correspond à :",
+                "choices": [
+                  "A. Une démarche Kaizen",
+                  "B. Une réingénierie (BPR)",
+                  "C. Une sauvegarde incrémentale",
+                  "D. Un contrôle par sondage"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le BPR (Business Process Reengineering) vise une rupture de performance, contrairement au Kaizen (amélioration continue).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Piste d'Audit Fiable (PAF)",
+                "prompt": "Quelles trois garanties fondamentales la Piste d'Audit Fiable (art. 289 VII CGI) doit-elle assurer pour toute facture ?",
+                "choices": [
+                  "A. Rapidité, gratuité et esthétique",
+                  "B. Authenticité de l'origine, intégrité du contenu et lisibilité",
+                  "C. Chiffrement, anonymat et destruction",
+                  "D. Rentabilité, liquidité et solvabilité"
+                ],
+                "answer": "B",
+                "explanation_correct": "Ce sont les trois piliers légaux de validité fiscale d'une facture (papier ou électronique).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Automatiser un processus défaillant",
+                "prompt": "Informatiser immédiatement un processus métier comportant des redondances permet automatiquement de le rendre performant.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Il faut toujours rationaliser et simplifier le processus avant de l'automatiser.",
+                "distractor_explanations": {
+                  "Vrai": "Il faut toujours rationaliser et simplifier le processus avant de l'automatiser."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Cycle O2C",
+                "prompt": "Que désigne le processus « Order-to-Cash » (O2C) ?",
+                "choices": [
+                  "A. De la demande d'achat au paiement fournisseur",
+                  "B. De la commande client jusqu'à l'encaissement et au lettrage",
+                  "C. Du recrutement à la paie",
+                  "D. De l'ouverture de l'exercice à la liasse fiscale"
+                ],
+                "answer": "B",
+                "explanation_correct": "O2C couvre l'intégralité du cycle commercial clients ; P2P couvre le cycle achats fournisseurs.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Réduction du délai de traitement",
+                "prompt": "Grâce au workflow P2P, le délai moyen de validation d'une facture passe de 10 jours à 2,5 jours. Calculer le pourcentage de réduction du délai (en %).",
+                "formula_config": {
+                  "formula": "(10 - 2.5) / 10 * 100",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "%"
+                },
+                "answer": 75.0,
+                "explanation_correct": "(10 - 2,5) / 10 = 75 % de réduction du délai."
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Intérêt d'un workflow",
+                "prompt": "Quel bénéfice majeur un workflow électronique apporte-t-il au contrôle interne ?",
+                "choices": [
+                  "A. Il supprime tout besoin de comptable",
+                  "B. Il impose le respect des seuils de validation et horodate chaque approbation",
+                  "C. Il élimine la TVA",
+                  "D. Il remplace le contrat fournisseur"
+                ],
+                "answer": "B",
+                "explanation_correct": "Chaque étape est tracée (utilisateur, date, heure, décision).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Goulot d'étranglement",
+                "prompt": "Un goulot d'étranglement est une étape dont la capacité inférieure ralentit le débit de l'ensemble du processus.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Il faut traiter en priorité le goulot pour améliorer la performance globale.",
+                "distractor_explanations": {
+                  "Faux": "Il faut traiter en priorité le goulot pour améliorer la performance globale."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c15-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Processus et outils",
+                "prompt": "Associer chaque besoin au dispositif adapté (Workflow, Process Mining, 3-way matching).",
+                "table_config": {
+                  "title": "Optimisation des processus",
+                  "columns": [
+                    "Besoin",
+                    "Dispositif"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Détecter les contournements réels à partir des logs PGI",
+                      "editable": true,
+                      "expected": "Process Mining"
+                    },
+                    {
+                      "label": "Rapprocher commande, réception et facture avant paiement",
+                      "editable": true,
+                      "expected": "3-way matching"
+                    },
+                    {
+                      "label": "Automatiser le circuit de validation du bon à payer",
+                      "editable": true,
+                      "expected": "Workflow"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "Process Mining",
+                  "row_1": "3-way matching",
+                  "row_2": "Workflow"
+                },
+                "explanation_correct": "La combinaison de ces trois outils sécurise et accélère les cycles comptables."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p03-c15-g",
+              "title": "Sécurisation du cycle P2P",
+              "enonce": "Dans une PME, le responsable achats passe les commandes, réceptionne les colis et valide seul le paiement des factures. Identifier la faille de contrôle interne et le dispositif SI correctif.",
+              "expected_method": "Mobiliser la séparation des tâches et le 3-way matching.",
+              "detailed_correction": "Faille : cumul de fonctions incompatibles (risque de fournisseur fictif ou de fraude). Correctif : séparation stricte des profils utilisateurs dans le PGI + workflow de bon à payer + 3-way matching automatique."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p03-c15-e",
+              "title": "Apport du Process Mining en audit",
+              "enonce": "Comment le Process Mining aide-t-il un auditeur interne à contrôler le cycle Ventes (O2C) ?",
+              "expected_method": "Expliquer l'analyse des logs du PGI sur 100 % des transactions.",
+              "detailed_correction": "Il reconstitue le parcours réel de 100 % des commandes (et non un simple échantillon), détecte les livraisons non facturées, les avoirs inhabituels ou les délais excessifs entre livraison et facturation."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p03-c15-t",
+              "title": "Kaizen vs BPR",
+              "enonce": "Comparer l'approche Kaizen et l'approche BPR pour réduire de 12 jours à 2 jours le délai de traitement des factures fournisseurs.",
+              "questions": [
+                "Opposer optimisation incrémentale et refonte radicale."
+              ],
+              "detailed_correction": "Kaizen ajuste l'existant (petits gains successifs). Passer de 12 j à 2 j exige une approche BPR : suppression du circuit papier, réception Factur-X via PDP, 3-way matching automatique et workflow numérique."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p03-c16",
+          "code": "Chapitre 16",
+          "title": "Gestion de projet SI : cycles de vie, planification et changement",
+          "order": 16,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 3, Chapitre 16",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 16 — Cycle en V vs méthodes agiles (Scrum), planification (Gantt, PERT, chemin critique, marges), recette et conduite du changement.",
+            "objectives": [
+              "Comparer le cycle en V (prédictif) et les méthodes agiles (Scrum : rôles, sprints, backlog)",
+              "Construire un graphe PERT / Gantt et calculer le chemin critique et les marges libre et totale",
+              "Organiser les phases de recette et piloter la conduite du changement auprès des utilisateurs"
+            ],
+            "prerequisites": [
+              "Notions d'organisation de l'entreprise et fondamentaux du SI (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre prépare aux dossiers d'analyse des processus, de pilotage de projet SI, de cybersécurité, de conformité RGPD/FEC et de numérique responsable du DCG UE 8.",
+            "plan": [
+              "1. Cycle en V vs Méthodes Agiles (Scrum)",
+              "2. Planification (Gantt, PERT, chemin critique) et conduite du changement"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "chemin-critique-dcg-ue08",
+              "term": "Chemin critique (PERT)",
+              "simple_definition": "Séquence de tâches à marge totale nulle qui détermine la durée minimale incompressible d'un projet.",
+              "dcg_definition": "Séquence de tâches à marge totale nulle qui détermine la durée minimale incompressible d'un projet.",
+              "example": "Si le paramétrage PGI (tâche critique) prend 5 jours de retard, la mise en production recule de 5 jours.",
+              "confusion_a_eviter": "Accélérer une tâche hors chemin critique ne réduit pas la durée totale du projet."
+            },
+            {
+              "slug": "scrum-agile-dcg-ue08",
+              "term": "Méthode Scrum (Agile)",
+              "simple_definition": "Cadre agile itératif découpant le projet en sprints courts de 2 à 4 semaines, animé par un Product Owner, un Scrum Master et une équipe de développement.",
+              "dcg_definition": "Cadre agile itératif découpant le projet en sprints courts de 2 à 4 semaines, animé par un Product Owner, un Scrum Master et une équipe de développement.",
+              "example": "Développement itératif d'un portail de notes de frais livré par incréments mensuels.",
+              "confusion_a_eviter": "Agile ne signifie pas « sans règle ni documentation », mais piloté par la valeur métier et les retours fréquents."
+            },
+            {
+              "slug": "recette-fonctionnelle-dcg-ue08",
+              "term": "Recette fonctionnelle (VABF)",
+              "simple_definition": "Phase de tests réalisée par la MOA sur des jeux d'essai représentatifs afin de vérifier que le logiciel livré répond au cahier des charges avant mise en production.",
+              "dcg_definition": "Phase de tests réalisée par la MOA sur des jeux d'essai représentatifs afin de vérifier que le logiciel livré répond au cahier des charges avant mise en production.",
+              "example": "Tester 50 factures types, une clôture de TVA et un export FEC avant de basculer en production.",
+              "confusion_a_eviter": "La recette est prononcée par la MOA, jamais unilatéralement par le prestataire MOE."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Cycle en V vs Méthodes Agiles (Scrum)",
+                "level": "Licence DCG → Examen",
+                "explanation": "Un projet SI respecte le triangle **Qualité – Coût – Délai (QCD)** et peut être conduit selon deux grandes approches :\n- **Cycle en V (approche prédictive/séquentielle)** : phases descendantes (expression des besoins -> spécifications -> conception -> développement) symétriques aux phases montantes de validation (tests unitaires -> intégration -> **recette fonctionnelle** -> mise en production). Adapté aux projets stables et réglementaires (ex. déploiement d'un socle PGI comptable).\n- **Méthodes Agiles (Scrum)** : livraisons itératives et incrémentales en cycles courts (**sprints** de 2 à 4 semaines) d'un produit fonctionnel priorisé dans le **Product Backlog**. Trois rôles clés : **Product Owner** (représente les métiers, priorise le backlog), **Scrum Master** (garant de la méthode, lève les obstacles) et **équipe de développement** auto-organisée. Adapté aux besoins évolutifs (ex. portail client ou tableau de bord BI).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser les normes, méthodes et indicateurs clés (Cycle en V vs Méthodes Agiles (Scrum)).",
+                  "Étape 2 : Diagnostiquer les risques opérationnels, juridiques ou environnementaux et proposer des actions concrètes."
+                ],
+                "pitfalls": [
+                  "Toujours relier les dispositifs techniques (BPMN, Scrum, PRA, RGPD, Green IT) aux enjeux de contrôle interne et de création de valeur."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Planification (Gantt, PERT, chemin critique) et conduite du changement",
+                "level": "Licence DCG → Examen",
+                "explanation": "Pour ordonnancer les tâches et maîtriser les délais, le chef de projet utilise le **diagramme de Gantt** (barres horizontales sur un calendrier) et le **réseau PERT / MPM** :\n- **Date au plus tôt** (calcul avant) et **Date au plus tard** (calcul arrière à partir de la durée totale).\n- **Marge totale** = Date au plus tard - Date au plus tôt (retard maximal d'une tâche sans retarder la fin du projet).\n- **Chemin critique** : suite ininterrompue des tâches dont la **marge totale est nulle** ; tout retard sur une tâche critique retarde d'autant la date de livraison finale.\n\nEnfin, la **conduite du changement** (communication, implication précoce d'utilisateurs clés / *key users*, formation, accompagnement au démarrage / *hypercare*) est le premier facteur de succès pour surmonter les résistances humaines.",
+                "method_steps": [
+                  "Étape 1 : Maîtriser les normes, méthodes et indicateurs clés (Planification (Gantt, PERT, chemin critique) et conduite du changement).",
+                  "Étape 2 : Diagnostiquer les risques opérationnels, juridiques ou environnementaux et proposer des actions concrètes."
+                ],
+                "pitfalls": [
+                  "Une tâche non critique dispose d'une marge totale positive ; mais attention : si elle consomme toute sa marge, elle devient critique !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Comparer le cycle en V (prédictif) et les méthodes agiles (Scrum : rôles, sprints, backlog)",
+              "Construire un graphe PERT / Gantt et calculer le chemin critique et les marges libre et totale",
+              "Organiser les phases de recette et piloter la conduite du changement auprès des utilisateurs"
+            ],
+            "common_pitfalls": [
+              "Confondre les passerelles BPMN (XOR exclusif vs AND parallèle) ou les indicateurs PRA (RTO vs RPO).",
+              "Oublier les délais légaux impératifs (notification CNIL sous 72 h, conservation comptable 10 ans, remise du FEC sous 15 jours)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Comparer le cycle en V (prédictif) et les méthodes agiles (Scrum : rôles, sprints, backlog)",
+              "Construire un graphe PERT / Gantt et calculer le chemin critique et les marges libre et totale",
+              "Organiser les phases de recette et piloter la conduite du changement auprès des utilisateurs"
+            ],
+            "exam_tips": [
+              "À l'examen, appuyez toujours vos préconisations sur des critères mesurables (RTO/RPO, chemin critique, PUE, délai CNIL, séparation des tâches)."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p03-c16",
+            "title": "Quiz de validation — Gestion de projet SI : cycles de vie, planification et changement",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p03-c16-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Définition du chemin critique",
+                "prompt": "Sur un réseau PERT, les tâches situées sur le chemin critique ont une marge totale :",
+                "choices": [
+                  "A. Maximale",
+                  "B. Nulle (égale à 0)",
+                  "C. Négative",
+                  "D. Égale à la durée du projet"
+                ],
+                "answer": "B",
+                "explanation_correct": "Toute tâche critique a une marge totale nulle : aucun retard n'est toléré sans décaler la fin du projet.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Rôle du Product Owner",
+                "prompt": "Dans la méthode Scrum, le Product Owner représente les intérêts métiers et priorise le Product Backlog.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Il joue un rôle proche de la MOA en définissant la valeur métier attendue.",
+                "distractor_explanations": {
+                  "Faux": "Il joue un rôle proche de la MOA en définissant la valeur métier attendue."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Durée minimale d'un projet",
+                "prompt": "Deux chemins mènent à la fin d'un projet : Chemin 1 (A: 5 j -> B: 8 j -> D: 4 j) et Chemin 2 (A: 5 j -> C: 4 j -> D: 4 j). Quelle est la durée minimale du projet (en jours) ?",
+                "formula_config": {
+                  "formula": "5 + 8 + 4",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "jours"
+                },
+                "answer": 17.0,
+                "explanation_correct": "Le chemin le plus long (A-B-D = 17 jours) est le chemin critique."
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Calcul de marge totale",
+                "prompt": "Dans le projet précédent (durée critique 17 jours), quelle est la marge totale de la tâche C (qui dure 4 jours sur le chemin A-C-D de 13 jours) ?",
+                "formula_config": {
+                  "formula": "17 - (5 + 4 + 4)",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "jours"
+                },
+                "answer": 4.0,
+                "explanation_correct": "Marge totale de C = 17 - 13 = 4 jours."
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Sprint Scrum",
+                "prompt": "En méthode Scrum, comment appelle-t-on une itération courte (2 à 4 semaines) aboutissant à un incrément livrable ?",
+                "choices": [
+                  "A. Un jalon",
+                  "B. Un sprint",
+                  "C. Un diagramme de Gantt",
+                  "D. Une recette"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le sprint est l'unité de temps fixe de production en Scrum.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Cycle en V",
+                "prompt": "Dans le cycle en V, chaque phase descendante de spécification/conception correspond à une phase montante symétrique de test/validation.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Les besoins fonctionnels sont validés par la recette fonctionnelle ; la conception technique par les tests d'intégration.",
+                "distractor_explanations": {
+                  "Faux": "Les besoins fonctionnels sont validés par la recette fonctionnelle ; la conception technique par les tests d'intégration."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Conduite du changement",
+                "prompt": "Quel est le rôle des « key users » (utilisateurs clés) dans un projet PGI ?",
+                "choices": [
+                  "A. Remplacer les développeurs",
+                  "B. Représenter les métiers, tester la solution et accompagner leurs collègues lors du déploiement",
+                  "C. Négocier le prix des serveurs",
+                  "D. Auditer les comptes annuels"
+                ],
+                "answer": "B",
+                "explanation_correct": "Les key users sont les relais indispensables de l'appropriation du nouvel outil.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Triangle QCD",
+                "prompt": "Que représentent les trois sommets du triangle QCD en gestion de projet ?",
+                "choices": [
+                  "A. Quantité, Comptabilité, Données",
+                  "B. Qualité, Coût, Délai",
+                  "C. Question, Contrôle, Décision",
+                  "D. Qualification, Cloud, Disponibilité"
+                ],
+                "answer": "B",
+                "explanation_correct": "Tout projet arbitre en permanence entre périmètre/qualité, budget (coût) et calendrier (délai).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Accélérer une tâche non critique",
+                "prompt": "Réduire de 2 jours la durée d'une tâche qui n'est pas sur le chemin critique réduit la durée totale du projet de 2 jours.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Seule la réduction de tâches situées sur le chemin critique peut raccourcir la durée totale du projet.",
+                "distractor_explanations": {
+                  "Vrai": "Seule la réduction de tâches situées sur le chemin critique peut raccourcir la durée totale du projet."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c16-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Cycle en V vs Scrum",
+                "prompt": "Associer chaque élément à la méthode correspondante (Cycle en V ou Scrum).",
+                "table_config": {
+                  "title": "Approches de gestion de projet",
+                  "columns": [
+                    "Concept",
+                    "Méthode"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Product Backlog et Sprints de 2 semaines",
+                      "editable": true,
+                      "expected": "Scrum"
+                    },
+                    {
+                      "label": "Cahier des charges figé en amont et phases séquentielles",
+                      "editable": true,
+                      "expected": "Cycle en V"
+                    },
+                    {
+                      "label": "Scrum Master",
+                      "editable": true,
+                      "expected": "Scrum"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "Scrum",
+                  "row_1": "Cycle en V",
+                  "row_2": "Scrum"
+                },
+                "explanation_correct": "Choisir la bonne méthodologie limite les risques de dérive budgétaire et calendaire."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p03-c16-g",
+              "title": "Calcul du chemin critique",
+              "enonce": "Projet de 4 tâches : A (4 j, sans antécédent), B (6 j, après A), C (3 j, après A), D (5 j, après B et C). Déterminer la durée minimale, le chemin critique et la marge totale de C.",
+              "expected_method": "Comparer les deux chemins A-B-D et A-C-D.",
+              "detailed_correction": "A-B-D = 4 + 6 + 5 = 15 jours (chemin critique). A-C-D = 4 + 3 + 5 = 12 jours. Durée minimale = 15 jours ; marge totale de C = 15 - 12 = 3 jours."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p03-c16-e",
+              "title": "Choix Cycle en V vs Scrum",
+              "enonce": "Recommander l'approche adaptée pour : (1) Développer une application mobile innovante de suivi client aux besoins encore flous ; (2) Migrer une paie réglementaire à échéance légale fixe.",
+              "expected_method": "Relier stabilité du cahier des charges et besoin d'itérations.",
+              "detailed_correction": "(1) Agile/Scrum (besoins évolutifs, retours utilisateurs rapides) ; (2) Cycle en V ou approche hybride (contraintes réglementaires strictes et cahier des charges stable)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p03-c16-t",
+              "title": "Plan de conduite du changement",
+              "enonce": "Lors d'un changement de PGI, l'équipe comptable craint de perdre ses repères et rejette le projet. Proposer 3 actions concrètes de conduite du changement.",
+              "questions": [
+                "Agir sur l'implication, la formation et le support."
+              ],
+              "detailed_correction": "1. Associer des comptables référents (key users) dès la conception et la recette ; 2. Former sur des cas réels de l'entreprise juste avant le démarrage ; 3. Mettre en place une cellule de support renforcé (hypercare) le premier mois."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p03-c17",
+          "code": "Chapitre 17",
+          "title": "Évaluation de la performance du SI et audit du SIG",
+          "order": 17,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 3, Chapitre 17",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 17 — Rentabilité des projets SI (TCO, ROI, VAN, gains intangibles), tableaux de bord de la DSI, contrôle interne informatique et audit du SI (Cas de synthèse Partie 3).",
+            "objectives": [
+              "Calculer le TCO (Total Cost of Ownership) et le ROI d'un investissement SI",
+              "Construire un tableau de bord de performance SI (indicateurs techniques, économiques et utilisateurs)",
+              "Mettre en œuvre les contrôles clés d'un audit du SIG (séparation des tâches, habilitations, piste d'audit)"
+            ],
+            "prerequisites": [
+              "Notions d'organisation de l'entreprise et fondamentaux du SI (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Ce chapitre prépare aux dossiers d'analyse des processus, de pilotage de projet SI, de cybersécurité, de conformité RGPD/FEC et de numérique responsable du DCG UE 8.",
+            "plan": [
+              "1. Évaluation économique et tableaux de bord de la performance SI",
+              "2. Contrôle interne informatique, audit du SI et Cas de synthèse Partie 3"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "tco-roi-si-dcg-ue08",
+              "term": "TCO et ROI d'un projet SI",
+              "simple_definition": "Le TCO (coût total de possession) regroupe tous les coûts directs et indirects sur la durée de vie ; le ROI rapporte le gain net cumulé au coût total investi.",
+              "dcg_definition": "Le TCO (coût total de possession) regroupe tous les coûts directs et indirects sur la durée de vie ; le ROI rapporte le gain net cumulé au coût total investi.",
+              "example": "TCO = 100 k€, gains cumulés = 140 k€ -> ROI = (140 - 100) / 100 = +40 %.",
+              "confusion_a_eviter": "Ne pas oublier la formation, la maintenance et les coûts de reprise de données dans le TCO."
+            },
+            {
+              "slug": "moindre-privilege-dcg-ue08",
+              "term": "Principe du moindre privilège",
+              "simple_definition": "Règle de contrôle interne consistant à n'attribuer à chaque utilisateur que les droits d'accès strictement nécessaires à l'exercice de ses fonctions.",
+              "dcg_definition": "Règle de contrôle interne consistant à n'attribuer à chaque utilisateur que les droits d'accès strictement nécessaires à l'exercice de ses fonctions.",
+              "example": "Un assistant commercial consulte les encours clients mais ne peut pas modifier le plafond de crédit ni les RIB.",
+              "confusion_a_eviter": "Attribuer des droits administrateur à tous les utilisateurs viole gravement ce principe."
+            },
+            {
+              "slug": "itgc-dcg-ue08",
+              "term": "Contrôles généraux informatiques (ITGC)",
+              "simple_definition": "Ensemble des dispositifs de contrôle interne portant sur l'environnement informatique global (habilitations, gestion des changements, sauvegardes, exploitation).",
+              "dcg_definition": "Ensemble des dispositifs de contrôle interne portant sur l'environnement informatique global (habilitations, gestion des changements, sauvegardes, exploitation).",
+              "example": "Revue trimestrielle des droits d'accès au PGI et désactivation immédiate des comptes des sortants.",
+              "confusion_a_eviter": "Complètent les contrôles applicatifs intégrés dans les logiciels métiers."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Évaluation économique et tableaux de bord de la performance SI",
+                "level": "Licence DCG → Examen",
+                "explanation": "L'évaluation d'un investissement SI ne se limite pas au prix d'achat initial : on calcule le **TCO (Total Cost of Ownership)** qui additionne coûts directs (matériels, licences/abonnements, intégration, maintenance) et coûts indirects (formation, support, temps d'indisponibilité). On rapporte les gains nets (économies de temps, baisse des erreurs, réduction du BFR) au coût total via le **ROI = (Gains cumulés - Coûts cumulés) / Coûts cumulés** ou la **VAN**.\n\nLe pilotage continu du SI s'appuie sur un **tableau de bord équilibré (IT Balanced Scorecard)** autour de 4 axes : contribution métier (ROI, alignement), satisfaction utilisateurs (taux de résolution au 1er contact, NPS), excellence opérationnelle (disponibilité, respect des SLA) et orientation future (formation, veille, dette technique).",
+                "method_steps": [
+                  "Étape 1 : Maîtriser les normes, méthodes et indicateurs clés (Évaluation économique et tableaux de bord de la performance SI).",
+                  "Étape 2 : Diagnostiquer les risques opérationnels, juridiques ou environnementaux et proposer des actions concrètes."
+                ],
+                "pitfalls": [
+                  "Toujours relier les dispositifs techniques (BPMN, Scrum, PRA, RGPD, Green IT) aux enjeux de contrôle interne et de création de valeur."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Contrôle interne informatique, audit du SI et Cas de synthèse Partie 3",
+                "level": "Licence DCG → Examen",
+                "explanation": "L'**audit du SI** (mené par l'auditeur interne ou le commissaire aux comptes pour fiabiliser les comptes) vérifie deux niveaux de contrôles :\n1. **Contrôles généraux informatiques (ITGC)** : gestion des accès et habilitations (principe du **moindre privilège**, revue périodique des comptes des salariés partis), gestion des changements (séparation environnements développement / test / production), sauvegardes et continuité.\n2. **Contrôles applicatifs** : contrôles de saisie (format, cohérence, champs obligatoires), **séparation des tâches incompatibles** (SOD : celui qui crée un tiers fournisseur ne doit pas pouvoir valider le virement bancaire), pistes d'audit et journaux de traçabilité.\n\n**Cas de synthèse Partie 3 — Atelier Nova SAS** : déploiement du workflow P2P en mode projet (chemin critique de 14 semaines, 3-way matching BPMN avec passerelle XOR/AND, TCO sur 4 ans = 80 k€, gains annuels = 32 k€/an -> ROI positif dès la 3e année) complété par une revue semestrielle des habilitations et la séparation stricte création fournisseur / bon à payer / règlement.",
+                "method_steps": [
+                  "Étape 1 : Maîtriser les normes, méthodes et indicateurs clés (Contrôle interne informatique, audit du SI et Cas de synthèse Partie 3).",
+                  "Étape 2 : Diagnostiquer les risques opérationnels, juridiques ou environnementaux et proposer des actions concrètes."
+                ],
+                "pitfalls": [
+                  "L'oubli de désactiver le compte d'un salarié ayant quitté l'entreprise est l'une des failles d'audit ITGC les plus fréquemment relevées en pratique !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Calculer le TCO (Total Cost of Ownership) et le ROI d'un investissement SI",
+              "Construire un tableau de bord de performance SI (indicateurs techniques, économiques et utilisateurs)",
+              "Mettre en œuvre les contrôles clés d'un audit du SIG (séparation des tâches, habilitations, piste d'audit)"
+            ],
+            "common_pitfalls": [
+              "Confondre les passerelles BPMN (XOR exclusif vs AND parallèle) ou les indicateurs PRA (RTO vs RPO).",
+              "Oublier les délais légaux impératifs (notification CNIL sous 72 h, conservation comptable 10 ans, remise du FEC sous 15 jours)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Calculer le TCO (Total Cost of Ownership) et le ROI d'un investissement SI",
+              "Construire un tableau de bord de performance SI (indicateurs techniques, économiques et utilisateurs)",
+              "Mettre en œuvre les contrôles clés d'un audit du SIG (séparation des tâches, habilitations, piste d'audit)"
+            ],
+            "exam_tips": [
+              "À l'examen, appuyez toujours vos préconisations sur des critères mesurables (RTO/RPO, chemin critique, PUE, délai CNIL, séparation des tâches)."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p03-c17",
+            "title": "Quiz de validation — Évaluation de la performance du SI et audit du SIG",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p03-c17-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Principe du moindre privilège",
+                "prompt": "En contrôle interne informatique, le principe du moindre privilège signifie que :",
+                "choices": [
+                  "A. Aucun salarié n'a accès au PGI",
+                  "B. Chaque utilisateur ne dispose que des droits strictement nécessaires à sa mission",
+                  "C. Seul le fournisseur a les mots de passe",
+                  "D. Tous les utilisateurs ont les droits administrateur"
+                ],
+                "answer": "B",
+                "explanation_correct": "Limiter les droits réduit fortement la surface d'erreur et de fraude interne.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Comptes partagés",
+                "prompt": "Partager un identifiant générique unique (ex. `compta`) entre 5 collaborateurs respecte les exigences de traçabilité d'audit.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Un compte partagé empêche d'imputer individuellement une saisie ou une validation.",
+                "distractor_explanations": {
+                  "Vrai": "Un compte partagé empêche d'imputer individuellement une saisie ou une validation."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Calcul du ROI",
+                "prompt": "Un projet SI coûte 80 k€ (TCO sur 4 ans) et génère 120 k€ d'économies cumulées. Calculer son ROI (en %).",
+                "formula_config": {
+                  "formula": "(120 - 80) / 80 * 100",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "%"
+                },
+                "answer": 50.0,
+                "explanation_correct": "(120 - 80) / 80 = +50 %."
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Séparation des tâches (SOD)",
+                "prompt": "Quel cumul de droits dans un PGI constitue une violation grave de la séparation des tâches ?",
+                "choices": [
+                  "A. Consulter les stocks et consulter les commandes",
+                  "B. Créer une fiche fournisseur (RIB) et valider seul le virement bancaire",
+                  "C. Éditer une balance et exporter un tableau",
+                  "D. Lire un rapport BI et l'imprimer"
+                ],
+                "answer": "B",
+                "explanation_correct": "Créer un tiers fictif et payer soi-même ce tiers est le scénario classique de fraude interne.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "ITGC",
+                "prompt": "La désactivation des comptes informatiques des salariés ayant quitté l'entreprise relève des contrôles généraux informatiques (ITGC).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "C'est un point de contrôle systématique des commissaires aux comptes.",
+                "distractor_explanations": {
+                  "Faux": "C'est un point de contrôle systématique des commissaires aux comptes."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Définition du TCO",
+                "prompt": "Que signifie l'acronyme TCO dans l'évaluation d'un projet SI ?",
+                "choices": [
+                  "A. Taux de Croissance Opérationnel",
+                  "B. Total Cost of Ownership (Coût total de possession)",
+                  "C. Tableau de Contrôle des Opérations",
+                  "D. Temps de Connexion Ouvert"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le TCO englobe l'ensemble des coûts directs et indirects sur toute la durée de vie de la solution.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Contrôle applicatif",
+                "prompt": "Bloquer automatiquement la saisie d'une facture sans numéro de pièce ou avec un montant négatif relève d'un :",
+                "choices": [
+                  "A. Contrôle applicatif préventif",
+                  "B. Plan de reprise d'activité",
+                  "C. Contrat SLA",
+                  "D. Diagramme de Gantt"
+                ],
+                "answer": "A",
+                "explanation_correct": "Les contrôles de saisie empêchent l'anomalie avant même l'enregistrement en base.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des bonnes pratiques de gestion de projet, processus, cybersécurité ou conformité (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Délai de retour sur investissement",
+                "prompt": "Investissement SI initial = 60 k€, économies nettes annuelles = 24 k€/an. Calculer le délai de récupération simple (en années).",
+                "formula_config": {
+                  "formula": "60 / 24",
+                  "variables": {},
+                  "tolerance": 0.05,
+                  "unit": "ans"
+                },
+                "answer": 2.5,
+                "explanation_correct": "60 / 24 = 2,5 ans (2 ans et 6 mois)."
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Gains intangibles SI",
+                "prompt": "Un projet SI peut procurer des gains qualitatifs difficiles à chiffrer (image de marque, satisfaction client, qualité décisionnelle) en plus des économies directes.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Ces gains intangibles doivent être pris en compte dans l'analyse multicritère.",
+                "distractor_explanations": {
+                  "Faux": "Ces gains intangibles doivent être pris en compte dans l'analyse multicritère."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p03-c17-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Types de contrôles SI",
+                "prompt": "Classer chaque mesure (ITGC ou Contrôle applicatif).",
+                "table_config": {
+                  "title": "Audit du contrôle interne SI",
+                  "columns": [
+                    "Mesure de contrôle",
+                    "Catégorie"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Revue semestrielle des comptes utilisateurs actifs",
+                      "editable": true,
+                      "expected": "ITGC"
+                    },
+                    {
+                      "label": "Blocage d'une écriture comptable déséquilibrée (Débit != Crédit)",
+                      "editable": true,
+                      "expected": "Contrôle applicatif"
+                    },
+                    {
+                      "label": "Séparation des environnements développement et production",
+                      "editable": true,
+                      "expected": "ITGC"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "ITGC",
+                  "row_1": "Contrôle applicatif",
+                  "row_2": "ITGC"
+                },
+                "explanation_correct": "L'auditeur vérifie d'abord la fiabilité des ITGC avant de s'appuyer sur les contrôles applicatifs."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p03-c17-g",
+              "title": "Calcul de ROI d'un projet SI",
+              "enonce": "Un projet d'automatisation P2P a un TCO sur 3 ans de 75 000 € et génère des gains annuels de 35 000 €/an. Calculer le gain net et le ROI sur 3 ans.",
+              "expected_method": "Gains totaux = 35 000 × 3 = 105 000 € ; ROI = (Gains - TCO) / TCO.",
+              "detailed_correction": "Gain net = 105 000 - 75 000 = +30 000 €. ROI = 30 000 / 75 000 = +40 %."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p03-c17-e",
+              "title": "Revue d'audit des habilitations",
+              "enonce": "Un audit révèle que 4 anciens salariés partis depuis 6 mois ont encore un compte actif sur le PGI et que tous les comptables partagent un même identifiant `compta_admin`. Qualifier les risques et corriger.",
+              "expected_method": "Citer traçabilité, moindre privilège et sécurité d'accès.",
+              "detailed_correction": "Risques : accès illégitime externe/interne, impossibilité d'identifier l'auteur d'une écriture (perte de traçabilité). Correctifs : comptes nominatifs individuels, processus RH->IT de désactivation au jour du départ, profils différenciés."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p03-c17-t",
+              "title": "Séparation des environnements",
+              "enonce": "Pourquoi un auditeur exige-t-il que les développeurs ne puissent pas modifier directement le code en production ?",
+              "questions": [
+                "Expliquer la séparation Développement / Test / Production (ITGC)."
+              ],
+              "detailed_correction": "Pour empêcher l'introduction d'erreurs non testées ou de modifications frauduleuses en production : toute évolution doit être validée en environnement de test/recette puis mise en production par l'exploitation."
+            }
+          }
+        }
+      ],
+      "cas_de_synthese": {
+        "slug": "synth-dcg-ue08-p03",
+        "title": "Cas de synthèse Partie 3 — Refonte et audit du cycle Achats P2P (Atelier Nova SAS)",
+        "context": "Atelier Nova SAS déploie un workflow P2P avec 3-way matching (projet de 14 semaines, TCO sur 4 ans = 80 k€, gains = 32 k€/an) après un audit ayant révélé des comptes partagés et un cumul création tiers / paiement.",
+        "questions": [
+          "Modéliser en BPMN 2.0 la validation de facture fournisseur (passerelle XOR sur conformité 3-way matching).",
+          "Planifier le déploiement (chemin critique PERT, recette MOA, conduite du changement) et calculer le ROI sur 4 ans.",
+          "Corriger les failles d'audit ITGC et applicatives identifiées (séparation des tâches, comptes nominatifs)."
+        ],
+        "correction": "1. BPMN avec couloirs Achats/Comptabilité/DAF et passerelle XOR sur 3-way matching. 2. Gains 4 ans = 128 k€ -> ROI = (128 - 80) / 80 = +60 %. 3. Comptes individuels nominatifs, moindre privilège et séparation création fournisseur / bon à payer / virement."
+      }
+    }
+  ]
+}

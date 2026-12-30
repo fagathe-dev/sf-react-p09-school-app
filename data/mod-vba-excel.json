@@ -1,0 +1,2428 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "business-analyst",
+    "data-analyst"
+  ],
+  "module_slug": "mod-vba-excel",
+  "module_code": "Module DA5 / BA7",
+  "module_title": "Maîtrise du VBA : Automatiser, auditer et migrer",
+  "statut": "obligatoire",
+  "pole": "Outils Analytiques & Bureautique Data",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (12 magasins physiques + site web + contrôle de gestion utilisant plusieurs classeurs `.xlsm` hérités)",
+    "project_context": "Maintenance, fiabilisation et optimisation des classeurs Excel/VBA historiques de la DAF (clôture, consolidation d'onglets, export PDF par magasin) et arbitrage de migration vers Power Query ou Python.",
+    "stakeholders": [
+      "Sophie Laurent (Directrice Administrative et Financière — Propriétaire des classeurs de clôture `.xlsm`)",
+      "Claire Moreau (Directrice E-commerce — Destinataire des rapports PDF mensuels par magasin)",
+      "Karim Benali (Responsable Relation Client — Utilisateur des formulaires de saisie internes)",
+      "Thomas Girard (Lead Data Engineer — Migration progressive des flux critiques hors Excel)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-vba-excel-c01",
+      "code": "Chapitre 1",
+      "title": "Environnement VBE (`Alt + F11`), enregistreur de macros, débogage (`F8`) et gestion d'erreurs",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Learn (Office VBA Reference — Excel, VBE Debugging & Error Handling).",
+      "introduction": {
+        "position_dans_module": "Module Maîtrise du VBA / Chapitre 1 — Prendre en main sereinement l'éditeur VBA (`Alt + F11`), comprendre les limites de l'enregistreur de macros, exécuter n'importe quel script pas à pas pour le déboguer et le sécuriser avec une gestion d'erreurs propre.",
+        "objectives": [
+          "Activer l'onglet Développeur, naviguer dans l'éditeur VBE (Explorateur de projets, Fenêtre de code, Exécution, Variables locales) et choisir le bon format de fichier (`.xlsm` vs `.xlsx`).",
+          "Distinguer où placer son code : module standard, module de feuille ou `ThisWorkbook` (événements).",
+          "Exploiter l'enregistreur de macros comme antisèche syntaxique tout en sachant nettoyer le code verbeux généré (`Select` / `Activate`).",
+          "Déboguer pas à pas (`F8`, points d'arrêt `F9`, `Debug.Print`) et implémenter le patron `On Error GoTo ErrHandler` + `CleanExit:`."
+        ],
+        "prerequisites": [
+          "Module Excel avancé (Chapitres 1 à 3) : Pratique courante des feuilles, formules et tableaux Excel."
+        ],
+        "utilite_pratique_et_metier": "Savoir ouvrir `Alt + F11`, poser un point d'arrêt et avancer ligne par ligne avec `F8` permet dès le premier jour en entreprise de diagnostiquer une macro héritée qui bloque une clôture financière.",
+        "plan": [
+          "1. Onglet Développeur, format `.xlsm` et anatomie de l'éditeur VBE",
+          "2. Enregistreur de macros et outils de débogage (`F8`, `F9`, `Ctrl + G`)",
+          "3. Gestion propre des erreurs (`On Error GoTo` vs le piège `On Error Resume Next`)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "editeur-vbe-modules",
+          "term": "Éditeur VBE (`Alt + F11`) & types de modules",
+          "en": "Visual Basic Editor (VBE) & Modules",
+          "simple_definition": "Atelier caché à l'intérieur d'Excel où vit le code VBA, organisé en modules standards (pour vos macros classiques), modules d'objets (événements de feuille/classeur) et UserForms.",
+          "technical_definition": "Environnement de développement intégré d'Office accessible via **`Alt + F11`**. Comprend l'*Explorateur de projets* (`Ctrl + R`), la fenêtre *Propriétés* (`F4`), la zone de code, la fenêtre *Exécution* / *Immediate* (`Ctrl + G`, réceptacle de `Debug.Print`) et la fenêtre *Variables locales* (*Locals*). Les procédures `Sub` et fonctions `Function` réutilisables se placent dans un **Module standard** (`Insertion > Module`).",
+          "example": "Placer `Sub ExporterRapportsPDF()` dans un module standard nommé `modExportPDF` (renommé dans Propriétés `F4` plutôt que de laisser `Module1`).",
+          "confusion_a_eviter": "Enregistrer un classeur contenant des macros au format **`.xlsx`** supprime **définitivement** tout le code VBA : utiliser **`.xlsm`** (ou `.xlsb` binaire pour les fichiers lourds)."
+        },
+        {
+          "slug": "enregistreur-de-macros",
+          "term": "Enregistreur de macros",
+          "en": "Macro Recorder",
+          "simple_definition": "Outil intégré qui traduit chacun de vos clics Excel en code VBA brut — très utile pour découvrir le nom d'une propriété obscure, mais trop fragile pour être laissé tel quel.",
+          "technical_definition": "Enregistre littéralement les actions de l'interface (sélections `.Select`, `.Activate`, défilements `ActiveWindow.SmallScroll`, plages figées en dur `A1:D42` et toutes les propriétés par défaut d'un objet). Ne génère **ni boucles, ni conditions `If`, ni gestion d'erreurs**.",
+          "example": "Enregistrer la mise en page paysage + export PDF d'un onglet pour récupérer les constantes exactes `xlTypePDF` et `xlLandscape`, puis supprimer les `.Select` et paramétrer le nom du fichier.",
+          "confusion_a_eviter": "Déployer en production une macro enregistrée brute contenant `Range(\"A1:D150\").Select` : dès que le fichier atteint 151 lignes ou qu'un autre onglet est actif, elle traite les mauvaises données."
+        },
+        {
+          "slug": "debogage-pas-a-pas-vbe",
+          "term": "Débogage pas à pas (`F8`, `F9`, `Debug.Print`)",
+          "en": "Step-Through Debugging",
+          "simple_definition": "Techniques permettant d'exécuter une macro au ralenti, une ligne à la fois, et d'inspecter la valeur réelle de chaque variable en direct au lieu de deviner où elle plante.",
+          "technical_definition": "Raccourcis clés VBE : **`F8`** (Pas à pas détaillé — entre dans les sous-procédures), **`Maj + F8`** (Pas à pas principal — exécute une sous-procédure en un bloc), **`F9`** (poser/retirer un point d'arrêt rouge), **`F5`** (continuer jusqu'au prochain point d'arrêt), **`Stop`** (point d'arrêt écrit dans le code) et **`Debug.Print`** (journalise une valeur dans la fenêtre Exécution `Ctrl + G` sans ouvrir de `MsgBox` bloquante).",
+          "example": "Écrire `Debug.Print \"Ligne \" & i & \" | CA = \" & montant` au lieu d'un `MsgBox` qui vous obligerait à cliquer 5 000 fois sur OK !",
+          "confusion_a_eviter": "Penser qu'un `Ctrl + Z` annule ce qu'une macro VBA vient de modifier sur une feuille : **exécuter une macro vide la pile d'annulation d'Excel** → toujours tester sur une **copie** du fichier."
+        },
+        {
+          "slug": "gestion-erreurs-on-error",
+          "term": "Gestion d'erreurs (`On Error GoTo` & `CleanExit`)",
+          "en": "VBA Error Handling",
+          "simple_definition": "Mécanisme qui intercepte proprement un plantage (ex. fichier introuvable, division par zéro), affiche un message utile et remet toujours Excel dans son état normal avant de quitter.",
+          "technical_definition": "Patron structuré en trois zones : `On Error GoTo ErrHandler` en tête de procédure → code métier → étiquette **`CleanExit:`** (qui restaure `ScreenUpdating`, `Calculation`, `EnableEvents` puis fait `Exit Sub`) → étiquette **`ErrHandler:`** (qui lit `Err.Number` et `Err.Description`, informe l'utilisateur et fait `Resume CleanExit`).",
+          "example": "Si `Workbooks.Open(chemin)` échoue (erreur `1004`), le bloc `ErrHandler` affiche *« Fichier introuvable (err 1004) »* et réactive le recalcul automatique via `Resume CleanExit`.",
+          "confusion_a_eviter": "Placer `On Error Resume Next` au début d'une macro pour « faire disparaître les erreurs » : cela ignore silencieusement *tous* les bugs et peut corrompre un rapport financier sans aucun message."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-vba-excel-c01",
+        "title": "Quiz d'audit — VBE, Débogage & Gestion d'erreurs",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-vb-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Format de fichier conservant les macros",
+            "prompt": "Vous venez d'écrire une macro VBA dans un nouveau classeur et vous l'enregistrez au format **`.xlsx`** en validant l'avertissement trop vite. Que devient votre code VBA ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il est **supprimé** du fichier enregistré (il faut utiliser **`.xlsm`** ou `.xlsb`)"
+              },
+              {
+                "key": "B",
+                "label": "Il est simplement masqué et réapparaît avec `Alt + F11`"
+              },
+              {
+                "key": "C",
+                "label": "Il est converti automatiquement en script Python"
+              },
+              {
+                "key": "D",
+                "label": "Il est déplacé dans un fichier `.docx`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Par sécurité, le format `.xlsx` ne peut contenir aucune macro VBA. Enregistrez toujours vos classeurs à macros en `.xlsm` (ou `.xlsb` binaire).",
+            "distractor_explanations": {
+              "B": "Le projet VBA est retiré de l'archive ZIP interne.",
+              "C": "Aucune conversion automatique n'existe.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-vb-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Raccourci d'exécution pas à pas",
+            "prompt": "Dans l'éditeur VBE (Windows), quelle touche exécute le code VBA **ligne par ligne** (en jaune) pour observer son comportement en détail ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`F8`"
+              },
+              {
+                "key": "B",
+                "label": "`Ctrl + Z`"
+              },
+              {
+                "key": "C",
+                "label": "`F1`"
+              },
+              {
+                "key": "D",
+                "label": "`Suppr`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`F8` exécute une instruction à la fois ; `F9` pose un point d'arrêt ; `F5` lance ou reprend l'exécution normale.",
+            "distractor_explanations": {
+              "B": "Annule la dernière frappe dans l'éditeur de texte.",
+              "C": "Ouvre l'aide Microsoft.",
+              "D": "Supprime le texte sélectionné."
+            }
+          },
+          {
+            "slug": "q-vb-c01-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Danger de On Error Resume Next global",
+            "prompt": "Vous auditez une vieille macro de clôture commençant par `On Error Resume Next` sans jamais de `On Error GoTo 0`. Quel est le risque principal ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Toute erreur d'exécution (division par zéro, onglet renommé, fichier absent) est **avalée en silence**, la macro continue et peut livrer des chiffres faux"
+              },
+              {
+                "key": "B",
+                "label": "Excel corrige automatiquement les bugs détectés"
+              },
+              {
+                "key": "C",
+                "label": "La macro ne peut plus se compiler"
+              },
+              {
+                "key": "D",
+                "label": "La macro s'exécute deux fois plus vite"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`On Error Resume Next` ne doit être utilisé que très localement sur **1 seule ligne** dont l'échec est attendu (ex. tester si un onglet existe déjà), immédiatement suivi de `On Error GoTo ErrHandler` (ou `GoTo 0`).",
+            "distractor_explanations": {
+              "B": "VBA saute simplement la ligne fautive sans rien corriger.",
+              "C": "Cela n'affecte que l'exécution (*runtime*), pas la compilation.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-vb-c01-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Audit du patron CleanExit / Exit Sub",
+            "prompt": "Dans ce code VBA, que se passe-t-il **même lorsqu'aucune erreur ne survient** ?",
+            "code_snippet": {
+              "language": "vba",
+              "code": "Sub Demo()\n    On Error GoTo ErrHandler\n    Range(\"A1\").Value = \"OK\"\n\nErrHandler:\n    MsgBox \"Erreur : \" & Err.Description, vbCritical\nEnd Sub"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "La boîte `MsgBox \"Erreur : \"` s'affiche quand même (vide !), car il manque **`Exit Sub`** juste avant l'étiquette `ErrHandler:`"
+              },
+              {
+                "key": "B",
+                "label": "Rien ne s'affiche, VBA saute automatiquement `ErrHandler:`"
+              },
+              {
+                "key": "C",
+                "label": "Excel plante avec une erreur 1004"
+              },
+              {
+                "key": "D",
+                "label": "La cellule `A1` reste vide"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En VBA, une étiquette (`ErrHandler:`) n'arrête pas le flux : il faut toujours placer `Exit Sub` (au sein de `CleanExit:`) juste au-dessus.",
+            "distractor_explanations": {
+              "B": "VBA poursuit linéairement dans `ErrHandler:` si aucun `Exit Sub` ne l'arrête.",
+              "C": "Aucune erreur runtime ici.",
+              "D": "`A1` reçoit bien `\"OK\"` avant d'afficher la fausse alerte."
+            }
+          },
+          {
+            "slug": "q-vb-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Pile d'annulation Ctrl + Z après macro",
+            "prompt": "Vrai ou Faux : Si une macro VBA efface par erreur une colonne entière sur une feuille, il suffit d'appuyer sur `Ctrl + Z` dans Excel pour restaurer les données.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "L'exécution d'une macro qui modifie le classeur **efface la pile d'annulation (`Undo`)** d'Excel. Travaillez toujours sur une copie ou sauvegardez juste avant.",
+            "distractor_explanations": {
+              "vrai": "Piège très dangereux pour les débutants VBA !"
+            }
+          },
+          {
+            "slug": "q-vb-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Sub vs Function",
+            "prompt": "Quelle différence principale sépare une procédure **`Sub`** d'une **`Function`** en VBA ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une `Sub` exécute une suite d'actions sans retourner de valeur ; une `Function` **retourne une valeur** (et peut servir de formule Excel si publique dans un module standard)"
+              },
+              {
+                "key": "B",
+                "label": "Une `Sub` ne peut pas contenir de boucle `For`"
+              },
+              {
+                "key": "C",
+                "label": "Une `Function` ne peut pas accepter d'arguments"
+              },
+              {
+                "key": "D",
+                "label": "Ce sont deux synonymes exacts"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En VBA, on affecte la valeur de retour d'une `Function` en assignant son propre nom : `MaFonction = resultat`.",
+            "distractor_explanations": {
+              "B": "`Sub` et `Function` supportent toutes les structures algorithmiques.",
+              "C": "Une `Function` prend généralement 1 ou plusieurs paramètres.",
+              "D": "Seule `Function` renvoie un résultat à l'appelant."
+            }
+          },
+          {
+            "slug": "q-vb-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Fenêtre destinataire de Debug.Print",
+            "prompt": "Dans quelle fenêtre de l'éditeur VBE s'affichent les messages émis par **`Debug.Print`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La fenêtre **Exécution** (*Immediate Window*, raccourci `Ctrl + G`)"
+              },
+              {
+                "key": "B",
+                "label": "Dans la cellule `A1` de la feuille active"
+              },
+              {
+                "key": "C",
+                "label": "Dans une fenêtre pop-up bloquante comme `MsgBox`"
+              },
+              {
+                "key": "D",
+                "label": "Dans le Bloc-notes Windows"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`Ctrl + G` ouvre la fenêtre Exécution, qui permet aussi d'évaluer une expression à la volée pendant une pause (`? ws.Name`).",
+            "distractor_explanations": {
+              "B": "Ne touche jamais au classeur.",
+              "C": "Non bloquant : idéal dans une boucle.",
+              "D": "Reste interne au VBE."
+            }
+          },
+          {
+            "slug": "q-vb-c01-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Où placer une macro générale",
+            "prompt": "Où devez-vous créer une macro d'export mensuel réutilisable partout dans le classeur (et connectable à un bouton) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Dans un **Module standard** (`Insertion > Module`) renommé explicitement (ex. `modExport`)"
+              },
+              {
+                "key": "B",
+                "label": "Dans le module d'événement d'une feuille temporaire supprimée chaque mois"
+              },
+              {
+                "key": "C",
+                "label": "Dans une cellule cachée en police blanche"
+              },
+              {
+                "key": "D",
+                "label": "Dans l'en-tête d'impression"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les modules de feuilles et `ThisWorkbook` sont réservés aux gestionnaires d'événements (`Worksheet_Change`, `Workbook_Open`).",
+            "distractor_explanations": {
+              "B": "Supprimer la feuille supprimerait la macro !",
+              "C": "Une cellule ne contient pas de module VBA.",
+              "D": "Impossible."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Activer Développeur, choisir `.xlsm` et maîtriser le VBE",
+            "level": "Fondamentaux — Environnement",
+            "explanation": "Si l'onglet **Développeur** n'est pas visible : *Fichier > Options > Personnaliser le ruban > cocher Développeur*. Ouvrez ensuite l'**{{terme:editeur-vbe-modules|éditeur VBE (`Alt + F11`)}}**.\n\n**Dès la première ouverture, activez un réglage vital :** *Outils > Options > Éditeur > cocher **Déclaration des variables obligatoire*** (ajoute automatiquement `Option Explicit` en haut de chaque nouveau module, chapitre 3) et enregistrez votre classeur en **`.xlsm`**.\n\n**Organisation propre d'un projet VBA :**\n- `ThisWorkbook` : uniquement les événements globaux (`Workbook_Open`, `Workbook_BeforeSave`).\n- Modules de feuilles (`Feuil1`) : uniquement les événements locaux (`Worksheet_Change`).\n- **Modules standards** (`modConfig`, `modImport`, `modExportPDF`, `modUtils`) : toute la logique métier, facile à lire et réutiliser (principe de séparation des responsabilités).",
+            "linked_chapters": [
+              "mod-vba-excel-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Enregistreur de macros & boîte à outils de débogage",
+            "level": "Pratique — Diagnostic",
+            "explanation": "Considérez l'**{{terme:enregistreur-de-macros|enregistreur de macros}}** comme un *dictionnaire instantané* : enregistrez un geste précis (ex. figer les volets, appliquer une bordure, exporter un PDF), lisez la propriété générée, puis **réécrivez-la proprement** sans `.Select` ni `.Activate`.\n\nPour explorer ou réparer une macro existante, utilisez le **{{terme:debogage-pas-a-pas-vbe|débogage pas à pas}}** : sauvegardez d'abord une **copie** (car une macro vide `Ctrl + Z` !), posez un point d'arrêt (`F9`), lancez (`F5`), avancez avec `F8`, ouvrez *Affichage > Fenêtre Variables locales* et interrogez vos variables dans *Exécution* (`Ctrl + G`) avec `? maVariable` ou `Debug.Print`.",
+            "linked_chapters": [
+              "mod-vba-excel-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Le squelette industriel avec gestion d'erreurs (`CleanExit`)",
+            "level": "Robustesse — Standard",
+            "explanation": "Copiez systématiquement ce squelette de **{{terme:gestion-erreurs-on-error|gestion d'erreurs}}** pour toutes vos macros opérationnelles : il capture les pannes et garantit la restauration de l'interface Excel même en cas de crash :",
+            "code_block": {
+              "language": "vba",
+              "caption": "Squelette standard robuste d'une procédure VBA (à réutiliser partout)",
+              "code": "Option Explicit\n\nPublic Sub TraiterClotureMensuelle()\n    Dim prevCalc As XlCalculation\n    On Error GoTo ErrHandler\n\n    ' --- Sauvegarde & désactivation des rafraîchissements ---\n    prevCalc = Application.Calculation\n    Application.ScreenUpdating = False\n    Application.EnableEvents = False\n    Application.Calculation = xlCalculationManual\n\n    ' --- Logique métier ici ---\n    Debug.Print \"Début traitement : \" & Now\n\nCleanExit:\n    ' --- Restauration SYSTÉMATIQUE (succès OU erreur) ---\n    Application.Calculation = prevCalc\n    Application.EnableEvents = True\n    Application.ScreenUpdating = True\n    Exit Sub\n\nErrHandler:\n    MsgBox \"Erreur n° \" & Err.Number & \" : \" & Err.Description, vbCritical, \"NovaShop — Erreur\"\n    Resume CleanExit\nEnd Sub"
+            },
+            "pitfalls": [
+              "N'utilisez `On Error Resume Next` que sur une ligne unique parfaitement maîtrisée (ex. tester l'existence d'une feuille `Set ws = ThisWorkbook.Worksheets(\"Temp\")`), suivi aussitôt de `On Error GoTo ErrHandler`."
+            ],
+            "linked_chapters": [
+              "mod-vba-excel-c03",
+              "mod-vba-excel-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Raccourci d'ouverture du VBE : {{secret:`Alt + F11`}} ; format obligatoire pour garder le code : {{secret:`.xlsm` (ou `.xlsb`)}}.",
+          "Exécuter une macro vide la pile d'annulation {{secret:`Ctrl + Z`}} : toujours tester sur une copie.",
+          "Débogage : {{secret:`F8`}} (pas à pas), {{secret:`F9`}} (point d'arrêt), {{secret:`Ctrl + G`}} (fenêtre Exécution pour `Debug.Print`).",
+          "Une {{secret:`Sub`}} exécute des actions ; une {{secret:`Function`}} retourne une valeur.",
+          "Toujours encadrer une macro par {{secret:`On Error GoTo ErrHandler`}}, {{secret:`CleanExit:` + `Exit Sub`}}, et bannir `On Error Resume Next` global."
+        ],
+        "rules_to_remember": [
+          "L'enregistreur de macros est une {{secret:antisèche syntaxique}}, jamais du code final prêt pour la production.",
+          "Placer `Exit Sub` juste avant `ErrHandler:` pour éviter d'exécuter le bloc d'erreur en cas de succès."
+        ],
+        "method_steps": [
+          "1. Activer « Déclaration des variables obligatoire » dans les options VBE.",
+          "2. Ranger les macros dans des modules standards nommés (`mod*`).",
+          "3. Reprendre le squelette `On Error GoTo ErrHandler` / `CleanExit:` et déboguer avec `F8` / `Debug.Print`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Raccourci VBE",
+            "Action"
+          ],
+          "rows": [
+            [
+              "`Alt + F11`",
+              "{{secret:Basculer entre Excel et le VBE}}"
+            ],
+            [
+              "`F8` / `Maj + F8`",
+              "{{secret:Exécution pas à pas (détaillé / principal)}}"
+            ],
+            [
+              "`F9`",
+              "{{secret:Poser ou retirer un point d'arrêt}}"
+            ],
+            [
+              "`Ctrl + G`",
+              "{{secret:Ouvrir la fenêtre Exécution (`Debug.Print`)}}"
+            ],
+            [
+              "`Ctrl + Pause` (ou `Echap`)",
+              "{{secret:Interrompre une boucle infinie}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`.xlsx` (zéro macro, supprime le VBA à l'enregistrement) ≠ `.xlsm` (classeur avec macros).",
+          "Module standard (procédures générales) ≠ Module de feuille (événements locaux)."
+        ],
+        "professional_expectations": "Ouvrir sereinement tout classeur `.xlsm`, tracer son exécution sans le casser et structurer des procédures propres avec `CleanExit:`."
+      },
+      "memo": {
+        "title": "Mémento VBA — VBE, Débogage & Erreurs",
+        "usage_note": "Raccourcis clavier (Windows) et garde-fous de démarrage.",
+        "formulas_or_rules": [
+          "Compiler avant d'exécuter : menu Débogage > Compiler VBAProject",
+          "Interroger une variable en pause (Ctrl + G) : ? nomVariable",
+          "Tester l'existence d'un onglet : On Error Resume Next : Set ws = wb.Worksheets(\"X\") : On Error GoTo ErrHandler"
+        ],
+        "procedures_checklists": [
+          "Réglage VBE une seule fois : [1] Outils > Options > cocher « Déclaration des variables obligatoire » → [2] Décocher « Vérification automatique de la syntaxe » (supprime la pop-up rouge agaçante, garde la ligne en rouge)."
+        ],
+        "thresholds_deadlines": [
+          "Erreurs runtime courantes : `6` = Dépassement de capacité (`Integer`) | `9` = L'indice n'appartient pas à la sélection (onglet/tableau mal nommé) | `11` = Division par 0 | `13` = Incompatibilité de type | `91` = Variable objet non définie (`Set` oublié) | `1004` = Erreur Excel générique (plage/fichier)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Message reçu",
+            "Premier réflexe"
+          ],
+          "rows": [
+            [
+              "Erreur `9`",
+              "Vérifier l'orthographe exacte du nom de l'onglet ou du tableau"
+            ],
+            [
+              "Erreur `91`",
+              "Vérifier qu'on a bien écrit **`Set`** devant une variable objet (`ws`, `wb`, `rng`)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-vb-c01-guided",
+          "title": "Exercice guidé — Nettoyer une macro issue de l'enregistreur",
+          "enonce": "Simplifiez en **2 lignes** sans `.Select` ni `.Activate` ce code enregistré :\n```vba\nSheets(\"Synthese\").Select\nRange(\"A1\").Select\nActiveCell.FormulaR1C1 = \"Rapport NovaShop\"\nRange(\"A1\").Font.Bold = True\n```",
+          "hints": [
+            "Indice 1 : Ciblez directement `ThisWorkbook.Worksheets(\"Synthese\").Range(\"A1\")` avec un bloc `With ... End With`."
+          ],
+          "expected_method": "Suppression de `Select` / `ActiveCell` + qualification complète `ThisWorkbook`.",
+          "detailed_correction": "```vba\nWith ThisWorkbook.Worksheets(\"Synthese\").Range(\"A1\")\n    .Value = \"Rapport NovaShop\"\n    .Font.Bold = True\nEnd With\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-vb-c01-auto",
+          "title": "Exercice autonome — Diagnostiquer 3 codes d'erreur VBA",
+          "enonce": "Identifiez le bug probable derrière chacun de ces codes : (a) Erreur `91` sur `ws = ThisWorkbook.Worksheets(\"Ventes\")` ; (b) Erreur `9` sur `Set ws = ThisWorkbook.Worksheets(\"Vente\")` ; (c) Erreur `6` sur `Dim i As Integer: i = 40000`.",
+          "detailed_correction": "(a) Mot-clé **`Set`** manquant devant l'objet `ws`. (b) Onglet introuvable (faute d'orthographe : `\"Vente\"` sans `s`). (c) Dépassement de capacité `Integer` (max `32 767`) → remplacer par **`Long`**."
+        },
+        "off_app_tp": {
+          "slug": "tp-vb-c01-premier-module",
+          "title": "TP Hors-Appli — Installer son module template et tester `F8` / `Debug.Print`",
+          "tools_required": [
+            "Excel Desktop (Windows ou Mac) — fichier `.xlsm`"
+          ],
+          "dataset_filename": "tp_vba_template_novashop.xlsx",
+          "business_brief": "Enregistrez le classeur en `.xlsm`, activez `Option Explicit`, créez un module `modTest`, implémentez le squelette `ErrHandler` / `CleanExit:` et déclenchez volontairement une division par zéro (`x = 1 / 0`) en mode pas à pas `F8` pour vérifier que `ScreenUpdating` et `Calculation` sont bien restaurés.",
+          "deliverables": [
+            "1. Classeur `.xlsm` avec `modTest` compilé sans erreur (*Débogage > Compiler VBAProject*)."
+          ],
+          "audit_checklist": [
+            "`? Application.Calculation` dans `Ctrl + G` renvoie `-4105` (`xlCalculationAutomatic`) après l'erreur simulée."
+          ],
+          "solution_code": "' Vérification dans la fenêtre Exécution (Ctrl + G) :\n? Application.ScreenUpdating   ' -> True\n? Application.EnableEvents     ' -> True\n? Application.Calculation      ' -> -4105 (xlCalculationAutomatic)",
+          "storytelling_restitution": "Ce garde-fou évite de laisser un utilisateur bloqué avec un Excel « figé » en calcul manuel après une erreur inattendue."
+        }
+      }
+    },
+    {
+      "slug": "mod-vba-excel-c02",
+      "code": "Chapitre 2",
+      "title": "Modèle objet Excel (`Application`, `Workbook`, `Worksheet`, `Range`, `Cells` & `ListObject`)",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Learn (Excel Object Model Overview, Range, ListObject).",
+      "introduction": {
+        "position_dans_module": "Module Maîtrise du VBA / Chapitre 2 — Comprendre l'arborescence hiérarchique d'Excel pour cibler avec précision n'importe quelle cellule, dernière ligne dynamique ou tableau structuré sans jamais dépendre de l'onglet actif à l'écran.",
+        "objectives": [
+          "Naviguer dans la hiérarchie `Application → Workbook → Worksheet → Range / Cells` et déclarer des variables objets avec `Set`.",
+          "Distinguer impérativement `ThisWorkbook` de `ActiveWorkbook` (et bannir `.Select` / `.Activate`).",
+          "Détecter fiablement la dernière ligne et la dernière colonne occupées (`End(xlUp)` vs le piège `End(xlDown)`).",
+          "Manipuler proprement un **tableau structuré (`ListObject`)** et ses propriétés `.DataBodyRange`, `.ListColumns`, `.ListRows`."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : VBE, `Set`, erreur `9` et erreur `91`."
+        ],
+        "utilite_pratique_et_metier": "La quasi-totalité des macros qui « marchaient hier et écrivent sur le mauvais fichier aujourd'hui » utilisent `ActiveWorkbook` ou un `Range(\"A1\")` non qualifié. Qualifier explicitement ses objets (`ws.Range(...)`) rend votre code immédiatement fiable.",
+        "plan": [
+          "1. Hiérarchie des objets, `ThisWorkbook` vs `ActiveWorkbook` et bloc `With`",
+          "2. Cibler `Range`, `Cells`, `Resize` et trouver la dernière ligne (`End(xlUp)`)",
+          "3. Piloter des tableaux structurés Excel avec `ListObject`"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "hierarchie-modele-objet-excel",
+          "term": "Modèle objet Excel (`Application → Workbook → Worksheet → Range`)",
+          "en": "Excel Object Model",
+          "simple_definition": "Poupées russes représentant Excel : le logiciel (`Application`) contient des classeurs (`Workbook`), qui contiennent des onglets (`Worksheet`), qui contiennent des cellules (`Range`).",
+          "technical_definition": "Chaque objet expose des **Propriétés** (caractéristiques qu'on lit/modifie, ex. `.Value`, `.Name`, `.Font.Bold`, `.Count`), des **Méthodes** (actions qu'on lance, ex. `.Copy`, `.ClearContents`, `.ExportAsFixedFormat`) et des **Événements** (ex. `Workbook_Open`). Toute affectation d'une variable objet exige **`Set`** (`Set ws = ...`).",
+          "example": "`ThisWorkbook.Worksheets(\"Ventes\").Range(\"B2\").Value = 1500`.",
+          "confusion_a_eviter": "Écrire `ws.Range(Cells(1, 1), Cells(10, 3))` sans qualifier les `Cells` internes : si `ws` n'est pas la feuille active, `Cells(...)` pointe sur `ActiveSheet` et déclenche une erreur `1004` ! Toujours écrire `ws.Range(ws.Cells(1, 1), ws.Cells(10, 3))`."
+        },
+        {
+          "slug": "thisworkbook-vs-activeworkbook",
+          "term": "`ThisWorkbook` vs `ActiveWorkbook` (et `CodeName`)",
+          "en": "ThisWorkbook vs ActiveWorkbook & Sheet CodeName",
+          "simple_definition": "`ThisWorkbook` désigne toujours le classeur **où est écrite la macro** ; `ActiveWorkbook` désigne le classeur **actuellement cliqué au premier plan** (dangereux si l'utilisateur change de fenêtre !).",
+          "technical_definition": "De même pour les feuilles : `Worksheets(\"Ventes\")` casse si l'utilisateur renomme l'onglet en `Ventes 2026`. Utiliser le **`CodeName`** interne de la feuille (modifié via Propriétés `F4`, ex. `wsVentes`) résiste au renommage *et* au déplacement de l'onglet dans `ThisWorkbook`.",
+          "example": "`Set wbSource = Workbooks.Open(chemin)` et `Set wbCible = ThisWorkbook` : zéro ambiguïté même avec 5 classeurs Excel ouverts.",
+          "confusion_a_eviter": "Laisser `Range(\"A1\").ClearContents` sans préfixe : dans un module standard, il vide silencieusement `A1` de la feuille *active* au hasard."
+        },
+        {
+          "slug": "derniere-ligne-xlup",
+          "term": "Dernière ligne occupée (`End(xlUp)`)",
+          "en": "Finding Last Used Row (`End(xlUp)`)",
+          "simple_definition": "Formule VBA partant tout en bas de la feuille (ligne 1 048 576) et remontant jusqu'à la dernière cellule remplie — comme `Ctrl + Flèche Haut`.",
+          "technical_definition": "`lastRow = ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row`. Utiliser `ws.Rows.Count` (jamais `65536` en dur, hérité d'Excel 2003) et une colonne garantie non vide (identifiant/clé). Alternative si un filtre automatique masque des lignes : `ws.UsedRange` (avec précaution) ou `ws.Cells.Find(\"*\", SearchOrder:=xlByRows, SearchDirection:=xlPrevious).Row`.",
+          "example": "`lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row` puis `If lastRow < 2 Then Exit Sub` (si la table ne contient que l'en-tête).",
+          "confusion_a_eviter": "Éviter `Range(\"A1\").End(xlDown).Row` : il s'arrête dès la *première cellule vide* au milieu du tableau (ou descend jusqu'à la ligne 1 048 576 si la table est vide !)."
+        },
+        {
+          "slug": "objet-listobject-tableau",
+          "term": "Objet `ListObject` (Tableau structuré en VBA)",
+          "en": "ListObject (Structured Table in VBA)",
+          "simple_definition": "Manière propre de piloter un tableau structuré (`t_ventes`) en VBA par son nom et le nom de ses colonnes, sans jamais calculer `lastRow` ni retenir que le montant est en colonne `G`.",
+          "technical_definition": "`Dim lo As ListObject: Set lo = ws.ListObjects(\"t_ventes\")`. Propriétés majeures : `lo.DataBodyRange` (les données *sans* l'en-tête — vaut **`Nothing`** si le tableau a 0 ligne !), `lo.HeaderRowRange` (en-têtes), `lo.ListColumns(\"Montant_HT\").DataBodyRange` (colonne ciblée par son nom), `lo.ListRows.Count` (nombre de lignes) et `lo.ShowAutoFilter`.",
+          "example": "`If Not lo.DataBodyRange Is Nothing Then arr = lo.DataBodyRange.Value`.",
+          "confusion_a_eviter": "Accéder à `lo.DataBodyRange.ClearContents` sur un tableau déjà vide (0 ligne) déclenche une erreur `91` : toujours tester `If Not lo.DataBodyRange Is Nothing Then lo.DataBodyRange.Delete`."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-vba-excel-c02",
+        "title": "Quiz d'audit — Modèle objet Excel & ListObject",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-vb-c02-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Bug Cells() non qualifié",
+            "prompt": "La feuille active est `Accueil`, mais `ws` pointe sur `Ventes`. Pourquoi la ligne suivante déclenche-t-elle une **erreur 1004** ?",
+            "code_snippet": {
+              "language": "vba",
+              "code": "Set rng = ws.Range(Cells(1, 1), Cells(10, 4))"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "`Cells(1, 1)` et `Cells(10, 4)` ne sont pas préfixés par `ws.` : ils pointent vers `Accueil` (feuille active), créant une incohérence avec `ws.Range`"
+              },
+              {
+                "key": "B",
+                "label": "Une plage ne peut pas avoir 4 colonnes"
+              },
+              {
+                "key": "C",
+                "label": "Il faut retirer `Set`"
+              },
+              {
+                "key": "D",
+                "label": "`Cells` prend d'abord la lettre de colonne puis la ligne"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Écrire `Set rng = ws.Range(ws.Cells(1, 1), ws.Cells(10, 4))` (ou `.Range(.Cells(1, 1), .Cells(10, 4))` dans un bloc `With ws`).",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "`rng` est un objet : `Set` est obligatoire.",
+              "D": "C'est l'inverse : `Cells(ligne, colonne)` !"
+            }
+          },
+          {
+            "slug": "q-vb-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "ThisWorkbook vs ActiveWorkbook",
+            "prompt": "Votre macro ouvre un export `export_jan.csv`, puis doit copier ses données dans l'onglet `Data` du classeur qui **héberge la macro**. Quel objet garantit de cibler le classeur hébergeant la macro ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`ThisWorkbook`"
+              },
+              {
+                "key": "B",
+                "label": "`ActiveWorkbook` (qui pointe désormais sur `export_jan.csv` qui vient de s'ouvrir !)"
+              },
+              {
+                "key": "C",
+                "label": "`Workbooks(1)`"
+              },
+              {
+                "key": "D",
+                "label": "`Selection.Parent`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`ThisWorkbook` est immuable : il pointe toujours sur le classeur contenant le code en cours d'exécution.",
+            "distractor_explanations": {
+              "B": "Juste après `Workbooks.Open`, le nouveau fichier devient l'`ActiveWorkbook`.",
+              "C": "Dépend de l'ordre aléatoire d'ouverture des fichiers par l'utilisateur.",
+              "D": "Dépend de ce qui est sélectionné à l'écran."
+            }
+          },
+          {
+            "slug": "q-vb-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "End(xlUp) vs End(xlDown)",
+            "prompt": "Une colonne `A` contient des valeurs de la ligne 1 à 500, avec une **cellule vide en `A12`**. Quelle ligne renvoie `ws.Range(\"A1\").End(xlDown).Row` par opposition à `ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`End(xlDown)` s'arrête à **`11`** (rate 488 lignes !) ; `End(xlUp)` renvoie **`500`**"
+              },
+              {
+                "key": "B",
+                "label": "Les deux renvoient `500`"
+              },
+              {
+                "key": "C",
+                "label": "`End(xlUp)` renvoie `1`"
+              },
+              {
+                "key": "D",
+                "label": "`End(xlDown)` supprime la ligne `12`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Partir du bas avec `ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row` traverse les trous intermédiaires et trouve la vraie dernière ligne (`500`).",
+            "distractor_explanations": {
+              "B": "`End(xlDown)` bloque sur le premier blanc.",
+              "C": "Il remonte depuis la ligne 1 048 576 et s'arrête à 500.",
+              "D": "C'est une lecture de navigation, pas une suppression."
+            }
+          },
+          {
+            "slug": "q-vb-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ordre des arguments de Cells()",
+            "prompt": "À quelle cellule correspond `ws.Cells(3, 5)` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`E3` (ligne 3, colonne 5)"
+              },
+              {
+                "key": "B",
+                "label": "`C5` (colonne 3, ligne 5)"
+              },
+              {
+                "key": "C",
+                "label": "`C3:E5`"
+              },
+              {
+                "key": "D",
+                "label": "Erreur de syntaxe"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`Cells(RowIndex, ColumnIndex)` : toujours **ligne d'abord, colonne ensuite** (`5` = `E` → `E3`). On peut aussi écrire `ws.Cells(3, \"E\")`.",
+            "distractor_explanations": {
+              "B": "Inversion classique ligne/colonne.",
+              "C": "`Cells` désigne une seule cellule.",
+              "D": "Parfaitement valide."
+            }
+          },
+          {
+            "slug": "q-vb-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Sécurité sur ListObject.DataBodyRange vide",
+            "prompt": "Pourquoi faut-il toujours écrire `If Not lo.DataBodyRange Is Nothing Then` avant de lire ou vider un tableau structuré (`ListObject`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce que si le tableau contient **0 ligne de données** (seulement les en-têtes), `DataBodyRange` vaut `Nothing` et provoque une **erreur 91**"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `DataBodyRange` efface les en-têtes sinon"
+              },
+              {
+                "key": "C",
+                "label": "Parce que `ListObject` est limité à 100 lignes"
+              },
+              {
+                "key": "D",
+                "label": "Pour trier automatiquement le tableau"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Tester `Is Nothing` évite le plantage à la 2e exécution d'une macro de réinitialisation sur un tableau déjà vidé.",
+            "distractor_explanations": {
+              "B": "`DataBodyRange` exclut toujours la ligne d'en-tête (`HeaderRowRange`).",
+              "C": "Supporte jusqu'aux limites de la feuille.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-vb-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "ClearContents vs Clear vs Delete",
+            "prompt": "Vrai ou Faux : `rng.ClearContents` efface uniquement les **valeurs et formules** tout en conservant le formatage (couleurs, bordures, formats monétaires), contrairement à `rng.Clear` qui efface aussi la mise en forme.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "`ClearContents` (touche `Suppr`) préserve le design de vos tableaux ; `ClearFormats` retire seulement le style ; `Clear` retire tout ; `Delete` supprime physiquement les cellules et décale la grille.",
+            "distractor_explanations": {
+              "faux": "Nuance précieuse pour ne pas détruire la mise en forme d'un modèle."
+            }
+          },
+          {
+            "slug": "q-vb-c02-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Robustesse du CodeName de feuille",
+            "prompt": "Vrai ou Faux : Si vous renommez le `CodeName` d'un onglet en `wsVentes` (dans la fenêtre Propriétés `F4` du VBE), votre code `wsVentes.Range(\"A1\")` continue de fonctionner même si un utilisateur renomme l'onglet Excel en `Ventes_Q4`.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Le `CodeName` est un identifiant interne invisible côté onglets Excel : il protège vos macros contre l'erreur `9`.",
+            "distractor_explanations": {
+              "faux": "C'est l'une des meilleures pratiques de robustesse dans `ThisWorkbook`."
+            }
+          },
+          {
+            "slug": "q-vb-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Value vs Value2",
+            "prompt": "Quel est l'avantage pratique de **`.Value2`** par rapport à `.Value` lors de la lecture massive de cellules contenant des dates ou des devises ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`.Value2` lit la valeur numérique brute (sans conversion en types VBA `Currency`/`Date`), ce qui est légèrement plus rapide et évite certaines troncatures de précision"
+              },
+              {
+                "key": "B",
+                "label": "`.Value2` lit uniquement la 2e ligne"
+              },
+              {
+                "key": "C",
+                "label": "`.Value2` copie les couleurs de fond"
+              },
+              {
+                "key": "D",
+                "label": "`.Value2` double la valeur numérique"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Dans les tableaux mémoire haute performance, `.Value2` est souvent privilégié (pensez simplement qu'une date arrive alors sous forme de numéro de série `Double`, ex. `46367`).",
+            "distractor_explanations": {
+              "B": "Lit toute la plage.",
+              "C": "Uniquement les valeurs.",
+              "D": "Faux."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Hiérarchie des objets, `ThisWorkbook` et blocs `With`",
+            "level": "Fondamentaux — Architecture VBA",
+            "explanation": "Tout en VBA découle du **{{terme:hierarchie-modele-objet-excel|modèle objet Excel}}** : `Application → Workbooks(\"...\") → Worksheets(\"...\") → Range(\"...\")`. Affectez toujours vos classeurs et onglets à des variables objets explicites via **`Set`**, en privilégiant **`{{terme:thisworkbook-vs-activeworkbook|ThisWorkbook}}`** (jamais `ActiveWorkbook`) et le **`CodeName`** interne des onglets.\n\n**Règle d'or anti-lenteur :** dans 99 % des cas, vous n'avez **jamais** besoin d'écrire `.Select` ou `.Activate`. Écrivez directement sur l'objet cible et factorisez avec `With ws ... .Range(...) ... End With` *(attention au **point `.`** devant `.Cells` à l'intérieur du bloc `With` !)*.",
+            "linked_chapters": [
+              "mod-vba-excel-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `Range`, `Cells`, `Resize` et dernière ligne (`End(xlUp)`)",
+            "level": "Pratique — Ciblage dynamique",
+            "explanation": "Combinez `Range(\"A1\")` (lisibilité), `Cells(ligne, col)` (boucles chiffrées — **ligne d'abord !**), `Offset(dLig, dCol)` (décalage), `Resize(nbLig, nbCol)` (redimensionnement exact pour écrire un tableau mémoire) et **`{{terme:derniere-ligne-xlup|End(xlUp)}}** :\n- **Dernière ligne (colonne A) :** `lastRow = ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row`\n- **Dernière colonne (ligne 1) :** `lastCol = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column`\n- **Plage dynamique complète :** `With ws: Set rng = .Range(.Cells(2, 1), .Cells(lastRow, lastCol)): End With`.",
+            "linked_chapters": [
+              "mod-vba-excel-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Piloter les tableaux structurés avec `ListObject`",
+            "level": "Moderne — Robustesse",
+            "explanation": "Dès que vos données sont dans un tableau structuré (`t_ventes`), utilisez **`{{terme:objet-listobject-tableau|ListObject}}`** : même si l'utilisateur insère 3 colonnes à gauche, votre code ciblant `.ListColumns(\"Montant_HT\")` reste intact :",
+            "code_block": {
+              "language": "vba",
+              "caption": "Manipuler proprement un ListObject (lecture, ajout, vidage sécurisé)",
+              "code": "Option Explicit\n\nPublic Sub InspecterTableauVentes()\n    Dim lo As ListObject\n    Dim colMnt As Range\n    Dim totalCA As Double\n\n    Set lo = ThisWorkbook.Worksheets(\"Ventes\").ListObjects(\"t_ventes\")\n\n    ' Toujours vérifier que le tableau contient au moins 1 ligne\n    If lo.DataBodyRange Is Nothing Then\n        Debug.Print \"Tableau vide !\"\n        Exit Sub\n    End If\n\n    ' Cibler une colonne par son NOM (insensible au déplacement de colonne)\n    Set colMnt = lo.ListColumns(\"Montant_HT\").DataBodyRange\n    totalCA = Application.WorksheetFunction.Sum(colMnt)\n    Debug.Print \"Lignes : \" & lo.ListRows.Count & \" | CA total : \" & Format(totalCA, \"#,##0.00 €\")\n\n    ' Ajouter une nouvelle ligne proprement en bas\n    With lo.ListRows.Add.Range\n        .Cells(1, lo.ListColumns(\"SKU\").Index).Value = \"SKU-999\"\n        .Cells(1, lo.ListColumns(\"Montant_HT\").Index).Value = 250\n    End With\nEnd Sub"
+            },
+            "linked_chapters": [
+              "mod-vba-excel-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Hiérarchie Excel : {{secret:`Application → Workbook → Worksheet → Range / Cells`}} (affectation avec {{secret:`Set`}}).",
+          "Toujours préférer {{secret:`ThisWorkbook`}} à `ActiveWorkbook`, le {{secret:`CodeName`}} interne au nom d'onglet, et qualifier `.Cells` à l'intérieur de `ws.Range(...)`.",
+          "{{secret:`Cells(ligne, colonne)`}} prend toujours la **ligne en premier**.",
+          "Dernière ligne dynamique sûre : {{secret:`ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row`}} (jamais `End(xlDown)` ni `65536`).",
+          "Un tableau structuré se manipule via {{secret:`ListObject`}} (`.ListColumns(\"Nom\")`, en testant toujours `If Not lo.DataBodyRange Is Nothing`)."
+        ],
+        "rules_to_remember": [
+          "Bannir {{secret:`.Select` et `.Activate`}} : travailler directement sur les variables objets.",
+          "Utiliser {{secret:`ClearContents`}} pour effacer les valeurs sans détruire la mise en forme."
+        ],
+        "method_steps": [
+          "1. Déclarer `wb`, `ws` (et `lo` si tableau structuré) via `Set` en début de procédure.",
+          "2. Calculer `lastRow` par `End(xlUp)` et gérer le cas table vide (`lastRow < 2` ou `DataBodyRange Is Nothing`).",
+          "3. Écrire les opérations dans des blocs `With` avec qualification stricte par le point `.`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Méthode / Propriété",
+            "Effet exact"
+          ],
+          "rows": [
+            [
+              "`rng.ClearContents`",
+              "{{secret:Efface valeurs & formules, garde le style}}"
+            ],
+            [
+              "`rng.Clear`",
+              "{{secret:Efface valeurs, formules ET style}}"
+            ],
+            [
+              "`lo.DataBodyRange`",
+              "{{secret:Plage de données du tableau (sans en-tête ; `Nothing` si vide)}}"
+            ],
+            [
+              "`rng.Resize(r, c)`",
+              "{{secret:Redimensionne une plage à `r` lignes × `c` colonnes}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`ThisWorkbook` (héberge le code) ≠ `ActiveWorkbook` (fenêtre au premier plan).",
+          "`Cells(3, 5)` = `E3` ≠ `C5`."
+        ],
+        "professional_expectations": "Écrire du VBA entièrement qualifié, indépendant de l'onglet ou du classeur actif, et adossé aux `ListObject`."
+      },
+      "memo": {
+        "title": "Mémento VBA — Modèle objet & ListObject",
+        "usage_note": "Expressions de ciblage prêtes à copier.",
+        "formulas_or_rules": [
+          "Dernière ligne col. A : lastRow = ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row",
+          "Dernière col. ligne 1 : lastCol = ws.Cells(1, ws.Columns.Count).End(xlToLeft).Column",
+          "Plage sécurisée : Set rng = ws.Range(ws.Cells(2, 1), ws.Cells(lastRow, lastCol))",
+          "Vider un ListObject : If Not lo.DataBodyRange Is Nothing Then lo.DataBodyRange.Delete"
+        ],
+        "procedures_checklists": [
+          "Revue de robustesse : [1] Zéro `.Select` / `.Activate` ? → [2] Zéro `ActiveSheet` / `ActiveWorkbook` non voulu ? → [3] Chaque `Cells()` préfixé par `ws.` ou `.` ? → [4] Cas tableau vide géré ?"
+        ],
+        "thresholds_deadlines": [
+          "Feuille `.xlsx`/`.xlsm` moderne : `1 048 576` lignes × `16 384` colonnes (`A` à `XFD`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Structure de l'onglet source",
+            "Méthode de ciblage"
+          ],
+          "rows": [
+            [
+              "Tableau structuré nommé (`Ctrl + T`)",
+              "`ws.ListObjects(\"t_nom\").ListColumns(\"Col\")`"
+            ],
+            [
+              "Plage brute (ex. CSV tout juste ouvert)",
+              "`End(xlUp)` + `End(xlToLeft)`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-vb-c02-guided",
+          "title": "Exercice guidé — Copier des valeurs sans passer par le presse-papiers",
+          "enonce": "Remplacez `wsSrc.Range(\"A2:D100\").Copy` + `wsDst.Range(\"A2\").PasteSpecial xlPasteValues` par une **affectation directe `.Value = .Value`** (plus rapide et laisse le presse-papiers Windows intact) sur un nombre dynamique `nbLig`.",
+          "hints": [
+            "Indice 1 : Utilisez `.Resize(nbLig, 4)` des deux côtés pour garantir exactement les mêmes dimensions."
+          ],
+          "expected_method": "Affectation directe `dst.Resize(r, c).Value = src.Resize(r, c).Value`.",
+          "detailed_correction": "`wsDst.Range(\"A2\").Resize(nbLig, 4).Value = wsSrc.Range(\"A2\").Resize(nbLig, 4).Value`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-vb-c02-auto",
+          "title": "Exercice autonome — Lever un filtre actif avant lecture",
+          "enonce": "Si un filtre automatique masque des lignes sur un `ListObject` `lo`, comment le réinitialiser proprement (tout réafficher sans désactiver les flèches de filtre) en 1 ligne sécurisée ?",
+          "detailed_correction": "`If lo.ShowAutoFilter Then lo.AutoFilter.ShowAllData` *(sur une plage simple hors tableau : `If ws.FilterMode Then ws.ShowAllData`)*."
+        },
+        "off_app_tp": {
+          "slug": "tp-vb-c02-copie-dynamique",
+          "title": "TP Hors-Appli — Copier dynamiquement une plage filtrée d'un export vers un `ListObject`",
+          "tools_required": [
+            "Excel Desktop (`.xlsm`)"
+          ],
+          "dataset_filename": "novashop_export_brut.xlsx",
+          "business_brief": "Écrivez `Sub ChargerDonneesPropres()` qui ouvre `novashop_export_brut.xlsx` en lecture seule, détecte `lastRow` et `lastCol` via `End(xlUp)` / `End(xlToLeft)`, vide proprement `t_ventes` dans `ThisWorkbook`, y transfère les valeurs par affectation directe `.Value = .Value`, puis ferme le fichier source sans sauvegarder.",
+          "deliverables": [
+            "1. Module `modChargement` sans aucun `.Select`, `.Activate` ni `ActiveWorkbook`."
+          ],
+          "audit_checklist": [
+            "`wbSrc.Close SaveChanges:=False` est aussi appelé dans `CleanExit:` si `Not wbSrc Is Nothing`."
+          ],
+          "solution_code": "Set wbSrc = Workbooks.Open(chemin, ReadOnly:=True)\nSet wsSrc = wbSrc.Worksheets(1)\nlastRow = wsSrc.Cells(wsSrc.Rows.Count, 1).End(xlUp).Row\nIf lastRow >= 2 Then\n    wsDst.Range(\"A2\").Resize(lastRow - 1, 5).Value = wsSrc.Range(\"A2\").Resize(lastRow - 1, 5).Value\nEnd If\nwbSrc.Close SaveChanges:=False",
+          "storytelling_restitution": "Éviter `.Copy/.PasteSpecial` et fermer `wbSrc` dans `CleanExit:` élimine les fichiers verrouillés « en cours d'utilisation par… » sur les lecteurs partagés."
+        }
+      }
+    },
+    {
+      "slug": "mod-vba-excel-c03",
+      "code": "Chapitre 3",
+      "title": "Algorithmique VBA (`Option Explicit`, types, boucles, `ByVal`/`ByRef`) et tableaux en mémoire (`Variant Arrays`)",
+      "order": 3,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Learn (VBA Data Types, Arrays, Scripting.Dictionary, Excel VBA Performance Best Practices).",
+      "introduction": {
+        "position_dans_module": "Module Maîtrise du VBA / Chapitre 3 — Écrire un VBA rigoureux et très rapide : connaître ses pièges syntaxiques (`Dim a, b As Long`, `Integer`, suppression en boucle inversée) et passer de la boucle cellule par cellule (lente) aux **tableaux en mémoire (`Variant Arrays`)**.",
+        "objectives": [
+          "Imposer `Option Explicit`, choisir les bons types (`Long`, `Double`, `Currency`, `String`, `Date`, `Boolean`, `Variant`) et éviter les pièges `Dim a, b As Long` et `Integer`.",
+          "Maîtriser `If / ElseIf`, `Select Case`, `For...Next` (dont boucle **inversée `Step -1`** pour supprimer des lignes), `For Each` et `Do While`.",
+          "Comprendre la différence `ByVal` vs `ByRef` (par défaut en VBA).",
+          "Charger une plage entière dans un **tableau `Variant` 2D**, la traiter en RAM puis la réécrire en **1 seul aller-retour** vers Excel."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : `Range`, `Cells`, `Resize` et `End(xlUp)`."
+        ],
+        "utilite_pratique_et_metier": "Chaque lecture ou écriture d'une cellule individuelle traverse une passerelle coûteuse entre VBA et Excel. Basculer une macro de 50 000 lignes d'une boucle cellule par cellule vers un tableau en mémoire fait couramment passer le temps d'exécution d'une minute à moins d'une seconde.",
+        "plan": [
+          "1. `Option Explicit`, types de variables et pièges classiques VBA",
+          "2. Conditions (`If`, `Select Case`), boucles et suppression en `Step -1`",
+          "3. Performance : tableaux en mémoire (`Variant Arrays`) et `Dictionary`"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "option-explicit-types-vba",
+          "term": "`Option Explicit` & types VBA (`Long` vs `Integer`)",
+          "en": "Option Explicit & VBA Data Types",
+          "simple_definition": "`Option Explicit` force à déclarer chaque variable avant de l'utiliser, bloquant instantanément les fautes de frappe ; pour les numéros de ligne, on utilise toujours **`Long`**, jamais `Integer`.",
+          "technical_definition": "`Integer` est un entier signé 16 bits limité à **`32 767`** (dépassement **erreur 6** sur un tableau Excel de 35 000 lignes !). **`Long`** (32 bits) monte jusqu'à **~2,14 milliards** et s'exécute même plus vite sur les processeurs modernes. Pour la monnaie exacte à 4 décimales fixes : **`Currency`** (évite les écarts `Double` flottants). **Piège `Dim` :** `Dim i, j As Long` déclare `i` en `Variant` et *seul* `j` en `Long` ! Écrire `Dim i As Long, j As Long`.",
+          "example": "Sans `Option Explicit`, taper `montat = 100` (faute de frappe sur `montant`) crée silencieusement une nouvelle variable vide et laisse `montant` à `0` !",
+          "confusion_a_eviter": "Croire que `Dim a, b As String` type les deux variables en `String` : chaque variable doit avoir son propre `As Type`."
+        },
+        {
+          "slug": "boucle-inversee-step-minus-1",
+          "term": "Boucles (`For`, `For Each`, `Do While`) & suppression `Step -1`",
+          "en": "VBA Loops & Reverse Deletion (`Step -1`)",
+          "simple_definition": "Pour supprimer des lignes selon une condition, il faut toujours remonter **du bas vers le haut (`Step -1`)** ; sinon, les lignes qui remontent font sauter un élément à la boucle.",
+          "technical_definition": "`For i = lastRow To 2 Step -1` décrémente `i` : supprimer la ligne `i` ne décale que les lignes déjà visitées (`> i`). `For Each cell In rng` parcourt les objets d'une collection (idéal en lecture). `Do While cond ... Loop` exige une condition de sortie garantie (éviter les boucles infinies ; interrompre avec `Ctrl + Pause`).",
+          "example": "Sur `[10, 0, 0, 20, 0]`, supprimer les `0` du haut vers le bas saute le 2e `0` consécutif et laisse `[10, 0, 20]` ; avec **`Step -1`**, on obtient proprement `[10, 20]`.",
+          "confusion_a_eviter": "Supprimer 20 000 lignes une par une même avec `Step -1` reste lent : sur gros volume, filtrez en mémoire dans un nouveau `Variant Array` (ou filtre automatique + `SpecialCells(xlCellTypeVisible).EntireRow.Delete`)."
+        },
+        {
+          "slug": "byval-vs-byref-vba",
+          "term": "Passage de paramètres `ByVal` vs `ByRef`",
+          "en": "ByVal vs ByRef Parameter Passing",
+          "simple_definition": "`ByVal` envoie une **copie** de la variable (la fonction ne peut pas modifier l'originale) ; `ByRef` (**comportement par défaut en VBA !**) envoie l'**original** lui-même.",
+          "technical_definition": "Contrairement à de nombreux langages modernes, si vous omettez le mot-clé (`Sub Calculer(x As Long)`), VBA passe `x` **`ByRef`** (par référence) : modifier `x` dans la sous-procédure altère silencieusement la variable chez l'appelant. Bonne pratique : écrire explicitement `ByVal` pour tous les types primitifs sauf effet de bord volontaire.",
+          "example": "`Public Function PrixTTC(ByVal prixHT As Currency, ByVal tauxTVA As Double) As Currency`.",
+          "confusion_a_eviter": "Omettre `ByVal` et réutiliser le paramètre comme compteur temporaire dans une fonction utilitaire, corrompant la variable du script principal."
+        },
+        {
+          "slug": "variant-arrays-memoire",
+          "term": "Tableaux en mémoire (`Variant Arrays`)",
+          "en": "In-Memory Variant Arrays",
+          "simple_definition": "Technique d'optimisation majeure consistant à aspirer tout un tableau Excel en mémoire RAM en **1 ligne**, faire les calculs sur la copie RAM, puis tout déverser d'un coup dans Excel.",
+          "technical_definition": "`Dim arr As Variant: arr = ws.Range(\"A2:E50001\").Value2` crée un **tableau 2D toujours indexé à partir de `1`** (`1 To 50000, 1 To 5`), quelle que soit `Option Base`. Les bornes se lisent via `LBound(arr, 1)` / `UBound(arr, 1)` (lignes) et `UBound(arr, 2)` (colonnes). Réécriture en 1 accès : `wsOut.Range(\"A2\").Resize(UBound(arr, 1), UBound(arr, 2)).Value2 = arr`.",
+          "example": "Passer de 150 000 accès cellules individuels (~45 s) à **2 accès globaux** (1 lecture + 1 écriture, souvent `< 1 s`). *(Astuce : sur une plage d'**1 seule cellule**, `rng.Value2` renvoie un scalaire et non un tableau → tester `If IsArray(arr)` !)*",
+          "confusion_a_eviter": "Combiner `Variant Array` avec `CreateObject(\"Scripting.Dictionary\")` (équivalent d'un `dict` Python / `Map` TS sous Windows) permet aussi de remplacer des milliers de `RECHERCHEX` par des lookups en temps constant $O(1)$ !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-vba-excel-c03",
+        "title": "Quiz d'audit — Types, Boucles & Variant Arrays",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-vb-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Limite maximale du type Integer",
+            "prompt": "Quelle est la valeur entière maximale que peut stocker une variable VBA de type **`Integer`** (16 bits signé) avant de déclencher une erreur `6` (*Dépassement de capacité*) ?",
+            "formula_config": {
+              "formula": "32767",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 32767,
+            "explanation_correct": "`2^15 − 1 = 32 767`. Utilisez toujours **`Long`** (jusqu'à ~2,14 milliards) pour les indices de lignes Excel."
+          },
+          {
+            "slug": "q-vb-c03-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège Dim a, b As Long",
+            "prompt": "Après la déclaration `Dim lig, col, total As Long`, quel est le **type réel** de la variable `lig` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`Variant`** (seul `total` est de type `Long` !)"
+              },
+              {
+                "key": "B",
+                "label": "`Long`"
+              },
+              {
+                "key": "C",
+                "label": "`Integer`"
+              },
+              {
+                "key": "D",
+                "label": "Erreur de compilation"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En VBA, le type `As Long` ne porte que sur la variable qui le précède immédiatement. Écrire `Dim lig As Long, col As Long, total As Long`.",
+            "distractor_explanations": {
+              "B": "C'est le cas en C/Java, mais *pas* en VBA.",
+              "C": "Faux.",
+              "D": "C'est syntaxiquement valide mais piégeux."
+            }
+          },
+          {
+            "slug": "q-vb-c03-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Bug de suppression de lignes en boucle avant",
+            "prompt": "Les lignes 1 à 5 contiennent les valeurs `(10, 0, 0, 20, 0)`. Une macro mal écrite supprime les `0` en avançant **du haut vers le bas** (`For i = 1 To 5 : If Cells(i,1)=0 Then Rows(i).Delete : Next i`). Combien de **`0` restent oubliés** à la fin de la boucle ?",
+            "formula_config": {
+              "formula": "1",
+              "variables": {},
+              "unit": "zéro oublié",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 1,
+            "explanation_correct": "À `i=2`, le 1er `0` est supprimé ; le 2e `0` remonte en ligne `2`, mais `Next i` passe aussitôt à `i=3` (`20`) ! Il reste `(10, 0, 20)` → **1 zéro oublié**. Solution : `For i = 5 To 1 Step -1`."
+          },
+          {
+            "slug": "q-vb-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Mode de passage par défaut en VBA",
+            "prompt": "Si aucun mot-clé `ByVal` ou `ByRef` n'est précisé devant un argument (`Sub Test(x As Long)`), comment VBA passe-t-il `x` par défaut ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`ByRef`** (par référence : modifier `x` modifie la variable d'origine chez l'appelant)"
+              },
+              {
+                "key": "B",
+                "label": "`ByVal` (par copie)"
+              },
+              {
+                "key": "C",
+                "label": "En lecture seule stricte"
+              },
+              {
+                "key": "D",
+                "label": "En JSON"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En VBA, `ByRef` est la valeur par défaut : déclarez explicitement `ByVal` pour éviter les effets de bord involontaires.",
+            "distractor_explanations": {
+              "B": "C'est le défaut en VB.NET ou Python/JS (pour primitifs), mais *pas* en VBA.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-vb-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Indexation d'un Variant Array issu d'un Range",
+            "prompt": "Vous chargez `arr = ws.Range(\"B5:D14\").Value2`. Quel indice désigne la **première cellule `B5`** dans le tableau `arr` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`arr(1, 1)` (un `Variant Array` lu depuis un `Range` multi-cellules est toujours **1-based** : `1 To 10, 1 To 3`)"
+              },
+              {
+                "key": "B",
+                "label": "`arr(0, 0)`"
+              },
+              {
+                "key": "C",
+                "label": "`arr(5, 2)`"
+              },
+              {
+                "key": "D",
+                "label": "`arr(\"B5\")`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Peu importe où commence la plage sur la feuille (`B5`) ou l'instruction `Option Base 0`, l'affectation depuis un `Range` renvoie toujours un tableau 2D commençant à `(1, 1)`.",
+            "distractor_explanations": {
+              "B": "Provoque une erreur `9` (*indice hors sélection*).",
+              "C": "Ce sont les coordonnées feuille, pas les indices relatifs du tableau.",
+              "D": "Un tableau VBA est indexé numériquement."
+            }
+          },
+          {
+            "slug": "q-vb-c03-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Cas limite Variant Array sur 1 seule cellule",
+            "prompt": "Vrai ou Faux : Si `lastRow = 2` et que vous faites `arr = ws.Range(\"A2:A2\").Value2` (une **seule cellule**), `arr` n'est PAS un tableau 2D mais une simple valeur scalaire (faire `UBound(arr)` déclenche une erreur `13`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est le cas limite classique des `Variant Arrays` : toujours gérer `If lastRow = 2` (ou `If Not IsArray(arr)`).",
+            "distractor_explanations": {
+              "faux": "Un `Range` d'une seule cellule retourne directement sa valeur scalaire (`String`, `Double`, `Empty`...)."
+            }
+          },
+          {
+            "slug": "q-vb-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Trace d'une boucle For...Step",
+            "prompt": "Quelle valeur contient `s` après l'exécution de : `s = 0 : For i = 2 To 10 Step 2 : s = s + i : Next i` ?",
+            "formula_config": {
+              "formula": "2 + 4 + 6 + 8 + 10",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 30,
+            "explanation_correct": "Somme des pairs de 2 à 10 inclus : `2 + 4 + 6 + 8 + 10 = 30`."
+          },
+          {
+            "slug": "q-vb-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Gain de temps grâce aux Variant Arrays",
+            "prompt": "En remplaçant une boucle cellule par cellule qui mettait **45 secondes** par un traitement en `Variant Array` qui met **0,9 seconde**, par quel facteur la macro a-t-elle été accélérée (`45 / 0,9`) ?",
+            "formula_config": {
+              "formula": "45 / 0.9",
+              "variables": {},
+              "unit": "x",
+              "tolerance": 0.1,
+              "decimals": 0
+            },
+            "answer": 50,
+            "explanation_correct": "`45 / 0,9 = 50` (**50 fois plus rapide**, soit `−98,0 %` de temps d'attente)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. `Option Explicit`, types sûrs et `ByVal` / `ByRef`",
+            "level": "Fondamentaux — Syntaxe VBA",
+            "explanation": "Placez **{{terme:option-explicit-types-vba|`Option Explicit`}}** à la ligne 1 de *chaque* module et appliquez trois règles :\n- **Entiers :** toujours **`Long`** (jamais `Integer`, saturé à `32 767`).\n- **Montants financiers :** **`Currency`** (4 décimales fixes exactes) ; autres décimaux : **`Double`**.\n- **Une déclaration par type :** `Dim i As Long, lastRow As Long` (jamais `Dim i, lastRow As Long`).\n- **Paramètres :** expliciter **`{{terme:byval-vs-byref-vba|ByVal}}`** sur les types primitifs (`ByRef` étant le défaut en VBA).",
+            "linked_chapters": [
+              "mod-vba-excel-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Structures de contrôle et boucle de suppression `Step -1`",
+            "level": "Pratique — Algorithmique",
+            "explanation": "- **`If ... Then ... ElseIf ... Else ... End If`** pour les conditions générales.\n- **`Select Case valeur`** pour remplacer proprement une cascade de 5 `ElseIf` (supporte les plages `Case 100 To 499`, `Case Is >= 500`, `Case \"FR\", \"BE\"`).\n- **{{terme:boucle-inversee-step-minus-1|Boucles `For` / `Step -1`}} :**\n  - Compteur connu : `For i = 2 To lastRow ... Next i`.\n  - **Suppression de lignes :** toujours remonter **`For i = lastRow To 2 Step -1`**.\n  - Parcours d'objets (onglets, fichiers) : `For Each ws In ThisWorkbook.Worksheets ... Next ws`.",
+            "linked_chapters": [
+              "mod-vba-excel-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Accélérer drastiquement avec les `Variant Arrays`",
+            "level": "Performance — Niveau confirmé",
+            "explanation": "Lire et écrire 50 000 cellules une par une dans une boucle `For` déclenche des centaines de milliers d'échanges COM Excel ↔ VBA. Le patron **{{terme:variant-arrays-memoire|`Variant Array`}}** réduit cela à **2 opérations** (1 lecture globale + 1 écriture globale), rendant typiquement la macro **10 à 100 fois plus rapide** :",
+            "code_block": {
+              "language": "vba",
+              "caption": "Patron Variant Array : calculer la marge sur 50 000 lignes en une fraction de seconde",
+              "code": "Option Explicit\n\nPublic Sub CalculerMargesRapide()\n    Dim ws As Worksheet\n    Dim lastRow As Long, i As Long\n    Dim dataIn As Variant, dataOut() As Variant\n\n    Set ws = ThisWorkbook.Worksheets(\"Ventes\")\n    lastRow = ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row\n    If lastRow < 2 Then Exit Sub\n\n    ' 1. LECTURE unique (col A=Qte, B=PrixHT, C=CoutHT) -> tableau 2D 1-based\n    If lastRow = 2 Then\n        ws.Range(\"D2\").Value2 = ws.Range(\"A2\").Value2 * (ws.Range(\"B2\").Value2 - ws.Range(\"C2\").Value2)\n        Exit Sub\n    End If\n    dataIn = ws.Range(ws.Cells(2, 1), ws.Cells(lastRow, 3)).Value2\n    ReDim dataOut(1 To UBound(dataIn, 1), 1 To 1)\n\n    ' 2. CALCUL 100 % en RAM (aucun accès aux cellules)\n    For i = 1 To UBound(dataIn, 1)\n        dataOut(i, 1) = dataIn(i, 1) * (dataIn(i, 2) - dataIn(i, 3))\n    Next i\n\n    ' 3. ÉCRITURE unique en colonne D\n    ws.Range(\"D2\").Resize(UBound(dataOut, 1), 1).Value2 = dataOut\nEnd Sub"
+            },
+            "pitfalls": [
+              "Sur Windows, `CreateObject(\"Scripting.Dictionary\")` (liaison tardive sans référence à cocher) est l'allié idéal des `Variant Arrays` pour dédoublonner ou regrouper des totaux en mémoire. *(Note : `Scripting.Dictionary` n'est pas disponible nativement sur Excel macOS — utiliser `Collection` si portabilité Mac requise.)*"
+            ],
+            "linked_chapters": [
+              "mod-vba-excel-c04",
+              "mod-vba-excel-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:`Option Explicit`}} obligatoire en tête de chaque module ; toujours utiliser {{secret:`Long`}} (jamais `Integer`, plafonné à {{secret:`32 767`}}) et typer *chaque* variable (`Dim a As Long, b As Long`).",
+          "En VBA, les arguments sont passés {{secret:`ByRef` par défaut}} : écrire explicitement {{secret:`ByVal`}} sur les primitifs.",
+          "Pour supprimer des lignes en boucle, toujours remonter en {{secret:`Step -1`}} (`For i = lastRow To 2 Step -1`).",
+          "Les {{secret:`Variant Arrays`}} effectuent 1 lecture globale (`arr = rng.Value2`), le calcul en RAM et 1 écriture globale (`Resize(...).Value2 = arr`).",
+          "Un `Variant Array` lu depuis un `Range` multi-cellules est toujours {{secret:indexé à partir de `1`}} (et devient un **scalaire** sur 1 seule cellule)."
+        ],
+        "rules_to_remember": [
+          "Utiliser {{secret:`Currency`}} (4 décimales fixes) pour les calculs financiers sensibles aux arrondis.",
+          "Sur un tableau `Variant`, vérifier `If IsArray(arr)` (ou `lastRow = 2`) pour éviter l'erreur `13`."
+        ],
+        "method_steps": [
+          "1. Lire le bloc source en une seule fois dans `dataIn` (`.Value2`).",
+          "2. Dimensionner `ReDim dataOut(1 To n, 1 To m)` et exécuter toute la logique en RAM.",
+          "3. Déverser `dataOut` avec `.Resize(n, m).Value2 = dataOut`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Type VBA",
+            "Usage recommandé",
+            "Point clé"
+          ],
+          "rows": [
+            [
+              "`Long`",
+              "{{secret:Compteurs, n° de lignes, entiers}}",
+              "Jusqu'à ~2,14 milliards (remplace `Integer`)"
+            ],
+            [
+              "`Currency` / `Double`",
+              "{{secret:Montants € / décimaux généraux}}",
+              "`Currency` = 4 décimales exactes"
+            ],
+            [
+              "`String` / `Date` / `Boolean`",
+              "{{secret:Texte / dates / Vrai-Faux}}",
+              "Comparer texte sans casse avec `LCase$` / `UCase$`"
+            ],
+            [
+              "`Variant`",
+              "{{secret:Tableaux lus depuis `Range.Value2`}}",
+              "Tableau 2D `(1 To r, 1 To c)`"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`Dim a, b As Long` (`a` = `Variant` !) ≠ `Dim a As Long, b As Long`.",
+          "`ByRef` (modifie l'original, défaut VBA) ≠ `ByVal` (copie protégée)."
+        ],
+        "professional_expectations": "Écrire des algorithmes VBA sans débordement `Integer`, sans oubli `Step -1`, et capables de traiter 50 000+ lignes en moins d'une seconde via `Variant Arrays`."
+      },
+      "memo": {
+        "title": "Mémento VBA — Types, Boucles & Variant Arrays",
+        "usage_note": "Référence rapide pour coder propre et rapide.",
+        "formulas_or_rules": [
+          "Lecture RAM : arr = ws.Range(ws.Cells(2,1), ws.Cells(lastRow,5)).Value2",
+          "Écriture RAM : ws.Range(\"A2\").Resize(UBound(arr,1), UBound(arr,2)).Value2 = arr",
+          "Suppression sûre : For i = lastRow To 2 Step -1",
+          "Dictionnaire Windows (late binding) : Set dict = CreateObject(\"Scripting.Dictionary\")"
+        ],
+        "procedures_checklists": [
+          "Checklist perf VBA : [1] `ScreenUpdating = False`, `Calculation = xlCalculationManual`, `EnableEvents = False` ? → [2] Zéro `.Select` ? → [3] Calculs en `Variant Array` plutôt que cellule par cellule ? → [4] Lookups via `Dictionary` plutôt que boucles imbriquées $O(n^2)$ ?"
+        ],
+        "thresholds_deadlines": [
+          "Au-delà de ~500–1 000 lignes parcourues en boucle, le gain d'un `Variant Array` devient immédiatement perceptible."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin",
+            "Structure VBA"
+          ],
+          "rows": [
+            [
+              "Tester 4+ tranches ou valeurs sur une variable",
+              "`Select Case`"
+            ],
+            [
+              "Dédoublonner ou sommer par clé en RAM (Windows)",
+              "`Scripting.Dictionary` + `Variant Array`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-vb-c03-guided",
+          "title": "Exercice guidé — Écrire un `Select Case` de tranche de remise",
+          "enonce": "Écrivez un bloc `Select Case montantHT` attribuant à `tauxRemise` (`Double`) : `0` si `< 500`, `0.05` entre `500` et `1999.99`, et `0.1` si `>= 2000`.",
+          "hints": [
+            "Indice 1 : Utilisez `Case Is < 500`, `Case Is < 2000`, `Case Else` (VBA s'arrête au premier `Case` vrai)."
+          ],
+          "expected_method": "`Select Case` ordonné sans trou sur les centimes.",
+          "detailed_correction": "```vba\nSelect Case montantHT\n    Case Is < 500:  tauxRemise = 0\n    Case Is < 2000: tauxRemise = 0.05\n    Case Else:      tauxRemise = 0.1\nEnd Select\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-vb-c03-auto",
+          "title": "Exercice autonome — Filtrer en RAM plutôt que `Rows(i).Delete`",
+          "enonce": "Expliquez en 4 lignes comment copier uniquement les lignes où `col 4 = \"Validée\"` depuis `dataIn` vers `dataOut` en utilisant un compteur de sortie `k As Long` (sans jamais appeler `Rows(i).Delete`).",
+          "detailed_correction": "1. Allouer `ReDim dataOut(1 To UBound(dataIn, 1), 1 To UBound(dataIn, 2))` et initialiser `k = 0`. 2. Parcourir `i = 1 To UBound(dataIn, 1)` : si `dataIn(i, 4) = \"Validée\"`, incrémenter `k = k + 1` et recopier chaque colonne `j` dans `dataOut(k, j)`. 3. Vider la zone cible et écrire uniquement les **`k`** premières lignes via `wsDst.Range(\"A2\").Resize(k, UBound(dataIn, 2)).Value2 = dataOut` *(en vérifiant `If k > 0`)*. Résultat instantané !"
+        },
+        "off_app_tp": {
+          "slug": "tp-vb-c03-benchmark-array",
+          "title": "TP Hors-Appli — Chronométrer (`Timer`) boucle cellules vs `Variant Array`",
+          "tools_required": [
+            "Excel Desktop (`.xlsm`)"
+          ],
+          "dataset_filename": "novashop_20000_lignes.xlsx",
+          "business_brief": "Implémentez deux versions calculant `Marge_HT` et un statut de marge (`\"OK\"` / `\"Alerte\"`) sur 20 000 lignes : `VersionLente` (cellule par cellule) et `VersionArray` (`Variant Array`). Mesurez chaque durée avec `t0 = Timer` et affichez les résultats dans `Ctrl + G`.",
+          "deliverables": [
+            "1. Module `modBenchmark` avec les deux `Sub` produisant exactement la même somme témoin."
+          ],
+          "audit_checklist": [
+            "La somme de contrôle de la colonne `Marge_HT` est strictement identique entre les deux versions.",
+            "Types `Long` et `Double`/`Currency` utilisés partout sous `Option Explicit`."
+          ],
+          "solution_code": "Dim t0 As Double: t0 = Timer\n' ... traitement ...\nDebug.Print \"Durée : \" & Format(Timer - t0, \"0.000\") & \" s\"",
+          "storytelling_restitution": "Mesurer objectivement avec `Timer` permet de chiffrer immédiatement les gains de performance lors de la refonte d'un outil de clôture lent."
+        }
+      }
+    },
+    {
+      "slug": "mod-vba-excel-c04",
+      "code": "Chapitre 4",
+      "title": "Cas pratiques opérationnels : consolidation d'onglets, export PDF en masse, UDF et `UserForm`",
+      "order": 4,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Learn (ExportAsFixedFormat, Custom Functions / UDF, UserForm Lifecycle).",
+      "introduction": {
+        "position_dans_module": "Module Maîtrise du VBA / Chapitre 4 — Appliquer VBA précisément là où il conserve une vraie valeur ajoutée (pilotage d'Excel, automatisation d'exports PDF nommés, fonctions sur mesure et interfaces de saisie guidées `UserForm`).",
+        "objectives": [
+          "Écrire une macro consolidant automatiquement N onglets homogènes dans une feuille `Synthese` (avec colonne source).",
+          "Automatiser l'export PDF en masse (1 fichier PDF nommé et horodaté par magasin / entité) via `ExportAsFixedFormat`.",
+          "Créer une fonction personnalisée (**UDF**) utilisable directement comme une formule Excel — tout en respectant ses limites strictes.",
+          "Concevoir un formulaire simple **`UserForm`** contrôlant la saisie avant écriture dans un tableau structuré."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 3 : `CleanExit:`, `ThisWorkbook`, `ListObject` et boucles."
+        ],
+        "utilite_pratique_et_metier": "Si Power Query surpasse VBA pour nettoyer des CSV, **Power Query ne sait pas exporter 12 rapports PDF filtrés et nommés dans un dossier** ni afficher un formulaire de saisie guidé avec contrôles métiers. Ce sont les vrais bastions légitimes de VBA.",
+        "plan": [
+          "1. Consolider N onglets homogènes (en ajoutant la colonne d'origine)",
+          "2. Export PDF en masse nommé et horodaté (`ExportAsFixedFormat`)",
+          "3. Fonctions personnalisées (UDF) et formulaires guidés (`UserForm`)"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "export-pdf-fixedformat",
+          "term": "Export PDF automatisé (`ExportAsFixedFormat`)",
+          "en": "Automated PDF Export",
+          "simple_definition": "Méthode VBA qui enregistre une feuille (ou une sélection / un classeur entier) en fichier PDF propre sans ouvrir de boîte d'impression.",
+          "technical_definition": "`ws.ExportAsFixedFormat Type:=xlTypePDF, Filename:=cheminPDF, Quality:=xlQualityStandard, IncludeDocProperties:=True, IgnorePrintAreas:=False, OpenAfterPublish:=False`. Avant l'appel, nettoyer les caractères interdits Windows dans le nom de fichier (`\\ / : * ? \" < > |`) et configurer `ws.PageSetup` (`FitToPagesWide = 1`).",
+          "example": "Boucler sur les 12 magasins NovaShop, poser le filtre du rapport sur chaque magasin, actualiser et générer `2026-12_Rapport_Lyon.pdf`, `2026-12_Rapport_Paris.pdf`…",
+          "confusion_a_eviter": "Laisser `OpenAfterPublish:=True` dans une boucle de 50 clients : Excel ouvrirait 50 fenêtres PDF simultanément et saturerait la RAM !"
+        },
+        {
+          "slug": "udf-fonction-personnalisee",
+          "term": "UDF (Fonction personnalisée / *User-Defined Function*)",
+          "en": "User-Defined Function (UDF)",
+          "simple_definition": "Fonction `Public Function` écrite dans un module standard VBA, qui devient aussitôt appelable dans n'importe quelle cellule Excel avec `=MaFonction(A2)`.",
+          "technical_definition": "Une UDF appelée depuis une cellule **ne peut pas** modifier l'environnement Excel (interdiction d'écrire dans une *autre* cellule, changer la couleur de fond, ouvrir un fichier ou supprimer une ligne → renvoie sinon **`#VALEUR!`**). Elle doit être **pure** : recevoir ses entrées en arguments (`ByVal`) et **retourner une valeur**.",
+          "example": "`=EstSiretValide(A2)` (vérification de longueur 14 chiffres + algorithme de Luhn), utilisable directement sur 10 000 lignes clients.",
+          "confusion_a_eviter": "Éviter `Application.Volatile` sauf nécessité absolue : une UDF volatile se recalcule à *chaque* frappe dans le classeur et ralentit tout le fichier."
+        },
+        {
+          "slug": "userform-cycle-de-vie",
+          "term": "`UserForm` (formulaire de saisie guidé)",
+          "en": "VBA UserForm",
+          "simple_definition": "Fenêtre pop-up personnalisée (zones de texte `txt*`, listes déroulantes `cbo*`, boutons `cmd*`) qui guide un utilisateur lors de la saisie et valide ses données avant de les écrire dans le tableau.",
+          "technical_definition": "Formulaire événementiel géré via `UserForm_Initialize` (pré-remplissage des listes déroulantes), `cmdValider_Click` (contrôles de validité + écriture dans `ListObject.ListRows.Add`), `Me.Hide` / `Unload Me`. Toujours renommer chaque contrôle avec un préfixe clair (`txtEmail`, `cboSegment`, `cmdValider`, `cmdAnnuler`) plutôt que `TextBox1..14`.",
+          "example": "Un bouton « Nouvelle réclamation » ouvre `frmReclamation`, oblige à choisir un motif dans une liste fermée, vérifie que le montant est numérique `> 0`, puis ajoute la ligne horodatée dans `t_reclamations`.",
+          "confusion_a_eviter": "Créer un énorme `UserForm` complexe pour des saisies multi-utilisateurs simultanées : Excel reste mal adapté au collaboratif concurrentiel (basculer alors sur une vraie app web ou Microsoft Forms)."
+        },
+        {
+          "slug": "consolidation-onglets-vba",
+          "term": "Consolidation multi-onglets avec traçabilité",
+          "en": "Multi-Sheet Consolidation",
+          "simple_definition": "Boucle `For Each ws In ThisWorkbook.Worksheets` qui empile les lignes de chaque onglet mensuel ou magasin dans un onglet `Synthese`, en excluant les onglets techniques et en ajoutant le nom de l'onglet d'origine.",
+          "technical_definition": "Maintient un curseur `nextRow` sur `wsDest` (initialisé à `2` après copie d'en-tête), filtre les onglets par liste d'exclusion (`Select Case ws.Name : Case \"Synthese\", \"Config\", \"Listes\"`) ou préfixe (`If Left$(ws.Name, 4) = \"MAG_\"`), et transfère les valeurs par `.Resize(...).Value2 = .Value2`.",
+          "example": "Empiler `MAG_Paris`, `MAG_Lyon`, …, `MAG_Bordeaux` en 1 seconde en inscrivant `ws.Name` dans la colonne `A` (`Source`).",
+          "confusion_a_eviter": "Oublier d'exclure l'onglet `Synthese` lui-même dans la boucle `For Each ws` : la macro se recopierait elle-même et doublerait le total à chaque clic !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-vba-excel-c04",
+        "title": "Quiz d'audit — PDF, UDF, UserForm & Consolidation",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-vb-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Limite stricte d'une UDF Excel",
+            "prompt": "Vous écrivez une `Public Function ColorerEtCalculer(x As Double) As Double` appelée depuis `=ColorerEtCalculer(A2)` qui tente de mettre **`Application.Caller.Interior.Color = vbGreen`**. Que se passe-t-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La fonction échoue et renvoie **`#VALEUR!`** : une UDF appelée depuis une cellule ne peut pas modifier la mise en forme ni d'autres cellules"
+              },
+              {
+                "key": "B",
+                "label": "La cellule devient verte instantanément"
+              },
+              {
+                "key": "C",
+                "label": "Toute la feuille est colorée"
+              },
+              {
+                "key": "D",
+                "label": "Excel crée automatiquement une mise en forme conditionnelle"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Pour colorer dynamiquement selon le résultat d'une UDF, associez-lui une **mise en forme conditionnelle** standard côté Excel.",
+            "distractor_explanations": {
+              "B": "Bloqué par le moteur de calcul Excel.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-vb-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Où déclarer une UDF",
+            "prompt": "Vous avez écrit `Public Function PrixNet(ht As Double) As Double` dans le module de la feuille **`Feuil1`**, mais `=PrixNet(A2)` affiche **`#NOM?`**. Pourquoi ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une UDF utilisable simplement par son nom doit être déclarée `Public Function` dans un **Module standard** (pas dans un module de feuille)"
+              },
+              {
+                "key": "B",
+                "label": "Le mot `Function` doit être remplacé par `Sub`"
+              },
+              {
+                "key": "C",
+                "label": "Le paramètre doit s'appeler `x`"
+              },
+              {
+                "key": "D",
+                "label": "Excel interdit les fonctions personnalisées"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Déplacez-la dans un module standard (`modFonctions`) : `=PrixNet(A2)` sera aussitôt reconnue dans tout le classeur.",
+            "distractor_explanations": {
+              "B": "Une `Sub` ne peut pas être appelée dans une formule de cellule.",
+              "C": "Le nom du paramètre est libre.",
+              "D": "Elles sont nativement supportées dans les classeurs `.xlsm`/`.xlam`."
+            }
+          },
+          {
+            "slug": "q-vb-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Piège OpenAfterPublish dans export PDF massif",
+            "prompt": "Lors d'un export automatisé de 40 rapports PDF via `ExportAsFixedFormat`, quelle option faut-il impérativement fixer à `False` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`OpenAfterPublish:=False` (sinon 40 lecteurs PDF s'ouvrent simultanément)"
+              },
+              {
+                "key": "B",
+                "label": "`IncludeDocProperties:=False` (sinon le PDF est vide)"
+              },
+              {
+                "key": "C",
+                "label": "`Type:=False`"
+              },
+              {
+                "key": "D",
+                "label": "`Filename:=False`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`OpenAfterPublish:=False` génère les 40 fichiers silencieusement dans le dossier cible, puis on peut afficher un unique récapitulatif final (`MsgBox \"40 PDF générés.\"`).",
+            "distractor_explanations": {
+              "B": "Ne concerne que les métadonnées (titre/auteur).",
+              "C": "`Type` doit valoir `xlTypePDF`.",
+              "D": "`Filename` contient le chemin complet du fichier PDF."
+            }
+          },
+          {
+            "slug": "q-vb-c04-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège des noms de fichiers Windows",
+            "prompt": "Un client se nomme `A/B Conseil : Paris`. `ws.ExportAsFixedFormat` plante avec une erreur `1004` lorsque vous construisez le nom `\"Rapport_\" & nomClient & \".pdf\"`. Pourquoi ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les caractères `/` et `:` sont **interdits** dans les noms de fichiers Windows : il faut d'abord passer `nomClient` dans une petite fonction de nettoyage (`Replace`)"
+              },
+              {
+                "key": "B",
+                "label": "Le nom dépasse 5 caractères"
+              },
+              {
+                "key": "C",
+                "label": "Les espaces sont totalement interdits dans un PDF"
+              },
+              {
+                "key": "D",
+                "label": "Il manque des guillemets autour de `xlTypePDF`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toujours remplacer les 9 caractères interdits Windows (`\\ / : * ? \" < > |`) par `_` avant tout enregistrement automatique.",
+            "distractor_explanations": {
+              "B": "Faux (la limite complète de chemin Windows classique est autour de 260 caractères).",
+              "C": "Les espaces sont autorisés (même si `_` ou `-` sont plus propres).",
+              "D": "`xlTypePDF` est une constante numérique Excel, pas une chaîne."
+            }
+          },
+          {
+            "slug": "q-vb-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Piège de la boucle de consolidation",
+            "prompt": "Dans `Sub Consolider()`, le total double mystérieusement à chaque nouvelle exécution. Quelle omission en est généralement la cause ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Oubli de **vider `Synthese`** avant de recommencer et/ou oubli d'**exclure `Synthese`** dans la boucle `For Each ws`"
+              },
+              {
+                "key": "B",
+                "label": "L'utilisation de `Option Explicit`"
+              },
+              {
+                "key": "C",
+                "label": "L'utilisation de `Long` au lieu d'`Integer`"
+              },
+              {
+                "key": "D",
+                "label": "La désactivation de `ScreenUpdating`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une macro de consolidation doit être **idempotente** : l'exécuter 1 fois ou 5 fois de suite doit produire exactement le même résultat.",
+            "distractor_explanations": {
+              "B": "Protège au contraire des fautes de frappe.",
+              "C": "Évite les dépassements de capacité.",
+              "D": "Pure optimisation d'affichage."
+            }
+          },
+          {
+            "slug": "q-vb-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Événement de remplissage d'un UserForm",
+            "prompt": "Dans quel événement d'un `UserForm` remplit-on habituellement les listes déroulantes (`cboMotif.List = ...`) juste avant son affichage à l'écran ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`UserForm_Initialize`"
+              },
+              {
+                "key": "B",
+                "label": "`UserForm_Terminate`"
+              },
+              {
+                "key": "C",
+                "label": "`cmdAnnuler_Click`"
+              },
+              {
+                "key": "D",
+                "label": "`Workbook_BeforeClose`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`UserForm_Initialize` se déclenche automatiquement au chargement en mémoire du formulaire (`frmReclamation.Show`).",
+            "distractor_explanations": {
+              "B": "Se déclenche à la *fermeture/destruction* du formulaire.",
+              "C": "Ne s'exécute que si l'utilisateur clique sur Annuler.",
+              "D": "Événement de fermeture du classeur."
+            }
+          },
+          {
+            "slug": "q-vb-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Dépendances d'une UDF (éviter références internes cachées)",
+            "prompt": "Vrai ou Faux : Une bonne UDF doit recevoir toutes les cellules dont elle dépend via ses **paramètres**, plutôt que de lire directement `Range(\"Z1\")` en dur à l'intérieur, afin qu'Excel sache la recalculer dès que `Z1` change.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "L'arbre de dépendances d'Excel ne trace que les cellules passées en arguments de la fonction.",
+            "distractor_explanations": {
+              "faux": "Lire une cellule en dur crée des résultats périmés tant qu'on ne force pas un recalcul complet (`Ctrl + Alt + F9`)."
+            }
+          },
+          {
+            "slug": "q-vb-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Trace d'une UDF de calcul net",
+            "prompt": "Une UDF `PrixNet(ht, remise)` calcule `ht * (1 - remise)`. Que renvoie `=PrixNet(1000; 0,12)` (en euros) ?",
+            "formula_config": {
+              "formula": "1000 * (1 - 0.12)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 880.0,
+            "explanation_correct": "`1 000 × 0,88 = 880,00 €`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Consolidation idempotente de N onglets homogènes",
+            "level": "Cas pratique 1 — Reporting",
+            "explanation": "Lorsque 12 magasins remplissent chacun un onglet `MAG_Paris`, `MAG_Lyon`… de même structure, une **{{terme:consolidation-onglets-vba|macro de consolidation}}** vide d'abord `Synthese` (idempotence !), filtre les onglets par préfixe (`If Left$(ws.Name, 4) = \"MAG_\"`), recopie chaque plage par affectation directe `.Value2 = .Value2` et inscrit le nom de l'onglet dans une colonne `Source`.",
+            "code_block": {
+              "language": "vba",
+              "caption": "Consolider tous les onglets préfixés 'MAG_' dans 'Synthese'",
+              "code": "Public Sub ConsoliderMagasins()\n    Dim ws As Worksheet, wsDst As Worksheet\n    Dim lastRow As Long, nbLig As Long, nextRow As Long\n    On Error GoTo ErrHandler\n    Application.ScreenUpdating = False\n\n    Set wsDst = ThisWorkbook.Worksheets(\"Synthese\")\n    wsDst.Range(\"A2:E\" & wsDst.Rows.Count).ClearContents\n    nextRow = 2\n\n    For Each ws In ThisWorkbook.Worksheets\n        If Left$(ws.Name, 4) = \"MAG_\" Then\n            lastRow = ws.Cells(ws.Rows.Count, \"A\").End(xlUp).Row\n            If lastRow >= 2 Then\n                nbLig = lastRow - 1\n                wsDst.Cells(nextRow, 1).Resize(nbLig, 1).Value2 = Mid$(ws.Name, 5)\n                wsDst.Cells(nextRow, 2).Resize(nbLig, 4).Value2 = ws.Range(\"A2\").Resize(nbLig, 4).Value2\n                nextRow = nextRow + nbLig\n            End If\n        End If\n    Next ws\nCleanExit:\n    Application.ScreenUpdating = True\n    Exit Sub\nErrHandler:\n    MsgBox \"Erreur \" & Err.Number & \" : \" & Err.Description, vbCritical\n    Resume CleanExit\nEnd Sub"
+            },
+            "linked_chapters": [
+              "mod-vba-excel-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Export PDF en masse (`ExportAsFixedFormat`)",
+            "level": "Cas pratique 2 — Diffusion",
+            "explanation": "L'**{{terme:export-pdf-fixedformat|export PDF automatisé}}** est l'un des meilleurs cas d'usage légitimes du VBA. Pensez toujours à : (1) créer/vérifier le dossier de sortie (`ThisWorkbook.Path & \"\\PDF\\\"`), (2) **nettoyer le nom de fichier** des 9 caractères interdits Windows (`\\ / : * ? \" < > |`), (3) horodater en format triable `YYYY-MM_`, et (4) fixer **`OpenAfterPublish:=False`**.",
+            "code_block": {
+              "language": "vba",
+              "caption": "Fonction de nettoyage de nom de fichier + export PDF 1 page en largeur",
+              "code": "Public Function NettoyerNomFichier(ByVal texte As String) As String\n    Dim c As Variant\n    For Each c In Array(\"\\\", \"/\", \":\", \"*\", \"?\", \"\"\"\", \"<\", \">\", \"|\")\n        texte = Replace$(texte, c, \"_\")\n    Next c\n    NettoyerNomFichier = Trim$(texte)\nEnd Function\n\nPublic Sub ExporterFeuillePDF(ByVal ws As Worksheet, ByVal dossier As String, ByVal nom As String)\n    Dim chemin As String\n    If Right$(dossier, 1) <> \"\\\" Then dossier = dossier & \"\\\"\n    chemin = dossier & Format$(Date, \"yyyy-mm\") & \"_\" & NettoyerNomFichier(nom) & \".pdf\"\n    With ws.PageSetup\n        .Orientation = xlLandscape\n        .Zoom = False\n        .FitToPagesWide = 1\n        .FitToPagesTall = False\n    End With\n    ws.ExportAsFixedFormat Type:=xlTypePDF, Filename:=chemin, OpenAfterPublish:=False\nEnd Sub"
+            },
+            "linked_chapters": [
+              "mod-vba-excel-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Fonctions personnalisées (UDF) et `UserForm` guidés",
+            "level": "Cas pratique 3 — Extensions métier",
+            "explanation": "- **{{terme:udf-fonction-personnalisee|UDF}} :** déclarez `Public Function` dans un **module standard**, passez *toutes* les données d'entrée en paramètres (`ByVal`), ne modifiez aucune cellule ni formatage, et assignez le résultat au nom de la fonction (ex. validation de clé Luhn d'un SIRET, extraction regex).\n- **{{terme:userform-cycle-de-vie|`UserForm`}} :** insérez via *Insertion > UserForm*, renommez tous les contrôles (`txt*`, `cbo*`, `chk*`, `cmd*`), chargez les listes dans `UserForm_Initialize`, validez *tous* les champs obligatoires dans `cmdValider_Click` (avec `MsgBox` + `txtChamp.SetFocus` + `Exit Sub` en cas d'erreur), écrivez dans `lo.ListRows.Add.Range`, puis fermez avec `Unload Me`.",
+            "linked_chapters": [
+              "mod-vba-excel-c02",
+              "mod-vba-excel-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Une macro de {{secret:consolidation d'onglets}} doit être {{secret:idempotente}} (vider la cible avant + filtrer les onglets par préfixe/exclusion + ajouter la colonne `Source`).",
+          "{{secret:`ExportAsFixedFormat Type:=xlTypePDF`}} automatise l'export PDF en masse avec {{secret:`OpenAfterPublish:=False`}} et nettoyage des 9 caractères interdits Windows.",
+          "Une {{secret:UDF}} est une `Public Function` dans un **module standard** : elle est pure (ne peut ni colorer ni modifier d'autres cellules) et reçoit toutes ses entrées en arguments.",
+          "Un {{secret:`UserForm`}} s'initialise dans {{secret:`UserForm_Initialize`}}, valide les saisies dans `cmdValider_Click`, écrit dans un `ListObject` et se ferme via `Unload Me`."
+        ],
+        "rules_to_remember": [
+          "Horodater les exports générés en format ISO triable {{secret:`yyyy-mm_`}} (ou `yyyy-mm-dd_`).",
+          "Préférer un nommage systématique des contrôles `UserForm` (`txt*`, `cbo*`, `cmd*`) pour garder le code lisible."
+        ],
+        "method_steps": [
+          "1. Vérifier que le besoin ne se résout pas plus simplement par formule (`FILTRE`) ou Power Query.",
+          "2. Découper en petites procédures/fonctions réutilisables (`NettoyerNomFichier`, `ExporterFeuillePDF`).",
+          "3. Rendre chaque exécution idempotente et afficher un message final sobre résumant le volume traité."
+        ],
+        "summary_table": {
+          "headers": [
+            "Cas d'usage",
+            "Méthode / Objet VBA"
+          ],
+          "rows": [
+            [
+              "Empiler des onglets `MAG_*`",
+              "{{secret:`For Each ws` + `.Resize(...).Value2`}}"
+            ],
+            [
+              "Générer 12 PDF nommés",
+              "{{secret:`ws.ExportAsFixedFormat Type:=xlTypePDF`}}"
+            ],
+            [
+              "Nouvelle formule de cellule",
+              "{{secret:`Public Function` (UDF) en module standard}}"
+            ],
+            [
+              "Fenêtre de saisie contrôlée",
+              "{{secret:`UserForm` (`Initialize` + `ListRows.Add`)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Consolidation d'onglets d'un classeur (possible aussi en Power Query via `Excel.CurrentWorkbook()`) ≠ export massif de PDF (territoire VBA).",
+          "`Me.Hide` (masque le UserForm en le gardant en RAM) ≠ `Unload Me` (le ferme et libère la mémoire)."
+        ],
+        "professional_expectations": "Savoir livrer les 3 automatisations bureautiques les plus demandées en entreprise (consolidation, PDF en masse, UDF) de manière propre et idempotente."
+      },
+      "memo": {
+        "title": "Mémento VBA — PDF, UDF & UserForm",
+        "usage_note": "Exemples rapides réutilisables.",
+        "formulas_or_rules": [
+          "Dossier du classeur courant : ThisWorkbook.Path & \"\\\"",
+          "Créer dossier s'il n'existe pas : If Dir(dossier, vbDirectory) = \"\" Then MkDir dossier",
+          "Ouvrir un UserForm depuis un bouton : Public Sub OuvrirForm() : frmSaisie.Show : End Sub"
+        ],
+        "procedures_checklists": [
+          "9 caractères interdits dans un nom de fichier Windows : `\\` `/` `:` `*` `?` `\"` `<` `>` `|`."
+        ],
+        "thresholds_deadlines": [
+          "Pour partager des UDF dans *tous* vos classeurs Excel personnels, enregistrez le fichier en complément Excel **`.xlam`**."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoins PDF / Saisie",
+            "Solution adaptée"
+          ],
+          "rows": [
+            [
+              "Exporter 12–100 PDF filtrés chaque mois",
+              "VBA `ExportAsFixedFormat` (`OpenAfterPublish:=False`)"
+            ],
+            [
+              "Saisie simultanée par 40 collaborateurs",
+              "App web / Microsoft Forms (éviter le `.xlsm` partagé)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-vb-c04-guided",
+          "title": "Exercice guidé — Créer une UDF `ExtraireDomaineEmail`",
+          "enonce": "Écrivez une `Public Function ExtraireDomaineEmail(ByVal email As String) As String` qui renvoie la partie après `@` en minuscules et sans espaces (ou `\"\"` s'il n'y a pas de `@`).",
+          "hints": [
+            "Indice 1 : Utilisez `InStr(1, email, \"@\")` pour repérer la position du `@`, puis `Mid$`, `LCase$` et `Trim$`."
+          ],
+          "expected_method": "Test `pos > 0` → `LCase$(Trim$(Mid$(email, pos + 1)))`.",
+          "detailed_correction": "```vba\nPublic Function ExtraireDomaineEmail(ByVal email As String) As String\n    Dim pos As Long\n    email = Trim$(email)\n    pos = InStr(1, email, \"@\")\n    If pos > 0 And pos < Len(email) Then\n        ExtraireDomaineEmail = LCase$(Mid$(email, pos + 1))\n    Else\n        ExtraireDomaineEmail = \"\"\n    End If\nEnd Function\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-vb-c04-auto",
+          "title": "Exercice autonome — Valider 2 champs avant `ListRows.Add`",
+          "enonce": "Écrivez les contrôles de garde au début de `cmdValider_Click` pour vérifier que `cboMagasin` n'est pas vide et que `txtMontant` est un nombre strictement supérieur à `0`.",
+          "detailed_correction": "```vba\nIf Trim$(Me.cboMagasin.Value) = \"\" Then\n    MsgBox \"Veuillez sélectionner un magasin.\", vbExclamation\n    Me.cboMagasin.SetFocus\n    Exit Sub\nEnd If\nIf Not IsNumeric(Me.txtMontant.Value) Or Val(Replace$(Me.txtMontant.Value, \",\", \".\")) <= 0 Then\n    MsgBox \"Veuillez saisir un montant strictement positif.\", vbExclamation\n    Me.txtMontant.SetFocus\n    Exit Sub\nEnd If\n```"
+        },
+        "off_app_tp": {
+          "slug": "tp-vb-c04-pack-pdf-magasins",
+          "title": "TP Hors-Appli — Générer automatiquement 12 rapports PDF filtrés par magasin",
+          "tools_required": [
+            "Excel Desktop (`.xlsm`)"
+          ],
+          "dataset_filename": "novashop_reporting_12_magasins.xlsx",
+          "business_brief": "À partir d'une fiche `Modele_Magasin` alimentée par formules `SOMME.SI.ENS` / TCD sur la cellule clé `B2` (nom du magasin), écrivez une macro qui boucle sur la liste unique des magasins, met à jour `B2`, recalcule (`ws.Calculate`), et exporte 12 PDF nommés `YYYY-MM_NovaShop_<Magasin>.pdf` dans un sous-dossier `\\Exports_PDF\\`.",
+          "deliverables": [
+            "1. Un classeur `.xlsm` avec un bouton « Générer les 12 PDF » connecté à `modExportPDF`."
+          ],
+          "audit_checklist": [
+            "Si `Application.Calculation = xlCalculationManual`, `ws.Calculate` (et `pt.RefreshTable` si TCD) est bien appelé *avant* chaque `ExportAsFixedFormat` !"
+          ],
+          "solution_code": "For Each cell In wsListes.Range(\"A2:A13\")\n    wsModele.Range(\"B2\").Value = cell.Value\n    wsModele.Calculate\n    ExporterFeuillePDF wsModele, dossierOut, \"NovaShop_\" & cell.Value\nNext cell",
+          "storytelling_restitution": "Oublier `ws.Calculate` en mode calcul manuel exporterait 12 PDF portant des noms différents mais contenant tous les chiffres du 1er magasin : ce réflexe de contrôle évite une erreur de diffusion confidentielle grave !"
+        }
+      }
+    },
+    {
+      "slug": "mod-vba-excel-c05",
+      "code": "Chapitre 5",
+      "title": "Audit de macros héritées non documentées, arbitrage de migration (Power Query / Python) & TP synthèse",
+      "order": 5,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-11",
+      "source_reference": "Bonnes pratiques de reprise d'applicatifs bureautiques (EUC — End-User Computing Risk Management), documentation Microsoft Power Query / Excel VBA & Python Pandas.",
+      "introduction": {
+        "position_dans_module": "Module Maîtrise du VBA / Chapitre 5 — La compétence la plus recherchée sur le marché face au passif Excel des entreprises : reprendre un classeur `.xlsm` hérité écrit il y a 8 ans sans documentation, en extraire les règles métier cachées (en s'aidant intelligemment de l'IA), corriger ses failles et décider ce qu'on garde en VBA vs ce qu'on migre vers Power Query, SQL ou Python.",
+        "objectives": [
+          "Exécuter un protocole d'audit sécurisé en 6 étapes sur un classeur `.xlsm` inconnu (sans déclencher de macro malveillante ou destructrice).",
+          "Extraire et documenter les règles de gestion cachées (seuils en dur, filtres implicites, connexions externes) pour sécuriser un transfert de connaissance.",
+          "Arbitrer objectivement entre **conserver/refactoriser en VBA**, **migrer vers Power Query**, **migrer vers Power BI / SQL** ou **migrer vers Python**.",
+          "Collaborer avec un assistant IA pour expliquer, commenter et migrer une macro héritée en vérifiant la parité des chiffres (test de non-régression)."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 : Débogage, modèle objet, `Variant Arrays` et cas pratiques.",
+          "Module Excel avancé (Chapitre 4) : Power Query."
+        ],
+        "utilite_pratique_et_metier": "Dans les services finance, contrôle de gestion, assurance ou supply chain, de nombreux reporting critiques reposent sur un « fichier magique » dont l'auteur a quitté l'entreprise. Savoir l'auditer sans le casser et le moderniser proprement est un marqueur immédiat de maturité BA / Data Analyst.",
+        "plan": [
+          "1. Protocole d'audit sécurisé d'un classeur `.xlsm` hérité",
+          "2. Matrice d'arbitrage : Garder en VBA vs Power Query vs Python vs SQL/BI",
+          "3. Migration sans régression (parité des totaux + assistance IA) & TP synthèse"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "euc-dette-bureautique",
+          "term": "Risque EUC (*End-User Computing* / Shadow IT Excel)",
+          "en": "End-User Computing (EUC) Risk",
+          "simple_definition": "Risque opérationnel lié à un fichier Excel/VBA critique développé hors IT, sans sauvegarde versionnée, sans documentation et compris par une seule personne.",
+          "technical_definition": "Terme utilisé en audit financier, banque et assurance pour désigner les feuilles de calcul critiques hors gouvernance SI. Principaux facteurs de risque : **effet bus = 1** (départ de l'auteur), absence de gestion de versions Git, règles métier codées en dur (taux TVA, chemins `C:\\Users\\...`), absence de tests automatisés et risque de manipulation manuelle accidentelle.",
+          "example": "Le calcul des provisions mensuelles NovaShop tourne dans `Cloture_v14_FINAL_OK2.xlsm` créé en 2018 par un ancien contrôleur de gestion : tout le monde clique sur le bouton bleu sans oser ouvrir `Alt + F11`.",
+          "confusion_a_eviter": "Rejeter en bloc tout fichier Excel/VBA : on priorise la migration selon la **criticité financière/réglementaire** et la **fréquence de panne**."
+        },
+        {
+          "slug": "protocole-ouverture-securisee-xlsm",
+          "term": "Ouverture sécurisée & inventaire d'un `.xlsm`",
+          "en": "Safe Inspection of Macro-Enabled Workbooks",
+          "simple_definition": "Ouvrir une *copie* du fichier en maintenant la touche **`Maj` (`Shift`)** enfoncée (ou macros désactivées) pour empêcher `Workbook_Open` de se lancer automatiquement avant d'avoir lu le code.",
+          "technical_definition": "Avant toute exécution d'une macro inconnue : (1) dupliquer le fichier, (2) ouvrir macros désactivées (ou `Shift` maintenu) pour bloquer `Workbook_Open` / `Auto_Open`, (3) inspecter les onglets cachés et **`xlSheetVeryHidden`** (invisibles via clic droit Excel, visibles uniquement dans l'Explorateur VBE !), (4) cartographier les entrées/sorties (`Workbooks.Open`, `Kill`, `SaveAs`, `ADODB`, `Outlook`), (5) relever les constantes codées en dur.",
+          "example": "Découvrir un onglet `xlSheetVeryHidden` nommé `Tarifs_2019` encore lu par la macro — explication immédiate d'un écart de marge récurrent !",
+          "confusion_a_eviter": "Cliquer sur « Activer le contenu » sur un vieux fichier pointant vers un dossier partagé de production : une macro `Auto_Open` pourrait envoyer des e-mails ou écraser un fichier réseau."
+        },
+        {
+          "slug": "test-non-regression-parite",
+          "term": "Test de non-régression (double run / parité des totaux)",
+          "en": "Regression Testing & Parallel Run Parity",
+          "simple_definition": "Faire tourner l'ancienne macro ET le nouveau flux (VBA optimisé, Power Query ou Python) sur **exactement les mêmes fichiers d'entrée**, puis vérifier que les sorties concordent au centime près.",
+          "technical_definition": "Condition obligatoire avant de décommissionner un outil hérité. Contrôles minimaux : (1) **volumétrie** (`COUNT` des lignes), (2) **sommes de contrôle** (*checksums* : `SUM(CA_HT)`, `SUM(Marge_HT)`, `SUM(Quantite)`), (3) **agrégats par groupe** (écart = `0,00 €` par catégorie/mois), et (4) **justification écrite** de tout écart légitime (ex. un ancien bug de l'ancienne macro enfin corrigé !).",
+          "example": "Lors de la migration d'un rapport NovaShop de VBA vers Power Query, un écart de `450 €` apparaît : l'audit prouve que l'ancienne macro utilisait `End(xlDown)` et oubliait 3 lignes après un blanc. Écart documenté et validé par la DAF !",
+          "confusion_a_eviter": "Déclarer la migration réussie parce que « les deux graphiques ont à peu près la même allure » sans réconcilier les totaux exacts."
+        },
+        {
+          "slug": "code-smells-vba",
+          "term": "Signaux d'alerte (*Code Smells*) VBA",
+          "en": "VBA Code Smells",
+          "simple_definition": "Indices rapides dans un script VBA montrant qu'il est fragile, lent ou risqué, même avant de l'exécuter.",
+          "technical_definition": "Principaux *code smells* rencontrés en audit : absence d'`Option Explicit`, `On Error Resume Next` global, profusion de `.Select`/`.Activate`, `ActiveWorkbook`/`ActiveSheet` non qualifiés, `Integer` sur des compteurs de lignes, `65536` en dur, chemins nominatifs `C:\\Users\\jdupont\\`, boucles cellule par cellule sur > 1 000 lignes, `For i = 2 To lastRow` avec `Rows(i).Delete`, et mots de passe SQL écrits en clair dans le code.",
+          "example": "Repérer `conn.Open \"...Password=Admin2018!\"` lors d'un audit VBA est une **alerte sécurité critique** à escalader immédiatement.",
+          "confusion_a_eviter": "Ne jamais coller de mots de passe, chaînes de connexion ou données clients nominatives personnelles dans un prompt IA public lors d'un audit de macro !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-vba-excel-c05",
+        "title": "Quiz d'audit — Reprise, Sécurité & Migration VBA",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-vb-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Empêcher Workbook_Open au démarrage",
+            "prompt": "Vous devez auditer un vieux classeur `.xlsm` critique dont vous ignorez le comportement. Quelle précaution prendre en tout premier ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Travailler sur une **copie** et l'ouvrir **macros désactivées** (ou en maintenant `Maj`/`Shift`) pour inspecter le code avant toute exécution"
+              },
+              {
+                "key": "B",
+                "label": "Ouvrir l'original sur le lecteur partagé et cliquer aussitôt sur « Activer le contenu »"
+              },
+              {
+                "key": "C",
+                "label": "Le renommer en `.xlsx` pour le réparer"
+              },
+              {
+                "key": "D",
+                "label": "L'envoyer tel quel avec les données clients sur un forum public"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Cela bloque `Workbook_Open` / `Auto_Open` et protège l'original contre toute écriture, suppression (`Kill`) ou envoi de mail automatique.",
+            "distractor_explanations": {
+              "B": "Risque direct sur les fichiers de production.",
+              "C": "Corrompt l'ouverture ou supprime le code VBA à la sauvegarde.",
+              "D": "Violation RGPD et confidentialité."
+            }
+          },
+          {
+            "slug": "q-vb-c05-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Onglets xlSheetVeryHidden",
+            "prompt": "Dans Excel, le clic droit → *Afficher…* sur un onglet est grisé, mais une macro lit pourtant `Sheets(\"ParamsSecrets\")`. Où se cache cet onglet ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sa propriété `.Visible` est réglée à **`2 - xlSheetVeryHidden`**, visible et modifiable uniquement depuis l'éditeur **VBE (`Alt + F11`)**"
+              },
+              {
+                "key": "B",
+                "label": "Il est stocké dans le cloud Microsoft"
+              },
+              {
+                "key": "C",
+                "label": "Il a été supprimé mais Excel s'en souvient"
+              },
+              {
+                "key": "D",
+                "label": "Il est dans un fichier `.pdf`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'Explorateur de projets VBE liste systématiquement *tous* les onglets, y compris les `xlSheetVeryHidden`.",
+            "distractor_explanations": {
+              "B": "L'onglet est bien dans le fichier local.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-vb-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage migration : nettoyage CSV → Power Query",
+            "prompt": "Une macro VBA de 280 lignes sert **uniquement** à ouvrir 6 CSV mensuels, corriger les dates US, supprimer les doublons et empiler le tout dans un onglet pour un TCD. Quelle cible de migration est la plus pertinente ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Power Query** (nativement fait pour ça, sans code lourd, portable sur Power BI et plus facile à maintenir)"
+              },
+              {
+                "key": "B",
+                "label": "Un `UserForm` VBA de 5 onglets"
+              },
+              {
+                "key": "C",
+                "label": "Réécrire en C++"
+              },
+              {
+                "key": "D",
+                "label": "Tout refaire en copier-coller manuel"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'ingestion et le nettoyage multi-CSV dans Excel sont exactement le terrain de prédilection de Power Query.",
+            "distractor_explanations": {
+              "B": "Hors sujet.",
+              "C": "Sur-ingénierie disproportionnée.",
+              "D": "Régression opérationnelle majeure."
+            }
+          },
+          {
+            "slug": "q-vb-c05-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage migration : garder VBA",
+            "prompt": "À l'inverse, pour quelle tâche est-il généralement plus pragmatique de **conserver (en la fiabilisant) une petite macro VBA** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Filtrer une feuille de rapport mise en page et exporter 25 fichiers PDF nommés dans un dossier local en un clic"
+              },
+              {
+                "key": "B",
+                "label": "Traiter 8 millions de lignes de logs JSON chaque nuit"
+              },
+              {
+                "key": "C",
+                "label": "Remplacer la base de données PostgreSQL du site e-commerce"
+              },
+              {
+                "key": "D",
+                "label": "Entraîner un modèle de Machine Learning"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Power Query ne pilote pas l'interface d'export PDF ni la mise en page Excel : une petite macro VBA propre de 30 lignes reste imbattable en simplicité.",
+            "distractor_explanations": {
+              "B": "Dépasse Excel → Python / DuckDB / SQL.",
+              "C": "Excel n'est pas une base OLTP.",
+              "D": "Territoire Python (Scikit-Learn, etc.)."
+            }
+          },
+          {
+            "slug": "q-vb-c05-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Audit multi-défauts sur extrait legacy",
+            "prompt": "Combien de *code smells* distincts contient cet extrait VBA hérité (en comptant : `On Error Resume Next`, `Integer` pour ligne, `End(xlDown)`, `.Select`, chemin en dur) ?",
+            "code_snippet": {
+              "language": "vba",
+              "code": "Sub Maj()\n    On Error Resume Next\n    Workbooks.Open \"C:\\Users\\jdupont\\Desktop\\data.csv\"\n    Dim i As Integer, n As Integer\n    n = Range(\"A1\").End(xlDown).Row\n    For i = 2 To n\n        Cells(i, 3).Select\n        ActiveCell.Value = Cells(i, 1) * Cells(i, 2)\n    Next i\nEnd Sub"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Les 5 à la fois** (plus l'absence d'`Option Explicit`, d'objets qualifiés et de `wb.Close`)"
+              },
+              {
+                "key": "B",
+                "label": "1 seul (le chemin sur le bureau)"
+              },
+              {
+                "key": "C",
+                "label": "2 seulement"
+              },
+              {
+                "key": "D",
+                "label": "0, le code est optimal"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est un concentré de bugs hérités classiques : silencieux (`Resume Next`), non portable (`C:\\Users\\jdupont`), risqué (`Integer` + `End(xlDown)`) et très lent (`.Select` en boucle).",
+            "distractor_explanations": {
+              "B": "Il y en a bien plus.",
+              "C": "Faux.",
+              "D": "C'est un anti-pattern complet."
+            }
+          },
+          {
+            "slug": "q-vb-c05-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Confidentialité lors de l'audit assisté par IA",
+            "prompt": "Vrai ou Faux : Avant de coller une macro VBA héritée dans un assistant IA public pour lui demander de la documenter ou la traduire en Power Query, il faut retirer tout **mot de passe, clé API, nom de serveur sensible ou donnée personnelle**.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "L'IA est remarquablement efficace sur la logique VBA anonymisée ; les secrets et données personnelles ne doivent jamais quitter l'environnement autorisé.",
+            "distractor_explanations": {
+              "faux": "Risque majeur de fuite de sécurité et de violation RGPD."
+            }
+          },
+          {
+            "slug": "q-vb-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Validation de migration avec écart justifié",
+            "prompt": "Lors du double run (ancien VBA vs nouveau Power Query), vous trouvez un écart de `+1 200 €`. Après enquête, c'est l'ancienne macro qui avait un bug (elle oubliait la dernière ligne du mois). Que faites-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Vous **documentez l'écart exact** (lignes concernées + cause dans le VBA), faites **valider la correction par le métier (DAF)** et gardez la trace dans le PV de migration"
+              },
+              {
+                "key": "B",
+                "label": "Vous reproduisez volontairement le bug dans Power Query sans le dire"
+              },
+              {
+                "key": "C",
+                "label": "Vous supprimez l'ancienne macro sans prévenir personne"
+              },
+              {
+                "key": "D",
+                "label": "Vous abandonnez la migration"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un écart sur double run n'est pas forcément une erreur de migration : s'il révèle un bug historique, le chiffrer et le faire signer par le métier crédibilise votre audit.",
+            "distractor_explanations": {
+              "B": "Inacceptable en reporting financier.",
+              "C": "Surprendra la DAF lors de la comparaison vs N-1.",
+              "D": "C'est au contraire une preuve de la valeur de la migration !"
+            }
+          },
+          {
+            "slug": "q-vb-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Temps gagné après optimisation/migration (ROI)",
+            "prompt": "Une clôture comptable comportait 12 exécutions par an d'un classeur VBA instable demandant **15 minutes** de vérifications et relances manuelles chacune (`180 min/an`). Après migration Power Query, le rafraîchissement et contrôle total passent à **15 minutes par an** au cumul. Quel pourcentage du temps annuel a été économisé (arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(180 - 15) / 180 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 91.7,
+            "explanation_correct": "`(180 − 15) / 180 × 100 = 165 / 180 × 100 ≈ 91,7 %` (sans compter la réduction du risque d'erreur)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Protocole d'audit sécurisé en 6 étapes d'un `.xlsm` hérité",
+            "level": "Méthodologie — Reprise EUC",
+            "explanation": "Face à un classeur critique non documenté (**{{terme:euc-dette-bureautique|risque EUC}}**), déroulez ce **{{terme:protocole-ouverture-securisee-xlsm|protocole d'audit}}** avant toute retouche :\n1. **Cloner :** sauvegarder une copie horodatée intacte (`_BACKUP_2026-12-11.xlsm`).\n2. **Ouvrir à froid :** ouvrir **macros désactivées** (ou `Maj` maintenu) pour neutraliser `Workbook_Open`.\n3. **Cartographier la structure :** lister tous les onglets dans le VBE (y compris les **`xlSheetVeryHidden`** !), tableaux structurés, requêtes Power Query et modules VBA.\n4. **Repérer les entrées/sorties à risque (`Ctrl + F` sur « Projet en cours ») :** chercher `Open`, `SaveAs`, `Kill`, `Outlook`, `Send`, `ADODB`, `Password`, `http`, `C:\\`.\n5. **Relever les {{terme:code-smells-vba|*code smells*}} et règles métier cachées :** extraire dans une fiche de 1 page les seuils, exclusions (`If statut <> ...`), taux TVA et formules enfouis dans le code.\n6. **Créer un jeu de test témoin :** archiver 1 jeu d'entrées + la sortie générée par l'ancienne macro (base de la non-régression).",
+            "linked_chapters": [
+              "mod-vba-excel-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Matrice d'arbitrage : VBA vs Power Query vs SQL/BI vs Python",
+            "level": "Architecture — Décision",
+            "explanation": "L'objectif n'est pas de réécrire aveuglément tout le VBA existant : choisissez l'outil au meilleur rapport **fiabilité / coût de maintenance** :",
+            "table": {
+              "title": "Quel outil choisir pour moderniser une macro héritée ?",
+              "headers": [
+                "Fonction réalisée par la macro",
+                "Outil cible recommandé",
+                "Pourquoi ?"
+              ],
+              "rows": [
+                [
+                  "Importer, nettoyer, fusionner, dépivoter des CSV/Excel",
+                  "**Power Query**",
+                  "Zéro boucle fragile, traçable, transférable à Power BI"
+                ],
+                [
+                  "Filtrer/rechercher dynamiquement dans un onglet",
+                  "**Formules (`FILTRE` / `RECHERCHEX`)**",
+                  "Instantané, sans macro, compatible Excel Web"
+                ],
+                [
+                  "Exporter 15–100 PDF nommés ou piloter la mise en page",
+                  "**VBA (refactorisé)**",
+                  "Natif dans Excel, court et très efficace"
+                ],
+                [
+                  "Traiter > 500k–1M lignes, APIs complexes, stats, regex",
+                  "**Python (Pandas)**",
+                  "Rapide, versionnable dans Git, testable (`pytest`)"
+                ],
+                [
+                  "Reporting partagé à 30 managers avec droits RBAC",
+                  "**SQL / dbt + Power BI**",
+                  "Source de vérité unique, sécurité et gouvernance"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-vba-excel-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Utiliser l'IA pour documenter/migrer + test de parité",
+            "level": "Pratique — Modernisation sécurisée",
+            "explanation": "Après avoir **anonymisé tout mot de passe, chemin sensible ou donnée personnelle**, vous pouvez exporter un module (`.bas` via clic droit > *Exporter un fichier*) et demander à un assistant IA : (1) un résumé des règles métier en français (pour validation BA/DAF), (2) la liste des bugs cachés (`Integer`, `End(xlDown)`, `On Error Resume Next`), puis (3) la traduction en code **VBA `Variant Array`**, en script **Power Query M** ou en script **Python Pandas**.\n\n**Règle de validation finale — {{terme:test-non-regression-parite|le double run (parité des totaux)}} :** ne mettez jamais l'ancien fichier à la retraite avant d'avoir confronté ancien vs nouveau sur 1 à 2 périodes complètes (`Nb lignes`, `SUM(CA)`, `SUM(Marge)`, écart = `0,00 €` ou bug historique documenté et signé).",
+            "linked_chapters": [
+              "mod-vba-excel-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Les classeurs `.xlsm` critiques hors IT portent un {{secret:risque EUC}} (effet bus = 1, zéro Git, règles cachées en dur).",
+          "Toujours auditer une {{secret:copie}} ouverte {{secret:macros désactivées}} (ou `Maj` maintenu) et vérifier les onglets {{secret:`xlSheetVeryHidden`}} dans le VBE.",
+          "Repérer les *code smells* : absence d'`Option Explicit`, `On Error Resume Next` global, `Integer`, `End(xlDown)`, `.Select`, chemins `C:\\Users\\...` et {{secret:mots de passe en clair}}.",
+          "Migrer l'ingestion/nettoyage CSV vers {{secret:Power Query}}, les gros volumes/APIs vers {{secret:Python}}, le reporting partagé vers {{secret:SQL + Power BI}}, et garder {{secret:VBA}} pour le pilotage Excel / PDF.",
+          "Valider toute refonte par un {{secret:double run (parité des totaux et volumétries)}} et documenter chaque écart."
+        ],
+        "rules_to_remember": [
+          "Toujours {{secret:retirer secrets, mots de passe et données personnelles}} avant d'analyser une macro avec une IA.",
+          "Un écart lors du double run peut révéler un {{secret:ancien bug VBA}} : le chiffrer et le faire valider par le métier."
+        ],
+        "method_steps": [
+          "1. Backup + ouverture à froid + inventaire (onglets VeryHidden, `Ctrl+F` mots à risque).",
+          "2. Extraire la fiche des règles métier et décider : garder/optimiser vs migrer (PQ / Python / BI).",
+          "3. Exécuter le double run, réconcilier à 0,00 € et archiver l'ancienne version."
+        ],
+        "summary_table": {
+          "headers": [
+            "Mot-clé à chercher (`Ctrl+F` projet)",
+            "Risque identifié"
+          ],
+          "rows": [
+            [
+              "`Kill` / `.Delete`",
+              "{{secret:Suppression de fichiers ou lignes}}"
+            ],
+            [
+              "`Password` / `PWD` / `Token`",
+              "{{secret:Secret en clair dans le code (alerte sécu)}}"
+            ],
+            [
+              "`C:\\Users\\` / `\\\\serveur\\`",
+              "{{secret:Chemin codé en dur non portable}}"
+            ],
+            [
+              "`Outlook` / `.Send`",
+              "{{secret:Envoi automatique d'e-mails externes}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Onglet masqué classique (`xlSheetHidden`) ≠ très masqué (`xlSheetVeryHidden`, visible uniquement dans le VBE).",
+          "Refactoriser (améliorer le code VBA interne à sortie identique) ≠ migrer (changer d'outil cible : Power Query / Python)."
+        ],
+        "professional_expectations": "Rendre lisible un outil Excel/VBA hérité, documenter ses règles cachées pour un BA/DAF et piloter une migration propre vers des outils modernes sans régression."
+      },
+      "memo": {
+        "title": "Mémento VBA — Audit Legacy & Arbitrage Migration",
+        "usage_note": "Checklist express lors de la reprise d'un classeur `.xlsm`.",
+        "formulas_or_rules": [
+          "Empêcher Workbook_Open : maintenir Maj (Shift) à l'ouverture du fichier",
+          "Exporter le code pour versionner dans Git : Clic droit module > Exporter un fichier (.bas / .cls)",
+          "Critère de succès migration : Ecart_Lignes = 0 ET Ecart_Sommes = 0,00 € (hors bugs signés)"
+        ],
+        "procedures_checklists": [
+          "Fiche d'audit 1 page : [1] Propriétaire métier & fréquence → [2] Fichiers/onglets en entrée → [3] Onglets VeryHidden / secrets ? → [4] Règles de gestion cachées extraites → [5] Temps d'exécution & code smells → [6] Recommandation (Garder / Optimiser / PQ / Python / BI)."
+        ],
+        "thresholds_deadlines": [
+          "Double run recommandé avant arrêt de l'ancien outil : 1 à 2 cycles réels consécutifs (ex. 2 clôtures mensuelles)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Symptôme hérité",
+            "Action prioritaire"
+          ],
+          "rows": [
+            [
+              "Macro de calcul utile mais très lente (2 min)",
+              "Refactoriser en `Variant Array` + `Option Explicit` + `CleanExit:`"
+            ],
+            [
+              "Macro de 300 lignes qui nettoie et empile des CSV",
+              "Migrer la partie ETL vers **Power Query**"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-vb-c05-guided",
+          "title": "Exercice guidé — Rédiger un prompt d'audit VBA fiable et sécurisé",
+          "enonce": "Vous venez d'anonymiser une macro `Sub Cloture()` de 180 lignes. Listez les **4 demandes précises** à inclure dans votre prompt IA pour obtenir une restitution directement exploitable par un BA et un Data Analyst.",
+          "hints": [
+            "Indice 1 : Pensez règles métier, bugs silencieux, dépendances externes et plan de migration."
+          ],
+          "expected_method": "Structure de prompt en 4 livrables attendus.",
+          "detailed_correction": "1. **Règles de gestion :** « Résume en français clair chaque calcul, filtre, seuil et cas d'exclusion cachés dans le code. »\n2. **Inventaire I/O :** « Liste tous les onglets, fichiers, plages figées et variables externes lus ou écrits. »\n3. **Audit des bugs :** « Signale les risques silencieux (`Integer`, `End(xlDown)`, `On Error Resume Next`, suppression non inversée, `.Select`, division par 0). »\n4. **Migration :** « Sépare ce qui doit passer dans Power Query (ETL) de ce qui reste en VBA (export/UI) et propose le code refactorisé avec `Option Explicit` et `Variant Arrays`. »"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-vb-c05-auto",
+          "title": "Exercice autonome — Arbitrer 3 macros d'un contrôleur de gestion",
+          "enonce": "Choisissez **VBA refactorisé**, **Power Query** ou **Python** pour : (a) `Macro1` : ouvre `extract_erp.csv`, convertit les dates US, filtre `statut <> 'X'` et remplace 3 codes pays ; (b) `Macro2` : génère 18 PDF de P&L régionaux mis en page en 1 clic ; (c) `Macro3` : interroge une API REST paginée (40 pages JSON) et croise 1,8 million de lignes.",
+          "detailed_correction": "(a) **Power Query** (ETL bureautique standard). (b) **VBA refactorisé** (mise en page + export PDF local). (c) **Python** (`requests` + Pandas/DuckDB — dépasse largement le confort/capacité d'une feuille Excel)."
+        },
+        "off_app_tp": {
+          "slug": "tp-vb-c05-audit-optimisation-migration",
+          "title": "TP Hors-Appli (Synthèse Module VBA) — Auditer, optimiser en mémoire et migrer un classeur hérité",
+          "tools_required": [
+            "Excel Desktop (`.xlsm` + Power Query)"
+          ],
+          "dataset_filename": "cloture_legacy_novashop.xlsm",
+          "business_brief": "Vous reprenez la macro héritée ci-dessous utilisée chaque mois par la DAF (elle plante dès 33 000 lignes et met ~40 s) :\n```vba\nSub Cloture_Old()\n    On Error Resume Next\n    Workbooks.Open \"C:\\Users\\ancien\\export.csv\"\n    Dim i, n As Integer\n    n = Range(\"A1\").End(xlDown).Row\n    For i = 2 To n\n        If Cells(i, 4) = \"Annulee\" Then Rows(i).Delete\n        Cells(i, 5).Select\n        ActiveCell.Value = Cells(i, 2) * Cells(i, 3)\n    Next i\n    ActiveSheet.ExportAsFixedFormat Type:=xlTypePDF, Filename:=\"C:\\Users\\ancien\\out.pdf\", OpenAfterPublish:=True\nEnd Sub\n```\nAuditez ce script, rédigez sa fiche de règles métier, proposez la **séparation hybride optimale** (nettoyage/calcul dans Power Query + export PDF propre en VBA), ET écrivez la version 100 % VBA optimisée (`Variant Array` + `CleanExit:`).",
+          "deliverables": [
+            "1. Une liste d'au moins **8 défauts** identifiés dans `Cloture_Old`.",
+            "2. Le script VBA refactorisé propre (`Option Explicit`, `Long`, chemin dynamique, `Variant Array`, filtre en RAM sans `Rows(i).Delete`, `ExportAsFixedFormat` avec `OpenAfterPublish:=False`, `CleanExit:`).",
+            "3. La courte architecture cible hybride (Power Query + mini-macro PDF de 15 lignes).",
+            "4. Une checklist de double run (3 contrôles de non-régression chiffrés)."
+          ],
+          "audit_checklist": [
+            "Les 8 défauts majeurs sont tous relevés (dont `Dim i, n As Integer`, suppression en boucle avant et absence de `wb.Close`).",
+            "Le VBA refactorisé exclut proprement les lignes `\"Annulee\"` consécutives sans en sauter aucune."
+          ],
+          "solution_code": "' === 8+ DÉFAUTS RELEVÉS DANS Cloture_Old ===\n' 1. Absence d'Option Explicit  |  2. On Error Resume Next global silencieux\n' 3. Chemins C:\\Users\\ancien\\ codés en dur  |  4. Dim i, n As Integer (i=Variant, n max 32 767)\n' 5. End(xlDown) bloque au 1er blanc  |  6. Rows(i).Delete en boucle avant (saute les doublons consécutifs!)\n' 7. .Select / ActiveCell / ActiveSheet en boucle (très lent + dangereux)  |  8. OpenAfterPublish:=True\n' 9. wbSrc jamais fermé  |  10. ScreenUpdating / Calculation non gérés et sans CleanExit.\n\nOption Explicit\nPublic Sub Cloture_V2_Hybrid()\n    Dim wsRep As Worksheet, dossier As String\n    On Error GoTo ErrHandler\n    ' 1. L'ingestion CSV, l'exclusion \"Annulee\" et le calcul Qte*Prix sont migrés dans Power Query !\n    ThisWorkbook.RefreshAll\n    Application.CalculateUntilAsyncQueriesDone\n    ' 2. VBA ne conserve que ce qu'il fait le mieux : l'export PDF horodaté\n    Set wsRep = ThisWorkbook.Worksheets(\"Rapport\")\n    dossier = ThisWorkbook.Path & \"\\Exports_PDF\\\"\n    If Dir(dossier, vbDirectory) = \"\" Then MkDir dossier\n    wsRep.ExportAsFixedFormat Type:=xlTypePDF, _\n        Filename:=dossier & Format$(Date, \"yyyy-mm\") & \"_Cloture_NovaShop.pdf\", _\n        OpenAfterPublish:=False\n    MsgBox \"Clôture actualisée et PDF exporté avec succès.\", vbInformation\nCleanExit:\n    Exit Sub\nErrHandler:\n    MsgBox \"Erreur \" & Err.Number & \" : \" & Err.Description, vbCritical\n    Resume CleanExit\nEnd Sub",
+          "storytelling_restitution": "Plutôt que d'opposer VBA et Power Query, les combiner divise le code VBA par trois : Power Query absorbe les pièges CSV et le filtrage de manière transparente et testable, tandis qu'une macro de 15 lignes sécurise l'export PDF horodaté en un clic pour la DAF."
+        }
+      }
+    }
+  ]
+}

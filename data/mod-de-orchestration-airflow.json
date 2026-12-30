@@ -1,0 +1,2439 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "data-engineer"
+  ],
+  "module_slug": "mod-de-orchestration-airflow",
+  "module_code": "Module DE7",
+  "module_title": "Orchestration de pipelines avec Apache Airflow (DAGs, TaskFlow, Backfills & dbt)",
+  "statut": "obligatoire",
+  "pole": "Data Engineering & Industrialisation",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 12 magasins physiques, collecteurs Python conteneurisés, dbt Core et PostgreSQL 16)",
+    "project_context": "Migration d'une dizaine de tâches `cron` fragiles vers une orchestration centralisée sous **Apache Airflow** : DAGs `TaskFlow API`, gestion des intervalles logiques et *backfills*, `Sensors` économes en ressources, `Pools` de protection PostgreSQL, pilotage de `dbt_novashop` et tests automatisés `DagBag`.",
+    "stakeholders": [
+      "Thomas Girard (Lead Data Engineer — Standards DAGs, intégration dbt/Cosmos et tests `DagBag`)",
+      "Nadia Cherif (Ingénieure DevOps / SRE — Dimensionnement workers/executors, secrets backend et astreinte)",
+      "Claire Moreau (Directrice E-commerce — Livraison fiable des KPI chaque matin avant 08h00)",
+      "Sophie Laurent (Directrice Administrative et Financière — Alerting rapide et rattrapages historiques propres)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-de-orchestration-airflow-c01",
+      "code": "Chapitre 1",
+      "title": "Architecture Apache Airflow : Scheduler, Triggerer, Metadata DB, *Executors* & *DAG parsing*",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Apache Airflow (Architecture Overview, Executors, Best Practices — Top-level Python Code), Data Pipelines with Apache Airflow (Bas Harenslak & Julian de Ruiter, Manning).",
+      "introduction": {
+        "position_dans_module": "Module Orchestration Apache Airflow / Chapitre 1 — Pourquoi `cron` atteint vite ses limites dès que 15 scripts dépendent les uns des autres, comment coopèrent les composants internes d'Airflow, et la règle d'performance n°1 : garder le code *top-level* des fichiers DAG ultra-léger.",
+        "objectives": [
+          "Distinguer **orchestrateur** (chef d'orchestre) et **moteur de calcul** (musiciens : PostgreSQL, dbt, Spark, conteneurs).",
+          "Identifier le rôle des composants d'Airflow : **Scheduler**, **Triggerer**, **Interface Web / API Server**, **Metadata DB**, **Workers** et dossier `dags/`.",
+          "Choisir le bon **Executor** selon la taille du besoin (`LocalExecutor`, `CeleryExecutor`, `KubernetesExecutor`).",
+          "Éviter l'erreur classique du **code lourd au niveau racine (*top-level*)** d'un fichier DAG (qui surcharge le Scheduler)."
+        ],
+        "prerequisites": [
+          "Module Génie logiciel Data (`DE4`) : Python, Linux/`cron` et Docker Compose."
+        ],
+        "utilite_pratique_et_metier": "Savoir expliquer la différence entre `CeleryExecutor` et `KubernetesExecutor` — et pourquoi il ne faut *jamais* faire un `SELECT` PostgreSQL ou `requests.get()` en dehors d'une fonction de tâche — est une question quasi systématique en entretien Data Engineer.",
+        "plan": [
+          "1. Limites de `cron` et principe fondamental « chef d'orchestre, pas moteur de calcul »",
+          "2. Les composants internes d'Airflow et les principaux *Executors*",
+          "3. Cycle de *DAG parsing* : l'anti-pattern du code *top-level*"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "airflow-orchestrateur-vs-moteur",
+          "term": "Orchestrateur vs moteur de calcul",
+          "en": "Orchestrator vs Execution / Compute Engine",
+          "simple_definition": "Airflow est le **chef d'orchestre** : il décide *quoi* lancer, *quand*, *dans quel ordre* et *quoi faire en cas d'échec*. Il ne doit **pas** brasser lui-même 50 Go de données en mémoire Pandas.",
+          "technical_definition": "Comparé à `cron`, Airflow apporte : gestion graphique des dépendances (**DAG** en Python = *workflows as code* versionnés sous Git), *retries* granulaires par tâche, *backfills* historiques propres, parallélisme borné, gestion centralisée des logs, connexions et alertes. Les calculs lourds doivent être **délégués** (*offloaded*) au DWH (SQL / dbt), à un cluster Spark, ou à des conteneurs isolés (`DockerOperator` / `KubernetesPodOperator`).",
+          "example": "Bonne architecture : Airflow ordonne à `postgres` d'exécuter `dbt build` et attend son code de sortie. Mauvaise architecture : charger 10 millions de lignes dans un worker Airflow de 2 Go de RAM.",
+          "confusion_a_eviter": "Croire qu'Airflow est un outil de streaming temps réel (latence milliseconde) : il est conçu pour le **batch** et le micro-batch périodique (minutes, heures, jours)."
+        },
+        {
+          "slug": "composants-airflow-architecture",
+          "term": "Composants internes d'Apache Airflow",
+          "en": "Apache Airflow Core Components",
+          "simple_definition": "Une instance Airflow sépare 5 rôles : le **Scheduler** (planifie), les **Workers** (exécutent), le **Triggerer** (veille sur les tâches asynchrones), la **Metadata DB** (mémoire PostgreSQL des états) et l'**UI / API Server** (visualisation).",
+          "technical_definition": "**Scheduler** (et *DAG Processor*) : lit périodiquement `dags/`, instancie les *DagRuns* et met les tâches prêtes en file. **Metadata DB** (PostgreSQL recommandé en prod ; SQLite uniquement pour tests locaux basiques) : stocke l'historique des runs, états, connexions, variables et `XCom`. **Workers :** exécutent effectivement le code des tâches. **Triggerer :** boucle asynchrone `asyncio` dédiée aux *deferrable operators/sensors*. **Webserver** *(refactorisé en API Server + UI dans Airflow 3.x)* : interface web de suivi, logs et actions manuelles (*trigger*, *clear*).",
+          "example": "Dans une stack Docker Compose locale, on déploie `postgres` (Metadata DB), `airflow-scheduler`, `airflow-triggerer` et le serveur web/API partageant le dossier `./dags`.",
+          "confusion_a_eviter": "Stocker vos **données métier** NovaShop dans la **Metadata DB** interne d'Airflow : toujours utiliser une **base de données analytique séparée** afin d'isoler charges et sauvegardes."
+        },
+        {
+          "slug": "airflow-executors-comparatif",
+          "term": "*Executors* Airflow (`Local`, `Celery`, `Kubernetes`)",
+          "en": "Airflow Executors",
+          "simple_definition": "L'**Executor** définit *où* et *comment* tournent les tâches : sur la même machine en parallèle (**`LocalExecutor`**), réparties sur un pool de serveurs fixes via une file Redis (**`CeleryExecutor`**), ou chacune dans son propre pod jetable (**`KubernetesExecutor`**).",
+          "technical_definition": "**`LocalExecutor` :** multi-processus sur une seule VM/conteneur (zéro broker Redis, parfait pour démarrer en PME ou dev local avec PostgreSQL). **`CeleryExecutor` :** mise à l'échelle horizontale sur `N` workers persistants reliés par un broker (Redis/RabbitMQ) — démarrage rapide des tâches (< 1 s), capacité totale = `N_workers × worker_concurrency`. **`KubernetesExecutor` :** crée **1 pod Docker isolé par tâche** puis le détruit (dépendances Python différentes par tâche, zéro ressource consommée au repos, légère latence de démarrage du pod). *(Airflow supporte aussi l'usage hybride multi-executors depuis les versions récentes.)*",
+          "example": "`3` workers Celery configurés avec `8` slots (`worker_concurrency = 8`) exécutent au maximum **`3 × 8 = 24` tâches simultanément**.",
+          "confusion_a_eviter": "Utiliser SQLite + `SequentialExecutor` en production : il n'exécute qu'**une seule tâche à la fois** et n'est pas prévu pour un environnement réel."
+        },
+        {
+          "slug": "airflow-dag-parsing-best-practices",
+          "term": "*DAG parsing* & règle du code *top-level*",
+          "en": "DAG Parsing & Top-Level Code Rule",
+          "simple_definition": "Le Scheduler **relit et exécute** chaque fichier `.py` du dossier `dags/` **toutes les ~30 secondes** (par défaut) pour découvrir la structure des DAGs. Tout appel SQL, HTTP ou `import pandas` placé *en dehors* des tâches est donc rejoué en boucle 120×/heure !",
+          "technical_definition": "Le fichier DAG doit se limiter à la **déclaration rapide du graphe** (< quelques centaines de ms par fichier). Placer les imports lourds (`pandas`, `numpy`, `boto3`, `sqlalchemy`), les requêtes BDD, les appels API et **`Variable.get()`** **à l'intérieur** des fonctions `@task` / `execute()` (qui ne s'exécutent que lorsque la tâche tourne vraiment). Utiliser `.airflowignore` pour exclure les helpers et tests du scan de `dags/`.",
+          "example": "Avec un intervalle de *parsing* de `30 s` (`min_file_process_interval = 30`), un fichier DAG est ré-analysé **`3 600 / 30 = 120` fois par heure** (`2 880` fois/jour !).",
+          "confusion_a_eviter": "Écrire `API_KEY = Variable.get('api_key')` ligne 5 d'un fichier DAG : sur 50 DAGs, cela génère des milliers de requêtes inutiles par heure sur la Metadata DB."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-orchestration-airflow-c01",
+        "title": "Quiz technique — Architecture Airflow & Executors",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de7-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Capacité parallèle d'un cluster CeleryExecutor",
+            "prompt": "Votre déploiement `CeleryExecutor` dispose de **`3` workers**, chacun configuré avec `worker_concurrency = 8` slots. Combien de **tâches** peuvent s'exécuter simultanément au maximum ?",
+            "formula_config": {
+              "formula": "3 * 8",
+              "variables": {},
+              "unit": "tâches",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 24,
+            "explanation_correct": "`3 × 8 = 24` tâches concurrentes."
+          },
+          {
+            "slug": "q-de7-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Fréquence horaire du DAG parsing",
+            "prompt": "Si le *DAG Processor* d'Airflow relit un fichier `.py` toutes les **`30 secondes`**, combien de fois par **heure** (`3 600 s`) le code *top-level* de ce fichier est-il exécuté ?",
+            "formula_config": {
+              "formula": "3600 / 30",
+              "variables": {},
+              "unit": "fois/heure",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 120,
+            "explanation_correct": "`3 600 / 30 = 120` fois/heure — d'où l'interdiction absolue d'y mettre des appels SQL, API ou `Variable.get()`."
+          },
+          {
+            "slug": "q-de7-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Anti-pattern du code top-level dans un DAG",
+            "prompt": "Un Data Engineer place `df = pd.read_sql('SELECT * FROM big_table', engine)` à la **ligne 6** d'un fichier `dags/sales_dag.py` (en dehors de toute fonction `@task`). Quel symptôme provoque-t-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La requête `SELECT *` est relancée **en boucle à chaque cycle de *parsing***, saturant le Scheduler et la base de données même quand le DAG est en pause"
+              },
+              {
+                "key": "B",
+                "label": "La requête ne s'exécute qu'une fois par mois"
+              },
+              {
+                "key": "C",
+                "label": "Airflow déplace automatiquement la ligne dans `@task`"
+              },
+              {
+                "key": "D",
+                "label": "Le DAG devient 10× plus rapide"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Même un DAG en **pause** est parsé ! Déplacer les imports lourds et les accès externes *à l'intérieur* de la fonction de tâche.",
+            "distractor_explanations": {
+              "B": "Faux : le *parsing* est quasi continu.",
+              "C": "Python exécute immédiatement tout le niveau module lors de l'import.",
+              "D": "Au contraire, il risque un `DagBag import timeout`."
+            }
+          },
+          {
+            "slug": "q-de7-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choisir KubernetesExecutor pour dépendances isolées",
+            "prompt": "Votre tâche A exige **Pandas 1.5 / Python 3.9** et votre tâche B exige **Pandas 2.2 / PyTorch / Python 3.12**, avec des pics de charge uniquement 1 heure par nuit. Quel *Executor* offre nativement **1 image Docker isolée par tâche** et libère les ressources après exécution ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`KubernetesExecutor`** (1 pod jetable dédié par instance de tâche)"
+              },
+              {
+                "key": "B",
+                "label": "`SequentialExecutor`"
+              },
+              {
+                "key": "C",
+                "label": "Un simple `crontab` sans Docker"
+              },
+              {
+                "key": "D",
+                "label": "SQLite"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque tâche peut spécifier sa propre image Docker, sa RAM et son CPU/GPU (alternative sur `Local`/`Celery` : utiliser `DockerOperator` ou `KubernetesPodOperator`).",
+            "distractor_explanations": {
+              "B": "Monotâche local, pas d'isolation par pod.",
+              "C": "Mélange les dépendances et n'orchestre pas.",
+              "D": "Base de données embarquée, pas un executor."
+            }
+          },
+          {
+            "slug": "q-de7-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Executor recommandé pour une PME sur 1 seul serveur",
+            "prompt": "Pour une petite plateforme NovaShop tournant sur **une seule VM Linux** (avec PostgreSQL comme Metadata DB) et 10 DAGs quotidiens sans vouloir gérer Redis ni Kubernetes, quel *Executor* est le plus simple et fiable ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`LocalExecutor`** (parallélisme multi-processus local, zéro broker externe)"
+              },
+              {
+                "key": "B",
+                "label": "`KubernetesExecutor` sur 3 clusters multi-régions"
+              },
+              {
+                "key": "C",
+                "label": "Un broker Kafka à 9 nœuds"
+              },
+              {
+                "key": "D",
+                "label": "Lancer les scripts manuellement le matin"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`LocalExecutor` + PostgreSQL couvre très confortablement de nombreux cas PME/startups avant d'avoir besoin de `Celery` ou `Kubernetes`.",
+            "distractor_explanations": {
+              "B": "Sur-ingénierie lourde pour 10 DAGs quotidiens.",
+              "C": "Kafka est un bus d'événements, pas un executor Airflow.",
+              "D": "Pas d'automatisation."
+            }
+          },
+          {
+            "slug": "q-de7-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle du composant Triggerer",
+            "prompt": "Dans Apache Airflow, quel composant léger (basé sur la boucle asynchrone `asyncio`) surveille des centaines de **tâches/sensors *deferrables*** en attente sans bloquer de slots worker ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **`Triggerer`**"
+              },
+              {
+                "key": "B",
+                "label": "La `Metadata DB`"
+              },
+              {
+                "key": "C",
+                "label": "Le fichier `.gitignore`"
+              },
+              {
+                "key": "D",
+                "label": "`dbt seed`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Lorsqu'un opérateur se met en pause (`defer`), le worker est aussitôt libéré et le `Triggerer` réveille la tâche dès que l'événement attendu survient.",
+            "distractor_explanations": {
+              "B": "Stocke les métadonnées/états, n'exécute pas de coroutines Python.",
+              "C": "Faux.",
+              "D": "Commande dbt."
+            }
+          },
+          {
+            "slug": "q-de7-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Séparer Metadata DB et Data Warehouse métier",
+            "prompt": "Vrai ou Faux : Il est déconseillé de stocker les tables analytiques métier (`raw.orders`, `dwh.fct_ventes`) à l'intérieur de la base de métadonnées interne d'Airflow ; mieux vaut une base (ou instance) séparée.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Isoler la Metadata DB protège la stabilité du Scheduler lors de grosses requêtes analytiques et simplifie les montées de version Airflow.",
+            "distractor_explanations": {
+              "faux": "Un verrou ou une saturation disque causée par un `fct_ventes` paralyserait tout l'ordonnanceur."
+            }
+          },
+          {
+            "slug": "q-de7-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Airflow n'est pas un moteur de streaming milliseconde",
+            "prompt": "Vrai ou Faux : Apache Airflow est avant tout conçu pour l'orchestration **batch** (exécutions périodiques ou déclenchées sur arrivée de jeu de données), et non pour du traitement d'événements à latence sub-seconde (rôle de Kafka / Flink).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "La surcharge de planification et de gestion d'état d'une tâche Airflow est de l'ordre de la seconde : parfait pour du batch, inadapté au temps réel strict.",
+            "distractor_explanations": {
+              "faux": "Airflow et Kafka/Flink sont complémentaires (module suivant `mod-de-lakehouse-streaming`)."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Chef d'orchestre vs moteur de calcul & composants internes",
+            "level": "Architecture — Vue d'ensemble",
+            "explanation": "Gardez en tête le principe cardinal (**{{terme:airflow-orchestrateur-vs-moteur|Airflow orchestre, le DWH / Docker / Spark calcule}}**) et la répartition des **{{terme:composants-airflow-architecture|composants internes}}** *(note : Airflow 3 a renforcé l'isolation en remplaçant l'accès direct des workers à la Metadata DB par un `API Server`)* :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Architecture simplifiée d'Apache Airflow (mode distribué)",
+              "code": "  [ Dépôt Git -> dags/ ] ---> ( DAG Processor / Scheduler ) <---> [ Metadata DB (Postgres) ]\n                                    |               |                        ^\n                             met en file      réveille tâches                |\n                                    v               |                        |\n                            [ Broker / K8s ]   ( Triggerer )                 |\n                                    |          [asyncio sensors]             |\n                                    v                                        |\n                        ( Workers / Pods isolés ) ------> [ UI / API Server ]+\n                          |         |         |\n                          v         v         v\n                    [ API REST ] [ dbt ] [ PostgreSQL DWH ]   <-- Vrais moteurs externes"
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Choisir le bon *Executor*",
+            "level": "Infrastructure — Dimensionnement",
+            "explanation": "Sélectionnez l'**{{terme:airflow-executors-comparatif|Executor Airflow}}** proportionné à votre charge réelle :",
+            "table": {
+              "title": "Comparatif des principaux Executors Airflow",
+              "headers": [
+                "Executor",
+                "Infra requise",
+                "Démarrage tâche",
+                "Isolation par tâche",
+                "Usage typique"
+              ],
+              "rows": [
+                [
+                  "**`LocalExecutor`**",
+                  "1 machine + Postgres",
+                  "Instantané",
+                  "Processus partagé",
+                  "Dev local, PME (< ~30 DAGs)"
+                ],
+                [
+                  "**`CeleryExecutor`**",
+                  "`N` workers + Redis/RabbitMQ",
+                  "Très rapide (< 1 s)",
+                  "Environnement worker",
+                  "Forte fréquence de petites tâches"
+                ],
+                [
+                  "**`KubernetesExecutor`**",
+                  "Cluster Kubernetes",
+                  "Quelques secondes (pod)",
+                  "**1 image Docker / tâche**",
+                  "Dépendances variées, pics élastiques"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Cycle de *DAG parsing* : zéro code lourd au niveau racine",
+            "level": "Performance — Règle d'or",
+            "explanation": "Le **{{terme:airflow-dag-parsing-best-practices|*DAG parsing* périodique}}** ré-exécute le niveau module de chaque fichier dans `dags/` toutes les ~30 secondes. **À placer *hors* des tâches :** uniquement `DAG` / `@dag`, opérateurs, constantes simples et `>>`. **À placer *dans* les tâches (ou en *templating* Jinja) :** `import pandas`, requêtes SQL, appels HTTP, `Variable.get()` et `BaseHook.get_connection()`.",
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c02",
+              "mod-de-orchestration-airflow-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Airflow est un {{secret:orchestrateur batch}} (*workflows as code* en Python), **pas** un moteur de calcul lourd ni du streaming milliseconde.",
+          "Composants clés : {{secret:Scheduler / DAG Processor}}, {{secret:Workers}}, {{secret:Triggerer}} (`asyncio`), {{secret:Metadata DB}} (PostgreSQL, séparée du DWH) et UI / API Server.",
+          "Executors : {{secret:`LocalExecutor`}} (1 VM, simple), {{secret:`CeleryExecutor`}} (pool de `N` workers + broker), {{secret:`KubernetesExecutor`}} (1 pod isolé/tâche).",
+          "Capacité Celery = {{secret:`Nb_workers × worker_concurrency`}}.",
+          "Le Scheduler parse `dags/` continuellement (~30 s) : {{secret:zéro appel SQL/API/`Variable.get()`/import lourd au *top-level*}}."
+        ],
+        "rules_to_remember": [
+          "Même un DAG en **pause** est parsé ; exclure les fichiers non-DAG avec `.airflowignore`.",
+          "Ne jamais exposer `SQLite` en production."
+        ],
+        "method_steps": [
+          "1. Démarrer simplement en `LocalExecutor` + PostgreSQL (Docker Compose).",
+          "2. Séparer `airflow_meta` (Metadata DB) et `novashop_dwh` (données métier).",
+          "3. Vérifier les temps de *parsing* (`airflow dags report`) pour rester sous ~1 s par fichier."
+        ],
+        "summary_table": {
+          "headers": [
+            "Dans un fichier `dags/*.py`",
+            "Top-level OK ?"
+          ],
+          "rows": [
+            [
+              "`from airflow.decorators import dag, task`",
+              "Oui"
+            ],
+            [
+              "`t1 >> t2 >> t3`",
+              "Oui"
+            ],
+            [
+              "`import pandas as pd` / `requests.get(...)`",
+              "{{secret:Non (mettre dans `@task`)}}"
+            ],
+            [
+              "`Variable.get('key')`",
+              "{{secret:Non (dans `@task` ou Jinja)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Airflow (orchestre les tâches) ≠ `dbt` / Spark (exécutent les transformations).",
+          "Metadata DB (états internes Airflow) ≠ Data Warehouse (données clients/ventes)."
+        ],
+        "professional_expectations": "Déployer Airflow proprement sous Docker, justifier le choix d'Executor et écrire des fichiers DAG ultra-rapides à parser."
+      },
+      "memo": {
+        "title": "Mémento Architecture Airflow",
+        "usage_note": "Repères d'exploitation Airflow 2.x / 3.x.",
+        "formulas_or_rules": [
+          "Capacité Celery max = Nb_workers × worker_concurrency",
+          "Mesurer les temps de parsing : airflow dags report",
+          "Note version : Airflow 3.0 a introduit l'API Server (isolation DB des workers) et le renommage Dataset -> Asset"
+        ],
+        "procedures_checklists": [
+          "Mise en place Airflow : [1] Metadata DB PostgreSQL dédiée → [2] `AIRFLOW__CORE__LOAD_EXAMPLES=false` → [3] `.airflowignore` configuré → [4] Délégation des calculs vers DWH / Docker."
+        ],
+        "thresholds_deadlines": [
+          "Temps de *parsing* sain pour un fichier DAG : généralement `< 0,5 – 1 s`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin",
+            "Executor"
+          ],
+          "rows": [
+            [
+              "1 serveur, équipe 1–3 DE",
+              "`LocalExecutor`"
+            ],
+            [
+              "Isolation Docker stricte par tâche + élasticité",
+              "`KubernetesExecutor`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de7-c01-guided",
+          "title": "Exercice guidé — Nettoyer un fichier DAG lent à parser",
+          "enonce": "Identifiez les 3 lignes à déplacer **à l'intérieur** de `@task` :\n```python\nfrom airflow.decorators import dag, task\nimport pandas as pd\nfrom airflow.models import Variable\nTHRESHOLD = float(Variable.get('min_amount'))\nREF_DATA = pd.read_csv('/opt/data/ref.csv')\n```",
+          "hints": [
+            "Indice 1 : Ne laissez en haut que `from airflow.decorators import dag, task`."
+          ],
+          "expected_method": "Déplacer import lourd, lecture Metadata DB et lecture disque dans `@task`.",
+          "detailed_correction": "À déplacer dans la fonction `@task` : `import pandas as pd`, `Variable.get('min_amount')` (ou le passer en Jinja `'{ { var.value.min_amount } }'`) et `pd.read_csv('/opt/data/ref.csv')`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de7-c01-auto",
+          "title": "Exercice autonome — Pourquoi Airflow plutôt que `cron` ?",
+          "enonce": "Donnez 4 capacités concrètes d'Airflow absentes d'un simple `crontab` Linux.",
+          "detailed_correction": "1. **Dépendances explicites (DAG)** et parallélisation maîtrisée (`A >> [B, C] >> D`). 2. **Reprises automatiques (*retries*) et ciblées** (relancer uniquement `C` et `D` sans refaire `A` et `B`). 3. **Historique centralisé, UI, logs et alerting** (Slack/e-mail). 4. ***Backfills* historiques** paramétrés proprement par `data_interval`."
+        },
+        "off_app_tp": {
+          "slug": "tp-de7-c01-airflow-docker",
+          "title": "TP Hors-Appli — Lancer une stack Airflow + PostgreSQL locale via Docker Compose",
+          "tools_required": [
+            "Docker Desktop (4+ Go RAM recommandés) + WSL2 / Linux"
+          ],
+          "dataset_filename": "airflow_local_notes.sh",
+          "business_brief": "Téléchargez le `docker-compose.yaml` officiel d'Airflow (ou configurez une version légère `LocalExecutor`), désactivez les exemples (`LOAD_EXAMPLES=false`), démarrez la stack, connectez-vous à l'interface web (`http://localhost:8080`) et exécutez `airflow dags report`.",
+          "deliverables": [
+            "1. Stack locale opérationnelle pointant sur un dossier `./dags` vide prêt pour le chapitre 2."
+          ],
+          "audit_checklist": [
+            "Une base analytique séparée `novashop_dwh` est créée en dehors de la base de métadonnées `airflow`."
+          ],
+          "solution_code": "docker compose exec airflow-scheduler airflow dags report",
+          "storytelling_restitution": "Cet environnement local reproductible vous permettra de tester réellement chaque DAG et capteur des chapitres suivants."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-orchestration-airflow-c02",
+      "code": "Chapitre 2",
+      "title": "Écrire des DAGs propres : `TaskFlow API`, opérateurs, `trigger_rules`, `XCom` & *Dynamic Task Mapping*",
+      "order": 2,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Apache Airflow (TaskFlow Tutorial, Operators, Trigger Rules, XComs, Dynamic Task Mapping, TaskGroups).",
+      "introduction": {
+        "position_dans_module": "Module Orchestration Apache Airflow / Chapitre 2 — Maîtriser la syntaxe moderne **TaskFlow API (`@dag` / `@task`)**, combiner des opérateurs dédiés (`BashOperator`, `DockerOperator`), contrôler l'exécution conditionnelle (`trigger_rules`, `@task.branch`), échanger des métadonnées via **`XCom`** sans faire exploser PostgreSQL et paralléliser dynamiquement avec **`.expand()`**.",
+        "objectives": [
+          "Écrire un DAG moderne et lisible avec la **`TaskFlow API`** (`@dag`, `@task`) et choisir les bons **opérateurs**.",
+          "Composer des dépendances parallèles (`t1 >> [t2, t3] >> t4`), regrouper visuellement (`TaskGroup`) et choisir la bonne **`trigger_rule`** (`all_success`, `one_failed`, `all_done`, `none_failed_min_one_success`).",
+          "Respecter la limite d'usage des **`XCom`** (passer des *chemins* S3/Parquet ou des compteurs, **jamais** de gros `DataFrame`).",
+          "Générer dynamiquement des tâches parallèles au *runtime* avec **`.expand()`** (*Dynamic Task Mapping*)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Architecture Airflow et règle du code *top-level*."
+        ],
+        "utilite_pratique_et_metier": "Avec `@task.branch`, un piège classique surprend presque tous les débutants : la tâche de convergence `join` placée juste après deux branches (`A` exécutée, `B` ignorée `skipped`) se met elle-même en `skipped` si vous laissez la `trigger_rule` par défaut `all_success` !",
+        "plan": [
+          "1. `TaskFlow API` (`@dag` / `@task`) et principaux opérateurs",
+          "2. Dépendances, branchement (`@task.branch`), `TaskGroup` & `trigger_rules`",
+          "3. `XCom` (métadonnées uniquement !) & *Dynamic Task Mapping* (`.expand()`)"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "taskflow-api-operateurs",
+          "term": "`TaskFlow API` (`@dag` / `@task`) & opérateurs",
+          "en": "TaskFlow API & Airflow Operators",
+          "simple_definition": "La **`TaskFlow API`** (Airflow 2+) permet d'écrire des tâches Python avec de simples décorateurs `@dag` et `@task` qui gèrent automatiquement les dépendances et les `XCom`. Pour lancer une commande ou un conteneur, on utilise les **opérateurs** (`BashOperator`, `DockerOperator`, `KubernetesPodOperator`).",
+          "technical_definition": "Écrire `result = transform(extract())` crée **en une seule ligne** la dépendance `extract >> transform` *et* le transfert `XCom` de la valeur retournée. En production, préférer **`DockerOperator` / `KubernetesPodOperator`** (ou `@task.docker` / `@task.virtualenv`) dès qu'un job nécessite des bibliothèques Python isolées ou non compatibles avec celles d'Airflow. **Granularité :** une tâche = **une action atomique et idempotente** (facilite la reprise sur erreur).",
+          "example": "Séparer `extract_api()`, `load_raw()` et `run_dbt()` en 3 tâches : si `run_dbt()` échoue, on la relance seule sans re-télécharger l'API.",
+          "confusion_a_eviter": "Créer 1 seule méga-tâche `run_everything()` (perd tout l'intérêt des retries ciblés) ou à l'inverse 1 000 micro-tâches de 0,1 s (sature l'ordonnanceur en overhead)."
+        },
+        {
+          "slug": "dependances-trigger-rules",
+          "term": "Dépendances & `trigger_rules`",
+          "en": "Task Dependencies & Trigger Rules",
+          "simple_definition": "Par défaut, une tâche ne démarre que si **tous** ses parents ont réussi (`all_success`). Les **`trigger_rules`** changent ce comportement (ex. envoyer une alerte si *un* parent échoue, ou nettoyer un fichier temporaire *quoi qu'il arrive*).",
+          "technical_definition": "Les 4 règles à connaître par cœur : **`all_success`** *(défaut)* : tous les parents en `success`. **`one_failed`** : dès qu'au moins 1 parent échoue (alerte immédiate sans attendre les autres branches). **`all_done`** : une fois tous les parents terminés, peu importe succès/échec/`skipped` (nettoyage / rapport final). **`none_failed_min_one_success`** : **indispensable sur la tâche de jonction après un `@task.branch`** (où une branche est `success` et l'autre `skipped` !).",
+          "example": "Sur `start (2 min) >> [a (10 min), b (6 min), c (4 min)] >> end (3 min)`, `a`, `b`, `c` tournent en parallèle → durée totale = **`2 + max(10, 6, 4) + 3 = 15 min`** (au lieu de `25 min` en série).",
+          "confusion_a_eviter": "Laisser `all_success` après `@task.branch` : comme la branche non choisie a le statut `skipped` (≠ `success`), la tâche aval `join` est **sautée silencieusement**."
+        },
+        {
+          "slug": "xcom-passage-donnees",
+          "term": "`XCom` (*Cross-Communication*)",
+          "en": "Airflow XComs",
+          "simple_definition": "Petite boîte aux lettres stockée dans la Metadata DB permettant à une tâche de transmettre une **information minuscule** (un chemin de fichier `s3://.../2026-12-12.parquet`, un nombre de lignes `4500`, une date) à la tâche suivante.",
+          "technical_definition": "Sérialisé en JSON (par défaut) directement dans la table `xcom` de la base de métadonnées PostgreSQL (où certains backends imposent même une limite stricte, ex. ~48 Ko sur SQLite, ~64 Ko sur MySQL). **Anti-pattern critique :** retourner un `DataFrame` Pandas entier ou un JSON de 200 Mo via `XCom` (sature la RAM du worker et fait gonfler/planter la Metadata DB). **Bonne pratique :** écrire le fichier en **Parquet sur stockage partagé (`S3` / `GCS` / volume)** et ne retourner que **l'URI texte** (ou activer un *Custom XCom Object Storage Backend*).",
+          "example": "`return {'uri': 's3://novashop-raw/orders/2026-12-12.parquet', 'rows': 1480}` (~80 octets).",
+          "confusion_a_eviter": "Penser que `TaskFlow API` (`transform(extract())`) contourne `XCom` : sous le capot, elle utilise exactement le même mécanisme `XCom`."
+        },
+        {
+          "slug": "dynamic-task-mapping-branching",
+          "term": "*Dynamic Task Mapping* (`.expand()`) & `TaskGroup`",
+          "en": "Dynamic Task Mapping & TaskGroups",
+          "simple_definition": "Quand le nombre d'éléments à traiter n'est connu **qu'au moment de l'exécution** (ex. `N` fichiers CSV arrivés cette nuit sur S3), **`.expand()`** crée automatiquement `N` copies parallèles de la tâche. **`TaskGroup`** range visuellement des tâches liées dans un bloc repliable de l'UI.",
+          "technical_definition": "Introduit en Airflow 2.3 : `process_file.expand(filepath=list_files())` (combiné avec `.partial(env='prod')` pour les arguments **constants** partagés par toutes les instances). Croiser deux listes via `.expand(store=stores, day=days)` génère le **produit cartésien** (`4` magasins × `3` jours = **`12`** *mapped task instances*). `TaskGroup` remplace définitivement l'ancien `SubDagOperator` (supprimé en Airflow 3.0) sans aucun surcoût d'ordonnancement.",
+          "example": "`ingest_store.partial(run_date='2026-12-12').expand(store_id=['PAR', 'LYO', 'MRS', 'BDX'])` lance 4 tâches parallèles indépendantes — si `MRS` échoue, on ne relance que `MRS` !",
+          "confusion_a_eviter": "Appeler `.expand()` sur une liste de 10 000 petits fichiers d'1 Ko (plafonné par `max_map_length`, défaut 1 024) : regroupez-les plutôt en 10 à 20 lots."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-orchestration-airflow-c02",
+        "title": "Quiz technique — TaskFlow, Trigger Rules & XCom",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de7-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Durée minimale (chemin critique) d'un DAG parallèle",
+            "prompt": "Soit le DAG `start (2 min) >> [extract_a (10 min), extract_b (6 min), extract_c (4 min)] >> load (3 min)` avec suffisamment de slots libres pour exécuter les 3 extractions en parallèle. Quelle est la **durée totale minimale** (en minutes) ?",
+            "formula_config": {
+              "formula": "2 + max(10, 6, 4) + 3",
+              "variables": {},
+              "unit": "min",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 15,
+            "explanation_correct": "`2 + 10 + 3 = 15 minutes` (déterminée par la branche la plus longue `extract_a`)."
+          },
+          {
+            "slug": "q-de7-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre de tâches générées par Dynamic Task Mapping .expand()",
+            "prompt": "Vous appelez `sync.expand(store=['PAR','LYO','MRS','BDX'], day=['J-1','J-2','J-3'])` (**4** magasins × **3** jours). Combien d'instances de tâches (*mapped task instances*) Airflow crée-t-il ?",
+            "formula_config": {
+              "formula": "4 * 3",
+              "variables": {},
+              "unit": "tâches",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 12,
+            "explanation_correct": "Passer plusieurs arguments à `.expand()` génère leur produit cartésien : `4 × 3 = 12` tâches parallèles (pour appairer élément par élément, utiliser `.expand_kwargs()`)."
+          },
+          {
+            "slug": "q-de7-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Trigger rule après un @task.branch",
+            "prompt": "Après un `@task.branch`, la branche `path_a` réussit (`success`) et la branche `path_b` est ignorée (`skipped`). Les deux convergent vers `send_summary`. Quelle **`trigger_rule`** poser sur `send_summary` pour qu'elle s'exécute (tout en restant bloquée si `path_a` **échoue**) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`none_failed_min_one_success`**"
+              },
+              {
+                "key": "B",
+                "label": "`all_success` (elle serait alors `skipped` !)"
+              },
+              {
+                "key": "C",
+                "label": "`all_failed`"
+              },
+              {
+                "key": "D",
+                "label": "`always` (qui tournerait *même* si `path_a` a échoué)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`none_failed_min_one_success` vérifie qu'aucun parent n'a échoué *et* qu'au moins une branche a réussi.",
+            "distractor_explanations": {
+              "B": "Comme `path_b` est `skipped`, `all_success` propage le `skipped` en aval.",
+              "C": "Ne tournerait que si toutes les branches échouaient.",
+              "D": "Ignorerait un vrai échec de `path_a`."
+            }
+          },
+          {
+            "slug": "q-de7-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Bon usage de XCom pour un fichier de 300 Mo",
+            "prompt": "La tâche `extract` produit un jeu de données de **`300 Mo`** que la tâche `load` doit insérer dans PostgreSQL. Comment le transmettre proprement entre les deux tâches ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Écrire un fichier **Parquet** sur un stockage partagé (S3 / GCS / volume monté) et ne retourner via **`XCom`** que son **chemin (URI) et le compteur de lignes**"
+              },
+              {
+                "key": "B",
+                "label": "Retourner directement tout le `DataFrame` de `300 Mo` en JSON via `return df.to_dict()`"
+              },
+              {
+                "key": "C",
+                "label": "L'envoyer en pièce jointe par e-mail"
+              },
+              {
+                "key": "D",
+                "label": "Le copier dans un `print()` des logs"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`XCom` transporte des **métadonnées/pointeurs** (quelques octets/Ko), jamais des volumes de données bruts.",
+            "distractor_explanations": {
+              "B": "Plante ou paralyse la Metadata DB PostgreSQL.",
+              "C": "Impossible et absurde.",
+              "D": "Inexploitable et hors limite."
+            }
+          },
+          {
+            "slug": "q-de7-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Trigger rule pour une tâche de nettoyage systématique",
+            "prompt": "Vous voulez qu'une tâche `cleanup_tmp_files` s'exécute à la fin du DAG **que les tâches précédentes aient réussi ou échoué**. Quelle `trigger_rule` choisissez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`all_done` *(ou un mécanisme `setup / teardown` introduit en Airflow 2.7+)*"
+              },
+              {
+                "key": "B",
+                "label": "`all_success`"
+              },
+              {
+                "key": "C",
+                "label": "`none_skipped`"
+              },
+              {
+                "key": "D",
+                "label": "`one_success`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`all_done` attend la fin de tous les parents quel que soit leur état terminal (note : les tâches `@teardown` garantissent encore mieux le nettoyage sans masquer l'échec du DAG).",
+            "distractor_explanations": {
+              "B": "Ne nettoierait pas après un échec !",
+              "C": "Tourne même pas si un parent échoue + saute si un parent est `skipped`.",
+              "D": "Peut démarrer alors que d'autres branches utilisent encore les fichiers."
+            }
+          },
+          {
+            "slug": "q-de7-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Argument fixe avec Dynamic Task Mapping (.partial)",
+            "prompt": "Avec `.expand()`, comment passer un paramètre **constant** (`env='prod'`) à toutes les tâches mappées dynamiquement sur `file=files_list` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`process.partial(env='prod').expand(file=files_list)`"
+              },
+              {
+                "key": "B",
+                "label": "`process.expand(env='prod', file=files_list)`"
+              },
+              {
+                "key": "C",
+                "label": "`process.global(env='prod')`"
+              },
+              {
+                "key": "D",
+                "label": "Dupliquer le fichier DAG 10 fois"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`.partial(...)` fige les arguments constants scalaires ; `.expand(...)` reçoit les listes itérables à paralléliser.",
+            "distractor_explanations": {
+              "B": "Lève une erreur (ou itérerait sur les lettres de `'prod'` !).",
+              "C": "Méthode inexistante.",
+              "D": "Contraire au principe dynamique."
+            }
+          },
+          {
+            "slug": "q-de7-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Sous-ensemble visuel TaskGroup",
+            "prompt": "Un DAG contient 30 tâches dont 10 dédiées à l'extraction Stripe. Quel objet Airflow regroupe visuellement ces 10 tâches dans un bloc repliable de l'UI (sans surcoût d'ordonnancement) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`TaskGroup`** (ou décorateur `@task_group`)"
+              },
+              {
+                "key": "B",
+                "label": "`XCom`"
+              },
+              {
+                "key": "C",
+                "label": "`Variable`"
+              },
+              {
+                "key": "D",
+                "label": "`Connection`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`TaskGroup` préfixe les `task_id` et permet de poser des dépendances sur le groupe entier (`extract_group >> transform_group`).",
+            "distractor_explanations": {
+              "B": "Mécanisme d'échange de petites valeurs.",
+              "C": "Clé-valeur de configuration.",
+              "D": "Stocke des identifiants de connexion."
+            }
+          },
+          {
+            "slug": "q-de7-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Granularité recommandée des tâches",
+            "prompt": "Vrai ou Faux : Découper un pipeline en tâches atomiques et idempotentes (`extract >> load_raw >> dbt_build`) permet, si `dbt_build` échoue, de ne relancer que `dbt_build` sans ré-extraire les APIs externes.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "On gagne du temps de reprise et on économise les quotas d'APIs externes.",
+            "distractor_explanations": {
+              "faux": "C'est l'un des bénéfices centraux de la modélisation en DAG."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Écrire un DAG moderne avec la `TaskFlow API` & `XCom` léger",
+            "level": "Essentiel — Syntaxe Python",
+            "explanation": "La **{{terme:taskflow-api-operateurs|`TaskFlow API` (`@dag` / `@task`)}}** réduit fortement le code répétitif tout en gérant proprement **{{terme:xcom-passage-donnees|`XCom`}}** (ne retournez *jamais* un gros dataset, uniquement son **URI Parquet** et des métadonnées) et le **{{terme:dynamic-task-mapping-branching|*Dynamic Task Mapping* (`.expand()`)}}** :",
+            "code_block": {
+              "language": "python",
+              "caption": "dags/novashop_stores_dag.py — TaskFlow API + .partial().expand() + XCom URI",
+              "code": "from datetime import datetime\nfrom airflow.decorators import dag, task\nfrom airflow.operators.empty import EmptyOperator\n\n@dag(\n    dag_id=\"novashop_stores_sync\",\n    start_date=datetime(2026, 1, 1),\n    schedule=\"0 5 * * *\",\n    catchup=False,\n    tags=[\"novashop\", \"ingestion\"],\n)\ndef novashop_stores_sync():\n    @task\n    def list_active_stores() -> list[str]:\n        # Exemple : renvoyer la liste dynamique depuis une API ou config\n        return [\"PAR-01\", \"LYO-01\", \"MRS-01\", \"BDX-01\"]\n\n    @task\n    def extract_store(store_id: str, ds: str | None = None) -> dict:\n        # Écrire le Parquet sur stockage partagé, NE retourner que le pointeur !\n        uri = f\"s3://novashop-raw/stores/{store_id}/{ds}.parquet\"\n        return {\"store_id\": store_id, \"uri\": uri, \"rows\": 320}\n\n    @task\n    def log_summary(metadata_list: list[dict]) -> None:\n        total = sum(m[\"rows\"] for m in metadata_list)\n        print(f\"Total ingéré : {total} lignes sur {len(metadata_list)} magasins\")\n\n    stores = list_active_stores()\n    extracted = extract_store.expand(store_id=stores)\n    done = EmptyOperator(task_id=\"done\", trigger_rule=\"none_failed_min_one_success\")\n    log_summary(extracted) >> done\n\nnovashop_stores_sync()"
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Maîtriser `trigger_rules` et le branchement conditionnel",
+            "level": "Contrôle de flux — Piège classique",
+            "explanation": "Ajustez la **{{terme:dependances-trigger-rules|`trigger_rule`}}** dès qu'un graphe sort du cas linéaire strict :",
+            "table": {
+              "title": "Les 4 `trigger_rule` indispensables en production",
+              "headers": [
+                "`trigger_rule`",
+                "Condition de démarrage",
+                "Cas d'usage type"
+              ],
+              "rows": [
+                [
+                  "`all_success` *(défaut)*",
+                  "100 % des parents en `success`",
+                  "Chaîne ETL classique"
+                ],
+                [
+                  "`none_failed_min_one_success`",
+                  "0 échec, ≥ 1 `success`",
+                  "**Point de jonction après `@task.branch`**"
+                ],
+                [
+                  "`one_failed`",
+                  "Dès qu'1 parent échoue",
+                  "Notification d'erreur immédiate"
+                ],
+                [
+                  "`all_done`",
+                  "Tous terminés (tout statut)",
+                  "Nettoyage final / rapport de synthèse"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Choisir entre `@task`, `BashOperator` et `DockerOperator`",
+            "level": "Isolation — Dépendances",
+            "explanation": "Mixez librement `TaskFlow` et opérateurs classiques dans un même DAG : `@task` pour la colle légère Python (lister fichiers, notifier, contrôler un seuil), `BashOperator` pour des commandes CLI déjà présentes dans l'image, et **`DockerOperator` / `KubernetesPodOperator`** dès qu'un traitement (`collector`, `dbt`, modèle ML) embarque ses propres dépendances versionnées — évitant le « *dependency hell* » entre Airflow et vos pipelines.",
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:`TaskFlow API` (`@dag` / `@task`)}} déduit dépendances et passage `XCom` directement depuis les appels de fonctions Python.",
+          "Ne passer via {{secret:`XCom`}} que des **petites métadonnées** (URI Parquet/S3, compteur), **jamais** un gros `DataFrame`.",
+          "Après un `@task.branch`, poser {{secret:`trigger_rule='none_failed_min_one_success'`}} sur la tâche de convergence (sinon `skipped` !).",
+          "Utiliser {{secret:`partial(...).expand(...)`}} (*Dynamic Task Mapping*) pour paralléliser sur une liste connue seulement au *runtime*.",
+          "Regrouper visuellement avec {{secret:`TaskGroup`}} et isoler les dépendances lourdes via `DockerOperator` / `KubernetesPodOperator`."
+        ],
+        "rules_to_remember": [
+          "Une tâche = une opération **atomique et idempotente** (reprise rapide sans tout relancer).",
+          "Pour le nettoyage systématique de ressources temporaires, utiliser `all_done` ou les tâches **`@setup` / `@teardown`**."
+        ],
+        "method_steps": [
+          "1. Dessiner le DAG sur papier (tâches atomiques + branches parallèles).",
+          "2. Implémenter en `TaskFlow API` en échangeant uniquement des URIs/compteurs.",
+          "3. Vérifier chaque convergence (`@task.branch` → `none_failed_min_one_success`)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Besoin",
+            "Construct Airflow"
+          ],
+          "rows": [
+            [
+              "Tâche Python légère",
+              "{{secret:`@task`}}"
+            ],
+            [
+              "Image Docker dédiée isolée",
+              "{{secret:`DockerOperator` / `KubernetesPodOperator`}}"
+            ],
+            [
+              "Parallélisme dynamique (`N` fichiers)",
+              "{{secret:`.partial(...).expand(...)`}}"
+            ],
+            [
+              "Rangé en bloc repliable dans l'UI",
+              "{{secret:`TaskGroup` / `@task_group`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`all_success` après branchement (propage `skipped`) ≠ `none_failed_min_one_success`.",
+          "`.expand(a=L1, b=L2)` (produit cartésien `len(L1) × len(L2)`) ≠ `.expand_kwargs(list_of_dicts)` (appariement 1 à 1)."
+        ],
+        "professional_expectations": "Concevoir des DAGs modulaires, lisibles, dynamiques et sans abus de `XCom`."
+      },
+      "memo": {
+        "title": "Mémento TaskFlow, Trigger Rules & XCom",
+        "usage_note": "Syntaxe moderne Airflow 2.x / 3.x.",
+        "formulas_or_rules": [
+          "Dépendances classiques : t1 >> [t2, t3] >> t4",
+          "Dépendances dynamiques : task.partial(const='x').expand(item=items)",
+          "Chemin critique = somme des durées sur la branche la plus longue"
+        ],
+        "procedures_checklists": [
+          "Checklist code DAG : [1] Zéro `DataFrame` dans `XCom` ? → [2] `trigger_rule` adaptée après `@task.branch` ? → [3] Tâches atomiques & idempotentes ? → [4] `tags=[...]` et `dag_id` explicites ?"
+        ],
+        "thresholds_deadlines": [
+          "`max_map_length` plafonne par défaut `.expand()` à **`1 024`** instances mappées par tâche."
+        ],
+        "decision_table": {
+          "headers": [
+            "Taille de la donnée entre 2 tâches",
+            "Canal"
+          ],
+          "rows": [
+            [
+              "< quelques Ko (URI, int, dict config)",
+              "`XCom`"
+            ],
+            [
+              "Mo / Go (table, export, JSON API)",
+              "Parquet sur S3 / GCS / volume + URI dans `XCom`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de7-c02-guided",
+          "title": "Exercice guidé — Appeler `.expand_kwargs()` au lieu du produit cartésien",
+          "enonce": "Vous avez 3 paires exactes `[{'src': 'orders', 'pk': 'order_id'}, {'src': 'clients', 'pk': 'client_id'}, {'src': 'skus', 'pk': 'sku'}]`. Pourquoi `ingest.expand(src=..., pk=...)` ferait-il une erreur (combien de tâches ?), et quelle méthode utiliser ?",
+          "hints": [
+            "Indice 1 : `3 × 3 = 9` combinaisons absurdes (ex. `orders` avec `pk='sku'`)."
+          ],
+          "expected_method": "Remplacer `.expand()` par `.expand_kwargs()`.",
+          "detailed_correction": "`.expand()` sur 2 listes de taille 3 lancerait **`9` tâches** (produit cartésien dont 6 paires fausses !). Utiliser **`ingest.expand_kwargs(configs)`**, qui lance exactement les **`3` tâches** attendues."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de7-c02-auto",
+          "title": "Exercice autonome — Diagnostiquer une tâche `join` restée rose (`skipped`)",
+          "enonce": "Dans l'UI Airflow, `branch` choisit `weekday_job` (vert) et saute `weekend_job` (rose `skipped`). Pourtant `send_slack_ok` (reliée aux deux) est aussi rose `skipped`. Comment corriger en 1 argument ?",
+          "detailed_correction": "Ajouter **`trigger_rule='none_failed_min_one_success'`** sur `send_slack_ok`."
+        },
+        "off_app_tp": {
+          "slug": "tp-de7-c02-dag-taskflow",
+          "title": "TP Hors-Appli — Déployer `novashop_stores_sync` dans votre Airflow local",
+          "tools_required": [
+            "Apache Airflow (Docker Compose)"
+          ],
+          "dataset_filename": "novashop_stores_sync.py",
+          "business_brief": "Déposez le DAG `TaskFlow API` avec `.expand()` sur 4 magasins, ajoutez un `@task.branch` vérifiant si `total > 0`, faites converger sur `done` (`none_failed_min_one_success`) et inspectez dans l'UI la vue *Grid*, les 4 *Mapped Tasks* et le contenu JSON de `XCom`.",
+          "deliverables": [
+            "1. `dags/novashop_stores_sync.py` vert dans l'interface Airflow."
+          ],
+          "audit_checklist": [
+            "Dans *Admin > XComs*, chaque entrée ne contient qu'un léger JSON (URI + compteur)."
+          ],
+          "solution_code": "docker compose exec airflow-scheduler airflow dags test novashop_stores_sync 2026-12-12",
+          "storytelling_restitution": "`airflow dags test` permet de tester localement un *DagRun* complet en CLI dès le développement."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-orchestration-airflow-c03",
+      "code": "Chapitre 3",
+      "title": "Planification, *data intervals*, variables Jinja (`ds`), `catchup`, *backfills* & *Data-Aware Scheduling*",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Apache Airflow (DAG Runs & Data Intervals, Templates Reference, Catchup & Backfill, Data-aware scheduling / Datasets & Assets).",
+      "introduction": {
+        "position_dans_module": "Module Orchestration Apache Airflow / Chapitre 3 — Le concept d'Airflow qui déroute le plus les nouveaux arrivants est la **date logique (*data interval*)** : un DAG quotidien (`@daily`) qui couvre le **11 décembre** ne démarre qu'à **minuit le 12 décembre**. Bien le comprendre garantit des *backfills* exacts sans décalage d'un jour.",
+        "objectives": [
+          "Maîtriser la notion de ***data interval*** (`data_interval_start`, `data_interval_end`, exécution en *fin* d'intervalle) et le fuseau **UTC**.",
+          "Injecter dynamiquement la fenêtre de date dans les opérateurs via les **macros Jinja** (`ds`, `data_interval_start`, `data_interval_end`).",
+          "Configurer **`catchup=False`**, **`max_active_runs`** et piloter un ***backfill*** historique contrôlé.",
+          "Découvrir le ***Data-Aware Scheduling*** (`Dataset` / `Asset`) pour déclencher un DAG aval dès que le DAG amont produit sa table."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : `TaskFlow API` et opérateurs.",
+          "Module `DE6` : Idempotence paramétrée par date."
+        ],
+        "utilite_pratique_et_metier": "Oublier **`catchup=False`** (sa valeur par défaut en Airflow 2.x est **`True`** !) en mettant en production un DAG avec `start_date=datetime(2024, 1, 1)` déclenche aussitôt **plus de 700 exécutions simultanées** qui saturent vos APIs et PostgreSQL ! *(Note : Airflow 3.0 a basculé le défaut à `False`, mais l'écrire explicitement reste la bonne pratique.)*",
+        "plan": [
+          "1. *Data interval* (`start` / `end`) et pourquoi un run `@daily` démarre le lendemain",
+          "2. *Templating* Jinja (`ds`, `params`) et gestion du fuseau horaire UTC",
+          "3. `catchup`, `max_active_runs`, *backfills* & *Data-Aware Scheduling* (`Dataset`/`Asset`)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "data-interval-logical-date",
+          "term": "*Data interval* (`data_interval_start` / `data_interval_end`)",
+          "en": "Airflow Data Interval & Logical Date",
+          "simple_definition": "Pour traiter la journée **complète** du 11 décembre (`00:00 → 23:59:59`), Airflow attend que le 11 décembre soit **terminé** : il lance le job le **12 décembre à 00:00 UTC**, avec une **date logique (`ds`) = `'2026-12-11'`**.",
+          "technical_definition": "Chaque *DagRun* planifié traite l'intervalle **semi-ouvert `[data_interval_start ; data_interval_end[`**. Le run est déclenché à `data_interval_end`. `logical_date` (anciennement `execution_date`) égale `data_interval_start` pour les runs planifiés. Toujours filtrer vos requêtes avec **`WHERE updated_at >= data_interval_start AND updated_at < data_interval_end`** (jamais `BETWEEN`, qui compterait minuit deux fois !).",
+          "example": "Un DAG `schedule='0 0 * * *'` (`@daily`) qui se déclenche le **12/12/2026 à 00:00 UTC** a `data_interval_start = 2026-12-11T00:00:00Z`, `data_interval_end = 2026-12-12T00:00:00Z` et `ds = '2026-12-11'`.",
+          "confusion_a_eviter": "Croire qu'Airflow a « 1 jour de retard » en voyant `2026-12-11` tourner le matin du 12 décembre : c'est son fonctionnement normal et voulu."
+        },
+        {
+          "slug": "templating-jinja-airflow",
+          "term": "*Templating* Jinja Airflow (`ds`, `template_fields`)",
+          "en": "Airflow Jinja Templating",
+          "simple_definition": "Airflow remplace automatiquement des variables comme **`ds`** (`'2026-12-11'`) juste avant d'exécuter l'opérateur, à condition que le paramètre soit déclaré *templatable* (`template_fields`).",
+          "technical_definition": "Variables courantes *(resserrer `{ {` en `{ {` dans un vrai DAG)* : **`{ { ds } }`** (`YYYY-MM-DD`), **`{ { ds_nodash } }`** (`YYYYMMDD`), **`{ { data_interval_start | ds } }`**, **`{ { data_interval_end | ds } }`**, **`{ { params.env } }`**, **`{ { var.value.ma_var } }`**. Dans un `BashOperator`, `bash_command` est templatable (ex. `python -m src.main --date { { ds } }`). Dans une `@task` TaskFlow, il suffit d'ajouter **`ds: str | None = None`** ou **`data_interval_start=None`** dans la signature Python (ou `get_current_context()`).",
+          "example": "`bash_command=\"dbt build --vars '{\\\"run_date\\\": \\\"{ { ds } }\\\"}'\"` injecte la date logique exacte lors du run comme lors d'un *backfill*.",
+          "confusion_a_eviter": "Piège célèbre du `BashOperator` : si `bash_command` se termine par **`.sh`** (ex. `'scripts/run.sh'`), Airflow tente de l'ouvrir comme un **template Jinja** et échoue avec `TemplateNotFound` → ajouter un **espace final** `'scripts/run.sh '` !"
+        },
+        {
+          "slug": "catchup-backfill-idempotence",
+          "term": "`catchup`, `max_active_runs` & *backfill*",
+          "en": "Catchup, `max_active_runs` & Backfilling",
+          "simple_definition": "`catchup=True` demande à Airflow de **rattraper automatiquement** tous les intervalles écoulés depuis `start_date`. Un ***backfill*** est un rattrapage volontaire lancé sur une plage précise (ex. 30 jours), bridé par **`max_active_runs`** pour ne pas surcharger la base.",
+          "technical_definition": "**Toujours déclarer `catchup=False` explicitement** (défaut `True` en Airflow 2.x, `False` en Airflow 3.0) sauf si le rattrapage auto est réellement souhaité. Utiliser **`start_date` fixe et statique** (ex. `datetime(2026, 1, 1)` — **jamais** `datetime.now()` qui empêche le Scheduler d'aligner les intervalles !). Pour rattraper `30` jours (`10 min`/jour) avec `max_active_runs=3` : **`(30 / 3) × 10 = 100 minutes`**. Commande CLI : `airflow dags backfill --start-date ... --end-date ... mon_dag` *(Airflow 3 expose aussi le backfill directement dans l'UI/API)*.",
+          "example": "Activer un DAG `@daily` avec `start_date` il y a `14` jours et `catchup=True` crée immédiatement **`14` *DagRuns***.",
+          "confusion_a_eviter": "Passer `start_date=datetime.now()` dans `@dag(...)` : à chaque *parsing* toutes les 30 s, la date de début recule dans le futur et le DAG ne démarre jamais !"
+        },
+        {
+          "slug": "datasets-data-aware-scheduling",
+          "term": "*Data-Aware Scheduling* (`Dataset` / `Asset`)",
+          "en": "Data-Aware Scheduling (Datasets / Assets)",
+          "simple_definition": "Au lieu de deviner que l'ingestion finira avant 06h00 et de lancer `dbt` à `06h30` « au petit bonheur la chance », le DAG `dbt` s'abonne à un **`Dataset` / `Asset`** et démarre **à la seconde exacte** où l'ingestion se termine avec succès.",
+          "technical_definition": "Introduit en Airflow 2.4 sous le nom **`Dataset`** et étendu/renommé **`Asset`** en **Airflow 3.0** (ex. `Asset('postgres://novashop/raw/orders')`). Le DAG producteur déclare `outlets=[RAW_ORDERS]` sur sa tâche de chargement ; le DAG consommateur déclare `schedule=[RAW_ORDERS]` (ou une combinaison logique `schedule=(RAW_ORDERS & RAW_CLIENTS)` : démarre dès que les **deux** tables ont été rafraîchies !). Découple proprement des équipes indépendantes.",
+          "example": "`dag_ingest_orders` (toutes les heures) publie `RAW_ORDERS` → `dag_dbt_marts` (`schedule=[RAW_ORDERS]`) se déclenche aussitôt, zéro minute perdue et zéro run lancé sur des données périmées.",
+          "confusion_a_eviter": "Un `Dataset`/`Asset` Airflow est une **notification logique** émise lorsque la tâche productrice passe `success` : Airflow ne scanne pas magiquement PostgreSQL si quelqu'un y écrit en dehors d'Airflow."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-orchestration-airflow-c03",
+        "title": "Quiz technique — Data Intervals, Catchup & Backfills",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de7-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Date logique ds d'un DAG @daily",
+            "prompt": "Un DAG configuré avec `schedule='0 0 * * *'` (`@daily`, UTC) se lance automatiquement le **12 décembre 2026 à 00:00 UTC**. Quelle est la valeur de la variable **`ds`** (`data_interval_start`) pour ce run ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`'2026-12-11'`** (il traite l'intervalle complet `[2026-12-11 00:00 ; 2026-12-12 00:00[` qui vient juste de se clôturer)"
+              },
+              {
+                "key": "B",
+                "label": "`'2026-12-13'`"
+              },
+              {
+                "key": "C",
+                "label": "`'2026-01-01'`"
+              },
+              {
+                "key": "D",
+                "label": "`None`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Airflow déclenche toujours un intervalle planifié à sa borne de **fin** (`data_interval_end`), afin que 100 % des données de la période soient disponibles.",
+            "distractor_explanations": {
+              "B": "Le 13 décembre n'a pas encore commencé.",
+              "C": "C'est généralement le `start_date`, pas le `ds` du run.",
+              "D": "Toujours renseigné pour un *DagRun*."
+            }
+          },
+          {
+            "slug": "q-de7-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre de runs avec catchup=True",
+            "prompt": "Vous déployez et activez un nouveau DAG `@daily` avec **`catchup=True`** dont la `start_date` remonte exactement à **`14` intervalles complets** dans le passé. Combien de **`DagRuns`** Airflow planifie-t-il automatiquement ?",
+            "formula_config": {
+              "formula": "14",
+              "variables": {},
+              "unit": "DagRuns",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 14,
+            "explanation_correct": "`14` *DagRuns* (1 par intervalle journalier écoulé) — d'où l'importance de fixer explicitement `catchup=False` lorsqu'on ne veut pas ce rattrapage automatique."
+          },
+          {
+            "slug": "q-de7-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Durée d'un backfill bridé par max_active_runs",
+            "prompt": "Vous lancez un *backfill* de **`30` jours** (chaque journée dure exactement **`10 minutes`**) sur un DAG bridé à **`max_active_runs = 3`**. Quelle est la **durée totale** du *backfill* (en minutes) ?",
+            "formula_config": {
+              "formula": "(30 / 3) * 10",
+              "variables": {},
+              "unit": "min",
+              "tolerance": 0.1,
+              "decimals": 0
+            },
+            "answer": 100,
+            "explanation_correct": "`10` vagues de `3` jours en parallèle × `10 min` = **`100 minutes`** (`1h40`)."
+          },
+          {
+            "slug": "q-de7-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi ne jamais écrire start_date=datetime.now()",
+            "prompt": "Pourquoi ne faut-il **jamais** écrire `start_date=datetime.now()` (valeur dynamique) dans la définition d'un DAG ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`start_date` change à chaque cycle de *parsing* (toutes les 30 s) : le Scheduler ne peut plus fixer un intervalle complet et le DAG **ne se planifie jamais correctement**"
+              },
+              {
+                "key": "B",
+                "label": "Cela supprime la table `xcom`"
+              },
+              {
+                "key": "C",
+                "label": "Python interdit `datetime.now()` dans les décorateurs"
+              },
+              {
+                "key": "D",
+                "label": "Cela double la taille des images Docker"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toujours fixer une **date statique** (ex. `datetime(2026, 1, 1, tzinfo=timezone.utc)`).",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Python l'accepte hélas sans erreur de syntaxe.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de7-c03-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Piège BashOperator se terminant par .sh",
+            "prompt": "`BashOperator(task_id='run', bash_command='/opt/scripts/etl.sh')` échoue avec **`jinja2.exceptions.TemplateNotFound: /opt/scripts/etl.sh`**. Quelle astuce officielle résout l'erreur ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Ajouter un **espace final** : `bash_command='/opt/scripts/etl.sh '` (ou préfixer `bash /opt/scripts/etl.sh `)"
+              },
+              {
+                "key": "B",
+                "label": "Renommer le script en `.exe`"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer Jinja d'Airflow"
+              },
+              {
+                "key": "D",
+                "label": "Passer `catchup=True`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Par convention (`template_ext = ('.sh', '.bash')`), si la chaîne finit exactement par `.sh`, Airflow la traite comme un chemin de template relatif au DAG ; l'espace final (ou un argument `--date { { ds } }`) l'exécute comme commande shell.",
+            "distractor_explanations": {
+              "B": "Non pertinent sous Linux.",
+              "C": "Casserait Airflow.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de7-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Data-Aware Scheduling (Dataset / Asset)",
+            "prompt": "Au lieu de planifier `dag_dbt` arbitrairement à `06h30` en espérant que `dag_ingest` (lancé à `06h00`) aura fini, quelle fonctionnalité Airflow déclenche `dag_dbt` **dès que `dag_ingest` réussit** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le ***Data-Aware Scheduling*** (`outlets=[RAW_ORDERS]` côté producteur, `schedule=[RAW_ORDERS]` côté consommateur — `Dataset` en 2.x / `Asset` en 3.x)"
+              },
+              {
+                "key": "B",
+                "label": "Ajouter `time.sleep(1800)` en *top-level*"
+              },
+              {
+                "key": "C",
+                "label": "Mettre `schedule=None` sans aucun déclencheur"
+              },
+              {
+                "key": "D",
+                "label": "Doubler la RAM de Redis"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Plus rapide quand l'ingestion finit en 4 min, et plus sûr quand elle prend 45 min (aucun run prématuré !).",
+            "distractor_explanations": {
+              "B": "Bloque catastrophiquement le *DAG parsing*.",
+              "C": "Le DAG ne tournerait que sur déclenchement manuel.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de7-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Borne semi-ouverte sur data_interval",
+            "prompt": "Quelle clause `WHERE` évite de compter **deux fois** une commande horodatée exactement à `00:00:00` entre deux *DagRuns* consécutifs ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`WHERE updated_at >= '{ { data_interval_start } }' AND updated_at < '{ { data_interval_end } }'`"
+              },
+              {
+                "key": "B",
+                "label": "`WHERE updated_at BETWEEN '{ { data_interval_start } }' AND '{ { data_interval_end } }'`"
+              },
+              {
+                "key": "C",
+                "label": "`WHERE updated_at = NOW()`"
+              },
+              {
+                "key": "D",
+                "label": "Aucune clause `WHERE`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'intervalle semi-ouvert **`[start ; end[`** partitionne la ligne du temps sans aucun chevauchement ni trou.",
+            "distractor_explanations": {
+              "B": "`BETWEEN` inclut la borne supérieure (`00:00:00`), qui sera aussi la borne inférieure du run suivant.",
+              "C": "Non déterministe et rate toute la journée.",
+              "D": "Relirait toute la table."
+            }
+          },
+          {
+            "slug": "q-de7-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Préférer UTC pour planifier les DAGs",
+            "prompt": "Vrai ou Faux : Stockage et planification interne en **UTC** évitent les bugs liés aux passages heure d'hiver / heure d'été (journées de 23 h et 25 h en `Europe/Paris`), et l'on ne convertit en heure locale que lorsque le métier exige strictement une heure légale fixe (ex. 07h00 Paris via `pendulum`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "UTC est monotone (aucun saut DST d'une heure). Si un rapport doit partir exactement à 07h00 heure de Paris été comme hiver, utiliser un `start_date` *timezone-aware* `pendulum.datetime(2026, 1, 1, tz='Europe/Paris')`.",
+            "distractor_explanations": {
+              "faux": "Les bugs de changement d'heure (dernier dimanche de mars/octobre) sont un grand classique des jobs à 02h30."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Comprendre le *data interval* (`start` / `end`) et `ds`",
+            "level": "Fondamentaux — Temps logique",
+            "explanation": "C'est la règle qui rend Airflow si fiable pour les rattrapages : chaque *DagRun* représente une **{{terme:data-interval-logical-date|tranche de temps semi-ouverte `[data_interval_start ; data_interval_end[`}}** exécutée à sa borne de **fin**. Injectez ces bornes via **{{terme:templating-jinja-airflow|le *templating* Jinja (`ds`)}}** au lieu de `date.today()` : votre DAG devient immédiatement rejouable sur n'importe quel jour de 2024 à l'identique ! *(Rappel : resserrer `{ {` en `{ {` dans un vrai fichier DAG.)*",
+            "code_block": {
+              "language": "python",
+              "caption": "Extraction quotidienne fenêtrée par data_interval + sortie Asset/Dataset",
+              "code": "from datetime import datetime, timezone\nfrom airflow.decorators import dag, task\nfrom airflow.operators.bash import BashOperator\n\n@dag(\n    dag_id=\"novashop_daily_orders\",\n    start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),\n    schedule=\"0 2 * * *\",   # tourne chaque jour à 02:00 UTC pour la veille\n    catchup=False,          # toujours explicite !\n    max_active_runs=1,      # évite 2 journées concurrentes sur la même table\n    tags=[\"novashop\", \"daily\"],\n)\ndef novashop_daily_orders():\n    extract = BashOperator(\n        task_id=\"extract_orders\",\n        bash_command=(\n            \"python -m src.main \"\n            \"--start { { data_interval_start.isoformat() } } \"\n            \"--end { { data_interval_end.isoformat() } } \"\n        ),\n    )\n\n    @task\n    def verify_window(ds: str | None = None) -> None:\n        print(f\"Fenêtre validée pour la date logique : {ds}\")\n\n    extract >> verify_window()\n\nnovashop_daily_orders()"
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `catchup`, `max_active_runs` & *backfills* maîtrisés",
+            "level": "Exploitation — Rattrapages",
+            "explanation": "Combinez **{{terme:catchup-backfill-idempotence|`catchup=False` (explicite) + `start_date` statique + `max_active_runs`}}** (ex. `1` si les runs écrivent séquentiellement, ou `2–3` pour accélérer un *backfill* sans étouffer la base source). Avant de lancer un *backfill* sur 6 mois, testez d'abord sur **2 jours** pour vérifier idempotence, durée et absence de duplication.",
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Remplacer les décalages *cron* arbitraires par `Dataset` / `Asset`",
+            "level": "Moderne — Événementiel",
+            "explanation": "Avec le **{{terme:datasets-data-aware-scheduling|*Data-Aware Scheduling* (`Dataset` en Airflow 2.4+, renommé `Asset` en Airflow 3.0)}}**, vous reliez vos DAGs producteurs et consommateurs par **la donnée produite** (`outlets=[RAW_ORDERS]` → `schedule=(RAW_ORDERS & RAW_CLIENTS)`) plutôt que d'empiler des horaires `cron` fragiles (`02h00`, `02h45`, `03h30`).",
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Un *DagRun* planifié couvre l'intervalle semi-ouvert {{secret:`[data_interval_start ; data_interval_end[`}} et démarre à la **fin** de l'intervalle (run du 12/12 à 00h00 → `ds = '2026-12-11'`).",
+          "Toujours injecter la date via {{secret:Jinja (`ds`, `data_interval_start`)}} et jamais `date.today()` en dur.",
+          "Déclarer une {{secret:`start_date` statique}} (jamais `datetime.now()`), {{secret:`catchup=False`}} explicite et `max_active_runs` adapté.",
+          "Ajouter un **espace final** après un `.sh` dans `BashOperator` pour éviter `TemplateNotFound`.",
+          "Le {{secret:*Data-Aware Scheduling* (`Dataset` / `Asset`)}} déclenche un DAG aval dès que ses tables amont sont mises à jour."
+        ],
+        "rules_to_remember": [
+          "En `WHERE`, toujours utiliser `>= data_interval_start AND < data_interval_end` (jamais `BETWEEN`).",
+          "Préférer **UTC** par défaut (utiliser `pendulum` avec `Europe/Paris` uniquement si une heure légale locale fixe est exigée)."
+        ],
+        "method_steps": [
+          "1. Fixer `start_date` statique UTC, `catchup=False` et `max_active_runs`.",
+          "2. Paramétrer extraction et SQL sur `[data_interval_start ; data_interval_end[`.",
+          "3. Découpler ingestion et transformation entre DAGs distincts via `Dataset` / `Asset`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Macro Jinja Airflow",
+            "Exemple (run du 12/12/2026 `@daily`)"
+          ],
+          "rows": [
+            [
+              "`ds`",
+              "{{secret:`'2026-12-11'`}}"
+            ],
+            [
+              "`ds_nodash`",
+              "{{secret:`'20261211'`}}"
+            ],
+            [
+              "`data_interval_start`",
+              "{{secret:`2026-12-11T00:00:00+00:00`}}"
+            ],
+            [
+              "`data_interval_end`",
+              "{{secret:`2026-12-12T00:00:00+00:00`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`ds` (date logique de *début* de la période traitée) ≠ date réelle du mur au moment de l'exécution (`data_interval_end`).",
+          "Airflow 2.x défaut `catchup=True` ≠ Airflow 3.0 défaut `catchup=False` → **toujours l'écrire explicitement**."
+        ],
+        "professional_expectations": "Écrire des DAGs sans décalage temporel, rejouables proprement en *backfill* et découplés via *Data-Aware Scheduling*."
+      },
+      "memo": {
+        "title": "Mémento Planification & Backfills Airflow",
+        "usage_note": "Presets cron & commandes CLI utiles.",
+        "formulas_or_rules": [
+          "Presets : @once | @hourly | @daily (0 0 * * *) | @weekly | @monthly | None (manuel)",
+          "Durée backfill = ceil(Nb_runs / max_active_runs) × Durée_1_run",
+          "CLI Airflow 2 : airflow dags backfill -s 2026-11-01 -e 2026-11-30 my_dag"
+        ],
+        "procedures_checklists": [
+          "Avant un gros backfill : [1] Confirmer l'idempotence → [2] Tester sur 2 jours → [3] Vérifier `max_active_runs` et la charge base source → [4] Couper temporairement les alertes non critiques si besoin."
+        ],
+        "thresholds_deadlines": [
+          "Lors d'un changement d'heure `Europe/Paris` (fin mars), `02h30` n'existe pas — planifier les jobs critiques en `UTC` élimine ce cas limite."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin de déclenchement",
+            "Paramètre `schedule`"
+          ],
+          "rows": [
+            [
+              "Tous les matins à 05h00 UTC",
+              "`schedule='0 5 * * *'`"
+            ],
+            [
+              "Dès que `RAW_ORDERS` et `RAW_CLIENTS` sont prêts",
+              "`schedule=(RAW_ORDERS & RAW_CLIENTS)`"
+            ],
+            [
+              "Uniquement à la demande (maintenance / migration)",
+              "`schedule=None`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de7-c03-guided",
+          "title": "Exercice guidé — Donner `data_interval_start` et `end` d'un DAG mensuel",
+          "enonce": "Un DAG facturation a `schedule='@monthly'` (`0 0 1 * *`, UTC). Quand se lance le run qui facture le **mois de novembre 2026** ? Quelles sont `ds`, `data_interval_start` et `data_interval_end` ?",
+          "hints": [
+            "Indice 1 : Novembre compte 30 jours et se termine le 1er décembre à 00:00 UTC."
+          ],
+          "expected_method": "Borne début inclus, borne fin exclue = date de lancement.",
+          "detailed_correction": "- **Lancement effectif :** `2026-12-01 00:00 UTC`.\n- **`data_interval_start` :** `2026-11-01T00:00:00+00:00` (`ds = '2026-11-01'`).\n- **`data_interval_end` :** `2026-12-01T00:00:00+00:00`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de7-c03-auto",
+          "title": "Exercice autonome — Corriger un DAG qui ne s'exécute jamais",
+          "enonce": "Repérez les 2 erreurs dans `@dag(dag_id='x', start_date=datetime.now(), schedule='@daily')` (Airflow 2.x).",
+          "detailed_correction": "1. **`start_date=datetime.now()`** dynamique (remplacer par une date UTC fixe ex. `datetime(2026, 12, 1, tzinfo=timezone.utc)`). 2. **`catchup=False`** manquant (expliciter pour éviter un déluge de runs rétroactifs si on recule `start_date`)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de7-c03-backfill-asset",
+          "title": "TP Hors-Appli — Chaîner 2 DAGs via `Dataset`/`Asset` + tester un *backfill* 3 jours",
+          "tools_required": [
+            "Apache Airflow (Docker Compose)"
+          ],
+          "dataset_filename": "dag_producer_consumer.py",
+          "business_brief": "Créez `dag_ingest_demo` (publiant `RAW_ORDERS`) et `dag_transform_demo` (`schedule=[RAW_ORDERS]`). Déclenchez `dag_ingest_demo` manuellement et observez le déclenchement automatique du second DAG dans l'onglet *Datasets/Assets*, puis exécutez un rattrapage de 3 jours sur `dag_ingest_demo` (`max_active_runs=1`).",
+          "deliverables": [
+            "1. Deux fichiers DAG propres dans `dags/` et preuve du déclenchement en cascade."
+          ],
+          "audit_checklist": [
+            "Les logs affichent bien 3 valeurs distinctes de `ds` lors du rattrapage."
+          ],
+          "solution_code": "from airflow.datasets import Dataset  # Airflow 2.x (airflow.sdk.Asset en Airflow 3.x)\nRAW_ORDERS = Dataset('postgres://novashop/raw/orders')",
+          "storytelling_restitution": "Ce découplage producteur/consommateur reflète l'architecture standard des équipes Data modernes composées de plusieurs squads."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-orchestration-airflow-c04",
+      "code": "Chapitre 4",
+      "title": "Fiabilité en production : `Sensors` (`poke` / `reschedule` / *deferrable*), retries, `Pools`, secrets & alerting",
+      "order": 4,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Apache Airflow (Sensors, Deferrable Operators, Pools, Connections & Secrets Backends, Callbacks).",
+      "introduction": {
+        "position_dans_module": "Module Orchestration Apache Airflow / Chapitre 4 — Un DAG qui passe au vert sur votre PC peut paralyser tout un cluster en production si 8 *Sensors* attendent un fichier en mode `poke` (interblocage / *sensor deadlock*) ou si 15 tâches attaquent PostgreSQL en même temps. Blinder vos DAGs pour la production.",
+        "objectives": [
+          "Comparer les 3 modes de **`Sensors`** (**`poke`**, **`reschedule`**, **`deferrable=True`**) et prévenir le *sensor deadlock* (toujours fixer `timeout` et `soft_fail`).",
+          "Paramétrer finement **`retries`**, **`retry_delay`**, **`retry_exponential_backoff`**, **`execution_timeout`** et **`on_failure_callback`** (alerting Slack/Teams/e-mail).",
+          "Protéger les bases et APIs fragiles avec les **`Pools`**, `max_active_tasks` et `priority_weight`.",
+          "Gérer proprement **`Connections`**, **`Variables`** et l'intégration d'un **Secrets Backend** externe."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 3 : Triggerer, Executors, `data_interval` et Jinja."
+        ],
+        "utilite_pratique_et_metier": "Bloquer 6 slots sur 8 en mode `poke` à attendre un fichier FTP qui a 4 heures de retard immobilise **75 %** de votre plateforme à ne rien faire (`time.sleep`). Passer en `mode='reschedule'` (ou `deferrable=True`) résout le problème en 1 ligne.",
+        "plan": [
+          "1. `Sensors` : `poke` vs `reschedule` vs `deferrable=True` (éviter le *deadlock*)",
+          "2. Résilience & alerting : `default_args`, *backoff*, timeouts et callbacks",
+          "3. Protection des ressources (`Pools`, concurrence) & gestion des secrets"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "airflow-sensors-modes",
+          "term": "`Sensors` : `poke` vs `reschedule` vs *deferrable*",
+          "en": "Sensor Modes (`poke`, `reschedule`, `deferrable`)",
+          "simple_definition": "Un **Sensor** est une tâche qui **attend une condition externe** (arrivée d'un fichier S3/SFTP, fin d'une requête BigQuery). **`poke`** garde son siège occupé pendant toute l'attente ; **`reschedule`** libère le siège entre 2 vérifications ; **`deferrable`** confie la veille au `Triggerer` asynchrone.",
+          "technical_definition": "**`mode='poke'` *(défaut)* :** conserve le **slot worker occupé** entre chaque `poke_interval` (acceptable uniquement pour des attentes très courtes, ex. < 2–5 min ; sinon risque de ***sensor deadlock*** où tous les slots attendent des fichiers générés par d'autres tâches coincées en file !). **`mode='reschedule'` :** passe en état `up_for_reschedule` et **libère le slot worker** entre chaque check (ex. toutes les 5 min). **`deferrable=True` :** suspend la tâche sur le **`Triggerer` (`asyncio`)** — coût CPU/RAM minimal, scalable à des milliers d'attentes simultanées. **Toujours fixer `timeout`** (ex. `timeout=60*60*2` = 2 h ; défaut historique = **7 jours** !).",
+          "example": "Si `6` sensors `poke` tournent sur un cluster de `8` slots, **`6 / 8 = 75,0 %`** de la capacité est gaspillée à dormir.",
+          "confusion_a_eviter": "Oublier `timeout=` sur un `FileSensor` : le défaut de `60 * 60 * 24 * 7` (7 jours !) laisse des dizaines de sensors zombies empilés toute la semaine si un fournisseur cesse d'envoyer son fichier."
+        },
+        {
+          "slug": "retries-timeouts-callbacks",
+          "term": "`retries`, *backoff*, `execution_timeout` & *callbacks*",
+          "en": "Retries, Exponential Backoff, Timeouts & Callbacks",
+          "simple_definition": "Paramètres définis dans `default_args` pour qu'Airflow réessaie automatiquement une panne passagère, tue une tâche figée (`execution_timeout`) et prévienne l'équipe sur Slack/Teams en cas d'échec final (`on_failure_callback`).",
+          "technical_definition": "`retries=3`, `retry_delay=timedelta(minutes=5)`, `retry_exponential_backoff=True`, `max_retry_delay=timedelta(minutes=30)` → attentes `5 + 10 + 20 =` **`35 minutes`** avant échec définitif. `execution_timeout=timedelta(minutes=45)` coupe une tâche bloquée sur un verrou SQL (alors que `dagrun_timeout` borne le *DagRun* entier). `on_failure_callback` (et `on_retry_callback`, `on_success_callback`) appelle une fonction Python recevant le `context` (DAG, tâche, `ds`, lien direct vers les logs `ti.log_url`) pour poster une alerte actionable.",
+          "example": "Une bonne alerte Slack inclut : **environnement (`PROD`)**, `dag_id`, `task_id`, `ds`, lien direct vers les logs et lien vers le *runbook* de reprise.",
+          "confusion_a_eviter": "Activer `on_retry_callback` sur un canal `#alerts-critical` : les alertes bruyantes pour des micro-coupures résolues seules au 2e essai créent de la **fatigue d'alerte** (*alert fatigue*). Alerter sur **`on_failure_callback`** (échec définitif)."
+        },
+        {
+          "slug": "pools-concurrency-limits",
+          "term": "`Pools`, `max_active_tasks` & `priority_weight`",
+          "en": "Airflow Pools & Concurrency Controls",
+          "simple_definition": "Un **`Pool`** est un compteur partagé **entre tous les DAGs** (ex. `pool='erp_api'` = `2` slots) garantissant que jamais plus de 2 tâches simultanées — même issues de DAGs différents — ne frappent votre API ou base fragile.",
+          "technical_definition": "Hiérarchie des verrous de concurrence : (1) **`parallelism`** (plafond global de toute l'instance Airflow), (2) **`max_active_runs`** (runs simultanés d'un même DAG), (3) **`max_active_tasks`** (tâches simultanées d'un même DAG), (4) **`Pool`** (plafond transversal par ressource externe : `erp_db`, `stripe_api`, `gpu_pool`), (5) **`priority_weight`** (ordre de passage en tête de file quand le pool est plein — utile pour prioriser le DAG Finance `08h00` devant une étude ad-hoc).",
+          "example": "Assigner `pool='novashop_postgres'` (`slots=4`) à toutes les tâches lourdes SQL empêche 15 DAGs de 06h00 de saturer les connexions PostgreSQL.",
+          "confusion_a_eviter": "Croire que `max_active_tasks=2` sur `dag_A` empêche `dag_B`, `dag_C` et `dag_D` de frapper simultanément la même API : seul un **`Pool` partagé** protège la ressource à travers *tous* les DAGs."
+        },
+        {
+          "slug": "connections-variables-secrets",
+          "term": "`Connections`, `Variables` & *Secrets Backends*",
+          "en": "Connections, Variables & Secrets Backends",
+          "simple_definition": "Les **`Connections`** stockent les accès externes (`host`, `login`, `password`, `port`) chiffrés dans la Metadata DB (clé **Fernet**) ; les **`Variables`** stockent la configuration non sensible. En entreprise, on les externalise dans un **Secrets Backend** (Vault, AWS Secrets Manager, GCP Secret Manager).",
+          "technical_definition": "Airflow résout un identifiant dans l'ordre : (1) **Secrets Backend** externe configuré → (2) **variables d'environnement** (`AIRFLOW_CONN_<CONN_ID>` / `AIRFLOW_VAR_<KEY>`, très pratique en Docker/CI, **zéro requête Metadata DB !**) → (3) **Metadata DB** (chiffrée via `AIRFLOW__CORE__FERNET_KEY`). Les clés contenant `password`, `secret`, `token`, `api_key` sont automatiquement masquées (`***`) dans les logs Airflow.",
+          "example": "`AIRFLOW_CONN_NOVASHOP_DWH=postgresql://user:pass@dwh-db:5432/novashop` injecte la connexion directement sans clic manuel dans l'UI.",
+          "confusion_a_eviter": "Laisser `AIRFLOW__CORE__FERNET_KEY` vide ou la perdre sans sauvegarde : sans la clé Fernet, toutes les connexions chiffrées de la Metadata DB deviennent illisibles."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-orchestration-airflow-c04",
+        "title": "Quiz technique — Sensors, Pools, Retries & Secrets",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de7-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Saturation de slots worker par des Sensors en mode poke",
+            "prompt": "Un environnement Airflow possède **`8` slots worker**. **`6` `FileSensor`** en **`mode='poke'`** (défaut) attendent chacun un fichier fournisseur en retard. Quel **pourcentage** des slots est bloqué à attendre (`6 / 8 × 100`) ?",
+            "formula_config": {
+              "formula": "6 / 8 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 75.0,
+            "explanation_correct": "`6 / 8 × 100 = 75,0 %` immobilisés — passer en `mode='reschedule'` ou `deferrable=True` libère aussitôt les 6 slots."
+          },
+          {
+            "slug": "q-de7-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Temps cumulé d'attente de retries exponentiels",
+            "prompt": "Une tâche a `retries=3`, `retry_delay=5 min` et `retry_exponential_backoff=True` (pauses sans *jitter* : `5 min`, `10 min`, `20 min`). Quelle est la **durée totale cumulée d'attente** (en minutes) avant passage définitif en `failed` ?",
+            "formula_config": {
+              "formula": "5 + 10 + 20",
+              "variables": {},
+              "unit": "min",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 35,
+            "explanation_correct": "`5 + 10 + 20 = 35 minutes` (1 essai initial + 3 reprises = 4 tentatives au total)."
+          },
+          {
+            "slug": "q-de7-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choisir Pool pour limiter la concurrence inter-DAGs",
+            "prompt": "Vous avez **12 DAGs différents** qui interrogent tous la même API partenaire plafonnée à **2 appels simultanés**. Quel mécanisme Airflow applique cette limite **globalement à travers les 12 DAGs** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **`Pool`** (ex. `pool='partner_api'` avec `slots=2`) assigné aux tâches d'extraction des 12 DAGs"
+              },
+              {
+                "key": "B",
+                "label": "`max_active_runs=2` sur chaque DAG (qui autoriserait jusqu'à `12 × 2 = 24` appels !)"
+              },
+              {
+                "key": "C",
+                "label": "`catchup=False`"
+              },
+              {
+                "key": "D",
+                "label": "`trigger_rule='all_done'`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un `Pool` est le seul mécanisme transversal partagé entre plusieurs DAGs pour protéger une ressource externe.",
+            "distractor_explanations": {
+              "B": "Limite locale à *chaque* DAG individuellement.",
+              "C": "Contrôle uniquement le rattrapage historique.",
+              "D": "Contrôle le déclenchement selon les parents."
+            }
+          },
+          {
+            "slug": "q-de7-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Différence entre poke, reschedule et deferrable",
+            "prompt": "Quel mode de `Sensor` consomme le **moins de ressources** pour attendre 3 heures l'arrivée d'un fichier S3 sur un cluster hébergeant 200 attentes simultanées ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`deferrable=True`** (asynchrone sur le `Triggerer`), ou à défaut `mode='reschedule'` (libère le slot worker)"
+              },
+              {
+                "key": "B",
+                "label": "`mode='poke'` avec `poke_interval=1`"
+              },
+              {
+                "key": "C",
+                "label": "Une boucle `while True: time.sleep(1)` dans une `@task`"
+              },
+              {
+                "key": "D",
+                "label": "Mettre l'attente en *top-level* du fichier DAG"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un seul `Triggerer` `asyncio` gère aisément des centaines de tâches différées avec une empreinte mémoire minime.",
+            "distractor_explanations": {
+              "B": "Bloquerait 200 slots worker en permanence et spammerait l'API S3.",
+              "C": "Équivalent manuel du pire mode `poke`.",
+              "D": "Plante complètement le Scheduler."
+            }
+          },
+          {
+            "slug": "q-de7-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Risque d'omettre timeout sur un Sensor",
+            "prompt": "Si vous oubliez de préciser `timeout=` sur un `Sensor` Airflow, combien de temps attend-il **par défaut** avant d'échouer ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`7 jours`** (`604 800` secondes) — toujours fixer un `timeout` métier réaliste (ex. `2 heures`)"
+              },
+              {
+                "key": "B",
+                "label": "`30 secondes`"
+              },
+              {
+                "key": "C",
+                "label": "`5 minutes`"
+              },
+              {
+                "key": "D",
+                "label": "`0 seconde`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Ajouter aussi `soft_fail=True` si l'absence du fichier un jour férié doit passer la tâche en `skipped` plutôt qu'en `failed`.",
+            "distractor_explanations": {
+              "B": "Faux (ne pas confondre avec `poke_interval=60`).",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de7-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Injecter une Connection Airflow via variable d'environnement",
+            "prompt": "Dans Docker Compose, quelle variable d'environnement déclare automatiquement une connexion Airflow d'identifiant `novashop_dwh` **sans la créer manuellement dans l'UI** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`AIRFLOW_CONN_NOVASHOP_DWH=postgresql://...`"
+              },
+              {
+                "key": "B",
+                "label": "`MY_SECRET_PG=postgresql://...`"
+              },
+              {
+                "key": "C",
+                "label": "`DBT_CONN_X=postgresql://...`"
+              },
+              {
+                "key": "D",
+                "label": "`XCOM_NOVASHOP_DWH=postgresql://...`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Convention officielle : `AIRFLOW_CONN_<CONN_ID_EN_MAJUSCULES>` (et `AIRFLOW_VAR_<KEY>` pour les `Variables`) — lue sans toucher la Metadata DB.",
+            "distractor_explanations": {
+              "B": "Non reconnue automatiquement par les Hooks Airflow.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de7-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Éviter la fatigue d'alerte (alert fatigue)",
+            "prompt": "Sur un canal Slack d'astreinte `#data-alerts-prod`, quel *callback* brancher pour prévenir l'équipe **uniquement** lorsqu'une tâche a épuisé tous ses `retries` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`on_failure_callback`"
+              },
+              {
+                "key": "B",
+                "label": "`on_execute_callback`"
+              },
+              {
+                "key": "C",
+                "label": "`on_success_callback` sur les 500 tâches"
+              },
+              {
+                "key": "D",
+                "label": "`on_retry_callback`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Alerter uniquement sur ce qui demande une **action humaine** garde le canal crédible et réactif.",
+            "distractor_explanations": {
+              "B": "Enverrait un message au *démarrage* de chaque tâche.",
+              "C": "Noyade immédiate sous le bruit vert.",
+              "D": "Dérange l'équipe pour des micro-coupures résolues seules 5 min plus tard."
+            }
+          },
+          {
+            "slug": "q-de7-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Rôle de la clé Fernet dans Airflow",
+            "prompt": "Vrai ou Faux : La clé **Fernet** (`AIRFLOW__CORE__FERNET_KEY`) sert à **chiffrer** les mots de passe des `Connections` et des `Variables` sensibles stockés dans la Metadata DB d'Airflow.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Elle doit être générée aléatoirement, injectée de façon sécurisée (hors Git) et sauvegardée dans votre coffre-fort de secrets.",
+            "distractor_explanations": {
+              "faux": "Sans clé Fernet, les credentials stockés en base ne sont pas chiffrés."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Choisir le bon mode de `Sensor` (`poke` / `reschedule` / *deferrable*)",
+            "level": "Ressources — Anti-deadlock",
+            "explanation": "Dès qu'une attente dépasse quelques minutes, quittez le `mode='poke'` par défaut (**{{terme:airflow-sensors-modes|modes de `Sensors`}}**) et posez **toujours** un `timeout` explicite (et `soft_fail=True` si le fichier est optionnel) :",
+            "table": {
+              "title": "Comparatif des modes de `Sensor` Airflow",
+              "headers": [
+                "Mode",
+                "Slot worker occupé ?",
+                "Composant utilisé",
+                "Quand l'utiliser ?"
+              ],
+              "rows": [
+                [
+                  "`mode='poke'` *(défaut)*",
+                  "**Oui (en continu)**",
+                  "Worker",
+                  "Attente très courte (< 2–5 min)"
+                ],
+                [
+                  "`mode='reschedule'`",
+                  "Non (libéré entre checks)",
+                  "Worker (ponctuel)",
+                  "Attente longue (> 5 min), sensor standard"
+                ],
+                [
+                  "`deferrable=True`",
+                  "**Non**",
+                  "`Triggerer` (`asyncio`)",
+                  "Attentes nombreuses / cloud (recommandé)"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `default_args` de production : retries, timeouts, `Pools` & alerting",
+            "level": "Résilience — Gabarit prêt à l'emploi",
+            "explanation": "Assemblez **{{terme:retries-timeouts-callbacks|`retries`, *backoff*, `execution_timeout`, `on_failure_callback`}}** et **{{terme:pools-concurrency-limits|`pool`}}** directement dans un bloc propre réutilisable :",
+            "code_block": {
+              "language": "python",
+              "caption": "Patron default_args production + FileSensor en mode reschedule",
+              "code": "from datetime import datetime, timedelta, timezone\nfrom airflow.decorators import dag\nfrom airflow.sensors.filesystem import FileSensor\n\ndef notify_failure(context: dict) -> None:\n    ti = context[\"task_instance\"]\n    msg = (\n        f\"[PROD][FAIL] dag={ti.dag_id} task={ti.task_id} \"\n        f\"ds={context.get('ds')} logs={ti.log_url}\"\n    )\n    # Envoyer msg vers un webhook Slack / Teams (URL lue depuis env / Connection)\n    print(msg)\n\ndefault_args = {\n    \"owner\": \"data-platform\",\n    \"retries\": 3,\n    \"retry_delay\": timedelta(minutes=5),\n    \"retry_exponential_backoff\": True,\n    \"max_retry_delay\": timedelta(minutes=30),\n    \"execution_timeout\": timedelta(minutes=45),\n    \"on_failure_callback\": notify_failure,\n}\n\n@dag(\n    dag_id=\"novashop_partner_drop\",\n    start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),\n    schedule=\"0 4 * * *\",\n    catchup=False,\n    default_args=default_args,\n    dagrun_timeout=timedelta(hours=3),\n    tags=[\"novashop\", \"prod\"],\n)\ndef novashop_partner_drop():\n    wait_file = FileSensor(\n        task_id=\"wait_partner_csv\",\n        fs_conn_id=\"fs_partner_drop\",\n        filepath=\"orders_{ { ds } }.csv\",\n        mode=\"reschedule\",               # libère le slot worker entre 2 checks\n        poke_interval=300,               # vérifie toutes les 5 minutes\n        timeout=7200,                    # échoue au bout de 2 h (pas 7 jours !)\n        pool=\"partner_sftp\",             # protège le serveur SFTP inter-DAGs\n    )\n    return wait_file\n\nnovashop_partner_drop()"
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Sécuriser `Connections`, `Variables` & *Secrets Backends*",
+            "level": "Sécurité — Zéro secret en dur",
+            "explanation": "N'écrivez jamais un mot de passe ou un token webhook dans un DAG Python. Appuyez-vous sur **{{terme:connections-variables-secrets|`Connections`, `Variables` (`AIRFLOW_CONN_*` / clé Fernet) ou un *Secrets Backend* externe}}** (HashiCorp Vault, AWS Secrets Manager, GCP Secret Manager) pour bénéficier de la rotation centralisée et du contrôle d'accès.",
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c01"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "`Sensors` : quitter `poke` (bloque le slot → risque de *deadlock*) au profit de {{secret:`mode='reschedule'`}} ou {{secret:`deferrable=True`}} (`Triggerer`), et toujours fixer {{secret:`timeout`}} (défaut = **7 jours** !).",
+          "Configurer dans `default_args` : {{secret:`retries`}}, `retry_exponential_backoff=True`, {{secret:`execution_timeout`}} et {{secret:`on_failure_callback`}} (pas sur retry → éviter l'*alert fatigue*).",
+          "Protéger une ressource externe partagée **entre plusieurs DAGs** grâce à un {{secret:`Pool`}} (complété par `priority_weight`).",
+          "Déclarer les connexions via {{secret:`AIRFLOW_CONN_<ID>`}} (env), Metadata DB chiffrée (**clé Fernet**), ou **Secrets Backend** (Vault / AWS / GCP).",
+          "Une bonne alerte d'échec donne : `ENV`, `dag_id`, `task_id`, `ds`, lien direct `ti.log_url` et lien vers le *runbook*."
+        ],
+        "rules_to_remember": [
+          "`max_active_tasks` borne **1 DAG** ; un **`Pool`** borne **tous les DAGs** partageant une même ressource.",
+          "Ajouter `soft_fail=True` sur un `Sensor` si l'absence du fichier un jour non ouvré est normale (`skipped`)."
+        ],
+        "method_steps": [
+          "1. Standardiser un dictionnaire `default_args` commun (retries exponentiels, timeouts, callback Slack).",
+          "2. Créer un `Pool` par ressource critique (`postgres_dwh`, `partner_api`, `partner_sftp`).",
+          "3. Passer tout `Sensor` long en `reschedule` / `deferrable` avec `timeout` réaliste."
+        ],
+        "summary_table": {
+          "headers": [
+            "Limite Airflow",
+            "Portée"
+          ],
+          "rows": [
+            [
+              "`parallelism`",
+              "{{secret:Toute l'instance Airflow}}"
+            ],
+            [
+              "`Pool`",
+              "{{secret:Toutes les tâches assignées (inter-DAGs)}}"
+            ],
+            [
+              "`max_active_runs`",
+              "{{secret:*DagRuns* simultanés d'un même DAG}}"
+            ],
+            [
+              "`max_active_tasks`",
+              "{{secret:Tâches simultanées d'un même DAG}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`execution_timeout` (durée max d'**une tentative** de tâche) ≠ `dagrun_timeout` (durée max du ***DagRun* entier**).",
+          "`poke_interval` (fréquence de vérification, ex. 5 min) ≠ `timeout` (abandon définitif, ex. 2 h)."
+        ],
+        "professional_expectations": "Configurer un DAG de production résilient qui ne bloque ni les workers, ni les bases externes, et n'alerte l'équipe que sur des échecs actionnables."
+      },
+      "memo": {
+        "title": "Mémento Production Airflow — Sensors & Pools",
+        "usage_note": "Réglages réflexes avant passage en prod.",
+        "formulas_or_rules": [
+          "Connection via env : AIRFLOW_CONN_MON_ID='postgresql://user:pass@host:5432/db'",
+          "Variable via env   : AIRFLOW_VAR_MIN_AMOUNT='100'",
+          "Créer un Pool CLI  : airflow pools set postgres_dwh 4 'Protection DWH PostgreSQL'"
+        ],
+        "procedures_checklists": [
+          "Revue mise en prod DAG : [1] `catchup=False` explicite ? → [2] `retries` + `retry_exponential_backoff` ? → [3] `execution_timeout` + `dagrun_timeout` ? → [4] `on_failure_callback` branché ? → [5] `Sensor` en `reschedule`/`deferrable` + `timeout` ? → [6] `Pool` assigné sur les ressources fragiles ?"
+        ],
+        "thresholds_deadlines": [
+          "Générer une clé Fernet : `python -c \"from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())\"`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Attente externe prévue",
+            "Réglage `Sensor`"
+          ],
+          "rows": [
+            [
+              "30 secondes",
+              "`mode='poke', poke_interval=10, timeout=180`"
+            ],
+            [
+              "1 à 3 heures",
+              "`deferrable=True` (ou `mode='reschedule'`), `poke_interval=300, timeout=10800`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de7-c04-guided",
+          "title": "Exercice guidé — Compter les vérifications d'un `Sensor`",
+          "enonce": "Un `Sensor` a `poke_interval = 300` secondes (`5 min`) et `timeout = 3 600` secondes (`1 h`). Environ combien de vérifications par heure effectue-t-il si le fichier n'arrive jamais ?",
+          "hints": [
+            "Indice 1 : `60 / 5`."
+          ],
+          "expected_method": "Division `timeout / poke_interval`.",
+          "detailed_correction": "`3 600 / 300 =` **`12` vérifications** (plus éventuellement la vérification initiale à `t = 0`, soit 12–13 checks) avant de basculer en `AirflowSensorTimeout`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de7-c04-auto",
+          "title": "Exercice autonome — Résoudre un *sensor deadlock*",
+          "enonce": "Un cluster a `4` slots. Les `4` slots sont occupés par `wait_file_1..4` (`mode='poke'`), qui attendent des fichiers générés par `export_1..4` (coincées en file `queued`). Pourquoi rien ne bouge plus, et quelles sont les 2 corrections immédiates ?",
+          "detailed_correction": "C'est un **interblocage (*deadlock*)** : les consommateurs monopolisent 100 % des slots nécessaires aux producteurs. **Corrections :** (1) passer `wait_file_1..4` en **`mode='reschedule'`** (ou `deferrable=True`), (2) idéalement les isoler dans un `Pool` dédié plus petit que la capacité totale (ou remplacer les sensors par **`Dataset`/`Asset`** !)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de7-c04-pools-callback",
+          "title": "TP Hors-Appli — Tester `Pool`, `retry_exponential_backoff` et `on_failure_callback`",
+          "tools_required": [
+            "Apache Airflow (Docker Compose)"
+          ],
+          "dataset_filename": "test_resilience_dag.py",
+          "business_brief": "Créez un pool `postgres_dwh` de **2 slots**, lancez 4 tâches `sleep 10` affectées à ce pool (vérifiez dans *Grid* qu'elles passent 2 par 2), puis ajoutez une tâche volontairement en échec (`raise RuntimeError('test')`, `retries=1`, `retry_delay=5 s`) pour observer la trace produite par `on_failure_callback`.",
+          "deliverables": [
+            "1. Preuve console/UI de la limitation à 2 slots et du déclenchement du callback uniquement *après* le retry."
+          ],
+          "audit_checklist": [
+            "`notify_failure` n'a été appelée qu'**1 seule fois** (à l'échec final), pas au premier essai."
+          ],
+          "solution_code": "docker compose exec airflow-scheduler airflow pools set postgres_dwh 2 \"Max 2 requêtes DWH simultanées\"",
+          "storytelling_restitution": "Tester volontairement ses alertes d'échec en *dev* garantit qu'elles fonctionneront réellement la nuit de la première panne."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-orchestration-airflow-c05",
+      "code": "Chapitre 5",
+      "title": "Orchestrer `dbt`, tests `DagBag` en CI, alternatives (Dagster / Prefect) & TP synthèse",
+      "order": 5,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Astronomer Cosmos (`cosmos`), Apache Airflow (Testing a DAG — `DagBag`), documentations Dagster, Prefect & Kestra.",
+      "introduction": {
+        "position_dans_module": "Module Orchestration Apache Airflow / Chapitre 5 — Relier les deux piliers du Data Engineering moderne (**Airflow + dbt**), tester automatiquement tous vos DAGs dans GitHub Actions avant déploiement (**`DagBag`**), situer objectivement Airflow face à **Dagster / Prefect / Kestra**, et livrer le **TP synthèse** d'orchestration complète NovaShop.",
+        "objectives": [
+          "Comparer les **3 patrons d'intégration Airflow + `dbt`** : `BashOperator` monolithique, `DockerOperator`/`KubernetesPodOperator` isolé et **Astronomer Cosmos** (1 modèle dbt = 1 tâche Airflow).",
+          "Écrire une suite **`pytest` sur `DagBag`** vérifiant automatiquement 0 erreur d'import, 0 cycle, `catchup=False`, `retries >= 1` et présence des `tags`/`owner`.",
+          "Savoir opérer un incident (*Clear task* ciblé, reprise `downstream`, *runbook* d'astreinte) et situer **Airflow vs Dagster vs Prefect vs Kestra**.",
+          "Réaliser le **TP synthèse Module DE7** orchestrant ingestion + `dbt_novashop` + alerting."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 + Module `DE6` (`dbt_novashop`)."
+        ],
+        "utilite_pratique_et_metier": "Exécuter tout `dbt build` dans un seul `BashOperator` fonctionne très bien au début, mais si le 42e modèle échoue, tout le bloc devient rouge dans Airflow. **Cosmos** (ou le parsing de `manifest.json`) expose chaque modèle et test individuellement pour une reprise chirurgicale en 1 clic.",
+        "plan": [
+          "1. Intégrer `dbt` dans Airflow : `BashOperator` vs `DockerOperator` vs Astronomer Cosmos",
+          "2. Tester ses DAGs en CI (`DagBag`), reprises ciblées & panorama alternatives",
+          "3. **TP synthèse Module DE7** — Orchestration bout en bout NovaShop"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "airflow-dbt-cosmos-integration",
+          "term": "Intégration Airflow + `dbt` (`Bash` / `Docker` / Cosmos)",
+          "en": "Running dbt on Airflow (Bash, Docker & Cosmos)",
+          "simple_definition": "Trois niveaux de maturité : (1) lancer `dbt build` en 1 commande (`BashOperator`), (2) l'isoler dans sa propre image (`DockerOperator`), ou (3) utiliser **Astronomer Cosmos** pour transformer **chaque modèle dbt en vraie tâche Airflow** visible et relançable séparément.",
+          "technical_definition": "1. **`BashOperator` (`dbt build`) :** rapide à mettre en place, mais partage l'environnement Python d'Airflow (conflits de versions fréquents → isoler au moins dans un `.venv` dédié !) et boîte noire unique. 2. **`DockerOperator` / `KubernetesPodOperator` :** isolation totale des dépendances (`ghcr.io/novashop/dbt:1.2`), bon compromis moyen terme (`dbt retry` en cas de reprise). 3. **Astronomer `Cosmos` (`DbtTaskGroup`) :** lit le projet dbt / `manifest.json` et génère un `TaskGroup` Airflow complet avec *retries*, logs, durées et *Clear* **par modèle et par test**.",
+          "example": "Avec `Cosmos`, si `fct_orders` (`8 min`) échoue à cause d'un verrou passager sur un projet de `40 min`, relancer uniquement `fct_orders` (et ses enfants) économise **`(40 − 8) / 40 = 80,0 %`** du temps de run.",
+          "confusion_a_eviter": "Faire `pip install dbt-core` directement dans le même Python que Airflow sans contraintes de versions : les dépendances partagées (`protobuf`, `pydantic`, `packaging`, `jinja2`) entrent régulièrement en conflit."
+        },
+        {
+          "slug": "tests-dags-ci-dagbag",
+          "term": "Tests de DAGs en CI (`DagBag`)",
+          "en": "DAG Integrity Tests (`DagBag`)",
+          "simple_definition": "Un simple fichier `tests/test_dags.py` lancé par GitHub Actions qui charge tout le dossier `dags/` via **`DagBag()`** et bloque la Pull Request à la moindre faute de syntaxe, cycle ou règle interne oubliée.",
+          "technical_definition": "Les **4 contrôles d'intégrité `DagBag`** incontournables (rapides, < 5 s, sans exécuter aucune tâche) : (1) **`len(dagbag.import_errors) == 0`** (syntaxe, imports, absence de cycle), (2) **conventions** (`dag.catchup is False`, `len(dag.tags) > 0`, `dag.default_args.get('retries', 0) >= 1`, `owner != 'airflow'`), (3) **temps de parsing** par fichier (`< 2 s`), (4) **unicité des `dag_id`** (éviter qu'un copier-coller de fichier n'écrase silencieusement un autre DAG !).",
+          "example": "Un `test_dags_integrity.py` empêche qu'une virgule oubliée ne fasse disparaître le DAG Finance de l'interface de production.",
+          "confusion_a_eviter": "Tester uniquement en vérifiant « c'est affiché sur mon Airflow local » sans automatiser `DagBag` dans la CI."
+        },
+        {
+          "slug": "alternatives-prefect-dagster-kestra",
+          "term": "Panorama des orchestrateurs : Airflow vs Dagster vs Prefect vs Kestra",
+          "en": "Orchestrator Landscape (Airflow, Dagster, Prefect, Kestra)",
+          "simple_definition": "**Airflow** reste le standard historique très majoritaire en entreprise (écosystème immense) ; **Dagster** pense par *données produites (assets)* et brille sur dbt/tests locaux ; **Prefect** est très pythonique et dynamique ; **Kestra** déclare les flux en YAML déclaratif.",
+          "technical_definition": "**Apache Airflow :** plus vaste communauté, offres managées partout (MWAA AWS, Cloud Composer GCP, Astronomer), très demandé sur le marché de l'emploi. **Dagster :** centré *Software-Defined Assets* (`@asset`), typage fort, intégration native dbt, expérience de dev locale très soignée. **Prefect :** ajout minimal de décorateurs `@flow` / `@task`, passage de données flexible, bon sur les workloads Python/ML dynamiques. **Kestra** *(open-source, d'origine française)* : orchestration déclarative en YAML accessible aux équipes polyvalentes et orientée événements.",
+          "example": "Savoir citer 1 force concrète de **Dagster** (*asset-first*, tests locaux simples) et 1 raison pragmatique de choisir **Airflow** (standard marché, connecteurs, recrutement, offres managées) est très apprécié en entretien d'architecture.",
+          "confusion_a_eviter": "Opposer ces outils de façon dogmatique : les concepts fondamentaux (**DAG, idempotence, *backfill*, retries, isolation, alerting, observabilité**) sont **100 % transférables** de l'un à l'autre."
+        },
+        {
+          "slug": "observabilite-runbook-airflow",
+          "term": "Exploitation, *Clear task* & *runbook* d'astreinte",
+          "en": "Operations, Task Clearing & Incident Runbook",
+          "simple_definition": "En cas d'échec à 06h00, on n'édite rien à l'aveugle : on suit le ***runbook*** (fiche réflexe d'1 page), on corrige la cause, puis on clique sur **`Clear` (+ `Downstream`)** pour ne rejouer proprement que la tâche échouée et celles qui en dépendent.",
+          "technical_definition": "**`Clear`** efface l'état d'une *TaskInstance* (et de ses descendants cochés `Downstream`) à l'intérieur du **même `DagRun`** (en conservant exactement le même `ds` / `data_interval` !), ce qui incite le Scheduler à la ré-exécuter. À ne pas confondre avec **`Trigger DAG`**, qui crée un *nouveau* `DagRun` avec la date courante `NOW()` ! Le **`runbook`** (lié depuis l'alerte Slack) documente : impact métier (`SLA 08h00`), 3 vérifications de diagnostic, commande de reprise/backfill et contact d'escalade.",
+          "example": "Si `fct_orders` échoue sur le run du `2026-12-11` après un timeout résolu : faire **`Clear` (avec `Downstream`)** sur `fct_orders` du `2026-12-11` — *pas* `Trigger DAG` (qui tournerait avec le `ds` du `12/12` !).",
+          "confusion_a_eviter": "Cliquer sur `Mark Success` sur une tâche échouée juste pour « rendre le tableau vert » sans avoir vérifié que les données ont bien été chargées : corrompt silencieusement toute la chaîne aval."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-orchestration-airflow-c05",
+        "title": "Quiz final — Airflow + dbt, DagBag & Exploitation",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de7-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Clear (+ Downstream) vs Trigger DAG lors d'un incident",
+            "prompt": "La tâche `fct_orders` du *DagRun* **`2026-12-11`** a échoué suite à une coupure réseau désormais résolue (`extract` et `load_raw` sont verts). Quelle action relance **uniquement `fct_orders` et ses descendants** avec la **même date logique `2026-12-11`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`Clear`** sur `fct_orders` (du run `2026-12-11`) avec l'option **`Downstream`** cochée"
+              },
+              {
+                "key": "B",
+                "label": "Cliquer sur **`Trigger DAG`** (qui lance un *nouveau* run entier avec la date du jour !)"
+              },
+              {
+                "key": "C",
+                "label": "Cliquer sur **`Mark Success`** sans ré-exécuter"
+              },
+              {
+                "key": "D",
+                "label": "Redémarrer le conteneur PostgreSQL avec `down -v`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`Clear` réinitialise l'état des seules tâches ciblées en préservant le `data_interval` exact du `2026-12-11`.",
+            "distractor_explanations": {
+              "B": "Crée un doublon de `DagRun` sur la mauvaise date et rejoue `extract` inutilement.",
+              "C": "Laisse la table incomplète tout en affichant un faux vert.",
+              "D": "Effacerait toute la base !"
+            }
+          },
+          {
+            "slug": "q-de7-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Gain de temps d'une reprise ciblée (Cosmos / Clear)",
+            "prompt": "Un pipeline dbt complet dure **`40 minutes`**. Grâce au découpage par modèle (Astronomer Cosmos), seule une branche finale de **`8 minutes`** est relancée via `Clear` après un incident. Quel **pourcentage** de temps de calcul est économisé (`(40 − 8) / 40 × 100`) ?",
+            "formula_config": {
+              "formula": "(40 - 8) / 40 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 80.0,
+            "explanation_correct": "`32 / 40 × 100 = 80,0 %` de temps de reprise économisé (réduit fortement le `MTTR`)."
+          },
+          {
+            "slug": "q-de7-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Apport d'Astronomer Cosmos pour Airflow + dbt",
+            "prompt": "Quel avantage principal apporte la bibliothèque open-source **Astronomer Cosmos** par rapport à un unique `BashOperator('dbt build')` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Elle **expose chaque modèle et test dbt comme une tâche Airflow distincte** (`DbtTaskGroup`), offrant observabilité, retries et reprise `Clear` au grain modèle"
+              },
+              {
+                "key": "B",
+                "label": "Elle supprime le besoin d'écrire du SQL"
+              },
+              {
+                "key": "C",
+                "label": "Elle remplace PostgreSQL par Excel"
+              },
+              {
+                "key": "D",
+                "label": "Elle désactive les tests dbt"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Et pour isoler les dépendances Python, Cosmos supporte plusieurs modes d'exécution (`virtualenv`, `docker`, `kubernetes`).",
+            "distractor_explanations": {
+              "B": "Vos modèles `.sql` dbt restent exactement inchangés.",
+              "C": "Faux.",
+              "D": "Au contraire, elle rend chaque test visible individuellement dans l'UI."
+            }
+          },
+          {
+            "slug": "q-de7-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ce que vérifie un test DagBag en CI",
+            "prompt": "Que contrôle **`assert len(DagBag(include_examples=False).import_errors) == 0`** dans une pipeline GitHub Actions ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Que **tous les fichiers DAG se chargent sans erreur** de syntaxe Python, d'import manquant ni de dépendance cyclique (avant déploiement)"
+              },
+              {
+                "key": "B",
+                "label": "Que toutes les APIs externes sont en ligne"
+              },
+              {
+                "key": "C",
+                "label": "Que Power BI est bien connecté"
+              },
+              {
+                "key": "D",
+                "label": "Que le chiffre d'affaires est en hausse"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Test ultra-rapide et peu coûteux qui attrape les erreurs de déploiement les plus fréquentes dès la Pull Request.",
+            "distractor_explanations": {
+              "B": "`DagBag` ne lance aucune tâche (règle zéro appel réseau au *top-level*).",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de7-c05-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Conflit de dépendances Python Airflow + dbt",
+            "prompt": "Pourquoi évite-t-on souvent de faire simplement `pip install dbt-core` directement dans le même environnement Python global que Apache Airflow ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "À cause des **conflits fréquents de versions de dépendances partagées** (`pydantic`, `protobuf`, `jinja2`, `packaging`) — mieux vaut isoler `dbt` dans un **`.venv` dédié** ou un **conteneur Docker**"
+              },
+              {
+                "key": "B",
+                "label": "Parce que dbt est écrit en PHP"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'Airflow interdit les fichiers `.sql`"
+              },
+              {
+                "key": "D",
+                "label": "Parce que `pip` ne supporte pas plus de 5 packages"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'isolation par conteneur (`DockerOperator` / `KubernetesPodOperator`) ou par `virtualenv` séparé permet de mettre à jour Airflow et `dbt` indépendamment.",
+            "distractor_explanations": {
+              "B": "dbt Core est écrit en Python.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de7-c05-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Philosophie de Dagster vs Airflow",
+            "prompt": "Quelle caractéristique distingue historiquement **Dagster** (et a aussi inspiré les `Assets` d'Airflow 3) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une approche centrée **actifs de données (*Software-Defined Assets*)** — on déclare les tables à produire plutôt que seulement des scripts à enchaîner — avec une forte testabilité locale"
+              },
+              {
+                "key": "B",
+                "label": "Il fonctionne uniquement sans Python, en Excel VBA"
+              },
+              {
+                "key": "C",
+                "label": "Il ne supporte pas `dbt`"
+              },
+              {
+                "key": "D",
+                "label": "Il remplace les cartes réseau"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Comprendre les philosophies (*task-centric*, *asset-centric*, *YAML déclaratif* avec Kestra) aide à choisir objectivement selon le contexte d'équipe.",
+            "distractor_explanations": {
+              "B": "Dagster est un framework Python.",
+              "C": "Son intégration `dagster-dbt` est au contraire l'une de ses plus grandes forces.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de7-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Éviter les doublons de dag_id",
+            "prompt": "Vous copiez `dags/sales_v1.py` vers `dags/sales_v2.py` en oubliant de changer `dag_id='novashop_sales'`. Que risque-t-il de se passer ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les deux fichiers **se disputent le même `dag_id`** dans la Metadata DB et s'écrasent alternativement à chaque cycle de *parsing* (comportement erratique !)"
+              },
+              {
+                "key": "B",
+                "label": "Airflow fusionne intelligemment les deux DAGs"
+              },
+              {
+                "key": "C",
+                "label": "Airflow renomme le fichier sur GitHub"
+              },
+              {
+                "key": "D",
+                "label": "Aucun impact"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Convention simple : **le nom du fichier `.py` égale exactement le `dag_id`** (`dags/novashop_sales.py` → `dag_id='novashop_sales'`), vérifiable en test CI !",
+            "distractor_explanations": {
+              "B": "Faux : un `dag_id` doit être strictement unique dans toute l'instance.",
+              "C": "Faux.",
+              "D": "Bug classique très déroutant dans l'UI."
+            }
+          },
+          {
+            "slug": "q-de7-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Contenu d'un runbook d'astreinte",
+            "prompt": "Vrai ou Faux : Un *runbook* lié à une alerte Airflow doit rester concis et actionnable (impact métier, causes fréquentes à vérifier, procédure exacte de reprise `Clear`/backfill et contact d'escalade) afin qu'un collègue qui n'a pas écrit le DAG puisse le réparer rapidement.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Un bon *runbook* réduit directement le *MTTR* (*Mean Time To Recovery*) et évite que la connaissance ne repose sur une seule personne (*bus factor = 1*).",
+            "distractor_explanations": {
+              "faux": "Un roman théorique de 30 pages est inutilisable à 07h15 avant un COMEX."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Orchestrer `dbt` proprement (`Bash` / `Docker` / Astronomer Cosmos)",
+            "level": "Architecture — Airflow + dbt",
+            "explanation": "Faites évoluer votre **{{terme:airflow-dbt-cosmos-integration|intégration Airflow + `dbt`}}** au rythme de votre équipe :",
+            "table": {
+              "title": "3 niveaux d'intégration Airflow + dbt Core",
+              "headers": [
+                "Approche",
+                "Isolation Python",
+                "Reprise par modèle ?",
+                "Effort de setup"
+              ],
+              "rows": [
+                [
+                  "`BashOperator` (`.venv` dbt dédié)",
+                  "Moyenne",
+                  "Via `dbt retry` CLI",
+                  "Très faible (10 min)"
+                ],
+                [
+                  "`DockerOperator` / `K8sPodOperator`",
+                  "**Totale (image)**",
+                  "Via `dbt retry`",
+                  "Faible / moyen"
+                ],
+                [
+                  "**Astronomer `Cosmos`**",
+                  "Configurable (`venv`/Docker/K8s)",
+                  "**Oui (1 clic `Clear` UI)**",
+                  "Moyen (recommandé à l'échelle)"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Tester automatiquement tous ses DAGs en CI (`DagBag`)",
+            "level": "Qualité — Filet de sécurité",
+            "explanation": "Ajoutez ce test **`pytest`** (**{{terme:tests-dags-ci-dagbag|`DagBag`}}**) dans `.github/workflows/ci.yml` pour vérifier 100 % de vos DAGs avant chaque fusion sur `main` :",
+            "code_block": {
+              "language": "python",
+              "caption": "tests/test_dags_integrity.py — Suite de validation CI DagBag",
+              "code": "from pathlib import Path\nfrom airflow.models import DagBag\n\nDAGS_DIR = str(Path(__file__).resolve().parents[1] / \"dags\")\n\ndef test_no_import_errors():\n    dagbag = DagBag(dag_folder=DAGS_DIR, include_examples=False)\n    assert len(dagbag.import_errors) == 0, f\"Erreurs d'import DAG: {dagbag.import_errors}\"\n    assert len(dagbag.dags) > 0, \"Aucun DAG trouvé\"\n\ndef test_dag_conventions():\n    dagbag = DagBag(dag_folder=DAGS_DIR, include_examples=False)\n    for dag_id, dag in dagbag.dags.items():\n        assert dag.catchup is False, f\"{dag_id}: catchup doit être False\"\n        assert dag.tags, f\"{dag_id}: au moins 1 tag requis\"\n        assert dag.default_args.get(\"retries\", 0) >= 1, f\"{dag_id}: retries >= 1 requis\"\n        assert dag.owner != \"airflow\", f\"{dag_id}: définir un owner explicite\"\n        assert Path(dag.fileloc).stem == dag_id, f\"{dag_id}: nom de fichier != dag_id\""
+            },
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c01",
+              "mod-de-orchestration-airflow-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Exploitation (*Clear*, *runbook*) & alternatives (Dagster / Prefect / Kestra)",
+            "level": "Recul — Opérations & Marché",
+            "explanation": "En exploitation quotidienne (**{{terme:observabilite-runbook-airflow|*Clear task* & *runbook*}}**), utilisez `Clear` (+ `Downstream`) pour rejouer un échec sur son vrai `ds` (jamais `Trigger DAG`, et jamais `Mark Success` sans preuve de données !), centralisez les logs (S3/GCS/ELK) et maintenez un *runbook* concis par DAG critique.\n\n**Panorama du marché (**{{terme:alternatives-prefect-dagster-kestra|Airflow vs alternatives}}**) :** gardez Airflow comme socle universel (écosystème, connecteurs, cloud managé, marché de l'emploi), tout en connaissant les forces de **Dagster** (*Software-Defined Assets*, dev local fluide), **Prefect** (Python dynamique minimal) et **Kestra** (déclaratif YAML événementiel).",
+            "linked_chapters": [
+              "mod-de-orchestration-airflow-c03",
+              "mod-de-orchestration-airflow-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Isoler `dbt` de l'environnement Python d'Airflow (`.venv` dédié ou {{secret:`DockerOperator`}}) ; à l'échelle, {{secret:Astronomer Cosmos}} expose chaque modèle dbt en tâche Airflow individuelle.",
+          "Tester tout le dossier `dags/` en CI avec {{secret:`DagBag`}} (`import_errors == 0`, `catchup is False`, `retries >= 1`, `tags`, `nom_fichier == dag_id`).",
+          "En cas d'échec d'un run passé, relancer via {{secret:`Clear` (+ `Downstream`)}} pour préserver `ds` — **pas** `Trigger DAG` (qui lance un nouveau run à la date courante).",
+          "Un {{secret:*runbook*}} concis (impact, diagnostic, reprise, escalade) réduit le `MTTR` et le *bus factor*.",
+          "Alternatives à connaître : {{secret:Dagster}} (*assets*), {{secret:Prefect}} (Python dynamique), {{secret:Kestra}} (YAML) — concepts 100 % transférables."
+        ],
+        "rules_to_remember": [
+          "Ne jamais cliquer sur **`Mark Success`** sur une tâche en échec sans avoir vérifié manuellement que les données sont intègres.",
+          "Nommer chaque fichier exactement comme son `dag_id` (`dags/mon_dag.py` → `dag_id='mon_dag'`) pour empêcher les collisions silencieuses."
+        ],
+        "method_steps": [
+          "1. Enchaîner `ingest` → `dbt source freshness` → `dbt build` (ou `DbtTaskGroup` Cosmos).",
+          "2. Ajouter `tests/test_dags_integrity.py` (`DagBag`) dans GitHub Actions.",
+          "3. Rédiger le *runbook* `docs/runbooks/<dag_id>.md` et lier son URL dans `on_failure_callback`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Action UI Airflow",
+            "Effet exact"
+          ],
+          "rows": [
+            [
+              "`Clear` (+ `Downstream`)",
+              "{{secret:Relance la tâche et ses enfants sur le **même `ds`**}}"
+            ],
+            [
+              "`Trigger DAG`",
+              "{{secret:Crée un **nouveau** `DagRun` (date courante)}}"
+            ],
+            [
+              "`Mark Success`",
+              "{{secret:Force l'état vert **sans exécuter** (usage exceptionnel)}}"
+            ],
+            [
+              "`Pause` toggle",
+              "{{secret:Stoppe les prochains runs auto (le *parsing* continue !)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`Clear` (rejoue le même `data_interval`) ≠ `Trigger DAG` (crée un nouveau run).",
+          "`BashOperator('dbt build')` (1 boîte noire) ≠ `Cosmos` (`1 modèle = 1 tâche Airflow`)."
+        ],
+        "professional_expectations": "Orchestrer de bout en bout une chaîne Python + `dbt` testée par `DagBag` en CI, protégée par `Pools` et accompagnée d'un *runbook* d'exploitation."
+      },
+      "memo": {
+        "title": "Mémento Airflow + dbt, CI & Runbook",
+        "usage_note": "Réflexes d'exploitation quotidienne.",
+        "formulas_or_rules": [
+          "Lancer dbt en venv dédié : /opt/dbt-venv/bin/dbt build --project-dir /opt/dbt_novashop",
+          "Test intégrité CLI : pytest -q tests/test_dags_integrity.py",
+          "Reprise dbt ciblée : dbt retry"
+        ],
+        "procedures_checklists": [
+          "Runbook 4 blocs (1 page) : [1] Impact & SLA (ex. dashboard COMEX 08h00) → [2] 3 checks logs / source / pool → [3] Reprise (`Clear + Downstream` ou `backfill`) → [4] Escalade (Tech / Métier)."
+        ],
+        "thresholds_deadlines": [
+          "Ne jamais conserver des fichiers `*_backup.py` ou `*_old.py` dans `dags/` : Airflow les parse tous et crée des conflits de `dag_id`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Contexte projet",
+            "Orchestrateur pertinent"
+          ],
+          "rows": [
+            [
+              "Standard marché, écosystème max, cloud managé",
+              "**Apache Airflow**"
+            ],
+            [
+              "Équipe greenfield centrée *assets* dbt & tests locaux",
+              "**Dagster**"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de7-c05-guided",
+          "title": "Exercice guidé — Enrichir `test_dag_conventions()` avec 2 règles FinOps/sécurité",
+          "enonce": "Proposez 2 `assert` supplémentaires à ajouter dans la boucle `for dag_id, dag in dagbag.dags.items():` pour imposer (1) un `dagrun_timeout` défini et ≤ 4 heures, et (2) `max_active_runs <= 3`.",
+          "hints": [
+            "Indice 1 : `dag.dagrun_timeout is not None and dag.dagrun_timeout <= timedelta(hours=4)`."
+          ],
+          "expected_method": "2 assertions Python lisant les attributs de l'objet `DAG`.",
+          "detailed_correction": "```python\nassert dag.dagrun_timeout is not None and dag.dagrun_timeout <= timedelta(hours=4), f\"{dag_id}: dagrun_timeout manquant ou > 4h\"\nassert dag.max_active_runs <= 3, f\"{dag_id}: max_active_runs trop élevé ({dag.max_active_runs})\"\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de7-c05-auto",
+          "title": "Exercice autonome — Choisir entre `BashOperator` (.venv) et `Cosmos`",
+          "enonce": "Un projet dbt débutant contient **5 modèles** (durée totale `20 secondes`). Faut-il immédiatement déployer Astronomer Cosmos ? Justifiez.",
+          "detailed_correction": "Non : pour 5 modèles tournant en 20 secondes, un **`BashOperator` pointant vers un `.venv` dbt dédié** (ou `DockerOperator`) est bien plus simple et rapide à maintenir. Basculer vers **Cosmos** devient très rentable dès que le projet grandit (ex. ≥ 20–30 modèles, durées de plusieurs minutes, besoin de retries/alertes par équipe propriétaire)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de7-c05-synthese-airflow-novashop",
+          "title": "TP Hors-Appli (Synthèse Module DE7) — Orchestrer la plateforme ELT NovaShop (Python + `dbt` + CI `DagBag` + Runbook)",
+          "tools_required": [
+            "Docker Compose + Apache Airflow (`LocalExecutor`) + PostgreSQL 16 + `dbt-postgres` + `pytest`"
+          ],
+          "dataset_filename": "tp_de7_airflow_novashop.md",
+          "business_brief": "Assemblez votre collecteur (`DE4`/`DE6`) et votre projet `dbt_novashop` (`DE6`) sous un **DAG quotidien de production `novashop_elt_daily.py`** :\n1. **Paramètres :** `start_date` statique UTC, `schedule='0 3 * * *'`, `catchup=False`, `max_active_runs=1`, `dagrun_timeout=timedelta(hours=2)`, `tags=['novashop', 'elt', 'prod']`.\n2. **`default_args` :** `owner='data-platform'`, `retries=2`, `retry_delay=timedelta(minutes=5)`, `retry_exponential_backoff=True`, `execution_timeout=timedelta(minutes=30)`, `on_failure_callback=notify_failure`.\n3. **Tâches :** `ingest_orders` (paramétrée par `data_interval_start` / `data_interval_end`, `pool='postgres_dwh'`) et `ingest_clients` (en parallèle) → `dbt_source_freshness` → `dbt_build` (exécuté en `.venv` dédié, `DockerOperator` ou `Cosmos DbtTaskGroup`) → `refresh_summary` (`trigger_rule='all_success'`) + `cleanup_tmp` (`trigger_rule='all_done'`).\n4. **CI & Exploitation :** ajoutez `tests/test_dags_integrity.py` (`DagBag`) et `docs/runbooks/novashop_elt_daily.md` (1 page).",
+          "deliverables": [
+            "1. `dags/novashop_elt_daily.py`, `tests/test_dags_integrity.py` et `docs/runbooks/novashop_elt_daily.md`.",
+            "2. Capture de la vue *Graph/Grid* verte + test volontaire d'échec démontrant le `on_failure_callback` puis la reprise ciblée par `Clear + Downstream`."
+          ],
+          "audit_checklist": [
+            "`nom_fichier == dag_id` (`novashop_elt_daily.py`).",
+            "Zéro secret en dur (connexions via `AIRFLOW_CONN_*`), zéro appel SQL/API au *top-level*.",
+            "Rejouer un jour passé via `Clear` conserve exactement les mêmes totaux dans `fct_orders`."
+          ],
+          "solution_code": "# Architecture du DAG :\n# [ingest_orders, ingest_clients] >> dbt_source_freshness >> dbt_build >> refresh_summary >> cleanup_tmp\n# Vérifications CI :\npytest -q tests/test_dags_integrity.py",
+          "storytelling_restitution": "Vous disposez désormais d'une **Modern Data Stack locale complète** (Docker + Python + PostgreSQL + `dbt` + Airflow + CI). Les deux derniers modules ouvriront vers le **Big Data (Spark / Lakehouse / Kafka)** et le **DataOps & Projet fil rouge final**."
+        }
+      }
+    }
+  ]
+}

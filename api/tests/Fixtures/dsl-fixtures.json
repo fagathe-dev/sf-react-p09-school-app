@@ -1,0 +1,143 @@
+[
+  {
+    "name": "compte PCG avec libellé",
+    "input": "Débit {{pcg:512|512 Banques}}",
+    "expected": [{ "type": "text", "value": "Débit " }, { "type": "pcg", "code": "512", "label": "512 Banques" }]
+  },
+  {
+    "name": "compte PCG sans libellé",
+    "input": "{{pcg:401}}",
+    "expected": [{ "type": "pcg", "code": "401", "label": null }]
+  },
+  {
+    "name": "terme du glossaire",
+    "input": "La {{terme:partie-double|partie double}} s'applique.",
+    "expected": [
+      { "type": "text", "value": "La " },
+      { "type": "terme", "slug": "partie-double", "label": "partie double" },
+      { "type": "text", "value": " s'applique." }
+    ]
+  },
+  {
+    "name": "taux imbriqué dans un surlignage",
+    "input": "{{hl:PASS ({{taux:social.pass_annuel}} €)}}",
+    "expected": [
+      {
+        "type": "hl",
+        "children": [
+          { "type": "text", "value": "PASS (" },
+          { "type": "taux", "key": "social.pass_annuel" },
+          { "type": "text", "value": " €)" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "formule dans un secret (les } de LaTeX ne ferment rien)",
+    "input": "{{secret:$\\frac{CA}{\\text{Prix}}$}}",
+    "expected": [{ "type": "secret", "children": [{ "type": "math", "tex": "\\frac{CA}{\\text{Prix}}", "display": false }] }]
+  },
+  {
+    "name": "}} dans une formule hors balise",
+    "input": "$A_{\\text{n}}}$",
+    "expected": [{ "type": "math", "tex": "A_{\\text{n}}}", "display": false }]
+  },
+  {
+    "name": "formule en bloc",
+    "input": "Soit $$V_0 = \\frac{a}{i}$$ fin",
+    "expected": [
+      { "type": "text", "value": "Soit " },
+      { "type": "math", "tex": "V_0 = \\frac{a}{i}", "display": true },
+      { "type": "text", "value": " fin" }
+    ]
+  },
+  {
+    "name": "dollars qui ne sont pas des maths",
+    "input": "coûte $5 et $3",
+    "expected": [{ "type": "text", "value": "coûte $5 et $3" }]
+  },
+  {
+    "name": "gras autour d'une balise",
+    "input": "**gras {{hl:x}} fin**",
+    "expected": [
+      {
+        "type": "bold",
+        "children": [
+          { "type": "text", "value": "gras " },
+          { "type": "hl", "children": [{ "type": "text", "value": "x" }] },
+          { "type": "text", "value": " fin" }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "retour à la ligne",
+    "input": "a\nb",
+    "expected": [{ "type": "text", "value": "a" }, { "type": "br" }, { "type": "text", "value": "b" }]
+  },
+  {
+    "name": "conteneur non fermé rendu en texte",
+    "input": "{{secret:non fermé",
+    "expected": [{ "type": "text", "value": "{{secret:" }, { "type": "text", "value": "non fermé" }]
+  },
+  {
+    "name": "balise inconnue laissée telle quelle",
+    "input": "{{xyz:abc}}",
+    "expected": [{ "type": "text", "value": "{{xyz:abc}}" }]
+  },
+  {
+    "name": "italique (anglicisme)",
+    "input": "un *data skew* massif",
+    "expected": [
+      { "type": "text", "value": "un " },
+      { "type": "italic", "children": [{ "type": "text", "value": "data skew" }] },
+      { "type": "text", "value": " massif" }
+    ]
+  },
+  {
+    "name": "gras et italique dans un titre de glossaire",
+    "input": "**FinOps** plateforme & *unit economics*",
+    "expected": [
+      { "type": "bold", "children": [{ "type": "text", "value": "FinOps" }] },
+      { "type": "text", "value": " plateforme & " },
+      { "type": "italic", "children": [{ "type": "text", "value": "unit economics" }] }
+    ]
+  },
+  {
+    "name": "gras italique",
+    "input": "le ***broadcast join*** envoie",
+    "expected": [
+      { "type": "text", "value": "le " },
+      { "type": "bold", "children": [{ "type": "italic", "children": [{ "type": "text", "value": "broadcast join" }] }] },
+      { "type": "text", "value": " envoie" }
+    ]
+  },
+  {
+    "name": "astérisques littérales (SQL, calcul)",
+    "input": "SELECT * FROM t, COUNT(*) et 2*3 = 6",
+    "expected": [{ "type": "text", "value": "SELECT * FROM t, COUNT(*) et 2*3 = 6" }]
+  },
+  {
+    "name": "italique accentué et ponctuation",
+    "input": "*Échantillon*, puis *« guillemets »*.",
+    "expected": [
+      { "type": "italic", "children": [{ "type": "text", "value": "Échantillon" }] },
+      { "type": "text", "value": ", puis " },
+      { "type": "italic", "children": [{ "type": "text", "value": "« guillemets »" }] },
+      { "type": "text", "value": "." }
+    ]
+  },
+  {
+    "name": "code en ligne recopié tel quel",
+    "input": "`**kwargs` et `{{hl:x}}` puis **gras**",
+    "expected": [
+      { "type": "text", "value": "`**kwargs` et `{{hl:x}}` puis " },
+      { "type": "bold", "children": [{ "type": "text", "value": "gras" }] }
+    ]
+  },
+  {
+    "name": "italique jamais fermé rendu en texte",
+    "input": "*ouvert sans fin",
+    "expected": [{ "type": "text", "value": "*" }, { "type": "text", "value": "ouvert sans fin" }]
+  }
+]

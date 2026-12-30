@@ -1,0 +1,2420 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "business-analyst",
+    "data-analyst",
+    "chef-de-projet"
+  ],
+  "module_slug": "mod-bi-storytelling",
+  "module_code": "Module DA8 / BA8",
+  "module_title": "Business Intelligence (Power BI / DAX) & Data Storytelling",
+  "statut": "obligatoire",
+  "pole": "BI, Dataviz & Communication",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 12 magasins physiques + site web + app mobile, modèles Power BI Desktop & Looker Studio)",
+    "project_context": "Refonte du reporting commercial trimestriel : remplacer un tableau de bord surchargé de 16 visuels contradictoires par un modèle en étoile propre sous Power BI, des mesures DAX fiables (YoY, YTD, marge pondérée) et une page exécutive orientée Data Storytelling.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Acquisition — Sponsor du dashboard commercial)",
+      "Karim Benali (Responsable Relation Client — Suivi des retours et de la rétention)",
+      "Sophie Laurent (Directrice Administrative et Financière — Arbitrage marge et budget Q4)",
+      "Thomas Girard (Lead Data Engineer — Alimentation des tables Gold du Data Warehouse)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-bi-storytelling-c01",
+      "code": "Chapitre 1",
+      "title": "Modélisation BI sous Power BI : relations 1:N, filtrage unidirectionnel et table de dates officielle",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Learn (Understand star schema and the importance for Power BI, Model relationships, Design guidance for date tables), moteur VertiPaq.",
+      "introduction": {
+        "position_dans_module": "Module BI & Data Storytelling / Chapitre 1 — Avant de placer un seul graphique ou d'écrire une formule DAX dans Power BI Desktop, configurer un modèle sémantique propre (étoile, cardinalités, sens de filtrage, table de dates et mode de stockage).",
+        "objectives": [
+          "Appliquer le schéma en étoile dans la vue Modèle de Power BI (relations `1:N` unidirectionnelles et masquage des clés techniques).",
+          "Expliquer pourquoi la désactivation d'« Intelligence temporelle automatique » et la création d'une table de dates officielle sont essentielles.",
+          "Gérer une dimension multi-rôles (relation active vs inactive) et les risques du filtrage bidirectionnel généralisé.",
+          "Choisir entre les modes de stockage Import (VertiPaq), DirectQuery et Composite, et organiser ses mesures dans une table dédiée."
+        ],
+        "prerequisites": [
+          "Module Modélisation (Chapitre 4) : Table de faits, dimensions, schéma en étoile et `dim_date`.",
+          "Module Excel / Power Query (Chapitre 4) : Préparation des tables en amont."
+        ],
+        "utilite_pratique_et_metier": "La grande majorité des formules DAX « impossibles à faire marcher » proviennent en réalité d'un mauvais modèle sémantique (table plate unique, relations `N:N` non maîtrisées ou absence de table de dates officielle). Un modèle sain divise par trois la complexité du DAX et la taille du fichier `.pbix`.",
+        "plan": [
+          "1. Vue Modèle Power BI : `1:N`, filtrage unidirectionnel et relations inactives",
+          "2. Créer et marquer une table de dates officielle (et couper l'Auto Date/Time)",
+          "3. Moteur VertiPaq, modes Import vs DirectQuery et hygiène d'un `.pbix`"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "filtrage-unidirectionnel-bi",
+          "term": "Filtrage unidirectionnel vs bidirectionnel",
+          "en": "Single vs Both Cross-Filter Direction",
+          "simple_definition": "La petite flèche sur le trait reliant deux tables dans Power BI indique dans quel sens un filtre se propage : par défaut, toujours de la dimension (`1`) vers la table de faits (`*`).",
+          "technical_definition": "En mode **unidirectionnel (*Single*)**, filtrer `dim_client[Region]` filtre `fait_ventes`, mais filtrer `fait_ventes` ne filtre pas `dim_client`. Activer le mode **bidirectionnel (*Both*)** propage dans les deux sens : cela alourdit les requêtes DAX et peut créer des chemins de filtrage **ambigus** ou des résultats inattendus lorsqu'il existe plusieurs tables de faits. Préférer unidirectionnel par défaut et activer temporairement le double sens uniquement dans une mesure précise via `CROSSFILTER()`.",
+          "example": "Avec un modèle en étoile `dim_client (1) → (*) fait_ventes ← (*) (1) dim_produit`, un segment `Region = 'Île-de-France'` filtre instantanément les ventes sans provoquer de boucle.",
+          "confusion_a_eviter": "Cocher « Les deux » sur toutes les relations pour masquer les produits sans vente dans un segment : il est plus propre de poser un filtre visuel `[Nb Ventes] > 0` directement sur le segment."
+        },
+        {
+          "slug": "table-de-dates-officielle-pbi",
+          "term": "Table de dates officielle (*Mark as date table*)",
+          "en": "Marked Date Table & Auto Date/Time",
+          "simple_definition": "Table calendrier dédiée (1 ligne par jour continu sans trou, années complètes) déclarée officiellement à Power BI afin d'activer correctement toutes les fonctions temporelles (N-1, YTD).",
+          "technical_definition": "Une table marquée comme table de dates (*Outils de table > Marquer comme table de dates*) doit respecter 4 exigences techniques : une colonne de type **`Date` / `DateTime`**, **aucune valeur `null`**, **valeurs strictement uniques** et **plage contiguë sans trou** couvrant des années complètes. Parallèlement, désactiver *Fichier > Options > Chargement des données > Date/heure automatique* évite que Power BI ne crée secrètement une table calendrier cachée pour *chaque* colonne date du modèle (ce qui gonfle fortement le `.pbix`).",
+          "example": "Créer `dim_date` dans Power Query ou en SQL (préféré en équipe) ou via `CALENDAR(DATE(2023,1,1), DATE(2026,12,31))`, puis ajouter une colonne `Mois_Num` (`1..12`) pour utiliser **Trier par colonne** sur `Mois_Nom` (sinon avril arrive avant janvier !).",
+          "confusion_a_eviter": "Oublier de configurer *Trier par colonne* sur `Mois_Nom` (trié par `Mois_Num`) et `Annee_Mois` (trié par `YYYYMM`) : Power BI trie sinon les mois par ordre alphabétique (`Août, Avril, Décembre…`)."
+        },
+        {
+          "slug": "relation-active-inactive-pbi",
+          "term": "Relation active (ligne pleine) vs inactive (pointillés)",
+          "en": "Active vs Inactive Relationship",
+          "simple_definition": "Entre deux mêmes tables (ex. `dim_date` et `fait_ventes`), Power BI n'autorise qu'**une seule relation active** à la fois (trait plein) ; les autres (ex. date d'expédition) restent en pointillés et s'activent à la demande en DAX.",
+          "technical_definition": "Implémentation Power BI des dimensions multi-rôles (*role-playing dimensions*). La relation active porte le trait plein (ex. `dim_date[Date] → fait_ventes[date_commande]`). La relation inactive porte un trait **en pointillés** (`dim_date[Date] → fait_ventes[date_expedition]`) et est mobilisée ponctuellement dans une mesure grâce au modificateur `USERELATIONSHIP(fait_ventes[date_expedition], dim_date[Date])` à l'intérieur de `CALCULATE()`.",
+          "example": "Afficher dans le même graphique les barres `[CA Commandé]` (relation active) et `[CA Expédié]` (relation inactive via `USERELATIONSHIP`) filtrées par le même segment `Mois`.",
+          "confusion_a_eviter": "Dupliquer inutilement `fait_ventes` pour analyser deux dates différentes double le poids mémoire du modèle."
+        },
+        {
+          "slug": "mode-import-directquery-vertipaq",
+          "term": "Modes Import (VertiPaq), DirectQuery et Composite",
+          "en": "Import, DirectQuery & Composite Storage Modes",
+          "simple_definition": "En **Import**, Power BI copie et compresse les données en RAM (ultra-rapide, actualisé à heure fixe) ; en **DirectQuery**, il envoie une requête SQL en direct à la source à chaque clic (plus frais mais souvent plus lent).",
+          "technical_definition": "**Import (recommandé par défaut) :** charge les données dans le moteur colonnaire compressé en mémoire **VertiPaq** (latence souvent sub-seconde, 100 % des fonctions DAX disponibles). **DirectQuery :** ne stocke pas les lignes ; utile pour des volumes très importants dépassant la capacité RAM ou un besoin quasi temps réel strict (dépend des performances de la base source et limite certaines fonctions DAX/M). **Composite / Dual :** combine des tables Import et DirectQuery dans un même modèle.",
+          "example": "Pour le dashboard commercial quotidien de NovaShop (2 millions de lignes, actualisé chaque nuit à 06h00), le mode **Import** offre une navigation instantanée avec un fichier `.pbix` généralement de quelques dizaines de mégaoctets seulement.",
+          "confusion_a_eviter": "Choisir DirectQuery par défaut « pour avoir du temps réel » sur une base OLTP non optimisée : chaque clic sur un segment envoie plusieurs requêtes SQL simultanées qui ralentissent le rapport *et* la production."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-bi-storytelling-c01",
+        "title": "Quiz d'audit — Modélisation Power BI",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bi-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Tri alphabétique des noms de mois",
+            "prompt": "Sur votre graphique Power BI, l'axe X des mois affiche **`Août, Avril, Décembre, Février, Janvier…`** au lieu de l'ordre chronologique. Quelle est la correction propre et définitive ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sélectionner la colonne `Mois_Nom` dans `dim_date` → *Outils de colonne > Trier par colonne* → choisir `Mois_Num` (`1` à `12`)"
+              },
+              {
+                "key": "B",
+                "label": "Renommer les mois en `01-Janvier, 02-Février…` partout"
+              },
+              {
+                "key": "C",
+                "label": "Passer la relation en mode bidirectionnel"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer la table `dim_date`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "*Trier par colonne* ordonne proprement le libellé texte (`Janvier, Février…`) grâce à sa clé numérique `Mois_Num` (1 à 12, relation 1:1 obligatoire entre les deux colonnes).",
+            "distractor_explanations": {
+              "B": "Contournement visuellement lourd et inutile quand *Trier par colonne* existe.",
+              "C": "Aucun rapport avec le tri d'un axe.",
+              "D": "Casserait la *Time Intelligence*."
+            }
+          },
+          {
+            "slug": "q-bi-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Relation en pointillés dans la vue Modèle",
+            "prompt": "Dans la vue Modèle de Power BI, le lien entre `dim_date[Date]` et `fait_ventes[date_expedition]` s'affiche en **trait pointillé**. Que signifie ce visuel ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "C'est une **relation inactive** (une autre relation est déjà active entre ces deux tables), activable ponctuellement en DAX via `USERELATIONSHIP()`"
+              },
+              {
+                "key": "B",
+                "label": "La relation est cassée par une erreur SQL"
+              },
+              {
+                "key": "C",
+                "label": "La relation utilise le mode DirectQuery"
+              },
+              {
+                "key": "D",
+                "label": "La relation contient des valeurs nulles interdites"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Entre deux mêmes tables, une seule relation active (trait plein) est permise pour éviter toute ambiguïté de filtrage.",
+            "distractor_explanations": {
+              "B": "Elle est parfaitement valide, simplement inactive par défaut.",
+              "C": "Le mode stockage se voit à la bande de couleur en haut de la boîte table.",
+              "D": "Une relation active peut contenir des `BLANK` côté faits (ex. commandes non encore expédiées)."
+            }
+          },
+          {
+            "slug": "q-bi-c01-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Option Date/heure automatique (Auto Date/Time)",
+            "prompt": "Pourquoi les guides de bonnes pratiques Power BI recommandent-ils de **désactiver l'option « Date/heure automatique »** dès qu'on utilise une table `dim_date` officielle ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour éviter que Power BI ne génère en cachette une table calendrier interne pour *chaque* colonne date du modèle (ce qui alourdit inutilement le fichier `.pbix`)"
+              },
+              {
+                "key": "B",
+                "label": "Parce qu'elle empêche d'afficher les années"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'elle supprime les colonnes de dates des requêtes Power Query"
+              },
+              {
+                "key": "D",
+                "label": "Parce qu'elle est payante"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un modèle avec 15 colonnes dates (dont `date_naissance` remontant à 1930) crée 15 mini-tables cachées s'étalant sur près d'un siècle si l'option reste cochée.",
+            "distractor_explanations": {
+              "B": "`dim_date` expose justement toutes les granularités (année, trimestre, semaine ISO, jours fériés).",
+              "C": "Elle ne touche pas aux colonnes sources.",
+              "D": "L'option est gratuite mais gourmande en RAM."
+            }
+          },
+          {
+            "slug": "q-bi-c01-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Critères d'une table de dates officielle",
+            "prompt": "Laquelle de ces 4 anomalies **empêche** Power BI de marquer votre table `dim_date` comme table de dates officielle ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un dimanche manquant (trou dans la continuité) ou une date présente en double dans la colonne clé"
+              },
+              {
+                "key": "B",
+                "label": "La présence d'une colonne booléenne `Est_Ferie`"
+              },
+              {
+                "key": "C",
+                "label": "Le fait que la table couvre 4 années entières"
+              },
+              {
+                "key": "D",
+                "label": "Le fait que les noms de mois soient en français"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les 4 règles obligatoires : type Date, zéro `BLANK`, zéro doublon, suite contiguë de jours sans trou.",
+            "distractor_explanations": {
+              "B": "Les colonnes métiers enrichies (fériés, soldes, année fiscale) sont au contraire un atout clé.",
+              "C": "Couvrir des années entières est recommandé.",
+              "D": "La langue des colonnes libellés est libre."
+            }
+          },
+          {
+            "slug": "q-bi-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage Import vs DirectQuery",
+            "prompt": "Pour un dashboard commercial NovaShop de 1,5 million de lignes rafraîchi chaque matin à 06h00 depuis PostgreSQL, quel mode de stockage Power BI privilégier ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Import** (compression VertiPaq en RAM, réponses très rapides, 100 % DAX disponible, zéro charge sur PostgreSQL pendant la journée)"
+              },
+              {
+                "key": "B",
+                "label": "DirectQuery sur la base de production"
+              },
+              {
+                "key": "C",
+                "label": "Saisie manuelle dans une table Power BI"
+              },
+              {
+                "key": "D",
+                "label": "Connexion vers 15 fichiers CSV sur un bureau personnel"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Import est le choix par défaut recommandé par Microsoft dès que le volume tient en mémoire et qu'un rafraîchissement planifié convient au métier.",
+            "distractor_explanations": {
+              "B": "Plus lent et sollicite la base à chaque interaction utilisateur.",
+              "C": "Impossible sur 1,5 M de lignes.",
+              "D": "Non maintenable ni rafraîchissable automatiquement dans le service."
+            }
+          },
+          {
+            "slug": "q-bi-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Masquage des clés techniques côté rapport",
+            "prompt": "Vrai ou Faux : Dans la vue Modèle Power BI, il est recommandé de **masquer** côté Rapport les colonnes de clés étrangères (`client_key`, `produit_key`) de la table de faits afin d'éviter qu'un utilisateur ne filtre sur la mauvaise table ou ne fasse `SUM(client_key)`.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Masquer les FK côté faits guide les créateurs de visuels vers les dimensions (`dim_*`) ; les relations continuent de fonctionner normalement en coulisses.",
+            "distractor_explanations": {
+              "faux": "Une colonne masquée reste pleinement utilisable par les relations et le code DAX."
+            }
+          },
+          {
+            "slug": "q-bi-c01-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Table dédiée aux mesures",
+            "prompt": "Pourquoi les développeurs Power BI créent-ils souvent une table vide nommée `_Mesures` (sans relation avec les autres tables) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour regrouper et classer toutes les mesures DAX (avec dossiers d'affichage) au même endroit en haut du volet Données"
+              },
+              {
+                "key": "B",
+                "label": "Parce que Power BI interdit de stocker une mesure dans `fait_ventes`"
+              },
+              {
+                "key": "C",
+                "label": "Pour accélérer la compression VertiPaq de 50 %"
+              },
+              {
+                "key": "D",
+                "label": "Pour remplacer `dim_date`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est une convention d'organisation pure : préfixer par `_` place la table (avec son icône calculatrice) tout en haut du volet Données, puis des *Dossiers d'affichage* (`CA`, `Marge`, `Time Intelligence`) rangent les mesures.",
+            "distractor_explanations": {
+              "B": "Techniquement une mesure peut résider dans n'importe quelle table sans changer son résultat.",
+              "C": "Une mesure ne consomme pas d'espace disque ; son emplacement est purement cosmétique.",
+              "D": "Ne remplace aucunement le calendrier."
+            }
+          },
+          {
+            "slug": "q-bi-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Volumétrie de dim_date (4 ans dont 2024 bissextile)",
+            "prompt": "Vous créez la table `dim_date` de NovaShop du `01/01/2023` au `31/12/2026` inclus (4 années complètes, avec **2024 bissextile** à 366 jours). Combien de lignes contient `dim_date` ?",
+            "formula_config": {
+              "formula": "4 * 365 + 1",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 1461,
+            "explanation_correct": "(3 × 365) + 366 = 1 095 + 366 = **1 461 lignes**."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Vue Modèle Power BI : schéma en étoile, `1:N` et relations inactives",
+            "level": "Fondamentaux — Modèle sémantique",
+            "explanation": "La vue Modèle de Power BI met directement en œuvre le schéma en étoile vu dans le module Modélisation : les tables de dimensions (`dim_*`) rangées en **ligne supérieure** (en « cascade » visuelle) et les tables de faits (`fait_*`) en **ligne inférieure**, reliées par des traits `1 → *` (**{{terme:filtrage-unidirectionnel-bi|filtrage unidirectionnel}}** du haut vers le bas).\n\n- **Gardez `Unique` (*Single*) par défaut :** évitez d'activer le filtrage bidirectionnel partout (risques de lenteur et d'ambiguïté entre plusieurs tables de faits).\n- **{{terme:relation-active-inactive-pbi|Relations active vs inactive}} :** si `fait_ventes` possède `date_commande` et `date_expedition`, reliez les deux à `dim_date[Date]`. La principale reste en **trait plein** (active), la seconde passe en **pointillés** (inactive) et s'active ponctuellement avec `USERELATIONSHIP()` en DAX.",
+            "linked_chapters": [
+              "mod-bi-storytelling-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Table de dates officielle & désactivation d'Auto Date/Time",
+            "level": "Essentiel — Time Intelligence",
+            "explanation": "Avant d'écrire votre première mesure temporelle, désactivez *Options > Chargement des données > Date/heure automatique* puis créez votre **{{terme:table-de-dates-officielle-pbi|table de dates officielle}}** (idéalement fournie par SQL/Power Query ; à défaut en table calculée DAX ci-dessous), **marquez-la comme table de dates**, et appliquez **Trier par colonne** sur `Mois_Nom` (via `Mois_Num`) et `Annee_Mois` (via `Annee_Mois_Tri`) :",
+            "code_block": {
+              "language": "dax",
+              "caption": "Table calculée dim_date minimaliste en DAX (si absente de SQL / Power Query)",
+              "code": "dim_date =\nVAR DateMin = DATE(2023, 1, 1)\nVAR DateMax = DATE(2026, 12, 31)\nRETURN\nADDCOLUMNS(\n    CALENDAR(DateMin, DateMax),\n    \"Annee\",          YEAR([Date]),\n    \"Trimestre\",      \"T\" & FORMAT([Date], \"Q\"),\n    \"Mois_Num\",       MONTH([Date]),\n    \"Mois_Nom\",       FORMAT([Date], \"mmmm\", \"fr-FR\"),\n    \"Annee_Mois\",     FORMAT([Date], \"mmm yyyy\", \"fr-FR\"),\n    \"Annee_Mois_Tri\", YEAR([Date]) * 100 + MONTH([Date]),\n    \"Est_Weekend\",    WEEKDAY([Date], 2) >= 6\n)"
+            },
+            "pitfalls": [
+              "Si vous utilisez `dim_date` avec un **séparateur français** dans Power BI Desktop, les virgules `,` ci-dessus peuvent s'écrire en `;` selon vos paramètres régionaux (vous pouvez passer Power BI en séparateurs DAX universels `,` dans *Options > Paramètres régionaux*)."
+            ],
+            "linked_chapters": [
+              "mod-bi-storytelling-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Modes de stockage (Import / DirectQuery) et hygiène d'un `.pbix`",
+            "level": "Bonnes pratiques — Performance",
+            "explanation": "Comprenez les **{{terme:mode-import-directquery-vertipaq|modes Import (VertiPaq), DirectQuery et Composite}}** : en mode **Import**, la compression colonnaire stocke chaque colonne unique dans un dictionnaire. **Astuce de taille :** la *cardinalité* (nombre de valeurs distinctes d'une colonne) pèse bien plus que le nombre de lignes. Supprimer un `timestamp` à la milliseconde inutile (ou le scinder en une colonne `Date` + une colonne `Heure` à la minute) réduit couramment la taille d'un `.pbix` de façon spectaculaire.\n\n**Hygiène minimale avant de publier :**\n1. Supprimer toutes les colonnes non utilisées (identifiants techniques internes, descriptions longues non affichées) dès Power Query.\n2. Masquer côté Rapport toutes les **clés étrangères** de `fait_*` et les colonnes de valeurs brutes dès qu'une mesure explicite existe.\n3. Créer une table dédiée **`_Mesures`** (via *Entrer des données*, puis masquer sa `Colonne1` après création de la 1re mesure) organisée en dossiers d'affichage.\n4. Désactiver la synthèse automatique (*Ne pas résumer*) sur les champs numériques descriptifs comme `Annee`, `Code_Postal` ou `Mois_Num`.",
+            "linked_chapters": [
+              "mod-bi-storytelling-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Organiser la vue Modèle en {{secret:étoile}} avec relations {{secret:`1:N` unidirectionnelles}} (dimensions en haut → faits en bas).",
+          "Désactiver {{secret:Date/heure automatique}} et déclarer une {{secret:table de dates officielle}} (type Date, zéro doublon, zéro vide, jours continus sur années complètes).",
+          "Utiliser {{secret:*Trier par colonne*}} sur `Mois_Nom` (via `Mois_Num`) pour éviter le tri alphabétique (`Août, Avril…`).",
+          "Entre deux mêmes tables, 1 seule relation est {{secret:active (trait plein)}} ; les autres sont {{secret:inactives (pointillés)}} et mobilisées via `USERELATIONSHIP()`.",
+          "Privilégier le mode {{secret:Import (VertiPaq)}} par défaut, réduire les colonnes à haute cardinalité (timestamps inutiles), masquer les FK et centraliser les mesures dans {{secret:`_Mesures`}}."
+        ],
+        "rules_to_remember": [
+          "Réserver le filtrage {{secret:bidirectionnel}} aux rares cas justifiés (ou via `CROSSFILTER()` en DAX).",
+          "Mettre *Ne pas résumer* sur `Annee` et `Code_Postal` pour éviter que Power BI ne les additionne."
+        ],
+        "method_steps": [
+          "1. Nettoyer et supprimer les colonnes inutiles dans Power Query.",
+          "2. Relier `dim_*` → `fait_*` en `1:*` unidirectionnel, marquer `dim_date` et régler les tris de mois.",
+          "3. Masquer les clés FK et créer la table `_Mesures` avant de passer au DAX."
+        ],
+        "summary_table": {
+          "headers": [
+            "Mode de stockage",
+            "Latence typique",
+            "Quand le choisir ?"
+          ],
+          "rows": [
+            [
+              "**Import (VertiPaq)**",
+              "{{secret:Très rapide (RAM compressée)}}",
+              "Cas par défaut (rafraîchissement planifié)"
+            ],
+            [
+              "**DirectQuery**",
+              "{{secret:Dépend de la base source}}",
+              "Volumes très massifs ou quasi temps réel strict"
+            ],
+            [
+              "**Composite / Dual**",
+              "{{secret:Mixte par table}}",
+              "Historique froid en Import + journée en cours en DirectQuery"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Relation inactive (valide, activable via `USERELATIONSHIP`) ≠ relation en erreur.",
+          "Table `_Mesures` (simple dossier visuel sans lien) ≠ table de données stockée."
+        ],
+        "professional_expectations": "Livrer un fichier `.pbix` propre, léger, en schéma en étoile avec `dim_date` officielle et sans auto date/time résiduel."
+      },
+      "memo": {
+        "title": "Mémento Power BI — Vue Modèle & VertiPaq",
+        "usage_note": "Checklist qualité du modèle sémantique avant d'écrire du DAX.",
+        "formulas_or_rules": [
+          "4 règles Mark as date table : Type Date | Unique | Non null | Jours contigus (années pleines)",
+          "Double date : relation active (date_cmd) + inactive pointillée (date_exp) + USERELATIONSHIP()",
+          "Éviter l'inflation VertiPaq : scinder DateTime en Date + Heure (minute) et supprimer les ID inutiles"
+        ],
+        "procedures_checklists": [
+          "Hygiène .pbix : [1] Auto Date/Time désactivé ? → [2] `dim_date` marquée ? → [3] `Mois_Nom` trié par `Mois_Num` ? → [4] Relations `1:*` unidirectionnelles ? → [5] FK masquées ? → [6] `Annee`/`CP` en *Ne pas résumer* ? → [7] Table `_Mesures` créée ?"
+        ],
+        "thresholds_deadlines": [
+          "Power BI Desktop est gratuit sous Windows ; sous macOS/Linux, utiliser une VM Windows, Parallels, ou pratiquer le volet dataviz/storytelling sur Looker Studio / Metabase."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin dans un segment",
+            "Solution propre"
+          ],
+          "rows": [
+            [
+              "Masquer les produits sans vente dans le filtre",
+              "Ajouter le filtre visuel `[CA HT] > 0` sur le segment (pas de bidirectionnel !)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bi-c01-guided",
+          "title": "Exercice guidé — Auditer un `.pbix` lent de 450 Mo",
+          "enonce": "Un collègue vous confie un `.pbix` de seulement 800 000 lignes mais qui pèse **450 Mo**. Vous observez : (1) `Auto Date/Time` est activé sur 12 colonnes timestamps à la milliseconde ; (2) une colonne `log_json_brut` de 2 Ko/ligne est importée mais jamais affichée ; (3) toutes les relations sont en bidirectionnel. Quelles 3 actions réduiront drastiquement la taille et accéléreront les visuels ?",
+          "hints": [
+            "Indice 1 : VertiPaq déteste les colonnes à très haute cardinalité (timestamps exacts, textes longs uniques)."
+          ],
+          "expected_method": "Suppression colonnes inutiles → Date + Auto Date/Time off → Unidirectionnel.",
+          "detailed_correction": "1. Supprimer `log_json_brut` (et toute autre colonne non affichée) dès **Power Query**.\n2. Désactiver **Date/heure automatique**, remplacer les 12 timestamps inutiles par de simples dates (ou scinder Date/Heure) et brancher une unique **`dim_date`**.\n3. Repasser les relations en **unidirectionnel (`Unique`)**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bi-c01-auto",
+          "title": "Exercice autonome — Résoudre un problème de tri sur `Trimestre_Annee`",
+          "enonce": "Une colonne texte `Annee_Trim` affiche `T1 2025, T1 2026, T2 2025, T2 2026`. Quelle colonne numérique entière `Annee_Trim_Tri` créer dans `dim_date` pour obtenir l'ordre exact `T1 2025, T2 2025, T1 2026, T2 2026` via *Trier par colonne* ?",
+          "detailed_correction": "`Annee_Trim_Tri = YEAR([Date]) * 10 + QUARTER([Date])` → produit `20251, 20252, 20261, 20262` (strictement croissant et unique par couple année/trimestre)."
+        },
+        "off_app_tp": {
+          "slug": "tp-bi-c01-modele-etoile-pbi",
+          "title": "TP Hors-Appli — Monter le modèle en étoile propre NovaShop dans Power BI Desktop",
+          "tools_required": [
+            "Power BI Desktop (ou Looker Studio pour la correspondance source)"
+          ],
+          "dataset_filename": "novashop_bi_star_schema.zip",
+          "business_brief": "Importez `fait_ventes`, `dim_client`, `dim_produit` et `dim_canal`, générez et marquez `dim_date` (2024–2026), reliez `date_commande` (active) et `date_expedition` (inactive), masquez les clés FK et créez la table vide `_Mesures`.",
+          "deliverables": [
+            "1. Une capture de la vue Modèle en cascade (`dim_*` en haut, `fait_ventes` en bas)."
+          ],
+          "audit_checklist": [
+            "Aucune petite icône calendrier automatique à côté des champs dates de `fait_ventes` (Auto Date/Time bien désactivé).",
+            "Un tableau test affichant `Mois_Nom` sort bien `janvier, février, mars…`."
+          ],
+          "solution_code": "// Vérifier la hiérarchie dans la vue Modèle :\n// dim_date (1) --[plein: date_commande]--> (*) fait_ventes\n// dim_date (1) --[pointillés: date_expedition]--> (*) fait_ventes\n// dim_client (1) ---> (*) fait_ventes  |  dim_produit (1) ---> (*) fait_ventes  |  dim_canal (1) ---> (*) fait_ventes",
+          "storytelling_restitution": "Poser ces 10 minutes de fondations propres évite les blocages DAX et rend le modèle réutilisable pour tous les futurs dashboards commerciaux et financiers."
+        }
+      }
+    },
+    {
+      "slug": "mod-bi-storytelling-c02",
+      "code": "Chapitre 2",
+      "title": "Langage DAX essentiel : colonnes calculées vs mesures, contexte de filtre, `CALCULATE()` et *Time Intelligence*",
+      "order": 2,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-11",
+      "source_reference": "Documentation officielle Microsoft Learn (DAX Overview, CALCULATE, Filter & Row Context, Time Intelligence), The Definitive Guide to DAX (Marco Russo & Alberto Ferrari).",
+      "introduction": {
+        "position_dans_module": "Module BI & Data Storytelling / Chapitre 2 — Maîtriser les 20 % du langage DAX qui produisent 80 % des KPI décisionnels en entreprise : mesures explicites, contexte de filtre, itérateurs (`SUMX`), la fonction centrale `CALCULATE()` et les comparaisons temporelles (N-1, YTD).",
+        "objectives": [
+          "Arbitrer clairement entre **colonne calculée** (stockée en RAM, contexte de ligne) et **mesure** (calculée à la volée, contexte de filtre).",
+          "Distinguer agrégateurs simples (`SUM`) et itérateurs (`SUMX`), et sécuriser toute division avec `DIVIDE()` et `VAR ... RETURN`.",
+          "Utiliser `CALCULATE()` avec des filtres simples et des modificateurs (`REMOVEFILTERS` / `ALL`, `ALLSELECTED`, `USERELATIONSHIP`) pour calculer une part du total ou une référence fixe.",
+          "Écrire les mesures de *Time Intelligence* standards : cumul annuel (`TOTALYTD` / `DATESYTD`), N-1 (`SAMEPERIODLASTYEAR`, `DATEADD`) et glissement YoY (%)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Modèle en étoile et table de dates officielle `dim_date` marquée."
+        ],
+        "utilite_pratique_et_metier": "Même avec des syntaxes qui ressemblent à Excel, DAX fonctionne selon une logique radicalement différente (le *contexte d'évaluation*). Comprendre `CALCULATE()` et `VAR ... RETURN` suffit pour bâtir ou auditer la majorité des dashboards professionnels.",
+        "plan": [
+          "1. Colonne calculée vs Mesure, `DIVIDE()` et itérateurs (`SUMX`)",
+          "2. Contexte de filtre et `CALCULATE()` (`REMOVEFILTERS`, parts du total, `VAR`)",
+          "3. *Time Intelligence* : `TOTALYTD`, `SAMEPERIODLASTYEAR`, `DATEADD` et YoY %"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "colonne-calculee-vs-mesure-dax",
+          "term": "Colonne calculée vs Mesure (DAX)",
+          "en": "Calculated Column vs Measure",
+          "simple_definition": "Une **colonne calculée** calcule une valeur ligne par ligne au chargement et la stocke en RAM (utile pour un *filtre / axe*) ; une **mesure** se calcule à la volée selon les filtres cochés à l'écran (obligatoire pour tous les *KPI / ratios*).",
+          "technical_definition": "La **colonne calculée** est évaluée dans un **contexte de ligne** lors du rafraîchissement du modèle et consomme de la mémoire RAM (mieux vaut souvent la créer en amont dans SQL ou Power Query). La **mesure** est évaluée dans un **contexte de filtre** au moment où le visuel se dessine, ne consomme pas d'espace disque et s'adapte dynamiquement aux segments, axes et totaux.",
+          "example": "Créer une tranche d'âge `'18–25' / '26–40'` à placer dans un segment → **Colonne calculée** (ou Power Query). Calculer `Taux de marge % = DIVIDE([Marge HT], [CA HT])` → **Mesure** (obligatoire !).",
+          "confusion_a_eviter": "Créer une colonne calculée `Taux_Marge_Ligne = Marge / CA` puis afficher sa moyenne dans une carte KPI donne un ratio **faux** (non pondéré par les volumes)."
+        },
+        {
+          "slug": "contexte-ligne-vs-filtre-dax",
+          "term": "Contexte de ligne vs Contexte de filtre",
+          "en": "Row Context vs Filter Context",
+          "simple_definition": "Le **contexte de ligne** signifie « la ligne actuelle » (boucle sur chaque enregistrement) ; le **contexte de filtre** correspond à l'ensemble des filtres actifs sur une cellule d'un graphique (segments + ligne + colonne).",
+          "technical_definition": "Deux environnements fondamentaux de DAX : le contexte de ligne existe dans une colonne calculée et à l'intérieur des **itérateurs (`SUMX`, `AVERAGEX`, `COUNTX`, `FILTER`)**. Le contexte de filtre est appliqué aux tables *avant* l'évaluation de la mesure. `SUM(col)` n'a pas besoin de contexte de ligne ; `SUMX(table, qte * prix)` itère ligne par ligne *à l'intérieur* du contexte de filtre actif puis somme le résultat.",
+          "example": "Dans une matrice sur la cellule `(Mobilier, 2026)` avec le segment `Pays = FR`, le contexte de filtre actif est `{Categorie='Mobilier', Annee=2026, Pays='FR'}` : Power BI filtre d'abord les dimensions, propage `1:*` vers `fait_ventes`, puis évalue `[CA HT]`.",
+          "confusion_a_eviter": "Se souvenir de la **règle d'or** : un **Total** de matrice Power BI n'est *pas* la somme visuelle des lignes au-dessus — c'est la même mesure réévaluée avec un contexte de filtre élargi (sans le filtre de ligne)."
+        },
+        {
+          "slug": "fonction-calculate-removefilters",
+          "term": "`CALCULATE()` et modificateurs (`REMOVEFILTERS` / `ALL`)",
+          "en": "CALCULATE & Filter Modifiers",
+          "simple_definition": "`CALCULATE(expression, filtre1, filtre2, ...)` est le super-pouvoir de DAX : seule fonction native capable de **modifier, ajouter ou effacer** le contexte de filtre avant de calculer une mesure.",
+          "technical_definition": "Syntaxe : `CALCULATE(<expression>, <filtre1>, <filtre2>, ...)`. Un filtre booléen simple (ex. `dim_client[Segment] = \"B2B\"`) **remplace** tout filtre existant sur cette colonne (utiliser `KEEPFILTERS(...)` pour faire une intersection à la place). `REMOVEFILTERS(col ou table)` (recommandé en modificateur, plus lisible que l'ancien `ALL(...)`) supprime le filtre afin de calculer des **parts du total** ou des benchmarks globaux.",
+          "example": "`Part CA Catégorie = DIVIDE([CA HT], CALCULATE([CA HT], REMOVEFILTERS(dim_produit[Categorie])))`.",
+          "confusion_a_eviter": "`ALL(dim_produit)` retire les filtres sur *toute* la table (y compris les segments extérieurs) ; **`ALLSELECTED(dim_produit)`** conserve les filtres posés par les segments de l'utilisateur tout en retirant ceux des lignes du visuel."
+        },
+        {
+          "slug": "time-intelligence-dax",
+          "term": "*Time Intelligence* (`TOTALYTD`, `SAMEPERIODLASTYEAR`, `DATEADD`)",
+          "en": "DAX Time Intelligence Functions",
+          "simple_definition": "Famille de fonctions DAX prêtes à l'emploi qui décalent automatiquement la fenêtre de dates de `dim_date` pour calculer un cumul depuis le 1er janvier (YTD) ou la même période de l'année précédente (N-1).",
+          "technical_definition": "Exigent impérativement de passer la colonne date continue de la **table de dates officielle** (`dim_date[Date]`). Fonctions phares : **`TOTALYTD([CA], dim_date[Date])`** (cumul depuis le 1er janvier ; 3e arg. optionnel pour clôture fiscale ex. `\"30/06\"`), **`SAMEPERIODLASTYEAR(dim_date[Date])`** (décalage exact d'1 an, cas particulier de **`DATEADD(dim_date[Date], -1, YEAR)`** qui accepte aussi `MONTH`, `QUARTER`, `DAY`).",
+          "example": "`CA N-1 = CALCULATE([CA HT], SAMEPERIODLASTYEAR(dim_date[Date]))` puis `YoY % = VAR ca = [CA HT] VAR n1 = [CA N-1] RETURN DIVIDE(ca - n1, n1)`.",
+          "confusion_a_eviter": "Passer `fait_ventes[date_commande]` au lieu de `dim_date[Date]` dans `SAMEPERIODLASTYEAR` provoque des résultats incohérents ou vides dès qu'il y a un jour sans vente."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-bi-storytelling-c02",
+        "title": "Quiz d'audit — Langage DAX & Time Intelligence",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bi-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Colonne calculée vs Mesure",
+            "prompt": "Vous devez créer un **ratio `Taux de marge %`** qui reste juste quel que soit le mois, le magasin ou la catégorie sélectionnée dans un segment. Que créez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une **mesure** : `DIVIDE([Marge HT], [CA HT])`"
+              },
+              {
+                "key": "B",
+                "label": "Une colonne calculée `fait_ventes[Marge] / fait_ventes[CA]` agrégée en Moyenne"
+              },
+              {
+                "key": "C",
+                "label": "Une colonne calculée agrégée en Somme"
+              },
+              {
+                "key": "D",
+                "label": "Une nouvelle table de dates"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un ratio (mesure non additive) doit toujours être une **mesure** évaluée *après* agrégation dans le contexte de filtre actif.",
+            "distractor_explanations": {
+              "B": "Donne une moyenne arithmétique non pondérée fausse.",
+              "C": "Additionner des pourcentages n'a aucun sens.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-bi-c02-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "SUMX vs erreur SUM * SUM",
+            "prompt": "Deux lignes de vente contiennent `(Qte=2, Prix=100 €)` et `(Qte=4, Prix=50 €)`. De combien d'euros la **mauvaise** mesure `SUM(Qte) * SUM(Prix)` surestime-t-elle la **bonne** mesure `SUMX(fait_ventes, Qte * Prix)` ?",
+            "code_snippet": {
+              "language": "dax",
+              "code": "CA_Faux  = SUM(fait_ventes[Qte]) * SUM(fait_ventes[Prix])\nCA_Exact = SUMX(fait_ventes, fait_ventes[Qte] * fait_ventes[Prix])"
+            },
+            "formula_config": {
+              "formula": "((2 + 4) * (100 + 50)) - (2 * 100 + 4 * 50)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 500,
+            "explanation_correct": "`CA_Exact = 200 + 200 = 400 €`. `CA_Faux = 6 × 150 = 900 €`. Surestimation = **+500 €** !"
+          },
+          {
+            "slug": "q-bi-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Audit DAX — CALCULATE qui écrase un filtre",
+            "prompt": "Dans une matrice affichant les lignes `B2B` et `B2C`, qu'affiche la mesure `CA_B2B = CALCULATE([CA HT], dim_client[Segment] = \"B2B\")` sur la ligne **`B2C`** ?",
+            "code_snippet": {
+              "language": "dax",
+              "code": "CA_B2B = CALCULATE([CA HT], dim_client[Segment] = \"B2B\")"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **CA total du segment B2B** répété aussi sur la ligne `B2C` (car `CALCULATE` *remplace* le filtre `Segment` ; utiliser `KEEPFILTERS(...)` pour obtenir `BLANK` sur `B2C`)"
+              },
+              {
+                "key": "B",
+                "label": "`0 €` automatiquement"
+              },
+              {
+                "key": "C",
+                "label": "Le CA du segment `B2C`"
+              },
+              {
+                "key": "D",
+                "label": "Une erreur `#VALEUR!`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un prédicat booléen dans `CALCULATE` est du sucre syntaxique pour `FILTER(ALL(col), col = ...)` : il *écrase* le filtre existant sur cette même colonne.",
+            "distractor_explanations": {
+              "B": "Uniquement si l'on écrit `KEEPFILTERS(dim_client[Segment] = \"B2B\")`.",
+              "C": "Le filtre de la ligne `B2C` a été écrasé.",
+              "D": "Aucune erreur, c'est un comportement natif fondamental de `CALCULATE`."
+            }
+          },
+          {
+            "slug": "q-bi-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle de DIVIDE() en DAX",
+            "prompt": "Pourquoi préfère-t-on **`DIVIDE([Marge], [CA])`** à l'opérateur `[Marge] / [CA]` en DAX ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`DIVIDE()` gère automatiquement la division par zéro en renvoyant `BLANK()` (ou un 3e argument optionnel) au lieu d'afficher `Infinity` / `NaN`"
+              },
+              {
+                "key": "B",
+                "label": "`DIVIDE()` multiplie automatiquement par 100"
+              },
+              {
+                "key": "C",
+                "label": "L'opérateur `/` est interdit en DAX"
+              },
+              {
+                "key": "D",
+                "label": "`DIVIDE()` arrondit toujours à l'entier"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Par défaut, `DIVIDE(num, denom)` renvoie `BLANK()` si `denom = 0` — ce qui permet en plus à Power BI de masquer proprement les lignes vides dans les visuels.",
+            "distractor_explanations": {
+              "B": "Le format `%` se règle dans *Outils de mesure*, pas par `× 100`.",
+              "C": "`/` existe mais renvoie `Infinity` en cas de division par 0.",
+              "D": "Conserve la précision décimale complète."
+            }
+          },
+          {
+            "slug": "q-bi-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Évaluation d'une variable VAR en DAX",
+            "prompt": "Dans `M = VAR x = [CA HT] RETURN CALCULATE(x, REMOVEFILTERS(dim_produit))`, pourquoi la mesure renvoie-t-elle **`[CA HT]` filtré** au lieu du total toutes catégories ?",
+            "code_snippet": {
+              "language": "dax",
+              "code": "CA_Total_Piege =\nVAR x = [CA HT]\nRETURN\n    CALCULATE(x, REMOVEFILTERS(dim_produit))"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce qu'une variable `VAR` DAX est une **constante évaluée une seule fois** à l'endroit où elle est déclarée : `CALCULATE` ne peut plus modifier son contexte ensuite !"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `VAR` ne peut pas stocker un nombre"
+              },
+              {
+                "key": "C",
+                "label": "Parce que `REMOVEFILTERS` est interdit avec `RETURN`"
+              },
+              {
+                "key": "D",
+                "label": "C'est un bug d'affichage uniquement"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est un piège classique de niveau confirmé : écrivez `CALCULATE([CA HT], REMOVEFILTERS(dim_produit))` *à l'intérieur* de la déclaration de la `VAR`, pas après !",
+            "distractor_explanations": {
+              "B": "Une `VAR` stocke aussi bien un scalaire qu'une table.",
+              "C": "Ils se combinent très bien si `CALCULATE` appelle la mesure directement.",
+              "D": "C'est la sémantique officielle des variables DAX."
+            }
+          },
+          {
+            "slug": "q-bi-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Part du total avec REMOVEFILTERS",
+            "prompt": "Une table contient `Mobilier = 1 400 €` et `Tech = 900 €` (Total = `2 300 €`). Quelle valeur (en %, arrondie à 0,1 % près) renvoie `DIVIDE([CA HT], CALCULATE([CA HT], REMOVEFILTERS(dim_produit)))` sur la ligne `Mobilier` ?",
+            "formula_config": {
+              "formula": "1400 / (1400 + 900) * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 60.9,
+            "explanation_correct": "`1 400 / 2 300 × 100 ≈ 60,9 %`."
+          },
+          {
+            "slug": "q-bi-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Cumul TOTALYTD",
+            "prompt": "Les ventes mensuelles 2026 sont : `Jan = 80 k€`, `Fév = 95 k€`, `Mar = 110 k€`, `Avr = 105 k€`. Qu'affiche `TOTALYTD([CA HT], dim_date[Date])` sur la ligne d'**avril 2026** (en k€) ?",
+            "formula_config": {
+              "formula": "80 + 95 + 110 + 105",
+              "variables": {},
+              "unit": "k€",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 390,
+            "explanation_correct": "Cumul du 1er janvier au 30 avril 2026 : `80 + 95 + 110 + 105 = 390 k€`."
+          },
+          {
+            "slug": "q-bi-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Variation YoY % avec SAMEPERIODLASTYEAR",
+            "prompt": "Le CA de Q2 2025 est `125 000 €` et celui de Q2 2026 est `145 000 €`. Quelle valeur (en %, arrondie à 0,1 % près) affiche `DIVIDE([CA HT] - [CA N-1], [CA N-1])` ?",
+            "formula_config": {
+              "formula": "(145000 - 125000) / 125000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 16.0,
+            "explanation_correct": "`(145 000 − 125 000) / 125 000 × 100 = 20 000 / 125 000 × 100 = +16,0 %`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Colonne calculée vs Mesure, et agrégateurs vs itérateurs",
+            "level": "Fondamentaux — DAX",
+            "explanation": "C'est la distinction la plus importante en Power BI : **{{terme:colonne-calculee-vs-mesure-dax|Colonne calculée vs Mesure}}**. Posez une seule question : *« Vais-je mettre ce champ sur un **axe / segment** ? »* → **Colonne calculée** (ou mieux, SQL / Power Query). *« Vais-je le mettre dans les **valeurs** d'un graphique ou d'une carte KPI ? »* → **Mesure explicite**.\n\n**Convention de notation universelle :** toujours préfixer une **colonne** par le nom de sa table (`fait_ventes[montant_ht]`) et ne **jamais** préfixer une **mesure** (`[CA HT]`). À la lecture, on sait en une fraction de seconde ce qui est une colonne stockée et ce qui est une mesure calculée.\n\n**`SUM` vs `SUMX` :** `SUM(col)` additionne une colonne existante. Si vous n'avez pas stocké `montant_ht` et devez multiplier `quantite * prix_unitaire_ht` ligne par ligne, utilisez l'itérateur **`SUMX(fait_ventes, fait_ventes[quantite] * fait_ventes[prix_unitaire_ht])`**.",
+            "linked_chapters": [
+              "mod-bi-storytelling-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Contexte d'évaluation, `CALCULATE()` et `VAR ... RETURN`",
+            "level": "Essentiel — Cœur du moteur DAX",
+            "explanation": "Maîtriser le **{{terme:contexte-ligne-vs-filtre-dax|contexte de ligne vs contexte de filtre}}** et **`{{terme:fonction-calculate-removefilters|CALCULATE()}}`** débloque tout DAX :\n- **`VAR ... RETURN` :** déclare des constantes locales (comme `LET` en Excel), rend le code lisible et évite de recalculer deux fois `[CA N-1]`. *Piège :* la `VAR` est figée à sa déclaration — ne la passez pas dans un `CALCULATE` en espérant changer son filtre !\n- **Modificateurs de `CALCULATE` :** `REMOVEFILTERS(col)` (retire le filtre, pour une part du total absolu), `ALLSELECTED(col)` (part du total *filtré par les segments*), `KEEPFILTERS(cond)` (croise sans écraser), `USERELATIONSHIP(fk, pk)` (active une relation en pointillés).",
+            "linked_chapters": [
+              "mod-bi-storytelling-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Kit de mesures DAX *Time Intelligence* prêtes à l'emploi",
+            "level": "Pratique — Patrons réutilisables",
+            "explanation": "Voici les 7 mesures fondamentales de **{{terme:time-intelligence-dax|*Time Intelligence*}}** et d'analyse commerciale (table `dim_date` marquée comme table de dates officielle) :",
+            "code_block": {
+              "language": "dax",
+              "caption": "Kit DAX fondamental — Table _Mesures (NovaShop)",
+              "code": "-- 1. Mesures de base\nCA HT         = SUM(fait_ventes[montant_net_ht])\nMarge HT      = SUM(fait_ventes[marge_brute_ht])\nTaux Marge %  = DIVIDE([Marge HT], [CA HT])\nNb Commandes  = DISTINCTCOUNT(fait_ventes[numero_commande])\n\n-- 2. Part du total (respectant les segments actifs de la page)\nPart CA Cat % =\nDIVIDE(\n    [CA HT],\n    CALCULATE([CA HT], ALLSELECTED(dim_produit[categorie]))\n)\n\n-- 3. Double date (relation inactive sur date_expedition)\nCA Expédié =\nCALCULATE(\n    [CA HT],\n    USERELATIONSHIP(fait_ventes[date_expedition], dim_date[Date])\n)\n\n-- 4. Time Intelligence (YTD, N-1 et variation YoY %)\nCA YTD = TOTALYTD([CA HT], dim_date[Date])\nCA N-1 = CALCULATE([CA HT], SAMEPERIODLASTYEAR(dim_date[Date]))\n\nVar YoY % =\nVAR CaActuel = [CA HT]\nVAR CaPrec   = [CA N-1]\nRETURN\n    IF(NOT ISBLANK(CaPrec), DIVIDE(CaActuel - CaPrec, CaPrec))"
+            },
+            "pitfalls": [
+              "Sur une année en cours non terminée (ex. données jusqu'au 15 juin 2026), `SAMEPERIODLASTYEAR` comparé sur toute l'année 2026 afficherait 5,5 mois de 2026 face à 12 mois de 2025 si aucun filtre jusqu'à la dernière date de vente n'est appliqué (`dim_date[Date] <= MAX(fait_ventes[date_commande])`)."
+            ],
+            "linked_chapters": [
+              "mod-bi-storytelling-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:Colonne calculée}} = évaluée au chargement, stockée en RAM, contexte de ligne (axes/segments) ; {{secret:Mesure}} = évaluée à la volée, contexte de filtre (KPI/ratios).",
+          "Convention : préfixer les {{secret:colonnes}} (`table[col]`), ne jamais préfixer les {{secret:mesures}} (`[Ma Mesure]`).",
+          "Utiliser {{secret:`DIVIDE(num, denom)`}} (retourne `BLANK()` si division par 0) et {{secret:`SUMX`}} pour les calculs ligne par ligne (`qte * prix`).",
+          "{{secret:`CALCULATE()`}} modifie le contexte de filtre ; {{secret:`REMOVEFILTERS`}} / `ALLSELECTED` servent aux parts du total ; `USERELATIONSHIP` active une relation inactive.",
+          "Les fonctions de {{secret:*Time Intelligence*}} (`TOTALYTD`, `SAMEPERIODLASTYEAR`, `DATEADD`) s'appuient toujours sur {{secret:`dim_date[Date]`}}."
+        ],
+        "rules_to_remember": [
+          "Une variable {{secret:`VAR`}} DAX est évaluée une fois à sa déclaration : ne jamais attendre de `CALCULATE` qu'il recalcule une `VAR` scalaire.",
+          "En année en cours partielle, borner `CA N-1` à la {{secret:dernière date de vente réelle}} pour comparer à périmètre temporel égal (*YTD vs PYTD*)."
+        ],
+        "method_steps": [
+          "1. Créer d'abord les briques additives de base (`[CA HT]`, `[Marge HT]`, `[Nb Commandes]`).",
+          "2. Réutiliser ces mesures dans des mesures composées (ratios `DIVIDE`, parts du total, `Time Intelligence`).",
+          "3. Formater proprement chaque mesure (`€`, `0,0 %`, séparateur de milliers) dans *Outils de mesure*."
+        ],
+        "summary_table": {
+          "headers": [
+            "Fonction DAX",
+            "Rôle clé"
+          ],
+          "rows": [
+            [
+              "`SUMX(tbl, expr)`",
+              "{{secret:Itère ligne par ligne puis somme}}"
+            ],
+            [
+              "`DIVIDE(a, b, alt)`",
+              "{{secret:Division protégée contre zéro (`BLANK()` par défaut)}}"
+            ],
+            [
+              "`REMOVEFILTERS(col)`",
+              "{{secret:Efface le filtre sur `col` dans `CALCULATE`}}"
+            ],
+            [
+              "`KEEPFILTERS(cond)`",
+              "{{secret:Croise une condition sans écraser le filtre existant}}"
+            ],
+            [
+              "`SAMEPERIODLASTYEAR`",
+              "{{secret:Décale la fenêtre `dim_date[Date]` de −1 an}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Total d'une matrice Power BI (mesure réévaluée sans le filtre de ligne) ≠ somme simple des lignes affichées.",
+          "`REMOVEFILTERS` / `ALL` (ignore aussi les segments) ≠ `ALLSELECTED` (respecte les segments de la page)."
+        ],
+        "professional_expectations": "Écrire des mesures DAX explicites propres (avec `VAR`, `DIVIDE`, `CALCULATE` et `Time Intelligence`) et diagnostiquer un piège de contexte de filtre."
+      },
+      "memo": {
+        "title": "Mémento DAX — Patrons essentiels",
+        "usage_note": "Référence rapide (`dim_date[Date]` marquée officielle ; virgule `,` ou `;` selon locale).",
+        "formulas_or_rules": [
+          "Ratio sûr : DIVIDE([Num], [Denom])",
+          "Part du total visuel : DIVIDE([CA HT], CALCULATE([CA HT], ALLSELECTED(dim[Col])))",
+          "MoM (mois précédent) : CALCULATE([CA HT], DATEADD(dim_date[Date], -1, MONTH))",
+          "YTD fiscal (fin 30/06) : TOTALYTD([CA HT], dim_date[Date], \"30/06\")"
+        ],
+        "procedures_checklists": [
+          "Relecture d'une mesure DAX : [1] Zéro mesure implicite (glisser brut) ? → [2] `DIVIDE` utilisé ? → [3] `VAR ... RETURN` utilisé si réutilisation ? → [4] `dim_date[Date]` passé en Time Intelligence ? → [5] Format monétaire/`%` défini ?"
+        ],
+        "thresholds_deadlines": [
+          "Limiter le nombre de mesures sur une même page et tester les temps de rendu avec *Optimiser > Analyseur de performances* dans Power BI Desktop."
+        ],
+        "decision_table": {
+          "headers": [
+            "Question DAX",
+            "Fonction à mobiliser"
+          ],
+          "rows": [
+            [
+              "Décaler d'un nombre libre de mois/trimestres",
+              "`DATEADD(dim_date[Date], -k, MONTH)`"
+            ],
+            [
+              "Calculer le CA sur une date secondaire inactive",
+              "`CALCULATE([CA HT], USERELATIONSHIP(...))`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bi-c02-guided",
+          "title": "Exercice guidé — Corriger une mesure `Var YoY %` défectueuse",
+          "enonce": "Relevez les **3 défauts** de cette mesure : `YoY = ([CA HT] - CALCULATE([CA HT], SAMEPERIODLASTYEAR(fait_ventes[date_cmd]))) / CALCULATE([CA HT], SAMEPERIODLASTYEAR(fait_ventes[date_cmd]))`.",
+          "hints": [
+            "Indice 1 : Regardez (a) la colonne de date passée, (b) le risque de division par zéro, (c) la répétition du calcul."
+          ],
+          "expected_method": "Audit → Réécriture propre avec `VAR`, `dim_date[Date]` et `DIVIDE`.",
+          "detailed_correction": "1. Utiliser **`dim_date[Date]`** au lieu de `fait_ventes[date_cmd]`. 2. Remplacer `/` par **`DIVIDE()`**. 3. Stocker dans des **`VAR`** pour éviter la répétition :\n```dax\nYoY % =\nVAR CaCur  = [CA HT]\nVAR CaPrev = CALCULATE([CA HT], SAMEPERIODLASTYEAR(dim_date[Date]))\nRETURN DIVIDE(CaCur - CaPrev, CaPrev)\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bi-c02-auto",
+          "title": "Exercice autonome — Différence `ALL` vs `ALLSELECTED`",
+          "enonce": "NovaShop a 3 catégories : Mobilier (500 €), Tech (300 €), Déco (200 €). L'utilisateur coche uniquement **Mobilier et Tech** dans un segment (sous-total = 800 €). Qu'affiche la ligne `Mobilier` avec `REMOVEFILTERS(dim_produit[Categorie])` vs `ALLSELECTED(dim_produit[Categorie])` ?",
+          "detailed_correction": "- Avec **`REMOVEFILTERS` (`ALL`) :** `500 / 1 000 =` **50,0 %** (part sur le total *global*, Déco incluse).\n- Avec **`ALLSELECTED` :** `500 / 800 =` **62,5 %** (part sur le total *sélectionné* — Mobilier 62,5 % + Tech 37,5 % = 100 %)."
+        },
+        "off_app_tp": {
+          "slug": "tp-bi-c02-mesures-novashop",
+          "title": "TP Hors-Appli — Implémenter les 8 mesures DAX dans `_Mesures`",
+          "tools_required": [
+            "Power BI Desktop"
+          ],
+          "dataset_filename": "novashop_bi_star_schema.zip",
+          "business_brief": "Dans le `.pbix` du chapitre 1, créez les mesures `CA HT`, `Marge HT`, `Taux Marge %`, `Nb Commandes`, `Panier Moyen`, `Part CA Cat %`, `CA YTD`, `CA N-1` et `Var YoY %`, puis vérifiez-les dans une matrice de contrôle `Annee / Mois`.",
+          "deliverables": [
+            "1. Table `_Mesures` rangée en 2 dossiers (`01_Base`, `02_Temporel`).",
+            "2. Une matrice de contrôle vérifiant que `Part CA Cat %` somme à 100,0 %."
+          ],
+          "audit_checklist": [
+            "`Panier Moyen = DIVIDE([CA HT], [Nb Commandes])` (jamais `AVERAGE`).",
+            "Format `0,0 %` appliqué sur tous les pourcentages."
+          ],
+          "solution_code": "Panier Moyen = DIVIDE([CA HT], [Nb Commandes])\nÉcart Marge pts = ([Taux Marge %] - CALCULATE([Taux Marge %], SAMEPERIODLASTYEAR(dim_date[Date]))) * 100",
+          "storytelling_restitution": "Exprimer la variation d'un taux de marge en **points de pourcentage** (`−7,0 pts`) en plus du `%` relatif (`−17,5 %`) supprime toute ambiguïté devant la DAF."
+        }
+      }
+    },
+    {
+      "slug": "mod-bi-storytelling-c03",
+      "code": "Chapitre 3",
+      "title": "Sémiologie graphique : choisir le bon visuel selon l'intention et éliminer les biais",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Sémiologie graphique (Jacques Bertin, 1967), The Visual Display of Quantitative Information (Edward Tufte, 1983), Financial Times Visual Vocabulary.",
+      "introduction": {
+        "position_dans_module": "Module BI & Data Storytelling / Chapitre 3 — Le cerveau humain compare très précisément des longueurs alignées sur une base commune, mais très mal des angles, des aires ou des volumes 3D. Choisir le bon graphique et neutraliser les biais visuels garantit une lecture fidèle et honnête.",
+        "objectives": [
+          "Associer chaque intention analytique (comparaison, évolution, distribution, relation, composition, écart) au visuel le plus lisible.",
+          "Expliquer pourquoi la barre horizontale bat généralement le camembert et le radar, et dans quels rares cas un anneau reste acceptable.",
+          "Identifier et dénoncer les 5 biais graphiques majeurs (axe Y tronqué sur barres, double axe Y trompeur, effets 3D, échelle irrégulière, carte choroplèthe non normalisée).",
+          "Quantifier une distorsion visuelle à l'aide du facteur de mensonge (*Lie Factor*) d'Edward Tufte."
+        ],
+        "prerequisites": [
+          "Aucun prérequis technique (utile sur Power BI, Tableau, Looker Studio, Excel et Python)."
+        ],
+        "utilite_pratique_et_metier": "Un graphique mal choisi ralentit la compréhension ; un axe tronqué sur un graphique en barres exagère visuellement un écart de +10 % au point de le faire passer pour un triplement (+200 %), ruinant la crédibilité de l'analyste.",
+        "plan": [
+          "1. Perception visuelle (Bertin / Cleveland-McGill) et matrice de choix des graphiques",
+          "2. Le cas des camemberts, cascades (*waterfall*) et tableaux",
+          "3. Les 5 biais graphiques à bannir et le *Lie Factor* de Tufte"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "semiologie-graphique-encodage",
+          "term": "Sémiologie graphique & hiérarchie perceptuelle",
+          "en": "Graphical Perception Hierarchy",
+          "simple_definition": "Science qui étudie comment notre œil décode des formes et des couleurs : nous comparons facilement la longueur de deux barres alignées, mais très mal la surface de deux bulles ou l'angle de deux parts de camembert.",
+          "technical_definition": "Travaux de Jacques Bertin (variables visuelles) et Cleveland & McGill (1984) classant les encodages quantitatifs du **plus précis au moins précis** : (1) **Position sur échelle commune** (barres, nuage de points), (2) Longueur non alignée, (3) Angle / pente, (4) Aire (bulles, treemap), (5) Volume (3D) et (6) Intensité / teinte de couleur (heatmap).",
+          "example": "Comparer 8 catégories avec des barres horizontales triées par valeur décroissante permet d'identifier immédiatement le classement exact — alors qu'un camembert à 8 parts oblige à lire chaque étiquette chiffrée.",
+          "confusion_a_eviter": "Choisir un graphique « original » (jauge circulaire géante, radar, pyramide 3D) pour « varier les plaisirs » : la clarté prime toujours sur la variété décorative."
+        },
+        {
+          "slug": "matrice-choix-visuel",
+          "term": "Matrice de choix du visuel par intention",
+          "en": "Chart Selection by Analytical Intent",
+          "simple_definition": "Règle simple : on ne choisit pas un graphique selon ses colonnes, mais selon la **question** qu'on pose (comparer ? suivre dans le temps ? répartir ? relier deux chiffres ?).",
+          "technical_definition": "Six grandes intentions (FT Visual Vocabulary) : **Comparaison** (barres verticales/horizontales), **Évolution temporelle** (courbe / *line chart* ou aires), **Distribution** (histogramme, *boxplot*), **Relation / corrélation** (nuage de points / *scatter plot*), **Composition / part du total** (barres empilées à 100 %, *treemap*, camembert/anneau limité à 2–3 parts) et **Décomposition d'écart** (graphique en cascade / *waterfall*).",
+          "example": "Expliquer comment la marge passe de `168 k€` à `152,5 k€` via `+20 k€ volume`, `−25,7 k€ remises`, `−9,8 k€ frais de port` → **graphique en cascade (*waterfall*)**.",
+          "confusion_a_eviter": "Relier des **catégories indépendantes** (ex. `Paris — Lyon — Marseille`) par une **courbe** : une courbe suggère une continuité ou un ordre chronologique qui n'existe pas entre des villes."
+        },
+        {
+          "slug": "axe-tronque-lie-factor",
+          "term": "Axe Y tronqué & facteur de mensonge (*Lie Factor*)",
+          "en": "Truncated Axis & Tufte's Lie Factor",
+          "simple_definition": "Démarrer l'axe vertical d'un **graphique en barres** ailleurs qu'à zéro exagère visuellement les différences ; le *Lie Factor* de Tufte mesure ce taux de distorsion (idéalement égal à `1`).",
+          "technical_definition": "`Lie Factor = Variation visuelle (%) / Variation réelle des données (%)`. Un graphique intègre reste proche de `1,0` (intervalle usuel toléré par Tufte : `0,95` à `1,05`). **Nuance importante :** un graphique en **barres** *doit* toujours démarrer à **0** (car l'œil juge la *longueur totale* de la barre). Un graphique en **courbe** (*line chart*) peut en revanche zoomer sur une plage pertinente (ex. température corporelle `36 °C – 41 °C`, cours boursier) en signalant clairement l'axe, car l'œil juge la *position et la pente*.",
+          "example": "Le CA passe de `100` à `110` (`+10 %`). Si les barres démarrent à `Y = 95`, leurs hauteurs passent de `5` à `15` (`+200 %`, une barre 3× plus haute !). `Lie Factor = 200 % / 10 % = 20,0` !",
+          "confusion_a_eviter": "Appliquer aveuglément la règle « toujours à 0 » à une courbe de taux d'intérêt (`3,1 % → 3,6 %`) ou de température (`37 °C → 40 °C`), qui deviendrait une ligne plate illisible."
+        },
+        {
+          "slug": "biais-double-axe-choroplethe",
+          "term": "Double axe Y trompeur & carte non normalisée",
+          "en": "Misleading Dual-Axis & Unnormalized Choropleth",
+          "simple_definition": "Mettre deux échelles verticales différentes sur le même graphique permet de faire se croiser deux courbes n'importe où ; colorier une carte avec des volumes bruts revient souvent à dessiner une carte de la population.",
+          "technical_definition": "Sur un **double axe Y**, modifier arbitrairement le min/max de l'axe droit fabrique visuellement une fausse corrélation ou déplace artificiellement le point de croisement (préférer deux petits graphiques empilés partageant le même axe X — *small multiples*). Sur une **carte choroplèthe** (régions coloriées), toujours représenter un **taux / ratio** (ex. CA par habitant, taux de retard %) plutôt qu'un volume brut (sinon l'Île-de-France est presque toujours la plus foncée).",
+          "example": "Pour comparer `CA (€)` et `Taux de marge (%)` mois par mois, empiler deux graphiques alignés sur le même axe `Jan..Déc` (CA en barres dessus, Marge % en courbe dessous).",
+          "confusion_a_eviter": "Afficher des **volumes bruts** en teintes de couleur sur une carte de France : utilisez plutôt des **cercles proportionnels** pour les volumes, ou normalisez par habitant/client pour la couleur."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-bi-storytelling-c03",
+        "title": "Quiz d'audit — Sémiologie & Biais visuels",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bi-c03-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Facteur de mensonge de Tufte (axe tronqué)",
+            "prompt": "Les ventes passent de **100 k€** à **110 k€** (`+10 %`). Un graphique en barres démarre son axe Y à **95 k€** : les hauteurs affichées passent donc de `5` à `15` (`+200 %`). Calculez le **Lie Factor** de Tufte (`200 / 10`).",
+            "formula_config": {
+              "formula": "((15 - 5) / 5) / ((110 - 100) / 100)",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 20.0,
+            "explanation_correct": "L'effet visuel (`+200 %`) est **20 fois supérieur** à l'effet réel (`+10 %`) ! Sur un graphique en barres, l'axe Y doit toujours partir de `0`."
+          },
+          {
+            "slug": "q-bi-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choix du visuel — Décomposition d'écart (Waterfall)",
+            "prompt": "Vous voulez montrer comment la marge brute de NovaShop passe de `168 k€` (Q3 N-1) à `152,5 k€` (Q3 N) en détaillant les contributions positives (`+volume`) et négatives (`−remises`, `−frais de port`). Quel graphique est le plus adapté ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un graphique en **cascade (*waterfall*)**"
+              },
+              {
+                "key": "B",
+                "label": "Un camembert (*pie chart*)"
+              },
+              {
+                "key": "C",
+                "label": "Un nuage de points (*scatter plot*)"
+              },
+              {
+                "key": "D",
+                "label": "Un graphique radar"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le graphique en cascade (*bridge* / *waterfall*) est le standard financier pour expliquer le passage d'une valeur initiale à une valeur finale via des effets additifs positifs et négatifs.",
+            "distractor_explanations": {
+              "B": "Un camembert ne supporte pas les valeurs négatives.",
+              "C": "Sert à observer la corrélation entre deux variables numériques.",
+              "D": "Difficile à lire et inadapté aux ponts de marge."
+            }
+          },
+          {
+            "slug": "q-bi-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choix du visuel — Libellés de catégories longs",
+            "prompt": "Vous devez comparer le CA de **12 catégories** aux noms longs (ex. *« Mobilier de bureau ergonomique certifié »*). Quel graphique offre la meilleure lisibilité sans texte incliné à 45° ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un graphique en **barres horizontales** triées par valeur décroissante"
+              },
+              {
+                "key": "B",
+                "label": "Un camembert à 12 tranches"
+              },
+              {
+                "key": "C",
+                "label": "Une courbe reliant les 12 catégories"
+              },
+              {
+                "key": "D",
+                "label": "Un histogramme 3D en perspective"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les barres horizontales laissent toute la place nécessaire aux libellés lus naturellement de gauche à droite et le tri décroissant rend le classement immédiat.",
+            "distractor_explanations": {
+              "B": "Illisible au-delà de 2–3 parts.",
+              "C": "Suggère à tort une continuité temporelle entre catégories indépendantes.",
+              "D": "La perspective 3D déforme les hauteurs."
+            }
+          },
+          {
+            "slug": "q-bi-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Barres vs Courbe pour l'axe Y à zéro",
+            "prompt": "Sur la règle de l'axe Y démarrant à zéro, quelle nuance est correcte en sémiologie graphique ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Obligatoire sur un graphique en **barres** (l'œil compare des longueurs) ; peut être ajustée sur une **courbe** si l'amplitude utile est étroite (en le signalant clairement)"
+              },
+              {
+                "key": "B",
+                "label": "Facultative sur les barres mais strictement obligatoire sur toutes les courbes"
+              },
+              {
+                "key": "C",
+                "label": "Il ne faut jamais afficher d'axe Y sur aucun graphique"
+              },
+              {
+                "key": "D",
+                "label": "On ne met zéro que sur les graphiques en 3D"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une barre encode la valeur par sa *longueur depuis la base* (tronquer ment). Une courbe encode par la *position/pente* : sur une température humaine `36,5–40,5 °C`, partir de `0 °C` écraserait l'information.",
+            "distractor_explanations": {
+              "B": "C'est l'inverse.",
+              "C": "L'axe (ou les étiquettes directes + note de base) ancre la lecture.",
+              "D": "On évite tout simplement la 3D en dataviz analytique."
+            }
+          },
+          {
+            "slug": "q-bi-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Relation entre 2 variables continues",
+            "prompt": "Vous voulez vérifier s'il existe une corrélation entre le **taux de remise accordé (%)** et le **montant du panier (€)** sur 500 commandes. Quel visuel utilisez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **nuage de points (*scatter plot*)**"
+              },
+              {
+                "key": "B",
+                "label": "Un graphique en anneau (*donut*)"
+              },
+              {
+                "key": "C",
+                "label": "Une carte de France"
+              },
+              {
+                "key": "D",
+                "label": "Une simple carte KPI unique"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le *scatter plot* positionne chaque observation sur deux axes continus `X` et `Y`, révélant instantanément tendance, dispersion, clusters et outliers.",
+            "distractor_explanations": {
+              "B": "Montre une composition de 2–3 parts.",
+              "C": "Réservée aux données géographiques.",
+              "D": "Ne montre aucune relation entre deux variables."
+            }
+          },
+          {
+            "slug": "q-bi-c03-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Biais d'une carte choroplèthe brute",
+            "prompt": "Vous coloriez les départements français selon le **nombre brut de commandes**. Paris, le Nord, le Rhône et les Bouches-du-Rhône ressortent très foncés. Quelle limite de biais relevez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "C'est surtout un reflet de la **densité de population** : pour mesurer la performance commerciale réelle, il faut normaliser (ex. commandes pour 10 000 habitants ou taux de croissance YoY)"
+              },
+              {
+                "key": "B",
+                "label": "La carte doit être mise en 3D"
+              },
+              {
+                "key": "C",
+                "label": "Il faut utiliser 101 couleurs arc-en-ciel différentes"
+              },
+              {
+                "key": "D",
+                "label": "Aucune limite, Paris a forcément la meilleure équipe marketing"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une carte choroplèthe doit colorier des **intensités / taux**, pas des comptes bruts (pour des volumes bruts, préférer des cercles proportionnels ou un classement en barres).",
+            "distractor_explanations": {
+              "B": "Aggrave la distorsion.",
+              "C": "Échelle arc-en-ciel non ordonnée → illisible.",
+              "D": "Confond taille du marché et pénétration."
+            }
+          },
+          {
+            "slug": "q-bi-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Alternative au double axe Y",
+            "prompt": "Vrai ou Faux : Lorsque deux séries ont des unités très différentes (ex. CA en euros et taux de marge en %), les afficher dans deux petits graphiques empilés partageant le même axe temporel X (*small multiples*) évite les illusions de croisement d'un double axe Y.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Chaque série garde une échelle propre et honnête, tout en permettant à l'œil de comparer verticalement les pics et ruptures aux mêmes dates.",
+            "distractor_explanations": {
+              "faux": "Sur un double axe Y, le point de croisement des deux courbes est purement arbitraire (il change dès qu'on étire l'axe droit)."
+            }
+          },
+          {
+            "slug": "q-bi-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Rapport visuel de deux barres tronquées",
+            "prompt": "Deux magasins réalisent **80 k€** et **88 k€** (soit seulement `1,10×` plus). L'axe Y démarre à **76 k€** (hauteurs `4` et `12`). Visuellement, combien de fois la barre du second magasin paraît-elle plus grande (`12 / 4`) ?",
+            "formula_config": {
+              "formula": "(88 - 76) / (80 - 76)",
+              "variables": {},
+              "unit": "x",
+              "tolerance": 0.05,
+              "decimals": 1
+            },
+            "answer": 3.0,
+            "explanation_correct": "La barre paraît **3,0× plus haute** alors que l'écart réel n'est que de **+10 %** (`1,10×`)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Hiérarchie perceptuelle et matrice de choix des graphiques",
+            "level": "Fondamentaux — Sémiologie",
+            "explanation": "S'appuyer sur la **{{terme:semiologie-graphique-encodage|hiérarchie perceptuelle}}** (position alignée > longueur > angle > aire > volume 3D) rend vos graphiques immédiatement lisibles sans effort. Utilisez toujours cette **{{terme:matrice-choix-visuel|matrice par intention}}** :",
+            "table": {
+              "title": "Quel graphique choisir selon votre intention ?",
+              "headers": [
+                "Intention analytique",
+                "Visuel recommandé",
+                "À éviter"
+              ],
+              "rows": [
+                [
+                  "**Comparer** des catégories",
+                  "Barres horizontales (libellés longs) ou verticales, triées",
+                  "Camembert > 3 parts, courbe, radar"
+                ],
+                [
+                  "**Évolution** dans le temps",
+                  "Courbe (*line chart*), barres (peu de périodes), *slope chart* (2 dates)",
+                  "Camemberts côte à côte"
+                ],
+                [
+                  "**Distribution**",
+                  "Histogramme, boîte à moustaches (*boxplot*)",
+                  "Simple moyenne isolée"
+                ],
+                [
+                  "**Relation** entre 2 variables",
+                  "Nuage de points (*scatter plot*)",
+                  "Double axe Y"
+                ],
+                [
+                  "**Composition** (part du total)",
+                  "Barres empilées à 100 %, *treemap*, anneau (**2–3 parts max**)",
+                  "Camembert 3D à 10 tranches"
+                ],
+                [
+                  "**Décomposition d'un écart**",
+                  "Graphique en **cascade (*waterfall*)**",
+                  "Tableau brut non mis en forme"
+                ],
+                [
+                  "**Valeurs exactes / lookup**",
+                  "Tableau sobre aligné à droite (`tabular-nums`) + barre de données",
+                  "Graphique surchargé d'étiquettes"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-bi-storytelling-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Quand un tableau simple bat un graphique (et le cas du camembert)",
+            "level": "Pratique — Discernement",
+            "explanation": "- **Le tableau n'est pas un échec :** si votre public (ex. la DAF) doit *rechercher une valeur précise au centime* ou comparer simultanément 4 unités différentes (`€`, `%`, `nb commandes`, `jours`), un **tableau propre** (nombres alignés à droite en police monospace/`tabular-nums`, textes à gauche, bordures verticales supprimées, légères barres conditionnelles) bat n'importe quel graphique.\n- **Le camembert / anneau (*donut*) :** tolérable uniquement pour montrer une **part d'un tout sommant à 100 %** avec **2 à 3 catégories maximum** (ex. `B2B 68 % vs B2C 32 %`), en commençant la plus grosse part à **midi (12h)** dans le sens horaire et en écrivant les étiquettes directement dessus (pas de légende séparée).\n- **Le graphique en cascade (*waterfall*) :** incontournable en contrôle de gestion pour expliquer un pont de CA ou de marge.",
+            "linked_chapters": [
+              "mod-bi-storytelling-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Les 5 biais visuels à bannir (et le *Lie Factor*)",
+            "level": "Déontologie & Audit — Intégrité",
+            "explanation": "1. **{{terme:axe-tronque-lie-factor|Axe Y tronqué sur barres}} :** ne jamais couper la base `0` d'un graphique en barres (`Lie Factor = % visuel / % réel` ; viser `~1,0`).\n2. **{{terme:biais-double-axe-choroplethe|Double axe Y arbitraire}} :** privilégier deux *small multiples* empilés partageant le même axe X.\n3. **Effets 3D et perspectives :** une part de camembert 3D au premier plan paraît beaucoup plus grande qu'une part identique au fond.\n4. **Axes temporels irréguliers :** espacer également `2020`, `2023`, `2025`, `2026` fausse complètement la pente d'évolution.\n5. **Cartes choroplèthes non normalisées :** normaliser par habitant/client pour éviter la « carte de la population ».",
+            "code_block": {
+              "language": "bash",
+              "caption": "Distorsion d'un axe tronqué sur barres : 100 k€ vs 110 k€ (+10 % réel)",
+              "code": "❌ AXE Y TRONQUÉ (démarre à 95) -> barre 2026 paraît 3x plus grande ! (Lie Factor = 20)\n2025 (100) | #####\n2026 (110) | ###############\n           95   100  105  110\n\n✅ AXE Y INTÈGRE (démarre à 0)  -> proportion honnête (+10 % réel, Lie Factor = 1)\n2025 (100) | ####################\n2026 (110) | ######################\n           0    25   50   75   100"
+            },
+            "linked_chapters": [
+              "mod-bi-storytelling-c04",
+              "mod-bi-storytelling-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "L'œil compare au mieux les {{secret:positions sur une échelle commune}} (barres, nuage de points) et mal les angles, aires et volumes 3D.",
+          "Choisir le visuel par {{secret:intention}} : barres horizontales triées (comparaison), courbe (temps), *scatter* (corrélation), *boxplot*/histogramme (distribution), {{secret:*waterfall* (pont d'écart)}}.",
+          "Un camembert/anneau se limite à {{secret:2 ou 3 parts sommant à 100 %}}, démarrant à midi.",
+          "Sur un graphique en {{secret:barres}}, l'axe Y doit toujours démarrer à {{secret:0}} (`Lie Factor = % visuel / % réel ≈ 1`) ; sur une {{secret:courbe}}, un zoom explicite est admissible.",
+          "Préférer les {{secret:*small multiples*}} empilés au double axe Y, et normaliser les {{secret:cartes choroplèthes}} en taux/ratio."
+        ],
+        "rules_to_remember": [
+          "Ne jamais relier des {{secret:catégories non ordonnées}} par une courbe.",
+          "Un {{secret:tableau bien formaté}} (nombres alignés à droite, zéro bordure verticale) vaut mieux qu'un graphique confus quand on cherche des chiffres exacts."
+        ],
+        "method_steps": [
+          "1. Formuler la question en un verbe (comparer, suivre, répartir, relier, décomposer).",
+          "2. Sélectionner le visuel le plus sobre de la matrice et trier les catégories par valeur (ou ordre naturel pour le temps).",
+          "3. Vérifier l'intégrité (axe barres à 0, pas de 3D, pas de double axe trompeur, carte normalisée)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Biais graphique",
+            "Effet trompeur",
+            "Correction"
+          ],
+          "rows": [
+            [
+              "Axe Y tronqué (barres)",
+              "{{secret:Exagère les petits écarts}}",
+              "Forcer minimum = `0`"
+            ],
+            [
+              "Double axe Y",
+              "{{secret:Croisements/corrélations factices}}",
+              "2 *small multiples* empilés"
+            ],
+            [
+              "Effet 3D",
+              "{{secret:Déforme aires et hauteurs}}",
+              "2D plat strict"
+            ],
+            [
+              "Carte en volumes bruts",
+              "{{secret:Reflète la démographie}}",
+              "Normaliser (taux / par habitant)"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Histogramme (distribution continue, barres collées) ≠ diagramme en barres (catégories discrètes, barres espacées).",
+          "Règle du zéro obligatoire sur **barres** ≠ zoom toléré et signalé sur **courbes**."
+        ],
+        "professional_expectations": "Justifier objectivement chaque choix graphique et repérer immédiatement toute distorsion visuelle dans un rapport tiers."
+      },
+      "memo": {
+        "title": "Mémento Dataviz — Sémiologie & Biais",
+        "usage_note": "Guide de poche avant de sélectionner un visuel dans Power BI / Excel / Python.",
+        "formulas_or_rules": [
+          "Lie Factor (Tufte) = (% variation visuelle) / (% variation réelle) — cible : [0,95 ; 1,05]",
+          "Précision perceptuelle : Position > Longueur > Angle > Aire > Volume 3D > Teinte couleur",
+          "Camembert / Donut : max 2–3 parts, somme = 100 %, tri horaire dès 12h"
+        ],
+        "procedures_checklists": [
+          "Audit d'honnêteté d'un graphique : [1] Barres démarrent-elles à 0 ? → [2] Axe X temporel à pas régulier ? → [3] Zéro 3D ? → [4] Zéro double axe trompeur ? → [5] Somme = 100 % si composition ?"
+        ],
+        "thresholds_deadlines": [
+          "Au-delà de ~4 courbes superposées (« graphique spaghetti »), passer en gris + 1 courbe mise en avant, ou scinder en *small multiples*."
+        ],
+        "decision_table": {
+          "headers": [
+            "Données à montrer",
+            "Visuel gagnant"
+          ],
+          "rows": [
+            [
+              "2 périodes seulement pour 6 catégories",
+              "*Slope chart* ou barres groupées triées"
+            ],
+            [
+              "CA 2025 → effets +/− → CA 2026",
+              "Cascade (*waterfall*)"
+            ],
+            [
+              "Volumes par département",
+              "Barres horizontales triées (ou carte à bulles)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bi-c03-guided",
+          "title": "Exercice guidé — Calculer le *Lie Factor* et corriger un visuel",
+          "enonce": "Le taux de satisfaction passe de `50 %` à `60 %`. Un graphique en barres fait partir l'axe Y à `45 %` (hauteurs `5` et `15`). Calculez (1) la variation réelle (%), (2) la variation visuelle (%), (3) le *Lie Factor* de Tufte.",
+          "hints": [
+            "Indice 1 : Variation réelle relative = `(60 − 50) / 50 = +20 %`."
+          ],
+          "expected_method": "% réel → % visuel → ratio.",
+          "detailed_correction": "(1) Réel : `(60 − 50) / 50 =` **+20 %**. (2) Visuel : `(15 − 5) / 5 =` **+200 %**. (3) **Lie Factor :** `200 / 20 =` **10,0** (distorsion majeure → remettre la base à `0 %`)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bi-c03-auto",
+          "title": "Exercice autonome — Choisir le bon visuel pour 4 questions",
+          "enonce": "Associez 1 visuel optimal : (1) Évolution mensuelle du churn sur 24 mois. (2) Répartition B2B (65 %) vs B2C (35 %). (3) Comparaison du délai médian de livraison de 9 transporteurs. (4) Dispersion des temps de réponse API (médiane, Q1, Q3 et outliers) par jour de la semaine.",
+          "detailed_correction": "(1) **Courbe (*line chart*)**. (2) **Anneau (*donut*) 2 parts** ou **barre empilée horizontale 100 %**. (3) **Barres horizontales triées** du plus rapide au plus lent. (4) **Boîtes à moustaches (*boxplot*)** par jour."
+        },
+        "off_app_tp": {
+          "slug": "tp-bi-c03-remake-visuel",
+          "title": "TP Hors-Appli — Corriger 3 mauvais graphiques (Before / After)",
+          "tools_required": [
+            "Power BI Desktop, Excel ou Python (Matplotlib/Seaborn)"
+          ],
+          "dataset_filename": "novashop_comparatif_categories.csv",
+          "business_brief": "Reproduisez volontairement un camembert 3D à 8 catégories, un graphique spaghetti à 6 courbes et des barres à axe tronqué, puis livrez la version corrigée (barres horizontales triées, *small multiples* et barres base 0) avec un commentaire de 2 lignes chacun.",
+          "deliverables": [
+            "1. Une planche comparative Avant / Après (3 paires de visuels)."
+          ],
+          "audit_checklist": [
+            "Toutes les barres démarrent à `0` et sont triées par valeur décroissante (pas alphabétiquement)."
+          ],
+          "solution_code": "// Checklist Avant -> Après :\n// 1. Camembert 8 parts   -> Barres horizontales triées décroissantes\n// 2. Spaghetti 6 courbes -> 1 courbe accentuée + 5 en gris neutre (ou small multiples)\n// 3. Barres min=95       -> Barres min=0 + étiquettes de valeur + delta %",
+          "storytelling_restitution": "Ce type de planche Avant / Après est également l'une des meilleures pièces à montrer en portfolio ou en entretien Data Analyst / BI."
+        }
+      }
+    },
+    {
+      "slug": "mod-bi-storytelling-c04",
+      "code": "Chapitre 4",
+      "title": "Épuration visuelle (*decluttering*), règle des 5 secondes, hiérarchie chromatique et UX de dashboard",
+      "order": 4,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-11",
+      "source_reference": "Storytelling with Data (Cole Nussbaumer Knaflic, 2015), principes de la Gestalt, ratio données/encre (Edward Tufte), WCAG 2.1 (contraste & accessibilité daltonisme).",
+      "introduction": {
+        "position_dans_module": "Module BI & Data Storytelling / Chapitre 4 — Par défaut, les graphiques générés par Power BI et Excel sont encombrés de bruit (bordures, quadrillages lourds, légendes éloignées, palettes multicolores). Apprendre à **enlever** tout ce qui n'informe pas pour guider l'œil en moins de 5 secondes.",
+        "objectives": [
+          "Appliquer systématiquement le *decluttering* (maximiser le ratio données/encre de Tufte) sur un graphique et un tableau de bord.",
+          "Utiliser la hiérarchie chromatique : fond/contexte en gris neutre + 1 couleur d'accent vive réservée à l'enseignement clé (+ accessibilité daltonisme).",
+          "Exploiter les principes de la Gestalt et les attributs pré-attentifs (taille, gras, couleur, position) pour structurer une page.",
+          "Concevoir la maquette (*wireframe*) d'un dashboard d'une page respectant la règle des 5 secondes et le sens de lecture en Z / F."
+        ],
+        "prerequisites": [
+          "Chapitre 3 : Sémiologie graphique et choix des visuels."
+        ],
+        "utilite_pratique_et_metier": "La perfection visuelle d'un dashboard est atteinte non pas lorsqu'il n'y a plus rien à ajouter, mais lorsqu'il n'y a plus rien à retirer. Un écran aéré de 5 visuels est adopté par les équipes ; un écran saturé de 16 tuiles multicolores est abandonné au bout d'une semaine.",
+        "plan": [
+          "1. Ratio données/encre et protocole de *decluttering* en 6 gestes",
+          "2. Attributs pré-attentifs, hiérarchie chromatique et accessibilité (daltonisme)",
+          "3. Ergonomie (UX) de dashboard : règle des 5 secondes, lecture en Z/F et *wireframing*"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "decluttering-ratio-donnees-encre",
+          "term": "Épuration visuelle (*decluttering*) & ratio données/encre",
+          "en": "Decluttering & Data-Ink Ratio",
+          "simple_definition": "Retirer tout élément décoratif qui fatigue l'œil sans apporter d'information (quadrillages épais, ombres portées, bordures inutiles, décimales superflues, légendes redondantes).",
+          "technical_definition": "Concept d'Edward Tufte (`Ratio = Encre dédiée aux données / Encre totale du graphique`) popularisé par Cole Nussbaumer Knaflic (*Storytelling with Data*) : réduire la **charge cognitive étrangère** pour libérer la mémoire de travail du lecteur vers la décision. Les espaces blancs (*whitespace*) sont un outil actif de séparation, préférable aux cadres noirs épais.",
+          "example": "Sur un graphique en barres Power BI : supprimer le fond gris, les bordures, le quadrillage vertical, le titre redondant de l'axe Y (« Euros » déjà dans le titre), remplacer `145 238,47 €` par `145 k€` en étiquette directe et supprimer l'axe Y désormais redondant.",
+          "confusion_a_eviter": "Ne pas sur-épurer au point de retirer les unités, la période analysée, la source ou un léger repère d'axe utile à la lecture de valeurs précises."
+        },
+        {
+          "slug": "attributs-pre-attentifs-gestalt",
+          "term": "Attributs pré-attentifs & principes de la Gestalt",
+          "en": "Pre-Attentive Attributes & Gestalt Principles",
+          "simple_definition": "Propriétés visuelles que notre cerveau repère **inconsciemment en une fraction de seconde** (une barre colorée au milieu de barres grises, un chiffre en gras plus grand) et règles d'organisation spatiale (proximité, alignement).",
+          "technical_definition": "Principaux **attributs pré-attentifs** : couleur/teinte, intensité, taille, graisse typographique (**gras**), position spatiale et encadrement. Principaux **principes de la Gestalt** appliqués aux dashboards : **Proximité** (les éléments proches sont perçus comme liés — ex. un KPI et son delta YoY), **Similarité** (même couleur = même catégorie sur toute la page) et **Clôture / Alignement** (aligner strictement tous les visuels sur une grille invisible).",
+          "example": "Dans une matrice de 12 magasins, colorier 11 barres en **gris clair neutre (`#CBD5E1`)** et la seule barre en chute en **rouge/corail (`#E11D48`)** guide instantanément 100 % des regards au bon endroit.",
+          "confusion_a_eviter": "Mettre *tout* en couleur, en gras et avec des icônes : quand tout crie, plus rien ne ressort !"
+        },
+        {
+          "slug": "hierarchie-chromatique-accessibilite",
+          "term": "Hiérarchie chromatique & accessibilité (daltonisme / WCAG)",
+          "en": "Color Hierarchy & Colorblind Accessibility",
+          "simple_definition": "Utiliser une palette très sobre (souvent gris + 1 ou 2 couleurs porteuses de sens) et éviter d'opposer uniquement le rouge et le vert vifs, indiscernables pour de nombreuses personnes daltoniennes.",
+          "technical_definition": "La déficience visuelle la plus courante (deutéranopie / protanopie, rouge-vert) touche typiquement environ 1 homme sur 12 (et plus rarement les femmes). **Bonnes pratiques :** (1) réserver la couleur au *sens* (jamais une couleur différente par barre si l'axe les nomme déjà), (2) maintenir une **cohérence sémantique** entre tous les onglets (ex. B2B toujours indigo, B2C toujours gris), (3) remplacer ou doubler rouge/vert par **bleu vs orange/corail** + **flèches `▲` / `▼` ou signes `+` / `−`**, et (4) assurer un contraste texte **WCAG AA ≥ 4,5:1**.",
+          "example": "Un indicateur `▼ −7,0 pts` reste 100 % compréhensible même imprimé en noir et blanc ou lu par un décideur daltonien.",
+          "confusion_a_eviter": "Réutiliser la couleur rouge pour « Positif » ou pour une simple marque commerciale sur un onglet, puis pour « Alerte / Perte » sur l'onglet suivant."
+        },
+        {
+          "slug": "regle-5-secondes-lecture-zf",
+          "term": "Règle des 5 secondes & lecture en Z / F",
+          "en": "5-Second Rule & Z/F-Pattern Layout",
+          "simple_definition": "En ouvrant un dashboard, un décideur doit répondre en moins de 5 secondes à « Est-ce que tout va bien, et où dois-je regarder ? », grâce aux chiffres globaux placés en haut à gauche.",
+          "technical_definition": "Dans les cultures à lecture gauche → droite, l'œil balaie un écran selon un **motif en F ou en Z** : le coin **supérieur gauche** capte le premier regard. On structure donc un dashboard en **entonnoir visuel de 3 bandes** : (1) **Haut :** bandeau de 3 à 5 **cartes KPI** globales (avec cible / YoY), (2) **Milieu :** 2 à 3 graphiques de **tendances & comparaisons**, (3) **Bas :** 1 vue de **détail / tableau actionnable**. Total recommandé : **~5 à 7 visuels max par page** (hors titres et segments).",
+          "example": "Chez NovaShop : en haut 4 cartes (`CA 462 k€ ▲+10%`, `Marge 33,0 % ▼−7 pts`, `Commandes 6 840`, `Panier 67,5 €`) ; au milieu courbe mensuelle + *waterfall* de marge ; en bas tableau Top 5 produits en dérive.",
+          "confusion_a_eviter": "Entasser tous les filtres, 12 cartes et 8 graphiques sur une page défilante de 3 mètres : privilégier la **navigation par onglets** ou l'extraction (*drill-through*) vers une page Détail."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-bi-storytelling-c04",
+        "title": "Quiz d'audit — Épuration visuelle, Couleurs & UX",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bi-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Utilisation stratégique de la couleur",
+            "prompt": "Sur un graphique en barres comparant les 8 canaux d'acquisition (noms déjà affichés sur l'axe Y), vous voulez attirer l'attention sur la chute du seul canal `Social Ads`. Quelle palette appliquez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "7 barres en **gris neutre** (contexte) et la seule barre `Social Ads` dans **1 couleur vive d'accent**"
+              },
+              {
+                "key": "B",
+                "label": "8 couleurs arc-en-ciel vives différentes + une légende en bas"
+              },
+              {
+                "key": "C",
+                "label": "Un dégradé fluo derrière chaque barre avec ombre portée"
+              },
+              {
+                "key": "D",
+                "label": "Toutes les barres dans le même gris sans aucun accent"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le gris neutralise le bruit de contexte et transforme la couleur vive en attribut pré-attentif ultra-efficace.",
+            "distractor_explanations": {
+              "B": "Surcharge cognitive inutile et légende redondante avec l'axe.",
+              "C": "Détruit le ratio données/encre.",
+              "D": "Oblige le lecteur à chercher seul le canal problématique."
+            }
+          },
+          {
+            "slug": "q-bi-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Accessibilité daltonisme",
+            "prompt": "Pourquoi ne faut-il pas coder une alerte de performance **uniquement** par l'opposition rouge / vert ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce que le daltonisme rouge-vert empêche de les distinguer : il faut combiner avec des symboles (`▲`/`▼`, `+`/`−`) et/ou préférer un couple accessible (ex. bleu vs orange/corail)"
+              },
+              {
+                "key": "B",
+                "label": "Parce que Power BI ne dispose pas de la couleur verte"
+              },
+              {
+                "key": "C",
+                "label": "Parce que le vert ralentit le rafraîchissement DAX"
+              },
+              {
+                "key": "D",
+                "label": "Parce que les décideurs n'aiment pas le rouge"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Doubler la couleur par une forme (`▲`/`▼`) garantit aussi la lisibilité en impression noir et blanc ou sur un vidéoprojecteur délavé.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Sans aucun lien avec le moteur DAX.",
+              "D": "C'est une question d'accessibilité et de double encodage."
+            }
+          },
+          {
+            "slug": "q-bi-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Hiérarchie visuelle en Z / F",
+            "prompt": "Sur un dashboard directionnel d'une seule page (lecture gauche → droite), quelle zone accueille les **3 à 5 cartes KPI synthétiques les plus importantes** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **bandeau supérieur**, en commençant par le coin **haut-gauche**"
+              },
+              {
+                "key": "B",
+                "label": "Le coin inférieur droit en petite police"
+              },
+              {
+                "key": "C",
+                "label": "Dispersées aléatoirement au milieu des tableaux"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement dans une info-bulle cachée"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "On va toujours du **macro** (KPI en haut à gauche) vers le **intermédiaire** (tendances au centre) puis le **micro** (tableau de détail en bas).",
+            "distractor_explanations": {
+              "B": "Zone consultée en dernier.",
+              "C": "Casse la règle des 5 secondes et le principe de proximité.",
+              "D": "Les KPI vitaux doivent être visibles immédiatement sans survol."
+            }
+          },
+          {
+            "slug": "q-bi-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Précision numérique adaptée à un KPI exécutif",
+            "prompt": "Dans une carte KPI destinée au comité de direction, comment formater le chiffre d'affaires annuel `1 462 384,73 €` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`1,46 M€`** (ou `1 462 k€`) — précis à 3 chiffres significatifs et lisible en 1 seconde"
+              },
+              {
+                "key": "B",
+                "label": "`1462384,73 €` sans séparateur de milliers"
+              },
+              {
+                "key": "C",
+                "label": "`1,46238473 M€`"
+              },
+              {
+                "key": "D",
+                "label": "`~1 million`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les 73 centimes n'influencent aucune décision stratégique et ajoutent du bruit cognitif (les chiffres exacts au centime restent disponibles dans le tableau financier de détail).",
+            "distractor_explanations": {
+              "B": "Impossible de lire rapidement l'ordre de grandeur sans séparateur.",
+              "C": "Fausse précision excessive.",
+              "D": "Trop imprécis (masque près de 500 k€)."
+            }
+          },
+          {
+            "slug": "q-bi-c04-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Double affichage axe Y + étiquettes directes",
+            "prompt": "Si vous affichez les **étiquettes de données directes** au bout de chacune des 5 barres d'un graphique simple (`462 k€`, `310 k€`…), que pouvez-vous généralement faire de l'**axe gradué** et de son quadrillage ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les **supprimer** (ils font double emploi avec les étiquettes directes, *tout en gardant la base de l'axe fixée à 0*)"
+              },
+              {
+                "key": "B",
+                "label": "Les épaissir en noir gras pour insister"
+              },
+              {
+                "key": "C",
+                "label": "Ajouter un second axe identique de l'autre côté"
+              },
+              {
+                "key": "D",
+                "label": "Passer la base à 250 k€"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Supprimer l'axe devenu redondant allège fortement le graphique et augmente le ratio données/encre (vérifiez bien que le minimum caché reste `0`).",
+            "distractor_explanations": {
+              "B": "Ajoute du bruit visuel.",
+              "C": "Double la redondance.",
+              "D": "Tronquerait les barres et fausserait la perception."
+            }
+          },
+          {
+            "slug": "q-bi-c04-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principe de la Gestalt — Proximité",
+            "prompt": "Placer l'indicateur `▼ −7,0 pts vs N-1` immédiatement sous le chiffre `33,0 %` (sans cadre épais intermédiaire) et laisser un grand espace blanc avant la carte KPI suivante exploite quel principe de la Gestalt ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le principe de **proximité** (les éléments proches sont automatiquement regroupés mentalement)"
+              },
+              {
+                "key": "B",
+                "label": "Le principe de distorsion 3D"
+              },
+              {
+                "key": "C",
+                "label": "La loi de Little"
+              },
+              {
+                "key": "D",
+                "label": "Le paradoxe de Simpson"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'espace blanc sépare les groupes plus élégamment que des bordures noires épaisses autour de chaque élément.",
+            "distractor_explanations": {
+              "B": "Inexistant en Gestalt.",
+              "C": "Formule Kanban.",
+              "D": "Paradoxe statistique."
+            }
+          },
+          {
+            "slug": "q-bi-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Nombre de visuels recommandé par page",
+            "prompt": "Vrai ou Faux : Sur un dashboard décisionnel d'une page, viser **5 à 7 visuels clés** bien aérés (hors bandeau de filtres et titres) offre une meilleure lisibilité que d'y entasser 15 graphiques miniatures.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Si d'autres analyses sont utiles, utilisez une seconde page thématique, des signets (*bookmarks*) ou une page de *drill-through* (extraction).",
+            "distractor_explanations": {
+              "faux": "Un écran surchargé échoue à la règle des 5 secondes."
+            }
+          },
+          {
+            "slug": "q-bi-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Réduction de densité après refonte UX",
+            "prompt": "L'ancien dashboard NovaShop comptait **15 visuels** entassés sur une seule page. Après refonte en 1 page exécutive (+ 1 page détail), il n'affiche plus que **6 visuels** clés. Quel pourcentage de réduction du nombre de visuels sur la une cela représente-t-il ?",
+            "formula_config": {
+              "formula": "(15 - 6) / 15 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 60.0,
+            "explanation_correct": "`(15 − 6) / 15 × 100 = 9 / 15 × 100 = −60,0 %` de charge visuelle sur la page d'accueil."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Protocole de *decluttering* en 6 gestes",
+            "level": "Pratique — Épuration visuelle",
+            "explanation": "Inspiré par Edward Tufte et Cole Nussbaumer Knaflic, passez chaque graphique par ces **6 gestes d'{{terme:decluttering-ratio-donnees-encre|épuration visuelle (*decluttering*)}}** :\n1. **Retirer les bordures, ombres lourdes et arrière-plans inutiles** (préférer des espaces blancs généreux ou un fond très léger `#F8FAFC` avec cartes blanches à bordure fine `1px #E2E8F0`).\n2. **Alléger ou supprimer le quadrillage** (si conservé, gris très pâle et trait fin pointillé).\n3. **Éliminer les décimales superflues** (`462 k€` au lieu de `462 128,44 €` ; `33,0 %` au lieu de `33,0142 %`).\n4. **Remplacer la légende éloignée par un étiquetage direct** (écrire `B2B` et `B2C` juste à droite du dernier point de chaque courbe évite des allers-retours oculaires).\n5. **Supprimer les doublons d'information** (si les étiquettes directes sont sur les barres, masquer l'axe gradué ; si `Mois` est évident sous `Jan, Fév, Mar`, supprimer le titre d'axe « Mois »).\n6. **Aligner proprement** : textes alignés à gauche, nombres alignés à droite (`tabular-nums`), jamais de texte tourné à la verticale ou à 45°.",
+            "linked_chapters": [
+              "mod-bi-storytelling-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Attributs pré-attentifs, hiérarchie chromatique et accessibilité",
+            "level": "Design — Psychologie visuelle",
+            "explanation": "La couleur est votre **{{terme:attributs-pre-attentifs-gestalt|attribut pré-attentif}}** le plus puissant : ne la gaspillez pas en décoration. Appliquez la **règle 80 / 15 / 5** de la **{{terme:hierarchie-chromatique-accessibilite|hiérarchie chromatique}}** :\n- **~80 % de surfaces neutres** (blanc, gris très clair `#F8FAFC`, gris texte `#0F172A` / `#475569`).\n- **~15 % de gris moyen ou couleur structurelle calme** (les séries de contexte, année précédente `N-1`, autres catégories).\n- **~5 % d'accent vif** (1 couleur de validation/hausse ex. émeraude `#10B981` ou bleu, 1 couleur d'alerte/rupture ex. corail/rose `#E11D48` ou orange) — **toujours doublée d'une flèche `▲`/`▼` ou d'un signe `+`/`−`** pour l'accessibilité daltonisme et l'impression noir et blanc.",
+            "linked_chapters": [
+              "mod-bi-storytelling-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. UX de dashboard : maquette (*wireframe*) en Z / F et règle des 5 secondes",
+            "level": "Ergonomie — Conception",
+            "explanation": "Dessinez **toujours** un brouillon (*wireframe*) de 5 minutes sur papier ou Excalidraw *avant* d'ouvrir Power BI. Appliquez la **{{terme:regle-5-secondes-lecture-zf|règle des 5 secondes}}** et l'architecture en 3 bandes :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Gabarit wireframe 16:9 standard (5–7 visuels, lecture en Z/F)",
+              "code": "+----------------------------------------------------------------------------+\n|  TITRE DÉCLARATIF + Périmètre/Date MAJ      [Segment: Période] [Canal]     |\n+------------------+------------------+------------------+-------------------+\n|  CA HT (Q3)      |  MARGE BRUTE %   |  MARGE BRUTE €   |  PANIER MOYEN     |\n|  462 k€          |  33,0 %          |  152,5 k€        |  67,5 €           |\n|  ▲ +10,0% vs N-1 |  ▼ -7,0 pts      |  ▼ -15,5 k€      |  ▲ +2,1% vs N-1   |\n+------------------+------------------+------------------+-------------------+\n|  Évolution mensuelle CA vs N-1      |  Pont de marge Q3 N-1 -> Q3 N        |\n|  (Courbe : N accentué, N-1 gris)    |  (Cascade / Waterfall annotée)       |\n+-------------------------------------+--------------------------------------+\n|  Tableau actionnable : Top 5 segments/produits en dérive (+ bouton détail) |\n+----------------------------------------------------------------------------+"
+            },
+            "pitfalls": [
+              "Oublier d'afficher la **date de dernière actualisation** et le **périmètre / exclusions** (ex. *« Hors commandes annulées — MAJ 11/12/2026 06:00 »*) : c'est la première question qu'un dirigeant pose quand un chiffre le surprend."
+            ],
+            "linked_chapters": [
+              "mod-bi-storytelling-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:*decluttering*}} augmente le {{secret:ratio données/encre}} (retirer bordures, ombres, quadrillages lourds, décimales inutiles et légendes éloignées).",
+          "Privilégier l'{{secret:étiquetage direct}} sur les barres et en bout de courbe pour réduire les allers-retours visuels.",
+          "Hiérarchie chromatique : {{secret:gris neutre pour le contexte}} + {{secret:1 couleur vive réservée au message}} (règle 80/15/5).",
+          "Accessibilité : doubler la couleur par des {{secret:symboles (`▲`/`▼`, `+`/`−`)}} et vérifier un contraste {{secret:WCAG AA ≥ 4,5:1}}.",
+          "Structure en {{secret:3 bandes (lecture Z/F)}} : KPI en haut à gauche → tendances au milieu → détail en bas (**5 à 7 visuels max**, règle des {{secret:5 secondes}})."
+        ],
+        "rules_to_remember": [
+          "Quand *tout* est mis en valeur par des couleurs vives et du gras, {{secret:plus rien ne ressort}}.",
+          "Toujours afficher dans l'en-tête ou le pied de page la {{secret:date de dernière MAJ}} et les {{secret:exclusions métier}}."
+        ],
+        "method_steps": [
+          "1. Esquisser un *wireframe* 16:9 en 3 bandes (macro → intermédiaire → micro).",
+          "2. Appliquer les 6 gestes de *decluttering* sur chaque visuel.",
+          "3. Passer l'écran au test gris + daltonisme + règle des 5 secondes auprès d'un collègue naïf."
+        ],
+        "summary_table": {
+          "headers": [
+            "Élément d'encombrement",
+            "Alternative épurée"
+          ],
+          "rows": [
+            [
+              "Cadres noirs épais",
+              "{{secret:Espace blanc (*whitespace*) ou bordure `1px` pâle}}"
+            ],
+            [
+              "Légende en bas de courbe",
+              "{{secret:Étiquette directe au bout de chaque ligne}}"
+            ],
+            [
+              "Palette multicolore 8 teintes",
+              "{{secret:Gris neutre + 1 couleur d'accent}}"
+            ],
+            [
+              "`462 128,44 €` en carte KPI",
+              "{{secret:`462 k€` (avec delta `▲ +10,0 % vs N-1`)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Minimaliste / épuré (clair, sans bruit, avec contexte utile) ≠ vide (sans unité, sans période ni référence de comparaison).",
+          "Carte KPI seule (`462 k€`) ≠ KPI contextualisé (`462 k€ | ▲ +10,0 % vs N-1`)."
+        ],
+        "professional_expectations": "Transformer des graphiques par défaut encombrés en écrans épurés, accessibles, alignés sur grille et lisibles en 5 secondes."
+      },
+      "memo": {
+        "title": "Mémento UX & Épuration visuelle",
+        "usage_note": "Checklist finale avant de publier un dashboard Power BI / Looker Studio.",
+        "formulas_or_rules": [
+          "Palette 80/15/5 : 80 % neutre (blanc/fond) | 15 % contexte (gris/structure) | 5 % accent (message)",
+          "Contraste accessibilité texte standard WCAG AA : >= 4,5:1",
+          "Densité cible page 16:9 (1280×720) : 3–5 cartes KPI + 2–3 graphiques (5–7 visuels max)"
+        ],
+        "procedures_checklists": [
+          "Checklist 60 s avant publication : [1] Règle des 5 secondes validée ? → [2] Chaque KPI a une référence (N-1 / budget) ? → [3] Date MAJ + périmètre visibles ? → [4] Alignement strict sur grille ? → [5] Compréhensible en noir et blanc (`▲`/`▼`) ? → [6] Info-bulles vérifiées (pas de champs techniques bruts) ?"
+        ],
+        "thresholds_deadlines": [
+          "Dans Power BI, maintenir un thème JSON personnalisé (palette + police) assure une cohérence visuelle immédiate sur tous les rapports de l'équipe."
+        ],
+        "decision_table": {
+          "headers": [
+            "Un métier demande 10 graphiques de plus",
+            "Bonne réponse UX"
+          ],
+          "rows": [
+            [
+              "Même écran déjà à 6 visuels",
+              "Créer une page 2 « Exploration détaillée » ou un *drill-through* accessible au clic droit"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bi-c04-guided",
+          "title": "Exercice guidé — Diagnostiquer 5 défauts UX d'une carte KPI",
+          "enonce": "Une carte KPI affiche un rectangle rouge vif bordé de noir épais avec le titre `SUM_MNT_HT_NET`, le chiffre `462384,7281` en noir foncé (faible contraste sur rouge), et aucune comparaison. Listez 5 corrections immédiates.",
+          "hints": [
+            "Indice 1 : Vérifiez libellé, format nombre, contexte N-1, couleur/contraste et bordure."
+          ],
+          "expected_method": "Audit *decluttering* + accessibilité + contextualisation.",
+          "detailed_correction": "1. Renommer le titre technique en libellé métier : **`CA net HT — Q3 2026`**.\n2. Formater en **`462 k€`** (supprimer les 4 décimales).\n3. Ajouter la **comparaison** dessous : **`▲ +10,0 % vs Q3 2025`**.\n4. Passer sur fond **blanc** avec texte **bleu nuit** (contraste élevé) et réserver la couleur uniquement au badge de variation.\n5. Retirer la bordure noire épaisse (bordure fine gris pâle ou espace blanc)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bi-c04-auto",
+          "title": "Exercice autonome — Organiser 6 visuels en lecture Z/F",
+          "enonce": "Placez ces 6 éléments dans les 3 bandes (Haut / Milieu / Bas) : (a) Tableau des 20 commandes en retard à relancer, (b) Carte `Taux livraison à l'heure 91,2 %`, (c) Courbe hebdomadaire des retards sur 16 semaines, (d) Carte `Délai médian 3,2 j`, (e) Barres horizontales des retards par transporteur, (f) Carte `Coût des avoirs retard 8,4 k€`.",
+          "detailed_correction": "- **Haut (KPI macro) :** (b) `91,2 %` | (d) `3,2 j` | (f) `8,4 k€`.\n- **Milieu (tendances & comparaisons) :** (c) Courbe 16 semaines (gauche) | (e) Barres par transporteur (droite).\n- **Bas (détail actionnable) :** (a) Tableau des 20 commandes en retard."
+        },
+        "off_app_tp": {
+          "slug": "tp-bi-c04-declutter-wireframe",
+          "title": "TP Hors-Appli — Dessiner le wireframe et le thème couleurs d'un dashboard commercial",
+          "tools_required": [
+            "Excalidraw / Draw.io / Figma (ou papier)"
+          ],
+          "dataset_filename": "charte_couleurs_novashop.txt",
+          "business_brief": "Concevez le wireframe 16:9 de la page exécutive du dashboard commercial NovaShop (bandeau filtres, 4 KPI avec deltas, 2 graphiques centraux, 1 tableau bas) accompagné d'une mini-palette accessible (neutres + 1 couleur positive + 1 couleur d'alerte).",
+          "deliverables": [
+            "1. Wireframe annoté avec l'ordre de lecture 1 → 2 → 3 → 4.",
+            "2. Liste de 4 codes hexadécimaux vérifiés (contraste ≥ 4,5:1)."
+          ],
+          "audit_checklist": [
+            "Présence de la zone « Date de MAJ / Périmètre ».",
+            "Maximum 7 visuels principaux sur la page."
+          ],
+          "solution_code": "// Mini-palette accessible recommandée (format thème JSON Power BI)\n{\"name\": \"NovaShop_Clean\", \"dataColors\": [\"#1E3A8A\", \"#CBD5E1\", \"#10B981\", \"#E11D48\", \"#D97706\"]}",
+          "storytelling_restitution": "Valider ce wireframe en 10 minutes avec Claire Moreau *avant* de styliser Power BI évite des heures de retouches graphiques tardives."
+        }
+      }
+    },
+    {
+      "slug": "mod-bi-storytelling-c05",
+      "code": "Chapitre 5",
+      "title": "Architecture narrative : pyramide de Minto, titres déclaratifs, annotations directes & TP synthèse",
+      "order": 5,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-11",
+      "source_reference": "The Pyramid Principle (Barbara Minto / McKinsey), Storytelling with Data (Cole Nussbaumer Knaflic, 2015), méthode SCQA & So What? test.",
+      "introduction": {
+        "position_dans_module": "Module BI & Data Storytelling / Chapitre 5 — C'est ici que réside la vraie plus-value du Data Analyst et du Business Analyst face aux outils automatisés : passer de « voici les chiffres » à une narration claire qui déclenche une décision — puis livrer le TP synthèse complet du module.",
+        "objectives": [
+          "Structurer une note écrite ou une présentation orale selon la **pyramide de Minto** (réponse/recommandation en premier, preuves groupées ensuite) et l'introduction **SCQA**.",
+          "Transformer tout titre de graphique **descriptif** passif en **titre déclaratif** (action title) formulant directement l'enseignement.",
+          "Placer des **annotations directes** sur les points de rupture et adapter le niveau de détail au public (COMEX vs équipe opérationnelle).",
+          "Appliquer le test du *« Et alors ? »* (*So What?*) et distinguer clairement points de pourcentage et variation relative."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 : Modèle Power BI, DAX, sémiologie graphique et *decluttering*."
+        ],
+        "utilite_pratique_et_metier": "Un analyste a tendance à raconter son enquête dans l'ordre chronologique où il l'a menée (nettoyage → 15 pistes explorées → conclusion à la dernière minute). Un dirigeant manque de temps et peut vous interrompre à la slide 2 : commencez toujours par la conclusion et la recommandation chiffrée.",
+        "plan": [
+          "1. Pyramide de Minto, SCQA et différence analyse exploratoire vs explicative",
+          "2. Titres déclaratifs (*action titles*) et annotations directes sur les graphiques",
+          "3. Adapter le récit à l'audience, test *So What?* & TP synthèse Power BI 1 page"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "pyramide-de-minto-scqa",
+          "term": "Pyramide de Minto & trame SCQA",
+          "en": "Minto Pyramid Principle & SCQA Framework",
+          "simple_definition": "Méthode issue du conseil en stratégie (McKinsey) : dire d'abord la **conclusion / recommandation** (sommet de la pyramide), puis la justifier par 2 ou 3 arguments clés, eux-mêmes appuyés par les graphiques et données (base).",
+          "technical_definition": "Structure déductive *Top-Down* formulée par Barbara Minto : le niveau supérieur synthétise les niveaux inférieurs (arguments regroupés de façon **MECE** : mutuellement exclusifs, collectivement exhaustifs). L'accroche suit souvent la trame **SCQA** : **S**ituation (fait partagé incontestable), **C**omplication (rupture / problème apparu), **Q**uestion (problématique posée) et **A**nswer (votre recommandation en tête).",
+          "example": "**S :** Le CA Q3 progresse de +10 %. **C :** Pourtant la marge brute chute de 7 points (−15,5 k€). **Q :** Comment restaurer la marge dès le Q4 ? **A :** Plafonner les remises Social Ads à 15 % et relever le franco de port Mobilier à 120 €.",
+          "confusion_a_eviter": "Garder la recommandation comme un « coup de théâtre » à la slide 15 (ordre *roman policier*) : en entreprise, si la réunion est écourtée à la 5e minute, le décideur repart sans votre message."
+        },
+        {
+          "slug": "exploratoire-vs-explicatif",
+          "term": "Analyse exploratoire vs Analyse explicative",
+          "en": "Exploratory vs Explanatory Analysis",
+          "simple_definition": "L'**exploratoire** consiste à ouvrir 100 huîtres pour chercher des perles (SQL, Python, 20 brouillons) ; l'**explicatif** (*data storytelling*) consiste à ne présenter que les **2 ou 3 perles trouvées**.",
+          "technical_definition": "Distinction fondamentale de Cole Nussbaumer Knaflic : l'audience ne veut pas revivre les 12 heures de nettoyage Pandas ni voir les 14 hypothèses non concluantes (qui peuvent être rangées en **annexe** si une question tombe). Elle attend une narration ciblée *Constat → Cause racine → Recommandation chiffrée*.",
+          "example": "Lors d'une enquête sur le churn, garder en annexe les 8 graphiques où la variable n'a aucun effet, et consacrer les 3 diapositives principales aux 2 facteurs statistiquement prouvés.",
+          "confusion_a_eviter": "Montrer tout son travail en réunion pour « prouver qu'on a beaucoup travaillé » noie le signal critique dans le bruit."
+        },
+        {
+          "slug": "titre-declaratif-action-title",
+          "term": "Titre déclaratif (*Action Title*)",
+          "en": "Declarative / Action Title",
+          "simple_definition": "Un titre de graphique ou de slide qui énonce **l'enseignement clé** en une phrase courte chiffrée (sujet + verbe + chiffre), plutôt que de simplement nommer le thème.",
+          "technical_definition": "Remplace l'étiquette passive (*« Évolution de la marge brute par mois »*) par la conclusion vérifiée (*« La marge brute a perdu 7 points au Q3, tirée vers le bas par les remises Social Ads »*). **Test du fil conducteur :** en lisant *uniquement* les titres des 5 diapositives à la suite, le décideur doit comprendre 100 % de l'histoire sans même regarder un graphique.",
+          "example": "Passif : *« Retours produits par catégorie »* → Déclaratif : *« La catégorie Chaussures concentre 48 % des retours malgré seulement 19 % du CA »*.",
+          "confusion_a_eviter": "Utiliser des titres flous qui ne disent pas le sens de la variation (*« Impact des remises sur la marge »*) ou qui exagèrent au-delà de ce que la donnée prouve (rester nuancé sur la causalité)."
+        },
+        {
+          "slug": "annotation-directe-so-what",
+          "term": "Annotation directe & test du *So What?*",
+          "en": "Direct Chart Annotation & So What? Test",
+          "simple_definition": "Écrire l'explication métier directement sur le graphique à côté du pic ou de la chute, et passer chaque chiffre au crible de la question : « Et alors ? Qu'est-ce qu'on fait concrètement ? ».",
+          "technical_definition": "L'**annotation directe** (flèche courte ou ligne verticale pointillée avec 5–10 mots) relie le chiffre à son événement réel (*« 12 juil. : lancement franco de port à 50 € »*). Le **test *So What?*** force à passer du *Quoi* (constat chiffré) au *Pourquoi* (cause vérifiée) puis au *Now What* (action précise, responsable suggéré, horizon et ordre de grandeur d'impact).",
+          "example": "Placer une ligne verticale discrète sur la courbe hebdomadaire de marge à la semaine 28 avec la note : *« Lancement promo Social Ads −35 % »*.",
+          "confusion_a_eviter": "Rédiger un roman de 6 lignes à l'intérieur d'un graphique : une annotation doit rester télégraphique (1 à 2 lignes courtes maximum)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-bi-storytelling-c05",
+        "title": "Quiz d'audit — Pyramide de Minto & Data Storytelling",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bi-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Titre déclaratif vs descriptif",
+            "prompt": "Parmi ces 4 titres de graphique pour une présentation COMEX, lequel est un véritable **titre déclaratif (*action title*)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "« La marge brute perd 7 points au Q3, pénalisée aux deux tiers par les remises Social Ads »"
+              },
+              {
+                "key": "B",
+                "label": "« Évolution de la marge brute HT — Q3 2026 »"
+              },
+              {
+                "key": "C",
+                "label": "« Analyse du canal Social Ads et de la rentabilité »"
+              },
+              {
+                "key": "D",
+                "label": "« Graphique 3 : Marge »"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sujet + verbe d'action + chiffre exact + cause principale : le décideur capte immédiatement le message et utilise le graphique pour vérifier la preuve.",
+            "distractor_explanations": {
+              "B": "Titre descriptif passif (le lecteur doit deviner la conclusion).",
+              "C": "Annonce un thème sans dire si la marge monte ou baisse.",
+              "D": "Aucune information métier."
+            }
+          },
+          {
+            "slug": "q-bi-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ordre de la pyramide de Minto",
+            "prompt": "Selon le **principe de la pyramide de Minto**, par quel élément commencez-vous une présentation exécutive de 10 minutes devant la direction ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Par le constat clé et la **recommandation principale**, avant de dérouler les 2 ou 3 preuves chiffrées"
+              },
+              {
+                "key": "B",
+                "label": "Par le détail des 15 étapes de nettoyage Power Query et Pandas"
+              },
+              {
+                "key": "C",
+                "label": "Par les 6 hypothèses qui n'ont rien donné pour montrer l'ampleur du travail"
+              },
+              {
+                "key": "D",
+                "label": "Par les définitions scolaires du SQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'approche *Top-Down* (réponse en premier) respecte le temps des décideurs ; la méthodologie technique et les pistes écartées vont en **annexe**.",
+            "distractor_explanations": {
+              "B": "À réserver à l'annexe technique ou à une revue entre pairs Data.",
+              "C": "Confond analyse exploratoire et restitution explicative.",
+              "D": "Hors sujet devant un comité de direction."
+            }
+          },
+          {
+            "slug": "q-bi-c05-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Points de pourcentage vs variation relative",
+            "prompt": "Le taux de marge brute de NovaShop passe de **40,0 %** à **33,0 %** (soit **−7,0 points de pourcentage**). Quelle est la **variation relative** correspondante (en %, arrondie à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(33 - 40) / 40 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": -17.5,
+            "explanation_correct": "`(33 − 40) / 40 × 100 = −7 / 40 × 100 = −17,5 %`. Ne jamais dire « la marge a baissé de 7 % » quand elle passe de 40 % à 33 % : dire **« −7 points de pourcentage (soit −17,5 % en relatif) »** !"
+          },
+          {
+            "slug": "q-bi-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Acronyme SCQA",
+            "prompt": "Dans la trame narrative **SCQA** associée à la pyramide de Minto, que signifient ces 4 lettres ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Situation, Complication, Question, Answer (Réponse)"
+              },
+              {
+                "key": "B",
+                "label": "Source, Clean, Query, Aggregate"
+              },
+              {
+                "key": "C",
+                "label": "Scope, Cost, Quality, Agile"
+              },
+              {
+                "key": "D",
+                "label": "Select, Count, Qualify, Alter"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Situation partagée → Complication (rupture/risque) → Question décisionnelle → Réponse/Recommandation.",
+            "distractor_explanations": {
+              "B": "Étapes techniques ETL inventées.",
+              "C": "Proche du Triangle d'Or.",
+              "D": "Mots-clés SQL."
+            }
+          },
+          {
+            "slug": "q-bi-c05-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Prudence causale dans le storytelling",
+            "prompt": "Vos données montrent une baisse simultanée de la conversion et une semaine de pluie en juillet, sans A/B test ni analyse contrôlée. Quelle formulation de storytelling est **la plus rigoureuse** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "« La baisse de conversion coïncide avec les intempéries de juillet ; d'autres facteurs (ex. prix, bug mobile) restent à vérifier avant de conclure à un lien causal »"
+              },
+              {
+                "key": "B",
+                "label": "« La pluie a causé 100 % de la chute des ventes »"
+              },
+              {
+                "key": "C",
+                "label": "« Nos données prouvent mathématiquement que la météo détruit le site »"
+              },
+              {
+                "key": "D",
+                "label": "Ne pas mentionner la baisse de conversion"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le data storytelling vise à clarifier et persuader par les **faits**, jamais à sur-vendre une simple corrélation comme une causalité certaine.",
+            "distractor_explanations": {
+              "B": "Affirme une causalité non prouvée.",
+              "C": "Confusion corrélation / causalité.",
+              "D": "Cacher un constat négatif rompt la confiance."
+            }
+          },
+          {
+            "slug": "q-bi-c05-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Métaphore exploratoire vs explicatif",
+            "prompt": "Vous avez testé 18 graphiques exploratoires dans un notebook et seuls 3 expliquent réellement la baisse de rétention. Que faites-vous des 15 autres pour la réunion direction ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Vous présentez uniquement les **3 graphiques décisifs** et rangez les vérifications utiles en **annexe** (pour répondre aux questions éventuelles)"
+              },
+              {
+                "key": "B",
+                "label": "Vous collez les 18 graphiques sur 3 slides illisibles"
+              },
+              {
+                "key": "C",
+                "label": "Vous supprimez définitivement votre notebook"
+              },
+              {
+                "key": "D",
+                "label": "Vous présentez uniquement les 15 graphiques neutres"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Séparer le temps *exploratoire* (trouver les perles) du temps *explicatif* (présenter les perles) garde la réunion concentrée sur l'action.",
+            "distractor_explanations": {
+              "B": "Surcharge cognitive et perte de l'auditoire.",
+              "C": "Il faut toujours garder la traçabilité de son analyse.",
+              "D": "Cache les enseignements utiles."
+            }
+          },
+          {
+            "slug": "q-bi-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Test du fil conducteur des titres",
+            "prompt": "Vrai ou Faux : Une bonne pratique pour tester une présentation de 5 diapositives consiste à lire **uniquement les 5 titres à haute voix à la suite** : si l'histoire complète et la recommandation sont déjà compréhensibles, la structure narrative est solide.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est le test horizontal (*storyboard test*) pratiqué dans les cabinets de conseil : chaque graphique devient la preuve directe du titre de sa slide.",
+            "distractor_explanations": {
+              "faux": "Si les titres sont « Intro / Chiffres / Canaux / Logistique / Conclusion », l'histoire reste invisible."
+            }
+          },
+          {
+            "slug": "q-bi-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Chiffrage de la dérive de marge (TP synthèse)",
+            "prompt": "Dans le TP synthèse NovaShop, la marge brute passe de `168 000 €` (Q3 N-1) à `152 460 €` (Q3 N). Quel est l'écart en **valeur absolue** (en euros, négatif si baisse) ?",
+            "formula_config": {
+              "formula": "152460 - 168000",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": -15540,
+            "explanation_correct": "`152 460 − 168 000 = −15 540 €` (soit `−9,25 %` en relatif), malgré un chiffre d'affaires en hausse de `+10,0 %`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Exploratoire vs explicatif et pyramide de Minto (SCQA)",
+            "level": "Narration — Structuration",
+            "explanation": "Savoir écrire du DAX ou du SQL répond au *comment calculer* ; le **data storytelling** répond au *pourquoi cela compte et quelle décision prendre*. Séparez toujours **{{terme:exploratoire-vs-explicatif|exploration et explication}}**, puis structurez votre restitution avec la **{{terme:pyramide-de-minto-scqa|pyramide de Minto}}** :\n1. **Slide 1 — Synthèse exécutive (SCQA + Recommandation en tête) :** la conclusion complète en 1 minute.\n2. **Slide 2 — Preuve n°1 :** cause principale chiffrée (1 graphique épuré + 2 annotations).\n3. **Slide 3 — Preuve n°2 :** seconde cause chiffrée (1 graphique épuré).\n4. **Slide 4 — Plan d'action chiffré :** 2 à 3 actions concrètes, ordre de grandeur d'impact estimé (avec hypothèses), responsable et échéance.\n5. **Annexes :** méthodologie, définitions KPI, contrôles qualité et pistes écartées.",
+            "linked_chapters": [
+              "mod-bi-storytelling-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Titres déclaratifs et annotations directes",
+            "level": "Pratique — Impact immédiat",
+            "explanation": "Comparez le pouvoir de compréhension entre une restitution neutre et un **{{terme:titre-declaratif-action-title|titre déclaratif}}** doublé d'une **{{terme:annotation-directe-so-what|annotation directe}}** :",
+            "table": {
+              "title": "Transformer un constat neutre en récit orienté décision",
+              "headers": [
+                "Titre descriptif (faible)",
+                "Titre déclaratif (fort)",
+                "Annotation directe sur le visuel"
+              ],
+              "rows": [
+                [
+                  "*CA et marge au Q3*",
+                  "« Le CA gagne +10 %, mais la marge chute de 7 pts (−15,5 k€) »",
+                  "Flèche sur juillet : *« Début promo −35 % »*"
+                ],
+                [
+                  "*Taux de réachat par cohorte*",
+                  "« Les clients livrés en retard reviennent 4× moins à M+3 »",
+                  "Callout : *« 6 % vs 29 % si livré à l'heure »*"
+                ],
+                [
+                  "*Tickets SAV par motif*",
+                  "« Les demandes de factures PDF représentent 38 % des appels »",
+                  "Accolade : *« Automatisation = ~450 h/an »*"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Ne confondez jamais **points de pourcentage** (`40 % → 33 % = −7 pts`) et **variation relative** (`(33 − 40) / 40 = −17,5 %`). Mentionner les deux lève toute ambiguïté."
+            ],
+            "linked_chapters": [
+              "mod-bi-storytelling-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Adapter son récit au public et passer le test *So What?*",
+            "level": "Communication — Posture Business Partner",
+            "explanation": "On ne présente pas les mêmes données à un COMEX, à un responsable opérationnel et à un collègue Data :\n- **COMEX / Direction générale (2–5 min) :** pyramide de Minto stricte, macro-KPI, risques, arbitrages et ROI estimé.\n- **Managers opérationnels (15–30 min) :** focus sur les segments/produits/équipes qu'ils contrôlent, leviers d'action de la semaine.\n- **Pairs techniques Data (revue) :** hypothèses statistiques, limites des sources, requêtes SQL/DAX et *p-values*.\n\n**Boucle *What → So What → Now What* :**\n- *What (Quoi) :* « Le panier moyen Social Ads est de 52 € avec 35 % de remise. »\n- *So What (Et alors ?) :* « Après coût produit et port, la marge tombe à 22 %, insuffisante pour amortir le CAC. »\n- *Now What (Et maintenant ?) :* « Plafonner la remise à 15 % dès octobre et réserver les −35 % aux fins de série (gain estimé : +6 à +8 k€/trimestre, sous hypothèse de maintien de la conversion). »",
+            "linked_chapters": [
+              "mod-bi-storytelling-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Séparer l'analyse {{secret:exploratoire}} (ouvrir 100 huîtres) de la restitution {{secret:explicative}} (montrer les 2–3 perles ; reste en annexe).",
+          "La {{secret:pyramide de Minto}} commence par la {{secret:conclusion / recommandation}} (sommet), puis déroule 2–3 preuves chiffrées (base).",
+          "La trame d'accroche {{secret:SCQA}} enchaîne : {{secret:Situation, Complication, Question, Answer}}.",
+          "Un {{secret:titre déclaratif (*action title*)}} contient sujet + verbe + chiffre clé ; lire les titres seuls doit raconter toute l'histoire.",
+          "Compléter chaque constat par le test {{secret:*What → So What → Now What*}} et distinguer {{secret:points de pourcentage}} vs {{secret:variation relative}}."
+        ],
+        "rules_to_remember": [
+          "Utiliser des {{secret:annotations directes}} courtes (1–2 lignes) sur les points de rupture pour relier le chiffre à l'événement métier.",
+          "Rester honnête sur les {{secret:limites, hypothèses et la différence corrélation / causalité}}."
+        ],
+        "method_steps": [
+          "1. Rédiger la synthèse SCQA et les 4–5 titres déclaratifs *avant* de fignoler les slides.",
+          "2. Associer 1 graphique épuré + 1–2 annotations directes comme preuve de chaque titre.",
+          "3. Clôturer par 2–3 recommandations concrètes chiffrées (avec hypothèses) et déplacer le technique en annexe."
+        ],
+        "summary_table": {
+          "headers": [
+            "Audience",
+            "Durée / Niveau",
+            "Priorité"
+          ],
+          "rows": [
+            [
+              "COMEX / Direction",
+              "{{secret:Court, macro (Top-Down)}}",
+              "Décisions, arbitrages, impact €"
+            ],
+            [
+              "Opérationnels",
+              "{{secret:Intermédiaire, segmenté}}",
+              "Actions concrètes et liste de dossiers"
+            ],
+            [
+              "Équipe Data / Tech",
+              "{{secret:Détaillé, reproductible}}",
+              "Méthode, qualité, SQL/DAX, limites"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`40 % → 33 %` = **−7 points de pourcentage** ≠ −7 % (en relatif c'est **−17,5 %**).",
+          "Dashboard de monitoring récurrent (neutre, interactif, permet d'explorer) ≠ présentation storytelling ponctuelle (angle narratif affirmé, recommandation précise)."
+        ],
+        "professional_expectations": "Rédiger une note exécutive de 150 mots percutante et présenter un dashboard en guidant les décideurs vers une action mesurable."
+      },
+      "memo": {
+        "title": "Mémento Data Storytelling — Minto, SCQA & Titres",
+        "usage_note": "Trame rapide pour toute note de synthèse, e-mail direction ou deck.",
+        "formulas_or_rules": [
+          "Pyramide de Minto : Recommandation d'abord → 2–3 arguments MECE → Graphiques preuves",
+          "SCQA : Situation → Complication → Question → Answer",
+          "Boucle d'action : What (constat) → So What (enjeu €) → Now What (action + impact estimé)",
+          "Écart de taux : (t2 − t1) = points (pts)  |  (t2 − t1) / t1 = variation relative (%)"
+        ],
+        "procedures_checklists": [
+          "Relecture d'un deck de 5 slides : [1] Lire les 5 titres seuls : l'histoire tient-elle debout ? → [2] 1 graphique = 1 idée ? → [3] Chaque point de rupture est-il annoté ? → [4] Hypothèses et précautions causales indiquées ? → [5] Recommandation actionnable avec responsable et horizon ?"
+        ],
+        "thresholds_deadlines": [
+          "Longueur cible d'une synthèse exécutive écrite accompagnant un dashboard : ~120 à 150 mots (lisible en 45 secondes)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Support livré",
+            "Posture narrative"
+          ],
+          "rows": [
+            [
+              "Dashboard hebdo Power BI",
+              "Titres clairs (voire dynamiques en DAX), repères de cible/alerte, filtres autonomes"
+            ],
+            [
+              "Support COPIL / étude ad-hoc",
+              "Récit fermé SCQA, titres déclaratifs, gris + 1 accent, recommandation tranchée"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bi-c05-guided",
+          "title": "Exercice guidé — Réécrire 3 titres descriptifs en titres déclaratifs",
+          "enonce": "Transformez en titres déclaratifs chiffrés : (1) *« Chiffre d'affaires par trimestre »* (fait : +18 % au T4 grâce au Black Friday, 42 % du CA annuel) ; (2) *« Comparaison conversion mobile/desktop »* (fait : mobile 1,1 % vs desktop 3,2 %, chute au paiement) ; (3) *« Délais de paiement B2B »* (fait : 28 % des factures réglées après 45 jours, soit 95 k€ immobilisés).",
+          "hints": [
+            "Indice 1 : Commencez directement par le sujet porteur d'enjeu + un verbe conjugué précis."
+          ],
+          "expected_method": "Sujet + verbe + chiffre + enjeu.",
+          "detailed_correction": "1. « Le T4 génère 42 % du CA annuel (+18 %), porté par le pic du Black Friday. »\n2. « La conversion mobile (1,1 %) est presque 3× inférieure au desktop (3,2 %) en raison d'un décrochage au paiement. »\n3. « 28 % des factures B2B sont payées en retard (> 45 j), immobilisant 95 k€ de trésorerie. »"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bi-c05-auto",
+          "title": "Exercice autonome — Rédiger une accroche SCQA en 4 phrases",
+          "enonce": "Contexte : NovaShop compte 180 000 clients actifs ; depuis la refonte du guide des tailles mobile en mai, les retours sur les vêtements ont bondi de 9 % à 16 % (+7 pts, coût estimé 22 k€/trimestre). Solution proposée : corriger le mapping des tailles et ajouter un avis « taille petit / grand » (coût 4 k€). Rédigez le SCQA en 4 phrases.",
+          "detailed_correction": "- **S :** Les vêtements constituent l'un des moteurs de volume de NovaShop avec un taux de retour historiquement maîtrisé autour de 9 %.\n- **C :** Depuis la refonte mobile de mai, ce taux a grimpé à 16 % (+7 pts), générant environ 22 k€ de coûts logistiques supplémentaires par trimestre.\n- **Q :** Comment ramener rapidement le taux de retour vers son niveau habituel de 9 % ?\n- **A :** Nous recommandons de corriger le mapping du guide des tailles mobile et d'ajouter l'indicateur « taille petit / grand » (investissement estimé à 4 k€, amorti en moins d'un mois si la moitié de la dérive est résorbée)."
+        },
+        "off_app_tp": {
+          "slug": "tp-bi-c05-refonte-dashboard-storytelling",
+          "title": "TP Hors-Appli (Synthèse Module BI) — Dashboard Power BI 1 page + synthèse exécutive (150 mots)",
+          "tools_required": [
+            "Power BI Desktop (ou Looker Studio) + éditeur texte"
+          ],
+          "dataset_filename": "novashop_bi_q3_storytelling.zip",
+          "business_brief": "Claire Moreau et Sophie Laurent préparent le COPIL Q4. Chiffres clés Q3 2026 vs Q3 2025 : **CA HT = 462 k€ vs 420 k€ (+10,0 %)**, mais **Marge brute = 152,46 k€ (33,0 %) vs 168,00 k€ (40,0 %)** soit **−15,54 k€ (−7,0 pts / −9,3 %)**. Causes principales : remises Social Ads (marge canal tombée à 22 %) et franco de port offert à 50 € sur le Mobilier volumineux (−9,8 k€). Construisez un dashboard Power BI d'une seule page (modèle en étoile + 4 mesures DAX temporelles + épuration + titres déclaratifs + annotations) et une **synthèse exécutive de ~120–150 mots** selon Minto/SCQA.",
+          "deliverables": [
+            "1. Modèle en étoile propre avec `dim_date` officielle et mesures DAX (`CA HT`, `Marge HT`, `Taux Marge %`, `CA N-1`, `Var YoY %`).",
+            "2. Une page unique 16:9 épurée : 4 cartes KPI contextualisées + courbe CA/Marge ou *small multiples* + cascade (*waterfall*) / barres par canal (gris + 1 couleur d'alerte) + titres déclaratifs + date de MAJ.",
+            "3. Une synthèse exécutive écrite de 120 à 150 mots structurée *Constat → Causes → Recommandations chiffrées*."
+          ],
+          "audit_checklist": [
+            "Règle des 5 secondes respectée (5 à 7 visuels max, axe des barres à 0, aucun camembert surchargé).",
+            "Variation de marge correctement distinguée : `−7,0 pts` (et non `−7 %`).",
+            "Symboles `▲`/`▼` présents pour l'accessibilité daltonisme."
+          ],
+          "solution_code": "=== EXEMPLE DE SYNTHÈSE EXÉCUTIVE (138 mots — SCQA / Minto) ===\nAu Q3 2026, le chiffre d'affaires de NovaShop progresse de +10,0 % vs N-1 (462 k€ contre 420 k€), mais la marge brute recule de 15,5 k€ (−9,3 %), passant de 40,0 % à 33,0 % (−7 points).\nDeux causes expliquent l'essentiel de cette dérive : la hausse des remises commerciales sur le canal Social Ads (taux de marge tombé à 22 %) et la hausse des frais de port offerts sur les colis volumineux au-dessus de 50 € (−9,8 k€ de marge nette).\nNous recommandons deux actions immédiates pour le Q4 : (1) plafonner les remises d'acquisition à 15 % hors déstockage et (2) relever le seuil de franco de port à 120 € sur la catégorie Mobilier.\nGain estimé : +12 à +15 k€ de marge dès le prochain trimestre.",
+          "storytelling_restitution": "Ce livrable complet — du schéma en étoile au DAX puis à la page épurée et sa note de 138 mots — illustre exactement la valeur bout en bout d'un Data Analyst / Business Analyst devant un comité de direction."
+        }
+      }
+    }
+  ]
+}

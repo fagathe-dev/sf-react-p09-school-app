@@ -1,0 +1,760 @@
+@use 'variables' as *;
+
+// Outils comptables : Atelier (bordereau, comptes en T, grilles financières, modèles vierges) et page PCG.
+// Classes modificatrices à la Bootstrap (.is-active, .is-debit…), jamais de BEM.
+
+// ───────────── Champs ─────────────
+.switch-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+  color: $body-color;
+  cursor: pointer;
+
+  &.is-disabled {
+    color: $gray-500;
+    cursor: not-allowed;
+  }
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+
+  .field-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $gray-600;
+  }
+}
+
+.amount-input {
+  @include mono;
+  text-align: right;
+}
+
+.amount-input.is-warning,
+.account-input.is-warning {
+  border-color: $warning;
+}
+
+// ───────────── N° de compte : autocomplétion PCG ─────────────
+.account-field {
+  position: relative;
+}
+
+// Liste portée dans <body>, positionnée en fixe sous le champ (AccountAutocomplete)
+.account-suggestions {
+  position: fixed;
+  z-index: 1000;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  background: $surface;
+  box-shadow: $shadow-lg;
+}
+
+.account-suggestion {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  border-radius: $radius-sm;
+  color: $body-color;
+  font-size: 0.86rem;
+  cursor: pointer;
+
+  &:hover {
+    background: $gray-50;
+  }
+  &.is-deprecated {
+    background: $warning-subtle;
+
+    small {
+      display: block;
+      color: $warning-strong;
+    }
+  }
+  &.is-active {
+    background: $indigo-subtle;
+  }
+
+  mark {
+    padding: 0;
+    background: $warning-subtle;
+    color: inherit;
+    font-weight: 600;
+  }
+}
+
+.account-suggestion-code {
+  @include mono;
+  flex-shrink: 0;
+  min-width: 3.5rem;
+  font-weight: 600;
+}
+
+.account-suggestion-label {
+  flex: 1;
+  min-width: 0;
+
+  small {
+    color: $gray-500;
+  }
+}
+
+.account-tag {
+  flex-shrink: 0;
+  padding: 0 0.3rem;
+  border: 1px solid currentColor;
+  border-radius: $radius-sm;
+  font-size: 0.7rem;
+  color: $gray-500;
+
+  &.is-mandatory {
+    color: $indigo;
+  }
+  &.is-warning {
+    color: $warning-strong;
+  }
+}
+
+// ───────────── Sens Débit / Crédit ─────────────
+.side-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  min-height: 40px;
+  padding: 3px;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  background: $gray-50;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+  &.is-disabled {
+    opacity: 0.6;
+
+    .side-option {
+      cursor: not-allowed;
+    }
+  }
+}
+
+.side-option {
+  display: grid;
+  place-items: center;
+  padding: 0 0.5rem;
+  border-radius: 4px;
+  font-size: 0.84rem;
+  color: $gray-500;
+  cursor: pointer;
+  user-select: none;
+
+  &.is-active {
+    font-weight: 600;
+  }
+  &.is-debit.is-active {
+    background: $indigo-subtle;
+    color: $indigo;
+    box-shadow: inset 0 0 0 1px $indigo;
+  }
+  &.is-credit.is-active {
+    background: $info-subtle;
+    color: $info;
+    box-shadow: inset 0 0 0 1px $info;
+  }
+}
+
+// ───────────── Bordereau d'écritures ─────────────
+.bordereau-entry {
+  overflow: visible;
+  break-inside: avoid;
+}
+
+.bordereau-header {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(9rem, 12rem) minmax(8rem, 12rem) auto;
+  align-items: end;
+  gap: 0.75rem;
+
+  @include media-down($breakpoint-md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+%bordereau-grid {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 9rem) minmax(10rem, 1fr) minmax(8rem, 11rem) minmax(9rem, 10rem) 2.75rem;
+  grid-template-areas: 'account label amount side remove';
+  gap: 0.5rem;
+}
+
+.bordereau-columns {
+  @extend %bordereau-grid;
+  padding: 0 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: $gray-500;
+
+  @include media-down($breakpoint-md) {
+    display: none;
+  }
+}
+
+.bordereau-line {
+  @extend %bordereau-grid;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: $radius-sm;
+  break-inside: avoid;
+
+  .line-account {
+    grid-area: account;
+    min-width: 0;
+  }
+  .line-label {
+    grid-area: label;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+  .line-amount {
+    grid-area: amount;
+    min-width: 0;
+  }
+  .line-side {
+    grid-area: side;
+    min-width: 0;
+  }
+  .line-remove {
+    grid-area: remove;
+    display: grid;
+    place-items: center;
+  }
+
+  &.is-success {
+    border-color: $emerald;
+    background: $emerald-subtle;
+  }
+  &.is-danger {
+    border-color: $danger;
+    background: $danger-subtle;
+  }
+  &.is-warning {
+    border-color: $warning;
+    background: $warning-subtle;
+  }
+
+  // Mobile : carte compacte sur 2 rangées, sans défilement horizontal
+  @include media-down($breakpoint-md) {
+    grid-template-columns: minmax(6.5rem, 0.8fr) 1fr 2.75rem;
+    grid-template-areas:
+      'account label label'
+      'amount side remove';
+    border-color: $border-color;
+  }
+}
+
+.bordereau-totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-inline-start: auto;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+// ───────────── Comptes en T ─────────────
+.t-accounts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 0.75rem;
+}
+
+.t-account {
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  background: $surface;
+  break-inside: avoid;
+  font-variant-numeric: tabular-nums;
+}
+
+.t-account-title {
+  padding: 0.5rem;
+  border-bottom: 2px solid $ink;
+  text-align: center;
+}
+
+.t-account-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 3rem;
+
+  > div + div {
+    border-left: 2px solid $ink;
+  }
+}
+
+.t-account-movement {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 2px 0.5rem;
+  font-size: 0.84rem;
+}
+
+.t-account-footer {
+  padding: 0.5rem;
+  border-top: 1px dashed $border-color;
+  font-size: 0.84rem;
+  text-align: center;
+}
+
+// ───────────── Grilles financières ─────────────
+.financial-grid-wrap {
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  background: $surface;
+}
+
+.financial-grid {
+  width: 100%;
+  min-width: 28rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+
+  &.is-wide {
+    min-width: 46rem;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid $border-color;
+    text-align: left;
+    vertical-align: middle;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: $gray-50;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: $gray-500;
+  }
+  tbody th {
+    font-weight: 400;
+  }
+  .cell-amount {
+    width: 11rem;
+    text-align: right;
+  }
+  .cell-action {
+    width: 2.75rem;
+  }
+  tr {
+    break-inside: avoid;
+  }
+
+  .grid-section td {
+    padding-top: 0.75rem;
+    background: $indigo-subtle;
+    color: $indigo;
+    font-weight: 700;
+  }
+  .grid-row.is-subtotal th,
+  .grid-row.is-total th {
+    font-weight: 700;
+  }
+  .grid-row.is-total {
+    background: $gray-50;
+  }
+}
+
+.grid-formula {
+  display: block;
+  font-size: 0.75rem;
+  font-style: italic;
+  color: $gray-500;
+}
+
+.grid-checks {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// ───────────── Modèles vierges (papier) ─────────────
+.paper-sheet {
+  color: #000;
+  background: #fff;
+  font-family: $font-sans;
+  font-size: 10pt;
+
+  h1 {
+    margin: 0 0 4mm;
+    font-size: 14pt;
+    color: #000;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  th,
+  td {
+    padding: 0 2mm;
+    border: 1px solid #334155;
+    text-align: left;
+  }
+  th {
+    height: 8mm;
+    font-size: 9pt;
+    text-transform: uppercase;
+  }
+  td {
+    height: 9mm;
+  }
+  .is-section td,
+  .is-strong td:first-child {
+    font-weight: 700;
+  }
+  .paper-label {
+    width: 28%;
+
+    &.is-wide {
+      width: 60%;
+    }
+  }
+}
+
+.paper-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 4mm;
+  margin-bottom: 4mm;
+
+  span {
+    display: block;
+    min-height: 7mm;
+    border-bottom: 1px solid #334155;
+  }
+}
+
+// Bordereau papier : N° de compte | Libellé | Débit | Crédit
+.paper-bordereau {
+  th:nth-child(1) {
+    width: 18%;
+  }
+  th:nth-child(2) {
+    width: 46%;
+  }
+  th:nth-child(3),
+  th:nth-child(4) {
+    width: 18%;
+  }
+  thead th:nth-child(n + 3),
+  tfoot th {
+    text-align: center;
+  }
+}
+
+// ───────────── Atelier ─────────────
+.atelier-templates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.atelier-template {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  min-height: 5.5rem;
+  padding: 0.75rem;
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  background: $surface;
+  color: $body-color;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  small {
+    color: $gray-500;
+  }
+  &:hover {
+    border-color: $indigo;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+  &.is-active {
+    border-color: $indigo-solid;
+    background: $indigo-solid;
+    color: $white;
+
+    small {
+      color: $white;
+      opacity: 0.85;
+    }
+  }
+}
+
+.atelier-toolbar {
+  margin-bottom: 1rem;
+}
+
+.atelier-heading {
+  margin: 0;
+  font-size: 1.1rem;
+  color: $ink;
+}
+
+.print-title {
+  margin: 0;
+  font-size: 14pt;
+}
+
+// ───────────── Plan Comptable Général ─────────────
+.pcg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Accordéon : la ligne du compte et sa fiche forment un seul bloc quand il est déplié
+.pcg-item {
+  overflow: hidden;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  background: $surface;
+
+  &.is-open {
+    border-color: $indigo;
+  }
+}
+
+.pcg-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: transparent;
+  color: $body-color;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: $gray-50;
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+  .is-open > & {
+    background: $indigo-subtle;
+    font-weight: 600;
+  }
+}
+
+.pcg-code {
+  @include mono;
+  flex-shrink: 0;
+  min-width: 4.5rem;
+  font-weight: 700;
+  color: $indigo;
+}
+
+.pcg-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.pcg-panel {
+  border-top: 1px solid $border-color;
+}
+
+.pcg-detail {
+  padding: 1rem;
+}
+
+.pcg-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  font-size: 0.88rem;
+
+  dt {
+    color: $gray-500;
+  }
+  dd {
+    margin: 0;
+  }
+}
+
+// ───────────── Bordereau dans les quiz ─────────────
+.piece {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid $border-color;
+  border-left: 4px solid $indigo;
+  border-radius: $radius-sm;
+  background: $gray-50;
+}
+
+.piece-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.2rem;
+    border-bottom: 1px dashed $border-color;
+  }
+}
+
+.piece-totals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+.diagnostic-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+  color: $body-color;
+
+  li + li {
+    margin-top: 0.2rem;
+  }
+}
+
+.expected-bordereau {
+  caption {
+    caption-side: top;
+    padding-bottom: 0.35rem;
+    text-align: left;
+    font-weight: 600;
+    color: $ink;
+  }
+  .is-credit td:nth-child(2) {
+    padding-left: 1.5rem;
+  }
+}
+
+.rayon-x {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 0.9rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  font-size: 0.9rem;
+
+  dt {
+    font-weight: 600;
+    color: $ink;
+  }
+  dd {
+    margin: 0;
+  }
+}
+
+// ───────────── Impression A4 (Atelier) ─────────────
+// Seule la zone .print-root est imprimée, en noir et blanc, sans ombres ni fonds, chaque écriture d'un seul tenant.
+// Les règles ne s'appliquent qu'aux pages qui contiennent une .print-root : les autres pages s'impriment normalement.
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}
+
+@media print {
+  html:has(.print-root),
+  body:has(.print-root) {
+    background: #fff !important;
+  }
+  body:has(.print-root) {
+    * {
+      visibility: hidden !important;
+    }
+    .sidebar,
+    .topbar,
+    .test-mode-banner {
+      display: none !important;
+    }
+    .app-shell {
+      display: block;
+    }
+    .content {
+      padding: 0;
+    }
+  }
+  .print-root,
+  .print-root * {
+    visibility: visible !important;
+  }
+  .print-root {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+
+    .no-print {
+      display: none !important;
+    }
+    *,
+    *::before,
+    *::after {
+      box-shadow: none !important;
+      background: #fff !important;
+      color: #000 !important;
+      border-color: #334155 !important;
+    }
+    input {
+      border: 1px solid #334155 !important;
+    }
+    [data-print-block],
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+}

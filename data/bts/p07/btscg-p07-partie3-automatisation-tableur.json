@@ -1,0 +1,1098 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P7 (Fiabilisation de l'information et SIC, actualisé 2026)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 7 — Fiabilisation de l'information et SIC), CGI art. 289 VII (PAF), RGPD (UE 2016/679), ANSSI",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p07-fiabilisation-sic",
+  "ue_code": "P7",
+  "ue_title": "Fiabilisation de l'information et système d'information comptable",
+  "statut": "obligatoire",
+  "pole": "SIC",
+  "file_name": "btscg-p07-partie3-automatisation-tableur.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, 35 salariés, PGI intégré, projet d'automatisation tableur & audit sécurité RGPD)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, 14 salariés)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration)"
+  },
+  "partie": {
+    "slug": "btscg-p07-p03",
+    "order": 3,
+    "title": "Partie 3 — Automatisation des traitements de gestion",
+    "description": "Tableur avancé (fonctions logiques, recherche exacte RECHERCHEV/RECHERCHEX, SOMME.SI.ENS, VPM/VAN, TCD), fiabilisation et maintenabilité (zone Paramètres, validation de données, protection, Valeur cible, Scénarios, Solveur) et initiation à l'algorithmique et aux macros.",
+    "chapters": [
+      {
+        "slug": "btscg-p07-p03-c07",
+        "code": "Chapitre 7",
+        "title": "Tableur avancé : fonctions logiques, de recherche, financières, dates et tableaux croisés dynamiques",
+        "order": 7,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Tableur professionnel : Excel / LibreOffice Calc)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 7 — Vous concevez un outil de suivi des créances clients et de calcul de commissions sur tableur pour SAS Atelier Nova : automatisation des remises avec `SI`/`ET`, rapatriement des tarifs clients avec `RECHERCHEV`/`RECHERCHEX`, synthèse multicritères avec `SOMME.SI.ENS` et analyse dynamique par Tableau Croisé Dynamique (TCD).",
+          "objectives": [
+            "Maîtriser les références relatives, absolues et mixtes lors de la recopie de formules.",
+            "Combiner les fonctions logiques (`SI`, `ET`, `OU`, `SIERREUR`), de recherche (`RECHERCHEV`, `RECHERCHEX`, `INDEX`/`EQUIV`), conditionnelles (`SOMME.SI.ENS`, `NB.SI.ENS`) et financières (`VPM`, `VAN`, `TRI`).",
+            "Construire et exploiter un Tableau Croisé Dynamique (TCD) pour synthétiser rapidement des milliers de lignes comptables."
+          ],
+          "prerequisites": [
+            "Architecture SIC, processus et données structurées (P7 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "Compétences directement mobilisées à l'épreuve pratique E42 (tableur, automatisation) et à l'écrit (contrôle interne, PAF, RGPD, cahier des charges).",
+          "plan": [
+            "1. Fonctions essentielles du tableur en gestion comptable",
+            "2. Références absolues et Tableaux Croisés Dynamiques (TCD)"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "recherchev-recherchex-p07",
+            "term": "Fonctions RECHERCHEV / RECHERCHEX",
+            "simple_definition": "Fonctions de recherche verticale permettant d'extraire une donnée associée à un identifiant dans une table de référence (en mode exact `FAUX` / `0`).",
+            "dcg_definition": "Fonctions de recherche verticale permettant d'extraire une donnée associée à un identifiant dans une table de référence (en mode exact `FAUX` / `0`).",
+            "example": "Rapatrier le prix HT d'un produit à partir de sa référence.",
+            "confusion_a_eviter": "`RECHERCHEV` ne peut chercher que dans la 1re colonne à gauche ; `RECHERCHEX` ou `INDEX/EQUIV` lèvent cette limite."
+          },
+          {
+            "slug": "tableau-croise-dynamique-tcd-p07",
+            "term": "Tableau Croisé Dynamique (TCD)",
+            "simple_definition": "Outil de synthèse multidimensionnelle d'un tableur permettant de regrouper, sommer, compter et filtrer une base de données tabulaire par simple glisser-déposer.",
+            "dcg_definition": "Outil de synthèse multidimensionnelle d'un tableur permettant de regrouper, sommer, compter et filtrer une base de données tabulaire par simple glisser-déposer.",
+            "example": "Ventilation du CA HT par client (lignes) et par mois (colonnes).",
+            "confusion_a_eviter": "Doit être actualisé manuellement si les données sources changent."
+          },
+          {
+            "slug": "reference-absolue-tableur-p07",
+            "term": "Référence absolue (verrouillage F4)",
+            "simple_definition": "Mode d'adressage d'une cellule figeant la colonne et la ligne lors de la recopie d'une formule afin de toujours pointer vers une cellule de paramètre unique.",
+            "dcg_definition": "Mode d'adressage d'une cellule figeant la colonne et la ligne lors de la recopie d'une formule afin de toujours pointer vers une cellule de paramètre unique.",
+            "example": "Verrouillage de la cellule contenant le taux de TVA (20 %).",
+            "confusion_a_eviter": "Ne pas confondre avec la référence relative qui se décale automatiquement."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Fonctions essentielles du tableur en gestion comptable",
+              "level": "Débutant → Examen",
+              "explanation": "| Famille | Fonctions clés (syntaxe FR) | Usage comptable / gestion |\n| :--- | :--- | :--- |\n| **Logiques** | `SI(test; vrai; faux)`, `ET(...)`, `OU(...)`, `SIERREUR(formule; 0)` | Calcul de remises par tranche, alertes de retard de paiement, neutralisation des erreurs `#N/A` ou `#DIV/0!`. |\n| **Recherche** | `RECHERCHEV(val; table; num_col; FAUX)` ; `RECHERCHEX(...)` ; `INDEX(plage; EQUIV(...))` | Rapatrier le libellé d'un compte comptable, le taux de TVA ou le tarif d'un article à partir de son code (**toujours mettre `FAUX` ou `0` pour une recherche exacte** !). |\n| **Agrégation conditionnelle** | `SOMME.SI.ENS(plage_somme; plage_crit1; crit1; ...)`, `NB.SI.ENS(...)` | Calculer le CA HT par commercial et par trimestre, ou le total des factures impayées > 30 jours. |\n| **Financières** | `VPM(taux; npm; va)` (annuité d'emprunt), `VAN(taux; flux1:fluxN) - I0`, `TRI(flux0:fluxN)` | Construire un tableau d'emprunt ou évaluer un projet d'investissement (P6). |\n| **Dates** | `AUJOURDHUI()`, `FIN.MOIS(date; 0)`, `DATEDIF(...)` | Calculer l'ancienneté d'une créance client (`AUJOURDHUI() - date_echeance`). |",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (1. Fonctions essentielles du tableur en gestion comptable).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Oublier le 4e argument `FAUX` dans `RECHERCHEV` : par défaut (`VRAI`), Excel renvoie une valeur approchée complètement fausse si la table n'est pas triée !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Références absolues et Tableaux Croisés Dynamiques (TCD)",
+              "level": "Débutant → Examen",
+              "explanation": "- **Références lors de la recopie** : une **référence relative** (`B2`) s'adapte en recopiant ; une **référence absolue** (verrouillage ligne et colonne via la touche `F4`) reste figée sur une cellule de paramètre (ex. le taux de TVA 20 % ou le plafond 42 500 €) ; une **référence mixte** fige uniquement la ligne ou la colonne.\n- **Tableau Croisé Dynamique (TCD)** : outil interactif permettant de croiser des données tabulaires (lignes, colonnes, valeurs en Somme/Nombre/Moyenne, filtres/segments) sans écrire de formules. Exige une **base source propre** : 1re ligne d'en-têtes uniques, aucune ligne/colonne vide, aucune cellule fusionnée.",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (2. Références absolues et Tableaux Croisés Dynamiques (TCD)).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Oublier le 4e argument `FAUX` dans `RECHERCHEV` : par défaut (`VRAI`), Excel renvoie une valeur approchée complètement fausse si la table n'est pas triée !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Toujours utiliser le mode **correspondance exacte (`FAUX` / `0`)** dans `RECHERCHEV` et `EQUIV` pour éviter de fausses correspondances approchées !",
+            "Figer les cellules de paramètres (taux de TVA, taux de remise) en **référence absolue** (`F4`) avant de recopier une formule.",
+            "`SIERREUR(formule; 0)` sécurise l'affichage d'un tableau en cas de valeur absente ou de division par zéro.",
+            "Un TCD exige une table source normalisée (en-têtes sur la 1re ligne, pas de ligne vide, pas de cellules fusionnées)."
+          ],
+          "common_pitfalls": [
+            "Oublier le 4e argument `FAUX` dans `RECHERCHEV` : par défaut (`VRAI`), Excel renvoie une valeur approchée complètement fausse si la table n'est pas triée !",
+            "Écrire une constante en dur dans 500 formules (ex. `=B2*0,20`) au lieu de référencer en absolu une cellule de zone paramètres contenant `20 %`.",
+            "Oublier d'actualiser un TCD après avoir modifié la base de données source (un TCD ne se recalcule pas tout seul sans clic « Actualiser »)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Toujours utiliser le mode **correspondance exacte (`FAUX` / `0`)** dans `RECHERCHEV` et `EQUIV` pour éviter de fausses correspondances approchées !",
+            "Figer les cellules de paramètres (taux de TVA, taux de remise) en **référence absolue** (`F4`) avant de recopier une formule.",
+            "`SIERREUR(formule; 0)` sécurise l'affichage d'un tableau en cas de valeur absente ou de division par zéro.",
+            "Un TCD exige une table source normalisée (en-têtes sur la 1re ligne, pas de ligne vide, pas de cellules fusionnées)."
+          ],
+          "exam_tips": [
+            "Oublier le 4e argument `FAUX` dans `RECHERCHEV` : par défaut (`VRAI`), Excel renvoie une valeur approchée complètement fausse si la table n'est pas triée !",
+            "Écrire une constante en dur dans 500 formules (ex. `=B2*0,20`) au lieu de référencer en absolu une cellule de zone paramètres contenant `20 %`.",
+            "Oublier d'actualiser un TCD après avoir modifié la base de données source (un TCD ne se recalcule pas tout seul sans clic « Actualiser »)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p03-c07",
+          "title": "Quiz de validation — Tableur avancé : fonctions logiques, de recherche, financières, dates et tableaux croisés dynamiques",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p03-c07-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "4e argument de RECHERCHEV",
+              "prompt": "Quelle valeur doit-on passer en 4e argument de `RECHERCHEV` pour exiger une correspondance EXACTE sur un code produit ou un numéro de compte ?",
+              "choices": [
+                "A. VRAI (ou 1)",
+                "B. FAUX (ou 0)",
+                "C. EXACT",
+                "D. On peut l'omettre."
+              ],
+              "answer": "B",
+              "explanation_correct": "Passer `FAUX` (ou `0`) impose une recherche exacte et évite les erreurs de correspondance approchée.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Fonction financière annuité",
+              "prompt": "Quelle fonction Excel/Calc calcule l'annuité constante d'un emprunt bancaire ?",
+              "choices": [
+                "A. SOMME.SI",
+                "B. VPM",
+                "C. NB.SI",
+                "D. EQUIV"
+              ],
+              "answer": "B",
+              "explanation_correct": "`VPM(taux; npm; va)` renvoie le montant périodique constant de remboursement d'un emprunt.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Prérequis d'un TCD",
+              "prompt": "Quelle anomalie dans la base source empêche ou fausse la création d'un Tableau Croisé Dynamique ?",
+              "choices": [
+                "A. Avoir plus de 100 lignes.",
+                "B. Avoir des lignes entièrement vides, des cellules fusionnées ou des colonnes sans en-tête.",
+                "C. Avoir des dates au format JJ/MM/AAAA.",
+                "D. Avoir des montants décimaux."
+              ],
+              "answer": "B",
+              "explanation_correct": "Un TCD exige une plage continue sans cellules fusionnées et avec un en-tête unique par colonne.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Différence SOMME.SI et SOMME.SI.ENS",
+              "prompt": "Quelle fonction utiliser pour additionner des factures selon DEUX critères simultanés (ex. Client = 'Nova' ET Année = 2026) ?",
+              "choices": [
+                "A. SOMME",
+                "B. SOMME.SI",
+                "C. SOMME.SI.ENS",
+                "D. RECHERCHEV"
+              ],
+              "answer": "C",
+              "explanation_correct": "`SOMME.SI.ENS` gère plusieurs critères simultanés (avec la plage à sommer placée en 1er argument).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "B": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Rôle de SIERREUR",
+              "prompt": "La fonction `SIERREUR(formule; 0)` permet d'afficher 0 au lieu d'un message d'erreur `#DIV/0!` ou `#N/A`.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, elle fiabilise les tableaux de bord et évite la propagation des erreurs dans les sommes.",
+              "distractor_explanations": {
+                "Faux": "Oui, elle fiabilise les tableaux de bord et évite la propagation des erreurs dans les sommes."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Actualisation automatique d'un TCD",
+              "prompt": "Un Tableau Croisé Dynamique se met automatiquement à jour à chaque saisie d'un nouveau chiffre dans la feuille source sans aucune action.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Un TCD nécessite un clic sur « Actualiser » (ou une macro) pour refléter les nouvelles données sources.",
+              "distractor_explanations": {
+                "Vrai": "Un TCD nécessite un clic sur « Actualiser » (ou une macro) pour refléter les nouvelles données sources."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Fonction AUJOURDHUI()",
+              "prompt": "La fonction `AUJOURDHUI()` renvoie la date du jour actualisée dynamiquement à chaque ouverture du classeur.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, très utile pour calculer les jours de retard sur une balance âgée clients.",
+              "distractor_explanations": {
+                "Faux": "Oui, très utile pour calculer les jours de retard sur une balance âgée clients."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Évaluation d'une fonction SI",
+              "prompt": "Formule : `=SI(B2>=5000; B2*0,95; B2)`. Si `B2 = 6 000`, quel résultat renvoie la formule (en €) ?",
+              "formula_config": {
+                "formula": "6000 * 0.95",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 5700.0,
+              "explanation_correct": "6 000 >= 5 000 est vrai -> 6 000 × 0,95 = 5 700 €."
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul de retard de paiement",
+              "prompt": "Une facture échue le 10 mars est contrôlée le 28 mars. Combien de jours de retard calcule `date_jour - date_echeance` ?",
+              "formula_config": {
+                "formula": "28 - 10",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "jours"
+              },
+              "answer": 18.0,
+              "explanation_correct": "28 - 10 = 18 jours de retard."
+            },
+            {
+              "slug": "q-btscg-p07-p03-c07-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Simulation SOMME.SI.ENS",
+              "prompt": "Ventes : Nord/Payée = 4 000 €, Nord/Impayée = 1 500 €, Sud/Payée = 6 000 €, Nord/Payée = 2 500 €. Calculez le total Nord/Payée et le total général Payée.",
+              "table_config": {
+                "title": "Agrégation conditionnelle (en €)",
+                "columns": [
+                  "Requête",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "SOMME.SI.ENS (Zone = Nord ET Statut = Payée)",
+                    "editable": true,
+                    "expected": 6500
+                  },
+                  {
+                    "label": "SOMME.SI (Statut = Payée, toutes zones)",
+                    "editable": true,
+                    "expected": 12500
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 6500,
+                "row_1": 12500
+              },
+              "explanation_correct": "Nord/Payée = 4 000 + 2 500 = 6 500 € ; Total Payée = 6 500 + 6 000 = 12 500 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p03-c07-g",
+            "title": "Exercice 7.1 — Formule SI imbriquée pour remise commerciale",
+            "enonce": "En cellule `C2` figure le montant HT d'une commande. Règle : si `C2 >= 10 000` -> remise 5 % ; sinon si `C2 >= 5 000` -> remise 2 % ; sinon 0 %. Écrivez la formule en `D2`.",
+            "expected_method": "Appliquer la syntaxe exacte ou la grille d'audit étape par étape.",
+            "detailed_correction": "`=SI(C2>=10000; 5%; SI(C2>=5000; 2%; 0%))` (ou en utilisant des cellules de paramètres verrouillées en référence absolue)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p03-c07-e",
+            "title": "Exercice 7.2 — Rapatrier un prix unitaire avec RECHERCHEV",
+            "enonce": "En `A5` figure la référence produit. La table `Tarifs!A2:C50` contient : col. 1 = Référence, col. 2 = Désignation, col. 3 = Prix HT. Écrivez la formule sécurisée par `SIERREUR` pour afficher le Prix HT (ou `\"Inconnu\"` si absent).",
+            "expected_method": "Vérifier tous les cas limites et justifier la préconisation.",
+            "detailed_correction": "`=SIERREUR(RECHERCHEV(A5; Tarifs!A2:C50; 3; FAUX); \"Inconnu\")` (avec la plage `Tarifs!A2:C50` figée en référence absolue via `F4`)."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p03-c07-t",
+            "title": "Exercice 7.3 — Somme multicritères (SOMME.SI.ENS)",
+            "enonce": "Plage `A2:A500` = Commercial, `B2:B500` = Statut (`\"Payée\"` / `\"Impayée\"`), `C2:C500` = Montant TTC. Écrivez la formule donnant le total TTC des factures impayées du commercial `\"Martin\"`.",
+            "questions": [
+              "Résoudre le cas pratique et sécuriser le processus comptable."
+            ],
+            "detailed_correction": "`=SOMME.SI.ENS(C2:C500; A2:A500; \"Martin\"; B2:B500; \"Impayée\")`."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p07-p03-c08",
+        "code": "Chapitre 8",
+        "title": "Contrôle, fiabilisation et maintenabilité des feuilles de calcul (validation de données, scénarios, solveur)",
+        "order": 8,
+        "duration_minutes": 75,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Fiabilisation des feuilles de calcul et outils de simulation)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 8 — Pour éviter les erreurs de saisie dans le simulateur de devis et de budget de SAS Atelier Nova partagé entre 6 collaborateurs, vous devez structurer le classeur (séparation paramètres/calculs/résultats), poser des règles de validation de données, verrouiller les formules et utiliser la Valeur cible et le Solveur.",
+          "objectives": [
+            "Concevoir une feuille de calcul maintenable et fiable (séparation paramètres / données / résultats, protection des cellules, contrôle d'équilibre).",
+            "Mettre en place des contrôles préventifs (validation de données / listes déroulantes) et visuels (mise en forme conditionnelle).",
+            "Exploiter les outils d'aide à la décision du tableur : Valeur cible, Gestionnaire de scénarios et Solveur (programmation linéaire)."
+          ],
+          "prerequisites": [
+            "Architecture SIC, processus et données structurées (P7 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "Compétences directement mobilisées à l'épreuve pratique E42 (tableur, automatisation) et à l'écrit (contrôle interne, PAF, RGPD, cahier des charges).",
+          "plan": [
+            "1. Règles d'or de fiabilisation et maintenabilité d'un tableur",
+            "2. Outils de simulation et d'optimisation (Valeur cible, Scénarios, Solveur)"
+          ],
+          "duree_indicative": "1h15"
+        },
+        "glossary": [
+          {
+            "slug": "validation-donnees-tableur-p07",
+            "term": "Validation de données (tableur)",
+            "simple_definition": "Contrôle préventif restreignant les valeurs autorisées dans une cellule (liste déroulante, intervalle numérique, date) afin d'éviter les erreurs de saisie à la source.",
+            "dcg_definition": "Contrôle préventif restreignant les valeurs autorisées dans une cellule (liste déroulante, intervalle numérique, date) afin d'éviter les erreurs de saisie à la source.",
+            "example": "Liste déroulante des taux de TVA 2026 ou des codes journaux comptables.",
+            "confusion_a_eviter": "Agit en prévention à la saisie, contrairement à la mise en forme conditionnelle qui alerte visuellement après saisie."
+          },
+          {
+            "slug": "solveur-tableur-p07",
+            "term": "Solveur (tableur)",
+            "simple_definition": "Outil d'optimisation mathématique maximisant ou minimisant une cellule objectif en faisant varier plusieurs cellules de décision dans le respect de contraintes.",
+            "dcg_definition": "Outil d'optimisation mathématique maximisant ou minimisant une cellule objectif en faisant varier plusieurs cellules de décision dans le respect de contraintes.",
+            "example": "Résolution sur tableur d'un programme de production linéaire (P5).",
+            "confusion_a_eviter": "Plus puissant que la Valeur cible (limitée à 1 variable sans contrainte)."
+          },
+          {
+            "slug": "valeur-cible-p07",
+            "term": "Valeur cible",
+            "simple_definition": "Outil de simulation inverse déterminant la valeur exacte d'une unique cellule d'entrée permettant à une formule d'atteindre un résultat cible fixé.",
+            "dcg_definition": "Outil de simulation inverse déterminant la valeur exacte d'une unique cellule d'entrée permettant à une formule d'atteindre un résultat cible fixé.",
+            "example": "Trouver le chiffre d'affaires donnant un résultat égal à 0 (seuil de rentabilité).",
+            "confusion_a_eviter": "Ne permet pas de gérer plusieurs variables ni des contraintes de capacité."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Règles d'or de fiabilisation et maintenabilité d'un tableur",
+              "level": "Débutant → Examen",
+              "explanation": "Un classeur professionnel utilisé en entreprise doit respecter **5 principes de fiabilisation** :\n1. **Séparer clairement la zone Paramètres** (taux de TVA, SMIC, taux d'IS, saisis une seule fois dans des cellules dédiées) de la **zone Calculs/Résultats** (aucune constante en dur dans les formules !).\n2. **Validation de données** : restreindre la saisie à une liste déroulante (ex. codes journaux `AC`, `VE`, `BQ`), une plage numérique (`>= 0`) ou une date valide, avec message d'erreur bloquant.\n3. **Protection de la feuille** : déverrouiller uniquement les cellules de saisie, puis activer la protection de la feuille pour empêcher l'écrasement accidentel des formules.\n4. **Cellules de contrôle (Check)** : vérifier automatiquement les équilibres (`=SI(ABS(Total_Debit - Total_Credit)<0,01; \"OK\"; \"ERREUR\")`).\n5. **Mise en forme conditionnelle** : surligner automatiquement en rouge tout retard > 30 jours ou toute trésorerie négative.",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (1. Règles d'or de fiabilisation et maintenabilité d'un tableur).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Confondre Valeur cible (1 seule variable sans contraintes) et Solveur (plusieurs variables sous contraintes d'inégalités)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Outils de simulation et d'optimisation (Valeur cible, Scénarios, Solveur)",
+              "level": "Débutant → Examen",
+              "explanation": "| Outil | Usage en gestion | Exemple chez Atelier Nova |\n| :--- | :--- | :--- |\n| **Valeur cible** | Trouver la valeur d'une **seule cellule variable** pour atteindre un objectif chiffré précis. | Quel CA réaliser (cellule variable) pour obtenir un résultat exactement égal à 0 € (seuil de rentabilité) ou à 100 000 € ? |\n| **Gestionnaire de scénarios** | Enregistrer et comparer plusieurs jeux d'hypothèses (Optimiste / Réaliste / Pessimiste). | Simuler l'impact sur l'EBE de 3 scénarios d'évolution du prix du bois (+0 %, +5 %, +10 %). |\n| **Solveur** | Optimiser (Maximiser ou Minimiser) une **cellule objectif** en faisant varier **plusieurs cellules variables** sous un ensemble de **contraintes** (programmation linéaire P5 !). | Maximiser la MCV totale en choisissant les quantités de Tables et Bureaux sous contraintes d'heures Usinage et Finition. |",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (2. Outils de simulation et d'optimisation (Valeur cible, Scénarios, Solveur)).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Confondre Valeur cible (1 seule variable sans contraintes) et Solveur (plusieurs variables sous contraintes d'inégalités)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Fiabilisation tableur : zone Paramètres séparée, Validation de données (listes déroulantes), Protection des formules, Cellules de contrôle (`OK`/`ERREUR`) et Mise en forme conditionnelle.",
+            "Valeur cible = 1 seule variable pour atteindre un objectif ; Scénarios = comparer plusieurs jeux d'hypothèses ; Solveur = optimiser (Max/Min) avec plusieurs variables et contraintes.",
+            "Ne jamais coder en dur un taux fiscal ou social dans une formule : toujours le placer en zone Paramètres pour la maintenabilité."
+          ],
+          "common_pitfalls": [
+            "Confondre Valeur cible (1 seule variable sans contraintes) et Solveur (plusieurs variables sous contraintes d'inégalités).",
+            "Protéger une feuille sans avoir préalablement déverrouillé les cellules de saisie : l'utilisateur ne pourrait plus rien saisir !",
+            "Tester l'égalité stricte `Debit = Credit` sans tolérance sur les arrondis flottants (`ABS(D - C) < 0,01` évite les faux positifs)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Fiabilisation tableur : zone Paramètres séparée, Validation de données (listes déroulantes), Protection des formules, Cellules de contrôle (`OK`/`ERREUR`) et Mise en forme conditionnelle.",
+            "Valeur cible = 1 seule variable pour atteindre un objectif ; Scénarios = comparer plusieurs jeux d'hypothèses ; Solveur = optimiser (Max/Min) avec plusieurs variables et contraintes.",
+            "Ne jamais coder en dur un taux fiscal ou social dans une formule : toujours le placer en zone Paramètres pour la maintenabilité."
+          ],
+          "exam_tips": [
+            "Confondre Valeur cible (1 seule variable sans contraintes) et Solveur (plusieurs variables sous contraintes d'inégalités).",
+            "Protéger une feuille sans avoir préalablement déverrouillé les cellules de saisie : l'utilisateur ne pourrait plus rien saisir !",
+            "Tester l'égalité stricte `Debit = Credit` sans tolérance sur les arrondis flottants (`ABS(D - C) < 0,01` évite les faux positifs)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p03-c08",
+          "title": "Quiz de validation — Contrôle, fiabilisation et maintenabilité des feuilles de calcul (validation de données, scénarios, solveur)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p03-c08-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Outil pour 1 variable et 1 objectif",
+              "prompt": "Quel outil du tableur permet de trouver la valeur d'une SEULE cellule variable pour qu'une formule atteigne un résultat précis (ex. Résultat = 0) ?",
+              "choices": [
+                "A. Le Tableau Croisé Dynamique.",
+                "B. La Valeur cible.",
+                "C. La validation de données.",
+                "D. Le filtre automatique."
+              ],
+              "answer": "B",
+              "explanation_correct": "La Valeur cible résout une équation à une inconnue pour atteindre un objectif précis.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Outil pour programmation linéaire",
+              "prompt": "Quel outil du tableur utilise-t-on pour maximiser une marge sous plusieurs contraintes de capacité d'ateliers ?",
+              "choices": [
+                "A. La mise en forme conditionnelle.",
+                "B. Le Solveur.",
+                "C. Le publipostage.",
+                "D. La fonction AUJOURDHUI()."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le Solveur gère plusieurs cellules variables et un ensemble de contraintes d'inégalités.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Maintenabilité d'un classeur",
+              "prompt": "Quelle pratique garantit le mieux la maintenabilité d'un classeur financier lorsque les taux fiscaux évoluent chaque année ?",
+              "choices": [
+                "A. Saisir les taux en dur dans chaque formule.",
+                "B. Regrouper tous les taux dans un onglet ou une zone « Paramètres » référencée par les formules.",
+                "C. Copier les valeurs sans formules.",
+                "D. Fusionner toutes les cellules de la feuille."
+              ],
+              "answer": "B",
+              "explanation_correct": "Centraliser les paramètres évite d'avoir à modifier des centaines de formules lors d'une loi de finances.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Protection d'une feuille",
+              "prompt": "Avant d'activer la protection d'une feuille de calcul, quelle action préalable faut-il effectuer sur les cellules où l'utilisateur doit saisir des données ?",
+              "choices": [
+                "A. Les supprimer.",
+                "B. Décocher l'option « Verrouillée » dans le format de ces cellules de saisie.",
+                "C. Les fusionner.",
+                "D. Les convertir en texte."
+              ],
+              "answer": "B",
+              "explanation_correct": "Par défaut toutes les cellules sont verrouillées : il faut déverrouiller les seules zones de saisie avant de protéger la feuille.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Validation de données liste",
+              "prompt": "La validation de données permet de créer une liste déroulante empêchant la saisie d'un code journal inexistant.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, avec une alerte de type Arrêt, toute valeur hors liste est bloquée.",
+              "distractor_explanations": {
+                "Faux": "Oui, avec une alerte de type Arrêt, toute valeur hors liste est bloquée."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Mise en forme conditionnelle",
+              "prompt": "La mise en forme conditionnelle modifie automatiquement le résultat numérique d'une formule en cas d'anomalie.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Elle ne modifie jamais la valeur de la cellule : elle modifie uniquement son apparence visuelle (couleur, icône) pour alerter l'utilisateur.",
+              "distractor_explanations": {
+                "Vrai": "Elle ne modifie jamais la valeur de la cellule : elle modifie uniquement son apparence visuelle (couleur, icône) pour alerter l'utilisateur."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Gestionnaire de scénarios",
+              "prompt": "Le Gestionnaire de scénarios permet de générer automatiquement un tableau de synthèse comparant les hypothèses pessimiste, réaliste et optimiste.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, la commande « Synthèse » crée un onglet récapitulatif comparatif.",
+              "distractor_explanations": {
+                "Faux": "Oui, la commande « Synthèse » crée un onglet récapitulatif comparatif."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Simulation Valeur cible",
+              "prompt": "Un produit a un taux de MCV de 40 % et des charges fixes de 120 000 €. Quelle valeur de CA la Valeur cible trouvera-t-elle pour obtenir un résultat égal à 60 000 € (en €) ?",
+              "formula_config": {
+                "formula": "(120000 + 60000) / 0.40",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 450000.0,
+              "explanation_correct": "MCV visée = 120 000 + 60 000 = 180 000 € ; CA = 180 000 / 0,40 = 450 000 €."
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Contrôle d'écart balance",
+              "prompt": "Total Débit = 542 180,50 €, Total Crédit = 542 175,50 €. Quelle valeur renvoie `=ABS(Debit - Credit)` (en €) ?",
+              "formula_config": {
+                "formula": "542180.5 - 542175.5",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 5.0,
+              "explanation_correct": "Écart absolu = 5,00 € -> alerte anomalie déclenchée."
+            },
+            {
+              "slug": "q-btscg-p07-p03-c08-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Synthèse de scénarios",
+              "prompt": "CA de base = 1 000 000 €, Taux de MCV = 35 %, CF = 250 000 €. Calculez le résultat dans le scénario Pessimiste (CA -10 %) et Optimiste (CA +10 %).",
+              "table_config": {
+                "title": "Tableau de synthèse des scénarios (en €)",
+                "columns": [
+                  "Scénario",
+                  "Résultat courant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Scénario Pessimiste (CA = 900 000 €)",
+                    "editable": true,
+                    "expected": 65000
+                  },
+                  {
+                    "label": "Scénario Optimiste (CA = 1 100 000 €)",
+                    "editable": true,
+                    "expected": 135000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 65000,
+                "row_1": 135000
+              },
+              "explanation_correct": "Pessimiste : 900 000 × 35 % - 250 000 = 65 000 € ; Optimiste : 1 100 000 × 35 % - 250 000 = 135 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p03-c08-g",
+            "title": "Exercice 8.1 — Choisir le bon outil de simulation",
+            "enonce": "Quel outil du tableur choisir pour : a) Trouver le prix de vente unitaire qui annule la VAN d'un projet ; b) Maximiser la MCV de 3 produits sous 4 contraintes d'ateliers ; c) Comparer 3 budgets 2027 (Bas, Médian, Haut) ?",
+            "expected_method": "Appliquer la syntaxe exacte ou la grille d'audit étape par étape.",
+            "detailed_correction": "a) **Valeur cible** (1 variable, 1 objectif = 0) ; b) **Solveur** (3 variables, 4 contraintes, maximisation) ; c) **Gestionnaire de scénarios**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p03-c08-e",
+            "title": "Exercice 8.2 — Formule de contrôle d'équilibre comptable",
+            "enonce": "En `D50` figure le total Débit d'une balance et en `E50` le total Crédit. Écrivez une formule de contrôle en `F50` affichant `\"ÉQUILIBRÉ\"` si l'écart est inférieur à 0,01 €, et `\"ANOMALIE\"` sinon.",
+            "expected_method": "Vérifier tous les cas limites et justifier la préconisation.",
+            "detailed_correction": "`=SI(ABS(D50-E50)<0,01; \"ÉQUILIBRÉ\"; \"ANOMALIE\")`."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p03-c08-t",
+            "title": "Exercice 8.3 — Sécuriser la saisie des taux de TVA",
+            "enonce": "Comment empêcher un opérateur de saisir un taux de TVA inexistant (ex. 19,6 %) dans la colonne `F` d'un outil de facturation ?",
+            "questions": [
+              "Résoudre le cas pratique et sécuriser le processus comptable."
+            ],
+            "detailed_correction": "Appliquer une **Validation de données** de type **Liste** pointant vers la plage des 4 taux légaux 2026 (`20 %`, `10 %`, `5,5 %`, `2,1 %`) situés en zone Paramètres, avec une alerte de style **Arrêt**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p07-p03-c09",
+        "code": "Chapitre 9",
+        "title": "Initiation à l'algorithmique et automatisation des tâches comptables (macros / scripts simples)",
+        "order": 9,
+        "duration_minutes": 75,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Algorithmique de gestion, structures de contrôle, macros)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 9 — Pour automatiser la relance mensuelle des factures impayées et le calcul des pénalités de retard chez SAS Atelier Nova, vous devez comprendre un algorithme simple (variables, tests `Si...Sinon`, boucles `Pour`/`Tant que`, fonctions) et connaître le principe des macros de tableur (VBA / Python).",
+          "objectives": [
+            "Lire, tracer et écrire un algorithme simple en pseudo-code (variables, affectation, structures alternatives et itératives).",
+            "Choisir entre une boucle `Pour` (nombre d'itérations connu) et une boucle `Tant que` (condition d'arrêt).",
+            "Expliquer l'intérêt et les risques de sécurité liés aux macros et scripts d'automatisation en comptabilité."
+          ],
+          "prerequisites": [
+            "Architecture SIC, processus et données structurées (P7 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "Compétences directement mobilisées à l'épreuve pratique E42 (tableur, automatisation) et à l'écrit (contrôle interne, PAF, RGPD, cahier des charges).",
+          "plan": [
+            "1. Les fondamentaux de l'algorithmique de gestion",
+            "2. Automatisation par macros, scripts et RPA"
+          ],
+          "duree_indicative": "1h15"
+        },
+        "glossary": [
+          {
+            "slug": "boucle-pour-tant-que-p07",
+            "term": "Boucles Pour et Tant que",
+            "simple_definition": "Structures itératives d'un algorithme : `Pour` répète un bloc un nombre connu de fois ; `Tant que` répète tant qu'une condition logique reste vraie.",
+            "dcg_definition": "Structures itératives d'un algorithme : `Pour` répète un bloc un nombre connu de fois ; `Tant que` répète tant qu'une condition logique reste vraie.",
+            "example": "`Pour annee de 1 à 5` pour un amortissement ; `Tant que ligne != vide` pour lire un export.",
+            "confusion_a_eviter": "Toujours faire évoluer la condition dans `Tant que` pour éviter une boucle infinie."
+          },
+          {
+            "slug": "macro-vba-automatisation-p07",
+            "term": "Macro (VBA / Script)",
+            "simple_definition": "Suite d'instructions enregistrées ou programmées dans un tableur pour automatiser des tâches répétitives (nettoyage de balance, mise en forme, exports PDF).",
+            "dcg_definition": "Suite d'instructions enregistrées ou programmées dans un tableur pour automatiser des tâches répétitives (nettoyage de balance, mise en forme, exports PDF).",
+            "example": "Macro générant en un clic les lettres de relance clients.",
+            "confusion_a_eviter": "Doit toujours être testée sur un jeu d'essai et sécurisée contre les risques cyber."
+          },
+          {
+            "slug": "trace-execution-algorithme-p07",
+            "term": "Trace d'exécution",
+            "simple_definition": "Tableau suivant étape par étape la valeur de chaque variable lors du déroulement d'un algorithme afin de vérifier son exactitude et détecter les bugs.",
+            "dcg_definition": "Tableau suivant étape par étape la valeur de chaque variable lors du déroulement d'un algorithme afin de vérifier son exactitude et détecter les bugs.",
+            "example": "Suivi de `i` et `total` de l'itération 1 à 4.",
+            "confusion_a_eviter": "Ne pas oublier la ligne d'initialisation avant la première itération."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Les fondamentaux de l'algorithmique de gestion",
+              "level": "Débutant → Examen",
+              "explanation": "Un **algorithme** est une suite finie et non ambiguë d'instructions permettant de résoudre un problème de gestion à partir de données d'entrée :\n- **Variables et types** : entier, réel (décimal), chaîne de caractères, booléen (`Vrai`/`Faux`), date ; opérateur d'**affectation** (`<-` ou `=`).\n- **Structure conditionnelle (alternative)** :\n```text\nSi retard > 30 Alors\n    niveau_relance <- \"Mise en demeure\"\nSinon\n    niveau_relance <- \"Relance amiable\"\nFinSi\n```\n- **Structures itératives (boucles)** :\n  - **Boucle `Pour`** : utilisée quand le nombre de répétitions est **connu à l'avance** (ex. `Pour i de 1 à nb_factures` ou calcul sur 5 années d'amortissement).\n  - **Boucle `Tant que`** : utilisée quand on répète le traitement **tant qu'une condition reste vraie** (ex. `Tant que cellule_courante != \"\"` pour parcourir une liste de longueur inconnue ; attention au risque de **boucle infinie** si on oublie d'incrémenter le compteur !).",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (1. Les fondamentaux de l'algorithmique de gestion).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Oublier d'incrémenter le compteur (`i <- i + 1`) dans une boucle `Tant que` : cela provoque une **boucle infinie** qui fige le programme !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Automatisation par macros, scripts et RPA",
+              "level": "Débutant → Examen",
+              "explanation": "- **Macro (VBA / LibreOffice Basic / Office Scripts / Python)** : programme enregistré ou codé qui exécute automatiquement une séquence répétitive (mise en forme d'une balance exportée du PGI, génération d'un PDF par client, actualisation de TCD).\n- **Règles de sécurité** : ne jamais activer les macros d'un fichier d'origine inconnue (vecteur classique de rançongiciels), documenter le code et le tester sur un **jeu d'essai** avant mise en production.\n- **Ouverture RPA (*Robotic Process Automation*)** : automates logiciels exécutant des tâches inter-applicatives (téléchargement relevés bancaires -> dépôt GED -> rapprochement PGI).",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (2. Automatisation par macros, scripts et RPA).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Oublier d'incrémenter le compteur (`i <- i + 1`) dans une boucle `Tant que` : cela provoque une **boucle infinie** qui fige le programme !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Structures de base d'un algorithme : Variables/Affectation, Alternative (`Si...Sinon...FinSi`), Boucle `Pour` (nb connu) et Boucle `Tant que` (condition d'arrêt).",
+            "Toujours tracer un algorithme dans un **tableau d'évolution des variables** (trace d'exécution) pour vérifier le résultat final.",
+            "Une macro automatise les tâches répétitives sans erreur de recopie, mais exige des tests sur jeu d'essai et une vigilance cybersécurité."
+          ],
+          "common_pitfalls": [
+            "Oublier d'incrémenter le compteur (`i <- i + 1`) dans une boucle `Tant que` : cela provoque une **boucle infinie** qui fige le programme !",
+            "Confondre `=` d'affectation (`total <- total + montant`) et `=` de test d'égalité (`Si statut = \"Impayée\"`).",
+            "Oublier d'initialiser un accumulateur (`somme <- 0`) avant d'entrer dans une boucle."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Structures de base d'un algorithme : Variables/Affectation, Alternative (`Si...Sinon...FinSi`), Boucle `Pour` (nb connu) et Boucle `Tant que` (condition d'arrêt).",
+            "Toujours tracer un algorithme dans un **tableau d'évolution des variables** (trace d'exécution) pour vérifier le résultat final.",
+            "Une macro automatise les tâches répétitives sans erreur de recopie, mais exige des tests sur jeu d'essai et une vigilance cybersécurité."
+          ],
+          "exam_tips": [
+            "Oublier d'incrémenter le compteur (`i <- i + 1`) dans une boucle `Tant que` : cela provoque une **boucle infinie** qui fige le programme !",
+            "Confondre `=` d'affectation (`total <- total + montant`) et `=` de test d'égalité (`Si statut = \"Impayée\"`).",
+            "Oublier d'initialiser un accumulateur (`somme <- 0`) avant d'entrer dans une boucle."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p03-c09",
+          "title": "Quiz de validation — Initiation à l'algorithmique et automatisation des tâches comptables (macros / scripts simples)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p03-c09-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Choix boucle Pour",
+              "prompt": "Quelle structure itérative privilégie-t-on lorsque le nombre d'itérations est connu à l'avance (ex. 12 mois) ?",
+              "choices": [
+                "A. Si...Sinon",
+                "B. Boucle Pour",
+                "C. Boucle Tant que sans condition",
+                "D. Aucune boucle"
+              ],
+              "answer": "B",
+              "explanation_correct": "La boucle `Pour` (For) est conçue pour un nombre déterminé d'itérations (ex. 1 à 12).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Risque de la boucle Tant que",
+              "prompt": "Quel bug se produit si l'on oublie de modifier la variable testée à l'intérieur d'une boucle `Tant que` ?",
+              "choices": [
+                "A. Une division par zéro.",
+                "B. Une boucle infinie qui bloque l'exécution du programme.",
+                "C. Une suppression automatique de la base SQL.",
+                "D. Un tri décroissant."
+              ],
+              "answer": "B",
+              "explanation_correct": "Si la condition reste indéfiniment vraie, le programme ne sort jamais de la boucle.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Initialisation d'un accumulateur",
+              "prompt": "Avant une boucle destinée à additionner les montants de 50 factures, à quelle valeur doit-on initialiser la variable `somme` ?",
+              "choices": [
+                "A. 1",
+                "B. 0",
+                "C. 50",
+                "D. Elle n'a pas besoin d'être initialisée."
+              ],
+              "answer": "B",
+              "explanation_correct": "Un accumulateur de somme s'initialise toujours à `0` (un accumulateur de produit à `1`).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Sécurité des macros",
+              "prompt": "Pourquoi les tableurs désactivent-ils par défaut les macros dans les fichiers reçus par e-mail ?",
+              "choices": [
+                "A. Pour accélérer le calcul.",
+                "B. Parce qu'une macro malveillante peut exécuter un virus ou un rançongiciel sur le poste.",
+                "C. Parce que les macros sont interdites par le PCG.",
+                "D. Pour réduire la taille du fichier."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les macros VBA sont un vecteur fréquent de cyberattaques ; on n'active jamais les macros d'une source non vérifiée.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Définition d'un algorithme",
+              "prompt": "Un algorithme est indépendant d'un langage de programmation particulier (il peut être écrit en pseudo-code puis traduit en VBA ou Python).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, l'algorithme décrit la logique de résolution indépendamment de la syntaxe finale.",
+              "distractor_explanations": {
+                "Faux": "Oui, l'algorithme décrit la logique de résolution indépendamment de la syntaxe finale."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Utilité d'un jeu d'essai",
+              "prompt": "Avant de mettre en production une macro de calcul de paie ou de facturation, il faut la tester sur un jeu d'essai couvrant les cas normaux et les cas limites.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, cela garantit l'absence d'erreurs sur les seuils et cas particuliers.",
+              "distractor_explanations": {
+                "Faux": "Oui, cela garantit l'absence d'erreurs sur les seuils et cas particuliers."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Rôle du booléen",
+              "prompt": "Une variable de type booléen ne peut prendre que deux valeurs : Vrai ou Faux.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, utilisée pour les indicateurs d'état (ex. `est_payee <- Vrai`).",
+              "distractor_explanations": {
+                "Faux": "Oui, utilisée pour les indicateurs d'état (ex. `est_payee <- Vrai`)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Trace d'exécution boucle Pour",
+              "prompt": "Algorithme : `s <- 10` ; `Pour i de 1 à 5 Faire s <- s + 20 FinPour`. Quelle est la valeur finale de `s` ?",
+              "formula_config": {
+                "formula": "10 + 5 * 20",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": ""
+              },
+              "answer": 110.0,
+              "explanation_correct": "10 + (5 × 20) = 110."
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Trace d'exécution avec condition",
+              "prompt": "Algorithme : `nb <- 0` ; pour les montants `[100, 600, 250, 800, 500]`, `Si m >= 500 Alors nb <- nb + 1`. Quelle est la valeur finale de `nb` ?",
+              "formula_config": {
+                "formula": "3",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": ""
+              },
+              "answer": 3.0,
+              "explanation_correct": "Les montants >= 500 sont 600, 800 et 500 -> `nb = 3`."
+            },
+            {
+              "slug": "q-btscg-p07-p03-c09-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Tableau de trace d'exécution",
+              "prompt": "Algorithme : `c <- 1000` ; `Pour an de 1 à 2 Faire c <- c * 1,10 FinPour`. Complétez la valeur de `c` après l'année 1 et après l'année 2.",
+              "table_config": {
+                "title": "Trace d'exécution (capitalisation)",
+                "columns": [
+                  "Étape",
+                  "Valeur de c"
+                ],
+                "rows": [
+                  {
+                    "label": "Fin itération an = 1",
+                    "editable": true,
+                    "expected": 1100
+                  },
+                  {
+                    "label": "Fin itération an = 2",
+                    "editable": true,
+                    "expected": 1210
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 1100,
+                "row_1": 1210
+              },
+              "explanation_correct": "an=1 : 1 000 × 1,10 = 1 100 ; an=2 : 1 100 × 1,10 = 1 210."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p03-c09-g",
+            "title": "Exercice 9.1 — Trace d'exécution d'une boucle Pour",
+            "enonce": "Soit l'algorithme : `total <- 0` ; `Pour i de 1 à 4 Faire` : `total <- total + (i * 100)` ; `FinPour`. Quelle est la valeur finale de `total` ?",
+            "expected_method": "Appliquer la syntaxe exacte ou la grille d'audit étape par étape.",
+            "detailed_correction": "- `i = 1` : `total = 100` ; `i = 2` : `total = 300` ; `i = 3` : `total = 600` ; `i = 4` : **`total = 1 000`**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p03-c09-e",
+            "title": "Exercice 9.2 — Choisir entre Pour et Tant que",
+            "enonce": "Quelle boucle choisir pour : a) Calculer le tableau d'amortissement linéaire d'un bien sur `n = 5` ans ; b) Parcourir les lignes d'un extrait de grand livre jusqu'à la première cellule vide ?",
+            "expected_method": "Vérifier tous les cas limites et justifier la préconisation.",
+            "detailed_correction": "a) **Boucle `Pour`** (nombre d'années connu = 5) ; b) **Boucle `Tant que`** (nombre de lignes inconnu à l'avance, arrêt dès cellule vide)."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p03-c09-t",
+            "title": "Exercice 9.3 — Algorithme de calcul de pénalité de retard",
+            "enonce": "Rédigez le pseudo-code calculant `indemnite`: si `retard > 0`, `indemnite = 40 + (montant * 0,10 * retard / 365)`, sinon `indemnite = 0`.",
+            "questions": [
+              "Résoudre le cas pratique et sécuriser le processus comptable."
+            ],
+            "detailed_correction": "`Si retard > 0 Alors indemnite <- 40 + (montant * 0,10 * retard / 365) Sinon indemnite <- 0 FinSi`."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p07-p03",
+      "title": "Cas de synthèse Partie 3 — Automatisation et fiabilisation d'un outil de suivi clients (SAS Atelier Nova)",
+      "duree_indicative": "45 min",
+      "contexte": "Vous concevez sur tableur l'outil de suivi des factures clients de **SAS Atelier Nova** : `A2:A200` = Code client, `B2:B200` = Nom client (à rapatrier depuis `Clients!A2:B80`), `C2:C200` = Montant TTC, `D2:D200` = Date d'échéance, `E2:E200` = Jours de retard, `F2:F200` = Statut (`\"Payée\"` / `\"Impayée\"`). Une cellule de paramètre `Param!B2` contient le seuil d'alerte (`30` jours).",
+      "annexes": [],
+      "questions": [
+        "1. Écrivez la formule en `B2` rapatriant le nom du client (avec `SIERREUR` et recherche exacte).",
+        "2. Écrivez la formule en `E2` calculant le retard en jours uniquement si la facture est `\"Impayée\"` et échue (`AUJOURDHUI() > D2`), sinon `0`.",
+        "3. Proposez 2 mesures de fiabilisation de la feuille (validation / protection) et un algorithme simple comptant les factures dépassant le seuil de 30 jours."
+      ],
+      "detailed_correction": "1. En `B2` : `=SIERREUR(RECHERCHEV(A2; Clients!A2:B80; 2; FAUX); \"Client inconnu\")` (plage figée en référence absolue `F4`).\n2. En `E2` : `=SI(ET(F2=\"Impayée\"; AUJOURDHUI()>D2); AUJOURDHUI()-D2; 0)`.\n3. Fiabilisation : **Validation de données** en colonne `F` (liste `Payée; Impayée`) + **Protection de la feuille** (seules les colonnes de saisie `A, C, D, F` déverrouillées). Algorithme : `compteur <- 0 ; Pour i de 2 à 200 Faire Si retard[i] > 30 Alors compteur <- compteur + 1 FinSi FinPour`."
+    }
+  }
+}

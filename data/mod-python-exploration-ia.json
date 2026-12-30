@@ -1,0 +1,2328 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "data-analyst"
+  ],
+  "module_slug": "mod-python-exploration-ia",
+  "module_code": "Module DA6",
+  "module_title": "Python, Pandas, Exploration (EDA) & Audit de code IA",
+  "statut": "obligatoire",
+  "pole": "Outils Analytiques & Programmation Data",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, catalogue de 4 200 références, exports CSV/Parquet et base PostgreSQL)",
+    "project_context": "Exploration automatisée (EDA), nettoyage reproductible de journaux de commandes hétérogènes avec Pandas/NumPy, visualisations exploratoires et relecture critique de scripts Python générés par IA.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Acquisition — Diagnostics rapides sur ventes et canaux)",
+      "Karim Benali (Responsable Relation Client — Détection des retards et clients à risque)",
+      "Sophie Laurent (Directrice Administrative et Financière — Fiabilité des totaux et contrôles avant export)",
+      "Thomas Girard (Lead Data Engineer — Reproductibilité des notebooks, perf et sécurité RGPD)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-python-exploration-ia-c01",
+      "code": "Chapitre 1",
+      "title": "Environnement Python / Jupyter, `venv`, structures de données et bonnes pratiques d'écriture",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Python 3.12+ (The Python Tutorial, venv, pathlib), Project Jupyter (JupyterLab / VS Code Notebooks), PEP 8.",
+      "introduction": {
+        "position_dans_module": "Module Python, Pandas & IA / Chapitre 1 — Démarrer sur des bases propres et reproductibles : isoler ses dépendances (`venv`), comprendre les pièges d'exécution des notebooks Jupyter, et maîtriser les structures Python incontournables en analyse de données.",
+        "objectives": [
+          "Mettre en place un environnement virtuel isolé (`venv` + `requirements.txt`) et gérer les chemins de fichiers de façon portable avec `pathlib.Path`.",
+          "Utiliser efficacement Jupyter Notebook / VS Code Notebooks en évitant le piège de l'état caché (exécution hors ordre des cellules).",
+          "Choisir la bonne structure de données : `list`, `tuple`, `dict` et `set`, et manipuler le *slicing* (indexation base 0, borne haute exclue).",
+          "Écrire des fonctions courtes et lisibles (`def`, *type hints*, *docstrings*) et des *list comprehensions* claires."
+        ],
+        "prerequisites": [
+          "Aucun prérequis Python ; une première pratique de logique (Excel, SQL ou VBA) facilite l'apprentissage."
+        ],
+        "utilite_pratique_et_metier": "Dès qu'un fichier dépasse les capacités confortables d'Excel (plusieurs centaines de milliers de lignes, encodages cassés, JSON imbriqués, analyses statistiques reproductibles), Python devient l'outil de référence du Data Analyst.",
+        "plan": [
+          "1. Environnement propre : `venv`, `requirements.txt` et chemins portables (`pathlib`)",
+          "2. Notebooks Jupyter : avantages, limites et discipline *Restart & Run All*",
+          "3. Types de base, structures (`list`, `tuple`, `dict`, `set`), *slicing* et fonctions"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "venv-environnement-virtuel",
+          "term": "Environnement virtuel (`venv`) & `requirements.txt`",
+          "en": "Virtual Environment & Dependencies Pinning",
+          "simple_definition": "Dossier isolé contenant une copie dédiée des librairies Python d'un projet (ex. Pandas 2.2), afin qu'une mise à jour sur le projet B ne casse pas le projet A.",
+          "technical_definition": "Créé via `python -m venv .venv` (puis activé via `.venv\\Scripts\\activate` sous Windows ou `source .venv/bin/activate` sous macOS/Linux). Le dossier `.venv/` est **exclu de Git** (`.gitignore`), tandis que **`requirements.txt`** (`pip freeze > requirements.txt`) ou `pyproject.toml` est versionné pour permettre à tout collègue de recréer le même environnement (`pip install -r requirements.txt`). *(Des gestionnaires modernes comme `uv` ou `conda` suivent le même principe.)*",
+          "example": "Un vieux script Pandas 1.5 tourne dans son propre `.venv` pendant que votre nouveau projet NovaShop utilise Pandas 2.2 sans conflit de version.",
+          "confusion_a_eviter": "Ne jamais commiter le dossier `.venv/` (plusieurs centaines de Mo, dépendant du système d'exploitation) dans Git."
+        },
+        {
+          "slug": "notebook-jupyter-etat-cache",
+          "term": "Notebook Jupyter & piège de l'état caché (*hidden state*)",
+          "en": "Jupyter Notebook & Hidden State Trap",
+          "simple_definition": "Document interactif mélangeant texte Markdown, blocs de code Python et graphiques. Son piège classique : exécuter les cellules dans le désordre (`[12]`, `[4]`, `[19]`) jusqu'à ce que le notebook ne marche plus quand on le relance depuis le début.",
+          "technical_definition": "Toutes les cellules d'un fichier `.ipynb` partagent la même mémoire vive (**noyau / *kernel***). Si vous supprimez une cellule qui définissait `seuil = 100`, la variable reste en RAM jusqu'au redémarrage du kernel. **Règle d'or avant tout partage :** toujours cliquer sur **`Restart & Run All`** (*Redémarrer et tout exécuter*) pour vérifier que les cellules `1 → N` tournent sans erreur et dans l'ordre.",
+          "example": "Idéal pour l'**exploration (EDA)** et le prototypage visuel ; dès qu'un traitement doit tourner automatiquement chaque matin en production, on extrait la logique dans des modules `.py` versionnés et testés.",
+          "confusion_a_eviter": "Penser qu'un notebook est automatiquement exécuté de haut en bas : le numéro `[n]` à gauche indique l'ordre réel d'exécution."
+        },
+        {
+          "slug": "structures-donnees-python",
+          "term": "Structures de données (`list`, `tuple`, `dict`, `set`)",
+          "en": "Core Python Data Structures",
+          "simple_definition": "Les 4 conteneurs natifs : `list` `[...]` (ordonnée, modifiable), `tuple` `(...)` (ordonné, figé), `dict` `clé: valeur` (table de correspondance rapide) et `set` (collection **sans doublon**).",
+          "technical_definition": "**`list` :** indexation **base 0**, *slicing* `lst[debut:fin]` avec `debut` **inclus** et `fin` **exclue**. **`tuple` :** immuable, protège une constante ou sert de clé de dictionnaire. **`dict` :** table de hachage permettant une recherche par clé en temps moyen constant $O(1)$ (méthode sûre `d.get(cle, defaut)` qui évite `KeyError`). **`set` :** dédoublonnage instantané (`set(emails)`) et opérations ensemblistes (intersection `&`, différence `-`, union `|`).",
+          "example": "Sur `['a@x.fr', 'b@x.fr', 'a@x.fr', 'c@x.fr', 'b@x.fr']`, `len(set(emails))` renvoie **`3`** adresses uniques.",
+          "confusion_a_eviter": "Écrire `{}` crée un **`dict` vide**, pas un `set` vide (pour un ensemble vide, écrire **`set()`**)."
+        },
+        {
+          "slug": "pathlib-chemins-portables",
+          "term": "Chemins portables (`pathlib.Path`) & lecture contextuelle (`with`)",
+          "en": "Portable Paths (`pathlib`) & Context Manager (`with`)",
+          "simple_definition": "`pathlib.Path` assemble les chemins de dossiers avec `/` de façon identique sous Windows, macOS et Linux ; `with open(...)` referme automatiquement le fichier même en cas d'erreur.",
+          "technical_definition": "Introduit en Python 3.4, `from pathlib import Path` remplace avantageusement la concaténation manuelle de chaînes (`\"C:\\Users\\moi\\...\"`, qui casse sur un autre poste ou interprète `\\n` / `\\t` comme des caractères spéciaux). Toujours privilégier des **chemins relatifs** à la racine du projet (`DATA_DIR = Path('data/raw') / 'ventes.csv'`).",
+          "example": "`with (Path('data') / 'notes.txt').open('r', encoding='utf-8') as f: contenu = f.read()`.",
+          "confusion_a_eviter": "Oublier `encoding='utf-8'` dans `open()` sous Windows, où l'encodage système par défaut (`cp1252`) peut corrompre les accents français."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-python-exploration-ia-c01",
+        "title": "Quiz d'audit — Python, Jupyter & Structures",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-py-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Slicing Python (base 0, borne haute exclue)",
+            "prompt": "Soit `nums = [10, 20, 30, 40, 50]`. Combien d'éléments contient la tranche **`nums[1:4]`** ?",
+            "code_snippet": {
+              "language": "python",
+              "code": "nums = [10, 20, 30, 40, 50]\nslice_nums = nums[1:4]"
+            },
+            "formula_config": {
+              "formula": "4 - 1",
+              "variables": {},
+              "unit": "éléments",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 3,
+            "explanation_correct": "L'indice `1` (`20`) est inclus et l'indice `4` (`50`) est **exclu** → `[20, 30, 40]`, soit `4 − 1 = 3` éléments."
+          },
+          {
+            "slug": "q-py-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Dédoublonnage avec set()",
+            "prompt": "Soit `emails = ['a@x.fr', 'b@x.fr', 'a@x.fr', 'c@x.fr', 'b@x.fr']`. Que renvoie **`len(set(emails))`** ?",
+            "formula_config": {
+              "formula": "3",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 3,
+            "explanation_correct": "Un `set` ne conserve que les valeurs distinctes (`'a@x.fr'`, `'b@x.fr'`, `'c@x.fr'`) → **`3`**."
+          },
+          {
+            "slug": "q-py-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Discipline Jupyter Restart & Run All",
+            "prompt": "Avant de partager un notebook Jupyter `.ipynb` à un collègue ou de le pousser sur Git, quel contrôle garantit l'absence de bug d'état caché (*hidden state*) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Exécuter **`Restart & Run All`** (*Redémarrer le noyau et tout exécuter*) et vérifier que toutes les cellules tournent sans erreur de haut en bas"
+              },
+              {
+                "key": "B",
+                "label": "Simplement enregistrer avec `Ctrl + S`"
+              },
+              {
+                "key": "C",
+                "label": "Effacer les numéros à gauche des cellules"
+              },
+              {
+                "key": "D",
+                "label": "Copier le dossier `.venv/` dans le notebook"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Redémarrer le noyau vide toute variable résiduelle issue de cellules modifiées ou supprimées et valide la reproductibilité linéaire.",
+            "distractor_explanations": {
+              "B": "Sauvegarde le fichier et les sorties affichées sans re-vérifier l'exécution.",
+              "C": "Pure cosmétique.",
+              "D": "Impossible et inutile."
+            }
+          },
+          {
+            "slug": "q-py-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Accès sécurisé à une clé de dict",
+            "prompt": "Soit `tarifs = {'FR': 5, 'BE': 8}`. Comment lire le tarif du pays `code` en renvoyant **`15`** si le pays est absent (sans déclencher `KeyError`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`tarifs.get(code, 15)`"
+              },
+              {
+                "key": "B",
+                "label": "`tarifs[code, 15]`"
+              },
+              {
+                "key": "C",
+                "label": "`tarifs.pop()`"
+              },
+              {
+                "key": "D",
+                "label": "`set(tarifs, 15)`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`.get(cle, defaut)` retourne la valeur associée si la clé existe, sinon `defaut` (`None` si omis).",
+            "distractor_explanations": {
+              "B": "Cherche un tuple `(code, 15)` et lève `KeyError`.",
+              "C": "Supprime un élément et exige une clé sur un `dict`.",
+              "D": "Syntaxe invalide (`TypeError`)."
+            }
+          },
+          {
+            "slug": "q-py-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Git et environnement virtuel",
+            "prompt": "Dans un dépôt Git d'analyse Python, que devez-vous **commiter** et qu'est-ce qui doit rester dans **`.gitignore`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Commiter **`requirements.txt`** (ou `pyproject.toml`), et ignorer **`.venv/`** (ainsi que les gros CSV bruts contenant des données clients)"
+              },
+              {
+                "key": "B",
+                "label": "Commiter tout le dossier `.venv/` et ignorer les fichiers `.py`"
+              },
+              {
+                "key": "C",
+                "label": "Ignorer `requirements.txt` et le `README.md`"
+              },
+              {
+                "key": "D",
+                "label": "Commiter son fichier `.env` avec les mots de passe PostgreSQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le dépôt reste léger, portable entre OS et sécurisé (zéro secret ni donnée personnelle).",
+            "distractor_explanations": {
+              "B": "L'exact inverse des bonnes pratiques.",
+              "C": "Empêche tout collègue de reproduire l'environnement.",
+              "D": "Faille de sécurité majeure."
+            }
+          },
+          {
+            "slug": "q-py-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Type de {} en Python",
+            "prompt": "Quel type Python renvoie **`type({})`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`dict` (pour un ensemble vide, écrire `set()`)"
+              },
+              {
+                "key": "B",
+                "label": "`set`"
+              },
+              {
+                "key": "C",
+                "label": "`list`"
+              },
+              {
+                "key": "D",
+                "label": "`tuple`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Historiquement, `{}` désigne toujours un dictionnaire vide en Python.",
+            "distractor_explanations": {
+              "B": "Un `set` vide se crée uniquement avec `set()`.",
+              "C": "Une liste vide est `[]`.",
+              "D": "Un tuple vide est `()`."
+            }
+          },
+          {
+            "slug": "q-py-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Opérateur == vs = et sensibilité à la casse",
+            "prompt": "Vrai ou Faux : En Python, `prix = 100` est une **affectation**, `prix == 100` est une **comparaison**, et les noms de variables sont **sensibles à la casse** (`ca_ht` ≠ `CA_HT`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Par convention **PEP 8**, variables et fonctions s'écrivent en `snake_case` (`ca_net_ht`), et constantes en `MAJUSCULES` (`TAUX_TVA = 0.20`).",
+            "distractor_explanations": {
+              "faux": "Toutes ces affirmations sont vraies."
+            }
+          },
+          {
+            "slug": "q-py-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Trace d'une fonction avec paramètre par défaut",
+            "prompt": "Que renvoie `prix_ttc(250)` si `def prix_ttc(ht: float, tva: float = 0.20) -> float: return ht * (1 + tva)` ?",
+            "formula_config": {
+              "formula": "250 * (1 + 0.20)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0.01,
+              "decimals": 0
+            },
+            "answer": 300,
+            "explanation_correct": "Le paramètre `tva` prend sa valeur par défaut `0.20` → `250 × 1,20 = 300.0`."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Installer un projet propre : `venv`, `requirements.txt` & `pathlib`",
+            "level": "Fondamentaux — Reproductibilité",
+            "explanation": "L'ennemi n°1 du Data Analyst en Python est le *« ça marchait sur mon PC »*. Trois réflexes dès la création du dossier projet :\n1. Créer un **{{terme:venv-environnement-virtuel|environnement virtuel (`venv`)}}** et figer les versions dans `requirements.txt`.\n2. Séparer clairement `data/raw/` (jamais modifié à la main !), `data/processed/`, `notebooks/` et `src/`.\n3. Remplacer tout chemin absolu `C:\\Users\\...` par **{{terme:pathlib-chemins-portables|`pathlib.Path`}}** (et toujours préciser `encoding='utf-8'`).",
+            "code_block": {
+              "language": "bash",
+              "caption": "Initialisation rapide d'un projet data Python (Windows PowerShell)",
+              "code": "mkdir novashop-eda && cd novashop-eda\npython -m venv .venv\n.venv\\Scripts\\Activate.ps1\npip install pandas numpy matplotlib seaborn scipy openpyxl pyarrow jupyter\npip freeze > requirements.txt"
+            },
+            "linked_chapters": [
+              "mod-python-exploration-ia-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Jupyter Notebooks & discipline *Restart & Run All*",
+            "level": "Outillage — Exploration",
+            "explanation": "VS Code (avec l'extension *Jupyter*) ou *JupyterLab* permettent d'alterner cellules **Markdown** (contexte, hypothèses, conclusions) et cellules **Python** (calculs, graphiques). Gardez en tête le piège de l'**{{terme:notebook-jupyter-etat-cache|état caché (*hidden state*)}}** :\n- Regroupez **tous les `import` et chemins de fichiers dans la cellule 1**.\n- Une cellule = une étape logique courte (éviter les blocs de 150 lignes).\n- Avant de clore votre session ou d'exporter le résultat, cliquez systématiquement sur **`Restart & Run All`**.",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Structures de données (`list`, `dict`, `set`) & fonctions `snake_case`",
+            "level": "Fondamentaux — Syntaxe",
+            "explanation": "Même si Pandas fera le gros du travail tabulaire, les **{{terme:structures-donnees-python|structures natives Python}}** servent partout (listes de colonnes, dictionnaires de renommage/mapping, ensembles pour comparer deux schémas de CSV) :",
+            "code_block": {
+              "language": "python",
+              "caption": "Structures essentielles + fonction typée réutilisable",
+              "code": "cols_attendues = {'cmd_id', 'client_id', 'montant_ht', 'statut'}\ncols_recues = {'cmd_id', 'client_id', 'montant_ht'}\nmanquantes = cols_attendues - cols_recues\nassert manquantes == {'statut'}\n\ndef taux_marge_pct(ca_ht: float, cout_ht: float) -> float | None:\n    \"\"\"Calcule le taux de marge en % (None si CA nul).\"\"\"\n    if ca_ht == 0:\n        return None\n    return round((ca_ht - cout_ht) / ca_ht * 100, 1)\n\n# List comprehension concise\npanier_net = [round(p * 0.9, 2) for p in [100, 200, 50] if p >= 100]\nassert panier_net == [90.0, 180.0]\nassert taux_marge_pct(400, 240) == 40.0"
+            },
+            "linked_chapters": [
+              "mod-python-exploration-ia-c02",
+              "mod-python-exploration-ia-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Isoler chaque projet dans un {{secret:`venv`}} (ignoré dans `.gitignore`) et versionner {{secret:`requirements.txt`}}.",
+          "Ne jamais modifier les fichiers dans `data/raw/` et construire les chemins relatifs avec {{secret:`pathlib.Path`}} + `encoding='utf-8'`.",
+          "Avant de partager un notebook Jupyter, toujours lancer {{secret:`Restart & Run All`}} pour éliminer tout **état caché**.",
+          "Indexation Python {{secret:base 0}}, *slicing* `[debut:fin]` borne haute **exclue** ; `{}` est un `dict` vide (ensemble vide = {{secret:`set()`}}).",
+          "Comparer rapidement deux schémas de colonnes grâce à la différence d'ensembles (`cols_attendues - cols_recues`) et lire un `dict` via {{secret:`.get(cle, defaut)`}}."
+        ],
+        "rules_to_remember": [
+          "Suivre {{secret:PEP 8}} : `snake_case` pour variables/fonctions, regrouper les `import` en cellule 1.",
+          "Ne jamais commiter `.venv/`, `.env` (secrets) ni des exports bruts contenant des données personnelles."
+        ],
+        "method_steps": [
+          "1. Créer l'arborescence (`data/raw`, `data/processed`, `notebooks`, `src`) + `.gitignore`.",
+          "2. Initialiser `.venv`, installer les librairies et sauvegarder `requirements.txt`.",
+          "3. Vérifier chaque notebook livré avec `Restart & Run All`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Type",
+            "Syntaxe",
+            "Modifiable ?",
+            "Doublons ?"
+          ],
+          "rows": [
+            [
+              "`list`",
+              "`[1, 2, 3]`",
+              "Oui",
+              "{{secret:Oui}}"
+            ],
+            [
+              "`tuple`",
+              "`(1, 2, 3)`",
+              "{{secret:Non}}",
+              "Oui"
+            ],
+            [
+              "`dict`",
+              "`{'k': 'v'}`",
+              "Oui",
+              "{{secret:Clés uniques}}"
+            ],
+            [
+              "`set`",
+              "`{1, 2, 3}`",
+              "Oui",
+              "{{secret:Non (unique)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`{}` (dictionnaire vide) ≠ `set()` (ensemble vide).",
+          "`.ipynb` (idéal exploration/EDA) ≠ `.py` (idéal scripts automatisés et Git diffs propres)."
+        ],
+        "professional_expectations": "Livrer un environnement Python reproductible, sans chemin absolu nominatif ni notebook cassé au redémarrage."
+      },
+      "memo": {
+        "title": "Mémento Python — Setup, Jupyter & Structures",
+        "usage_note": "Commandes de démarrage projet (Windows / macOS / Linux).",
+        "formulas_or_rules": [
+          "Créer venv : python -m venv .venv",
+          "Activer : .venv\\Scripts\\Activate.ps1 (Win)  |  source .venv/bin/activate (Mac/Linux)",
+          "Chemin portable : from pathlib import Path; p = Path('data') / 'raw' / 'ventes.csv'"
+        ],
+        "procedures_checklists": [
+          "`.gitignore` minimal Data : `.venv/`, `__pycache__/`, `.ipynb_checkpoints/`, `.env`, `data/raw/*.csv`."
+        ],
+        "thresholds_deadlines": [
+          "Syntaxe d'union de types `float | None` disponible depuis Python 3.10+."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin",
+            "Structure Python"
+          ],
+          "rows": [
+            [
+              "Associer un code pays à son libellé",
+              "`dict` + `.get(code, 'Autre')`"
+            ],
+            [
+              "Trouver les colonnes manquantes dans un CSV",
+              "`set(attendues) - set(recues)`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-py-c01-guided",
+          "title": "Exercice guidé — Comparer deux listes de clients avec `set`",
+          "enonce": "Soit `clients_2025 = ['C1', 'C2', 'C3', 'C4']` et `clients_2026 = ['C3', 'C4', 'C5']`. Écrivez 3 expressions `set` donnant : (1) les clients **fidèles** (les 2 années), (2) les **perdus** (2025 uniquement), (3) les **nouveaux** (2026 uniquement).",
+          "hints": [
+            "Indice 1 : Utilisez `&` (intersection) et `-` (différence)."
+          ],
+          "expected_method": "Conversion `set(...)` puis opérateurs ensemblistes.",
+          "detailed_correction": "`s25, s26 = set(clients_2025), set(clients_2026)`\n1. Fidèles : `s25 & s26` → `{'C3', 'C4'}`\n2. Perdus : `s25 - s26` → `{'C1', 'C2'}`\n3. Nouveaux : `s26 - s25` → `{'C5'}`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-py-c01-auto",
+          "title": "Exercice autonome — Transformer une boucle en *list comprehension*",
+          "enonce": "Réécrivez en 1 ligne (*list comprehension*) : extraire en majuscules sans espaces les codes pays non vides de `raw = [' fr ', '', 'be', '  ', 'De']`.",
+          "detailed_correction": "`codes = [c.strip().upper() for c in raw if c.strip()]` → `['FR', 'BE', 'DE']`."
+        },
+        "off_app_tp": {
+          "slug": "tp-py-c01-setup-repo",
+          "title": "TP Hors-Appli — Initialiser votre squelette de projet EDA NovaShop",
+          "tools_required": [
+            "VS Code + Python 3.11+ + extension Jupyter"
+          ],
+          "dataset_filename": "novashop_eda_template.txt",
+          "business_brief": "Créez l'arborescence standard (`data/raw`, `data/processed`, `notebooks`, `src`, `.gitignore`), installez les librairies dans `.venv`, générez `requirements.txt` et créez `notebooks/01_setup_check.ipynb` vérifiant les versions installées.",
+          "deliverables": [
+            "1. Un dossier projet réutilisable avec `01_setup_check.ipynb` exécuté via `Restart & Run All`."
+          ],
+          "audit_checklist": [
+            "`which python` / `sys.executable` pointe bien à l'intérieur de `.venv`."
+          ],
+          "solution_code": "import sys, pandas as pd, numpy as np\nprint(sys.executable)\nprint('pandas:', pd.__version__, '| numpy:', np.__version__)",
+          "storytelling_restitution": "Ce template prêt à l'emploi sert de socle pour tous vos projets exploratoires et votre portfolio GitHub."
+        }
+      }
+    },
+    {
+      "slug": "mod-python-exploration-ia-c02",
+      "code": "Chapitre 2",
+      "title": "Pandas & NumPy : `Series`, `DataFrame`, import CSV/Parquet, `loc`/`iloc` et filtrage vectorisé",
+      "order": 2,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Pandas 2.x (Indexing and selecting data, IO tools, Copy-on-Write) et NumPy.",
+      "introduction": {
+        "position_dans_module": "Module Python, Pandas & IA / Chapitre 2 — Maîtriser les gestes quotidiens sur un `DataFrame` Pandas : charger proprement CSV, Excel et Parquet, inspecter immédiatement la structure, sélectionner sans ambiguïté (`loc` vs `iloc`) et filtrer par masques vectorisés (zéro boucle `for`).",
+        "objectives": [
+          "Charger des fichiers CSV (séparateur, encodage `utf-8`, `dtype` explicite sur codes postaux/SKU), Excel et **Parquet**.",
+          "Dérouler le réflexe d'inspection immédiate (`.shape`, `.info()`, `.head()`, `.describe()`, `.nunique()`).",
+          "Distinguer rigoureusement **`.loc`** (par *étiquette*, borne haute incluse) et **`.iloc`** (par *position entière*, borne haute exclue).",
+          "Filtrer efficacement via masques booléens (`&`, `|`, `~`, `.isin()`, `.between()`) et `.query()`, et éviter `SettingWithCopyWarning`."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : `pathlib.Path`, `list`, `dict` et *slicing*."
+        ],
+        "utilite_pratique_et_metier": "Lire un CSV en laissant Pandas deviner `dtype` sur un code postal français transforme `'06000'` (Nice) en entier `6000` et casse toutes vos jointures géographiques. Maîtriser l'import, `loc`/`iloc` et la vectorisation élimine ces pièges dès la ligne 1.",
+        "plan": [
+          "1. Import robuste (`read_csv`, `read_excel`, `read_parquet`) et inspection express",
+          "2. Sélectionner lignes et colonnes : `loc` vs `iloc` et `SettingWithCopyWarning`",
+          "3. Filtrage vectorisé (`&`, `|`, `~`, `.isin()`, `.query()`) et colonnes calculées (`np.where`)"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "dataframe-series-pandas",
+          "term": "`Series` & `DataFrame` Pandas (et format **Parquet**)",
+          "en": "Pandas Series, DataFrame & Parquet",
+          "simple_definition": "Une `Series` est une **colonne** unique typée ; un `DataFrame` est une **table** 2D (assemblage de `Series` partageant le même index). Le format **Parquet** est un CSV moderne compressé qui **conserve les types**.",
+          "technical_definition": "Contrairement au CSV (texte brut lent, lourd, qui perd la différence entre `'06000'` texte, `6000` entier et une `datetime`), **Apache Parquet** est un format binaire **colonnaire** compressé : généralement beaucoup plus léger et rapide à lire, idéal pour sauvegarder vos tables nettoyées dans `data/processed/` (`df.to_parquet(..., index=False)`). Sur `pd.read_csv()`, passez explicitement `dtype={'code_postal': 'string', 'sku': 'string'}`.",
+          "example": "`df = pd.read_csv(path, sep=';', encoding='utf-8', dtype={'code_postal': 'string'})` préserve `'06000'` intact.",
+          "confusion_a_eviter": "Sélectionner `df['ca']` renvoie une `Series` (1D) ; `df[['ca']]` (doubles crochets) renvoie un `DataFrame` (2D)."
+        },
+        {
+          "slug": "loc-vs-iloc-pandas",
+          "term": "`.loc` (étiquette) vs `.iloc` (position entière)",
+          "en": "Label-Based (`.loc`) vs Position-Based (`.iloc`) Indexing",
+          "simple_definition": "`.loc[lignes, colonnes]` sélectionne par **nom / condition** (borne de fin **incluse**) ; `.iloc[lignes, colonnes]` sélectionne par **numéro de position** comme une liste Python (borne de fin **exclue**).",
+          "technical_definition": "Sur un `DataFrame` d'index `0, 1, 2, 3, 4` : `df.loc[1:3]` renvoie **3 lignes** (étiquettes `1`, `2`, `3`), alors que `df.iloc[1:3]` renvoie **2 lignes** (positions `1` et `2`). `.loc` accepte aussi un masque booléen et des noms de colonnes : `df.loc[df['pays'] == 'FR', ['id', 'ca_ht']]`.",
+          "example": "Modifier une valeur ciblée proprement : `df.loc[df['ca_ht'] < 0, 'statut'] = 'avoir'`.",
+          "confusion_a_eviter": "Enchaîner deux paires de crochets (`df[df['pays'] == 'FR']['ca_ht'] = 0`) déclenche le célèbre `SettingWithCopyWarning` (modification possiblement perdue sur une vue/copie) : utiliser `.loc[cond, col] = val` ou `.copy()`."
+        },
+        {
+          "slug": "filtrage-booleen-vectorise",
+          "term": "Masques booléens (`&`, `|`, `~`) & vectorisation NumPy",
+          "en": "Boolean Masking & Vectorization",
+          "simple_definition": "Appliquer un filtre ou un calcul sur **toute la colonne d'un coup** (en C compilé via NumPy) plutôt que de boucler ligne par ligne — beaucoup plus court et couramment 50 à 200× plus rapide.",
+          "technical_definition": "En Pandas, les opérateurs Python `and`, `or`, `not` lèvent `ValueError: The truth value of a Series is ambiguous`. On utilise les opérateurs bit-à-bit **`&` (ET)**, **`|` (OU)** et **`~` (NON)** en entourant **chaque condition de parenthèses** (priorité opératoire !). `.isin(['FR', 'BE'])`, `.between(100, 500)` et `.query(\"pays in ['FR', 'BE'] and ca_ht > 100\")` améliorent fortement la lisibilité.",
+          "example": "`df_cible = df.loc[(df['pays'].isin(['FR', 'BE'])) & (df['statut'] != 'annulee')].copy()`.",
+          "confusion_a_eviter": "Écrire `df[df['pays'] == 'FR' & df['ca'] > 100]` sans parenthèses : Python évalue `'FR' & df['ca']` en premier et plante avec `TypeError`."
+        },
+        {
+          "slug": "np-where-select",
+          "term": "Logique conditionnelle vectorisée (`np.where` / `np.select`)",
+          "en": "Vectorized Conditionals (`np.where` & `np.select`)",
+          "simple_definition": "L'équivalent vectorisé ultra-rapide du `SI()` d'Excel ou du `CASE WHEN` SQL dans Pandas, remplaçant les boucles `iterrows()` et les `.apply(axis=1)` lents.",
+          "technical_definition": "**2 cas :** `np.where(condition, valeur_si_vrai, valeur_si_faux)`. **3+ cas (équivalent `CASE WHEN`) :** `np.select(liste_conditions, liste_valeurs, default='Autre')` (évalué dans l'ordre, du premier vrai au dernier). Pour un découpage en tranches numériques continues : `pd.cut(col, bins=[0, 50, 200, np.inf], labels=['Petit', 'Moyen', 'Gros'])`.",
+          "example": "`df['tier'] = np.where(df['ca_ht'] >= 1000, 'VIP', 'Standard')`.",
+          "confusion_a_eviter": "Attention si `ca_ht` contient `NaN` : `NaN >= 1000` vaut `False`, donc `np.where` le classe `'Standard'` (même piège que `CASE WHEN` SQL → gérer `df['ca_ht'].isna()` explicitement si besoin)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-python-exploration-ia-c02",
+        "title": "Quiz d'audit — Pandas, loc/iloc & Vectorisation",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-py-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre de lignes retournées par .loc[1:3]",
+            "prompt": "Soit un `DataFrame` `df` de 5 lignes d'index par défaut `0, 1, 2, 3, 4`. Combien de lignes renvoie **`df.loc[1:3]`** ?",
+            "formula_config": {
+              "formula": "3",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 3,
+            "explanation_correct": "`.loc` inclut la borne supérieure (`1`, `2` et `3`) → **3 lignes**."
+          },
+          {
+            "slug": "q-py-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre de lignes retournées par .iloc[1:3]",
+            "prompt": "Sur le même `DataFrame` de 5 lignes (`0, 1, 2, 3, 4`), combien de lignes renvoie **`df.iloc[1:3]`** ?",
+            "formula_config": {
+              "formula": "3 - 1",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 2,
+            "explanation_correct": "`.iloc` suit le *slicing* positionnel standard Python : borne `3` **exclue** → lignes `1` et `2` (**2 lignes**)."
+          },
+          {
+            "slug": "q-py-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Préserver le zéro initial d'un code postal à l'import",
+            "prompt": "Dans `clients.csv`, le code postal de Nice est `06000`. À la lecture avec `pd.read_csv('clients.csv')`, il devient l'entier `6000`. Comment éviter cette perte dès l'import ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Passer **`dtype={'code_postal': 'string'}`** (ou `str`) dans `pd.read_csv()`"
+              },
+              {
+                "key": "B",
+                "label": "Passer `index_col=0`"
+              },
+              {
+                "key": "C",
+                "label": "Utiliser `df.head(6000)`"
+              },
+              {
+                "key": "D",
+                "label": "Passer `decimal=','`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toujours forcer en texte (`'string'` / `str`) les identifiants à zéros significatifs : codes postaux, SIRET, SIREN, EAN, numéros de téléphone et SKU.",
+            "distractor_explanations": {
+              "B": "Utilise la 1re colonne comme index.",
+              "C": "Affiche seulement les 6 000 premières lignes.",
+              "D": "Règle le séparateur décimal des flottants."
+            }
+          },
+          {
+            "slug": "q-py-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Bug d'opérateur dans un masque Pandas",
+            "prompt": "Pourquoi l'expression `df[df['pays'] == 'FR' and df['ca_ht'] > 100]` lève-t-elle `ValueError` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il faut utiliser **`&`** (pas `and`) et **parenthéser** chaque condition : `df[(df['pays'] == 'FR') & (df['ca_ht'] > 100)]`"
+              },
+              {
+                "key": "B",
+                "label": "Pandas interdit de combiner deux filtres"
+              },
+              {
+                "key": "C",
+                "label": "Il faut remplacer `==` par `=`"
+              },
+              {
+                "key": "D",
+                "label": "Il faut mettre les colonnes en majuscules"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En Pandas/NumPy, `and`/`or`/`not` ne s'appliquent qu'à un booléen unique : utiliser `&`, `|` et `~` entre parenthèses (ou `.query()`).",
+            "distractor_explanations": {
+              "B": "On peut combiner autant de masques que nécessaire.",
+              "C": "`=` est une affectation, pas un test d'égalité.",
+              "D": "La casse dépend du nom réel de la colonne."
+            }
+          },
+          {
+            "slug": "q-py-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Avantages du format Parquet vs CSV",
+            "prompt": "Pourquoi sauvegarde-t-on volontiers une table Pandas nettoyée (`data/processed/`) en **`.parquet`** plutôt qu'en **`.csv`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parquet est **compressé, rapide à lire** (stockage colonnaire) et **conserve nativement le schéma et les types** (`datetime`, `string`, `int64`)"
+              },
+              {
+                "key": "B",
+                "label": "Parquet s'ouvre et se modifie directement dans le Bloc-notes Windows"
+              },
+              {
+                "key": "C",
+                "label": "CSV est limité à 1 000 lignes"
+              },
+              {
+                "key": "D",
+                "label": "Parquet corrige automatiquement les doublons métier"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Garder CSV uniquement pour l'échange avec des outils bureautiques/utilisateurs non techniques ; privilégier Parquet pour tout stockage analytique intermédiaire.",
+            "distractor_explanations": {
+              "B": "Parquet est un format binaire (lisible via Python, DuckDB, SQL, Power BI).",
+              "C": "CSV n'a pas de limite de lignes intrinsèque.",
+              "D": "Il préserve vos données telles quelles."
+            }
+          },
+          {
+            "slug": "q-py-c02-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Éviter SettingWithCopyWarning",
+            "prompt": "Quelle syntaxe modifie proprement la colonne `remise` à `0` pour toutes les lignes où `segment == 'B2C'` sans risque de `SettingWithCopyWarning` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`df.loc[df['segment'] == 'B2C', 'remise'] = 0`"
+              },
+              {
+                "key": "B",
+                "label": "`df[df['segment'] == 'B2C']['remise'] = 0`"
+              },
+              {
+                "key": "C",
+                "label": "`df.iloc['B2C', 'remise'] = 0`"
+              },
+              {
+                "key": "D",
+                "label": "`for i in df: i.remise = 0`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`.loc[ligne_cond, col] = val` effectue l'assignation en **une seule opération** directement sur le `DataFrame` d'origine.",
+            "distractor_explanations": {
+              "B": "Indexation chaînée (*chained indexing*), anti-pattern officiel Pandas (de plus en plus bloqué avec Copy-on-Write).",
+              "C": "`.iloc` n'accepte que des positions entières.",
+              "D": "Itérer `for i in df` parcourt les *noms de colonnes* (`str`), pas les lignes !"
+            }
+          },
+          {
+            "slug": "q-py-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Opérateur de négation ~ avec isin()",
+            "prompt": "Vrai ou Faux : `df[~df['statut'].isin(['annulee', 'remboursee'])]` renvoie toutes les lignes dont le statut n'est **ni** `'annulee'` **ni** `'remboursee'` (y compris les `NaN`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "En Pandas, `NaN` dans `.isin(['annulee'])` vaut `False`, donc `~False` vaut **`True`** (à la différence du `NOT IN` SQL !).",
+            "distractor_explanations": {
+              "faux": "C'est une différence utile à connaître entre SQL (logique trivaluée) et Pandas `.isin()`."
+            }
+          },
+          {
+            "slug": "q-py-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Inspection initiale d'un DataFrame",
+            "prompt": "Quelle méthode affiche en un coup d'œil le nombre de lignes, le nom de chaque colonne, le **nombre de valeurs non nulles**, les **`dtypes`** et l'empreinte mémoire ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`df.info()`"
+              },
+              {
+                "key": "B",
+                "label": "`df.head()`"
+              },
+              {
+                "key": "C",
+                "label": "`df.tail(1)`"
+              },
+              {
+                "key": "D",
+                "label": "`df.columns`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Réflexe des 10 premières secondes sur tout nouveau fichier : `df.shape`, `df.info()`, `df.head()` et `df.isna().sum()`.",
+            "distractor_explanations": {
+              "B": "Montre les 5 premières lignes seulement.",
+              "C": "Montre la dernière ligne seulement.",
+              "D": "Liste uniquement les noms de colonnes."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Charger (`read_csv`, `read_excel`, `read_parquet`) et inspecter en 5 secondes",
+            "level": "Fondamentaux — Ingestion",
+            "explanation": "Un **{{terme:dataframe-series-pandas|`DataFrame` Pandas}}** se charge avec des paramètres explicites (`sep`, `encoding`, `decimal`, `dtype`) afin d'éviter toute mauvaise surprise silencieuse sur les accents, les virgules décimales françaises ou les codes postaux.\n- `pd.read_csv(p, sep=';', encoding='utf-8', decimal=',', dtype={'code_postal': 'string'})`\n- `pd.read_excel(p, sheet_name='Ventes')` *(requiert `openpyxl`)*\n- `pd.read_parquet(p)` *(requiert `pyarrow`, rapide et typé — format recommandé dans `data/processed/`)*\n\n*Inspection réflexe :* `df.shape`, `df.info(memory_usage='deep')`, `df.head(5)`, `df.describe(include='all')`, `df.nunique()`.",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Sélectionner sans piège : `.loc` vs `.iloc`",
+            "level": "Essentiel — Indexation",
+            "explanation": "Retenez la différence exacte entre **{{terme:loc-vs-iloc-pandas|`.loc` et `.iloc`}}** :\n- **`.loc[lignes_label_ou_masque, cols_noms]` :** par étiquette, borne haute **incluse**. Ex. `df.loc[df['pays'] == 'FR', ['id', 'ca_ht']]`.\n- **`.iloc[lignes_pos, cols_pos]` :** par entier `0..n-1`, borne haute **exclue**. Ex. `df.iloc[:10, :3]` (10 premières lignes, 3 premières colonnes).\n- Quand vous créez un sous-`DataFrame` destiné à être modifié ensuite, ajoutez `.copy()` pour éviter `SettingWithCopyWarning`.",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Filtrage vectorisé (`&`, `|`, `~`, `.query()`) et `np.where` / `np.select`",
+            "level": "Pratique — Zéro boucle `for`",
+            "explanation": "Profitez de la **{{terme:filtrage-booleen-vectorise|vectorisation}}** et de **{{terme:np-where-select|`np.where` / `np.select`}}** pour filtrer et catégoriser sans jamais écrire `for i, row in df.iterrows()` :",
+            "code_block": {
+              "language": "python",
+              "caption": "Filtrage booléen, .query() et segmentation vectorisée np.select",
+              "code": "import numpy as np\nimport pandas as pd\n\ndf = pd.DataFrame({\n    'id': [1, 2, 3, 4],\n    'pays': ['FR', 'BE', 'DE', 'FR'],\n    'statut': ['validee', 'validee', 'annulee', 'validee'],\n    'ca_ht': [120.0, 650.0, 900.0, 2400.0],\n})\n\n# 1. Masque booléen (parenthèses obligatoires autour de chaque condition)\nmask = df['pays'].isin(['FR', 'BE']) & (df['statut'] != 'annulee')\nsub = df.loc[mask].copy()\n\n# 2. Alternative très lisible : .query()\nsub2 = df.query(\"pays in ['FR', 'BE'] and statut != 'annulee'\").copy()\nassert len(sub) == len(sub2) == 3\n\n# 3. Équivalent vectorisé du CASE WHEN SQL\nconditions = [sub['ca_ht'] >= 2000, sub['ca_ht'] >= 500]\nchoix = ['VIP', 'Régulier']\nsub['tier'] = np.select(conditions, choix, default='Standard')\nassert sub['tier'].tolist() == ['Standard', 'Régulier', 'VIP']"
+            },
+            "linked_chapters": [
+              "mod-python-exploration-ia-c03",
+              "mod-python-exploration-ia-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Toujours typer explicitement en `'string'` à l'import `read_csv()` les {{secret:codes postaux, SKU, SIRET et téléphones}} (préserve les zéros initiaux).",
+          "Privilégier {{secret:Apache Parquet}} pour les sauvegardes intermédiaires (`data/processed/`) : rapide, compressé et conserve les types.",
+          "{{secret:`.loc`}} sélectionne par étiquette/masque (borne haute **incluse**) ; {{secret:`.iloc`}} sélectionne par position entière (borne haute **exclue**).",
+          "Modifier une cellule avec {{secret:`df.loc[cond, col] = val`}} (jamais d'indexation chaînée) et ajouter `.copy()` sur un extrait filtré.",
+          "Filtrer avec {{secret:`&`, `|`, `~`}} + parenthèses (ou `.query()`), et segmenter avec {{secret:`np.where` / `np.select`}} au lieu de `iterrows()`."
+        ],
+        "rules_to_remember": [
+          "Réflexe des 10 secondes sur un fichier : {{secret:`df.shape`, `df.info()`, `df.head()`, `df.isna().sum()`}}.",
+          "En Pandas, `for x in df:` parcourt les {{secret:noms de colonnes}}, pas les lignes."
+        ],
+        "method_steps": [
+          "1. Lire la source avec `sep`, `encoding`, `decimal` et `dtype` explicites.",
+          "2. Contrôler dimensions, types et nulls avec `.info()`.",
+          "3. Filtrer en vectorisé (`.loc` / `.query()`) et enregistrer en Parquet si réutilisé."
+        ],
+        "summary_table": {
+          "headers": [
+            "SQL",
+            "Pandas"
+          ],
+          "rows": [
+            [
+              "`SELECT a, b`",
+              "{{secret:`df[['a', 'b']]`}}"
+            ],
+            [
+              "`WHERE x IN ('FR','BE') AND y > 10`",
+              "{{secret:`df[df['x'].isin(['FR','BE']) & (df['y'] > 10)]`}}"
+            ],
+            [
+              "`CASE WHEN ... THEN ... ELSE ... END`",
+              "{{secret:`np.where(...)` / `np.select(...)`}}"
+            ],
+            [
+              "`LIMIT 5`",
+              "{{secret:`df.head(5)`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`df.loc[1:3]` (3 lignes : 1, 2, 3) ≠ `df.iloc[1:3]` (2 lignes : 1, 2).",
+          "`and` / `or` (booléens scalaires Python) ≠ `&` / `|` (Séries Pandas)."
+        ],
+        "professional_expectations": "Charger des fichiers hétérogènes sans perte silencieuse de type et écrire des sélections/calculs 100 % vectorisés."
+      },
+      "memo": {
+        "title": "Mémento Pandas — Import, loc/iloc & Filtres",
+        "usage_note": "Équivalents directs pour démarrer vite.",
+        "formulas_or_rules": [
+          "Import CSV FR : pd.read_csv(p, sep=';', encoding='utf-8', decimal=',', dtype={'cp': 'string'})",
+          "Sauvegarde Parquet : df.to_parquet('data/processed/clean.parquet', index=False)",
+          "Variable dans .query() : seuil = 500; df.query('ca_ht >= @seuil')"
+        ],
+        "procedures_checklists": [
+          "Top 5 méthodes d'inspection : `df.shape` | `df.info()` | `df.head()` | `df.describe()` | `df.value_counts(dropna=False)`."
+        ],
+        "thresholds_deadlines": [
+          "`value_counts()` ignore les `NaN` par défaut : ajoutez presque toujours `dropna=False` en exploration !"
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin de colonne calculée",
+            "Outil vectorisé"
+          ],
+          "rows": [
+            [
+              "2 branches (Oui / Non)",
+              "`np.where(cond, a, b)`"
+            ],
+            [
+              "3+ branches conditionnelles",
+              "`np.select(conds, choices, default=...)`"
+            ],
+            [
+              "Découper un montant en tranches",
+              "`pd.cut(s, bins=[...], labels=[...])`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-py-c02-guided",
+          "title": "Exercice guidé — Écrire un filtre multi-critères propre",
+          "enonce": "Écrivez (1) en masque booléen `.loc` et (2) en `.query()` l'extraction des colonnes `id` et `ca_ht` pour les commandes non annulées de France avec `ca_ht` compris entre `100` et `500` inclus.",
+          "hints": [
+            "Indice 1 : Utilisez `.between(100, 500)`."
+          ],
+          "expected_method": "Masque parenthésé + `.loc[..., ['id', 'ca_ht']].copy()`.",
+          "detailed_correction": "1. `df.loc[(df['statut'] != 'annulee') & (df['pays'] == 'FR') & (df['ca_ht'].between(100, 500)), ['id', 'ca_ht']].copy()`\n2. `df.query(\"statut != 'annulee' and pays == 'FR' and 100 <= ca_ht <= 500\")[['id', 'ca_ht']].copy()`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-py-c02-auto",
+          "title": "Exercice autonome — Corriger 3 bugs Pandas courants",
+          "enonce": "Corrigez : (a) `df[df['a'] == 1 or df['b'] == 2]` ; (b) `df[df['a'] == 1]['c'] = 99` ; (c) `pd.read_csv('f.csv')` qui tronque `siret = '00123456789012'` en `123456789012`.",
+          "detailed_correction": "(a) `df[(df['a'] == 1) | (df['b'] == 2)]`. (b) `df.loc[df['a'] == 1, 'c'] = 99`. (c) `pd.read_csv('f.csv', dtype={'siret': 'string'})`."
+        },
+        "off_app_tp": {
+          "slug": "tp-py-c02-import-parquet",
+          "title": "TP Hors-Appli — Comparer taille et vitesse CSV vs Parquet sur 100 000 lignes",
+          "tools_required": [
+            "Python (Pandas + NumPy + PyArrow)"
+          ],
+          "dataset_filename": "bench_csv_parquet.py",
+          "business_brief": "Générez un `DataFrame` synthétique de 100 000 commandes (`cmd_id`, `code_postal` avec zéro initial, `segment`, `date_cmd`, `ca_ht`), sauvegardez en CSV et en Parquet, comparez la taille sur disque (Mo), le temps de lecture et la préservation des `dtypes`.",
+          "deliverables": [
+            "1. Un mini-script affichant taille Mo, temps `read_csv` vs `read_parquet` et `dtypes` relus."
+          ],
+          "audit_checklist": [
+            "Le fichier Parquet conserve intactes les colonnes `string` et `datetime64` sans paramètre supplémentaire."
+          ],
+          "solution_code": "df.to_csv('test.csv', index=False)\ndf.to_parquet('test.parquet', index=False)\nprint(pd.read_parquet('test.parquet').dtypes)",
+          "storytelling_restitution": "Sauvegarder vos tables propres en Parquet raccourcit nettement chaque relance d'analyse et évite les régressions de typage."
+        }
+      }
+    },
+    {
+      "slug": "mod-python-exploration-ia-c03",
+      "code": "Chapitre 3",
+      "title": "Nettoyage de données avec Pandas : `NaN`, conversions & dates, doublons, `.str` et *method chaining*",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Pandas 2.x (Working with missing data, Working with text data, Time series / date functionality), Effective Pandas (Matt Harrison — method chaining).",
+      "introduction": {
+        "position_dans_module": "Module Python, Pandas & IA / Chapitre 3 — En pratique, la préparation et le nettoyage occupent souvent la plus grande part d'une étude data. Bâtir un pipeline de nettoyage transparent, traçable et chaîné (`.pipe()`, `.assign()`) dans Pandas.",
+        "objectives": [
+          "Quantifier et traiter proprement les valeurs manquantes (`isna()`, `dropna(subset=...)`, `fillna()`, impact sur les moyennes).",
+          "Convertir en sécurité nombres sales (`pd.to_numeric(..., errors='coerce')`) et dates (`pd.to_datetime(..., errors='coerce')`, accesseur `.dt`).",
+          "Auditer et supprimer les doublons déterministement (`sort_values()` puis `drop_duplicates(subset=..., keep='last')`).",
+          "Nettoyer des colonnes texte via l'accesseur `.str` et structurer le tout en **chaîne de méthodes (*method chaining*)** lisible comme des CTE SQL."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : Import Pandas, `loc` et filtrage vectorisé."
+        ],
+        "utilite_pratique_et_metier": "Un `pd.to_numeric(..., errors='coerce')` révèle immédiatement les lignes contenant `'N/A'`, `'120€'` ou `'12,50'` en les convertissant en `NaN` comptables, au lieu de planter ou de laisser toute la colonne en `object` (texte).",
+        "plan": [
+          "1. Valeurs manquantes (`NaN`), `to_numeric` et `to_datetime` (`errors='coerce'`)",
+          "2. Doublons (`duplicated` / `drop_duplicates`) et nettoyage texte (`.str`)",
+          "3. Écrire un pipeline propre et auditable en *method chaining* (`.assign` / `.pipe`)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "gestion-nan-pandas",
+          "term": "Valeurs manquantes (`NaN` / `pd.NA`), `dropna` & `fillna`",
+          "en": "Missing Data Handling in Pandas",
+          "simple_definition": "Mesurer d'abord le `%` de vides par colonne (`df.isna().mean() * 100`), puis choisir de filtrer les lignes incomplètes sur une **colonne clé** (`dropna(subset=...)`) ou d'imputer (`fillna`).",
+          "technical_definition": "En Pandas, `NaN == NaN` vaut **`False`** (comme `NULL` en SQL) : tester uniquement avec `.isna()` / `.notna()`. Les agrégations (`.sum()`, `.mean()`) ignorent les `NaN` par défaut (`skipna=True`). **Ne jamais appeler `df.dropna()` sans `subset=`** sur une table de 40 colonnes : une seule colonne optionnelle (`commentaire_client`) vide à 95 % effacerait 95 % de tout le jeu de données !",
+          "example": "Sur `[100, NaN, 200, NaN, 300]` : `isna().mean()` = **`40,0 %`**, `mean()` = **`200,0`**, mais `fillna(0).mean()` chute à **`120,0`**.",
+          "confusion_a_eviter": "Imputer aveuglément une colonne numérique par `0` (confond « absent » et « nul ») ; sur une distribution asymétrique, préférer la **médiane** ou créer un indicateur booléen `col_est_manquante`."
+        },
+        {
+          "slug": "conversion-coerce-dates-dt",
+          "term": "Conversions sûres (`errors='coerce'`) & accesseur `.dt`",
+          "en": "Safe Parsing (`errors='coerce'`) & `.dt` Accessor",
+          "simple_definition": "`errors='coerce'` convertit toutes les valeurs valides et transforme les textes cassés (`'inconnue'`, `'32/13/2026'`) en `NaN` / `NaT` afin que vous puissiez les **compter et les inspecter**.",
+          "technical_definition": "`pd.to_numeric(s, errors='coerce')` (après nettoyage éventuel `s.str.replace(',', '.').str.replace('€', '')`). `pd.to_datetime(s, format='%d/%m/%Y', errors='coerce')` (indiquer explicitement `format=` ou `dayfirst=True` sur dates françaises !). Une fois convertie en `datetime64`, l'accesseur **`.dt`** expose `.dt.year`, `.dt.month`, `.dt.day_name()`, `.dt.to_period('M')` et les différences en jours `(d2 - d1).dt.days`.",
+          "example": "Toujours loguer **combien de `NaT` nouveaux** ont été créés par `errors='coerce'` afin de ne pas effacer silencieusement un changement de format date dans l'export ERP !",
+          "confusion_a_eviter": "Sans `format=` ni `dayfirst=True`, `pd.to_datetime('03/04/2026')` peut lire le **4 mars** (convention US) au lieu du **3 avril** (convention FR)."
+        },
+        {
+          "slug": "dedoublonnage-drop-duplicates",
+          "term": "Dédoublonnage déterministe (`drop_duplicates`)",
+          "en": "Deterministic Deduplication",
+          "simple_definition": "Trier **d'abord** la table selon la date de mise à jour, puis supprimer les doublons sur la clé métier (`subset=`) en gardant la version la plus récente (`keep='last'`).",
+          "technical_definition": "`df.duplicated(subset=['email'], keep=False)` affiche **toutes** les copies de chaque doublon pour audit. Puis `df.sort_values(['email', 'updated_at', 'id']).drop_duplicates(subset=['email'], keep='last')` garantit l'équivalent exact du `ROW_NUMBER() OVER (PARTITION BY email ORDER BY updated_at DESC, id DESC) = 1` en SQL.",
+          "example": "Normaliser d'abord l'email (`.str.strip().str.lower()`) *avant* `drop_duplicates`, sinon `'Claire@Nova.fr'` et `'claire@nova.fr '` passent pour deux clients différents !",
+          "confusion_a_eviter": "Appeler `drop_duplicates(subset=['id'])` sans `sort_values()` préalable : la ligne conservée dépend de l'ordre aléatoire du fichier source."
+        },
+        {
+          "slug": "method-chaining-pandas",
+          "term": "*Method chaining* (`.assign`, `.pipe`) & accesseur `.str`",
+          "en": "Pandas Method Chaining & `.str` Accessor",
+          "simple_definition": "Enchaîner chaque étape de nettoyage à l'intérieur d'une paire de parenthèses `(df.rename(...).assign(...).query(...))` : l'équivalent direct des **CTE SQL**, sans muter le `DataFrame` brut d'origine.",
+          "technical_definition": "Style fonctionnel évitant l'usage de `inplace=True` (déconseillé par l'équipe Pandas) et la prolifération de variables `df1, df2, df3_final_ok`. `.assign(col=lambda d: ...)` crée ou transforme une colonne en lisant l'état *courant* `d` de la chaîne ; `.pipe(ma_fonction)` insère une fonction de contrôle/logging personnalisée. L'accesseur **`.str`** vectorise les opérations texte (`.str.strip()`, `.str.lower()`, `.str.replace()`, `.str.contains(..., na=False)`).",
+          "example": "Passer **`na=False`** dans `.str.contains('b2b', case=False, na=False)` évite qu'un seul `NaN` ne fasse planter le filtrage avec `ValueError: Cannot mask with non-boolean array`.",
+          "confusion_a_eviter": "Abuser de `inplace=True` : cela empêche le chaînage, casse la reproductibilité d'une cellule relancée deux fois et n'économise généralement pas de mémoire."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-python-exploration-ia-c03",
+        "title": "Quiz d'audit — Nettoyage Pandas & Method Chaining",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-py-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de valeurs manquantes",
+            "prompt": "Une colonne contient `[100, NaN, 200, NaN, 300]`. Que renvoie **`s.isna().mean() * 100`** (en %) ?",
+            "formula_config": {
+              "formula": "2 / 5 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 40.0,
+            "explanation_correct": "`True` vaut `1` et `False` vaut `0` → 2 `True` sur 5 = `0,40 = 40,0 %`."
+          },
+          {
+            "slug": "q-py-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Impact de fillna(0) sur la moyenne",
+            "prompt": "Sur la même série `s = [100, NaN, 200, NaN, 300]` (`s.mean() = 200`), que renvoie **`s.fillna(0).mean()`** ?",
+            "formula_config": {
+              "formula": "(100 + 0 + 200 + 0 + 300) / 5",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 120.0,
+            "explanation_correct": "`fillna(0)` remplace les 2 `NaN` par `0`, divisant `600` par `5` (= **120**) au lieu de `3` (= **200**)."
+          },
+          {
+            "slug": "q-py-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Danger de df.dropna() sans subset",
+            "prompt": "Une table de 50 000 commandes possède une colonne optionnelle `note_livreur` vide sur 48 000 lignes. Que fait **`df = df.dropna()`** (sans paramètre `subset`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il **supprime 48 000 commandes valides** (toute ligne ayant au moins 1 `NaN` dans n'importe quelle colonne) ; il faut cibler `df.dropna(subset=['client_id', 'montant_ht'])`"
+              },
+              {
+                "key": "B",
+                "label": "Il supprime uniquement la colonne `note_livreur`"
+              },
+              {
+                "key": "C",
+                "label": "Il remplace les vides par `'Aucune'`"
+              },
+              {
+                "key": "D",
+                "label": "Il ne supprime que les lignes 100 % vides"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Par défaut `how='any'` et `axis=0` : une seule cellule vide dans une colonne accessoire efface la ligne entière (pour supprimer les lignes 100 % vides : `how='all'`).",
+            "distractor_explanations": {
+              "B": "Supprimer des colonnes nécessiterait `axis=1`.",
+              "C": "C'est le rôle de `fillna()`.",
+              "D": "C'est le comportement de `how='all'`, pas du défaut `how='any'`."
+            }
+          },
+          {
+            "slug": "q-py-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Piège .str.contains() avec NaN",
+            "prompt": "Vous filtrez `df[df['email'].str.contains('@gmail.com')]` sur une colonne contenant quelques `NaN`, et Pandas lève `ValueError: Cannot mask with non-boolean array containing NA / NaN values`. Quel argument corriger ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Ajouter **`na=False`** (et `case=False` + `regex=False` pour une recherche littérale sûre)"
+              },
+              {
+                "key": "B",
+                "label": "Supprimer la colonne `email`"
+              },
+              {
+                "key": "C",
+                "label": "Passer `inplace=True`"
+              },
+              {
+                "key": "D",
+                "label": "Remplacer `.str` par `.dt`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`df['email'].str.contains('@gmail.com', case=False, na=False, regex=False)` est rapide, insensible à la casse, protégé contre `NaN` et évite d'interpréter le `.` comme un joker regex !",
+            "distractor_explanations": {
+              "B": "Détruit la donnée.",
+              "C": "Argument inexistant sur `str.contains`.",
+              "D": "`.dt` est réservé aux dates."
+            }
+          },
+          {
+            "slug": "q-py-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Piège de regex=True sur le point '.'",
+            "prompt": "Sans `regex=False`, `s.str.replace('.', ',')` sur `'125.50'` remplace **chaque caractère** par une virgule (`',,,,,,'`) dans d'anciennes versions (ou en mode regex actif). Pourquoi ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce qu'en **expression régulière (regex)**, le point `.` signifie « n'importe quel caractère » — toujours préciser `regex=False` pour un remplacement littéral"
+              },
+              {
+                "key": "B",
+                "label": "Parce que la virgule est interdite en Python"
+              },
+              {
+                "key": "C",
+                "label": "Parce que `.str.replace` inverse la chaîne"
+              },
+              {
+                "key": "D",
+                "label": "Parce que `'125.50'` est trop long"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Écrire `s.str.replace(',', '.', regex=False)` est explicite et aussi plus rapide qu'une évaluation regex.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-py-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Dédoublonnage déterministe",
+            "prompt": "Comment conserver **à coup sûr la mise à jour la plus récente** de chaque client (`client_id`) selon `updated_at` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`df.sort_values(['client_id', 'updated_at']).drop_duplicates(subset=['client_id'], keep='last')`"
+              },
+              {
+                "key": "B",
+                "label": "`df.drop_duplicates()` (sans `subset` ni tri)"
+              },
+              {
+                "key": "C",
+                "label": "`df.drop_duplicates(subset=['updated_at'])`"
+              },
+              {
+                "key": "D",
+                "label": "`df.isna().sum()`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Trier d'abord en ordre croissant + `keep='last'` (ou décroissant + `keep='first'`) rend la déduplication 100 % déterministe.",
+            "distractor_explanations": {
+              "B": "Ne supprime que les lignes *entièrement identiques* sur toutes les colonnes.",
+              "C": "Supprimerait deux clients différents mis à jour à la même date !",
+              "D": "Compte les valeurs manquantes."
+            }
+          },
+          {
+            "slug": "q-py-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Contrôle des NaT créés par errors='coerce'",
+            "prompt": "Vrai ou Faux : Après `pd.to_datetime(df['date_str'], format='%d/%m/%Y', errors='coerce')`, il est important de compter le nombre de `NaT` générés (`isna().sum()`) afin de détecter d'éventuelles dates rejetées pour format inattendu.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "`errors='coerce'` évite le crash mais peut masquer silencieusement un lot entier de dates passées en format ISO `YYYY-MM-DD` si on ne compare pas le nombre de nulls avant/après.",
+            "distractor_explanations": {
+              "faux": "Toujours auditer les nulls créés par une conversion."
+            }
+          },
+          {
+            "slug": "q-py-c03-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Accesseur .dt pour extraire le mois",
+            "prompt": "La colonne `date_cmd` est de type `datetime64[ns]`. Quelle expression extrait le nombre entier du mois (`1` à `12`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`df['date_cmd'].dt.month`"
+              },
+              {
+                "key": "B",
+                "label": "`df['date_cmd'].str.month`"
+              },
+              {
+                "key": "C",
+                "label": "`MONTH(df['date_cmd'])`"
+              },
+              {
+                "key": "D",
+                "label": "`df['date_cmd'].month()`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'accesseur `.dt` donne accès aux propriétés vectorisées (`year`, `quarter`, `month`, `day`, `dayofweek`, `to_period('M')`).",
+            "distractor_explanations": {
+              "B": "`.str` est pour les chaînes de texte.",
+              "C": "Syntaxe Excel/SQL.",
+              "D": "`.month` est une propriété de `Timestamp` (scalaire), pas directement d'une `Series`."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Valeurs manquantes (`NaN`), `to_numeric` et `to_datetime`",
+            "level": "Fondamentaux — Nettoyage",
+            "explanation": "Commencez toujours par un **bilan de complétude** (`(df.isna().mean() * 100).round(1)`), puis appliquez **{{terme:gestion-nan-pandas|`dropna(subset=...)` ou `fillna(...)`}}** selon le sens métier.\n\nPour convertir des colonnes texte sales, utilisez **{{terme:conversion-coerce-dates-dt|`errors='coerce'`}}** et comparez le nombre de `NaN`/`NaT` *avant* et *après* :\n- Prix `'1 250,50 €'` → nettoyer espaces (`' '`, `'\\xa0'`), `'€'`, remplacer `','` par `'.'` (`regex=False`), puis `pd.to_numeric(..., errors='coerce')`.\n- Date `'25/03/2026'` → `pd.to_datetime(s, format='%d/%m/%Y', errors='coerce')`, puis extraire `annee = .dt.year`, `mois = .dt.to_period('M').astype(str)`.",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Dédoublonnage déterministe et normalisation `.str`",
+            "level": "Essentiel — Fiabilité",
+            "explanation": "Ordre **crucial** : normalisez les colonnes texte *avant* de dédoublonner (`strip()` + `lower()` ou `upper()` + renommage propre des en-têtes en `snake_case`), inspectez les cas en double avec `df[df.duplicated(subset=[cle], keep=False)]`, puis appliquez le **{{terme:dedoublonnage-drop-duplicates|`sort_values()` + `drop_duplicates(keep='last')`}}**.",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Pipeline lisible en *method chaining* (`.assign` & `.pipe`)",
+            "level": "Propre — Maintenabilité",
+            "explanation": "Le **{{terme:method-chaining-pandas|*method chaining*}}** transforme un script de nettoyage brouillon en une séquence lisible du haut vers le bas, sans jamais altérer `df_raw` :",
+            "code_block": {
+              "language": "python",
+              "caption": "Pipeline de nettoyage chaîné complet (exécutable tel quel)",
+              "code": "import pandas as pd\n\ndf_raw = pd.DataFrame({\n    'Cmd ID': [101, 102, 102, 103],\n    'Email ': [' Claire@Nova.fr', 'karim@nova.fr ', 'KARIM@NOVA.FR', None],\n    'Prix_Str': ['1 200,50 €', '85,00 €', '90,00 €', 'N/A'],\n    'Date_FR': ['10/01/2026', '11/01/2026', '12/01/2026', '15/01/2026'],\n})\n\ndef log_shape(d: pd.DataFrame, etape: str) -> pd.DataFrame:\n    print(etape, '->', d.shape[0], 'lignes')\n    return d\n\ndf_clean = (\n    df_raw\n    .rename(columns=lambda c: c.strip().lower().replace(' ', '_'))\n    .pipe(log_shape, '1_brut')\n    .assign(\n        email=lambda d: d['email'].str.strip().str.lower(),\n        prix_ht=lambda d: pd.to_numeric(\n            d['prix_str'].str.replace('\\xa0', '', regex=False)\n                         .str.replace(' ', '', regex=False)\n                         .str.replace('€', '', regex=False)\n                         .str.replace(',', '.', regex=False),\n            errors='coerce'\n        ),\n        date_cmd=lambda d: pd.to_datetime(d['date_fr'], format='%d/%m/%Y', errors='coerce'),\n    )\n    .sort_values(['cmd_id', 'date_cmd'])\n    .drop_duplicates(subset=['cmd_id'], keep='last')\n    .dropna(subset=['prix_ht', 'date_cmd'])\n    .pipe(log_shape, '2_propre')\n    .reset_index(drop=True)\n)\nassert df_clean['prix_ht'].tolist() == [1200.5, 90.0]"
+            },
+            "linked_chapters": [
+              "mod-python-exploration-ia-c04",
+              "mod-python-exploration-ia-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Toujours cibler {{secret:`dropna(subset=[...])`}} (jamais `df.dropna()` nu) et mesurer `%` de `NaN` via `df.isna().mean() * 100`.",
+          "Utiliser {{secret:`pd.to_numeric(..., errors='coerce')`}} et {{secret:`pd.to_datetime(..., format=..., errors='coerce')`}} en comptant les `NaN`/`NaT` apparus.",
+          "Toujours **normaliser** les chaînes (`.str.strip().str.lower()`) *avant* `drop_duplicates()`.",
+          "Rendre le dédoublonnage **déterministe** : {{secret:`sort_values()` puis `drop_duplicates(subset=..., keep='last')`}}.",
+          "Privilégier le {{secret:*method chaining*}} (`.assign()`, `.pipe()`) plutôt que `inplace=True` et `df1, df2, df3`."
+        ],
+        "rules_to_remember": [
+          "Dans `.str.contains()`, préciser {{secret:`na=False, regex=False`}} (et `case=False` si besoin).",
+          "Préciser explicitement {{secret:`format='%d/%m/%Y'`}} sur des dates françaises pour éviter l'inversion jour/mois."
+        ],
+        "method_steps": [
+          "1. Standardiser les noms de colonnes (`snake_case`).",
+          "2. Nettoyer textes (`.str`), nombres et dates (`errors='coerce'`) + loguer les rejets.",
+          "3. Trier, dédoublonner (`subset`, `keep='last'`), filtrer les clés manquantes et `reset_index(drop=True)`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Besoin",
+            "Méthode Pandas"
+          ],
+          "rows": [
+            [
+              "Voir toutes les copies de doublons",
+              "{{secret:`df[df.duplicated(subset=[cle], keep=False)]`}}"
+            ],
+            [
+              "Extraire année-mois `'2026-01'`",
+              "{{secret:`df['dt'].dt.to_period('M').astype(str)`}}"
+            ],
+            [
+              "Remplacer littéralement `,` par `.`",
+              "{{secret:`s.str.replace(',', '.', regex=False)`}}"
+            ],
+            [
+              "Insérer un log dans une chaîne",
+              "{{secret:`.pipe(log_shape, 'etape')`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`df.dropna()` (efface si 1 seule colonne vide) ≠ `df.dropna(subset=['id'])` (ciblé).",
+          "`NaN` (nombre manquant) / `NaT` (date manquante) ≠ chaîne `'NaN'` ou `''`."
+        ],
+        "professional_expectations": "Écrire des pipelines de nettoyage Pandas chaînés, déterministes et accompagnés d'un journal du nombre de lignes écartées à chaque étape."
+      },
+      "memo": {
+        "title": "Mémento Pandas — Nettoyage & Method Chaining",
+        "usage_note": "Recettes prêtes à copier pour vos notebooks EDA.",
+        "formulas_or_rules": [
+          "Nettoyer en-têtes : df.rename(columns=lambda c: c.strip().lower().replace(' ', '_'))",
+          "Taux nulls (%) : (df.isna().mean() * 100).sort_values(ascending=False).round(1)",
+          "Remplacer espaces/vides par NA : s.str.strip().replace('', pd.NA)"
+        ],
+        "procedures_checklists": [
+          "Avant de sauvegarder `clean.parquet` : [1] En-têtes `snake_case` sans doublon ? → [2] `assert df[cle].is_unique` ? → [3] `NaN`/`NaT` post-`coerce` expliqués ? → [4] `reset_index(drop=True)` appelé ?"
+        ],
+        "thresholds_deadlines": [
+          "L'argument `inplace=True` est déconseillé dans Pandas 2.x (et amené à être réduit/retiré avec Copy-on-Write en Pandas 3)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Type de `NaN`",
+            "Traitement courant"
+          ],
+          "rows": [
+            [
+              "Clé primaire ou montant central absent",
+              "Exclure + isoler en table `rejets` pour enquête"
+            ],
+            [
+              "Catégorie descriptive absente (`canal`)",
+              "`fillna('Non renseigné')`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-py-c03-guided",
+          "title": "Exercice guidé — Nettoyer une colonne `telephone` hétérogène",
+          "enonce": "Une série contient `['06 12-34.56.78', ' 0612345678 ', None]`. Écrivez une expression `.str` retirant espaces, tirets et points, puis vérifiant que la longueur vaut `10`.",
+          "hints": [
+            "Indice 1 : `s.str.replace(r'[\\s\\-\\.]', '', regex=True)`."
+          ],
+          "expected_method": "Normalisation regex + `.str.len() == 10`.",
+          "detailed_correction": "`tel_clean = s.str.replace(r'[\\s\\-\\.]', '', regex=True)`\n`est_valide = tel_clean.str.len().eq(10).fillna(False)`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-py-c03-auto",
+          "title": "Exercice autonome — Compter exactement les dates cassées lors d'un parsing",
+          "enonce": "Avant parsing, `df['d']` a `3` `NaN`. Après `d_parsed = pd.to_datetime(df['d'], format='%Y-%m-%d', errors='coerce')`, `d_parsed` a `11` `NaT`. Combien de dates avaient un format invalide et comment les afficher ?",
+          "detailed_correction": "`11 − 3 =` **8 dates invalides**. Pour les afficher : `df.loc[df['d'].notna() & d_parsed.isna(), 'd'].value_counts()`."
+        },
+        "off_app_tp": {
+          "slug": "tp-py-c03-pipeline-rejets",
+          "title": "TP Hors-Appli — Séparer `clean.parquet` et `rejets.csv` avec log de volumétrie",
+          "tools_required": [
+            "Python (Pandas + PyArrow)"
+          ],
+          "dataset_filename": "novashop_commandes_sales.csv",
+          "business_brief": "Écrivez un script chaîné qui normalise les en-têtes, nettoie les prix français et dates, dédoublonne sur `cmd_id` (en gardant la date la plus récente), écrit les lignes conformes dans `data/processed/commandes_clean.parquet` et isole les lignes rejetées (avec une colonne `motif_rejet`) dans `rejets.csv`.",
+          "deliverables": [
+            "1. Un script `src/clean_orders.py` affichant un récapitulatif `Brut = Clean + Doublons + Rejets`."
+          ],
+          "audit_checklist": [
+            "Conservation exacte du volume : `n_clean + n_dups + n_rejets == n_brut`."
+          ],
+          "solution_code": "assert len(df_clean) + n_dups + len(df_rejets) == len(df_raw), 'Écart de réconciliation !'",
+          "storytelling_restitution": "Fournir un fichier `rejets.csv` avec `motif_rejet` permet à l'équipe technique/métier de corriger les anomalies à la source."
+        }
+      }
+    },
+    {
+      "slug": "mod-python-exploration-ia-c04",
+      "code": "Chapitre 4",
+      "title": "Jointures (`merge`), agrégations (`groupby`/`agg`), `pivot_table`/`melt` et dataviz EDA (`Matplotlib`/`Seaborn`)",
+      "order": 4,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Pandas 2.x (Merge, join, concatenate; Group by; Reshaping), Matplotlib et Seaborn.",
+      "introduction": {
+        "position_dans_module": "Module Python, Pandas & IA / Chapitre 4 — Retrouver toute la puissance de SQL et Power Query dans Pandas : croiser des tables *sans fan-trap* grâce à `validate=`, agréger avec des agrégations nommées, remodeler wide ↔ long (`pivot_table` / `melt`) et tracer des graphiques exploratoires propres.",
+        "objectives": [
+          "Maîtriser `pd.merge()` (`how`, `on`/`left_on`, **`validate='many_to_one'`**, **`indicator=True`**) et `pd.concat()`.",
+          "Calculer des tableaux de bord synthétiques avec `groupby(..., as_index=False, dropna=False).agg(nom=('col', 'func'))` et `transform()` (équivalent des *Window Functions*).",
+          "Remodeler une table entre format large et format long via `pivot_table()` et `melt()`.",
+          "Produire rapidement les 4 graphiques EDA essentiels avec `Matplotlib` (API objet `fig, ax`) et `Seaborn`."
+        ],
+        "prerequisites": [
+          "Chapitre 3 : Nettoyage Pandas.",
+          "Module SQL (Chapitres 2, 3 & 5) : Jointures, `GROUP BY` et *Window Functions*."
+        ],
+        "utilite_pratique_et_metier": "L'argument **`validate='m:1'`** de `pd.merge()` est un garde-fou que même Excel et SQL standard n'offrent pas nativement : il fait immédiatement planter votre script si une table de référence contient un doublon caché, avant que votre chiffre d'affaires ne soit doublé en silence !",
+        "plan": [
+          "1. Croiser et empiler : `pd.merge()` (`validate`, `indicator`) & `pd.concat()`",
+          "2. Agréger (`groupby().agg()`, `transform()`) & remodeler (`pivot_table`, `melt`)",
+          "3. Visualisation exploratoire (`Matplotlib` `fig, ax` & `Seaborn`)"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "pandas-merge-validate",
+          "term": "`pd.merge()` sécurisé (`validate` & `indicator`)",
+          "en": "Safe Pandas Merge (`validate` & `indicator`)",
+          "simple_definition": "Équivalent exact du `JOIN` SQL, enrichi de deux options anti-bug géniales : `validate='many_to_one'` (bloque tout doublon caché) et `indicator=True` (indique quelles lignes n'ont pas matché).",
+          "technical_definition": "`ventes.merge(produits, on='sku', how='left', validate='many_to_one', indicator=True)`. Valeurs de `validate` : `'1:1'`, `'1:m'`, `'m:1'`, `'m:m'`. Si `produits` a deux lignes pour le même `sku`, `'m:1'` lève aussitôt `MergeError` au lieu de dupliquer le CA. `indicator=True` ajoute la colonne `_merge` (`'both'`, `'left_only'`, `'right_only'`) idéale pour auditer les orphelins (`value_counts()`).",
+          "example": "Pour empiler verticalement 2 tables (`UNION ALL` SQL) : `pd.concat([df_jan, df_fev], ignore_index=True)` (toujours passer `ignore_index=True` pour repartir sur un index unique `0..n-1`).",
+          "confusion_a_eviter": "Si deux colonnes non clés portent le même nom (`statut`), `merge` les renomme `statut_x` et `statut_y` — sélectionnez uniquement les colonnes utiles à droite ou passez `suffixes=('_cmd', '_client')`."
+        },
+        {
+          "slug": "groupby-agg-transform",
+          "term": "`groupby().agg()` nommé & `.transform()` (*Window Function*)",
+          "en": "Named Aggregations & Group Transform",
+          "simple_definition": "`.groupby().agg()` fusionne les lignes par groupe (comme `GROUP BY` SQL) ; `.groupby().transform()` renvoie une colonne de la **même taille** que la table d'origine (comme `OVER (PARTITION BY ...)` en SQL).",
+          "technical_definition": "Syntaxe moderne d'agrégation nommée (évite les colonnes MultiIndex pénibles) : `df.groupby('categorie', as_index=False, dropna=False).agg(nb_cmd=('cmd_id', 'nunique'), ca_ht=('ca_ht', 'sum'))`. Attention : **`dropna=True` par défaut** dans `groupby()` supprime silencieusement les lignes où la clé de groupe vaut `NaN` ! Avec `transform('sum')`, on calcule la part du groupe en 1 ligne : `df['ca_cat'] = df.groupby('categorie')['ca_ht'].transform('sum')`.",
+          "example": "`df['part_cat_pct'] = df['ca_ht'] / df.groupby('categorie')['ca_ht'].transform('sum') * 100`.",
+          "confusion_a_eviter": "Oublier `dropna=False` dans `groupby('canal')` : si 12 % des ventes ont `canal = NaN`, la somme de votre tableau groupé ne correspond plus au CA total ! *(Différence majeure avec SQL `GROUP BY` qui garde le groupe `NULL`.)*"
+        },
+        {
+          "slug": "pivot-table-vs-melt",
+          "term": "`pivot_table()` (long → large) & `melt()` (large → long)",
+          "en": "Reshaping with `pivot_table` & `melt`",
+          "simple_definition": "`pivot_table()` crée un **TCD Excel** dans Pandas ; `melt()` fait l'inverse exact (**Dépivoter** de Power Query : transforme 12 colonnes mensuelles en 2 colonnes `mois` et `montant`).",
+          "technical_definition": "`df.pivot_table(index='categorie', columns='mois', values='ca_ht', aggfunc='sum', fill_value=0, margins=True)`. Inverse : `budget.melt(id_vars=['sku', 'categorie'], var_name='mois', value_name='budget_ht')` (`120` produits × `6` mois = **`720` lignes**).",
+          "example": "Passer `budget_wide` (1 colonne par mois) en `budget_long` via `melt()` pour pouvoir ensuite le `merge()` avec `ventes_mensuelles` et tracer une courbe Seaborn.",
+          "confusion_a_eviter": "La fonction par défaut `aggfunc` de `pd.pivot_table()` est **`'mean'`** (la moyenne !), **pas `'sum'`** : toujours préciser `aggfunc='sum'` explicitement."
+        },
+        {
+          "slug": "matplotlib-fig-ax-seaborn",
+          "term": "Visualisation EDA : `Matplotlib` (`fig, ax`) & `Seaborn`",
+          "en": "EDA Plotting with Matplotlib & Seaborn",
+          "simple_definition": "**Seaborn** permet de tracer en 1 ligne des graphiques statistiques esthétiques (`histplot`, `boxplot`, `barplot`, `scatterplot`, `heatmap`) ; **Matplotlib** (via `fig, ax = plt.subplots()`) permet de personnaliser proprement titres, axes et annotations.",
+          "technical_definition": "Privilégier l'interface **orientée objet** (`fig, ax = plt.subplots(figsize=(8, 4.5))`) plutôt que `plt.plot()` implicite : cela rend les mises en page multi-graphiques (*small multiples* `plt.subplots(1, 2)`) et les personnalisations (`ax.set_title(...)`, `ax.spines[['top', 'right']].set_visible(False)`, `fig.savefig(..., dpi=150, bbox_inches='tight')`) propres et prévisibles.",
+          "example": "`sns.boxplot(data=df, x='segment', y='ca_ht', ax=ax)` puis `ax.set_title('Distribution des paniers : B2B 4× plus dispersé que B2C')`.",
+          "confusion_a_eviter": "Penser qu'un graphique exploratoire rapide remplace le *decluttering* avant envoi à un dirigeant : retirez bordures haut/droite, ajoutez unités et titre déclaratif avant `savefig()`."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-python-exploration-ia-c04",
+        "title": "Quiz d'audit — Merge, GroupBy, Pivot/Melt & EDA",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-py-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Protection anti fan-trap avec validate='many_to_one'",
+            "prompt": "Vous enrichissez `ventes` (plusieurs lignes par produit) avec `produits` (censée avoir 1 seule ligne par `sku`). Quel argument de **`pd.merge()`** lève immédiatement une `MergeError` si `produits` contient accidentellement un `sku` en double ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`validate='many_to_one'` (ou `'m:1'`)"
+              },
+              {
+                "key": "B",
+                "label": "`how='outer'`"
+              },
+              {
+                "key": "C",
+                "label": "`sort=True`"
+              },
+              {
+                "key": "D",
+                "label": "`copy=False`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`validate='m:1'` impose l'unicité stricte de la clé dans la table de droite et stoppe net toute duplication silencieuse du CA.",
+            "distractor_explanations": {
+              "B": "Conserve les non-matchs des deux côtés, n'empêche pas les doublons.",
+              "C": "Trie simplement les clés.",
+              "D": "Pure option mémoire interne."
+            }
+          },
+          {
+            "slug": "q-py-c04-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège groupby() dropna=True par défaut",
+            "prompt": "Votre table `ventes` totalise **`100 000 €`**, dont **`12 000 €`** ont `canal = NaN`. Quelle somme totale obtenez-vous après `df.groupby('canal')['ca_ht'].sum().sum()` (sans paramètre supplémentaire) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`88 000 €`** (Pandas exclut silencieusement les clés `NaN` car `dropna=True` par défaut — passer **`dropna=False`** pour garder les `100 000 €` !)"
+              },
+              {
+                "key": "B",
+                "label": "`100 000 €` comme en SQL"
+              },
+              {
+                "key": "C",
+                "label": "`NaN`"
+              },
+              {
+                "key": "D",
+                "label": "Une erreur `ValueError`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est l'un des pièges silencieux les plus célèbres de Pandas comparé au `GROUP BY` SQL : passez `dropna=False` (ou `fillna('Non renseigné')` en amont).",
+            "distractor_explanations": {
+              "B": "En SQL oui, mais *pas* en Pandas par défaut !",
+              "C": "Le groupe `NaN` est écarté, pas propagé.",
+              "D": "Aucune alerte n'est levée."
+            }
+          },
+          {
+            "slug": "q-py-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Fonction par défaut aggfunc de pivot_table()",
+            "prompt": "Quelle fonction d'agrégation applique **`df.pivot_table(index='cat', columns='mois', values='ca_ht')`** si vous oubliez de préciser `aggfunc=` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`'mean'` (la moyenne)** — toujours écrire `aggfunc='sum'` pour un chiffre d'affaires !"
+              },
+              {
+                "key": "B",
+                "label": "`'sum'` (la somme)"
+              },
+              {
+                "key": "C",
+                "label": "`'count'`"
+              },
+              {
+                "key": "D",
+                "label": "`'max'`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Contrairement au TCD Excel (qui somme par défaut un champ numérique propre), Pandas `pivot_table` fait la **moyenne** par défaut.",
+            "distractor_explanations": {
+              "B": "Uniquement si vous écrivez `aggfunc='sum'`.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-py-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Nombre de lignes d'un LEFT merge avec doublon à droite",
+            "prompt": "`df_l` contient `id = [1, 2, 3]`. `df_r` contient `id = [1, 1, 2, 4]`. Combien de lignes renvoie **`df_l.merge(df_r, on='id', how='left')`** ?",
+            "formula_config": {
+              "formula": "2 + 1 + 1",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 4,
+            "explanation_correct": "`1` matche 2 fois + `2` matche 1 fois + `3` conservé avec `NaN` = **4 lignes** (`4` est ignoré)."
+          },
+          {
+            "slug": "q-py-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Volumétrie après pd.melt()",
+            "prompt": "Un tableau `budget` contient **120 lignes** (`1` par produit) et **6 colonnes mensuelles** (`jan..juin`). Combien de lignes contient `budget.melt(id_vars=['produit'])` ?",
+            "formula_config": {
+              "formula": "120 * 6",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 720,
+            "explanation_correct": "`120 × 6 = 720` lignes (contrairement à Power Query, `pd.melt()` conserve aussi les lignes dont la valeur est `NaN`)."
+          },
+          {
+            "slug": "q-py-c04-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Équivalent Window Function SQL en Pandas",
+            "prompt": "Quelle méthode couplée à `groupby('categorie')['ca_ht']` renvoie une `Series` de la **même longueur** que `df` (pour calculer la part `%` de chaque produit dans sa catégorie sans faire de `merge`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`.transform('sum')`"
+              },
+              {
+                "key": "B",
+                "label": "`.agg('sum')`"
+              },
+              {
+                "key": "C",
+                "label": "`.head(1)`"
+              },
+              {
+                "key": "D",
+                "label": "`.nunique()`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`.transform()` diffuse le résultat agrégé sur chaque ligne du groupe — c'est l'équivalent direct de `SUM(ca_ht) OVER (PARTITION BY categorie)` en SQL.",
+            "distractor_explanations": {
+              "B": "Réduit le résultat à 1 ligne par catégorie.",
+              "C": "Garde seulement la 1re ligne de chaque groupe.",
+              "D": "Renvoie 1 entier par groupe."
+            }
+          },
+          {
+            "slug": "q-py-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "ignore_index=True dans pd.concat()",
+            "prompt": "Vrai ou Faux : Lorsqu'on empile deux exports mensuels avec `pd.concat([df_jan, df_fev])` *sans* `ignore_index=True`, le `DataFrame` résultant conserve des **numéros d'index en double** (ex. deux lignes d'index `0`).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Toujours passer `pd.concat([df_jan, df_fev], ignore_index=True)` pour réindexer proprement de `0` à `N − 1`.",
+            "distractor_explanations": {
+              "faux": "Un index dupliqué peut provoquer des comportements surprenants lors d'un `.loc[0]` ou d'une assignation."
+            }
+          },
+          {
+            "slug": "q-py-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choix de fonction Seaborn pour un nuage de points",
+            "prompt": "Quelle fonction `Seaborn` trace la distribution (médiane, `Q1/Q3` et outliers) des paniers par segment `B2B` / `B2C` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`sns.boxplot(data=df, x='segment', y='ca_ht')`"
+              },
+              {
+                "key": "B",
+                "label": "`sns.lineplot(data=df, x='segment', y='ca_ht')`"
+              },
+              {
+                "key": "C",
+                "label": "`pd.melt(df)`"
+              },
+              {
+                "key": "D",
+                "label": "`df.to_parquet()`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`sns.boxplot` (ou `sns.violinplot` pour visualiser la densité complète) compare immédiatement les distributions entre catégories.",
+            "distractor_explanations": {
+              "B": "Une courbe relie des périodes continues, pas des segments indépendants.",
+              "C": "Fonction de remodelage, pas graphique.",
+              "D": "Fonction d'export fichier."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Joindre sans dupliquer (`pd.merge` + `validate`) et empiler (`pd.concat`)",
+            "level": "Essentiel — Assemblage",
+            "explanation": "Utilisez systématiquement les garde-fous de **{{terme:pandas-merge-validate|`pd.merge()`}}** : `validate='many_to_one'` empêche tout fan-trap silencieux, et `indicator=True` permet de vérifier le taux d'appariement (`_merge.value_counts()`).\n\nPour empiler des exports mensuels de même structure (`UNION ALL` SQL) : `df_all = pd.concat(liste_dfs, ignore_index=True)` (après harmonisation des noms de colonnes, car Pandas est sensible à la casse comme Power Query).",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `groupby().agg()`, `.transform()` et `pivot_table` / `melt`",
+            "level": "Pratique — Synthèse & Remodelage",
+            "explanation": "Combinez **{{terme:groupby-agg-transform|`groupby().agg()` nommé + `dropna=False` + `.transform()`}}** et **{{terme:pivot-table-vs-melt|`pivot_table()` / `melt()`}}** :",
+            "code_block": {
+              "language": "python",
+              "caption": "Merge sécurisé (m:1), agrégation nommée (dropna=False) et transform()",
+              "code": "import pandas as pd\n\nventes = pd.DataFrame({\n    'cmd_id': [1, 2, 3, 4],\n    'sku': ['P1', 'P2', 'P1', 'P3'],\n    'canal': ['Web', None, 'Web', 'Magasin'],\n    'ca_ht': [400.0, 200.0, 400.0, 300.0],\n})\nproduits = pd.DataFrame({'sku': ['P1', 'P2'], 'cat': ['Mobilier', 'Tech']})\n\n# 1. Jointure sécurisée + audit orphelins\nj = ventes.merge(produits, on='sku', how='left', validate='many_to_one', indicator=True)\norphelins = (j['_merge'] == 'left_only').sum()\nassert orphelins == 1  # SKU 'P3' absent du référentiel !\n\n# 2. Agrégation nommée sans perdre canal=None\nresume = (\n    j.groupby('canal', as_index=False, dropna=False)\n     .agg(nb_cmd=('cmd_id', 'nunique'), ca_ht=('ca_ht', 'sum'))\n)\nassert resume['ca_ht'].sum() == ventes['ca_ht'].sum() == 1300.0\n\n# 3. Window function équivalente : part (%) dans la table\nresume['part_pct'] = (resume['ca_ht'] / resume['ca_ht'].sum() * 100).round(1)\nprint(resume.to_string(index=False))"
+            },
+            "linked_chapters": [
+              "mod-python-exploration-ia-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Dataviz exploratoire express (`Matplotlib` `fig, ax` & `Seaborn`)",
+            "level": "EDA — Visualisation",
+            "explanation": "Pour vos graphiques **{{terme:matplotlib-fig-ax-seaborn|`Matplotlib` / `Seaborn`}}**, adoptez la grille systématique `fig, ax = plt.subplots(figsize=(8, 4.5))` et les 4 visuels qui suffisent à 90 % de l'EDA :\n1. **Distribution 1 variable :** `sns.histplot(data=df, x='ca_ht', kde=True, ax=ax)`.\n2. **Distribution par catégorie :** `sns.boxplot(data=df, x='segment', y='ca_ht', ax=ax)`.\n3. **Relation entre 2 variables numériques :** `sns.scatterplot(data=df, x='remise_pct', y='marge_ht', hue='segment', alpha=0.6, ax=ax)`.\n4. **Matrice de corrélation :** `sns.heatmap(df.corr(numeric_only=True, method='spearman'), annot=True, fmt='.2f', cmap='coolwarm', center=0, ax=ax)`.\n\n*Touche finale en 3 lignes :* `ax.spines[['top', 'right']].set_visible(False)`, `ax.set_title('Titre déclaratif chiffré', loc='left', fontweight='bold')`, `fig.tight_layout()`.",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Toujours sécuriser `pd.merge()` avec {{secret:`validate='many_to_one'`}} (bloque le fan-trap) et {{secret:`indicator=True`}} (détecte les orphelins).",
+          "Empiler verticalement avec `pd.concat(dfs, {{secret:ignore_index=True}})`.",
+          "Dans `groupby()`, Pandas a {{secret:`dropna=True` par défaut}} (contrairement à SQL !) : passer `dropna=False` et `as_index=False`.",
+          "{{secret:`.transform()`}} diffuse un agrégat sur toutes les lignes (équivalent *Window Function* SQL).",
+          "Dans `pivot_table()`, toujours préciser {{secret:`aggfunc='sum'`}} (défaut = `'mean'`) ; `melt()` dépivote large → long."
+        ],
+        "rules_to_remember": [
+          "Vérifier `resume['ca_ht'].sum() == df['ca_ht'].sum()` après tout `merge` ou `groupby`.",
+          "Toujours utiliser l'API objet {{secret:`fig, ax = plt.subplots()`}} et retirer les bordures haut/droite."
+        ],
+        "method_steps": [
+          "1. Enrichir via `merge(..., how='left', validate='m:1', indicator=True)` puis inspecter `_merge`.",
+          "2. Agréger avec `.groupby(..., dropna=False, as_index=False).agg(...)` et réconcilier les totaux.",
+          "3. Tracer distributions, relations et corrélations avec `Seaborn` + `fig, ax`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Fonction Pandas",
+            "Piège par défaut",
+            "Correction réflexe"
+          ],
+          "rows": [
+            [
+              "`pd.merge()`",
+              "Duplique silencieusement si clé droite non unique",
+              "{{secret:`validate='m:1', indicator=True`}}"
+            ],
+            [
+              "`pd.concat()`",
+              "Conserve les index en double",
+              "{{secret:`ignore_index=True`}}"
+            ],
+            [
+              "`df.groupby()`",
+              "Exclut les groupes `NaN`",
+              "{{secret:`dropna=False, as_index=False`}}"
+            ],
+            [
+              "`df.pivot_table()`",
+              "Calcule la **moyenne** (`'mean'`)",
+              "{{secret:`aggfunc='sum', fill_value=0`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`agg()` (réduit à 1 ligne/groupe) ≠ `transform()` (conserve N lignes).",
+          "`pivot_table()` (long → large) ≠ `melt()` (large → long)."
+        ],
+        "professional_expectations": "Assembler et agréger des tables Pandas avec garde-fous anti-duplication/anti-perte et produire des graphiques EDA propres."
+      },
+      "memo": {
+        "title": "Mémento Pandas — Merge, GroupBy & Viz",
+        "usage_note": "Patrons sûrs prêts à copier.",
+        "formulas_or_rules": [
+          "Anti-join : a.merge(b[['id']], on='id', how='left', indicator=True).query(\"_merge == 'left_only'\")",
+          "Named agg : df.groupby('cat', as_index=False, dropna=False).agg(ca=('ca_ht', 'sum'), n=('id', 'nunique'))",
+          "Part du groupe : df['ca'] / df.groupby('cat')['ca'].transform('sum') * 100",
+          "Export graphique net : fig.savefig('out.png', dpi=150, bbox_inches='tight')"
+        ],
+        "procedures_checklists": [
+          "Contrôle post-merge : [1] `len(apres) == len(avant)` (pour un `left` `m:1`) ? → [2] `left_only` expliqués ? → [3] Aucune colonne `_x` / `_y` involontaire ? → [4] Supprimer `_merge` après contrôle."
+        ],
+        "thresholds_deadlines": [
+          "Sur Pandas 2.x, passer `numeric_only=True` dans `df.corr()` dès que le `DataFrame` contient des colonnes texte ou dates."
+        ],
+        "decision_table": {
+          "headers": [
+            "Objectif",
+            "Méthode Pandas"
+          ],
+          "rows": [
+            [
+              "Trouver les produits jamais vendus",
+              "`merge(..., how='left', indicator=True)` + `_merge == 'left_only'`"
+            ],
+            [
+              "Déplier `Jan..Déc` en colonne `mois`",
+              "`df.melt(id_vars=['sku'], var_name='mois', value_name='val')`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-py-c04-guided",
+          "title": "Exercice guidé — Écrire un anti-join en 1 expression Pandas",
+          "enonce": "À partir de `clients(client_id, email)` et `commandes(cmd_id, client_id, statut)`, isolez les clients n'ayant passé **aucune commande `'validee'`**.",
+          "hints": [
+            "Indice 1 : Filtrez et dédoublonnez `commandes` sur `client_id` *avant* le `merge(..., indicator=True)`."
+          ],
+          "expected_method": "Filtrer droite → `merge(how='left', indicator=True)` → filtrer `'left_only'`.",
+          "detailed_correction": "`actifs = commandes.loc[commandes['statut'] == 'validee', ['client_id']].drop_duplicates()`\n`dormants = clients.merge(actifs, on='client_id', how='left', validate='1:1', indicator=True).query(\"_merge == 'left_only'\").drop(columns='_merge')`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-py-c04-auto",
+          "title": "Exercice autonome — Taux de marge pondéré par catégorie",
+          "enonce": "À partir de `df(categorie, ca_ht, marge_ht)`, calculez par catégorie (en gardant `NaN`) `ca_ht`, `marge_ht` et le **taux de marge pondéré (%)** trié par `ca_ht` décroissant.",
+          "detailed_correction": "`res = df.groupby('categorie', as_index=False, dropna=False).agg(ca_ht=('ca_ht', 'sum'), marge_ht=('marge_ht', 'sum')).assign(tx_marge_pct=lambda d: (d['marge_ht'] / d['ca_ht'].replace(0, pd.NA) * 100).round(1)).sort_values('ca_ht', ascending=False)`"
+        },
+        "off_app_tp": {
+          "slug": "tp-py-c04-eda-graphiques",
+          "title": "TP Hors-Appli — Produire une mini-planche EDA (4 graphiques Seaborn)",
+          "tools_required": [
+            "Python (Pandas, Matplotlib, Seaborn)"
+          ],
+          "dataset_filename": "novashop_clean.parquet",
+          "business_brief": "Réalisez une figure `2 × 2` (`fig, axes = plt.subplots(2, 2, figsize=(12, 8))`) présentant : (1) histogramme des paniers, (2) *boxplot* des paniers par segment, (3) CA mensuel en courbe, (4) barres horizontales du CA par catégorie triées.",
+          "deliverables": [
+            "1. Image `eda_novashop_2x2.png` (150 dpi) avec titres déclaratifs et bordures haut/droite masquées."
+          ],
+          "audit_checklist": [
+            "Aucun chevauchement de libellés (`fig.tight_layout()`)."
+          ],
+          "solution_code": "for ax in axes.flat:\n    ax.spines[['top', 'right']].set_visible(False)\nfig.tight_layout()\nfig.savefig('eda_novashop_2x2.png', dpi=150, bbox_inches='tight')",
+          "storytelling_restitution": "Une planche `2 × 2` offre en une seule image la vue d'ensemble statistique avant de plonger dans le dashboard Power BI."
+        }
+      }
+    },
+    {
+      "slug": "mod-python-exploration-ia-c05",
+      "code": "Chapitre 5",
+      "title": "Python augmenté par l'IA : prompting, audit de code Pandas, sécurité RGPD, assertions & TP synthèse",
+      "order": 5,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-12",
+      "source_reference": "Recommandations CNIL (systèmes d'IA générative & données personnelles), OWASP Top 10 for LLM Applications, documentation Pandas Testing / assertions.",
+      "introduction": {
+        "position_dans_module": "Module Python, Pandas & IA / Chapitre 5 — Aujourd'hui, un assistant IA écrit 40 lignes de Pandas en 3 secondes — mais il introduit aussi subtilement des bugs silencieux (`groupby` qui efface `NaN`, `merge` qui multiplie les lignes, moyenne de pourcentages, méthodes dépréciées). Apprendre à **piloter et auditer l'IA** sans jamais abdiquer son esprit critique.",
+        "objectives": [
+          "Formuler un **prompt technique riche en contexte** (schéma exact, `dtypes`, grain, règles métier, exemples anonymisés, contraintes de sortie).",
+          "Dépister en moins d'une minute les **6 bugs silencieux classiques** du code Pandas/SQL généré par IA.",
+          "Appliquer les règles strictes de **sécurité et RGPD** (ne jamais exposer de PII, mots de passe, clés API ni chiffres confidentiels dans un outil non autorisé).",
+          "Sécuriser tout script par des **assertions de qualité (`assert`)** et exécuter le TP synthèse EDA complet NovaShop."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 : `venv`, Pandas nettoyage, `merge`, `groupby` et vectorisation."
+        ],
+        "utilite_pratique_et_metier": "Votre valeur de Data Analyst n'est pas de mémoriser tous les arguments de `plt.subplots_adjust()` : c'est de **poser la bonne question, fournir un schéma propre, détecter le bug silencieux dans le code généré et assumer la justesse du chiffre final** devant la direction.",
+        "plan": [
+          "1. Prompter efficacement (fournir le schéma et les règles, jamais les vraies données)",
+          "2. Checklist d'audit des 6 bugs silencieux typiques du code IA",
+          "3. Protéger ses scripts avec des assertions (`assert`) & TP synthèse EDA NovaShop"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "prompt-contexte-schema-ia",
+          "term": "Prompt analytique structuré (*Schema-First Prompting*)",
+          "en": "Schema-First Analytical Prompting",
+          "simple_definition": "Au lieu d'écrire « fais-moi le CA en Python », on donne à l'IA le **schéma exact** (noms de colonnes + `dtypes`), le **grain**, les **règles métier** (ex. exclure annulées) et **3 lignes fictives** — résultat fiable dès le 1er essai.",
+          "technical_definition": "Structure en 5 blocs : (1) **Objectif & grain attendu** en sortie (ex. 1 ligne par `(mois, segment)`), (2) **Schéma & `dtypes`** (copier le `df.dtypes.to_dict()`), (3) **Règles de gestion** (statuts exclus, devise, arrondi, gestion `NaN`), (4) **Contraintes techniques** (Pandas 2.x, *method chaining*, `validate='m:1'`, `dropna=False`, zéro `iterrows()`), (5) **Assertions attendues** en fin de script.",
+          "example": "Coller `{'cmd_id': 'int64', 'segment': 'string', 'prix_ht': 'float64'}` + 3 lignes inventées donne à l'IA tout le contexte nécessaire sans exposer la moindre donnée client réelle.",
+          "confusion_a_eviter": "Demander à l'IA d'inventer les noms de colonnes ou d'exécuter un énorme script de 200 lignes d'un seul bloc sans vérifier chaque étape intermédiaire."
+        },
+        {
+          "slug": "audit-bugs-silencieux-ia",
+          "term": "Bugs silencieux du code Pandas généré par IA",
+          "en": "Silent Bugs in AI-Generated Pandas Code",
+          "simple_definition": "Un code qui lève une erreur rouge est facile à repérer ; le vrai danger est un code généré par IA qui **tourne sans erreur** tout en renvoyant un chiffre faux de 20 %.",
+          "technical_definition": "Les 6 classiques à vérifier systématiquement : (1) **`pd.merge()` sans `validate=`** (duplication du CA si doublon caché), (2) **`groupby()` sans `dropna=False`** (perte des groupes `NaN`), (3) **moyenne de pourcentages** (`.agg({'taux_marge': 'mean'})` au lieu de `sum(marge) / sum(ca)`), (4) **`df.dropna()` global** sans `subset=`, (5) **code non vectorisé** (`df.apply(axis=1)` ou `iterrows()` lent sur gros volumes), (6) **méthodes obsolètes / hallucinées** (ex. `df.append()`, supprimé dans Pandas 2.0 → `pd.concat()`, ou paramètres inexistants).",
+          "example": "Une IA qui écrit `df.groupby('cat')['taux_marge'].mean()` sur `Mobilier` affiche une marge moyenne non pondérée qui s'écarte fortement du vrai taux financier.",
+          "confusion_a_eviter": "Ne jamais copier-coller en production un chiffre issu d'un script (humain ou IA) sans l'avoir croisé sur au moins **1 total témoin** (`SQL`, Excel ou somme brute)."
+        },
+        {
+          "slug": "hygiene-rgpd-ia-generative",
+          "term": "Sécurité, confidentialité & RGPD avec l'IA générative",
+          "en": "Data Privacy & RGPD Hygiene with GenAI",
+          "simple_definition": "Ne jamais coller dans un chatbot IA grand public (non encadré par contrat entreprise) de **données personnelles**, de **mots de passe/clés API** ou de **fichiers financiers confidentiels**.",
+          "technical_definition": "Recommandations usuelles de conformité RGPD (minimisation & transfert vers sous-traitant) : vérifier la politique interne d'usage IA (*outils validés avec opt-out entraînement / hébergement UE*), **ne partager que les métadonnées** (noms de colonnes, `dtypes`, règles génériques) ou un **mini-échantillon 100 % synthétique**, et **masquer/remplacer** tout secret (`.env`, chaîne `DATABASE_URL`, token Bearer, e-mail client, IBAN, SIRET nominatif).",
+          "example": "Avant de partager un message d'erreur de connexion PostgreSQL à une IA, remplacer `postgresql://admin:Secret123@prod.db:5432/novashop` par `postgresql://USER:PASS@HOST:5432/DB`.",
+          "confusion_a_eviter": "Penser que « supprimer la colonne Nom » suffit toujours à anonymiser : un email (`prenom.nom@boite.fr`), un téléphone ou un `user_id` recoupable restent des **données personnelles** au sens du RGPD."
+        },
+        {
+          "slug": "assertions-qualite-data-python",
+          "term": "Assertions de contrôle qualité (`assert`)",
+          "en": "Data Quality Assertions in Python",
+          "simple_definition": "Petites lignes de vérification (`assert condition, 'message d erreur'`) placées à la fin de chaque étape critique pour faire stopper le script **immédiatement** si une hypothèse est violée (*fail fast*).",
+          "technical_definition": "Quatre familles d'assertions pour tout script d'analyse : (1) **Schéma** (colonnes attendues présentes, types valides), (2) **Unicité** (`assert df['cmd_id'].is_unique`), (3) **Domaine** (`assert (df['prix_ht'] >= 0).all()`, `assert df['statut'].isin(VALS).all()`), (4) **Réconciliation** (`assert math.isclose(apres, avant, rel_tol=1e-6)`). *(Pour des pipelines de production, on retrouve la même idée avec `Pandera`, `Great Expectations` ou les tests `dbt`.)*",
+          "example": "`assert df_clean['cmd_id'].is_unique, 'Doublon détecté sur cmd_id !'`.",
+          "confusion_a_eviter": "Les `assert` vérifient des *contrats de données* internes (note : `python -O` les désactive — pour une validation de sécurité API exposée, lever explicitement `ValueError`)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-python-exploration-ia-c05",
+        "title": "Quiz d'audit — Code IA, RGPD & Assertions",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-py-c05-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Audit d'un code Pandas généré par IA (3 bugs silencieux)",
+            "prompt": "Une IA vous génère cet extrait pour calculer le CA et le taux de marge par canal. Combien de **risques / bugs majeurs** (parmi : `merge` sans `validate`, `groupby` sans `dropna=False`, moyenne de taux non pondérée) contient-il ?",
+            "code_snippet": {
+              "language": "python",
+              "code": "import pandas as pd\nv = pd.DataFrame({'sku': ['A'], 'canal': ['Web'], 'ca': [100], 'marge': [40], 'tx': [0.4]})\np = pd.DataFrame({'sku': ['A'], 'cat': ['Tech']})\nres = v.merge(p, on='sku', how='left').groupby('canal').agg({'ca': 'sum', 'tx': 'mean'})"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Les 3 à la fois** : `merge` sans `validate`, `groupby` sans `dropna=False`, et `'tx': 'mean'` (moyenne simple de pourcentages au lieu de `sum(marge) / sum(ca)`)"
+              },
+              {
+                "key": "B",
+                "label": "Aucun, le code est irréprochable"
+              },
+              {
+                "key": "C",
+                "label": "1 seul (le nom de variable `res`)"
+              },
+              {
+                "key": "D",
+                "label": "Une erreur de syntaxe Python empêchant l'exécution"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le script s'exécute sans aucune erreur — c'est précisément pourquoi l'audit humain sur ces 3 réflexes est indispensable !",
+            "distractor_explanations": {
+              "B": "Le danger est qu'il *semble* marcher sur un jeu de test jouet de 1 ligne.",
+              "C": "Le nom de variable est libre.",
+              "D": "Il est syntaxiquement valide."
+            }
+          },
+          {
+            "slug": "q-py-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Méthode df.append() supprimée en Pandas 2.0",
+            "prompt": "Une IA génère `df_total = df_jan.append(df_fev)` et votre environnement Pandas 2.2 lève `AttributeError: 'DataFrame' object has no attribute 'append'`. Par quoi remplacez-vous cette ligne ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`df_total = pd.concat([df_jan, df_fev], ignore_index=True)`"
+              },
+              {
+                "key": "B",
+                "label": "`df_total = df_jan.merge(df_fev)`"
+              },
+              {
+                "key": "C",
+                "label": "`df_total = df_jan + df_fev`"
+              },
+              {
+                "key": "D",
+                "label": "Rétrograder Python en version 2.7"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`DataFrame.append()` a été retiré dès Pandas 2.0 : `pd.concat(..., ignore_index=True)` est le standard officiel.",
+            "distractor_explanations": {
+              "B": "Effectue une jointure horizontale, pas un empilement vertical.",
+              "C": "Additionne les cellules index par index (ou concatène des textes).",
+              "D": "Python 2.7 est en fin de vie depuis 2020."
+            }
+          },
+          {
+            "slug": "q-py-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Confidentialité RGPD dans un prompt IA",
+            "prompt": "Vous voulez demander à un assistant IA externe public de vous aider à nettoyer un export `clients_prod.csv` de 50 000 lignes (emails, adresses, CA). Que lui fournissez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Uniquement la **liste des colonnes + `dtypes`** (`df.dtypes.to_dict()`), les règles de nettoyage et **3 lignes fictives inventées**"
+              },
+              {
+                "key": "B",
+                "label": "Le fichier `clients_prod.csv` complet en pièce jointe"
+              },
+              {
+                "key": "C",
+                "label": "Les 500 premières vraies lignes clients sans la colonne Prénom"
+              },
+              {
+                "key": "D",
+                "label": "L'identifiant et le mot de passe PostgreSQL de production"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'IA n'a pas besoin de vraies données personnelles pour écrire une fonction Pandas propre et exacte.",
+            "distractor_explanations": {
+              "B": "Fuite massive de données personnelles et commerciales.",
+              "C": "E-mail + adresse restent directement identifiants (données personnelles RGPD).",
+              "D": "Faille critique de sécurité."
+            }
+          },
+          {
+            "slug": "q-py-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Gain de performance vectorisation vs iterrows()",
+            "prompt": "Une IA avait généré une boucle `iterrows()` qui mettait **`12,0 secondes`**. Après refactorisation vectorisée avec `np.where()`, le calcul met **`0,08 seconde`**. Par quel facteur a-t-il été accéléré (`12,0 / 0,08`) ?",
+            "formula_config": {
+              "formula": "12.0 / 0.08",
+              "variables": {},
+              "unit": "x",
+              "tolerance": 0.5,
+              "decimals": 0
+            },
+            "answer": 150,
+            "explanation_correct": "`12,0 / 0,08 = 150×` plus rapide."
+          },
+          {
+            "slug": "q-py-c05-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Écrire une assertion d'unicité",
+            "prompt": "Quelle assertion stoppe immédiatement le script si la colonne `cmd_id` de `df_clean` contient ne serait-ce qu'un doublon ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`assert df_clean['cmd_id'].is_unique, 'Doublon détecté sur cmd_id'`"
+              },
+              {
+                "key": "B",
+                "label": "`assert df_clean['cmd_id'].isna().all()`"
+              },
+              {
+                "key": "C",
+                "label": "`print(df_clean['cmd_id'].head())`"
+              },
+              {
+                "key": "D",
+                "label": "`df_clean['cmd_id'] = 1`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si un doublon existe, `is_unique` renvoie `False` et Python lève immédiatement `AssertionError: Doublon détecté sur cmd_id`.",
+            "distractor_explanations": {
+              "B": "Vérifie que *toutes* les valeurs sont nulles !",
+              "C": "Affiche seulement 5 lignes sans bloquer l'exécution.",
+              "D": "Écrase tous les identifiants."
+            }
+          },
+          {
+            "slug": "q-py-c05-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Comparaison de flottants avec math.isclose",
+            "prompt": "Vrai ou Faux : En Python, à cause de la représentation binaire des nombres flottants (`0.1 + 0.2 == 0.30000000000000004`), il est préférable d'utiliser **`math.isclose(a, b, abs_tol=0.01)`** plutôt que `a == b` dans une assertion sur un chiffre d'affaires.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "`0.1 + 0.2 == 0.3` renvoie `False` en IEEE 754 : `math.isclose(..., abs_tol=0.01)` évite les faux échecs à la 16e décimale.",
+            "distractor_explanations": {
+              "faux": "C'est une propriété standard du calcul flottant dans presque tous les langages."
+            }
+          },
+          {
+            "slug": "q-py-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Réconciliation CA du TP synthèse EDA",
+            "prompt": "Dans le mini-dataset du TP synthèse, après suppression du doublon `cmd_id = 2`, exclusion de la commande `annulee` (`cmd_id = 3`) et du `prix_ht = NaN` (`cmd_id = 5`), il reste 4 commandes valides : `(2×400 €)`, `(3×50 €)`, `(1×120 €)` et `(2×100 €)`. Quel est le **CA HT validé total** (en €) ?",
+            "formula_config": {
+              "formula": "2*400 + 3*50 + 1*120 + 2*100",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0.1,
+              "decimals": 0
+            },
+            "answer": 1270,
+            "explanation_correct": "`800 + 150 + 120 + 200 = 1 270 €` (dont `800 €` B2B = `63,0 %` et `470 €` B2C = `37,0 %`)."
+          },
+          {
+            "slug": "q-py-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Responsabilité professionnelle face à l'IA",
+            "prompt": "Un script généré par IA contenait une erreur silencieuse qui a gonflé de +30 % un indicateur présenté en `COPIL`. Qui est responsable du chiffre présenté ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **Data Analyst** : l'IA est un accélérateur de rédaction, jamais le garant ni le responsable métier des résultats"
+              },
+              {
+                "key": "B",
+                "label": "Uniquement le fournisseur du modèle d'IA"
+              },
+              {
+                "key": "C",
+                "label": "Personne, c'est la faute de Pandas"
+              },
+              {
+                "key": "D",
+                "label": "Le vidéoprojecteur de la salle"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Regardez toujours un code généré par IA avec la même exigence qu'une Pull Request soumise par un stagiaire très rapide mais distrait.",
+            "distractor_explanations": {
+              "B": "Les conditions d'utilisation et l'éthique métier laissent la validation finale à l'humain.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. *Schema-First Prompting* & hygiène RGPD",
+            "level": "Méthode — Travailler avec l'IA",
+            "explanation": "L'efficacité d'un assistant IA dépend directement de la précision de votre contexte (**{{terme:prompt-contexte-schema-ia|*Schema-First Prompting*}}**) et du respect strict de l'**{{terme:hygiene-rgpd-ia-generative|hygiène RGPD}}** :\n- **À donner :** noms de colonnes + `dtypes`, grain, règles métier, version de Pandas (`2.x`), contraintes (`validate='m:1'`, `dropna=False`, vectorisé, assertions), 3 lignes **fictives**.\n- **À ne JAMAIS coller** dans un outil public : CSV réels, e-mails/noms/téléphones/IBAN clients, mots de passe, tokens API, `DATABASE_URL` ou résultats financiers confidentiels non publiés.",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Auditer en 60 secondes tout script généré par IA",
+            "level": "Esprit critique — 6 réflexes",
+            "explanation": "Passez systématiquement tout code proposé par une IA au crible des **{{terme:audit-bugs-silencieux-ia|6 bugs silencieux}}** :\n1. **Jointures :** chaque `pd.merge()` porte-t-il `how=` + `validate=` (+ contrôle `left_only`) ?\n2. **Groupes :** chaque `groupby()` gère-t-il les `NaN` (`dropna=False` ou `fillna` amont) ?\n3. **Ratios :** les taux (`marge %`, `panier moyen`) sont-ils bien calculés *après* agrégation (`sum / sum`, jamais `mean`) ?\n4. **Suppressions :** aucun `df.dropna()` sans `subset=` ? Les nulls créés par `errors='coerce'` sont-ils comptés ?\n5. **Performance & compatibilité :** zéro `iterrows()` / `df.append()` (obsolète) / `inplace=True` inutile ?\n6. **Exactitude :** un calcul témoin manuel (ou SQL/Excel) sur 1 mois confirme-t-il la sortie ?",
+            "linked_chapters": [
+              "mod-python-exploration-ia-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Verrouiller ses notebooks avec des assertions (`assert`)",
+            "level": "Fiabilité — *Fail Fast*",
+            "explanation": "Ajoutez systématiquement un bloc de 4–5 **{{terme:assertions-qualite-data-python|assertions (`assert`)}}** (avec `math.isclose` pour les flottants) juste après le nettoyage et juste après les jointures :",
+            "code_block": {
+              "language": "python",
+              "caption": "Extrait exécutable du TP synthèse NovaShop + bloc d'assertions",
+              "code": "import math\nimport numpy as np\nimport pandas as pd\n\nraw = pd.DataFrame({\n    'cmd_id':  [1, 2, 2, 3, 4, 5, 6],\n    'segment': [' b2b ', 'B2C', 'B2C', 'B2B', 'b2c', 'B2B', 'B2C'],\n    'statut':  ['validee', 'validee', 'validee', 'annulee', 'validee', 'validee', 'validee'],\n    'qte':     [2, 3, 3, 5, 1, 4, 2],\n    'prix_ht': [400.0, 50.0, 50.0, 200.0, 120.0, np.nan, 100.0],\n})\n\nclean = (\n    raw\n    .drop_duplicates(subset=['cmd_id'], keep='last')\n    .assign(segment=lambda d: d['segment'].str.strip().str.upper())\n    .query(\"statut == 'validee'\")\n    .dropna(subset=['prix_ht'])\n    .assign(ca_ht=lambda d: d['qte'] * d['prix_ht'])\n    .reset_index(drop=True)\n)\n\n# Contrat qualité (fail fast)\nassert clean['cmd_id'].is_unique, 'Doublon cmd_id !'\nassert (clean['ca_ht'] >= 0).all(), 'Montant négatif !'\nassert set(clean['segment']).issubset({'B2B', 'B2C'}), 'Segment inattendu !'\n\npar_seg = clean.groupby('segment', as_index=False, dropna=False).agg(nb=('cmd_id', 'count'), ca=('ca_ht', 'sum'))\nassert math.isclose(par_seg['ca'].sum(), clean['ca_ht'].sum(), abs_tol=0.01)\nprint(par_seg.to_string(index=False))"
+            },
+            "linked_chapters": [
+              "mod-python-exploration-ia-c03",
+              "mod-python-exploration-ia-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Pratiquer le {{secret:*Schema-First Prompting*}} : donner colonnes, `dtypes`, grain, règles métier et 3 lignes **fictives**.",
+          "Ne jamais envoyer de {{secret:PII, mots de passe, clés API ou fichiers confidentiels}} dans un outil IA non validé par l'entreprise.",
+          "Auditer les 6 bugs silencieux IA : {{secret:`merge` sans `validate`}}, {{secret:`groupby` sans `dropna=False`}}, {{secret:moyenne de taux}}, `dropna()` sans `subset`, `iterrows()`, et `df.append()` (retiré en Pandas 2.0).",
+          "Ajouter des {{secret:`assert`}} (unicité, domaine, réconciliation avec {{secret:`math.isclose`}}) après chaque étape clé.",
+          "Le {{secret:Data Analyst}} reste toujours pleinement responsable des chiffres produits, même avec assistance IA."
+        ],
+        "rules_to_remember": [
+          "Remplacer une donnée réelle par le {{secret:seul schéma (`df.dtypes.to_dict()`)}} suffit dans la quasi-totalité des prompts de code.",
+          "En comparaison de flottants, utiliser `math.isclose(a, b, abs_tol=0.01)` plutôt que `==`."
+        ],
+        "method_steps": [
+          "1. Rédiger le prompt avec schéma + règles + contraintes Pandas 2.x + 0 PII.",
+          "2. Relire le code généré avec la checklist des 6 bugs silencieux.",
+          "3. Exécuter avec des `assert` et réconcilier sur un total témoin indépendant."
+        ],
+        "summary_table": {
+          "headers": [
+            "Bug généré par IA",
+            "Correction Pandas 2.x"
+          ],
+          "rows": [
+            [
+              "`df1.append(df2)`",
+              "{{secret:`pd.concat([df1, df2], ignore_index=True)`}}"
+            ],
+            [
+              "`df.groupby('k')['tx'].mean()`",
+              "{{secret:`sum(num) / sum(denom)` après `groupby(..., dropna=False)`}}"
+            ],
+            [
+              "`for i, r in df.iterrows(): ...`",
+              "{{secret:`np.where(...)` / `np.select(...)` (vectorisé)}}"
+            ],
+            [
+              "`assert a == b` (flottants)",
+              "{{secret:`assert math.isclose(a, b, abs_tol=0.01)`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Code qui tourne sans erreur rouge ≠ code qui renvoie le bon chiffre métier.",
+          "Pseudonymisation simple (retirer le nom mais garder l'e-mail) ≠ anonymisation RGPD."
+        ],
+        "professional_expectations": "Utiliser l'IA comme un levier de productivité tout en gardant une discipline stricte d'audit, de sécurité RGPD et de tests d'assertions."
+      },
+      "memo": {
+        "title": "Mémento Python & IA — Prompting, Audit & RGPD",
+        "usage_note": "Checklist express avant de valider un script assisté par IA.",
+        "formulas_or_rules": [
+          "Exporter le schéma sans donnée : print(df.dtypes.astype(str).to_dict())",
+          "Tolérance flottante : import math; assert math.isclose(total_a, total_b, abs_tol=0.01)",
+          "Remplacer df.append() : pd.concat([df1, df2], ignore_index=True)"
+        ],
+        "procedures_checklists": [
+          "Audit IA 6 points : [1] `validate=` sur `merge` ? → [2] `dropna=False` sur `groupby` ? → [3] Zéro `mean()` sur des `%` ? → [4] `subset=` sur `dropna` ? → [5] Zéro `iterrows()` / `df.append()` ? → [6] Total témoin réconcilié ?"
+        ],
+        "thresholds_deadlines": [
+          "Retirer systématiquement les `DATABASE_URL`, tokens `Bearer` et e-mails avant tout copier-coller de traceback."
+        ],
+        "decision_table": {
+          "headers": [
+            "Donnée à partager dans un prompt public",
+            "Autorisé ?"
+          ],
+          "rows": [
+            [
+              "`df.dtypes.to_dict()` + 3 lignes fictives",
+              "**Oui**"
+            ],
+            [
+              "Extrait réel de `clients.csv` ou mot de passe `.env`",
+              "**Non**"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-py-c05-guided",
+          "title": "Exercice guidé — Vectoriser une boucle `iterrows()` générée par IA",
+          "enonce": "Remplacez cette boucle lente en **1 ligne** Pandas/NumPy :\n```python\nfrais = []\nfor _, row in df.iterrows():\n    frais.append(0.0 if row['ca_ht'] >= 100 else 9.9)\ndf['frais_port'] = frais\n```",
+          "hints": [
+            "Indice 1 : `np.where(condition, si_vrai, si_faux)`."
+          ],
+          "expected_method": "Expression vectorisée directe.",
+          "detailed_correction": "`df['frais_port'] = np.where(df['ca_ht'] >= 100, 0.0, 9.9)`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-py-c05-auto",
+          "title": "Exercice autonome — Anonymiser un prompt de débogage",
+          "enonce": "Repérez les 3 informations sensibles à retirer de ce prompt : *« Mon script crash sur `postgresql://sophie:Nova2026!@10.20.3.4/prod` quand il lit la ligne `1042, claire.moreau@novashop.fr, FR7630004000031234567890143, 1250€`. »*",
+          "detailed_correction": "1. **Identifiants & hôte BDD** (`sophie:Nova2026!@10.20.3.4/prod`). 2. **E-mail nominatif** (`claire.moreau@novashop.fr`). 3. **IBAN** (`FR763000...`). Remplacer par des valeurs factices (`USER:PASS@HOST/DB`, `user@example.test`, `FR760000...`)."
+        },
+        "off_app_tp": {
+          "slug": "tp-py-c05-synthese-eda-novashop",
+          "title": "TP Hors-Appli (Synthèse Module Python) — Notebook EDA complet, assertions & audit de script IA (NovaShop)",
+          "tools_required": [
+            "VS Code / JupyterLab + Python 3.11+ (Pandas, NumPy, Matplotlib, Seaborn, PyArrow)"
+          ],
+          "dataset_filename": "tp_eda_novashop_complet.py",
+          "business_brief": "Partez du jeu brut NovaShop (7 lignes témoins ou son extension 10 000 lignes) contenant doublons `cmd_id`, casse/espaces hétérogènes (`' b2b '`), statuts `annulee`, `prix_ht = NaN` et `SKU` orphelins. Produisez un notebook reproductible (*Restart & Run All* vert) allant de l'import à l'export `Parquet` et à la mini-restitution visuelle.",
+          "deliverables": [
+            "1. Un pipeline *method chaining* propre avec log de volumétrie à chaque étape et isolation des rejets.",
+            "2. Un `merge` sécurisé (`validate='m:1'`, `indicator=True`) et un `groupby(..., dropna=False)` avec taux de marge pondéré.",
+            "3. Un bloc d'au moins **4 `assert`** (unicité, bornes positives, domaine des segments, réconciliation `math.isclose`).",
+            "4. Une planche visuelle exportée (`PNG`, 150 dpi) + un court journal d'audit listant 3 améliorations apportées à une 1re version générée par IA."
+          ],
+          "audit_checklist": [
+            "`Restart & Run All` réussit du premier coup (cellules numérotées `1..N`).",
+            "Sur le mini-jeu de 7 lignes témoins : `4` commandes valides conservées, `CA HT = 1 270 €` (`B2B = 800 € / 63,0 %`, `B2C = 470 € / 37,0 %`).",
+            "Zéro chemin absolu nominatif (`C:\\Users\\...`), zéro `iterrows()`, zéro `inplace=True`."
+          ],
+          "solution_code": "# === RÉSULTATS TÉMOINS VÉRIFIÉS (MINI-JEU 7 LIGNES) ===\n# Brut: 7 lignes -> Dedup cmd_id=2 (6) -> statut=='validee' (5) -> dropna prix_ht (4)\n# CA HT total validé = 1 270.0 €  (B2B: 800.0 € [63.0 %], B2C: 470.0 € [37.0 %])\n# Assertions : is_unique OK | ca_ht >= 0 OK | segments in {'B2B','B2C'} OK | isclose(1270, 1270) OK",
+          "storytelling_restitution": "Ce notebook propre, audité et protégé par assertions sert de socle reproductible avant l'intégration dans un modèle Power BI ou le projet fil rouge final Data Analyst."
+        }
+      }
+    }
+  ]
+}

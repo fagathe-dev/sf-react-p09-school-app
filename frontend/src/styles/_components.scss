@@ -1,0 +1,329 @@
+@use 'variables' as *;
+
+// ───────────── Cartes ─────────────
+.card {
+  display: flex;
+  flex-direction: column;
+  background: $surface;
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  box-shadow: $shadow-sm;
+  min-width: 0;
+
+  &.card-accent {
+    border-top: 3px solid $emerald;
+  }
+  &.card-indigo {
+    border-top: 3px solid $indigo;
+  }
+  &.card-dark {
+    background: $night;
+    border-color: $night-soft;
+    color: $on-dark-muted;
+    h1,
+    h2,
+    h3 {
+      color: $white;
+    }
+  }
+  &.is-active {
+    border-color: $indigo;
+    box-shadow: 0 0 0 2px alpha($indigo, 0.18);
+  }
+}
+
+// Lien ou bouton qui enveloppe un Badge du kit (étiquette cliquable)
+.badge-link {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-pill;
+  background: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: none;
+    filter: brightness(0.96);
+  }
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// En-tête de Card du kit dont le texte annexe passe à la ligne sur écran étroit
+.card-header-wrap {
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+// ───────────── Formulaires ─────────────
+.form-label {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: $ink;
+}
+
+.form-hint {
+  font-size: 0.8rem;
+  color: $gray-500;
+}
+
+.form-fieldset {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+// Choix d'un parcours (profil) : tuile cliquable autour d'une Checkbox du kit.
+.track-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid $border-color;
+  border-radius: $radius;
+  background: $surface;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  > input {
+    margin-top: 0.2rem;
+  }
+  &:hover {
+    border-color: $gray-300;
+  }
+  &.is-active {
+    border-color: $indigo;
+    box-shadow: 0 0 0 2px alpha($indigo, 0.18);
+  }
+  &.is-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+}
+
+// Formulaire enveloppant une Card du kit : la carte occupe toute la hauteur de la cellule de grille.
+.card-form {
+  display: flex;
+  flex-direction: column;
+
+  > .card {
+    flex: 1;
+  }
+}
+
+.form-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    margin-top: 0.15rem;
+    accent-color: $emerald;
+  }
+}
+
+// ───────────── Filtres en pastilles ─────────────
+.nav-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+
+  .nav-pill {
+    padding: 0.35rem 0.8rem;
+    border: 1px solid $gray-300;
+    border-radius: $radius-pill;
+    background: $surface;
+    color: $gray-600;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.active {
+      border-color: $indigo-solid;
+      background: $indigo-solid;
+      color: $white;
+    }
+  }
+}
+
+// ───────────── Progression (libellé au-dessus du Progress du kit) ─────────────
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: $gray-500;
+  margin-bottom: 0.3rem;
+
+  .progress-value {
+    @include mono;
+    font-weight: 600;
+    color: $ink;
+  }
+}
+
+// ───────────── Tableaux de données ─────────────
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+
+  // Tableau posé directement dans une Card : la carte fournit déjà le cadre
+  &.table-wrap-flush {
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+// Complément du Table du kit core-react : légende en tête, séparateurs de lignes, chiffres en chasse fixe.
+.data-table {
+  caption {
+    padding: 0.55rem 0.8rem;
+    text-align: left;
+    font-weight: 600;
+    color: $ink;
+    caption-side: top;
+  }
+  th,
+  td {
+    vertical-align: top;
+  }
+  tbody tr + tr td {
+    border-top: 1px solid $border-color;
+  }
+  // Valeurs chiffrées alignées (métriques, KPI)
+  &.is-numeric td,
+  .cell-number {
+    @include mono;
+  }
+  .cell-number {
+    white-space: nowrap;
+  }
+}
+
+// ───────────── États de page ─────────────
+.page-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 220px;
+  padding: 2rem;
+  text-align: center;
+  color: $gray-500;
+
+  h1 {
+    color: $gray-900;
+  }
+  .route-error-actions {
+    justify-content: center;
+  }
+  .route-error-detail {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    border-radius: $radius-sm;
+    background: $danger-subtle;
+    color: $danger;
+    font-size: 0.82rem;
+    text-align: left;
+    white-space: pre-wrap;
+    @include mono;
+  }
+}
+
+// ───────────── Accordéon (corrigés repliés) ─────────────
+.collapse-panel {
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  background: $surface;
+
+  > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1rem;
+    font-weight: 600;
+    color: $ink;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+    .collapse-icon {
+      margin-left: auto;
+      transition: transform 0.2s ease;
+    }
+  }
+  &[open] > summary {
+    border-bottom: 1px solid $border-color;
+
+    .collapse-icon {
+      transform: rotate(180deg);
+    }
+  }
+  .collapse-body {
+    padding: 1rem;
+  }
+}
+
+// ───────────── Liste de contrôle ─────────────
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  li {
+    padding: 0.65rem 0.8rem;
+    border: 1px solid $border-color;
+    border-radius: $radius-sm;
+    background: $surface;
+
+    &.is-checked {
+      border-color: alpha($emerald, 0.45);
+      background: $emerald-subtle;
+
+      span {
+        color: $emerald-dark;
+      }
+    }
+  }
+}
+
+// ───────────── Puces d'outils ─────────────
+.tool-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid $gray-300;
+  border-radius: $radius-sm;
+  background: $surface;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $ink;
+}
+
+// ───────────── Libellé d'indicateur (au-dessus d'une valeur) ─────────────
+.stat-label {
+  font-size: 0.8rem;
+  color: $gray-500;
+}

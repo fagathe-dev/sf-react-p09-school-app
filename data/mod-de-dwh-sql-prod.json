@@ -1,0 +1,2421 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "data-engineer"
+  ],
+  "module_slug": "mod-de-dwh-sql-prod",
+  "module_code": "Module DE5",
+  "module_title": "Data Warehouse, Modélisation avancée (Kimball / Data Vault) & SQL de production",
+  "statut": "obligatoire",
+  "pole": "Data Engineering & Industrialisation",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 4 200 SKU, 36 mois d'historique, base PostgreSQL 16 analytique et préparation à une migration cloud)",
+    "project_context": "Conception d'un Data Warehouse robuste couvrant les ventes, les stocks quotidiens et les expéditions : historisation des attributs clients (`SCD Type 2`), compréhension de Data Vault 2.0, chargements idempotents (`MERGE`) et optimisation SQL (`EXPLAIN ANALYZE`, index, partitionnement et FinOps).",
+    "stakeholders": [
+      "Thomas Girard (Lead Data Engineer — Standards d'architecture Kimball / Data Vault et revue SQL)",
+      "Sophie Laurent (Directrice Administrative et Financière — Traçabilité historique des adresses/segments et maîtrise des coûts cloud)",
+      "Claire Moreau (Directrice E-commerce — Temps de réponse < 2 s sur les dashboards de pilotage)",
+      "Karim Benali (Responsable Relation Client — Suivi du cycle de vie complet d'une commande)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-de-dwh-sql-prod-c01",
+      "code": "Chapitre 1",
+      "title": "Architecture Data Warehouse : OLTP vs OLAP, stockage colonnaire, Kimball vs Inmon & bus matriciel",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "The Data Warehouse Toolkit (3e éd., Ralph Kimball & Margy Ross, Wiley), Building the Data Warehouse (Bill Inmon), Designing Data-Intensive Applications (Martin Kleppmann, O'Reilly).",
+      "introduction": {
+        "position_dans_module": "Module Data Warehouse & SQL Prod / Chapitre 1 — Comprendre pourquoi on ne lance pas de gros `GROUP BY` analytiques directement sur la base applicative OLTP, comment le stockage colonnaire accélère les agrégations, et comment choisir entre les architectures **Kimball** et **Inmon**.",
+        "objectives": [
+          "Opposer **OLTP** (stockage ligne, transactions courtes) et **OLAP** (stockage colonne, compression, agrégations massives).",
+          "Comparer les approches **Kimball** (*bottom-up*, Data Marts conformes) et **Inmon** (*top-down*, CIF / EDW 3FN).",
+          "Concevoir un **bus matriciel (*Enterprise Data Warehouse Bus Matrix*)** reposant sur des **dimensions conformes** partagées.",
+          "Choisir parmi les **3 types de tables de faits Kimball** : transactionnelle, instantané périodique (*periodic snapshot*) et instantané cumulatif (*accumulating snapshot*)."
+        ],
+        "prerequisites": [
+          "Module Modélisation Data (`DE2`) : Schéma en étoile, tables de faits et dimensions, grain."
+        ],
+        "utilite_pratique_et_metier": "Choisir le mauvais type de table de faits (ex. essayer de calculer le stock historique au 14 mars à partir de 3 ans de mouvements bruts à chaque clic dashboard) rend les requêtes lentes et fragiles.",
+        "plan": [
+          "1. OLTP vs OLAP et mécanique du stockage orienté colonnes",
+          "2. Kimball vs Inmon et conception du bus matriciel (dimensions conformes)",
+          "3. Les 3 grands types de tables de faits Kimball (et les faits *factless*)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "oltp-vs-olap-colonnaire",
+          "term": "OLTP (ligne) vs OLAP (colonne)",
+          "en": "OLTP Row-Store vs OLAP Columnar Storage",
+          "simple_definition": "Une base **OLTP** (site web, caisse) stocke les données **ligne par ligne** pour lire/écrire vite *une* commande ; un entrepôt **OLAP** (BI, analytics) les stocke **colonne par colonne** pour sommer très vite *3 colonnes sur 50 millions de lignes*.",
+          "technical_definition": "**OLTP** (ex. PostgreSQL, MySQL en 3FN) : milliers de petites lectures/écritures aléatoires (`INSERT`/`UPDATE`/`DELETE`), faible latence (ms), intégrité ACID stricte. **OLAP** (ex. BigQuery, Snowflake, ClickHouse, Redshift, DuckDB, Parquet) : stockage **colonnaire** qui ne lit sur disque que les colonnes citées dans `SELECT`/`WHERE`/`GROUP BY` (évite `SELECT *` !) et obtient une **compression très élevée** (valeurs homogènes côte à côte : RLE, dictionnaire).",
+          "example": "Sur une table colonnaire de `120 Go` comptant `30` colonnes de taille uniforme, ne lire que `3` colonnes (`date`, `segment`, `ca_ht`) ne scanne que **`12 Go`** — **`90 %` d'I/O disque évités**.",
+          "confusion_a_eviter": "Écrire **`SELECT * FROM fait_ventes`** sur un Data Warehouse colonnaire détruit totalement l'avantage du stockage par colonnes (et peut multiplier par 10 la facture cloud !)."
+        },
+        {
+          "slug": "kimball-vs-inmon",
+          "term": "Architectures **Kimball** (*bottom-up*) vs **Inmon** (*top-down*)",
+          "en": "Kimball vs Inmon DWH Architectures",
+          "simple_definition": "**Kimball** livre rapidement des *Data Marts* en étoile orientés processus métier reliés par des dimensions partagées ; **Inmon** bâtit d'abord un grand entrepôt central normalisé (`3FN`), puis en dérive les *Data Marts*.",
+          "technical_definition": "**Kimball (Dimensional Modeling) :** approche *bottom-up*, délai rapide vers la valeur BI (`time-to-value`), modèle intuitif pour les analystes et outils BI (Power BI/DAX). **Inmon (CIF — *Corporate Information Factory*) :** approche *top-down*, entrepôt d'entreprise central en 3FN garantissant une forte gouvernance et peu de redondance, mais investissement initial plus long. En pratique moderne (Modern Data Stack / Medallion), beaucoup d'équipes combinent les idées : couche intégrée propre (ou Data Vault) + **couche présentation Kimball en étoile**.",
+          "example": "Une PME/scale-up comme NovaShop adopte généralement **Kimball** dès le départ pour livrer les premiers dashboards Ventes en quelques semaines plutôt que de modéliser tout le SI en 3FN pendant un an.",
+          "confusion_a_eviter": "Croire que Kimball signifie « créer des silos indépendants » : la cohérence transversale est assurée par le **bus matriciel** et les **dimensions conformes**."
+        },
+        {
+          "slug": "bus-matriciel-dimensions-conformes",
+          "term": "Bus matriciel & dimensions conformes",
+          "en": "Enterprise Bus Matrix & Conformed Dimensions",
+          "simple_definition": "Grille `Processus métier × Dimensions` qui identifie les tables de référence **partagées à l'identique** entre plusieurs sujets (`dim_date`, `dim_client`, `dim_produit`) pour pouvoir croiser ventes, stocks et retours sans contradiction.",
+          "technical_definition": "Une **dimension conforme (*conformed dimension*)** possède les mêmes clés, libellés et hiérarchies dans tous les *Data Marts* qui l'utilisent. Elle permet les requêtes multi-étoiles (***drill-across***) : agréger séparément `fait_ventes` et `fait_stocks` par `dim_produit[categorie]` puis joindre les deux résultats sur la catégorie conforme.",
+          "example": "`dim_date` et `dim_produit` sont conformes si la catégorie d'un SKU est strictement identique dans le rapport Ventes (E-commerce) et dans le rapport Stocks (Logistique).",
+          "confusion_a_eviter": "Joindre directement `fait_ventes` et `fait_stocks` sur `produit_key` sans les agréger d'abord crée un **produit cartésien** (chasm trap)."
+        },
+        {
+          "slug": "types-tables-faits-kimball",
+          "term": "Les 3 types de tables de faits Kimball (+ *factless*)",
+          "en": "Transaction, Periodic Snapshot & Accumulating Snapshot Facts",
+          "simple_definition": "**Transactionnelle** = 1 ligne par événement (vente) ; **Instantané périodique** = 1 photo régulière (stock chaque soir) ; **Instantané cumulatif** = 1 ligne mise à jour tout au long d'un parcours (commande → paiement → expédition → livraison).",
+          "technical_definition": "1. **Transactionnelle :** grain atomique, ajout uniquement (*append*), mesures additives (`qte`, `ca_ht`). 2. **Instantané périodique (*periodic snapshot*) :** grain `(période, entité)` (ex. `(date, sku, magasin)`), contient des mesures **semi-additives** (stock : sommable sur magasins/produits, *pas* sur le temps !). 3. **Instantané cumulatif (*accumulating snapshot*) :** 1 ligne par dossier à cycle de vie borné avec plusieurs FK de dates (`date_cmd_key`, `date_paie_key`, `date_exp_key`, `date_livr_key`) et des délais (`delai_exp_h`). 4. **Sans fait (*factless fact table*) :** aucune mesure numérique (ex. présence étudiant, éligibilité produit à une promo).",
+          "example": "Un instantané quotidien de `4 200` SKU sur `365` jours représente **`1 533 000` lignes/an** — ultra-rapide à interroger pour connaître le stock exact à n'importe quelle date.",
+          "confusion_a_eviter": "Mettre à jour rétroactivement une table de faits *transactionnelle* pour stocker la date de livraison au lieu d'utiliser un instantané cumulatif (ou un événement `livraison` séparé)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dwh-sql-prod-c01",
+        "title": "Quiz technique — OLAP, Kimball/Inmon & Faits",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de5-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Gain d'I/O du stockage colonnaire",
+            "prompt": "Une table OLAP colonnaire pèse **`120 Go`** répartis uniformément sur **`30` colonnes**. Votre requête ne lit que **`3` colonnes** (`date`, `segment`, `ca_ht`). Quel **pourcentage** de volume de données évite-t-on de lire par rapport à un `SELECT *` ?",
+            "formula_config": {
+              "formula": "(30 - 3) / 30 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 90.0,
+            "explanation_correct": "Seuls `120 × 3 / 30 = 12 Go` sont scannés → `108 / 120 = 90,0 %` d'I/O évités."
+          },
+          {
+            "slug": "q-de5-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Volumétrie d'un instantané périodique de stock",
+            "prompt": "Une table de faits *periodic snapshot* photographie chaque soir le niveau de stock de **`4 200` SKU** sur un entrepôt unique pendant **`365` jours**. Combien de lignes génère-t-elle en 1 an ?",
+            "formula_config": {
+              "formula": "4200 * 365",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 1533000,
+            "explanation_correct": "`4 200 × 365 = 1 533 000` lignes/an (très modeste pour un Data Warehouse moderne)."
+          },
+          {
+            "slug": "q-de5-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choisir le bon type de table de faits (Accumulating Snapshot)",
+            "prompt": "Karim souhaite analyser les délais moyens entre **Création commande → Paiement → Préparation → Expédition → Livraison** (1 ligne par commande mise à jour au fil des jalons). Quel type de table de faits Kimball choisissez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une table de faits d'**instantané cumulatif (*accumulating snapshot*)**"
+              },
+              {
+                "key": "B",
+                "label": "Une table de faits sans fait (*factless*)"
+              },
+              {
+                "key": "C",
+                "label": "Une table OLTP `sessions`"
+              },
+              {
+                "key": "D",
+                "label": "Un instantané périodique annuel"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'*accumulating snapshot* est conçu précisément pour les processus/pipelines à étapes connues et durée de vie finie.",
+            "distractor_explanations": {
+              "B": "Ne contient aucune mesure numérique de délai.",
+              "C": "Table applicative, pas une table de faits Kimball.",
+              "D": "Un cliché annuel ne capte pas des délais en heures."
+            }
+          },
+          {
+            "slug": "q-de5-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Mesure semi-additive (stock)",
+            "prompt": "Dans `fait_stock_quotidien(date_key, magasin_key, sku_key, qte_stock)`, la mesure `qte_stock` est **semi-additive**. Qu'est-ce que cela interdit ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "De **l'additionner dans le temps** (ex. sommer le stock du lundi `10` + mardi `10` + mercredi `10` = `30` unités inexistantes !)"
+              },
+              {
+                "key": "B",
+                "label": "De l'additionner entre deux magasins à une *même* date"
+              },
+              {
+                "key": "C",
+                "label": "De calculer sa moyenne journalière sur le mois"
+              },
+              {
+                "key": "D",
+                "label": "De la stocker en entier `INTEGER`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sur le temps, on prend la **dernière valeur** (stock de fin de période) ou la **moyenne** ; on peut en revanche sommer librement entre magasins ou SKU un jour donné.",
+            "distractor_explanations": {
+              "B": "Parfaitement valide (10 à Paris + 15 à Lyon le 12/12 = 25 en stock).",
+              "C": "Tout à fait valide.",
+              "D": "Tout à fait valide."
+            }
+          },
+          {
+            "slug": "q-de5-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Kimball vs Inmon",
+            "prompt": "Quelle différence résume le mieux **Kimball** par rapport à **Inmon** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Kimball** est *bottom-up* (Data Marts dimensionnels en étoile reliés par dimensions conformes, livraison rapide) ; **Inmon** est *top-down* (EDW central en 3FN d'abord, puis Data Marts)"
+              },
+              {
+                "key": "B",
+                "label": "Kimball interdit les clés étrangères et Inmon interdit SQL"
+              },
+              {
+                "key": "C",
+                "label": "Inmon est uniquement pour Excel et Kimball uniquement pour Kafka"
+              },
+              {
+                "key": "D",
+                "label": "Ce sont deux versions du même moteur de base de données"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Ce sont deux grandes méthodologies d'architecture Data Warehouse complémentaires.",
+            "distractor_explanations": {
+              "B": "Les deux s'appuient sur SQL et l'intégrité référentielle.",
+              "C": "Agonstiques aux outils.",
+              "D": "Méthodologies, pas des logiciels."
+            }
+          },
+          {
+            "slug": "q-de5-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Anti-pattern SELECT * sur OLAP colonnaire",
+            "prompt": "Pourquoi la règle **« éviter `SELECT *` »** est-elle encore plus critique sur un Data Warehouse colonnaire (BigQuery, Snowflake, Parquet) que sur PostgreSQL ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce que chaque colonne est stockée séparément : `SELECT *` force à lire et décompresser *toutes* les colonnes inutiles, dégradant latence et facture"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `SELECT *` trie la table à l'envers"
+              },
+              {
+                "key": "C",
+                "label": "Parce que `SELECT *` supprime les lignes en double"
+              },
+              {
+                "key": "D",
+                "label": "Parce que `SELECT *` est une erreur de syntaxe dans BigQuery"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Citer uniquement les 3 ou 4 colonnes utiles exploite pleinement l'élagage de colonnes (*column pruning*) et évite aussi de casser un pipeline si une colonne est ajoutée en amont.",
+            "distractor_explanations": {
+              "B": "Ne fait aucun tri.",
+              "C": "C'est le rôle de `DISTINCT`.",
+              "D": "C'est syntaxiquement valide mais coûteux."
+            }
+          },
+          {
+            "slug": "q-de5-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle d'une dimension conforme",
+            "prompt": "À quoi sert une **dimension conforme (*conformed dimension*)** dans le bus matriciel de Kimball ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Garantir les mêmes clés, définitions et hiérarchies entre plusieurs tables de faits pour croiser Ventes, Stocks et Retours sans incohérence (*drill-across*)"
+              },
+              {
+                "key": "B",
+                "label": "Chiffrer les mots de passe des utilisateurs"
+              },
+              {
+                "key": "C",
+                "label": "Compresser les images PNG du site web"
+              },
+              {
+                "key": "D",
+                "label": "Remplacer la sauvegarde quotidienne"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Exemples universels : `dim_date`, `dim_produit`, `dim_client`, `dim_magasin`.",
+            "distractor_explanations": {
+              "B": "Hors sujet.",
+              "C": "Hors sujet.",
+              "D": "Hors sujet."
+            }
+          },
+          {
+            "slug": "q-de5-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Requête OLAP lourde sur base OLTP de production",
+            "prompt": "Vrai ou Faux : Brancher directement un outil BI exécutant de gros `GROUP BY` multi-années sur la base OLTP principale d'un site e-commerce risque de ralentir les paiements clients (contention CPU, I/O et verrous).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "On isole toujours la charge analytique sur un **réplica en lecture** (pour l'extraction) puis un **Data Warehouse dédié**.",
+            "distractor_explanations": {
+              "faux": "C'est la raison historique première de l'existence des Data Warehouses."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. OLTP vs OLAP et stockage orienté colonnes",
+            "level": "Fondamentaux — Stockage",
+            "explanation": "La séparation **{{terme:oltp-vs-olap-colonnaire|OLTP vs OLAP}}** répond à deux accès disque incompatibles :",
+            "table": {
+              "title": "Comparatif OLTP (ligne) vs OLAP (colonne)",
+              "headers": [
+                "Critère",
+                "OLTP (Applicatif)",
+                "OLAP (Analytique / DWH)"
+              ],
+              "rows": [
+                [
+                  "Usage",
+                  "Transactions temps réel (commande, paiement)",
+                  "Agrégations massives, tendances, BI"
+                ],
+                [
+                  "Stockage physique",
+                  "Orienté **lignes** (*row-store*)",
+                  "Orienté **colonnes** (*column-store*)"
+                ],
+                [
+                  "Modèle typique",
+                  "Normalisé (`3FN` — écriture rapide sans doublon)",
+                  "Dénormalisé (**Étoile Kimball** — lecture rapide)"
+                ],
+                [
+                  "Volume lu / requête",
+                  "Quelques lignes (index B-Tree)",
+                  "Des millions de lignes, **quelques colonnes**"
+                ],
+                [
+                  "Exemples",
+                  "PostgreSQL, MySQL, SQL Server",
+                  "BigQuery, Snowflake, DuckDB, ClickHouse, Redshift"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Kimball vs Inmon & le bus matriciel NovaShop",
+            "level": "Architecture — Conception globale",
+            "explanation": "Après avoir arbitré **{{terme:kimball-vs-inmon|Kimball (*bottom-up*) vs Inmon (*top-down*)}}**, le premier artefact à tracer en atelier d'architecture est le **{{terme:bus-matriciel-dimensions-conformes|bus matriciel}}** identifiant les **dimensions conformes** (`X` = dimension liée au processus) :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Bus matriciel Kimball — NovaShop (Processus × Dimensions conformes)",
+              "code": "Processus métier       | Type de fait          | date | client | produit | magasin | canal | transporteur\n-----------------------+-----------------------+------+--------+---------+---------+-------+-------------\nVentes (lignes cmd)    | Transactionnelle      |  X   |   X    |    X    |    X    |   X   |      -\nStocks quotidiens      | Instantané périodique |  X   |   -    |    X    |    X    |   -   |      -\nCycle de commande      | Instantané cumulatif  |  X*  |   X    |    -    |    X    |   X   |      X\nPromotions éligibles   | Sans fait (factless)  |  X   |   -    |    X    |    X    |   -   |      -\n(* dim_date multi-rôles : commande, paiement, expédition, livraison)"
+            },
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c02",
+              "mod-de-dwh-sql-prod-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Choisir le bon type de table de faits Kimball",
+            "level": "Modélisation — Les 3 grains",
+            "explanation": "Identifiez le **{{terme:types-tables-faits-kimball|type de table de faits}}** dès la définition du grain :\n- **Transactionnelle** (*1 ligne par événement*) → ventes, paiements, retours, clics. Mesures additives (`SUM`).\n- **Instantané périodique** (*1 photo par jour/mois*) → soldes de comptes bancaires, stocks entrepôt, abonnés actifs. Mesures **semi-additives** (jamais `SUM` sur le temps !).\n- **Instantané cumulatif** (*1 ligne vivante mise à jour par dossier*) → entonnoir de commande, ticket SAV (ouverture → prise en charge → clôture), dossier de prêt. Plusieurs FK vers `dim_date` + durées d'étapes.",
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:OLTP}} stocke par **ligne** (transactions rapides, 3FN) ; {{secret:OLAP}} stocke par **colonne** (compression forte, lecture des seules colonnes demandées — bannir `SELECT *`).",
+          "{{secret:Kimball}} (*bottom-up*, étoiles + bus matriciel) livre vite la valeur BI ; {{secret:Inmon}} (*top-down*, EDW central 3FN) privilégie l'intégration amont.",
+          "Le {{secret:bus matriciel}} recense les {{secret:dimensions conformes}} (`dim_date`, `dim_produit`, `dim_client`) partagées entre processus (*drill-across*).",
+          "3 faits Kimball : {{secret:transactionnelle}} (événement), {{secret:instantané périodique}} (photo stock/solde, **semi-additive**) et {{secret:instantané cumulatif}} (cycle de vie multi-dates).",
+          "Isoler les requêtes analytiques hors de la base OLTP de production (réplica + DWH)."
+        ],
+        "rules_to_remember": [
+          "Une mesure {{secret:semi-additive}} (stock, solde) se somme sur les entités à date fixe, **pas** à travers le temps.",
+          "En *drill-across*, toujours **agréger** chaque table de faits séparément *avant* de les joindre sur la dimension conforme."
+        ],
+        "method_steps": [
+          "1. Lister les processus métier prioritaires et tracer le bus matriciel.",
+          "2. Choisir pour chacun le type de fait (transaction / périodique / cumulatif) et son grain exact.",
+          "3. Construire les dimensions conformes partagées avant d'alimenter les faits."
+        ],
+        "summary_table": {
+          "headers": [
+            "Type de fait",
+            "Mise à jour après insertion ?",
+            "Additivité typique"
+          ],
+          "rows": [
+            [
+              "Transactionnelle",
+              "{{secret:Non (*append-only*)}}",
+              "Additive (`ca_ht`, `qte`)"
+            ],
+            [
+              "Instantané périodique",
+              "{{secret:Non (1 cliché figé / période)}}",
+              "Semi-additive (`stock`, `solde`)"
+            ],
+            [
+              "Instantané cumulatif",
+              "{{secret:Oui (au passage de chaque jalon)}}",
+              "Délais (moyenne / médiane / `P95`)"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Instantané périodique (photo à date fixe : *fin de chaque jour*) ≠ instantané cumulatif (1 ligne par dossier mise à jour jusqu'à clôture).",
+          "Kimball sans dimensions conformes (silos incohérents) ≠ vrai bus matriciel."
+        ],
+        "professional_expectations": "Concevoir le bus matriciel d'un SI et sélectionner sans hésitation le type de table de faits adapté à chaque processus."
+      },
+      "memo": {
+        "title": "Mémento Architecture DWH — OLAP & Kimball",
+        "usage_note": "Référence rapide avant modélisation.",
+        "formulas_or_rules": [
+          "I/O colonnaire approx. = Taille_table × (Nb_colonnes_lues / Nb_colonnes_totales)",
+          "Volumétrie periodic snapshot = Nb_entités × Nb_périodes",
+          "4 étapes Kimball : [1] Processus → [2] Grain → [3] Dimensions → [4] Faits"
+        ],
+        "procedures_checklists": [
+          "Revue conception DWH : [1] Base analytique isolée de l'OLTP ? → [2] Bus matriciel partagé ? → [3] Grain écrit en 1 phrase par fait ? → [4] Mesures semi-additives signalées ?"
+        ],
+        "thresholds_deadlines": [
+          "Sur PostgreSQL (moteur orienté *lignes*), on peut très bien héberger un DWH jusqu'à quelques centaines de Go grâce au partitionnement et aux bons index (au-delà ou pour la compression colonnaire, voir DuckDB, ClickHouse, BigQuery, Snowflake)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Question métier",
+            "Fait à modéliser"
+          ],
+          "rows": [
+            [
+              "« Quel était notre stock chaque dimanche soir ? »",
+              "Instantané périodique"
+            ],
+            [
+              "« Combien d'heures s'écoulent entre paiement et expédition ? »",
+              "Instantané cumulatif"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de5-c01-guided",
+          "title": "Exercice guidé — Choisir le grain et le fait pour le SAV",
+          "enonce": "Karim veut suivre deux choses : (1) le nombre de tickets ouverts chaque jour et le temps médian entre `ouverture`, `1re réponse` et `résolution` ; (2) le volume exact de tickets encore *en cours (backlog)* à 18h00 chaque soir. Quel type de table de faits recommandez-vous pour (1) et pour (2) ?",
+          "hints": [
+            "Indice 1 : (1) est un cycle de vie borné ; (2) est une photo quotidienne semi-additive."
+          ],
+          "expected_method": "Type de fait + grain exact + FK de dates.",
+          "detailed_correction": "(1) **Instantané cumulatif** (`1 ligne par ticket`, FK `date_ouv_key`, `date_rep_key`, `date_clot_key`, mesures `delai_rep_min`, `delai_clot_h`).\n(2) **Instantané périodique quotidien** (`1 ligne par (date, equipe, priorite)`, mesure semi-additive `nb_tickets_ouverts_18h`)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de5-c01-auto",
+          "title": "Exercice autonome — Pourquoi éviter la jointure directe Ventes ↔ Objectifs mensuels ?",
+          "enonce": "`fait_ventes` est au grain `(ligne de commande)` et `fait_budget` est au grain `(mois, categorie)`. Que se passe-t-il si vous les joignez directement sur `(mois, categorie)` ? Quelle requête correcte écrire ?",
+          "detailed_correction": "Le budget mensuel se trouve **répété sur chaque ligne de vente** (multiplication massive du budget). **Solution (*drill-across*) :** agréger `fait_ventes` par `(mois, categorie)` dans une CTE `v`, agréger `fait_budget` par `(mois, categorie)` dans une CTE `b`, puis faire `FULL OUTER JOIN` entre `v` et `b`."
+        },
+        "off_app_tp": {
+          "slug": "tp-de5-c01-bus-matriciel",
+          "title": "TP Hors-Appli — Compléter le bus matriciel 6 processus d'un e-commerce",
+          "tools_required": [
+            "Markdown / Notion / Excel"
+          ],
+          "dataset_filename": "bus_matriciel_novashop.md",
+          "business_brief": "Étendez le bus matriciel NovaShop aux processus *Retours produits* et *Dépenses marketing quotidiennes* en précisant type de fait, grain en une phrase, mesures (additives / semi-additives) et dimensions conformes.",
+          "deliverables": [
+            "1. Un fichier `docs/bus_matriciel.md` validé sans ambiguïté de grain."
+          ],
+          "audit_checklist": [
+            "Chaque mesure est étiquetée `additive`, `semi-additive` ou `non-additive`."
+          ],
+          "solution_code": "| Retours produits | Transactionnelle | 1 ligne par article retourné | qte_retour (add), montant_avoir (add) |\n| Pub quotidienne  | Instantané pér.  | 1 ligne par (jour, canal, campagne) | spend_ht (add), clics (add), cpc (non-add) |",
+          "storytelling_restitution": "Ce bus matriciel devient la feuille de route d'urbanisation permettant à plusieurs Data Engineers de développer des *marts* en parallèle sans casser la cohérence globale."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-dwh-sql-prod-c02",
+      "code": "Chapitre 2",
+      "title": "Dimensions avancées : clés de substitution, `SCD` (Types 0, 1, 2, 3, 6) & dimensions spéciales",
+      "order": 2,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-12",
+      "source_reference": "The Data Warehouse Toolkit (3e éd., Ralph Kimball & Margy Ross — chap. 5 : Slowly Changing Dimensions), documentation PostgreSQL 16 (`MERGE`, `GENERATED ALWAYS AS IDENTITY`).",
+      "introduction": {
+        "position_dans_module": "Module Data Warehouse & SQL Prod / Chapitre 2 — Une cliente habitait à Lyon en 2025 puis déménage à Paris en mars 2026 : ses commandes de 2025 doivent-elles rester attribuées à Lyon ou basculer à Paris ? Les **Slowly Changing Dimensions (`SCD`)** répondent proprement à cette exigence métier centrale.",
+        "objectives": [
+          "Justifier l'usage systématique de **clés de substitution (*surrogate keys*)** distinctes des clés métier (*natural/business keys*).",
+          "Choisir et comparer les **SCD Types 0, 1, 2, 3 et 6** selon le besoin d'historisation.",
+          "Écrire en SQL PostgreSQL la logique complète d'un chargement **`SCD Type 2`** (`valid_from`, `valid_to`, `is_current`, `row_hash`).",
+          "Gérer les **dimensions spéciales** : dégénérée, *junk*, multi-rôles et membres retardataires (*late-arriving dimensions* / ligne inconnue `-1`)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Schéma en étoile et dimensions conformes."
+        ],
+        "utilite_pratique_et_metier": "Sans `SCD Type 2`, dès qu'un commercial change de région ou qu'un client passe de `B2C` à `B2B`, tout l'historique des 3 années précédentes se réécrit silencieusement — rendant les comparaisons YoY impossibles à expliquer à la DAF.",
+        "plan": [
+          "1. Clés de substitution (*surrogate keys*) et comparatif `SCD` Types 0 / 1 / 2 / 3 / 6",
+          "2. Implémenter un `SCD Type 2` propre et idempotent en SQL PostgreSQL",
+          "3. Dimensions spéciales : dégénérée, *junk*, multi-rôles & *late-arriving* (`key = -1`)"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "cles-substitution-surrogate",
+          "term": "Clé de substitution (*Surrogate Key*) vs clé métier",
+          "en": "Surrogate Key vs Natural / Business Key",
+          "simple_definition": "La **clé métier** vient de l'ERP (ex. `CLI-0042`) ; la **clé de substitution (`SK`)** est un identifiant technique neutre créé par le DWH (`1, 2, 3…` ou un hash) qui permet de stocker **plusieurs versions historiques** d'un même client.",
+          "technical_definition": "Une clé de substitution (`client_sk BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` ou hash déterministe `MD5/SHA256` dans dbt/Data Vault) apporte 4 avantages : (1) **indispensable au `SCD Type 2`** (où `CLI-0042` apparaît sur plusieurs lignes !), (2) protège le DWH si l'ERP change ou réutilise d'anciens identifiants, (3) unifie plusieurs sources (ex. `CRM_42` et `ERP_42`), (4) jointures entières compactes et rapides.",
+          "example": "Dans `dim_client` : `(client_sk=101, client_id='CLI-42', ville='Lyon', is_current=false)` et `(client_sk=589, client_id='CLI-42', ville='Paris', is_current=true)`.",
+          "confusion_a_eviter": "Supprimer la clé métier `client_id` de `dim_client` : il faut la conserver comme colonne attribut pour assurer les jointures d'ingestion et les `COUNT(DISTINCT client_id)` (sinon un client qui déménage serait compté comme **2** clients !)."
+        },
+        {
+          "slug": "scd-types-historisation",
+          "term": "Dimensions à évolution lente (`SCD` Types 0, 1, 2, 3, 6)",
+          "en": "Slowly Changing Dimensions (SCD)",
+          "simple_definition": "Stratégies Kimball pour gérer les changements d'attributs dans une dimension : **Type 1 = écraser** (pas d'historique), **Type 2 = ajouter une nouvelle ligne versionnée** (historique complet, le standard analytics).",
+          "technical_definition": "**Type 0 (Fixe) :** jamais modifié (ex. date de naissance légale, date 1re commande). **Type 1 (Écrasement) :** `UPDATE` direct, idéal pour corriger une faute d'orthographe (`Prais → Paris`). **Type 2 (Historique complet en lignes) :** clôture l'ancienne ligne (`valid_to = today`, `is_current = false`) et insère une nouvelle ligne (`valid_from = today`, `valid_to = '9999-12-31'`, `is_current = true`). **Type 3 (Ancienne colonne) :** garde uniquement la valeur précédente (`ville_actuelle`, `ville_precedente`). **Type 6 (1+2+3 hybride) :** lignes versionnées Type 2 portant *aussi* une colonne `segment_actuel` écrasée en Type 1.",
+          "example": "`1 000` clients initiaux + `200` déménagements + `50` changements de segment en **SCD Type 2** produisent **`1 250` lignes** au total (`1 000` lignes actives `is_current = true` et `250` lignes historisées = `20,0 %`).",
+          "confusion_a_eviter": "Sur une `dim_client` `SCD Type 2`, ne jamais joindre `fait_ventes` sur `client_id` sans filtrer `is_current = true` (ou `order_date BETWEEN valid_from AND valid_to`) → fan-trap immédiat qui duplique le CA !"
+        },
+        {
+          "slug": "dimensions-speciales-kimball",
+          "term": "Dimensions dégénérée, *junk* et multi-rôles",
+          "en": "Degenerate, Junk & Role-Playing Dimensions",
+          "simple_definition": "**Dégénérée** = un numéro gardé directement dans la table de faits sans table dimension (ex. `numero_commande`) ; ***junk*** = une petite table regroupant 4–5 drapeaux Oui/Non épars ; **multi-rôles** = une même dimension référencée plusieurs fois (`dim_date`).",
+          "technical_definition": "**Dégénérée (*DD*) :** identifiant transactionnel (`numero_facture`, `numero_commande`) sans autre attribut descriptif : créer une table `dim_commande` d'1 colonne de 10 M de lignes serait contre-productif. **Fourre-tout (*Junk Dimension*) :** combine en une seule petite table les combinaisons d'indicateurs booléens/faible cardinalité (`est_cadeau × mode_paiement × retrait_magasin` → `2 × 4 × 2 = 16` lignes) pour éviter d'encombrer la table de faits de 5 colonnes texte. **Multi-rôles :** ex. `date_cmd_key`, `date_exp_key` pointant toutes deux vers `dim_date`.",
+          "example": "Garder `numero_commande` en dimension dégénérée dans `fait_ventes` permet un `COUNT(DISTINCT numero_commande)` immédiat sans jointure.",
+          "confusion_a_eviter": "Confondre une *junk dimension* (regroupement propre et voulu de petits flags) avec une mauvaise table poubelle mal modélisée."
+        },
+        {
+          "slug": "late-arriving-dimensions",
+          "term": "Membre inconnu (`SK = -1`) & *late-arriving dimensions*",
+          "en": "Unknown Member (`-1`) & Late-Arriving Dimensions",
+          "simple_definition": "Si une vente arrive avant que sa fiche produit ne soit créée dans l'ERP (*dimension retardataire*), on ne jette **pas** la vente : on la relie temporairement à une ligne spéciale **`produit_sk = -1` (« Inconnu / En attente »)** puis on la réconcilie plus tard.",
+          "technical_definition": "Garantit l'intégrité référentielle et la conservation exacte du CA même en `INNER JOIN` (zéro `NULL` dans les clés étrangères de `fait_*`). On pré-insère conventionnellement des lignes sentinelles dans chaque dimension : `-1` = *Inconnu*, `-2` = *Non applicable*. Variante **inferred member** : créer une fiche squelette (`sku='NEW-99'`, `nom='À compléter'`) qui sera enrichie en Type 1 dès l'arrivée de l'export catalogue.",
+          "example": "La ligne `(-1, 'UNKNOWN', 'Non renseigné', 'Non renseigné')` évite de perdre `12 k€` de commandes lorsque des BI analysts utilisent `INNER JOIN`.",
+          "confusion_a_eviter": "Laisser silencieusement des `NULL` dans les FK d'une table de faits ou supprimer la commande retardataire (fausse le CA comptable du jour)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dwh-sql-prod-c02",
+        "title": "Quiz technique — Clés SK & SCD Type 2",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de5-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Volumétrie d'une table SCD Type 2",
+            "prompt": "Une table `dim_client` (`SCD Type 2`) contient **`1 000` clients** au 1er janvier. Durant l'année, **`200`** déménagent une fois et **`50`** changent une fois de segment (aucun nouveau client). Combien de **lignes au total** contient `dim_client` au 31 décembre ?",
+            "formula_config": {
+              "formula": "1000 + 200 + 50",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 1250,
+            "explanation_correct": "Chaque modification historisée en `SCD Type 2` conserve l'ancienne ligne clôturée et ajoute 1 nouvelle ligne → `1 000 + 250 = 1 250` lignes (`1 000` actives + `250` historiques)."
+          },
+          {
+            "slug": "q-de5-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Part de lignes historiques en SCD Type 2",
+            "prompt": "Sur ces **`1 250` lignes** (`1 000` avec `is_current = TRUE` et `250` avec `is_current = FALSE`), quel **pourcentage** correspond aux lignes historiques clôturées ?",
+            "formula_config": {
+              "formula": "250 / 1250 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 20.0,
+            "explanation_correct": "`250 / 1 250 × 100 = 20,0 %`."
+          },
+          {
+            "slug": "q-de5-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Compter les clients uniques dans une SCD Type 2",
+            "prompt": "Sur la `dim_client` `SCD Type 2` précédente (`1 250` lignes pour `1 000` clients réels), quelle requête renvoie **`1 000`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`SELECT COUNT(DISTINCT client_id) FROM dim_client` *(ou `COUNT(*) WHERE is_current = TRUE`)*"
+              },
+              {
+                "key": "B",
+                "label": "`SELECT COUNT(*) FROM dim_client`"
+              },
+              {
+                "key": "C",
+                "label": "`SELECT COUNT(DISTINCT client_sk) FROM dim_client`"
+              },
+              {
+                "key": "D",
+                "label": "`SELECT MAX(client_sk) FROM dim_client`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque version possède son propre `client_sk` (donc `COUNT(DISTINCT client_sk) = 1 250`), mais partage la même clé métier `client_id` (et 1 seule ligne a `is_current = TRUE`).",
+            "distractor_explanations": {
+              "B": "Renvoie `1 250` (compte les anciennes versions).",
+              "C": "Renvoie `1 250` (clé primaire unique par version).",
+              "D": "Renvoie le dernier numéro généré, pas le nombre de clients."
+            }
+          },
+          {
+            "slug": "q-de5-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choisir SCD Type 1 vs Type 2",
+            "prompt": "Un opérateur corrige une simple faute de frappe sur le nom d'une ville (`'Marseile'` → `'Marseille'`). Quel type `SCD` est le plus approprié pour cet attribut ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`SCD Type 1`** (écrasement direct : personne ne veut conserver la faute d'orthographe dans l'historique)"
+              },
+              {
+                "key": "B",
+                "label": "`SCD Type 2` (créer une version dédiée pour garder `'Marseile'`)"
+              },
+              {
+                "key": "C",
+                "label": "`SCD Type 0` (interdire à jamais la correction)"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer le client et toutes ses commandes"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Dans une *même* table dimension, on peut parfaitement panacher : `nom` / fautes en **Type 1**, `ville` (déménagement) / `segment` en **Type 2**, et `date_naissance` en **Type 0** !",
+            "distractor_explanations": {
+              "B": "Pollue inutilement les regroupements géographiques avec un faux nom de ville.",
+              "C": "Laisse la faute indéfiniment.",
+              "D": "Détruit l'historique financier."
+            }
+          },
+          {
+            "slug": "q-de5-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle de row_hash dans un chargement SCD Type 2",
+            "prompt": "Lors de la mise à jour nocturne d'une `dim_client` comptant 25 attributs suivis en `SCD Type 2`, pourquoi compare-t-on souvent un **`row_hash`** (ex. `MD5` / `SHA256` des 25 colonnes concaténées) plutôt que 25 clauses `OR a.col IS DISTINCT FROM b.col` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour **simplifier et standardiser** la détection de changement sur 25 colonnes en **1 seule comparaison** (en veillant à gérer les `NULL` via `COALESCE` et un séparateur unique ex. `'|'`)"
+              },
+              {
+                "key": "B",
+                "label": "Pour supprimer l'index de la clé métier"
+              },
+              {
+                "key": "C",
+                "label": "Pour chiffrer irréversiblement les prix"
+              },
+              {
+                "key": "D",
+                "label": "Parce que SQL interdit plus de 3 conditions `OR`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Attention au piège de concaténation sans séparateur : `'AB' || 'C'` égale `'A' || 'BC'` → toujours insérer un délimiteur et `COALESCE(col::text, '__NULL__')` !",
+            "distractor_explanations": {
+              "B": "L'index sur `(client_id) WHERE is_current = TRUE` reste très utile.",
+              "C": "C'est un hash de détection de *diff*, pas du chiffrement.",
+              "D": "SQL autorise autant de `OR` que voulu, c'est juste verbeux et source d'oubli."
+            }
+          },
+          {
+            "slug": "q-de5-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Identifier une dimension dégénérée",
+            "prompt": "Dans `fait_ventes(vente_sk, date_key, client_sk, produit_sk, numero_facture, qte, ca_ht)`, comment qualifie-t-on la colonne **`numero_facture`** (sans table `dim_facture` associée) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une **dimension dégénérée** (*degenerate dimension*)"
+              },
+              {
+                "key": "B",
+                "label": "Une mesure additive"
+              },
+              {
+                "key": "C",
+                "label": "Un *SCD Type 6*"
+              },
+              {
+                "key": "D",
+                "label": "Une table *junk*"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Elle conserve la traçabilité directe vers la pièce ERP et permet le regroupement / comptage distinct sans jointure coûteuse.",
+            "distractor_explanations": {
+              "B": "On ne somme jamais des numéros de facture.",
+              "C": "Pas d'historisation de dimension ici.",
+              "D": "Une *junk dimension* est une table séparée combinant des petits indicateurs."
+            }
+          },
+          {
+            "slug": "q-de5-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Traitement d'une late-arriving dimension",
+            "prompt": "À 02h00, une commande payée arrive pour un `sku = 'NEW-777'` qui n'apparaîtra dans l'export catalogue qu'à 06h00. Quelle pratique Kimball préserve le CA total du jour ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Lier la commande à la ligne sentinelle **`produit_sk = -1` (« Inconnu »)** (ou créer un *inferred member* squelette), puis mettre à jour dès l'arrivée du catalogue"
+              },
+              {
+                "key": "B",
+                "label": "Supprimer définitivement la commande payée"
+              },
+              {
+                "key": "C",
+                "label": "L'attribuer au hasard au premier SKU du catalogue"
+              },
+              {
+                "key": "D",
+                "label": "Bloquer le site e-commerce jusqu'à 06h00"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Aucune donnée financière n'est perdue et l'intégrité référentielle `NOT NULL` reste respectée.",
+            "distractor_explanations": {
+              "B": "Fausse le CA comptable.",
+              "C": "Corrompt silencieusement les ventes par produit.",
+              "D": "Totalement disproportionné."
+            }
+          },
+          {
+            "slug": "q-de5-c02-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Contrainte d'unicité partielle pour SCD Type 2",
+            "prompt": "Vrai ou Faux : Sous PostgreSQL, créer un **index unique partiel** `CREATE UNIQUE INDEX uq_dim_client_current ON dim_client (client_id) WHERE is_current = TRUE;` empêche physiquement le bug de deux versions simultanément actives pour un même client.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est un garde-fou PostgreSQL élégant, léger et natif pour verrouiller l'invariant `1 seule ligne active par clé métier`.",
+            "distractor_explanations": {
+              "faux": "Les index uniques partiels sont natifs et très utilisés en `SCD Type 2` sous PostgreSQL."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Clés de substitution (`SK`) & panorama des `SCD` (0 / 1 / 2 / 3 / 6)",
+            "level": "Essentiel — Historisation",
+            "explanation": "L'association **{{terme:cles-substitution-surrogate|clé de substitution (`client_sk`) + clé métier (`client_id`)}}** rend possibles les différentes stratégies **{{terme:scd-types-historisation|`SCD` (*Slowly Changing Dimensions*)}}** :",
+            "table": {
+              "title": "Arbitrage des types SCD Kimball",
+              "headers": [
+                "Type SCD",
+                "Mécanisme",
+                "Historique conservé",
+                "Cas d'usage typique"
+              ],
+              "rows": [
+                [
+                  "**Type 0**",
+                  "Aucune mise à jour",
+                  "Valeur d'origine seule",
+                  "Date de 1re commande, date de naissance"
+                ],
+                [
+                  "**Type 1**",
+                  "Écrasement (`UPDATE`)",
+                  "Aucun (vérité actuelle)",
+                  "Correction de faute de frappe, libellé normalisé"
+                ],
+                [
+                  "**Type 2**",
+                  "**Nouvelle ligne versionnée**",
+                  "**Complet** (dates validité)",
+                  "Ville, segment `B2B/B2C`, commercial affecté, prix"
+                ],
+                [
+                  "**Type 3**",
+                  "Nouvelle colonne `prev_*`",
+                  "1 version précédente",
+                  "Comparaison avant/après réorganisation territoriale"
+                ],
+                [
+                  "**Type 6**",
+                  "Hybride `1 + 2 + 3`",
+                  "Complet + valeur actuelle",
+                  "Reporter le CA 2025 *selon la région 2025 OU 2026*"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Implémenter un `SCD Type 2` idempotent en PostgreSQL",
+            "level": "Production — Patron SQL",
+            "explanation": "Dans une **transaction unique** (`BEGIN ... COMMIT`), le chargement nocturne `SCD Type 2` suit deux étapes : (1) **clôturer** les lignes actives dont `row_hash` a changé, (2) **insérer** les nouveaux clients *et* les nouvelles versions des clients modifiés. *(Dans le module suivant, `dbt snapshots` automatise exactement ce patron !)*",
+            "code_block": {
+              "language": "sql",
+              "caption": "Patron SQL PostgreSQL 16 — Chargement SCD Type 2 transactionnel (avec row_hash)",
+              "code": "-- Invariant garanti par le moteur : 1 seule version active par client\nCREATE UNIQUE INDEX IF NOT EXISTS uq_dim_client_current\n    ON dwh.dim_client (client_id) WHERE is_current = TRUE;\n\nBEGIN;\n\n-- 1. Clôturer les versions actives dont au moins un attribut suivi a changé\nUPDATE dwh.dim_client AS d\nSET    valid_to   = CURRENT_DATE,\n       is_current = FALSE\nFROM   stg.clients AS s\nWHERE  d.client_id  = s.client_id\n  AND  d.is_current = TRUE\n  AND  d.row_hash  <> s.row_hash;\n\n-- 2. Insérer les nouveaux clients + les nouvelles versions des clients clôturés\nINSERT INTO dwh.dim_client (client_id, ville, segment, row_hash, valid_from, valid_to, is_current)\nSELECT s.client_id, s.ville, s.segment, s.row_hash, CURRENT_DATE, DATE '9999-12-31', TRUE\nFROM   stg.clients AS s\nLEFT JOIN dwh.dim_client AS d\n       ON d.client_id = s.client_id AND d.is_current = TRUE\nWHERE  d.client_id IS NULL;\n\nCOMMIT;"
+            },
+            "pitfalls": [
+              "Relancer cette transaction une 2e fois le même jour avec les mêmes données ne modifie **0 ligne** : le script est **idempotent** ! *(Si un client peut changer 2 fois le même jour, utiliser `TIMESTAMPTZ` au lieu de `DATE`.)*"
+            ],
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Dimensions spéciales & gestion des membres retardataires (`-1`)",
+            "level": "Modélisation — Cas terrain",
+            "explanation": "Complétez votre boîte à outils avec les **{{terme:dimensions-speciales-kimball|dimensions dégénérées (`numero_facture`), *junk* (regroupement de drapeaux booléens) et multi-rôles (`dim_date`)}}**, ainsi que le traitement des **{{terme:late-arriving-dimensions|membres retardataires (`SK = -1` « Inconnu » / *inferred member*)}}** : vérifiez régulièrement la part de CA pointant vers `SK = -1` via une alerte qualité (si elle dépasse ex. `0,5 %`, enquêter sur le flux de dimension en retard).",
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c01"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Séparer {{secret:clé de substitution (`client_sk`)}} (technique, unique par version) et {{secret:clé métier (`client_id`)}} (conservée pour l'ingestion et les `COUNT(DISTINCT)`).",
+          "{{secret:`SCD Type 1`}} écrase (correction faute) ; {{secret:`SCD Type 2`}} conserve l'historique complet via `valid_from`, `valid_to`, `is_current` et `row_hash`.",
+          "Sur une `SCD Type 2`, poser un {{secret:index unique partiel}} (`WHERE is_current = TRUE`) et exécuter clôture + insertion dans **une seule transaction**.",
+          "Dimensions spéciales : {{secret:dégénérée}} (`numero_facture` dans le fait), {{secret:*junk*}} (petits drapeaux regroupés), {{secret:multi-rôles}} (`dim_date`).",
+          "Pré-insérer un {{secret:membre inconnu (`SK = -1`)}} pour absorber les *late-arriving dimensions* sans perdre de CA."
+        ],
+        "rules_to_remember": [
+          "Lors du calcul de `row_hash`, inclure `COALESCE(col::text, '__NULL__')` et un **délimiteur explicite** (`'|'`).",
+          "En jointure historique `fait_ventes → dim_client`, utiliser `fait.client_sk = dim.client_sk` (ou la fenêtre semi-ouverte `order_date >= valid_from AND order_date < valid_to`)."
+        ],
+        "method_steps": [
+          "1. Classer chaque attribut d'une dimension en Type 0, 1 ou 2 avec le métier.",
+          "2. Créer la table avec `SK` technique, métadonnées `SCD2`, ligne sentinelle `-1` et index unique partiel.",
+          "3. Charger via transaction `UPDATE` (clôture) + `INSERT` (nouveaux/modifiés) basée sur `row_hash`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Pattern",
+            "Rôle exact"
+          ],
+          "rows": [
+            [
+              "`client_sk`",
+              "{{secret:Clé primaire technique unique par version}}"
+            ],
+            [
+              "`is_current = TRUE`",
+              "{{secret:Filtre rapide de la photo actuelle (1 ligne / `client_id`)}}"
+            ],
+            [
+              "`SK = -1`",
+              "{{secret:Ligne sentinelle « Inconnu » (*late-arriving*)}}"
+            ],
+            [
+              "`numero_commande` dans fait",
+              "{{secret:Dimension dégénérée (évite jointure inutile)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`COUNT(*)` sur `dim_client` `SCD2` (compte les versions) ≠ `COUNT(DISTINCT client_id)` (compte les clients).",
+          "`BETWEEN valid_from AND valid_to` inclusif (risque de double match le jour exact du changement si `valid_to = valid_from_suivant` !) ≠ intervalle semi-ouvert `>= valid_from AND < valid_to`."
+        ],
+        "professional_expectations": "Implémenter et tester un `SCD Type 2` idempotent en SQL (ou via `dbt snapshots`) sans jamais introduire de doublon d'état actif."
+      },
+      "memo": {
+        "title": "Mémento Dimensions — SK & SCD Type 2",
+        "usage_note": "Référence PostgreSQL (attention aux intervalles semi-ouverts).",
+        "formulas_or_rules": [
+          "Jointure historique sûre : f.order_date >= d.valid_from AND f.order_date < d.valid_to",
+          "Row hash sûr : md5(concat_ws('|', coalesce(ville, '__NULL__'), coalesce(segment, '__NULL__')))",
+          "Date fin ouverte conventionnelle : DATE '9999-12-31' (évite gérer NULL dans les comparaisons)"
+        ],
+        "procedures_checklists": [
+          "Tests qualité sur toute `SCD Type 2` : [1] 0 doublon sur `client_sk` → [2] Max 1 ligne `is_current = TRUE` par `client_id` → [3] 0 chevauchement d'intervalles `[valid_from, valid_to[` → [4] Ligne sentinelle `-1` présente."
+        ],
+        "thresholds_deadlines": [
+          "Sur les plages de validité, préférez toujours l'intervalle **semi-ouvert `[valid_from, valid_to[`**, qui élimine tout risque de double correspondance à minuit lors d'une bascule."
+        ],
+        "decision_table": {
+          "headers": [
+            "Question métier sur un changement",
+            "Type SCD"
+          ],
+          "rows": [
+            [
+              "« Corrige partout, oublie l'ancienne valeur »",
+              "**Type 1**"
+            ],
+            [
+              "« Garde la photo exacte telle qu'elle était le jour de la vente »",
+              "**Type 2**"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de5-c02-guided",
+          "title": "Exercice guidé — Détecter le piège `BETWEEN` sur un `SCD Type 2`",
+          "enonce": "Client `C1` a deux lignes : `v1 [2025-01-01, 2026-03-10]` (Lyon) et `v2 [2026-03-10, 9999-12-31]` (Paris). Une commande est passée le **`2026-03-10`**. Que se passe-t-il si vous joignez avec `order_date BETWEEN valid_from AND valid_to` ?",
+          "hints": [
+            "Indice 1 : `BETWEEN` inclut les **deux** bornes (`>=` et `<=`)."
+          ],
+          "expected_method": "Identifier la double correspondance → corriger en intervalle semi-ouvert.",
+          "detailed_correction": "La commande du `2026-03-10` matche **à la fois `v1` et `v2`** (CA doublé !). **Correction :** `f.order_date >= d.valid_from AND f.order_date < d.valid_to` → la commande est rattachée **uniquement à `v2`** (Paris)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de5-c02-auto",
+          "title": "Exercice autonome — Dimensionner une *junk dimension*",
+          "enonce": "Une table de faits contient 4 colonnes drapeaux : `est_cadeau` (2 valeurs), `est_premiere_cmd` (2 valeurs), `mode_paiement` (5 valeurs), `canal_livraison` (3 valeurs). Combien de lignes au maximum contient la *junk dimension* regroupant toutes leurs combinaisons ?",
+          "detailed_correction": "`2 × 2 × 5 × 3 =` **60 lignes** maximum (minuscule, remplace 4 colonnes redondantes par **1 seul entier `flags_sk`** dans une table de millions de ventes !)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de5-c02-scd2-postgres",
+          "title": "TP Hors-Appli — Tester un chargement `SCD Type 2` sur 3 journées simulées",
+          "tools_required": [
+            "PostgreSQL 16 (Docker Compose) + `psql` / DBeaver"
+          ],
+          "dataset_filename": "scd2_dim_client.sql",
+          "business_brief": "Créez `dwh.dim_client` (avec `row_hash`, index unique partiel et ligne `-1`), chargez 3 clients à J1, faites déménager `C1` à J2, rejouez J2 tel quel (test d'idempotence), puis vérifiez que `C1` a 2 lignes (1 seule `is_current = TRUE`) et que la re-exécution J2 n'a rien dupliqué.",
+          "deliverables": [
+            "1. Script SQL rejouable `sql/scd2_dim_client.sql` avec requêtes de vérification finale."
+          ],
+          "audit_checklist": [
+            "Aucun client n'a 2 lignes avec `is_current = TRUE`."
+          ],
+          "solution_code": "SELECT client_id, COUNT(*) AS nb_actifs\nFROM dwh.dim_client WHERE is_current = TRUE\nGROUP BY client_id HAVING COUNT(*) > 1;  -- Doit retourner 0 ligne !",
+          "storytelling_restitution": "Savoir écrire ce patron SQL de mémoire (et comprendre ses gardes-fous) est l'un des marqueurs les plus appréciés en entretien technique Data Engineer."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-dwh-sql-prod-c03",
+      "code": "Chapitre 3",
+      "title": "Introduction à Data Vault 2.0 : *Hubs*, *Links*, *Satellites*, *hash keys* et articulation *Data Marts*",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Building a Scalable Data Warehouse with Data Vault 2.0 (Daniel Linstedt & Michael Olschimke, Morgan Kaufmann, 2015).",
+      "introduction": {
+        "position_dans_module": "Module Data Warehouse & SQL Prod / Chapitre 3 — Dans les grandes entreprises réglementées (banque, assurance, retail multi-filiales) intégrant 15 sources changeantes, maintenir directement un modèle Kimball ou Inmon peut devenir fragile. Découvrir **Data Vault 2.0**, un modèle d'entrepôt conçu pour l'auditabilité, le chargement parallèle et l'évolutivité.",
+        "objectives": [
+          "Expliquer quand **Data Vault 2.0** est pertinent (et quand il constitue une sur-ingénierie face à un Kimball direct).",
+          "Distinguer les 3 entités de base : **Hub** (clé métier unique), **Link** (relation entre Hubs) et **Satellite** (attributs descriptifs historisés).",
+          "Comprendre le rôle des **hash keys** (`MD5`/`SHA256`), `load_date` et `record_source` pour charger massivement en parallèle.",
+          "Différencier **Raw Vault**, **Business Vault** et la couche présentation **Information Marts (Kimball)** (tables `PIT` et `Bridge`)."
+        ],
+        "prerequisites": [
+          "Chapitres 1 et 2 : Kimball, Inmon, clés de substitution et `SCD Type 2`."
+        ],
+        "utilite_pratique_et_metier": "Même si vous ne construisez pas un Data Vault dès votre premier poste, vous le rencontrerez très fréquemment dans les grands groupes français (banques, énergie, grande distribution) et dans les discussions d'architecture Data.",
+        "plan": [
+          "1. Philosophie Data Vault 2.0 et les 3 briques (*Hub*, *Link*, *Satellite*)",
+          "2. *Hash keys*, `load_date`, `record_source` & DDL SQL minimaliste",
+          "3. Raw Vault → Business Vault (`PIT`/`Bridge`) → Marts Kimball (et quand l'éviter)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "data-vault-hubs-links-satellites",
+          "term": "Les 3 entités Data Vault : *Hub*, *Link*, *Satellite*",
+          "en": "Hubs, Links & Satellites (Data Vault 2.0)",
+          "simple_definition": "Data Vault sépare strictement **l'identité** (*Hub* = liste des clés métier), **les liens** (*Link* = relations `N:N` entre clés) et **le contexte qui change dans le temps** (*Satellite* = attributs historisés en *insert-only*).",
+          "technical_definition": "**Hub (`hub_*`) :** stocke la liste unique des clés métier d'un concept central (`hub_customer`, `hub_order`, `hub_product`) — **aucun attribut descriptif**. **Link (`link_*`) :** relie 2+ Hubs (toujours modélisé en `N:N` afin qu'un changement de cardinalité `1:N → N:N` ne casse jamais le schéma !). **Satellite (`sat_*`) :** accroché à *un seul* Hub ou Link, contient les attributs descriptifs historisés en **ajout pur (*insert-only*)** (1 satellite par source ou par fréquence de changement, ex. `sat_customer_crm` et `sat_customer_erp`).",
+          "example": "Pour modéliser `3` concepts métier (`3` Hubs), `2` relations (`2` Links) et `1` Satellite par Hub (`3` Satellites), le Raw Vault comporte **`3 + 2 + 3 = 8` tables**.",
+          "confusion_a_eviter": "Ne jamais brancher directement Power BI sur un Raw Vault : la multiplication des jointures rendrait les visuels lents et confus — on expose toujours des **vues / Data Marts Kimball** par-dessus."
+        },
+        {
+          "slug": "hash-keys-load-date-dv2",
+          "term": "*Hash keys*, `load_date` & `record_source`",
+          "en": "Hash Keys & DV2 Metadata Columns",
+          "simple_definition": "Dans Data Vault 2.0, on remplace les compteurs `1, 2, 3…` (qui obligent à attendre que le Hub soit chargé avant le Link) par des **hashs déterministes** de la clé métier : ainsi Hubs, Links et Satellites se chargent **tous en parallèle**.",
+          "technical_definition": "Tout objet DV2 porte des métadonnées d'audit systématiques : **`hk_*`** (*hash key*, ex. `SHA256(UPPER(TRIM(business_key)))`), **`load_date`** (horodatage UTC d'arrivée dans le Vault), **`record_source`** (système d'origine exact, ex. `'ERP_SAP'`, `'CRM_HUBSPOT'`), et sur les Satellites un **`hashdiff`** (hash des attributs descriptifs pour ne rien insérer si rien n'a changé).",
+          "example": "Que le flux `CRM` et le flux `ERP` traitent `'CLI-42'` simultanément, les deux calculent indépendamment **exactement la même `hk_customer`** sans verrou de séquence.",
+          "confusion_a_eviter": "Oublier de normaliser (`UPPER(TRIM(...))`) la clé métier *avant* de la hacher : `'cli-42'` et `'CLI-42 '` produiraient deux *hash keys* totalement différentes !"
+        },
+        {
+          "slug": "raw-vs-business-vault",
+          "term": "*Raw Vault* vs *Business Vault* vs *Information Marts*",
+          "en": "Raw Vault, Business Vault & Information Marts",
+          "simple_definition": "**Raw Vault** = toute la vérité brute des sources, non modifiée et 100 % traçable (même les erreurs) ; **Business Vault** = règles de gestion et calculs partagés ; **Information Marts** = étoiles Kimball prêtes pour les utilisateurs BI.",
+          "technical_definition": "Architecture en couches de DV2 : l'ingestion **Raw Vault** est *insert-only* et sans transformation métier destructive (« les faits bruts, tous les faits, rien que les faits » → très apprécié des auditeurs bancaires/réglementaires). Le **Business Vault** applique déduplications complexes, conversions de devises et calculs transverses. Les **Information Marts** matérialisent les étoiles (`dim_*`, `fait_*`) pour Power BI / Looker / ML.",
+          "example": "Si une règle métier de calcul de marge change rétroactivement, le **Raw Vault** reste intact et l'on recalcule uniquement le **Business Vault** et le **Mart**.",
+          "confusion_a_eviter": "Sur une équipe de 1 à 2 Data Engineers avec 2 sources simples, déployer un Data Vault complet introduit beaucoup de tables et de boilerplate inutile : **Kimball direct (via `dbt`)** est généralement plus pragmatique."
+        },
+        {
+          "slug": "pit-bridge-tables-dv2",
+          "term": "Tables de performance `PIT` (*Point-in-Time*) & `Bridge`",
+          "en": "PIT & Bridge Query Assistance Tables",
+          "simple_definition": "Parce qu'un Hub peut avoir 5 Satellites à dates de changement différentes, une table **`PIT`** pré-calcule quel enregistrement de chaque Satellite était actif à chaque date — rendant les jointures vers Kimball ultra-rapides.",
+          "technical_definition": "Les tables **`PIT` (*Point-in-Time*)** (pour les Hubs + multiples Satellites) et **`Bridge`** (pour pré-joindre une longue chaîne `Hub → Link → Hub → Link → Hub`) appartiennent au **Business Vault** : elles sont entièrement jetables et reconstructibles à partir du Raw Vault et transforment des `equi/range joins` complexes en simples **jointures d'égalité** rapides.",
+          "example": "`pit_customer(hk_customer, snapshot_date, sat_crm_ldts, sat_erp_ldts, sat_kyc_ldts)` évite d'écrire 3 sous-requêtes corrélées temporelles à chaque construction de `dim_client`.",
+          "confusion_a_eviter": "Croire qu'une table `PIT` stocke la copie de toutes les colonnes texte des Satellites : elle ne stocke que les **clés (`hk` + `load_date`)** pointant vers les bonnes versions."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dwh-sql-prod-c03",
+        "title": "Quiz technique — Data Vault 2.0",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de5-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre de tables dans un mini Raw Vault",
+            "prompt": "Vous modélisez **`3` concepts métier** (`3` Hubs), **`2` relations** (`2` Links) et **`1` Satellite par Hub** (`3` Satellites). Combien de tables créez-vous au total dans le Raw Vault ?",
+            "formula_config": {
+              "formula": "3 + 2 + 3",
+              "variables": {},
+              "unit": "tables",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 8,
+            "explanation_correct": "`3 Hubs + 2 Links + 3 Satellites = 8 tables` (d'où la nécessité d'automatiser la génération, ex. avec `automate_dv` sous `dbt`)."
+          },
+          {
+            "slug": "q-de5-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Où stocker les attributs descriptifs historisés",
+            "prompt": "Dans Data Vault 2.0, dans quelle entité stocke-t-on le **nom, l'adresse et le segment** (historisés) d'un client ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Dans un **Satellite** (`sat_customer_crm`), rattaché à `hub_customer`"
+              },
+              {
+                "key": "B",
+                "label": "Directement dans `hub_customer`"
+              },
+              {
+                "key": "C",
+                "label": "Dans un `Link`"
+              },
+              {
+                "key": "D",
+                "label": "Dans une clé étrangère de `dim_date`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un **Hub** ne contient *jamais* d'attributs descriptifs (uniquement `hk`, `business_key`, `load_date`, `record_source`) ; tout ce qui décrit et évolue va dans un **Satellite**.",
+            "distractor_explanations": {
+              "B": "Briserait la séparation identité / contexte de DV2.",
+              "C": "Un Link ne stocke que les associations entre Hubs.",
+              "D": "Hors sujet."
+            }
+          },
+          {
+            "slug": "q-de5-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi les hash keys en Data Vault 2.0",
+            "prompt": "Quel est l'avantage technique majeur des ***hash keys*** (ex. `SHA256` de la clé métier normalisée) par rapport aux séquences entières `1, 2, 3…` en Data Vault 2.0 ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Elles sont **déterministes** : Hubs, Links et Satellites peuvent être calculés et **chargés en parallèle** sans attendre de lookup sur le Hub"
+              },
+              {
+                "key": "B",
+                "label": "Elles prennent moins d'octets qu'un `INT` 32 bits"
+              },
+              {
+                "key": "C",
+                "label": "Elles dispensent de normaliser la casse des clés"
+              },
+              {
+                "key": "D",
+                "label": "Elles remplacent les backups"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque job génère indépendamment la même *hash key* depuis `UPPER(TRIM(business_key))` — idéal pour le chargement distribué/massivement parallèle.",
+            "distractor_explanations": {
+              "B": "Au contraire, un hash MD5 (128 bits) ou SHA256 (256 bits) est *plus lourd* qu'un entier `INT` (32 bits).",
+              "C": "La normalisation stricte avant hachage est au contraire obligatoire !",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de5-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cardinalité systématique des Links",
+            "prompt": "Pourquoi un **`Link`** Data Vault est-il toujours modélisé en relation **plusieurs-à-plusieurs (`N:N`)**, même si la règle métier actuelle est `1:N` (ex. 1 commande = 1 adresse de livraison) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour **absorber sans refactorisation du schéma** toute future évolution métier (ex. le jour où une commande peut être livrée à 2 adresses)"
+              },
+              {
+                "key": "B",
+                "label": "Parce que SQL ne connaît pas les relations `1:N`"
+              },
+              {
+                "key": "C",
+                "label": "Pour doubler volontairement le chiffre d'affaires"
+              },
+              {
+                "key": "D",
+                "label": "Pour empêcher toute jointure"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est l'une des forces d'agilité structurelle de Data Vault : l'architecture s'étend par *ajout* plutôt que par `ALTER TABLE` destructif.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de5-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Couche exposée aux utilisateurs BI",
+            "prompt": "Dans une architecture Data Vault 2.0, sur quelle couche branchez-vous **Power BI** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sur les **Information Marts** (vues ou tables en **étoile Kimball** construites au-dessus du Vault)"
+              },
+              {
+                "key": "B",
+                "label": "Directement sur les 80 Hubs, Links et Satellites du Raw Vault"
+              },
+              {
+                "key": "C",
+                "label": "Directement sur les fichiers JSON de logs serveur"
+              },
+              {
+                "key": "D",
+                "label": "Sur les seules tables `PIT`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Data Vault et Kimball ne sont pas ennemis : DV2 excelle en **couche d'intégration** ; Kimball excelle en **couche de présentation BI**.",
+            "distractor_explanations": {
+              "B": "Trop de jointures, trop technique, très mauvais modèle DAX.",
+              "C": "Hors DWH.",
+              "D": "Les `PIT` servent de ponts internes pour accélérer la construction des Marts."
+            }
+          },
+          {
+            "slug": "q-de5-c03-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle d'une table PIT (Point-in-Time)",
+            "prompt": "À quoi sert une table **`PIT` (*Point-in-Time*)** dans le Business Vault ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Accélérer l'assemblage d'un Hub relié à **plusieurs Satellites** en pré-calculant leurs clés actives (`hk` + `load_date`) à chaque date de référence"
+              },
+              {
+                "key": "B",
+                "label": "Supprimer définitivement les anciennes données du Raw Vault"
+              },
+              {
+                "key": "C",
+                "label": "Créer des mots de passe aléatoires"
+              },
+              {
+                "key": "D",
+                "label": "Remplacer les *hash keys* par du XML"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Table d'assistance jetable/reconstructible dédiée à la performance des requêtes temporelles.",
+            "distractor_explanations": {
+              "B": "Le Raw Vault reste *insert-only* et auditable.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de5-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Arbitrage : quand NE PAS utiliser Data Vault",
+            "prompt": "Vrai ou Faux : Pour une petite équipe de 2 personnes intégrant seulement 2 sources stables (PostgreSQL + Stripe), modéliser directement un schéma en étoile Kimball (`staging → marts`) est généralement plus pragmatique qu'un Data Vault complet.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Data Vault brille face à de **nombreuses sources hétérogènes, une équipe large et de fortes exigences d'auditabilité** (banque, assurance, santé, grand retail).",
+            "distractor_explanations": {
+              "faux": "Adapter l'architecture à la taille réelle du besoin évite la sur-ingénierie."
+            }
+          },
+          {
+            "slug": "q-de5-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Caractère insert-only d'un Satellite",
+            "prompt": "Vrai ou Faux : Dans un Raw Vault 2.0 strict (patron *insert-only*), on n'exécute pas d'`UPDATE` sur les lignes existantes d'un Satellite lors d'un changement d'attribut : on insère simplement une nouvelle ligne horodatée (`load_date`) lorsque le `hashdiff` diffère.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "L'approche *insert-only* simplifie grandement les chargements sur les moteurs OLAP cloud (où les `UPDATE` fréquents sont coûteux) et préserve une piste d'audit immuable.",
+            "distractor_explanations": {
+              "faux": "La date de fin `valid_to` peut être recalculée dynamiquement via `LEAD(load_date)` lors de la lecture vers le Mart."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Philosophie & les 3 briques : *Hub*, *Link*, *Satellite*",
+            "level": "Architecture — Concepts DV2",
+            "explanation": "Créé par Dan Linstedt, Data Vault 2.0 combine l'agilité de Kimball et la traçabilité d'Inmon en décomposant toute donnée en **{{terme:data-vault-hubs-links-satellites|3 types de tables immuables (*Hub*, *Link*, *Satellite*)}}** alimentées en *insert-only*.\n- **Quand choisir DV2 :** nombreuses sources (≥ 5–10), équipes multiples chargeant en parallèle, exigences d'audit réglementaire fortes (banque, assurance, pharma), fusions/acquisitions.\n- **Quand préférer Kimball direct :** petite équipe, peu de sources, besoin d'aller vite vers la BI avec un coût de maintenance réduit.",
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. *Hash keys*, métadonnées & DDL PostgreSQL minimaliste",
+            "level": "Pratique — Implémentation",
+            "explanation": "L'emploi de **{{terme:hash-keys-load-date-dv2|*hash keys*, `load_date`, `record_source` et `hashdiff`}}** permet de charger `hub_customer`, `sat_customer_crm` et `link_order_customer` **simultanément** :",
+            "code_block": {
+              "language": "sql",
+              "caption": "Extrait DDL Data Vault 2.0 minimaliste (PostgreSQL)",
+              "code": "CREATE TABLE rv.hub_customer (\n    hk_customer   CHAR(64)    PRIMARY KEY, -- sha256(upper(trim(customer_id)))\n    customer_id   TEXT        NOT NULL UNIQUE,\n    load_date     TIMESTAMPTZ NOT NULL DEFAULT NOW(),\n    record_source TEXT        NOT NULL\n);\n\nCREATE TABLE rv.sat_customer_crm (\n    hk_customer   CHAR(64)    NOT NULL REFERENCES rv.hub_customer(hk_customer),\n    load_date     TIMESTAMPTZ NOT NULL,\n    hashdiff      CHAR(64)    NOT NULL,    -- hash des attributs suivis\n    ville         TEXT,\n    segment       TEXT,\n    record_source TEXT        NOT NULL,\n    PRIMARY KEY (hk_customer, load_date)   -- insert-only, jamais d'UPDATE !\n);\n\nCREATE TABLE rv.link_order_customer (\n    hk_link_ord_cust CHAR(64) PRIMARY KEY, -- sha256(order_id || '|' || customer_id)\n    hk_order         CHAR(64) NOT NULL,\n    hk_customer      CHAR(64) NOT NULL REFERENCES rv.hub_customer(hk_customer),\n    load_date        TIMESTAMPTZ NOT NULL,\n    record_source    TEXT        NOT NULL\n);"
+            },
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Chaîne complète : Raw Vault → Business Vault (`PIT`) → Marts Kimball",
+            "level": "Urbanisation — Couches",
+            "explanation": "L'architecture relie **{{terme:raw-vs-business-vault|Raw Vault (brut auditable) → Business Vault (règles partagées) → Information Marts (étoiles Kimball pour la BI)}}**. Dès qu'un Hub fédère plusieurs Satellites, ajoutez des **{{terme:pit-bridge-tables-dv2|tables `PIT` (*Point-in-Time*) et `Bridge`}}** dans le Business Vault pour reconstruire rapidement vos dimensions `SCD Type 2` sans cascades de jointures temporelles lentes.",
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c01",
+              "mod-de-dwh-sql-prod-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Data Vault 2.0 sépare {{secret:`Hub`}} (identité / clé métier), {{secret:`Link`}} (relations `N:N` entre Hubs) et {{secret:`Satellite`}} (attributs descriptifs historisés en *insert-only*).",
+          "Les {{secret:*hash keys*}} (`SHA256` sur clé normalisée `UPPER(TRIM(...))`) permettent le **chargement parallèle** sans verrou de séquence.",
+          "Métadonnées obligatoires : `hk_*`, {{secret:`load_date`}}, {{secret:`record_source`}} (+ `hashdiff` sur les Satellites).",
+          "Couches : {{secret:Raw Vault}} (brut auditable) → {{secret:Business Vault}} (règles + tables {{secret:`PIT` / `Bridge`}}) → {{secret:Information Marts (Kimball)}} pour la BI.",
+          "Data Vault est idéal en contexte **multi-sources complexe & fortement audité** ; sinon, **Kimball direct** reste plus simple et économique."
+        ],
+        "rules_to_remember": [
+          "Toujours normaliser (`UPPER(TRIM(key))`) *avant* de calculer une *hash key*.",
+          "Ne jamais exposer le Raw Vault directement à Power BI : passer par une couche **Information Marts (Kimball)**."
+        ],
+        "method_steps": [
+          "1. Identifier les concepts métier stables (`Hubs`) et leurs associations (`Links`).",
+          "2. Séparer les `Satellites` par source et/ou fréquence de changement (+ `hashdiff`).",
+          "3. Générer les vues/tables Kimball (`dim_*`, `fait_*`) au-dessus (avec `PIT` si ≥ 3 Satellites)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Entité DV2",
+            "Contient",
+            "Clé primaire"
+          ],
+          "rows": [
+            [
+              "`Hub`",
+              "{{secret:Clés métier uniques}}",
+              "`hk_<entity>`"
+            ],
+            [
+              "`Link`",
+              "{{secret:Associations `N:N` entre Hubs}}",
+              "`hk_link_<a_b>`"
+            ],
+            [
+              "`Satellite`",
+              "{{secret:Attributs historisés + `hashdiff`}}",
+              "`(hk_<parent>, load_date)`"
+            ],
+            [
+              "`PIT`",
+              "{{secret:Pointeurs `(hk, load_date)` multi-Satellites}}",
+              "`(hk_<entity>, snapshot_date)`"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Data Vault vs Kimball : **complémentaires** (intégration vs présentation), pas mutuellement exclusifs.",
+          "*Hash key* (permet le parallélisme, déterministe) ≠ `INT` auto-incrémenté (plus compact mais séquentiel)."
+        ],
+        "professional_expectations": "Savoir lire un schéma Data Vault 2.0, expliquer l'intérêt des *hash keys* et `PIT`, et arbitrer lucidement DV2 vs Kimball selon la taille de l'organisation."
+      },
+      "memo": {
+        "title": "Mémento Data Vault 2.0",
+        "usage_note": "Synthèse rapide des entités et règles DV2.",
+        "formulas_or_rules": [
+          "Hash key : sha256(upper(trim(business_key)))",
+          "Reconstituer valid_to depuis un Satellite insert-only : LEAD(load_date) OVER (PARTITION BY hk_customer ORDER BY load_date)",
+          "Outil open-source courant sur dbt : package automate_dv"
+        ],
+        "procedures_checklists": [
+          "Arbitrage DV2 : [ ] ≥ 5 sources hétérogènes ? [ ] Exigence forte d'auditabilité réglementaire ? [ ] Équipe ≥ 3–4 DE ? → Si non aux 3, démarrer en **Kimball direct**."
+        ],
+        "thresholds_deadlines": [
+          "Un Satellite ne se rattache qu'à **un seul** parent (soit 1 Hub, soit 1 Link) — jamais deux."
+        ],
+        "decision_table": {
+          "headers": [
+            "Attributs d'un client",
+            "Découpage Satellites recommandé"
+          ],
+          "rows": [
+            [
+              "Identité stable (`nom`, `date_naissance`)",
+              "`sat_customer_core` (évolue rarement)"
+            ],
+            [
+              "Score d'appétence recalculé chaque nuit",
+              "`sat_customer_scoring` (évite de dupliquer tout l'état civil chaque jour)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de5-c03-guided",
+          "title": "Exercice guidé — Reconstituer une vue `SCD Type 2` depuis un Satellite *insert-only*",
+          "enonce": "À partir de `rv.sat_customer_crm(hk_customer, load_date, ville, segment)`, écrivez une requête SQL avec `LEAD()` exposant `valid_from`, `valid_to` (défaut `'9999-12-31'`) et `is_current`.",
+          "hints": [
+            "Indice 1 : `COALESCE(LEAD(load_date) OVER (PARTITION BY hk_customer ORDER BY load_date), TIMESTAMPTZ '9999-12-31')`."
+          ],
+          "expected_method": "Fenêtre `LEAD()` partitionnée par `hk_customer`.",
+          "detailed_correction": "```sql\nSELECT\n    hk_customer,\n    ville,\n    segment,\n    load_date AS valid_from,\n    COALESCE(\n        LEAD(load_date) OVER (PARTITION BY hk_customer ORDER BY load_date),\n        TIMESTAMPTZ '9999-12-31 00:00:00+00'\n    ) AS valid_to,\n    LEAD(load_date) OVER (PARTITION BY hk_customer ORDER BY load_date) IS NULL AS is_current\nFROM rv.sat_customer_crm;\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de5-c03-auto",
+          "title": "Exercice autonome — Arbitrer DV2 vs Kimball pour 2 entreprises",
+          "enonce": "Choisissez **Kimball direct** ou **Data Vault 2.0 + Marts** : (a) Startup e-commerce de 15 salariés, 1 Data Engineer, Shopify + Stripe. (b) Groupe bancaire européen fusionnant 3 filiales (12 ERP/Core Banking, audits ACPR/BCE, 25 Data Engineers).",
+          "detailed_correction": "(a) **Kimball direct** (rapide, simple, zéro dette de boilerplate). (b) **Data Vault 2.0 + Marts Kimball** (auditabilité *insert-only* complète, intégration multi-sources incrémentale et parallélisme d'équipe)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de5-c03-schema-dv2",
+          "title": "TP Hors-Appli — Concevoir le mini Raw Vault NovaShop (`customer`, `order`, `product`)",
+          "tools_required": [
+            "Draw.io / dbdiagram.io + PostgreSQL"
+          ],
+          "dataset_filename": "raw_vault_novashop.sql",
+          "business_brief": "Dessinez et implémentez le DDL des 3 Hubs (`customer`, `order`, `product`), 2 Links (`order_customer`, `order_product`) et 3 Satellites (`sat_customer_crm`, `sat_order_erp`, `sat_product_catalog`), plus une vue `mart_dim_client` utilisant `LEAD()`.",
+          "deliverables": [
+            "1. Script `sql/raw_vault_novashop.sql` + schéma visuel."
+          ],
+          "audit_checklist": [
+            "Aucun attribut descriptif dans les Hubs ni dans les Links."
+          ],
+          "solution_code": "-- Exemple de hash key normalisée sous PostgreSQL (extension pgcrypto ou sha256 natif PG11+)\nencode(sha256(convert_to(upper(trim(customer_id)), 'UTF8')), 'hex')",
+          "storytelling_restitution": "Ce pont concret montre comment un Satellite *insert-only* se transforme proprement en dimension `SCD Type 2` transparente pour les analystes."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-dwh-sql-prod-c04",
+      "code": "Chapitre 4",
+      "title": "SQL de production : `EXPLAIN ANALYZE`, indexation (`B-Tree`, `GIN`, `BRIN`), `MERGE` & transactions `ACID`",
+      "order": 4,
+      "duration_minutes": 110,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle PostgreSQL 16 (Using EXPLAIN, Index Types, MERGE, INSERT ... ON CONFLICT, MVCC & VACUUM), Use The Index, Luke! (Markus Winand).",
+      "introduction": {
+        "position_dans_module": "Module Data Warehouse & SQL Prod / Chapitre 4 — Savoir écrire une requête qui renvoie le bon résultat est le niveau Analyst ; savoir **pourquoi elle met 2,4 secondes au lieu de 15 millisecondes** et charger les données de façon **idempotente et atomique** est le niveau Data Engineer.",
+        "objectives": [
+          "Lire un plan d'exécution PostgreSQL (**`EXPLAIN (ANALYZE, BUFFERS)`**) : `Seq Scan`, `Index Scan`, `Index-Only Scan`, `Hash Join`, `Nested Loop` et écart lignes estimées vs réelles.",
+          "Choisir le bon index (`B-Tree`, **composite** ordre *Égalité → Plage*, partiel, `GIN` pour `JSONB`, `BRIN` pour séries temporelles ordonnées) et écrire des prédicats **SARGables**.",
+          "Écrire des chargements **idempotents** avec `INSERT ... ON CONFLICT DO UPDATE` et **`MERGE INTO`**.",
+          "Comprendre **`ACID`**, le modèle **`MVCC`** de PostgreSQL et le rôle de **`VACUUM ANALYZE`**."
+        ],
+        "prerequisites": [
+          "Module SQL Analytique (`DE3`) : Jointures, CTE et agrégations."
+        ],
+        "utilite_pratique_et_metier": "Une simple fonction posée sur une colonne indexée (`WHERE YEAR(order_date) = 2026` ou `EXTRACT(YEAR FROM order_date) = 2026`) peut empêcher l'usage d'un index B-Tree et déclencher un scan complet de 50 millions de lignes.",
+        "plan": [
+          "1. Lire `EXPLAIN (ANALYZE, BUFFERS)` et écrire des filtres SARGables",
+          "2. Choisir le bon index PostgreSQL (`B-Tree`, composite, partiel, `GIN`, `BRIN`)",
+          "3. Chargements idempotents (`MERGE` / `ON CONFLICT`), `ACID` et `MVCC`/`VACUUM`"
+        ],
+        "duree_indicative": "1h50"
+      },
+      "glossary": [
+        {
+          "slug": "explain-analyze-plans",
+          "term": "`EXPLAIN (ANALYZE, BUFFERS)` & requêtes *SARGables*",
+          "en": "Execution Plans & SARGable Predicates",
+          "simple_definition": "`EXPLAIN` montre le *plan prévu* par le moteur ; **`EXPLAIN (ANALYZE, BUFFERS)`** **exécute vraiment** la requête et affiche les temps réels, le nombre de lignes et les pages disque/RAM lues (*attention sur `DELETE`/`UPDATE` : encapsuler dans `BEGIN; ... ROLLBACK;` !*).",
+          "technical_definition": "Principaux opérateurs : **`Seq Scan`** (lecture intégrale de la table — normal si la requête lit > ~15–20 % des lignes ou sur une petite table !), **`Index Scan`** (parcourt l'index puis va chercher la ligne dans la table), **`Index-Only Scan`** (lit tout dans l'index, très rapide), **`Hash Join`** (efficace sur grosses jointures non triées), **`Nested Loop`** (excellent si l'entrée externe est très petite + index interne, catastrophique sinon). Un prédicat ***SARGable*** (*Search ARGument ABLE*) laisse la colonne **nue** côté gauche : `order_date >= '2026-01-01' AND order_date < '2027-01-01'` au lieu de `EXTRACT(YEAR FROM order_date) = 2026`.",
+          "example": "Passer d'un filtre non SARGable (`Seq Scan`, `2 400 ms`) à une plage bornée sur index B-Tree (`Index Scan`, `15 ms`) donne un gain de **`160×`**.",
+          "confusion_a_eviter": "Si `rows=10` (estimé) mais `actual rows=500 000` dans `EXPLAIN ANALYZE`, les **statistiques du planificateur sont périmées** → lancer **`ANALYZE ma_table;`** !"
+        },
+        {
+          "slug": "types-index-postgresql",
+          "term": "Index PostgreSQL (`B-Tree`, composite, partiel, `GIN`, `BRIN`)",
+          "en": "PostgreSQL Index Types",
+          "simple_definition": "Un index accélère les lectures mais **ralentit légèrement chaque `INSERT`/`UPDATE`** et occupe de l'espace disque : on ne met jamais un index sur toutes les colonnes, mais le *bon* type sur les bons filtres.",
+          "technical_definition": "**`B-Tree` (défaut) :** égalité `=`, plages `<, <=, >, >=, BETWEEN`, tri `ORDER BY`, `LIKE 'abc%'`. **Composite `(a, b, c)` :** règle du préfixe gauche (*leftmost prefix*) et ordre **Égalité d'abord, Plage ensuite** (ex. `(tenant_id, status, order_date DESC)`). **Partiel :** indexe un sous-ensemble ciblé (`WHERE status = 'pending'`). **`GIN` :** recherche dans `JSONB`, tableaux `TEXT[]` et plein texte. **`BRIN` (*Block Range Index*) :** minuscule (quelques Ko pour des centaines de Go !), idéal sur des colonnes **physiquement ordonnées** en insertion (`created_at` append-only).",
+          "example": "Un index sur `status` (`98 %` `'paid'`) est peu sélectif (`Seq Scan` souvent préféré), mais un **index partiel `WHERE status = 'pending'`** (`500` lignes sur `200 000`, sélectivité **`0,25 %`**) est minuscule et quasi instantané.",
+          "confusion_a_eviter": "Sur un gros chargement initial (*bulk load* de 10 M de lignes), il est souvent bien plus rapide de charger d'abord puis de créer les index (ou d'utiliser `COPY`)."
+        },
+        {
+          "slug": "sql-merge-upsert-idempotent",
+          "term": "Idempotence SQL : `MERGE INTO` & `INSERT ... ON CONFLICT`",
+          "en": "Idempotent Upserts (`MERGE` & `ON CONFLICT`)",
+          "simple_definition": "Un chargement est **idempotent** si l'exécuter **1 fois, 2 fois ou 10 fois** avec le même fichier produit exactement le même état final en base (zéro doublon !).",
+          "technical_definition": "Trois patrons d'idempotence en Data Engineering : (1) **`TRUNCATE + INSERT`** (tables petites/reconstructibles), (2) **`DELETE + INSERT`** sur une fenêtre de date précise (ex. `DELETE WHERE order_date = '2026-12-11'` puis `INSERT`, le tout dans `BEGIN...COMMIT`), (3) **Upsert** via **`INSERT ... ON CONFLICT (id) DO UPDATE SET ...`** (spécifique PostgreSQL/SQLite, exige une contrainte unique) ou **`MERGE INTO`** (standard ANSI SQL, supporté nativement depuis PostgreSQL 15, BigQuery et Snowflake).",
+          "example": "Base : `10 000` lignes. Lot du jour : `1 500` lignes (`400` mises à jour + `1 100` nouvelles). Après 1 run : **`11 100` lignes**. Après un 2e run (reprise après panne) : toujours **`11 100` lignes**.",
+          "confusion_a_eviter": "Sur `MERGE INTO`, si la table source contient **2 lignes pour la même clé**, le moteur peut échouer ou produire un résultat ambigu → **dédoublonner la source** *avant* le `MERGE`."
+        },
+        {
+          "slug": "transactions-acid-mvcc",
+          "term": "Transactions `ACID`, `MVCC` & `VACUUM ANALYZE`",
+          "en": "ACID Transactions, MVCC & VACUUM",
+          "simple_definition": "`ACID` garantit qu'un lot passe **en entier ou pas du tout** (zéro table à moitié vidée si ça plante). Sous PostgreSQL (`MVCC`), un `UPDATE` ne remplace pas physiquement la ligne : il marque l'ancienne « morte » et **`VACUUM`** récupère ensuite cet espace.",
+          "technical_definition": "**`A`tomicité** (tout ou rien : `BEGIN ... COMMIT` / `ROLLBACK`), **`C`ohérence** (contraintes `PK`, `FK`, `CHECK`, `NOT NULL` respectées), **`I`solation** (les transactions concurrentes ne lisent pas d'état intermédiaire sale), **`D`urabilité** (validé sur disque via le journal `WAL` même en cas de coupure courant). **`MVCC` (*Multi-Version Concurrency Control*) :** les lectures ne bloquent pas les écritures et inversement, mais génèrent des *dead tuples* (gonflement / *bloat*) nettoyés périodiquement par `autovacuum` (et statistiques rafraîchies par `ANALYZE`).",
+          "example": "Exécuter `DELETE WHERE dt = '2026-12-11'` et `INSERT` *sans* `BEGIN...COMMIT` expose les utilisateurs Power BI à voir `0 €` de ventes s'ils rafraîchissent entre les deux requêtes.",
+          "confusion_a_eviter": "Ne jamais désactiver `autovacuum` en production PostgreSQL (risque de *bloat* massif et, à terme, d'arrêt d'urgence par *transaction ID wraparound*)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dwh-sql-prod-c04",
+        "title": "Quiz technique — EXPLAIN, Index, MERGE & ACID",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de5-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Facteur d'accélération après indexation",
+            "prompt": "Après réécriture en prédicat *SARGable* et ajout d'un index composite, une requête passe de **`2 400 ms`** à **`15 ms`**. Par quel facteur a-t-elle été accélérée (`2 400 / 15`) ?",
+            "formula_config": {
+              "formula": "2400 / 15",
+              "variables": {},
+              "unit": "x",
+              "tolerance": 0.1,
+              "decimals": 0
+            },
+            "answer": 160,
+            "explanation_correct": "`2 400 / 15 = 160×` plus rapide."
+          },
+          {
+            "slug": "q-de5-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Sélectivité d'un filtre (index partiel)",
+            "prompt": "Une table contient **`200 000` commandes**, dont seulement **`500`** ont `status = 'pending'`. Quelle est la sélectivité en % (`500 / 200 000 × 100`, arrondie à 0,01 % près) ?",
+            "formula_config": {
+              "formula": "500 / 200000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 0.25,
+            "explanation_correct": "`0,25 %` — candidat idéal pour un **index partiel** `WHERE status = 'pending'`."
+          },
+          {
+            "slug": "q-de5-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Idempotence d'un MERGE / Upsert",
+            "prompt": "Votre table cible contient **`10 000` lignes**. Vous exécutez un `MERGE` idempotent avec un lot de `1 500` lignes (**`400`** mises à jour de clés existantes + **`1 100`** nouvelles clés), puis vous **rejouez une 2e fois** exactement le même lot. Combien de lignes contient la table à la fin ?",
+            "formula_config": {
+              "formula": "10000 + 1100",
+              "variables": {},
+              "unit": "lignes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 11100,
+            "explanation_correct": "Après le 1er run : `10 000 + 1 100 = 11 100` lignes. Après le 2e run : les `1 500` clés existent déjà (0 insertion supplémentaire) → toujours **`11 100` lignes**."
+          },
+          {
+            "slug": "q-de5-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Réécriture en prédicat SARGable",
+            "prompt": "La colonne `order_date` (`TIMESTAMP`) porte un index `B-Tree`. Quelle clause `WHERE` est ***SARGable*** (exploite directement l'index) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`WHERE order_date >= '2026-01-01' AND order_date < '2027-01-01'`"
+              },
+              {
+                "key": "B",
+                "label": "`WHERE EXTRACT(YEAR FROM order_date) = 2026`"
+              },
+              {
+                "key": "C",
+                "label": "`WHERE TO_CHAR(order_date, 'YYYY') = '2026'`"
+              },
+              {
+                "key": "D",
+                "label": "`WHERE DATE_TRUNC('year', order_date) = '2026-01-01'`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Laisser la colonne indexée *sans fonction autour* permet un scan borné direct de l'arbre B-Tree (sinon il faudrait un index fonctionnel dédié).",
+            "distractor_explanations": {
+              "B": "Applique `EXTRACT()` à chaque ligne, empêchant l'usage d'un B-Tree simple.",
+              "C": "Convertit chaque date en texte — très lent.",
+              "D": "Même problème sans index d'expression."
+            }
+          },
+          {
+            "slug": "q-de5-c04-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Ordre des colonnes d'un index composite (Égalité -> Plage)",
+            "prompt": "Vos requêtes filtrent massivement par **`WHERE tenant_id = 42 AND order_date >= '2026-11-01'`**. Quel ordre de colonnes est généralement le plus efficace pour un **index composite B-Tree** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`(tenant_id, order_date)`** — la colonne d'**égalité (`=`) d'abord**, la colonne de **plage (`>=`) ensuite**"
+              },
+              {
+                "key": "B",
+                "label": "`(order_date, tenant_id)`"
+              },
+              {
+                "key": "C",
+                "label": "L'ordre alphabétique des noms de colonnes"
+              },
+              {
+                "key": "D",
+                "label": "Un index `GIN` sur `tenant_id`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Règle *Equality before Range* : l'index saute directement au bloc contigu `tenant_id = 42`, puis balaie uniquement les dates `>= 2026-11-01` à l'intérieur.",
+            "distractor_explanations": {
+              "B": "Parcourt les dates de *tous* les tenants confondus puis filtre `tenant_id = 42`.",
+              "C": "Sans incidence technique.",
+              "D": "`GIN` est destiné à `JSONB`, tableaux et plein texte."
+            }
+          },
+          {
+            "slug": "q-de5-c04-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choisir BRIN pour table append-only chronologique",
+            "prompt": "Sur une table PostgreSQL de logs de **500 millions de lignes** insérées strictement par ordre chronologique croissant (`created_at`, jamais modifiée), quel index occupe **quelques kilo-octets** au lieu de plusieurs gigaooctets ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un index **`BRIN`** (*Block Range Index*)"
+              },
+              {
+                "key": "B",
+                "label": "Un index `GIN`"
+              },
+              {
+                "key": "C",
+                "label": "Un index unique sur le message texte"
+              },
+              {
+                "key": "D",
+                "label": "Un index `FULLTEXT`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`BRIN` ne stocke que le `min` et le `max` de `created_at` pour chaque groupe de pages physiques consécutives — redoutable sur des tables *append-only* triées (inefficace si les données sont mélangées aléatoirement).",
+            "distractor_explanations": {
+              "B": "Index inversé, volumineux et destiné au `JSONB`/texte.",
+              "C": "Énorme et inapproprié.",
+              "D": "Pour recherche textuelle."
+            }
+          },
+          {
+            "slug": "q-de5-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Précaution avec EXPLAIN ANALYZE sur DELETE / UPDATE",
+            "prompt": "Vous voulez analyser le temps d'exécution d'un gros **`DELETE FROM fait_ventes WHERE ...`** avec `EXPLAIN ANALYZE` en pré-production *sans* effacer réellement les lignes. Comment procédez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Encapsuler dans **`BEGIN; EXPLAIN (ANALYZE, BUFFERS) DELETE ...; ROLLBACK;`**"
+              },
+              {
+                "key": "B",
+                "label": "Lancer `EXPLAIN ANALYZE DELETE ...` tel quel (il ne supprime jamais rien)"
+              },
+              {
+                "key": "C",
+                "label": "Ajouter `LIMIT 0` à la fin"
+              },
+              {
+                "key": "D",
+                "label": "Lancer `VACUUM FULL` juste après"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Contrairement à `EXPLAIN` simple (qui estime sans exécuter), `EXPLAIN ANALYZE` **exécute réellement** l'ordre `INSERT`/`UPDATE`/`DELETE` ! Le `ROLLBACK` annule la modification après affichage du plan.",
+            "distractor_explanations": {
+              "B": "Piège très dangereux en production !",
+              "C": "Syntaxe invalide sur `DELETE` PostgreSQL et ne mesure pas le vrai coût.",
+              "D": "Ne restaure pas des lignes supprimées."
+            }
+          },
+          {
+            "slug": "q-de5-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Seq Scan n'est pas toujours un bug",
+            "prompt": "Vrai ou Faux : Un `Seq Scan` (lecture séquentielle complète) dans un plan `EXPLAIN ANALYZE` signifie *forcément* qu'il manque un index et que la requête est mal optimisée.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Sur une petite table (ex. 500 lignes) ou lorsque la requête récupère une grande fraction de la table (ex. > 15–30 %), un `Seq Scan` linéaire est souvent **plus rapide** que des milliers d'allers-retours aléatoires via un index.",
+            "distractor_explanations": {
+              "vrai": "Toujours comparer le nombre de lignes filtrées au nombre total de lignes."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Diagnostiquer avec `EXPLAIN (ANALYZE, BUFFERS)`",
+            "level": "Performance — Lecture de plan",
+            "explanation": "Lisez toujours un plan **{{terme:explain-analyze-plans|`EXPLAIN (ANALYZE, BUFFERS)`}}** **de l'intérieur vers l'extérieur** (des feuilles les plus indentées vers la racine) en surveillant 4 signaux :\n1. **L'écart `rows=` estimé vs `actual rows=` :** un écart d'un facteur 10× ou 100× indique des statistiques périmées (`ANALYZE table;`).\n2. **`Rows Removed by Filter` massif :** le moteur a lu 500 000 lignes pour n'en garder que 50 → index manquant ou prédicat **non SARGable** (`EXTRACT(YEAR FROM ...)`).\n3. **`Buffers: shared hit` vs `read` :** `hit` = servi depuis le cache RAM ; `read` = lu depuis le disque (bien plus lent).\n4. **`Sort Method: external merge Disk` :** le tri déborde sur disque (`work_mem` trop bas).",
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Choisir le bon index PostgreSQL",
+            "level": "Performance — Indexation",
+            "explanation": "Chaque **{{terme:types-index-postgresql|index PostgreSQL}}** accélère des lectures ciblées mais a un coût en écriture et disque :",
+            "table": {
+              "title": "Guide de sélection des index PostgreSQL 16",
+              "headers": [
+                "Type d'index",
+                "Cas d'usage idéal",
+                "Exemple DDL"
+              ],
+              "rows": [
+                [
+                  "**`B-Tree`** *(défaut)*",
+                  "`=`, `<`, `>`, `BETWEEN`, `ORDER BY`",
+                  "`CREATE INDEX ON orders (customer_id);`"
+                ],
+                [
+                  "**Composite B-Tree**",
+                  "Filtre `=` + plage (`Equality → Range`)",
+                  "`CREATE INDEX ON orders (tenant_id, order_date DESC);`"
+                ],
+                [
+                  "**Partiel**",
+                  "Sous-ensemble rare et très requêté",
+                  "`CREATE INDEX ON orders (created_at) WHERE status = 'pending';`"
+                ],
+                [
+                  "**`GIN`**",
+                  "`JSONB` (`@>`), tableaux, plein texte",
+                  "`CREATE INDEX ON events USING gin (payload);`"
+                ],
+                [
+                  "**`BRIN`**",
+                  "Très grosse table *append-only* triée",
+                  "`CREATE INDEX ON logs USING brin (created_at);`"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Chargement idempotent (`MERGE`) & transactions `ACID` / `MVCC`",
+            "level": "Fiabilité — Ingestion SQL",
+            "explanation": "Encadrez vos chargements **{{terme:sql-merge-upsert-idempotent|`MERGE INTO` / `ON CONFLICT`}}** dans des **{{terme:transactions-acid-mvcc|transactions `ACID`}}** (`BEGIN ... COMMIT`), en veillant à laisser `autovacuum` actif pour maîtriser les *dead tuples* du `MVCC` :",
+            "code_block": {
+              "language": "sql",
+              "caption": "Upsert idempotent standard ANSI (PostgreSQL 15+ / BigQuery / Snowflake)",
+              "code": "BEGIN;\n\nMERGE INTO dwh.fait_ventes AS target\nUSING (\n    -- Toujours dédoublonner la source avant le MERGE !\n    SELECT DISTINCT ON (order_id) order_id, client_sk, order_date, status, ca_ht\n    FROM   stg.orders\n    ORDER  BY order_id, updated_at DESC\n) AS src\nON target.order_id = src.order_id\nWHEN MATCHED AND (target.status IS DISTINCT FROM src.status OR target.ca_ht IS DISTINCT FROM src.ca_ht) THEN\n    UPDATE SET status = src.status, ca_ht = src.ca_ht, updated_at = NOW()\nWHEN NOT MATCHED THEN\n    INSERT (order_id, client_sk, order_date, status, ca_ht, updated_at)\n    VALUES (src.order_id, src.client_sk, src.order_date, src.status, src.ca_ht, NOW());\n\nCOMMIT;"
+            },
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c02",
+              "mod-de-dwh-sql-prod-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:`EXPLAIN (ANALYZE, BUFFERS)`}} exécute *vraiment* la requête (l'entourer de `BEGIN ... ROLLBACK` sur `DELETE`/`UPDATE`).",
+          "Écrire des prédicats {{secret:*SARGables*}} (`col >= '2026-01-01' AND col < '2027-01-01'`, jamais `EXTRACT(YEAR FROM col)`).",
+          "Index composite B-Tree : ordre {{secret:Égalité (`=`) d'abord, Plage (`>=`) ensuite}} ; `BRIN` pour tables *append-only* triées ; `GIN` pour `JSONB` ; partiel pour filtres rares.",
+          "Chargement {{secret:idempotent}} : `TRUNCATE+INSERT`, `DELETE+INSERT` (fenêtre de date) ou {{secret:`MERGE INTO` / `ON CONFLICT`}} (source dédoublonnée avant !).",
+          "{{secret:`ACID`}} garantit l'atomicité ; sous PostgreSQL {{secret:`MVCC`}}, `autovacuum` nettoie les *dead tuples* et `ANALYZE` met à jour les statistiques."
+        ],
+        "rules_to_remember": [
+          "Un `Seq Scan` sur une petite table ou sur > 20 % des lignes est souvent **optimal**, pas un bug.",
+          "Dans `MERGE WHEN MATCHED`, tester `IS DISTINCT FROM` évite les `UPDATE` inutiles (moins de *bloat* MVCC et moins d'I/O `WAL`)."
+        ],
+        "method_steps": [
+          "1. Mesurer la requête lente avec `EXPLAIN (ANALYZE, BUFFERS)` et vérifier `rows` vs `actual rows`.",
+          "2. Rendre les `WHERE` / `JOIN` *SARGables*, puis ajouter l'index minimal ciblé (`Equality → Range`).",
+          "3. Re-mesurer le plan et vérifier la baisse effective de `shared read` et du temps."
+        ],
+        "summary_table": {
+          "headers": [
+            "Symptôme `EXPLAIN ANALYZE`",
+            "Cause fréquente",
+            "Remède"
+          ],
+          "rows": [
+            [
+              "`rows=5` vs `actual rows=400000`",
+              "{{secret:Statistiques périmées}}",
+              "`ANALYZE ma_table;`"
+            ],
+            [
+              "`Rows Removed by Filter: 990000`",
+              "{{secret:Index absent ou non SARGable}}",
+              "Réécrire `WHERE` + index B-Tree"
+            ],
+            [
+              "`Sort Method: external merge Disk`",
+              "{{secret:Tri trop gros pour la RAM}}",
+              "Index trié ou hausser `work_mem`"
+            ],
+            [
+              "`Seq Scan` sur table de 120 lignes",
+              "{{secret:Comportement optimal}}",
+              "Ne rien faire"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`EXPLAIN` (estimation théorique, sans exécuter) ≠ `EXPLAIN ANALYZE` (exécution réelle).",
+          "`=` entre deux `NULL` renvoie `UNKNOWN` (faux) ≠ `IS DISTINCT FROM` (gère `NULL` proprement)."
+        ],
+        "professional_expectations": "Diagnostiquer méthodiquement une requête SQL lente via `EXPLAIN ANALYZE` et écrire des pipelines `MERGE` atomiques et idempotents."
+      },
+      "memo": {
+        "title": "Mémento SQL Prod — EXPLAIN, Index & MERGE",
+        "usage_note": "Référence PostgreSQL 15/16+.",
+        "formulas_or_rules": [
+          "Test sûr : BEGIN; EXPLAIN (ANALYZE, BUFFERS) <requête écriture>; ROLLBACK;",
+          "Créer un index sans bloquer la prod : CREATE INDEX CONCURRENTLY idx_nom ON tbl (col);",
+          "SARGable : col >= '2026-01-01' AND col < '2026-02-01'  |  LIKE 'prefix%'"
+        ],
+        "procedures_checklists": [
+          "Avant d'ajouter un index en prod : [1] Existe-t-il déjà un index composite dont c'est le préfixe gauche ? → [2] Sélectivité suffisante ? → [3] Utiliser `CONCURRENTLY` pour ne pas verrouiller les écritures."
+        ],
+        "thresholds_deadlines": [
+          "`MERGE INTO` a été introduit dans **PostgreSQL 15** (sur PG ≤ 14, utiliser `INSERT ... ON CONFLICT DO UPDATE`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Stratégie d'idempotence",
+            "Quand la choisir ?"
+          ],
+          "rows": [
+            [
+              "`DELETE + INSERT` (par jour/partition)",
+              "Lots datés complets (rejeu simple et déterministe)"
+            ],
+            [
+              "`MERGE` / `ON CONFLICT`",
+              "Mises à jour incrémentales éparses (CDC, statuts commandes)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de5-c04-guided",
+          "title": "Exercice guidé — Optimiser une requête lente sur les commandes",
+          "enonce": "Requête lente : `SELECT id, ca_ht FROM orders WHERE LOWER(email) = 'claire@nova.fr' AND EXTRACT(MONTH FROM order_date) = 12 AND EXTRACT(YEAR FROM order_date) = 2026;`. Proposez la réécriture *SARGable* + l'index adapté.",
+          "hints": [
+            "Indice 1 : Remplacez `EXTRACT` par `[2026-12-01, 2027-01-01[` et stockez/indexez `lower(email)` en premier."
+          ],
+          "expected_method": "Date en plage + égalité normalisée en tête d'index.",
+          "detailed_correction": "1. Index d'expression composite (*Égalité → Plage*) : `CREATE INDEX idx_orders_email_dt ON orders (LOWER(email), order_date);`\n2. Requête : `SELECT id, ca_ht FROM orders WHERE LOWER(email) = 'claire@nova.fr' AND order_date >= '2026-12-01' AND order_date < '2027-01-01';`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de5-c04-auto",
+          "title": "Exercice autonome — Pourquoi ajouter `CONCURRENTLY` lors d'un `CREATE INDEX` en prod ?",
+          "enonce": "Que risque-t-il de se passer si vous lancez `CREATE INDEX idx_big ON commandes (client_id);` (sans `CONCURRENTLY`) à 14h00 sur une table de 40 millions de lignes en production ?",
+          "detailed_correction": "Un `CREATE INDEX` standard pose un verrou `SHARE` qui **bloque tous les `INSERT`, `UPDATE` et `DELETE`** (donc les paiements du site !) pendant toute la construction de l'index. `CREATE INDEX CONCURRENTLY` est plus long mais **laisse les lectures et écritures continuer**."
+        },
+        "off_app_tp": {
+          "slug": "tp-de5-c04-benchmark-explain",
+          "title": "TP Hors-Appli — Benchmark `EXPLAIN (ANALYZE, BUFFERS)` sur 500 000 lignes PostgreSQL",
+          "tools_required": [
+            "PostgreSQL 16 (Docker)"
+          ],
+          "dataset_filename": "bench_index_pg.sql",
+          "business_brief": "Générez `500 000` commandes factices via `generate_series(1, 500000)`, mesurez le temps et les `Buffers` d'une requête non SARGable sans index, réécrivez-la en plage *SARGable*, créez l'index composite `(tenant_id, order_date DESC)`, lancez `ANALYZE` et comparez les plans avant/après.",
+          "deliverables": [
+            "1. Script `sql/bench_index_pg.sql` + extrait chiffré des deux `EXPLAIN (ANALYZE, BUFFERS)`."
+          ],
+          "audit_checklist": [
+            "Chute nette du temps d'exécution et bascule de `Seq Scan` vers `Index Scan` (ou `Bitmap Index Scan`)."
+          ],
+          "solution_code": "INSERT INTO orders (tenant_id, order_date, status, ca_ht)\nSELECT (i % 500) + 1, DATE '2024-01-01' + (i % 1095),\n       CASE WHEN i % 400 = 0 THEN 'pending' ELSE 'paid' END,\n       round((random() * 200)::numeric, 2)\nFROM generate_series(1, 500000) AS s(i);\nANALYZE orders;",
+          "storytelling_restitution": "Observer concrètement `shared read` et le passage de plusieurs centaines de ms à quelques ms ancre définitivement les réflexes d'indexation."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-dwh-sql-prod-c05",
+      "code": "Chapitre 5",
+      "title": "Passage à l'échelle : partitionnement, *clustering*, vues matérialisées, FinOps SQL & TP synthèse",
+      "order": 5,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle PostgreSQL 16 (Table Partitioning, Materialized Views), documentations BigQuery & Snowflake (Partitioning, Clustering & Cost Optimization), FinOps Foundation.",
+      "introduction": {
+        "position_dans_module": "Module Data Warehouse & SQL Prod / Chapitre 5 — Lorsque les tables dépassent plusieurs dizaines de millions de lignes (ou plusieurs téraoctets dans le cloud), un simple index ne suffit plus. Maîtriser **partitionnement**, ***clustering***, **vues matérialisées** et **FinOps SQL** — puis livrer le TP synthèse complet du DWH NovaShop.",
+        "objectives": [
+          "Mettre en place le **partitionnement déclaratif** (`RANGE` par date, `LIST`, `HASH`) et exploiter le ***partition pruning*** (et le purge instantané `DROP TABLE partition`).",
+          "Combiner partitionnement et ***clustering* / *sort keys*** (BigQuery / Snowflake / Redshift) sur les colonnes de filtrage haute cardinalité.",
+          "Distinguer **vue classique**, **vue matérialisée** (`REFRESH ... CONCURRENTLY`) et table pré-agrégée.",
+          "Estimer et réduire la facture d'un entrepôt cloud (**FinOps SQL** : éviter `SELECT *`, `LIMIT` piégeux, partition filter obligatoire) et réaliser le TP synthèse."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 : OLAP colonnaire, `SCD Type 2`, `EXPLAIN ANALYZE`, index et `MERGE`."
+        ],
+        "utilite_pratique_et_metier": "Une seule requête mal partitionnée relancée toutes les heures sur 5 To dans un DWH facturé à la donnée scannée peut coûter plusieurs milliers d'euros par mois. Savoir partitionner et pré-agréger protège à la fois la latence et le budget.",
+        "plan": [
+          "1. Partitionnement (`RANGE`/`LIST`/`HASH`), *pruning* & *clustering* / *sort keys*",
+          "2. Vues classiques vs vues matérialisées (`REFRESH CONCURRENTLY`)",
+          "3. FinOps SQL (coût cloud & piège du `LIMIT`) & TP synthèse DWH NovaShop"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "partitionnement-pruning",
+          "term": "Partitionnement & *partition pruning*",
+          "en": "Table Partitioning & Partition Pruning",
+          "simple_definition": "Découper physiquement une énorme table logique (`fait_ventes`, 36 mois) en petits sous-fichiers/sous-tables (`fait_ventes_2026_01`, `2026_02`…). Quand on filtre sur **1 mois**, le moteur ignore complètement les 35 autres (**élagage / *pruning***).",
+          "technical_definition": "Trois modes déclaratifs sous PostgreSQL : **`RANGE`** (le plus fréquent : par mois ou jour sur `order_date`), **`LIST`** (par région/pays/tenant), **`HASH`** (répartition uniforme). **Avantages doubles :** (1) **`partition pruning`** (lire 1 mois sur 36 évite **`97,2 %`** des données !), (2) **purge RGPD instantanée** (`DROP TABLE fait_ventes_2023_01` libère le disque en millisecondes sans `bloat` ni `VACUUM`, contrairement à un `DELETE` de 50 M de lignes !). *Attention :* ne pas sur-partitionner en 50 000 minuscules partitions (surcoût métadonnées/planificateur).",
+          "example": "La clé de partition doit faire partie de toute contrainte `PRIMARY KEY` / `UNIQUE` sur une table partitionnée PostgreSQL (ex. `PRIMARY KEY (order_id, order_date)`).",
+          "confusion_a_eviter": "Appliquer une fonction sur la colonne de partition (`WHERE EXTRACT(YEAR FROM order_date) = 2026`) peut **désactiver le *partition pruning*** tout comme pour un index !"
+        },
+        {
+          "slug": "clustering-sort-keys",
+          "term": "*Clustering* & *sort keys* (DWH cloud)",
+          "en": "Clustering & Sort Keys (Micro-Partitions)",
+          "simple_definition": "À l'intérieur de chaque partition (ex. par jour), le ***clustering*** trie et regroupe physiquement les lignes qui partagent la même valeur de `tenant_id`, `pays` ou `categorie` pour sauter encore plus de blocs.",
+          "technical_definition": "Dans les entrepôts cloud colonnaires (micro-partitions de ~16 Mo compressés sous Snowflake, blocs triés sous BigQuery), on partitionne généralement sur **1 colonne date** (faible/moyenne cardinalité), puis on **clusterise sur 1 à 4 colonnes** fréquemment filtrées/jointes (ex. `CLUSTER BY (tenant_id, status, sku)` — *de la moins sélective à la plus sélective selon l'ordre habituel de requête*). Le moteur consulte les *zone maps* (`min`/`max` de chaque bloc) pour ignorer les micro-partitions hors plage.",
+          "example": "Partitionner par `DAY(order_date)` + `CLUSTER BY (pays, categorie)` évite de lire les blocs `DE/ES/IT` lors d'un rapport France.",
+          "confusion_a_eviter": "Choisir `CLUSTER BY (uuid_commande)` (cardinalité unique aléatoire) si vos requêtes agrègent par `pays` : le tri n'aide que les filtres correspondant aux colonnes choisies."
+        },
+        {
+          "slug": "vues-materialisees-refresh",
+          "term": "Vue logique (`VIEW`) vs Vue matérialisée (`MATERIALIZED VIEW`)",
+          "en": "Logical View vs Materialized View",
+          "simple_definition": "Une **vue** (`VIEW`) ne stocke rien : elle rejoue sa requête SQL à chaque lecture (toujours fraîche, mais lente si lourde). Une **vue matérialisée** **stocke physiquement le résultat** (instantanée, mais doit être rafraîchie).",
+          "technical_definition": "`CREATE MATERIALIZED VIEW mart_ca_mensuel AS SELECT ... GROUP BY 1, 2;`. Sous PostgreSQL, **`REFRESH MATERIALIZED VIEW`** verrouille la vue en lecture pendant tout le recalcul ; **`REFRESH MATERIALIZED VIEW CONCURRENTLY`** laisse les dashboards lire l'ancienne version pendant le calcul, à condition qu'il existe **au moins un index `UNIQUE`** (sans clause `WHERE`) sur la vue matérialisée.",
+          "example": "Pré-agréger 40 millions de lignes de ventes en `mart_ca_mensuel` (360 lignes) fait passer le chargement du dashboard COMEX de `8 s` à **`< 5 ms`**.",
+          "confusion_a_eviter": "Oublier de planifier le `REFRESH MATERIALIZED VIEW` à la fin du pipeline nocturne : le dashboard reste rapide mais affiche des chiffres figés de la semaine passée !"
+        },
+        {
+          "slug": "finops-cout-requetes-cloud",
+          "term": "FinOps SQL : maîtriser le coût d'un DWH cloud",
+          "en": "SQL FinOps & Cloud Query Cost Control",
+          "simple_definition": "Discipline consistant à surveiller et optimiser la **facture** des requêtes cloud : en facturation à la donnée scannée (*on-demand*), `SELECT * ... LIMIT 10` scanne souvent **toute la table** quand même !",
+          "technical_definition": "Deux grands modèles de tarification : **au volume scanné** (ex. BigQuery *on-demand* — tarif indicatif d'illustration : `~5–6 $/To`, à vérifier sur la grille fournisseur) et **au temps de calcul (*compute*)** (ex. Snowflake credits / entrepôt virtuel facturé à la seconde avec *auto-suspend* à 60 s). **5 réflexes FinOps :** (1) zéro `SELECT *`, (2) activer `require_partition_filter = true` sur les grosses tables, (3) prévisualiser via l'onglet *Preview* gratuit plutôt que `LIMIT 10`, (4) matérialiser les agrégats consultés 1 000×/jour par la BI, (5) poser des **quotas & alertes budget** par utilisateur.",
+          "example": "À titre illustratif (`6 $/To`), une requête scannant `5,0 To` (`30,0 $`) réduite à `0,2 To` (`1,2 $`) grâce au partitionnement économise **`96,0 %`** — soit **`864 $/mois`** pour 1 exécution par jour !",
+          "confusion_a_eviter": "Croire que `SELECT * FROM table_5to LIMIT 5` ne coûte que 5 lignes sur BigQuery *on-demand* : la facturation porte sur les colonnes scannées, **pas** sur le nombre de lignes affichées."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-dwh-sql-prod-c05",
+        "title": "Quiz technique — Partitionnement, MV & FinOps",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de5-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Pourcentage de données élaguées (partition pruning)",
+            "prompt": "Une table `fait_ventes` contenant **36 mois** homogènes est partitionnée par mois. Une requête filtre sur **1 seul mois** (`order_date >= '2026-11-01' AND order_date < '2026-12-01'`). Quel **pourcentage** des partitions est ignoré par *partition pruning* (`35 / 36 × 100`, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(36 - 1) / 36 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 97.2,
+            "explanation_correct": "35 partitions sur 36 ne sont même pas ouvertes : **`97,2 %`** des données évitées."
+          },
+          {
+            "slug": "q-de5-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Économie FinOps SQL (exemple tarifaire indicatif)",
+            "prompt": "Sur un moteur facturé au volume scanné (*exemple illustratif : **`6 $/To`** *), une requête quotidienne passe de **`5,0 To`** scannés (`30,0 $`) à **`0,2 To`** (`1,2 $`) grâce au partitionnement et à l'abandon de `SELECT *`. Quel **pourcentage** du coût est économisé ?",
+            "formula_config": {
+              "formula": "(5.0 - 0.2) / 5.0 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 96.0,
+            "explanation_correct": "`4,8 / 5,0 × 100 = 96,0 %` d'économie (`28,8 $/run`, soit **`864 $/mois`** pour 30 exécutions)."
+          },
+          {
+            "slug": "q-de5-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Piège du SELECT * ... LIMIT 10 en DWH on-demand",
+            "prompt": "Dans un DWH facturé **au volume de données scanné** (comme BigQuery *on-demand*), que fait `SELECT * FROM events_5tb LIMIT 10;` (sans partition ni cluster) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il peut **facturer le scan intégral des `5 To`** : `LIMIT` limite seulement les lignes *affichées*, pas le volume scanné (utiliser la prévisualisation gratuite *Preview*)"
+              },
+              {
+                "key": "B",
+                "label": "Il ne scanne jamais plus de 10 octets"
+              },
+              {
+                "key": "C",
+                "label": "Il crée automatiquement une partition"
+              },
+              {
+                "key": "D",
+                "label": "Il est gratuit à chaque exécution"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toujours vérifier l'estimateur d'octets (*dry run*) avant d'exécuter une requête ad-hoc sur une grosse table cloud.",
+            "distractor_explanations": {
+              "B": "Idée reçue la plus coûteuse chez les débutants BigQuery.",
+              "C": "Faux.",
+              "D": "Seul le cache de résultat identique (et *Preview*) évite la refacturation."
+            }
+          },
+          {
+            "slug": "q-de5-c05-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Prérequis de REFRESH MATERIALIZED VIEW CONCURRENTLY",
+            "prompt": "Sous PostgreSQL, quelle condition technique est **obligatoire** pour exécuter `REFRESH MATERIALIZED VIEW CONCURRENTLY mart_ca_mensuel;` (sans bloquer les lectures Power BI) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La vue matérialisée doit posséder **au moins un index `UNIQUE`** (sans clause `WHERE`)"
+              },
+              {
+                "key": "B",
+                "label": "La vue doit contenir moins de 100 lignes"
+              },
+              {
+                "key": "C",
+                "label": "La base doit être arrêtée avant le refresh"
+              },
+              {
+                "key": "D",
+                "label": "La vue ne doit contenir aucun `GROUP BY`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "PostgreSQL utilise cet index unique pour calculer le *diff* entre l'ancien et le nouveau résultat et l'appliquer sans verrou exclusif de lecture.",
+            "distractor_explanations": {
+              "B": "Fonctionne sur des millions de lignes.",
+              "C": "Justement conçu pour rester en ligne.",
+              "D": "Les vues matérialisées servent justement très souvent à pré-calculer des `GROUP BY`."
+            }
+          },
+          {
+            "slug": "q-de5-c05-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Avantage purge RGPD du partitionnement",
+            "prompt": "Pour respecter une durée légale de conservation de 36 mois (RGPD), quelle opération est la plus rapide et la plus propre (zéro *bloat* `MVCC`) sur une table PostgreSQL partitionnée par mois ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`DROP TABLE fait_ventes_2023_11;`** (ou `DETACH PARTITION` puis archivage Parquet froid + `DROP`)"
+              },
+              {
+                "key": "B",
+                "label": "`DELETE FROM fait_ventes WHERE order_date < '2023-12-01';` sur une table non partitionnée de 80 M de lignes"
+              },
+              {
+                "key": "C",
+                "label": "`UPDATE fait_ventes SET order_date = NULL;`"
+              },
+              {
+                "key": "D",
+                "label": "Redémarrer le serveur Linux"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`DETACH`/`DROP` supprime instantanément les fichiers physiques de la partition expirée sans saturer le `WAL` ni nécessiter un long `VACUUM`.",
+            "distractor_explanations": {
+              "B": "Très lent, génère des gigaoctets de `WAL` et de *dead tuples*.",
+              "C": "Ne supprime pas la donnée personnelle (non conforme RGPD).",
+              "D": "Ne supprime aucune donnée."
+            }
+          },
+          {
+            "slug": "q-de5-c05-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Contrainte PK sur table partitionnée PostgreSQL",
+            "prompt": "Vous partitionnez `dwh.fait_ventes` par `RANGE (order_date)` sous PostgreSQL. Quelle définition de clé primaire est acceptée par PostgreSQL ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`PRIMARY KEY (order_id, order_date)` (toute contrainte `PK`/`UNIQUE` doit **inclure la colonne de partitionnement**)"
+              },
+              {
+                "key": "B",
+                "label": "`PRIMARY KEY (order_id)` seule"
+              },
+              {
+                "key": "C",
+                "label": "Aucune clé primaire n'est autorisée"
+              },
+              {
+                "key": "D",
+                "label": "`PRIMARY KEY (ca_ht)`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "PostgreSQL vérifie l'unicité *localement* dans chaque partition, d'où l'obligation d'inclure la clé de partition (`order_date`).",
+            "distractor_explanations": {
+              "B": "Renvoie `ERROR: unique constraint on partitioned table must include all partitioning columns`.",
+              "C": "Les clés primaires composites incluant la clé de partition sont pleinement supportées.",
+              "D": "Un montant n'est pas unique."
+            }
+          },
+          {
+            "slug": "q-de5-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Différence VIEW vs MATERIALIZED VIEW",
+            "prompt": "Une table source vient de recevoir 1 000 nouvelles ventes, et aucun `REFRESH` n'a encore été lancé. Qui affiche immédiatement ces 1 000 nouvelles ventes ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **vue logique (`VIEW`)** uniquement (la `MATERIALIZED VIEW` garde la photo du dernier `REFRESH`)"
+              },
+              {
+                "key": "B",
+                "label": "La `MATERIALIZED VIEW` uniquement"
+              },
+              {
+                "key": "C",
+                "label": "Les deux automatiquement dans PostgreSQL standard"
+              },
+              {
+                "key": "D",
+                "label": "Aucune des deux"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Compromis classique **fraîcheur immédiate** (`VIEW`) vs **vitesse de lecture** (`MATERIALIZED VIEW` rafraîchie par l'ordonnanceur).",
+            "distractor_explanations": {
+              "B": "Inversé.",
+              "C": "PostgreSQL ne met pas à jour les vues matérialisées automatiquement en temps réel (contrairement à certaines vues incrémentales gérées dans le cloud).",
+              "D": "La `VIEW` réexécute le `SELECT` en direct."
+            }
+          },
+          {
+            "slug": "q-de5-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Économie mensuelle FinOps SQL",
+            "prompt": "En reprenant l'exemple précédent (gain de **`28,8 $` par exécution**, tarif indicatif `6 $/To`), quelle économie mensuelle (en $) cela représente-t-il sur **30 exécutions/mois** ?",
+            "formula_config": {
+              "formula": "(5.0 - 0.2) * 6 * 30",
+              "variables": {},
+              "unit": "$/mois",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 864,
+            "explanation_correct": "`28,8 × 30 = 864 $/mois` (~`10 368 $/an`) sur **une seule** requête optimisée."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Partitionnement déclaratif, *pruning* & *clustering*",
+            "level": "Scalabilité — Architecture physique",
+            "explanation": "Combinez **{{terme:partitionnement-pruning|partitionnement par date (`RANGE`)}}** (pour le *partition pruning* et le `DETACH`/`DROP` RGPD instantané) et, sur les DWH cloud colonnaires, **{{terme:clustering-sort-keys|*clustering* / *sort keys*}}** (pour trier à l'intérieur des partitions sur `tenant_id`, `pays` ou `categorie`).\n\n*Règle pratique de granularité :* éviter des partitions trop petites (ex. sur `45 000` commandes/mois chez NovaShop, partitionner **par mois** ou **par an** sous PostgreSQL — pas par heure !). Sur BigQuery/Snowflake multi-téraoctets, le partitionnement **quotidien** est courant.",
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Vues matérialisées (`CONCURRENTLY`) & DDL complet PostgreSQL",
+            "level": "Production — Implémentation",
+            "explanation": "Voici la création d'une table partitionnée mensuellement complétée d'une **{{terme:vues-materialisees-refresh|vue matérialisée rafraîchissable sans blocage}}** :",
+            "code_block": {
+              "language": "sql",
+              "caption": "Table partitionnée RANGE (PostgreSQL 16) + Vue matérialisée CONCURRENTLY",
+              "code": "CREATE TABLE dwh.fait_ventes (\n    order_id   BIGINT         NOT NULL,\n    order_date DATE           NOT NULL,\n    client_sk  BIGINT         NOT NULL,\n    segment    TEXT           NOT NULL,\n    ca_ht      NUMERIC(12, 2) NOT NULL,\n    PRIMARY KEY (order_id, order_date)\n) PARTITION BY RANGE (order_date);\n\nCREATE TABLE dwh.fait_ventes_2026_11 PARTITION OF dwh.fait_ventes\n    FOR VALUES FROM ('2026-11-01') TO ('2026-12-01');\nCREATE TABLE dwh.fait_ventes_2026_12 PARTITION OF dwh.fait_ventes\n    FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');\nCREATE TABLE dwh.fait_ventes_default PARTITION OF dwh.fait_ventes DEFAULT;\n\n-- Purge RGPD instantanée d'un vieux mois (zéro bloat) :\n-- ALTER TABLE dwh.fait_ventes DETACH PARTITION dwh.fait_ventes_2023_11;\n-- DROP TABLE dwh.fait_ventes_2023_11;\n\n-- Vue matérialisée pré-agrégée pour le dashboard COMEX\nCREATE MATERIALIZED VIEW dwh.mart_ca_mensuel AS\nSELECT date_trunc('month', order_date)::date AS mois,\n       segment,\n       COUNT(*)                              AS nb_cmd,\n       SUM(ca_ht)                            AS ca_ht\nFROM   dwh.fait_ventes\nGROUP  BY 1, 2;\n\nCREATE UNIQUE INDEX uq_mart_ca_mensuel ON dwh.mart_ca_mensuel (mois, segment);\nREFRESH MATERIALIZED VIEW CONCURRENTLY dwh.mart_ca_mensuel;"
+            },
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. **FinOps SQL** : les 5 règles qui évitent les dérapages de facture",
+            "level": "Cloud — Maîtrise des coûts",
+            "explanation": "L'optimisation SQL est directement financière (**{{terme:finops-cout-requetes-cloud|FinOps SQL}}**) :\n1. **Lister explicitement les colonnes** (jamais `SELECT *` en stockage colonnaire).\n2. **Filtrer systématiquement la clé de partition** (et activer `require_partition_filter = true` sur BigQuery).\n3. **Utiliser `Preview` / *dry run*** plutôt que `SELECT * ... LIMIT 10`.\n4. **Pré-agréger** (vues matérialisées / tables *Gold*) les KPI requêtés en boucle par la BI ou des alertes.\n5. **Activer les garde-fous** : *auto-suspend* (ex. 60 s d'inactivité sur Snowflake), *statement_timeout*, quotas journaliers et revue mensuelle du Top 10 des requêtes les plus coûteuses.",
+            "linked_chapters": [
+              "mod-de-dwh-sql-prod-c01"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:partitionnement (`RANGE` par date)}} active le {{secret:*partition pruning*}} (ex. 1/36 mois = `97,2 %` évité) et rend la {{secret:purge RGPD instantanée}} (`DETACH` + `DROP`).",
+          "Sous PostgreSQL, toute contrainte `PK`/`UNIQUE` sur une table partitionnée doit {{secret:inclure la colonne de partition}}.",
+          "Le {{secret:*clustering* / *sort keys*}} complète la partition en triant les blocs sur 1–4 colonnes fréquemment filtrées.",
+          "{{secret:`VIEW`}} = fraîcheur directe (recalculée) ; {{secret:`MATERIALIZED VIEW`}} = résultat stocké rapide (`REFRESH ... CONCURRENTLY` exige un {{secret:index `UNIQUE`}}).",
+          "{{secret:FinOps SQL}} : `SELECT * ... LIMIT 10` peut facturer toute la table en *on-demand* → lister colonnes, filtrer la partition, *auto-suspend* et quotas."
+        ],
+        "rules_to_remember": [
+          "Ajouter une partition **`DEFAULT`** évite qu'une date imprévue ne fasse planter le chargement nocturne (tout en surveillant qu'elle reste vide !).",
+          "Planifier l'actualisation des vues matérialisées (ex. `pg_cron` ou Airflow) juste après le chargement des faits."
+        ],
+        "method_steps": [
+          "1. Partitionner les grosses tables de faits par date (`RANGE`) avec granulométrie adaptée (mois/jour).",
+          "2. Ajouter une partition `DEFAULT` + un job créant à l'avance les partitions futures (ex. `pg_partman`).",
+          "3. Exposer des vues matérialisées (`UNIQUE INDEX` + `CONCURRENTLY`) et monitorer les requêtes les plus lourdes (`pg_stat_statements`)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Mécanisme",
+            "Bénéfice principal",
+            "Contrainte clé"
+          ],
+          "rows": [
+            [
+              "Partitionnement `RANGE`",
+              "{{secret:Pruning + purge RGPD instantanée}}",
+              "Inclure la clé dans la `PK` (PG)"
+            ],
+            [
+              "*Clustering* / *Sort keys*",
+              "{{secret:Élagage intra-partition (cloud)}}",
+              "Utile sur filtres alignés (1–4 col.)"
+            ],
+            [
+              "`MATERIALIZED VIEW`",
+              "{{secret:Lecture quasi instantanée BI}}",
+              "`UNIQUE INDEX` pour `CONCURRENTLY` + refresh"
+            ],
+            [
+              "FinOps *dry run* / quotas",
+              "{{secret:Plafonne la facture cloud}}",
+              "À activer dès l'ouverture du projet"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`LIMIT 10` (réduit l'affichage) ≠ réduction du scan facturé en DWH colonnaire *on-demand*.",
+          "`VIEW` (requête enregistrée) ≠ `MATERIALIZED VIEW` (table physique issue d'une requête)."
+        ],
+        "professional_expectations": "Concevoir le stockage physique d'une table de faits (partition, index, vue matérialisée) et optimiser autant la latence que le coût cloud."
+      },
+      "memo": {
+        "title": "Mémento Scalabilité & FinOps SQL",
+        "usage_note": "Référence PostgreSQL 16 + bonnes pratiques BigQuery / Snowflake.",
+        "formulas_or_rules": [
+          "Pruning (%) = (Nb_partitions_totales − Nb_partitions_lues) / Nb_partitions_totales × 100",
+          "Coût on-demand = To_scannés × Prix_par_To   (ex. illustratif ~6 $/To — vérifier grille officielle)",
+          "Top requêtes lentes PG : SELECT query, calls, mean_exec_time FROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 10;"
+        ],
+        "procedures_checklists": [
+          "Checklist table partitionnée : [1] Granulométrie raisonnable (pas 10 000 mini-partitions) ? → [2] Partition `DEFAULT` présente + monitorée ? → [3] Création auto des prochains mois (`pg_partman`) ? → [4] Règle de purge RGPD (`DETACH`/`DROP`) ?"
+        ],
+        "thresholds_deadlines": [
+          "Sous PostgreSQL, envisager généralement le partitionnement quand une table dépasse la taille de la RAM ou plusieurs dizaines de Go (ou dès qu'une purge glissante régulière est exigée)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Type de facturation cloud",
+            "Levier FinOps n°1"
+          ],
+          "rows": [
+            [
+              "Au volume scanné (ex. BigQuery *on-demand*)",
+              "Colonnes ciblées + partition filter obligatoire + pré-agrégats"
+            ],
+            [
+              "Au temps *compute* (ex. Snowflake)",
+              "`auto-suspend` court (60 s) + bonne taille d'entrepôt + `clustering`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de5-c05-guided",
+          "title": "Exercice guidé — Calculer le *partition pruning* sur un trimestre",
+          "enonce": "Une table contient **24 mois** partitionnés mensuellement (volume uniforme). Une requête lit le **T1** (`3` mois). Quel pourcentage de données est élagué par *partition pruning* ?",
+          "hints": [
+            "Indice 1 : `(24 − 3) / 24 × 100`."
+          ],
+          "expected_method": "Partitions ignorées / partitions totales.",
+          "detailed_correction": "`21 / 24 × 100 =` **`87,5 %`** de données évitées."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de5-c05-auto",
+          "title": "Exercice autonome — Vérifier que le *pruning* s'active réellement",
+          "enonce": "Après avoir créé `fait_ventes_2026_11` et `fait_ventes_2026_12`, comment vérifier dans PostgreSQL que `WHERE order_date >= '2026-12-01' AND order_date < '2027-01-01'` n'a **pas** ouvert la partition de novembre ?",
+          "detailed_correction": "Exécuter `EXPLAIN (ANALYZE) SELECT ...` : seule `fait_ventes_2026_12` doit apparaître dans le plan (et `fait_ventes_2026_11` est absente ; en pruning dynamique, PostgreSQL affiche `(never executed)` ou `Subplans Removed: 1`)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de5-c05-synthese-dwh-novashop",
+          "title": "TP Hors-Appli (Synthèse Module DE5) — Déployer et benchmarker le mini Data Warehouse PostgreSQL NovaShop",
+          "tools_required": [
+            "PostgreSQL 16 (Docker Compose) + `psql` / DBeaver"
+          ],
+          "dataset_filename": "tp_de5_dwh_novashop.sql",
+          "business_brief": "Sur le conteneur PostgreSQL `postgres:16-alpine` monté dans le module DE4, déployez un schéma `dwh` de production complet : (1) `dwh.dim_date` (2024–2026, via `generate_series`), (2) `dwh.dim_client` en **`SCD Type 2`** (avec `client_sk`, `row_hash`, ligne sentinelle `-1`, index unique partiel et transaction de mise à jour idempotente), (3) `dwh.fait_ventes` **partitionnée par mois** (`RANGE (order_date)` + `DEFAULT`), alimentée par un **`MERGE INTO`** idempotent (source dédoublonnée), (4) un index composite `(segment, order_date DESC)`, (5) la vue matérialisée `dwh.mart_ca_mensuel` rafraîchie avec `CONCURRENTLY`.",
+          "deliverables": [
+            "1. Un dossier `sql/dwh/` rejouable (`01_ddl.sql`, `02_load_scd2.sql`, `03_merge_facts.sql`, `04_marts_and_checks.sql`).",
+            "2. Un court `README.md` présentant le bus matriciel, les résultats `EXPLAIN (ANALYZE, BUFFERS)` (preuve du *partition pruning* + index) et la preuve d'idempotence (2 runs consécutifs = mêmes totaux)."
+          ],
+          "audit_checklist": [
+            "`0` client avec plus d'une ligne `is_current = TRUE`.",
+            "Rejouer `02_load_scd2.sql` et `03_merge_facts.sql` une 2e fois conserve exactement le même `COUNT(*)` et `SUM(ca_ht)`.",
+            "`EXPLAIN ANALYZE` sur décembre 2026 n'ouvre pas la partition de novembre 2026.",
+            "`REFRESH MATERIALIZED VIEW CONCURRENTLY` réussit sans erreur (index unique présent)."
+          ],
+          "solution_code": "-- Contrôles de recette DWH finaux :\nSELECT COUNT(*) AS nb_lignes, COUNT(DISTINCT order_id) AS nb_cmd, SUM(ca_ht) AS ca_total FROM dwh.fait_ventes;\nSELECT COUNT(*) AS scd2_conflits FROM (SELECT client_id FROM dwh.dim_client WHERE is_current GROUP BY 1 HAVING COUNT(*) > 1) t;\nSELECT * FROM dwh.mart_ca_mensuel ORDER BY mois, segment;",
+          "storytelling_restitution": "Vous disposez maintenant d'un Data Warehouse PostgreSQL réaliste et industrialisé, prêt à être piloté par **dbt** (module suivant `mod-de-pipelines-etl-dbt`) et orchestré par **Apache Airflow**."
+        }
+      }
+    }
+  ]
+}

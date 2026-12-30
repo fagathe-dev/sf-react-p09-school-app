@@ -1,0 +1,1154 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P5 (Analyse et prévision de l'activité)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 5 — Analyse et prévision de l'activité)",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p05-analyse-prevision-activite",
+  "ue_code": "P5",
+  "ue_title": "Analyse et prévision de l'activité",
+  "statut": "obligatoire",
+  "pole": "Contrôle de gestion",
+  "file_name": "btscg-p05-partie2-couts-partiels-decision.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu : gammes Tables Chêne, Bureaux Modulaires et Chaises Design)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration)"
+  },
+  "partie": {
+    "slug": "btscg-p05-p02",
+    "order": 2,
+    "title": "Partie 2 — Coûts partiels et aide à la décision à court terme",
+    "description": "Comportement des charges, compte de résultat différentiel et MCV, seuil de rentabilité, point mort, marge et indice de sécurité, levier opérationnel, coûts spécifiques (maintien/abandon), coût marginal (commande supplémentaire) et imputation rationnelle des charges fixes.",
+    "chapters": [
+      {
+        "slug": "btscg-p05-p02-c05",
+        "code": "Chapitre 5",
+        "title": "Comportement des charges (variables/fixes), compte de résultat différentiel et marge sur coût variable",
+        "order": 5,
+        "duration_minutes": 75,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Méthode du coût variable / Direct costing simple)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 5 — Pour préparer les décisions commerciales 2027 de la SAS Atelier Nova (CA 2026 = 2 000 000 €), vous devez reclasser ses charges en charges variables et charges fixes afin d'établir le compte de résultat différentiel et mesurer la marge sur coût variable (MCV).",
+          "objectives": [
+            "Distinguer charges variables, charges fixes (de structure) et charges semi-variables, au total et par unité.",
+            "Établir un compte de résultat différentiel et calculer la Marge sur Coût Variable (MCV) ainsi que le taux de MCV.",
+            "Utiliser le taux de MCV pour simuler rapidement l'impact d'une variation du chiffre d'affaires sur le résultat."
+          ],
+          "prerequisites": [
+            "Typologie des charges et architecture des coûts (P5 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Les coûts partiels (MCV, seuil de rentabilité, coûts spécifiques, coût marginal, imputation rationnelle) sont au cœur des décisions de gestion évaluées en E5.",
+          "plan": [
+            "1. Comportement des charges face au niveau d'activité",
+            "2. Compte de résultat différentiel et Marge sur Coût Variable (MCV)"
+          ],
+          "duree_indicative": "1h15"
+        },
+        "glossary": [
+          {
+            "slug": "marge-sur-cout-variable-p05",
+            "term": "Marge sur Coût Variable (MCV)",
+            "simple_definition": "Différence entre le chiffre d'affaires et les charges variables (`MCV = CA - CV`), représentant la contribution des ventes à la couverture des charges fixes et au profit.",
+            "dcg_definition": "Différence entre le chiffre d'affaires et les charges variables (`MCV = CA - CV`), représentant la contribution des ventes à la couverture des charges fixes et au profit.",
+            "example": "760 000 € (38 % du CA) chez Atelier Nova.",
+            "confusion_a_eviter": "Ne pas confondre avec la marge commerciale (qui ne déduit que le coût d'achat des marchandises vendues)."
+          },
+          {
+            "slug": "charges-fixes-structure-p05",
+            "term": "Charges fixes (ou de structure)",
+            "simple_definition": "Charges indépendantes du niveau d'activité à l'intérieur d'un palier de capacité donné (loyers, amortissements, salaires fixes), dont le coût unitaire diminue lorsque le volume augmente.",
+            "dcg_definition": "Charges indépendantes du niveau d'activité à l'intérieur d'un palier de capacité donné (loyers, amortissements, salaires fixes), dont le coût unitaire diminue lorsque le volume augmente.",
+            "example": "560 000 € de structure annuelle chez Atelier Nova.",
+            "confusion_a_eviter": "Fixes ne signifie pas immuables : elles augmentent par paliers si l'entreprise investit dans une nouvelle capacité."
+          },
+          {
+            "slug": "compte-resultat-differentiel-p05",
+            "term": "Compte de résultat différentiel",
+            "simple_definition": "Présentation analytique du compte de résultat distinguant charges variables et charges fixes : `CA - CV = MCV ; MCV - CF = Résultat`.",
+            "dcg_definition": "Présentation analytique du compte de résultat distinguant charges variables et charges fixes : `CA - CV = MCV ; MCV - CF = Résultat`.",
+            "example": "Indispensable pour calculer le seuil de rentabilité et le levier opérationnel.",
+            "confusion_a_eviter": "Donne le même résultat final que le compte de résultat classique (aux retraitements incorporables près)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Comportement des charges face au niveau d'activité",
+              "level": "Débutant → Examen",
+              "explanation": "| Catégorie | Comportement au total | Comportement par unité produite | Exemples |\n| :--- | :--- | :--- | :--- |\n| **Charges variables (opérationnelles)** | Proportionnelles au volume (`y = a × x`). | **Constantes** par unité (`a`). | Matières premières, emballages, commissions sur ventes, énergie machines. |\n| **Charges fixes (de structure)** | **Constantes** à structure donnée (`y = b`), évoluent par paliers. | **Décroissantes** lorsque le volume augmente (`b / x` = économies d'échelle). | Loyers, amortissements linéaires, salaires administratifs, assurances. |\n| **Charges semi-variables (mixtes)** | Comportent une part fixe et une part variable (`y = a × x + b`). | Décroissantes puis tendent vers `a`. | Abonnement + consommation électrique, salaire fixe + commissions d'un commercial. |",
+              "method_steps": [
+                "Étape 1 : Séparer rigoureusement les charges selon leur comportement (1. Comportement des charges face au niveau d'activité).",
+                "Étape 2 : Calculer les marges/indicateurs et formuler la décision de gestion à court terme."
+              ],
+              "pitfalls": [
+                "Confondre charge variable et charge directe : les commissions sur ventes sont variables et directes, mais l'électricité générale d'un atelier est variable et indirecte."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Compte de résultat différentiel et Marge sur Coût Variable (MCV)",
+              "level": "Débutant → Examen",
+              "explanation": "Le **compte de résultat différentiel** met en évidence la contribution des ventes à la couverture des charges fixes :\n\n| Poste | Montant (€) | % du CA |\n| :--- | :---: | :---: |\n| **Chiffre d'affaires (CA)** | `CA` | `100 %` |\n| `- Charges variables (CV)` | `- CV` | `CV / CA` |\n| `= Marge sur Coût Variable (MCV)` | `MCV = CA - CV` | **Taux de MCV = `MCV / CA`** |\n| `- Charges fixes (CF)` | `- CF` | — |\n| **`= Résultat courant (R)`** | **`R = MCV - CF`** | `R / CA` |\n\n**Propriété clé** : à prix de vente et coût variable unitaire constants, toute hausse de chiffre d'affaires `Delta_CA` augmente le résultat de `Delta_CA × Taux de MCV` (puisque les charges fixes ne bougent pas dans le même palier).",
+              "method_steps": [
+                "Étape 1 : Séparer rigoureusement les charges selon leur comportement (2. Compte de résultat différentiel et Marge sur Coût Variable (MCV)).",
+                "Étape 2 : Calculer les marges/indicateurs et formuler la décision de gestion à court terme."
+              ],
+              "pitfalls": [
+                "Confondre charge variable et charge directe : les commissions sur ventes sont variables et directes, mais l'électricité générale d'un atelier est variable et indirecte."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Charges variables : proportionnelles au total, constantes par unité ; Charges fixes : constantes au total (par palier), décroissantes par unité.",
+            "`MCV = CA - CV` ; `Taux de MCV = MCV / CA` ; `Résultat = MCV - CF`.",
+            "À structure constante, `Variation du résultat = Variation du CA × Taux de MCV`."
+          ],
+          "common_pitfalls": [
+            "Confondre charge variable et charge directe : les commissions sur ventes sont variables et directes, mais l'électricité générale d'un atelier est variable et indirecte.",
+            "Calculer le taux de MCV par rapport au coût variable au lieu du chiffre d'affaires : `Taux MCV = MCV / CA`.",
+            "Oublier de retrancher les charges fixes pour obtenir le résultat courant (`R = MCV - CF`)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Charges variables : proportionnelles au total, constantes par unité ; Charges fixes : constantes au total (par palier), décroissantes par unité.",
+            "`MCV = CA - CV` ; `Taux de MCV = MCV / CA` ; `Résultat = MCV - CF`.",
+            "À structure constante, `Variation du résultat = Variation du CA × Taux de MCV`."
+          ],
+          "exam_tips": [
+            "Confondre charge variable et charge directe : les commissions sur ventes sont variables et directes, mais l'électricité générale d'un atelier est variable et indirecte.",
+            "Calculer le taux de MCV par rapport au coût variable au lieu du chiffre d'affaires : `Taux MCV = MCV / CA`.",
+            "Oublier de retrancher les charges fixes pour obtenir le résultat courant (`R = MCV - CF`)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p02-c05",
+          "title": "Quiz de validation — Comportement des charges (variables/fixes), compte de résultat différentiel et marge sur coût variable",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p02-c05-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Comportement charge fixe unitaire",
+              "prompt": "Lorsque le volume de production augmente (à structure constante), comment évolue le coût FIXE UNITAIRE ?",
+              "choices": [
+                "A. Il augmente proportionnellement.",
+                "B. Il reste constant.",
+                "C. Il diminue (économies d'échelle).",
+                "D. Il devient nul."
+              ],
+              "answer": "C",
+              "explanation_correct": "Les charges fixes totales étant constantes, leur montant divisé par un plus grand nombre d'unités diminue.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "B": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Formule taux de MCV",
+              "prompt": "Comment calcule-t-on le taux de marge sur coût variable ?",
+              "choices": [
+                "A. MCV / Charges fixes",
+                "B. MCV / Chiffre d'affaires",
+                "C. Résultat / Chiffre d'affaires",
+                "D. Charges variables / MCV"
+              ],
+              "answer": "B",
+              "explanation_correct": "Taux de MCV = MCV / CA (ou MCV unitaire / Prix de vente unitaire).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Charge semi-variable",
+              "prompt": "Quel exemple correspond à une charge semi-variable (mixte) ?",
+              "choices": [
+                "A. Loyer annuel fixe du showroom.",
+                "B. Achat de matières premières proportionnel aux quantités.",
+                "C. Rémunération d'un commercial composée d'un salaire fixe + 3 % de commission sur le CA.",
+                "D. Dotation linéaire aux amortissements d'un bâtiment."
+              ],
+              "answer": "C",
+              "explanation_correct": "Une charge semi-variable combine une composante fixe (salaire fixe) et une composante proportionnelle au CA (commissions).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "B": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Impact hausse CA sur résultat",
+              "prompt": "Une entreprise a un taux de MCV de 40 % et des charges fixes constantes. Si son CA augmente de 50 000 €, de combien augmente son résultat ?",
+              "choices": [
+                "A. +20 000 €",
+                "B. +30 000 €",
+                "C. +50 000 €",
+                "D. +0 €"
+              ],
+              "answer": "A",
+              "explanation_correct": "Variation du résultat = 50 000 × 40 % = +20 000 €.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Coût variable unitaire constant",
+              "prompt": "À conditions d'exploitation inchangées, le coût variable UNITAIRE reste constant quel que soit le volume produit.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : le coût variable total est proportionnel au volume (`CV = a × Q`), donc le coût variable unitaire `a` est constant.",
+              "distractor_explanations": {
+                "Faux": "Oui : le coût variable total est proportionnel au volume (`CV = a × Q`), donc le coût variable unitaire `a` est constant."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Somme taux CV + taux MCV",
+              "prompt": "La somme du taux de charges variables (CV / CA) et du taux de MCV (MCV / CA) est toujours égale à 100 %.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, car CV + MCV = CA.",
+              "distractor_explanations": {
+                "Faux": "Oui, car CV + MCV = CA."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Paliers de charges fixes",
+              "prompt": "Les charges fixes ne peuvent jamais varier, même si l'entreprise double sa capacité de production en louant un second entrepôt.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Les charges fixes ne sont constantes qu'à l'intérieur d'une structure donnée ; au-delà, elles augmentent par paliers.",
+              "distractor_explanations": {
+                "Vrai": "Les charges fixes ne sont constantes qu'à l'intérieur d'une structure donnée ; au-delà, elles augmentent par paliers."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul MCV et résultat",
+              "prompt": "CA = 800 000 €, CV = 480 000 €, CF = 220 000 €. Calculez le résultat courant (en €).",
+              "formula_config": {
+                "formula": "ca - cv - cf",
+                "variables": {
+                  "ca": 800000,
+                  "cv": 480000,
+                  "cf": 220000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 100000.0,
+              "explanation_correct": "MCV = 800 000 - 480 000 = 320 000 € ; Résultat = 320 000 - 220 000 = 100 000 €."
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul taux de MCV",
+              "prompt": "Un produit est vendu 250 € HT avec un coût variable unitaire de 150 €. Calculez le taux de MCV (en %).",
+              "formula_config": {
+                "formula": "((pv - cvu) / pv) * 100",
+                "variables": {
+                  "pv": 250,
+                  "cvu": 150
+                },
+                "tolerance": 0.01,
+                "unit": "%"
+              },
+              "answer": 40.0,
+              "explanation_correct": "MCVu = 250 - 150 = 100 € ; Taux MCV = (100 / 250) × 100 = 40 %."
+            },
+            {
+              "slug": "q-btscg-p05-p02-c05-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Compte de résultat différentiel",
+              "prompt": "CA = 500 000 €, Taux de charges variables = 65 %, Charges fixes = 130 000 €. Complétez le compte de résultat différentiel.",
+              "table_config": {
+                "title": "Compte de résultat différentiel (en €)",
+                "columns": [
+                  "Poste",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Chiffre d'affaires",
+                    "editable": false,
+                    "value": 500000
+                  },
+                  {
+                    "label": "Charges variables (65 %)",
+                    "editable": true,
+                    "expected": 325000
+                  },
+                  {
+                    "label": "Marge sur coût variable (MCV)",
+                    "editable": true,
+                    "expected": 175000
+                  },
+                  {
+                    "label": "Résultat courant (MCV - 130 000)",
+                    "editable": true,
+                    "expected": 45000
+                  }
+                ]
+              },
+              "answer": {
+                "row_1": 325000,
+                "row_2": 175000,
+                "row_3": 45000
+              },
+              "explanation_correct": "CV = 325 000 € ; MCV = 175 000 € (35 %) ; Résultat = 175 000 - 130 000 = 45 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p02-c05-g",
+            "title": "Exercice 5.1 — Compte de résultat différentiel (SAS Atelier Nova)",
+            "enonce": "En 2026, SAS Atelier Nova réalise un CA de 2 000 000 €, supporte 1 240 000 € de charges variables et 560 000 € de charges fixes. Établissez le compte de résultat différentiel et calculez le taux de MCV.",
+            "expected_method": "Construire le tableau différentiel ou l'indicateur demandé.",
+            "detailed_correction": "- **CA** = 2 000 000 € (100 %)\n- **CV** = 1 240 000 € (62 %)\n- **MCV** = `2 000 000 - 1 240 000` = **760 000 €** (**Taux de MCV = 38 %**)\n- **CF** = 560 000 €\n- **Résultat courant** = `760 000 - 560 000` = **+200 000 €** (10 % du CA)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p02-c05-e",
+            "title": "Exercice 5.2 — Simulation de variation du CA",
+            "enonce": "En conservant un taux de MCV de 38 % et des charges fixes de 560 000 €, quel serait le résultat d'Atelier Nova si le CA augmentait de 150 000 € ?",
+            "expected_method": "Poser les formules exactes et conclure par une recommandation chiffrée.",
+            "detailed_correction": "- Hausse de MCV (= hausse de résultat) = `150 000 × 38 %` = **+57 000 €**.\n- **Nouveau résultat** = `200 000 + 57 000` = **257 000 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p02-c05-t",
+            "title": "Exercice 5.3 — Décomposition d'une charge semi-variable",
+            "enonce": "La rémunération d'un commercial comprend un fixe mensuel de 2 200 € et une commission de 4 % du CA réalisé. Exprimez le coût total pour un CA mensuel de 45 000 € et identifiez la part fixe et la part variable.",
+            "questions": [
+              "Résoudre le cas décisionnel et argumenter pour la direction."
+            ],
+            "detailed_correction": "- Part fixe = **2 200 €** ; Part variable = `45 000 × 4 %` = **1 800 €** ; Coût total = **4 000 €** (`y = 0,04 x + 2 200`)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p05-p02-c06",
+        "code": "Chapitre 6",
+        "title": "Seuil de rentabilité, point mort, marge de sécurité, indice de sécurité et levier opérationnel",
+        "order": 6,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Analyse du risque d'exploitation)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 6 — À partir du compte de résultat différentiel d'Atelier Nova (CA = 2 000 000 €, MCV = 760 000 € soit 38 %, CF = 560 000 €, Résultat = 200 000 €), le banquier demande une évaluation du risque d'exploitation : seuil de rentabilité, date du point mort, marge de sécurité, indice de sécurité et levier opérationnel.",
+          "objectives": [
+            "Calculer le seuil de rentabilité (SR) en valeur et en quantité, ainsi que le point mort (en activité régulière ou saisonnière).",
+            "Évaluer le risque d'exploitation via la marge de sécurité, l'indice de sécurité et l'indice de prélèvement.",
+            "Calculer et interpréter le coefficient de levier opérationnel (élasticité du résultat par rapport au chiffre d'affaires)."
+          ],
+          "prerequisites": [
+            "Typologie des charges et architecture des coûts (P5 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Les coûts partiels (MCV, seuil de rentabilité, coûts spécifiques, coût marginal, imputation rationnelle) sont au cœur des décisions de gestion évaluées en E5.",
+          "plan": [
+            "1. Seuil de rentabilité (SR) et Point mort (PM)",
+            "2. Indicateurs de sécurité et Levier opérationnel"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "seuil-de-rentabilite-p05",
+            "term": "Seuil de rentabilité (SR)",
+            "simple_definition": "Chiffre d'affaires (ou volume de ventes) critique permettant de couvrir exactement les charges fixes (`MCV = CF`, résultat = 0) : `SR = CF / Taux de MCV`.",
+            "dcg_definition": "Chiffre d'affaires (ou volume de ventes) critique permettant de couvrir exactement les charges fixes (`MCV = CF`, résultat = 0) : `SR = CF / Taux de MCV`.",
+            "example": "1 473 684 € de CA chez Atelier Nova.",
+            "confusion_a_eviter": "Ne pas diviser par le taux de charges variables."
+          },
+          {
+            "slug": "indice-de-securite-p05",
+            "term": "Indice de sécurité (IS)",
+            "simple_definition": "Pourcentage de baisse du chiffre d'affaires que l'entreprise peut encaisser avant de tomber en perte : `IS = (CA - SR) / CA`.",
+            "dcg_definition": "Pourcentage de baisse du chiffre d'affaires que l'entreprise peut encaisser avant de tomber en perte : `IS = (CA - SR) / CA`.",
+            "example": "26,32 % chez Atelier Nova.",
+            "confusion_a_eviter": "Plus l'IS est élevé, plus le risque d'exploitation est faible."
+          },
+          {
+            "slug": "levier-operationnel-p05",
+            "term": "Levier opérationnel (LO)",
+            "simple_definition": "Coefficient d'élasticité mesurant la sensibilité du résultat à une variation du chiffre d'affaires : `LO = MCV / Résultat = 1 / Indice de sécurité`.",
+            "dcg_definition": "Coefficient d'élasticité mesurant la sensibilité du résultat à une variation du chiffre d'affaires : `LO = MCV / Résultat = 1 / Indice de sécurité`.",
+            "example": "Un LO de 3,8 signifie qu'une hausse de +10 % du CA fait bondir le résultat de +38 %.",
+            "confusion_a_eviter": "Un LO élevé amplifie autant les pertes en cas de baisse du CA que les gains en cas de hausse."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Seuil de rentabilité (SR) et Point mort (PM)",
+              "level": "Débutant → Examen",
+              "explanation": "Le **seuil de rentabilité (SR)** est le chiffre d'affaires (ou volume) pour lequel le résultat est exactement nul (`MCV = CF`) :\n\n- **SR en valeur (€)** = `Charges fixes / Taux de MCV` (ou `CA × CF / MCV`).\n- **SR en quantité (unités)** = `Charges fixes / MCV unitaire` (ou `SR en valeur / Prix de vente unitaire`).\n- **Point mort (date d'atteinte du SR)** :\n  - En **activité régulière** sur 360 jours (12 mois de 30 j) : `Point mort (jours) = (SR / CA) × 360`.\n  - En **activité saisonnière** : on cumule les CA trimestriels ou mensuels jusqu'à repérer la période où le SR est franchi, puis on procède par **interpolation linéaire**.",
+              "method_steps": [
+                "Étape 1 : Séparer rigoureusement les charges selon leur comportement (1. Seuil de rentabilité (SR) et Point mort (PM)).",
+                "Étape 2 : Calculer les marges/indicateurs et formuler la décision de gestion à court terme."
+              ],
+              "pitfalls": [
+                "Diviser les charges fixes par le taux de charges variables au lieu du taux de MCV pour calculer le seuil de rentabilité !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Indicateurs de sécurité et Levier opérationnel",
+              "level": "Débutant → Examen",
+              "explanation": "| Indicateur | Formule | Interprétation |\n| :--- | :--- | :--- |\n| **Marge de sécurité (MS)** | `MS = CA - SR` | Montant de baisse de CA que l'entreprise peut supporter avant de devenir déficitaire. |\n| **Indice de sécurité (IS)** | `IS = (MS / CA) × 100` | Pourcentage maximal de baisse du CA avant d'atteindre la perte (ex. 25 % = marge de manœuvre confortable). |\n| **Levier opérationnel (LO)** | `LO = MCV / Résultat` (égal aussi à `1 / Indice de sécurité`) | **Élasticité du résultat au CA** : un LO de 4 signifie qu'une variation de +10 % du CA entraîne une variation de **+40 %** du résultat (et symétriquement -40 % en cas de baisse de -10 % !). Plus les charges fixes sont lourdes, plus le LO est élevé et plus le risque d'exploitation est fort. |",
+              "method_steps": [
+                "Étape 1 : Séparer rigoureusement les charges selon leur comportement (2. Indicateurs de sécurité et Levier opérationnel).",
+                "Étape 2 : Calculer les marges/indicateurs et formuler la décision de gestion à court terme."
+              ],
+              "pitfalls": [
+                "Diviser les charges fixes par le taux de charges variables au lieu du taux de MCV pour calculer le seuil de rentabilité !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "`SR (€) = CF / Taux de MCV` ; `SR (quantité) = CF / MCV unitaire` ; `Point mort (jours) = (SR / CA) × 360`.",
+            "`Marge de sécurité = CA - SR` ; `Indice de sécurité = (CA - SR) / CA`.",
+            "`Levier opérationnel (LO) = MCV / Résultat = 1 / Indice de sécurité` -> `Variation % du Résultat = LO × Variation % du CA`."
+          ],
+          "common_pitfalls": [
+            "Diviser les charges fixes par le taux de charges variables au lieu du taux de MCV pour calculer le seuil de rentabilité !",
+            "Oublier la relation exacte `LO = 1 / IS` : si l'indice de sécurité est de 20 % (0,20), le levier opérationnel est obligatoirement égal à `1 / 0,20 = 5`.",
+            "Utiliser la formule `(SR / CA) × 360` lorsque l'énoncé précise que les ventes sont saisonnières (il faut cumuler les CA par trimestre/mois et interpoler)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "`SR (€) = CF / Taux de MCV` ; `SR (quantité) = CF / MCV unitaire` ; `Point mort (jours) = (SR / CA) × 360`.",
+            "`Marge de sécurité = CA - SR` ; `Indice de sécurité = (CA - SR) / CA`.",
+            "`Levier opérationnel (LO) = MCV / Résultat = 1 / Indice de sécurité` -> `Variation % du Résultat = LO × Variation % du CA`."
+          ],
+          "exam_tips": [
+            "Diviser les charges fixes par le taux de charges variables au lieu du taux de MCV pour calculer le seuil de rentabilité !",
+            "Oublier la relation exacte `LO = 1 / IS` : si l'indice de sécurité est de 20 % (0,20), le levier opérationnel est obligatoirement égal à `1 / 0,20 = 5`.",
+            "Utiliser la formule `(SR / CA) × 360` lorsque l'énoncé précise que les ventes sont saisonnières (il faut cumuler les CA par trimestre/mois et interpoler)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p02-c06",
+          "title": "Quiz de validation — Seuil de rentabilité, point mort, marge de sécurité, indice de sécurité et levier opérationnel",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p02-c06-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Formule SR en valeur",
+              "prompt": "Quelle est la formule du seuil de rentabilité en valeur (€) ?",
+              "choices": [
+                "A. Charges variables / Taux de MCV",
+                "B. Charges fixes / Taux de MCV",
+                "C. Résultat / Taux de MCV",
+                "D. Charges fixes × Taux de MCV"
+              ],
+              "answer": "B",
+              "explanation_correct": "SR (€) = Charges fixes / Taux de MCV.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Définition du SR",
+              "prompt": "Au niveau du seuil de rentabilité, quelle égalité est vérifiée ?",
+              "choices": [
+                "A. Chiffre d'affaires = Charges fixes",
+                "B. Marge sur coût variable = Charges fixes (et Résultat = 0)",
+                "C. Charges variables = Charges fixes",
+                "D. Résultat = Charges fixes"
+              ],
+              "answer": "B",
+              "explanation_correct": "Au seuil de rentabilité, la MCV couvre exactement les charges fixes, donc le résultat est nul.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Relation LO et IS",
+              "prompt": "Si l'indice de sécurité d'une entreprise est de 25 %, quel est son levier opérationnel ?",
+              "choices": [
+                "A. 0,25",
+                "B. 2,5",
+                "C. 4,0",
+                "D. 5,0"
+              ],
+              "answer": "C",
+              "explanation_correct": "Levier opérationnel = 1 / Indice de sécurité = 1 / 0,25 = 4,0.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "B": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Interprétation du LO",
+              "prompt": "Plus les charges fixes d'une entreprise sont élevées (à résultat égal), comment évolue son levier opérationnel ?",
+              "choices": [
+                "A. Il diminue, réduisant le risque d'exploitation.",
+                "B. Il augmente, accroissant la sensibilité du résultat au CA (risque d'exploitation plus fort).",
+                "C. Il reste toujours égal à 1.",
+                "D. Il devient négatif."
+              ],
+              "answer": "B",
+              "explanation_correct": "LO = MCV / Résultat = (R + CF) / R = 1 + CF / R : plus CF est élevé, plus le levier opérationnel est fort.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "SR en quantité",
+              "prompt": "Le seuil de rentabilité en quantité est égal à `Charges fixes / MCV unitaire`.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : chaque unité vendue dégage une MCV unitaire qui absorbe les charges fixes.",
+              "distractor_explanations": {
+                "Faux": "Oui : chaque unité vendue dégage une MCV unitaire qui absorbe les charges fixes."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Point mort et risque",
+              "prompt": "Plus la date du point mort intervient tôt dans l'année, plus le risque d'exploitation de l'entreprise est faible.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : atteindre son SR dès avril laisse 8 mois de marge de sécurité pour dégager du bénéfice.",
+              "distractor_explanations": {
+                "Faux": "Oui : atteindre son SR dès avril laisse 8 mois de marge de sécurité pour dégager du bénéfice."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Marge de sécurité négative",
+              "prompt": "Si le CA réalisé est inférieur au seuil de rentabilité, la marge de sécurité est négative et l'entreprise est en perte.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : MS = CA - SR < 0 traduit un résultat déficitaire.",
+              "distractor_explanations": {
+                "Faux": "Oui : MS = CA - SR < 0 traduit un résultat déficitaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul SR en valeur",
+              "prompt": "Charges fixes = 240 000 €, Taux de MCV = 40 %. Calculez le seuil de rentabilité (en €).",
+              "formula_config": {
+                "formula": "cf / tmcv",
+                "variables": {
+                  "cf": 240000,
+                  "tmcv": 0.4
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 600000.0,
+              "explanation_correct": "SR = 240 000 / 0,40 = 600 000 €."
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul levier opérationnel",
+              "prompt": "MCV = 450 000 €, Charges fixes = 300 000 €. Calculez le levier opérationnel.",
+              "formula_config": {
+                "formula": "mcv / (mcv - cf)",
+                "variables": {
+                  "mcv": 450000,
+                  "cf": 300000
+                },
+                "tolerance": 0.01,
+                "unit": ""
+              },
+              "answer": 3.0,
+              "explanation_correct": "Résultat = 450 000 - 300 000 = 150 000 € ; LO = 450 000 / 150 000 = 3,0."
+            },
+            {
+              "slug": "q-btscg-p05-p02-c06-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "SR, MS et IS",
+              "prompt": "CA = 1 000 000 €, Taux de MCV = 30 %, CF = 240 000 €. Complétez le SR, la marge de sécurité et l'indice de sécurité (%).",
+              "table_config": {
+                "title": "Analyse du risque d'exploitation",
+                "columns": [
+                  "Indicateur",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "Seuil de rentabilité (en €)",
+                    "editable": true,
+                    "expected": 800000
+                  },
+                  {
+                    "label": "Marge de sécurité (en €)",
+                    "editable": true,
+                    "expected": 200000
+                  },
+                  {
+                    "label": "Indice de sécurité (en %)",
+                    "editable": true,
+                    "expected": 20
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 800000,
+                "row_1": 200000,
+                "row_2": 20
+              },
+              "explanation_correct": "SR = 240 000 / 0,30 = 800 000 € ; MS = 1 000 000 - 800 000 = 200 000 € ; IS = 200 000 / 1 000 000 = 20 %."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p02-c06-g",
+            "title": "Exercice 6.1 — Seuil de rentabilité, point mort et sécurité (Atelier Nova)",
+            "enonce": "Données Atelier Nova : CA = 2 000 000 €, MCV = 760 000 € (taux 38 %), CF = 560 000 €, Résultat = 200 000 € (activité régulière sur 360 jours). Calculez le SR, le point mort, la marge de sécurité, l'indice de sécurité et le levier opérationnel.",
+            "expected_method": "Construire le tableau différentiel ou l'indicateur demandé.",
+            "detailed_correction": "- **SR (€)** = `560 000 / 0,38` = **1 473 684 €**.\n- **Point mort** = `(1 473 684 / 2 000 000) × 360` = **265,3 jours**, soit 8 mois et 26 jours -> atteint le **26 septembre**.\n- **Marge de sécurité** = `2 000 000 - 1 473 684` = **526 316 €**.\n- **Indice de sécurité** = `(526 316 / 2 000 000) × 100` = **26,32 %**.\n- **Levier opérationnel** = `760 000 / 200 000` = **3,80** (vérification : `1 / 0,26316 = 3,80`)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p02-c06-e",
+            "title": "Exercice 6.2 — Point mort en activité saisonnière",
+            "enonce": "Un showroom réalise un SR de 450 000 €. Son CA trimestriel est : T1 = 150 000 €, T2 = 210 000 €, T3 = 180 000 €, T4 = 260 000 €. Déterminez la date exacte du point mort (mois de 30 jours).",
+            "expected_method": "Poser les formules exactes et conclure par une recommandation chiffrée.",
+            "detailed_correction": "- Cumul fin T1 = 150 000 € ; Cumul fin T2 = `150 000 + 210 000` = 360 000 € ; Cumul fin T3 = `360 000 + 180 000` = 540 000 €.\n- Le SR (450 000 €) est atteint au cours du **T3** : il manque `450 000 - 360 000` = **90 000 €** sur les 180 000 € du T3 (90 jours).\n- Jours dans le T3 = `(90 000 / 180 000) × 90` = **45 jours** (1 mois et 15 jours après le 30 juin) -> **15 août**."
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p02-c06-t",
+            "title": "Exercice 6.3 — Utilisation du levier opérationnel",
+            "enonce": "Une entreprise a un levier opérationnel de 4 et un résultat de 120 000 €. Quel sera son résultat si le CA baisse de 5 % ?",
+            "questions": [
+              "Résoudre le cas décisionnel et argumenter pour la direction."
+            ],
+            "detailed_correction": "- Variation relative du résultat = `4 × (-5 %)` = **-20 %**.\n- Nouveau résultat = `120 000 × (1 - 0,20)` = **96 000 €**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p05-p02-c07",
+        "code": "Chapitre 7",
+        "title": "Coûts spécifiques, coût marginal et imputation rationnelle des charges fixes",
+        "order": 7,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Direct costing évolué, coût marginal et imputation rationnelle)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 7 — La direction d'Atelier Nova fait face à trois décisions de gestion : 1) la gamme Chaises Design affiche un résultat analytique complet négatif (-8 000 €), faut-il l'abandonner ? 2) un hôtel propose une commande exceptionnelle de 50 tables à 210 € l'unité (inférieur au coût complet de 250 €), faut-il l'accepter ? 3) comment neutraliser l'impact d'une baisse saisonnière d'activité de 20 % sur les coûts unitaires ?",
+          "objectives": [
+            "Calculer la marge sur coût spécifique (direct costing évolué) pour décider du maintien ou de l'abandon d'un produit.",
+            "Calculer un coût marginal et une recette marginale pour décider d'accepter ou non une commande supplémentaire.",
+            "Appliquer la méthode de l'imputation rationnelle des charges fixes (CIR, coût de sous-activité / mali, boni de suractivité)."
+          ],
+          "prerequisites": [
+            "Typologie des charges et architecture des coûts (P5 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Les coûts partiels (MCV, seuil de rentabilité, coûts spécifiques, coût marginal, imputation rationnelle) sont au cœur des décisions de gestion évaluées en E5.",
+          "plan": [
+            "1. Méthode des coûts spécifiques (maintien ou abandon d'un produit)",
+            "2. Le coût marginal (commande supplémentaire)",
+            "3. L'imputation rationnelle des charges fixes (IRCF)"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "marge-sur-cout-specifique-p05",
+            "term": "Marge sur coût spécifique (MCS)",
+            "simple_definition": "Différence entre la MCV d'un produit et ses charges fixes spécifiques (`MCS = MCV - CF spécifiques`), permettant de décider de maintenir (`MCS > 0`) ou d'abandonner un produit.",
+            "dcg_definition": "Différence entre la MCV d'un produit et ses charges fixes spécifiques (`MCS = MCV - CF spécifiques`), permettant de décider de maintenir (`MCS > 0`) ou d'abandonner un produit.",
+            "example": "+15 000 € sur la gamme Chaises Design malgré un résultat complet négatif.",
+            "confusion_a_eviter": "Ne pas y soustraire les charges fixes communes."
+          },
+          {
+            "slug": "cout-marginal-p05",
+            "term": "Coût marginal",
+            "simple_definition": "Variation du coût total générée par la production d'une unité ou d'une série supplémentaire (`Delta CT / Delta Q`), utilisé pour décider d'accepter une commande additionnelle.",
+            "dcg_definition": "Variation du coût total générée par la production d'une unité ou d'une série supplémentaire (`Delta CT / Delta Q`), utilisé pour décider d'accepter une commande additionnelle.",
+            "example": "184 €/table sur une commande spéciale de 50 tables vendues 210 €.",
+            "confusion_a_eviter": "Inclut les charges fixes additionnelles uniquement si un changement de palier de structure est nécessaire."
+          },
+          {
+            "slug": "imputation-rationnelle-cir-p05",
+            "term": "Imputation rationnelle des charges fixes (IRCF)",
+            "simple_definition": "Méthode multipliant les charges fixes réelles par le coefficient `CIR = Activité réelle / Activité normale` afin de rendre le coût unitaire indépendant des variations d'activité et d'isoler le mali de sous-activité.",
+            "dcg_definition": "Méthode multipliant les charges fixes réelles par le coefficient `CIR = Activité réelle / Activité normale` afin de rendre le coût unitaire indépendant des variations d'activité et d'isoler le mali de sous-activité.",
+            "example": "CIR = 0,80 -> 40 000 € imputés et 10 000 € de mali de sous-activité.",
+            "confusion_a_eviter": "Toujours Activité réelle au numérateur et Activité normale au dénominateur."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Méthode des coûts spécifiques (maintien ou abandon d'un produit)",
+              "level": "Débutant → Examen",
+              "explanation": "En coûts complets, un produit peut paraître déficitaire à cause des charges fixes **communes** qui lui sont imputées (loyer du siège, direction). Or, si l'on abandonne ce produit, les charges fixes communes ne disparaissent pas ! La méthode des **coûts spécifiques** distingue :\n- **Charges fixes spécifiques (directes)** : disparaissent si l'on supprime le produit (ex. amortissement d'une machine dédiée, salaire d'un chef de produit dédié).\n- **Charges fixes communes (indirectes)** : subsistent même si le produit est abandonné.\n\n> **Règle de décision** : `Marge sur coût spécifique (MCS) = MCV - Charges fixes spécifiques`. Tant que **`MCS > 0`**, le produit contribue à absorber les charges fixes communes : il faut le **MAINTENIR** (son abandon réduirait le résultat global de l'entreprise du montant de sa MCS !).",
+              "method_steps": [
+                "Étape 1 : Séparer rigoureusement les charges selon leur comportement (1. Méthode des coûts spécifiques (maintien ou abandon d'un produit)).",
+                "Étape 2 : Calculer les marges/indicateurs et formuler la décision de gestion à court terme."
+              ],
+              "pitfalls": [
+                "Décider d'abandonner un produit déficitaire en coût complet sans vérifier sa Marge sur Coût Spécifique : si sa MCS est positive (+15 000 €), l'abandonner ferait BAISSER le résultat global de 15 000 € !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Le coût marginal (commande supplémentaire)",
+              "level": "Débutant → Examen",
+              "explanation": "Le **coût marginal (`Cm`)** est le supplément de coût entraîné par la production et la vente d'une unité ou d'une série supplémentaire (`Cm = Delta Coût total / Delta Quantité`).\n- Si la commande est absorbée dans la **capacité existante** (pas de changement de palier) : `Cm = Coût variable unitaire`.\n- Si la commande exige un **changement de structure** (ex. location d'une machine ou heures supplémentaires) : `Cm = Coût variable de la série + Charges fixes supplémentaires`.\n\n> **Règle de décision** : accepter la commande supplémentaire dès lors que **Recette marginale (`Prix proposé`) > Coût marginal** (résultat marginal > 0), sous réserve de ne pas cannibaliser les ventes habituelles. L'**optimum économique** (profit maximal) est atteint lorsque **`Recette marginale = Coût marginal`**.",
+              "method_steps": [
+                "Étape 1 : Séparer rigoureusement les charges selon leur comportement (2. Le coût marginal (commande supplémentaire)).",
+                "Étape 2 : Calculer les marges/indicateurs et formuler la décision de gestion à court terme."
+              ],
+              "pitfalls": [
+                "Décider d'abandonner un produit déficitaire en coût complet sans vérifier sa Marge sur Coût Spécifique : si sa MCS est positive (+15 000 €), l'abandonner ferait BAISSER le résultat global de 15 000 € !"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. L'imputation rationnelle des charges fixes (IRCF)",
+              "level": "Débutant → Examen",
+              "explanation": "Pour neutraliser les variations de coût unitaire dues aux fluctuations saisonnières d'activité (ex. sous-activité en août), on n'incorpore dans les coûts que la quote-part de charges fixes correspondant au niveau d'activité réel :\n\n> **Coefficient d'Imputation Rationnelle (CIR)** = `Activité réelle / Activité normale`\n> **Charges fixes imputées** = `Charges fixes réelles × CIR`\n> **Différence d'imputation rationnelle** = `Charges fixes réelles - Charges fixes imputées`\n\n- Si `Activité réelle < Activité normale` (`CIR < 1`) : **coût de sous-activité (mali de sous-activité)**, isolé hors coût de production (PCG 2025 : la sous-activité doit être exclue de la valorisation des stocks !).\n- Si `Activité réelle > Activité normale` (`CIR > 1`) : **boni de suractivité**.",
+              "method_steps": [
+                "Étape 1 : Séparer rigoureusement les charges selon leur comportement (3. L'imputation rationnelle des charges fixes (IRCF)).",
+                "Étape 2 : Calculer les marges/indicateurs et formuler la décision de gestion à court terme."
+              ],
+              "pitfalls": [
+                "Décider d'abandonner un produit déficitaire en coût complet sans vérifier sa Marge sur Coût Spécifique : si sa MCS est positive (+15 000 €), l'abandonner ferait BAISSER le résultat global de 15 000 € !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Coûts spécifiques : `MCS = MCV - CF spécifiques`. Si `MCS > 0`, maintenir le produit même si son résultat en coût complet est négatif !",
+            "Coût marginal : accepter une commande supplémentaire si `Prix proposé > Coût marginal` (CV + CF additionnelles éventuelles) ; optimum économique : `Rm = Cm`.",
+            "Imputation rationnelle : `CIR = Activité réelle / Activité normale` ; `CF imputées = CF réelles × CIR` ; si `CIR < 1`, l'écart est un coût (mali) de sous-activité exclu des stocks."
+          ],
+          "common_pitfalls": [
+            "Décider d'abandonner un produit déficitaire en coût complet sans vérifier sa Marge sur Coût Spécifique : si sa MCS est positive (+15 000 €), l'abandonner ferait BAISSER le résultat global de 15 000 € !",
+            "Refuser une commande additionnelle parce que son prix (210 €) est inférieur au coût COMPLET (250 €) : seule la comparaison avec le coût MARGINAL compte (si CV = 160 €, chaque unité rapporte +50 € de marge !).",
+            "Inverser le rapport du CIR : c'est toujours `Activité RÉELLE / Activité NORMALE` (jamais l'inverse)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Coûts spécifiques : `MCS = MCV - CF spécifiques`. Si `MCS > 0`, maintenir le produit même si son résultat en coût complet est négatif !",
+            "Coût marginal : accepter une commande supplémentaire si `Prix proposé > Coût marginal` (CV + CF additionnelles éventuelles) ; optimum économique : `Rm = Cm`.",
+            "Imputation rationnelle : `CIR = Activité réelle / Activité normale` ; `CF imputées = CF réelles × CIR` ; si `CIR < 1`, l'écart est un coût (mali) de sous-activité exclu des stocks."
+          ],
+          "exam_tips": [
+            "Décider d'abandonner un produit déficitaire en coût complet sans vérifier sa Marge sur Coût Spécifique : si sa MCS est positive (+15 000 €), l'abandonner ferait BAISSER le résultat global de 15 000 € !",
+            "Refuser une commande additionnelle parce que son prix (210 €) est inférieur au coût COMPLET (250 €) : seule la comparaison avec le coût MARGINAL compte (si CV = 160 €, chaque unité rapporte +50 € de marge !).",
+            "Inverser le rapport du CIR : c'est toujours `Activité RÉELLE / Activité NORMALE` (jamais l'inverse)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p02-c07",
+          "title": "Quiz de validation — Coûts spécifiques, coût marginal et imputation rationnelle des charges fixes",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p02-c07-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Décision abandon produit",
+              "prompt": "Un produit affiche un résultat analytique complet de -5 000 €, mais une Marge sur Coût Spécifique (MCS) de +12 000 €. Quelle décision prendre à court terme ?",
+              "choices": [
+                "A. L'abandonner immédiatement pour gagner 5 000 €.",
+                "B. Le maintenir, car son abandon réduirait le résultat global de 12 000 €.",
+                "C. Diviser son prix de vente par deux.",
+                "D. Augmenter les charges fixes communes."
+              ],
+              "answer": "B",
+              "explanation_correct": "Tant que la MCS est positive (+12 000 €), le produit contribue à absorber les charges fixes communes ; l'abandonner dégraderait le résultat global de 12 000 €.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Formule CIR",
+              "prompt": "Comment calcule-t-on le Coefficient d'Imputation Rationnelle (CIR) ?",
+              "choices": [
+                "A. Activité normale / Activité réelle",
+                "B. Activité réelle / Activité normale",
+                "C. Charges fixes / Charges variables",
+                "D. MCV / Charges fixes"
+              ],
+              "answer": "B",
+              "explanation_correct": "CIR = Activité réelle / Activité normale.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Optimum économique marginal",
+              "prompt": "À quel niveau d'activité l'entreprise atteint-elle son optimum économique (profit maximal) ?",
+              "choices": [
+                "A. Quand le coût moyen est maximal.",
+                "B. Quand la recette marginale égale le coût marginal (Rm = Cm).",
+                "C. Quand les charges fixes sont nulles.",
+                "D. Quand le CIR égale 1."
+              ],
+              "answer": "B",
+              "explanation_correct": "Tant que Rm > Cm, produire une unité de plus accroît le profit ; le maximum est atteint quand Rm = Cm.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Mali de sous-activité et stocks",
+              "prompt": "Comment le PCG traite-t-il le coût de sous-activité mis en évidence par l'imputation rationnelle ?",
+              "choices": [
+                "A. Il doit être inclus dans la valeur du stock final.",
+                "B. Il doit être exclu de la valorisation des stocks (constaté directement en charge de la période).",
+                "C. Il est comptabilisé en immobilisation.",
+                "D. Il est transféré en charges supplétives."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le PCG impose d'exclure la quote-part de charges fixes correspondant à la sous-activité du coût de production des stocks.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "C": "Proposition inexacte au regard des méthodes de coûts partiels.",
+                "D": "Proposition inexacte au regard des méthodes de coûts partiels."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Commande sous le coût complet",
+              "prompt": "Une entreprise en sous-capacité peut avoir intérêt à accepter une commande exceptionnelle à un prix inférieur à son coût complet unitaire.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, dès lors que le prix proposé est supérieur au coût marginal (et sans cannibaliser les ventes normales).",
+              "distractor_explanations": {
+                "Faux": "Oui, dès lors que le prix proposé est supérieur au coût marginal (et sans cannibaliser les ventes normales)."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Boni de suractivité",
+              "prompt": "Lorsque l'activité réelle est supérieure à l'activité normale (CIR > 1), l'imputation rationnelle dégage un boni de suractivité.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : les charges fixes imputées excèdent les charges fixes réelles, traduisant un boni de suractivité.",
+              "distractor_explanations": {
+                "Faux": "Oui : les charges fixes imputées excèdent les charges fixes réelles, traduisant un boni de suractivité."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Charges fixes communes",
+              "prompt": "Les charges fixes communes disparaissent automatiquement dès qu'on arrête la fabrication d'un produit déficitaire.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Par définition, les charges fixes communes (loyer général, direction) subsistent même après l'abandon d'un produit.",
+              "distractor_explanations": {
+                "Vrai": "Par définition, les charges fixes communes (loyer général, direction) subsistent même après l'abandon d'un produit."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul marge sur coût spécifique",
+              "prompt": "Un produit génère un CA de 150 000 €, des CV de 95 000 € et des CF spécifiques de 32 000 €. Calculez sa marge sur coût spécifique (en €).",
+              "formula_config": {
+                "formula": "ca - cv - cfs",
+                "variables": {
+                  "ca": 150000,
+                  "cv": 95000,
+                  "cfs": 32000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 23000.0,
+              "explanation_correct": "MCV = 55 000 € ; MCS = 55 000 - 32 000 = +23 000 €."
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul mali de sous-activité",
+              "prompt": "Activité normale = 2 000 h, activité réelle = 1 700 h, charges fixes réelles = 80 000 €. Calculez le coût (mali) de sous-activité (en €).",
+              "formula_config": {
+                "formula": "cf - cf * (ar / an)",
+                "variables": {
+                  "cf": 80000,
+                  "ar": 1700,
+                  "an": 2000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 12000.0,
+              "explanation_correct": "CIR = 1 700 / 2 000 = 0,85 ; CF imputées = 68 000 € ; Mali de sous-activité = 80 000 - 68 000 = 12 000 €."
+            },
+            {
+              "slug": "q-btscg-p05-p02-c07-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Commande supplémentaire (coût marginal)",
+              "prompt": "Commande spéciale de 100 unités à 90 € l'unité ; coût variable unitaire = 65 € ; frais fixes spécifiques de réglage = 1 100 €. Complétez le calcul marginal.",
+              "table_config": {
+                "title": "Décision sur commande supplémentaire (en €)",
+                "columns": [
+                  "Élément",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Recette marginale (100 × 90 €)",
+                    "editable": true,
+                    "expected": 9000
+                  },
+                  {
+                    "label": "Coût marginal (100 × 65 € + 1 100 €)",
+                    "editable": true,
+                    "expected": 7600
+                  },
+                  {
+                    "label": "Résultat marginal",
+                    "editable": true,
+                    "expected": 1400
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 9000,
+                "row_1": 7600,
+                "row_2": 1400
+              },
+              "explanation_correct": "Recette marginale = 9 000 € ; Coût marginal = 7 600 € ; Résultat marginal = +1 400 € -> accepter la commande."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p02-c07-g",
+            "title": "Exercice 7.1 — Maintien ou abandon de la gamme Chaises Design",
+            "enonce": "La gamme Chaises Design réalise un CA de 120 000 €, des CV de 75 000 €, des CF spécifiques de 30 000 € et se voit imputer 23 000 € de CF communes (résultat complet = -8 000 €). Faut-il l'abandonner ?",
+            "expected_method": "Construire le tableau différentiel ou l'indicateur demandé.",
+            "detailed_correction": "- MCV = `120 000 - 75 000` = **45 000 €**.\n- **Marge sur coût spécifique (MCS)** = `45 000 - 30 000` = **+15 000 €** (> 0).\n- **Décision** : **NE PAS ABANDONNER** la gamme ! Elle couvre ses propres charges fixes et contribue pour **+15 000 €** aux charges fixes communes. L'abandonner réduirait le résultat global d'Atelier Nova de 15 000 €."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p02-c07-e",
+            "title": "Exercice 7.2 — Acceptation d'une commande supplémentaire (Coût marginal)",
+            "enonce": "Atelier Nova dispose d'une capacité inutilisée. Un hôtel commande 50 tables à 210 € l'unité (coût variable unitaire = 160 €, coût complet habituel = 250 €). Cette commande nécessite un outillage spécifique de 1 200 €. Faut-il l'accepter ?",
+            "expected_method": "Poser les formules exactes et conclure par une recommandation chiffrée.",
+            "detailed_correction": "- **Recette marginale** = `50 × 210` = **10 500 €**.\n- **Coût marginal** = `(50 × 160) + 1 200` = `8 000 + 1 200` = **9 200 €** (soit 184 €/table).\n- **Résultat marginal** = `10 500 - 9 200` = **+1 300 €** (> 0) -> **ACCEPTER la commande** (à condition qu'elle ne fasse pas baisser le prix auprès des clients habituels)."
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p02-c07-t",
+            "title": "Exercice 7.3 — Imputation rationnelle et mali de sous-activité",
+            "enonce": "En août, l'atelier d'Atelier Nova produit 800 unités alors que son activité normale est de 1 000 unités. Les charges fixes mensuelles sont de 50 000 €. Calculez le CIR, les CF imputées et le mali de sous-activité.",
+            "questions": [
+              "Résoudre le cas décisionnel et argumenter pour la direction."
+            ],
+            "detailed_correction": "- **CIR** = `800 / 1 000` = **0,80**.\n- **CF imputées** = `50 000 × 0,80` = **40 000 €** (soit 50 €/unité, identique à l'activité normale `50 000 / 1 000`).\n- **Coût (mali) de sous-activité** = `50 000 - 40 000` = **10 000 €** (exclu du coût des stocks)."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p05-p02",
+      "title": "Cas de synthèse Partie 2 — Diagnostic de risque et décisions court terme (SAS Atelier Nova)",
+      "duree_indicative": "45 min",
+      "contexte": "SAS Atelier Nova commercialise deux gammes (Tables et Chaises) pour un CA global de **1 000 000 €** :\n- **Tables** : CA = 700 000 €, CV = 420 000 €, CF spécifiques = 110 000 €.\n- **Chaises** : CA = 300 000 €, CV = 180 000 €, CF spécifiques = 90 000 €.\n- **Charges fixes communes** : **120 000 €**.\nEn complément, un client propose une commande exceptionnelle de **80 chaises** à **110 €** (CV unitaire = 72 €, coût de réglage spécifique = 960 €), sans dépasser la capacité maximale.",
+      "annexes": [],
+      "questions": [
+        "1. Calculez la MCV et la Marge sur Coût Spécifique (MCS) de chaque gamme, ainsi que le résultat global.",
+        "2. Calculez le seuil de rentabilité global, la marge de sécurité, l'indice de sécurité et le levier opérationnel.",
+        "3. Faut-il accepter la commande exceptionnelle de 80 chaises ? Justifiez par le calcul marginal."
+      ],
+      "detailed_correction": "1. **Tableau des coûts spécifiques** :\n   - **Tables** : MCV = `700 000 - 420 000 = 280 000 €` (40 %) ; **MCS = `280 000 - 110 000 = +170 000 €`**.\n   - **Chaises** : MCV = `300 000 - 180 000 = 120 000 €` (40 %) ; **MCS = `120 000 - 90 000 = +30 000 €`** (gamme rentable à maintenir !).\n   - **Total** : MCV globale = **400 000 €** (taux 40 %) ; CF totales = `110 000 + 90 000 + 120 000` = **320 000 €** ; **Résultat global** = `400 000 - 320 000` = **+80 000 €**.\n2. **Risque d'exploitation** :\n   - **SR global** = `320 000 / 0,40` = **800 000 €**.\n   - **Marge de sécurité** = `1 000 000 - 800 000` = **200 000 €** ; **Indice de sécurité** = **20 %**.\n   - **Levier opérationnel** = `400 000 / 80 000` = **5,0** (`= 1 / 0,20`).\n3. **Commande supplémentaire de 80 chaises** :\n   - Recette marginale = `80 × 110` = **8 800 €** ; Coût marginal = `(80 × 72) + 960` = `5 760 + 960` = **6 720 €**.\n   - **Résultat marginal** = `+2 080 €` -> **ACCEPTER la commande**."
+    }
+  }
+}

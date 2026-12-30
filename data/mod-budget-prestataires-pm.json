@@ -1,0 +1,1907 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "chef-de-projet"
+  ],
+  "module_slug": "mod-budget-prestataires-pm",
+  "module_code": "Module PM5",
+  "module_title": "Pilotage budgétaire, rentabilité (`CAPEX`/`OPEX`, `VAN`) & gestion des prestataires",
+  "statut": "obligatoire",
+  "pole": "Gestion de Projet & Gouvernance",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 12 magasins physiques, chiffre d'affaires annuel ~18 M€)",
+    "project_context": "Construction du budget prévisionnel, validation du Business Case (`ROI`, `VAN`, `Payback`), pilotage mensuel du consommé/atterrissage (`RAF`, `EAC`, `TCPI`, *cut-off* `FNP`) et conduite de l'appel d'offres prestataire (ESN) pour le programme de refonte du Data Hub & CRM B2B.",
+    "stakeholders": [
+      "Sophie Laurent (Directrice Administrative et Financière — Arbitrage CAPEX/OPEX, VAN, clôtures FNP)",
+      "Claire Moreau (Directrice E-commerce — Sponsor du programme et des bénéfices attendus)",
+      "Thomas Girard (Lead Tech / Architecte SI — Chiffrage j.h, notation technique et clause de réversibilité)",
+      "Marc Delacroix (Responsable Achats & Juridique — Appel d'offres RFP, négociation BAFO et contrats ESN)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-budget-prestataires-pm-c01",
+      "code": "Chapitre 1",
+      "title": "Construction budgétaire IT/Data : TJM, jours/homme, `CAPEX` vs `OPEX` et `TCO` sur 3–5 ans",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "PMI PMBOK Guide (Project Cost Management), Plan Comptable Général (PCG — immobilisations incorporelles / logiciels créés en interne, règles à vérifier selon le référentiel de l'entreprise) et norme IAS 38.",
+      "introduction": {
+        "position_dans_module": "Module Budget & Prestataires / Chapitre 1 — Parler le même langage que la Direction Financière dès le cadrage : bâtir une estimation budgétaire rigoureuse en `j.h × TJM`, séparer correctement investissements (`CAPEX`) et charges courantes (`OPEX`), et éviter l'erreur classique d'oublier les coûts récurrents (`TCO`).",
+        "objectives": [
+          "Comparer les 4 méthodes d'estimation budgétaire (analogique, paramétrique, *bottom-up* et 3 points) selon la maturité du projet.",
+          "Chiffrer un budget complet en distinguant ressources internes (taux journalier chargé), externes (`TJM`), licences, infrastructure et réserves.",
+          "Appliquer la distinction **`CAPEX` vs `OPEX`** à un projet logiciel/Data et mesurer son impact différencié sur l'EBITDA et le résultat d'exploitation (`EBIT`).",
+          "Calculer le **Coût Total de Possession (`TCO`)** sur 3 à 5 ans en intégrant les coûts de *Run* (cloud, SaaS, MCO, support)."
+        ],
+        "prerequisites": [
+          "Module Planification (WBS / découpage en lots) et Module Risques (réserves de contingence et de management)."
+        ],
+        "utilite_pratique_et_metier": "En comité d'investissement, deux projets de `100 k€` n'ont pas du tout le même impact comptable selon qu'ils sont immobilisés en `CAPEX` sur 3 ans ou passés immédiatement en charges `OPEX`. Maîtriser ce vocabulaire renforce immédiatement votre crédibilité auprès de la DAF.",
+        "plan": [
+          "1. Méthodes d'estimation et calcul des charges (`j.h`, taux interne, `TJM`)",
+          "2. `CAPEX` vs `OPEX` sur un projet IT/Data : principes comptables et effet EBITDA",
+          "3. `TCO` (*Total Cost of Ownership*) : raisonner Build + Run sur 3 à 5 ans"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "methodes-estimation-couts",
+          "term": "Méthodes d'estimation (`Analogique`, `Paramétrique`, `Bottom-up`)",
+          "en": "Cost Estimation Techniques",
+          "simple_definition": "Trois façons de chiffrer selon l'avancement : comparer à un ancien projet (**analogique**, rapide mais grossière), appliquer un ratio (**paramétrique**, ex. `j.h × TJM`), ou additionner chaque tâche du WBS (**bottom-up**, la plus précise).",
+          "technical_definition": "**Cône d'incertitude :** au pré-cadrage, une estimation d'ordre de grandeur (*ROM — Rough Order of Magnitude*) comporte généralement une fourchette large (souvent `−25 %` à `+75 %` selon le PMI) ; après spécifications détaillées, le chiffrage *bottom-up* resserre habituellement l'écart autour de `−5 %` à `+10 %`. Les ressources internes se valorisent en **coût complet journalier chargé** (`salaire brut × charges patronales + coûts de structure / jours ouvrés travaillés`) et les externes en **TJM** (*Taux Journalier Moyen* HT).",
+          "example": "Chiffrage paramétrique/bottom-up du Build : `2 devs × 40 j × 650 €` (`52 k€`) + `1 BA × 25 j × 600 €` (`15 k€`) + `1 CdP × 20 j × 700 €` (`14 k€`) = **`81 000 € HT`**.",
+          "confusion_a_eviter": "Convertir mentalement `10 j.h` (charge de travail) en `10 jours calendaires` (durée) : entre week-ends, réunions, congés et revues, 10 j.h de développement demandent souvent 2,5 à 3 semaines calendaires."
+        },
+        {
+          "slug": "capex-vs-opex-it",
+          "term": "`CAPEX` vs `OPEX` (projets IT & Data)",
+          "en": "CAPEX vs OPEX in IT Projects",
+          "simple_definition": "Le **`CAPEX`** est un *investissement durable* inscrit au bilan et étalé sur plusieurs années via l'amortissement ; l'**`OPEX`** est une *dépense courante* passée intégralement en charge l'année où elle est consommée.",
+          "technical_definition": "**`CAPEX` (*Capital Expenditure*) :** serveurs achetés, licences perpétuelles, frais de **développement d'un logiciel créé ou personnalisé** remplissant des critères stricts d'activation (PCG / IAS 38 : faisabilité technique, intention d'achever, capacité d'usage, avantages économiques futurs probables, évaluation fiable des coûts — *règles précises à valider avec la DAF/CAC*). Amorti linéairement (souvent sur 3 à 5 ans pour un logiciel). **`OPEX` (*Operating Expenditure*) :** abonnements SaaS/cloud (consommation récurrente), études préalables / cadrage, **formation des utilisateurs**, maintenance corrective/Run et nettoyage courant de données.",
+          "example": "Sur un projet de `108 k€` (`90 k€` CAPEX amorti sur 3 ans + `18 k€` OPEX SaaS/formation), l'impact **EBITDA** en année 1 est **`−18 k€`** (les `30 k€` d'amortissement se situent *sous* l'EBITDA), et l'impact **EBIT (résultat d'exploitation)** est **`−48 k€`** (`18 k€ + 30 k€`).",
+          "confusion_a_eviter": "Croire qu'on peut immobiliser (`CAPEX`) des dépenses de **formation utilisateurs**, des études d'opportunité préliminaires ou un abonnement mensuel SaaS standard : elles relèvent généralement de l'**`OPEX`**."
+        },
+        {
+          "slug": "amortissement-lineaire-logiciel",
+          "term": "Amortissement linéaire & impact EBITDA / trésorerie",
+          "en": "Straight-Line Depreciation & Cash Flow Impact",
+          "simple_definition": "Découpage comptable du coût d'un investissement (`CAPEX`) sur sa durée d'utilisation prévue — mais attention, la **trésorerie** (le virement bancaire) sort bien dès le paiement de la facture !",
+          "technical_definition": "`Dotation annuelle = Valeur immobilisée HT / Durée d'utilité (ans)` (au *prorata temporis* à compter de la date de mise en service). L'amortissement est une charge **calculée non décaissée** : il réduit le résultat d'exploitation (`EBIT`) et l'impôt sur les sociétés, mais n'affecte ni l'**EBITDA** (EBE) ni le flux de trésorerie de l'année 2 ou 3.",
+          "example": "Un portail immobilisé pour **`90 000 € HT`** mis en service le 1er janvier et amorti sur **3 ans** génère **`30 000 €/an`** de dotation aux amortissements en N, N+1 et N+2 (même si les `90 000 €` ont été payés à l'ESN en N).",
+          "confusion_a_eviter": "Confondre **impact comptable** (étalé sur 3 ans via l'amortissement) et **sortie de cash** (immédiate au règlement des factures prestataires)."
+        },
+        {
+          "slug": "tco-cout-total-possession",
+          "term": "`TCO` (*Total Cost of Ownership* — Build + Run)",
+          "en": "Total Cost of Ownership (TCO)",
+          "simple_definition": "La vraie facture complète d'un outil sur toute sa durée de vie (typiquement 3 à 5 ans) : le prix de départ (**Build** / acquisition) **plus** tout ce qu'il coûte chaque année pour tourner (**Run**).",
+          "technical_definition": "`TCO (N ans) = Coûts initiaux (cadrage, développement/Build, migration données, formation) + N × Coûts annuels récurrents (licences SaaS, hébergement/cloud, MCO, support N1/N2, petites évolutions) + Coûts éventuels de sortie/décommissionnement`. Sur de nombreux produits SaaS ou plateformes Data cloud, la partie **Run** représente souvent **50 % à 70 %** du TCO sur 3 à 5 ans.",
+          "example": "Build = `60 k€`, Run annuel = `30 k€` (`8 k€` cloud + `10 k€` licences + `12 k€` MCO) → **`TCO 3 ans = 60 + 3 × 30 = 150 000 €`** (le Run pèse **60 %** du total !).",
+          "confusion_a_eviter": "Comparer un SaaS à `25 k€/an` sans coût initial (`TCO 3 ans = 75 k€`) avec un développement sur mesure à `55 k€` en oubliant ses `18 k€/an` d'hébergement et MCO (`TCO 3 ans = 109 k€`)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-budget-prestataires-pm-c01",
+        "title": "Quiz d'audit — TJM, CAPEX/OPEX & TCO",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-pm5-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Chiffrage d'une équipe externe en j.h × TJM",
+            "prompt": "Pour le Build du Data Hub NovaShop, vous mobilisez : **2 devs seniors** (`40 j.h` chacun à `650 €/j`), **1 Business Analyst** (`25 j.h` à `600 €/j`) et **1 Chef de Projet** (`20 j.h` à `700 €/j`). Quel est le **coût total externe HT** (en €) ?",
+            "formula_config": {
+              "formula": "2 * 40 * 650 + 25 * 600 + 20 * 700",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 81000,
+            "explanation_correct": "`52 000 + 15 000 + 14 000 = 81 000 € HT`."
+          },
+          {
+            "slug": "q-pm5-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Dotation annuelle d'amortissement linéaire",
+            "prompt": "Un portail logiciel créé pour NovaShop est immobilisé en `CAPEX` pour **`90 000 € HT`**, mis en service le 1er janvier et amorti linéairement sur **3 ans**. Quelle est la **charge d'amortissement annuelle** (en €) ?",
+            "formula_config": {
+              "formula": "90000 / 3",
+              "variables": {},
+              "unit": "€/an",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 30000,
+            "explanation_correct": "`90 000 / 3 = 30 000 €/an`."
+          },
+          {
+            "slug": "q-pm5-c01-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Impact EBIT Année 1 (OPEX + amortissement CAPEX)",
+            "prompt": "En année 1 (mise en service le 1er janvier), le projet comporte **`90 000 €` de `CAPEX`** (amortis sur 3 ans → `30 000 €/an`), **`12 000 €` de licences SaaS** et **`6 000 €` de formation utilisateurs**. Quel est le montant total des charges impactant le **résultat d'exploitation (`EBIT`)** en année 1 (en €) ?",
+            "formula_config": {
+              "formula": "90000 / 3 + 12000 + 6000",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 48000,
+            "explanation_correct": "`OPEX` (`12 000 + 6 000 = 18 000 €`, qui impacte l'EBITDA) + amortissement (`30 000 €`, sous l'EBITDA) = **`48 000 €`** sur l'EBIT année 1."
+          },
+          {
+            "slug": "q-pm5-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Calcul du TCO sur 3 ans",
+            "prompt": "Une application sur mesure coûte **`60 000 €`** en Build initial, puis chaque année : **`8 000 €`** d'hébergement cloud, **`10 000 €`** de licences tierces et **`12 000 €`** de maintenance (MCO). Quel est son **TCO sur 3 ans** (en €) ?",
+            "formula_config": {
+              "formula": "60000 + 3 * (8000 + 10000 + 12000)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 150000,
+            "explanation_correct": "`60 000 + 3 × 30 000 = 60 000 + 90 000 = 150 000 €` (le Run pèse **60 %** du TCO)."
+          },
+          {
+            "slug": "q-pm5-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Qualification CAPEX vs OPEX",
+            "prompt": "Dans un projet de déploiement CRM (sous PCG / IAS 38 usuels), laquelle de ces 4 dépenses est **en principe comptabilisée en `OPEX`** (charge immédiate non immobilisable) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **formation des 60 utilisateurs** et l'abonnement mensuel SaaS récurrent"
+              },
+              {
+                "key": "B",
+                "label": "L'achat d'un serveur physique dédié amortissable sur 4 ans"
+              },
+              {
+                "key": "C",
+                "label": "L'acquisition d'une licence logicielle perpétuelle majeure"
+              },
+              {
+                "key": "D",
+                "label": "Le développement interne d'un logiciel spécifique remplissant tous les critères d'activation"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les frais de formation, les études préliminaires, la maintenance corrective et les abonnements SaaS purs relèvent typiquement de l'`OPEX` (à confirmer avec la DAF/CAC pour les frais d'implémentation SaaS spécifiques).",
+            "distractor_explanations": {
+              "B": "Immobilisation corporelle (`CAPEX`).",
+              "C": "Immobilisation incorporelle (`CAPEX`).",
+              "D": "Production immobilisée (`CAPEX`) lorsque les 6 critères comptables sont réunis."
+            }
+          },
+          {
+            "slug": "q-pm5-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Estimation la plus précise après spécifications",
+            "prompt": "Une fois le WBS découpé en tâches détaillées et les spécifications validées, quelle méthode d'estimation produit généralement le budget le plus précis (au prix d'un temps de préparation plus long) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'estimation **ascendante (*bottom-up*)** (chiffrer chaque tâche puis sommer par lot)"
+              },
+              {
+                "key": "B",
+                "label": "L'estimation analogique globale à dire d'expert"
+              },
+              {
+                "key": "C",
+                "label": "L'estimation d'ordre de grandeur (`ROM` −25 % / +75 %)"
+              },
+              {
+                "key": "D",
+                "label": "Un pourcentage arbitraire du chiffre d'affaires"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le *bottom-up* agrège des estimations fines validées par ceux qui vont exécuter les tâches, ce qui améliore à la fois la précision et l'adhésion.",
+            "distractor_explanations": {
+              "B": "Rapide, idéale au stade idée/avant-projet, mais moins précise.",
+              "C": "C'est une fourchette initiale large, pas une méthode fine.",
+              "D": "Peut fixer une *enveloppe plafond*, pas un coût réaliste."
+            }
+          },
+          {
+            "slug": "q-pm5-c01-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "CAPEX et décaissement de trésorerie",
+            "prompt": "Vrai ou Faux : Immobiliser `90 000 €` de développement prestataire en `CAPEX` sur 3 ans signifie que l'entreprise ne paie à la banque que `30 000 €` la première année.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "L'amortissement étale la *charge comptable* sur le compte de résultat (et l'impôt), mais la *trésorerie* sort selon l'échéancier de paiement contractuel des factures du prestataire (sauf financement bancaire/crédit-bail séparé).",
+            "distractor_explanations": {
+              "vrai": "Confusion très fréquente entre compte de résultat et trésorerie."
+            }
+          },
+          {
+            "slug": "q-pm5-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage Build vs Buy (TCO)",
+            "prompt": "Deux solutions couvrent exactement le même besoin sur 3 ans : **SaaS** (`0 €` Build + `28 k€/an` abonnement) vs **Sur-mesure** (`54 k€` Build + `18 k€/an` cloud & MCO). Quelle option a le **TCO 3 ans le plus bas** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **SaaS** (`84 k€` contre `108 k€` pour le sur-mesure)"
+              },
+              {
+                "key": "B",
+                "label": "Le sur-mesure (`54 k€` est inférieur à `84 k€`)"
+              },
+              {
+                "key": "C",
+                "label": "Elles coûtent exactement le même prix"
+              },
+              {
+                "key": "D",
+                "label": "Impossible à comparer"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "SaaS = `3 × 28 = 84 k€`. Sur-mesure = `54 + 3 × 18 = 108 k€`. *(Au-delà du TCO, on regarde aussi la souveraineté des données, la différenciation métier et le risque de dépendance éditeur / vendor lock-in.)*",
+            "distractor_explanations": {
+              "B": "Oublie les `54 k€` de Run cumulés sur 3 ans !",
+              "C": "Écart de `24 k€` sur 3 ans.",
+              "D": "Les deux sont comparables sur la même fenêtre de 3 ans."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Méthodes d'estimation et structure d'un budget projet",
+            "level": "Fondamentaux — Chiffrage",
+            "explanation": "Un budget projet crédible se construit en adaptant la **{{terme:methodes-estimation-couts|méthode d'estimation}}** au stade de maturité (analogique / `ROM` en idée → paramétrique en cadrage → *bottom-up* issu du WBS avant lancement) et en séparant **5 lignes claires** :\n1. **Main-d'œuvre interne** (temps suivi en `j.h × coût journalier complet chargé`).\n2. **Prestations externes** (`j.h × TJM HT` des ESN/freelances, ou montant forfaitaire).\n3. **Licences, outils & infrastructure** (SaaS, serveurs, environnements dev/staging/prod, APIs payantes).\n4. **Accompagnement & transverse** (formation, conduite du changement, sécurité/audit, migration de données).\n5. **Réserves** (contingence `Σ EMV` intégrée dans le `BAC`, plus réserve de management hors `BAC`).\n\n*Convention de présentation :* toujours chiffrer un budget projet **en euros HT** (sauf pour les organismes ne récupérant pas la TVA, ex. certaines banques/assurances ou associations — point à vérifier avec la DAF).",
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `CAPEX` vs `OPEX` et amortissement linéaire",
+            "level": "Finance projet — Dialogue DAF",
+            "explanation": "Savoir ventiler chaque poste en **{{terme:capex-vs-opex-it|`CAPEX` vs `OPEX`}}** et à en calculer l'**{{terme:amortissement-lineaire-logiciel|amortissement linéaire}}** est indispensable avant tout passage en comité budgétaire (en validant toujours le traitement final avec la DAF selon PCG ou IFRS/IAS 38) :",
+            "table": {
+              "title": "Ventilation indicative CAPEX / OPEX d'un projet logiciel ou Data",
+              "headers": [
+                "Nature de la dépense",
+                "Classement usuel",
+                "Effet EBITDA (An 1)",
+                "Effet Trésorerie (An 1)"
+              ],
+              "rows": [
+                [
+                  "Études d'opportunité / cadrage initial",
+                  "**OPEX**",
+                  "−100 %",
+                  "Décaissé au paiement"
+                ],
+                [
+                  "Développement & tests d'un outil activable*",
+                  "**CAPEX**",
+                  "0 % *(amorti sous EBITDA)*",
+                  "Décaissé au paiement"
+                ],
+                [
+                  "Matériel / serveurs / licence perpétuelle",
+                  "**CAPEX**",
+                  "0 % *(amorti sur 3–5 ans)*",
+                  "Décaissé au paiement"
+                ],
+                [
+                  "Abonnement SaaS / cloud mensuel",
+                  "**OPEX**",
+                  "−100 %",
+                  "Décaissé au fil de l'eau"
+                ],
+                [
+                  "Formation utilisateurs & support / MCO",
+                  "**OPEX**",
+                  "−100 %",
+                  "Décaissé au paiement"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "*Les dépenses de développement interne/externe ne sont activables en `CAPEX` que si le projet entre en phase de développement démontré (faisabilité technique, intention d'aboutir, bénéfices économiques probables, suivi fiable des temps par projet)."
+            ],
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Raisonner en `TCO` (*Build + Run*) sur 3 à 5 ans",
+            "level": "Décision — Arbitrage Build vs Buy",
+            "explanation": "Le coût visible d'un projet (le *Build*) n'est que la partie émergée de l'iceberg : présentez toujours le **{{terme:tco-cout-total-possession|`TCO` sur 3 ou 5 ans}}** (en distinguant aussi la courbe à 5 ans, car un développement sur mesure peut parfois redevenir compétitif sur longue durée face à un SaaS très facturé par utilisateur).",
+            "code_block": {
+              "language": "bash",
+              "caption": "Illustration TCO cumulé 3 ans — Build (40 %) vs Run (60 %)",
+              "code": "Année 0 (Build initial) : 60 000 €  [############]\nAnnée 1 (Cloud+SaaS+MCO): 30 000 €  [######]          (cumul :  90 k€)\nAnnée 2 (Cloud+SaaS+MCO): 30 000 €  [######]          (cumul : 120 k€)\nAnnée 3 (Cloud+SaaS+MCO): 30 000 €  [######]          (cumul : 150 k€ -> Run = 60 %)"
+            },
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c02",
+              "mod-budget-prestataires-pm-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Adapter l'estimation à la maturité : {{secret:analogique / ROM}} au cadrage → {{secret:paramétrique (`j.h × TJM`)}} → {{secret:*bottom-up*}} sur WBS détaillé.",
+          "Distinguer {{secret:charge (`j.h`)}} et {{secret:durée calendaire}}, et valoriser le budget en {{secret:euros HT}} (sauf entité non assujettie à la TVA).",
+          "{{secret:`CAPEX`}} = investissement immobilisé et {{secret:amorti}} sur 3–5 ans (hors EBITDA) ; {{secret:`OPEX`}} = charge immédiate (SaaS, cloud, cadrage, formation, MCO).",
+          "L'amortissement étale la charge *comptable*, mais {{secret:la trésorerie sort au paiement}} des factures.",
+          "Le {{secret:`TCO` sur 3–5 ans}} additionne `Build + Run` (le Run pèse souvent 50 à 70 % du total)."
+        ],
+        "rules_to_remember": [
+          "Valider systématiquement la frontière {{secret:`CAPEX` / `OPEX`}} avec la DAF avant le lancement (et tracer les temps passés pour justifier l'activation).",
+          "Comparer *Build vs Buy* sur un {{secret:`TCO` à horizon identique}} (3 ou 5 ans), pas sur le seul ticket d'entrée année 0."
+        ],
+        "method_steps": [
+          "1. Lister les 5 postes budgétaires depuis le WBS (`interne`, `externe`, `licences/infra`, `changement`, `réserves`).",
+          "2. Étiqueter chaque ligne `CAPEX` vs `OPEX` avec la DAF et calculer l'amortissement annuel.",
+          "3. Projeter le `TCO` sur 3 à 5 ans pour alimenter le Business Case."
+        ],
+        "summary_table": {
+          "headers": [
+            "Indicateur",
+            "Inclus dedans",
+            "Piège à éviter"
+          ],
+          "rows": [
+            [
+              "`CAPEX`",
+              "{{secret:Build activable, serveurs, licences perpétuelles}}",
+              "Y glisser la formation ou un SaaS mensuel"
+            ],
+            [
+              "`OPEX`",
+              "{{secret:Cadrage, SaaS, cloud, formation, MCO}}",
+              "Oublier la hausse de volume cloud en année 2–3"
+            ],
+            [
+              "`TCO (3 ans)`",
+              "{{secret:Build + 3 × Run annuel (+ sortie)}}",
+              "Comparer année 0 seul (*Build vs Buy*)"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Impact EBITDA (ne voit que l'`OPEX`) ≠ impact EBIT (voit `OPEX + amortissement`) ≠ trésorerie (voit les décaissements réels).",
+          "`10 j.h` de charge ≠ `10 jours` calendaires."
+        ],
+        "professional_expectations": "Présenter un budget IT ventilé Build/Run et CAPEX/OPEX prêt à être relu sans retouche majeure par une Direction Financière."
+      },
+      "memo": {
+        "title": "Mémento Budget — Estimations, CAPEX/OPEX & TCO",
+        "usage_note": "Repères de construction budgétaire projet (HT).",
+        "formulas_or_rules": [
+          "Coût externe = Σ (j.h × TJM_HT)",
+          "Dotation annuelle linéaire = CAPEX_HT / Durée_utilité (ans)",
+          "TCO (N ans) = Build_initial + N × Run_annuel + Coût_décommissionnement"
+        ],
+        "procedures_checklists": [
+          "Postes souvent oubliés dans un budget IT : [1] Environnements hors prod (staging/pré-prod) → [2] Reprise & nettoyage des données → [3] Formation & supports → [4] Tests de charge / audit sécu → [5] Conduite du changement & *hypercare* → [6] Réserve de contingence."
+        ],
+        "thresholds_deadlines": [
+          "Durée d'amortissement courante d'un logiciel ou développement interne : 3 à 5 ans (selon politique comptable de l'entreprise)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Arbitrage Build vs Buy",
+            "Critères au-delà du TCO"
+          ],
+          "rows": [
+            [
+              "**Buy (SaaS)**",
+              "Besoin standard (CRM, paie, ticketing), mise en ligne rapide, *OPEX*"
+            ],
+            [
+              "**Build (Sur-mesure)**",
+              "Cœur de métier différenciant, souveraineté des données, zéro *vendor lock-in*"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-pm5-c01-guided",
+          "title": "Exercice guidé — Séparer EBITDA, EBIT et Cash en Année 1",
+          "enonce": "Un projet lancé le 1er janvier comprend `60 000 €` de développement activable (`CAPEX`, amorti sur 4 ans), `10 000 €` de cadrage initial et `5 000 €` de formation. Toutes les factures sont payées en année 1. Calculez l'impact en année 1 sur : (1) la trésorerie, (2) l'EBITDA, (3) l'EBIT.",
+          "hints": [
+            "Indice 1 : Amortissement = `60 000 / 4 = 15 000 €/an`. L'`OPEX` = cadrage + formation."
+          ],
+          "expected_method": "Ventiler CAPEX / OPEX → amortissement → 3 lignes financières.",
+          "detailed_correction": "(1) **Trésorerie :** `−(60 000 + 10 000 + 5 000) =` **`−75 000 €`**.\n(2) **EBITDA :** `OPEX` seul = **`−15 000 €`** (`10 k€` cadrage + `5 k€` formation).\n(3) **EBIT :** `OPEX + amortissement` = `−(15 000 + 15 000) =` **`−30 000 €`**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-pm5-c01-auto",
+          "title": "Exercice autonome — Calculer le point mort Build vs Buy",
+          "enonce": "Option SaaS : `0 €` initial + `30 000 €/an`. Option Sur-mesure : `60 000 €` initial + `15 000 €/an`. Au bout de combien d'années les deux TCO cumulés deviennent-ils égaux ?",
+          "detailed_correction": "`30 000 × n = 60 000 + 15 000 × n` → `15 000 × n = 60 000` → **`n = 4 ans`** (`120 000 €` chacun). Avant 4 ans le SaaS est moins cher ; après 4 ans le sur-mesure devient plus économique *(hors actualisation)*."
+        },
+        "off_app_tp": {
+          "slug": "tp-pm5-c01-budget-tco-excel",
+          "title": "TP Hors-Appli — Construire l'onglet Budget Build/Run, CAPEX/OPEX et TCO 3 ans",
+          "tools_required": [
+            "Excel / Google Sheets"
+          ],
+          "dataset_filename": "template_budget_datahub_novashop.xlsx",
+          "business_brief": "Montez le budget prévisionnel du programme Data Hub NovaShop (interne, ESN en `j.h × TJM`, cloud, licences, formation, réserve de contingence) avec une colonne `Nature (CAPEX/OPEX)`, un tableau de synthèse EBITDA / EBIT / Trésorerie sur 3 ans et le TCO cumulé.",
+          "deliverables": [
+            "1. Un tableau structuré `t_budget` + synthèse dynamique `SOMME.SI.ENS` par nature `CAPEX` / `OPEX` et par phase `Build` / `Run`."
+          ],
+          "audit_checklist": [
+            "Les sommes `Build + Run` et `CAPEX + OPEX` sont strictement égales (contrôle d'écart = `0,00 €`)."
+          ],
+          "solution_code": "Total CAPEX : =SOMME.SI.ENS(t_budget[Montant_HT]; t_budget[Nature]; \"CAPEX\")\nTotal OPEX  : =SOMME.SI.ENS(t_budget[Montant_HT]; t_budget[Nature]; \"OPEX\")",
+          "storytelling_restitution": "Ce contrôle croisé `Build+Run = CAPEX+OPEX` rassure immédiatement la DAF sur la cohérence interne du fichier avant présentation."
+        }
+      }
+    },
+    {
+      "slug": "mod-budget-prestataires-pm-c02",
+      "code": "Chapitre 2",
+      "title": "Rentabilité & Business Case : `ROI`, *Payback*, `VAN` (`NPV`), `TRI` (`IRR`) et coûts irrécupérables",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Principes de finance d'entreprise (Brealey, Myers & Allen), PMI Business Analysis / PMBOK (Benefits Realization Management).",
+      "introduction": {
+        "position_dans_module": "Module Budget & Prestataires / Chapitre 2 — Un bon budget ne dit que combien coûte le projet ; le Business Case démontre s'il **vaut la peine d'être lancé** (ou arrêté). Maîtriser la valeur temps de l'argent (`VAN`, `TRI`), le `Payback`, la sensibilité et le biais des coûts irrécupérables (*sunk costs*).",
+        "objectives": [
+          "Distinguer les 4 sources de bénéfices d'un projet (gains de CA, réduction de coûts, évitement de risque, bénéfices intangibles).",
+          "Calculer et comparer **`ROI` simple**, **délai de récupération (*Payback*)**, **Valeur Actuelle Nette (`VAN` / `NPV`)** et interpréter le **`TRI` (`IRR`)**.",
+          "Réaliser une **analyse de sensibilité** à 3 scénarios (pessimiste / central / optimiste) pour documenter les hypothèses.",
+          "Déjouer le **biais des coûts irrécupérables (*sunk cost fallacy*)** lors d'une revue de poursuite ou d'arrêt (*kill gate*)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : `TCO` et flux de trésorerie (`Build` vs `Run`)."
+        ],
+        "utilite_pratique_et_metier": "Un euro encaissé dans 3 ans vaut *moins* qu'un euro disponible aujourd'hui (inflation, risque, coût du capital). Savoir calculer une `VAN` et présenter 3 scénarios de sensibilité permet d'arbitrer objectivement entre deux projets concurrents.",
+        "plan": [
+          "1. Quantifier les bénéfices et les flux de trésorerie nets (*cash flows*)",
+          "2. `ROI`, *Payback*, `VAN` (`NPV`) et `TRI` (`IRR`) : formules et règles de décision",
+          "3. Analyse de sensibilité (3 scénarios) et piège des coûts irrécupérables (*sunk costs*)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "roi-et-payback",
+          "term": "`ROI` simple & délai de récupération (*Payback Period*)",
+          "en": "Return on Investment (ROI) & Payback Period",
+          "simple_definition": "Le **`ROI`** mesure combien rapporte le projet en pourcentage de la mise initiale ; le ***Payback*** indique au bout de combien de temps (mois ou années) l'entreprise a récupéré sa mise de départ.",
+          "technical_definition": "`ROI (%) = (Gains nets cumulés − Investissement initial) / Investissement initial × 100` (préciser **toujours l'horizon**, ex. « ROI à 3 ans = +40 % »). `*Payback* simple` = durée nécessaire pour que la somme des flux nets annuels égale `I0` (si flux constants : `I0 / flux annuel`). **Limite commune :** ni le `ROI` simple ni le *Payback* simple ne tiennent compte de la **valeur temps de l'argent** (actualisation), et le *Payback* ignore ce qui se passe *après* le point mort.",
+          "example": "`I0 = 120 k€`, économie nette régulière = `48 k€/an` → **`Payback = 120 / 48 = 2,5 ans`** (30 mois).",
+          "confusion_a_eviter": "Annoncer « un ROI de 40 % » sans dire si c'est sur **1 an**, **3 ans** ou **10 ans** — l'information est inexploitable."
+        },
+        {
+          "slug": "van-npv-actualisation",
+          "term": "Valeur Actuelle Nette (`VAN` / `NPV`) & actualisation",
+          "en": "Net Present Value (NPV) & Discounting",
+          "simple_definition": "Somme de tous les gains futurs du projet **ramenés en euros d'aujourd'hui** (grâce au taux d'actualisation `r`), moins l'investissement initial. Si **`VAN > 0`**, le projet crée de la valeur.",
+          "technical_definition": "$VAN = -I_0 + \\sum_{t=1}^{n} \\frac{CF_t}{(1 + r)^t}$, où $CF_t$ est le flux de trésorerie net (*Encaissements/économies − Run*) de l'année $t$, et $r$ le taux d'actualisation (souvent le `WACC` / coût du capital de l'entreprise ou taux exigé, ex. `8 %` à `12 %`). Règle : `VAN > 0` → rentable au taux `r` ; entre deux projets mutuellement exclusifs, choisir en principe la **`VAN` la plus élevée** (à risque et contrainte budgétaire comparables).",
+          "example": "`I0 = 50 k€`, `CF1 = 33 k€`, `CF2 = 36,3 k€`, `r = 10 %` → `VAN = −50 + 33/1,1 + 36,3/1,21 = −50 + 30 + 30 =` **`+10 000 €`**.",
+          "confusion_a_eviter": "**Piège célèbre d'Excel (`=VAN(taux; ...)` / `=NPV(...)`) :** contrairement à son nom, la fonction Excel `VAN(10%; B2:D2)` suppose que le *premier* argument arrive en **Année 1** (pas en Année 0) ! Il faut toujours soustraire `I0` **en dehors** : `=VAN(10%; CF1:CF3) - I0`."
+        },
+        {
+          "slug": "tri-irr-taux-rendement",
+          "term": "Taux de Rendement Interne (`TRI` / `IRR`)",
+          "en": "Internal Rate of Return (IRR)",
+          "simple_definition": "Pourcentage de rendement annuel implicite du projet : c'est exactement le taux d'actualisation `r` qui annule la `VAN` (`VAN = 0`).",
+          "technical_definition": "Taux `TRI` tel que $-I_0 + \\sum_{t=1}^{n} \\frac{CF_t}{(1 + TRI)^t} = 0$ (calculé dans Excel via `=TRI(I0:CFn)` en incluant bien `I0` **négatif**). Si **`TRI > taux exigé (hurdle rate / WACC)`**, la `VAN` est positive (pour des flux conventionnels : une sortie puis des entrées). En cas de conflit de classement entre deux projets de tailles très différentes (ex. petit projet à `TRI = 45 %` mais `VAN = 2 k€` vs grand projet à `TRI = 22 %` et `VAN = 80 k€`), la **`VAN` prime** pour maximiser la valeur créée.",
+          "example": "Pour `I0 = −100 k€` et flux `[40k, 45k, 55k]`, le `TRI` avoisine **18,1 %** : supérieur au taux exigé de `10 %`, confirmant `VAN = +14 876 € > 0`.",
+          "confusion_a_eviter": "Choisir automatiquement le projet au plus haut `TRI %` sans regarder la taille de la valeur absolue créée (`VAN €`)."
+        },
+        {
+          "slug": "couts-irrecuperables-sunk-costs",
+          "term": "Coûts irrécupérables (*Sunk Costs*) & analyse de sensibilité",
+          "en": "Sunk Cost Fallacy & Sensitivity Analysis",
+          "simple_definition": "L'argent **déjà dépensé** qu'on ne peut plus récupérer ne doit **pas** influencer la décision de continuer ou d'arrêter un projet : seuls comptent les coûts et gains **futurs**.",
+          "technical_definition": "Le **biais des coûts irrécupérables** (*escalade d'engagement*) pousse à « continuer car on a déjà investi 150 k€ », même quand terminer coûte encore `100 k€` pour seulement `60 k€` de valeur future (`VAN future = −40 k€` → mieux vaut arrêter ou pivoter). L'**analyse de sensibilité** teste l'impact sur la `VAN` d'une variation des hypothèses clés (3 scénarios : **pessimiste**, **central**, **optimiste**).",
+          "example": "Après `120 k€` déjà dépensés, achever le projet exige encore `90 k€` pour un gain actualisé attendu de `70 k€`. Décision rationnelle : **arrêter** (on perd `120 k€` au lieu de `120 + 20 = 140 k€`).",
+          "confusion_a_eviter": "Ne présenter au COMEX qu'un seul scénario « optimiste » où l'adoption atteint 100 % dès le jour 1 : un scénario pessimiste réaliste démontre la maîtrise du risque."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-budget-prestataires-pm-c02",
+        "title": "Quiz d'audit — ROI, Payback, VAN & Sunk Costs",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-pm5-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "ROI simple à 3 ans",
+            "prompt": "Un projet exige `I0 = 100 000 €` et génère des flux nets cumulés de `40 000 + 45 000 + 55 000 = 140 000 €` sur 3 ans. Quel est son **`ROI` simple à 3 ans** (`(140 000 − 100 000) / 100 000 × 100`, en %) ?",
+            "formula_config": {
+              "formula": "(40000 + 45000 + 55000 - 100000) / 100000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 40.0,
+            "explanation_correct": "`(140 000 − 100 000) / 100 000 × 100 = +40,0 %` sur 3 ans (non actualisé)."
+          },
+          {
+            "slug": "q-pm5-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Délai de récupération (Payback simple)",
+            "prompt": "Une automatisation coûte **`120 000 €`** et génère une économie nette constante de **`48 000 €/an`**. Quel est son **délai de récupération (*Payback* simple)** en années ?",
+            "formula_config": {
+              "formula": "120000 / 48000",
+              "variables": {},
+              "unit": "ans",
+              "tolerance": 0.05,
+              "decimals": 1
+            },
+            "answer": 2.5,
+            "explanation_correct": "`120 000 / 48 000 = 2,5 ans` (soit 30 mois)."
+          },
+          {
+            "slug": "q-pm5-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Calcul exact de la VAN (r = 10 %)",
+            "prompt": "Calculez la **`VAN`** (`NPV`) au taux d'actualisation **`r = 10 %`** d'un projet avec `I0 = 50 000 €`, `CF1 = 33 000 €` (année 1) et `CF2 = 36 300 €` (année 2) : `−50 000 + 33 000 / 1,1 + 36 300 / 1,21` (en €).",
+            "formula_config": {
+              "formula": "-50000 + 33000 / 1.1 + 36300 / (1.1 ** 2)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 5,
+              "decimals": 0
+            },
+            "answer": 10000,
+            "explanation_correct": "`33 000 / 1,1 = 30 000 €` et `36 300 / 1,21 = 30 000 €`. `VAN = 60 000 − 50 000 = +10 000 €` (> 0 → projet créateur de valeur)."
+          },
+          {
+            "slug": "q-pm5-c02-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "VAN sur 3 ans (r = 10 %)",
+            "prompt": "Pour `I0 = 100 000 €`, `CF1 = 40 000 €`, `CF2 = 45 000 €`, `CF3 = 55 000 €` et `r = 10 %`, calculez la `VAN` (arrondie à l'euro : indices `40k/1,1 = 36 364`, `45k/1,21 = 37 190`, `55k/1,331 = 41 322`).",
+            "formula_config": {
+              "formula": "-100000 + 40000/1.1 + 45000/(1.1**2) + 55000/(1.1**3)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 15,
+              "decimals": 0
+            },
+            "answer": 14876,
+            "explanation_correct": "`36 363,64 + 37 190,08 + 41 322,31 − 100 000 = +14 876 €` (à comparer au gain *non actualisé* de `+40 000 €` : l'actualisation fait une énorme différence !)."
+          },
+          {
+            "slug": "q-pm5-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège de la fonction Excel VAN() / NPV()",
+            "prompt": "Dans Excel, `B1` contient `−100 000` (`I0`, année 0) et `C1:E1` contiennent `CF1, CF2, CF3`. Quelle formule calcule la **vraie `VAN`** au taux `10 %` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`=VAN(10%; C1:E1) + B1` (inclure `I0` négatif **en dehors** de `VAN()`, car Excel actualise le 1er argument d'une période)"
+              },
+              {
+                "key": "B",
+                "label": "`=VAN(10%; B1:E1)`"
+              },
+              {
+                "key": "C",
+                "label": "`=SOMME(B1:E1) * 0,9`"
+              },
+              {
+                "key": "D",
+                "label": "`=MOYENNE(B1:E1)`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Mettre `B1` *à l'intérieur* de `=VAN(10%; B1:E1)` actualise à tort `I0` d'un an et divise toute la vraie `VAN` par `1,10` !",
+            "distractor_explanations": {
+              "B": "Bug Excel très répandu en entreprise (sur-estime les `VAN` négatives et sous-estime les `VAN` positives de `10 %`).",
+              "C": "N'actualise pas selon les exposants `1, 2, 3`.",
+              "D": "Simple moyenne arithmétique."
+            }
+          },
+          {
+            "slug": "q-pm5-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Décision face aux coûts irrécupérables (sunk costs)",
+            "prompt": "Vous avez déjà dépensé **`120 000 €`** sur un prototype interne (non revendable). Pour le terminer, il faut encore investir **`90 000 €`**, mais les bénéfices futurs actualisés estimés sont tombés à **`70 000 €`**. Quelle est la décision financière rationnelle ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Arrêter le projet** (les `120 k€` sont irrécupérables ; continuer détruirait encore `20 k€` supplémentaires)"
+              },
+              {
+                "key": "B",
+                "label": "Continuer absolument pour « ne pas avoir dépensé `120 k€` pour rien »"
+              },
+              {
+                "key": "C",
+                "label": "Dépenser `200 k€` de plus pour améliorer le design"
+              },
+              {
+                "key": "D",
+                "label": "Cacher la révision des bénéfices au Sponsor"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Comparaison prospective : Arrêter = `0 €` futur (perte passée actée `−120 k€`) ; Continuer = `70 − 90 = −20 k€` futur (perte totale `−140 k€`).",
+            "distractor_explanations": {
+              "B": "Définition textuelle du biais des coûts irrécupérables (*sunk cost fallacy*).",
+              "C": "Aggrave l'escalade d'engagement.",
+              "D": "Manquement grave à la transparence de gouvernance."
+            }
+          },
+          {
+            "slug": "q-pm5-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage VAN vs TRI entre deux projets exclusifs",
+            "prompt": "Vous ne pouvez lancer qu'un seul de ces deux projets (même risque, taux exigé `10 %`) : **Projet X** (`VAN = +5 000 €`, `TRI = 45 %`) ou **Projet Y** (`VAN = +75 000 €`, `TRI = 21 %`). Lequel maximise la valeur créée pour l'entreprise ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **Projet Y** (à financement disponible, la **`VAN` en euros** prime sur le `TRI` en `%`)"
+              },
+              {
+                "key": "B",
+                "label": "Le Projet X uniquement car `45 % > 21 %`"
+              },
+              {
+                "key": "C",
+                "label": "Aucun, car les deux `TRI` sont inférieurs à 50 %"
+              },
+              {
+                "key": "D",
+                "label": "Impossible, un projet à plus forte `VAN` a forcément le plus haut `TRI`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un petit projet peut afficher un `TRI` spectaculaire tout en créant très peu d'euros de richesse nette. *(Si le capital est strictement rationné, on regarde aussi l'indice de profitabilité `IP = VAN / I0`.)*",
+            "distractor_explanations": {
+              "B": "On paie les salaires en euros (`VAN`), pas en pourcentages (`TRI`).",
+              "C": "Les deux dépassent largement le taux exigé de `10 %`.",
+              "D": "Faux lorsque les mises initiales ou les profils temporels diffèrent."
+            }
+          },
+          {
+            "slug": "q-pm5-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Signification d'une VAN égale à zéro",
+            "prompt": "Vrai ou Faux : Si un projet affiche `VAN = 0 €` au taux d'actualisation `r = 10 %`, cela signifie qu'il ne génère **aucun bénéfice comptable** (somme des flux = mise initiale).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "`VAN = 0 €` à `10 %` signifie que le projet **rembourse sa mise initiale ET rémunère exactement le capital investi à `10 %` par an** (`TRI = 10 %`).",
+            "distractor_explanations": {
+              "vrai": "La somme *non actualisée* des flux est bien supérieure à la mise initiale."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Structurer un Business Case et quantifier les bénéfices",
+            "level": "Stratégie — Aide à la décision",
+            "explanation": "Un Business Case crédible regroupe les **bénéfices** en 4 familles, de la plus solide à la plus qualitative :\n1. **Réduction de coûts mesurable (*hard savings*) :** heures de ressaisie supprimées (attention : n'est une économie de *cash* que si les heures évitent une embauche ou un prestataire ; sinon c'est une *capacité réallouée*), licences décommissionnées, baisse des avoirs/pénalités SLA.\n2. **Croissance de revenus :** hausse de conversion (ex. estimée via fourchette d'A/B test), baisse du churn, accélération du *time-to-market*.\n3. **Évitement de coûts / risques :** mise en conformité légale/RGPD, réduction de l'`EMV` de panne.\n4. **Bénéfices intangibles :** satisfaction équipes, image de marque (à *décrire* honnêtement sans inventer de chiffre artificiel).\n\nPour chaque année `t`, calculez le **flux de trésorerie net** : `CF_t = Bénéfices annuels_t − Run annuel_t` (en rappelant que l'amortissement n'est pas un décaissement, hors effet impôt éventuel).",
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Comparer `ROI`, *Payback*, `VAN` (`NPV`) et `TRI` (`IRR`)",
+            "level": "Financier — 4 critères",
+            "explanation": "Articulez ensemble **{{terme:roi-et-payback|`ROI` et *Payback*}}** (intuitifs en 5 secondes) avec **{{terme:van-npv-actualisation|`VAN`}}** et **{{terme:tri-irr-taux-rendement|`TRI`}}** (exigés par la DAF) :",
+            "table": {
+              "title": "Synthèse des 4 critères de sélection de projet (ex. `I0 = 100 k€`, `CF = [40k, 45k, 55k]`, `r = 10 %`)",
+              "headers": [
+                "Critère",
+                "Résultat ex.",
+                "Actualisé ?",
+                "Formule Excel FR",
+                "Règle GO"
+              ],
+              "rows": [
+                [
+                  "**`ROI` (3 ans)**",
+                  "`+40,0 %`",
+                  "Non",
+                  "`=(SOMME(CF)-I0)/I0`",
+                  "Supérieur au seuil cible"
+                ],
+                [
+                  "***Payback* simple**",
+                  "`2,27 ans`",
+                  "Non",
+                  "Cumul `CF_t >= I0`",
+                  "Inférieur à la durée max tolérée"
+                ],
+                [
+                  "**`VAN` (`NPV`)**",
+                  "**`+14 876 €`**",
+                  "**Oui**",
+                  "`=VAN(10%; C1:E1) + B1`*",
+                  "**`> 0 €`** (prioritaire)"
+                ],
+                [
+                  "**`TRI` (`IRR`)**",
+                  "`~18,1 %`",
+                  "**Oui**",
+                  "`=TRI(B1:E1)`",
+                  "`> taux exigé (10 %)`"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "*Dans Excel, `B1` (`−100 000 €`, Année 0) reste **hors** de la plage de `VAN()`, mais **dans** la plage de `TRI()` ! Pour des dates irrégulières, utiliser `VAN.PAIEMENTS` (`XNPV`) et `TRI.PAIEMENTS` (`XIRR`)."
+            ],
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Analyse de sensibilité et piège des coûts irrécupérables (*sunk costs*)",
+            "level": "Gouvernance — Honnêteté & Kill Gates",
+            "explanation": "Un chiffre unique masque la fragilité des hypothèses. Joignez systématiquement un mini-tableau **3 scénarios** (*Pessimiste* : bénéfices `−25 %` et Build `+15 %` ; *Central* : hypothèses retenues ; *Optimiste* : bénéfices `+20 %`) et prévoyez des **jalons de revue (*kill gates*)** à chaque grande phase : si les flux *futurs* actualisés passent sous le *reste à dépenser*, osez recommander l'arrêt ou le pivot sans vous laisser piéger par les **{{terme:couts-irrecuperables-sunk-costs|coûts irrécupérables (*sunk costs*)}}**.",
+            "code_block": {
+              "language": "python",
+              "caption": "Vérifier VAN (NPV) sur 3 scénarios en Python",
+              "code": "def van(i0, flux, taux=0.10):\n    return -i0 + sum(cf / ((1 + taux) ** t) for t, cf in enumerate(flux, 1))\n\ncf_base = [40000, 45000, 55000]\nscenarios = {\n    'Pessimiste (I0+15%, CF-25%)': (115000, [c * 0.75 for c in cf_base]),\n    'Central'                    : (100000, cf_base),\n    'Optimiste  (I0,     CF+20%)': (100000, [c * 1.20 for c in cf_base]),\n}\nfor nom, (i0, fl) in scenarios.items():\n    print(nom, '-> VAN 10% =', round(van(i0, fl)), '€')"
+            },
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Quantifier les bénéfices en distinguant *hard savings* (cash réel), croissance de CA, évitement de risque et intangibles.",
+          "{{secret:`ROI`}} et {{secret:*Payback* simple}} sont parlants mais ignorent l'**actualisation** (toujours préciser l'horizon du `ROI`).",
+          "{{secret:`VAN` (`NPV`)}} actualise les flux futurs au taux `r` : si {{secret:`VAN > 0`}}, le projet crée de la valeur au-delà du rendement exigé.",
+          "Dans Excel, soustraire `I0` {{secret:en dehors de `=VAN(r; CF1:CFn)`}} (et l'inclure négatif dans `=TRI(I0:CFn)`).",
+          "Face aux {{secret:coûts irrécupérables (*sunk costs*)}}, décider uniquement sur la base des **coûts et bénéfices futurs**."
+        ],
+        "rules_to_remember": [
+          "Entre deux projets exclusifs financés, la {{secret:`VAN` (€)}} prime généralement sur le `TRI` (%).",
+          "Toujours accompagner un Business Case de {{secret:3 scénarios}} (*Pessimiste / Central / Optimiste*)."
+        ],
+        "method_steps": [
+          "1. Estimer `I0` (Build) et `CF_t = Bénéfices_t − Run_t` sur 3 à 5 ans.",
+          "2. Calculer `ROI`, `Payback`, `VAN` (au taux de la DAF) et `TRI`.",
+          "3. Tester la sensibilité (`−25 %` sur les gains, `+15 %` sur le Build) et fixer une date de bilan des bénéfices à M+6."
+        ],
+        "summary_table": {
+          "headers": [
+            "Critère",
+            "Question répondue",
+            "Limite clé"
+          ],
+          "rows": [
+            [
+              "`ROI`",
+              "{{secret:Gain % par euro investi}}",
+              "Ignore la durée et l'actualisation"
+            ],
+            [
+              "*Payback*",
+              "{{secret:Combien d'années pour récupérer `I0` ?}}",
+              "Ignore les flux après récupération"
+            ],
+            [
+              "`VAN`",
+              "{{secret:Combien d'€ de valeur actuelle créés ?}}",
+              "Sensible au choix du taux `r`"
+            ],
+            [
+              "`TRI`",
+              "{{secret:Quel taux de rendement annuel implicite ?}}",
+              "Peut favoriser un tout petit projet"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`=VAN(10%; B1:E1)` (faux si `B1 = I0`) ≠ `=VAN(10%; C1:E1) + B1` (juste).",
+          "Temps libéré (ex. 2 h/sem. par salarié) ≠ économie de trésorerie immédiate (sauf si embauche/prestataire évité)."
+        ],
+        "professional_expectations": "Défendre un Business Case sobre, actualisé et testé en sensibilité, sans sur-vendre des gains hypothétiques."
+      },
+      "memo": {
+        "title": "Mémento Business Case — ROI, Payback, VAN & TRI",
+        "usage_note": "Formules financières clés (flux nets `CF_t = Gains_t − Run_t`).",
+        "formulas_or_rules": [
+          "VAN = −I0 + Σ [ CF_t / (1 + r)^t ]   |   Excel FR : =VAN(r; CF1:CFn) + I0_negatif",
+          "TRI : Excel FR =TRI(I0_negatif:CFn)  |   Dates irrégulières : =VAN.PAIEMENTS() / =TRI.PAIEMENTS()",
+          "Payback (flux constants) = I0 / CF_annuel",
+          "Indice de profitabilité (capital rationné) : IP = VAN / I0"
+        ],
+        "procedures_checklists": [
+          "Contrôle de robustesse d'un Business Case : [1] Horizon explicite (3 ou 5 ans) ? → [2] Coûts de *Run* déduits chaque année ? → [3] Taux d'actualisation `r` fourni par la DAF ? → [4] Scénario pessimiste affiché ? → [5] Aucun *sunk cost* dans le calcul d'arbitrage ?"
+        ],
+        "thresholds_deadlines": [
+          "Les projets purement réglementaires (ex. facturation électronique obligatoire, RGPD) se pilotent au **moindre TCO** plutôt que sur une `VAN` commerciale positive."
+        ],
+        "decision_table": {
+          "headers": [
+            "Si `VAN` à `r = 10 %` est…",
+            "Alors `TRI` est…",
+            "Signal"
+          ],
+          "rows": [
+            [
+              "`> 0 €`",
+              "`> 10 %`",
+              "Favorable"
+            ],
+            [
+              "`= 0 €`",
+              "`= 10 %`",
+              "Neutre (seuil de rentabilité exigé atteint)"
+            ],
+            [
+              "`< 0 €`",
+              "`< 10 %`",
+              "Défavorable (sauf obligation légale/stratégique)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-pm5-c02-guided",
+          "title": "Exercice guidé — Calculer un *Payback* non constant par interpolation",
+          "enonce": "Avec `I0 = 100 000 €` et `CF1 = 40 000 €`, `CF2 = 45 000 €`, `CF3 = 55 000 €`, calculez le *Payback* simple en années (à 0,01 près) en supposant des flux réguliers au fil de l'année 3.",
+          "hints": [
+            "Indice 1 : Après 2 ans, il reste `100 000 − 85 000 = 15 000 €` à récupérer sur les `55 000 €` de l'année 3."
+          ],
+          "expected_method": "Flux cumulés → `2 + reste / CF3`.",
+          "detailed_correction": "- Fin An 1 : `40 000 €` (manque `60 000 €`).\n- Fin An 2 : `85 000 €` (manque `15 000 €`).\n- Fraction d'An 3 : `15 000 / 55 000 ≈ 0,273 an` (~3,3 mois).\n- ***Payback* = `2,27 ans`** (~27 mois)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-pm5-c02-auto",
+          "title": "Exercice autonome — Vérifier l'erreur `=VAN(10%; B1:D1)`",
+          "enonce": "Sur `I0 = −50 000`, `CF1 = 33 000`, `CF2 = 36 300` à `r = 10 %` (vraie `VAN = +10 000 €`), que renvoie à tort un analyste qui tape `=VAN(10%; -50000; 33000; 36300)` dans Excel ?",
+          "detailed_correction": "Excel divise tous les flux par `1,10` une fois de trop : `+10 000 / 1,10 =` **`+9 090,91 €`** (sous-estimation de `909 €`, soit `~9,1 %` d'erreur !)."
+        },
+        "off_app_tp": {
+          "slug": "tp-pm5-c02-business-case-3-scenarios",
+          "title": "TP Hors-Appli — Construire la feuille Business Case (3 scénarios) du Data Hub NovaShop",
+          "tools_required": [
+            "Excel / Google Sheets (ou Python)"
+          ],
+          "dataset_filename": "business_case_datahub_novashop.xlsx",
+          "business_brief": "Modélisez sur 3 ans les flux du projet Data Hub (`I0 = 100 k€`, `r = 10 %`, gains bruts annuels `[65k, 70k, 80k]`, Run annuel `25 k€`), calculez `ROI`, `Payback`, `VAN` et `TRI`, puis créez le tableau de sensibilité *Pessimiste / Central / Optimiste*.",
+          "deliverables": [
+            "1. Une feuille Excel paramétrée (hypothèses en police bleue, aucun nombre en dur dans les formules)."
+          ],
+          "audit_checklist": [
+            "`I0` négatif est bien *hors* de la fonction `VAN()`."
+          ],
+          "solution_code": "Flux nets : CF1 = 65-25 = 40k | CF2 = 70-25 = 45k | CF3 = 80-25 = 55k\nCentral   : VAN 10% = +14 876 € | ROI 3 ans = +40,0 % | Payback = 2,27 ans\nPessimiste (I0=115k, CF×0,75) : VAN 10% = -28 843 € -> alerte sur la sensibilité aux gains !",
+          "storytelling_restitution": "Révéler que la `VAN` passe négative dans le scénario pessimiste incite immédiatement à sécuriser un pilote rapide mesurable avant d'engager 100 % du budget."
+        }
+      }
+    },
+    {
+      "slug": "mod-budget-prestataires-pm-c03",
+      "code": "Chapitre 3",
+      "title": "Suivi financier en exécution : engagé, réalisé, `RAF`, atterrissage, `EAC` avancés, `TCPI` et *cut-off* (`FNP`)",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "PMI Practice Standard for Earned Value Management, pratiques de contrôle de gestion projet (engagé / constaté / FNP / CCA).",
+      "introduction": {
+        "position_dans_module": "Module Budget & Prestataires / Chapitre 3 — En cours de projet, votre compte bancaire a toujours 1 à 2 mois de retard sur la réalité du terrain. Apprendre à piloter le **cycle de la dépense** (*Budgété → Engagé → Réalisé → Facturé → Payé*), fiabiliser le **Reste à Faire (`RAF`)**, choisir la bonne formule d'**`EAC`**, calculer le **`TCPI`** et réussir le *cut-off* mensuel avec la comptabilité.",
+        "objectives": [
+          "Distinguer précisément **Budgété**, **Engagé**, **Réalisé / Constaté (`AC`)**, **Facturé** et **Payé** (et calculer une **FNP** en clôture).",
+          "Estimer un **Reste à Faire (`RAF`)** objectif (*jamais* par simple soustraction `Budget − Réalisé` !) et calculer l'**atterrissage**.",
+          "Choisir parmi les **3 formules d'`EAC`** selon que l'écart passé est ponctuel, tendanciel ou ré-estimé *bottom-up*.",
+          "Calculer et interpréter le **`TCPI`** (*To-Complete Performance Index*), le *burn rate* et le *runway* budgétaire."
+        ],
+        "prerequisites": [
+          "Module Risques & Qualité (Chapitre 4) : Bases `PV`, `EV`, `AC`, `CPI` et `SPI`."
+        ],
+        "utilite_pratique_et_metier": "Dire « tout va bien, nous n'avons payé que 20 k€ sur 150 k€ » alors que `90 k€` de bons de commande sont signés et `55 k€` de jours prestataires sont déjà travaillés non facturés est la recette garantie d'une mauvaise surprise en fin d'exercice.",
+        "plan": [
+          "1. Les 5 stades de la dépense et les écritures de *cut-off* (`FNP` / `CCA`)",
+          "2. `RAF` (*Reste à Faire*), atterrissage et *burn rate* / *runway*",
+          "3. Variantes d'`EAC` (atypique, tendancielle, *bottom-up*) et indice `TCPI`"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "stades-depense-fnp-cca",
+          "term": "Les 5 stades de la dépense & *cut-off* (`FNP` / `CCA`)",
+          "en": "Committed vs Actual Spend & Accruals (FNP / CCA)",
+          "simple_definition": "Une dépense passe par 5 étapes : prévue (**Budgété**), commandée (**Engagé**), travail effectué (**Réalisé / `AC`**), facture reçue (**Facturé**) et virement parti (**Payé**). La **`FNP`** enregistre un travail déjà fait dont la facture n'est pas encore arrivée.",
+          "technical_definition": "En comptabilité d'engagement (indépendance des exercices), le **Chef de Projet transmet chaque mois/fin d'année le *cut-off* à la DAF** : **`FNP` (*Facture Non Parvenue*)** = prestation *effectuée* (ex. 18 j.h travaillés en décembre selon CRA validé) mais facture reçue en janvier (on provisionne la charge en décembre). **`CCA` (*Charge Constatée d'Avance*)** = facture *déjà reçue* en décembre mais couvrant l'année suivante (ex. abonnement SaaS annuel janvier–décembre N+1).",
+          "example": "Un consultant réalise **18 j.h en décembre** à **`650 € HT/j`**. Sa facture n'arrive que le 8 janvier. Le Chef de Projet remonte une **`FNP` de `18 × 650 = 11 700 € HT`** à la clôture de décembre.",
+          "confusion_a_eviter": "Piloter son budget projet à partir du seul relevé des factures *payées* : avec des délais de paiement de 30 à 60 jours fin de mois, vous regardez dans le rétroviseur avec 2 mois de retard."
+        },
+        {
+          "slug": "raf-atterrissage-projet",
+          "term": "Reste à Faire (`RAF`) & Atterrissage fin de projet",
+          "en": "Estimate to Complete (ETC / RAF) & Forecast at Completion",
+          "simple_definition": "Le **`RAF`** est l'effort **réel** qu'il reste à accomplir à partir d'aujourd'hui pour terminer le projet ; l'**atterrissage** est la somme `Réalisé + RAF`.",
+          "technical_definition": "`Atterrissage = Réalisé (AC) + RAF (ETC)`. **Écart d'atterrissage = `Budget (BAC) − Atterrissage`**. **Règle d'or absolue :** le `RAF` est une **ré-estimation tournée vers l'avenir** (demandée aux exécutants tâche par tâche). Calculer mécaniquement `RAF = Budget − Réalisé` garantit artificiellement `Atterrissage = Budget` jusqu'au jour exact où la caisse est vide !",
+          "example": "Lot vendu `70 j.h`. Consommé réel à date = `45 j.h`. L'équipe estime encore **`35 j.h`** pour finir (`RAF`). **Atterrissage = `45 + 35 = 80 j.h`** → dérive de **`+10 j.h` (`+14,3 %`)** détectée *avant* la fin.",
+          "confusion_a_eviter": "Ne jamais réduire le `RAF` d'un développeur sous pression pour « faire rentrer dans le budget Excel » : cacher la dérive empêche d'agir."
+        },
+        {
+          "slug": "eac-trois-formules",
+          "term": "Les 3 formules d'`EAC` (*Estimate at Completion*)",
+          "en": "EAC Forecasting Formulas (Atypical, Typical, Bottom-up)",
+          "simple_definition": "Trois façons de projeter le coût final selon la cause du dépassement constaté : bug unique qui ne se reproduira plus (**atypique**), rythme lent durable (**tendancielle**), ou ancien plan caduc (**bottom-up**).",
+          "technical_definition": "1. **Écart atypique (ponctuel, ex. panne/erreur unique résolue) :** `EAC = AC + (BAC − EV)` (le reste du travail se fera au rythme budgété initial).\n2. **Écart typique / tendanciel (dérive structurelle durable) :** `EAC = BAC / CPI` (le `CPI` actuel persiste jusqu'à la fin).\n3. **Hypothèses initiales obsolètes :** `EAC = AC + RAF_bottom_up` (re-chiffrage complet du reste à faire).\n*(Il existe aussi une 4e variante prudente combinant coût et délai : `EAC = AC + (BAC − EV) / (CPI × SPI)`.)*",
+          "example": "`BAC = 150 k€`, `EV = 60 k€`, `AC = 75 k€` (`CPI = 0,80`) → Atypique : **`165 000 €`** | Tendanciel : **`187 500 €`** (soit un écart de `22,5 k€` selon l'hypothèse retenue !).",
+          "confusion_a_eviter": "Choisir la formule `EAC` atypique juste parce qu'elle « fait plus joli en COPIL » quand la dérive vient en réalité d'une sous-estimation générale de la complexité."
+        },
+        {
+          "slug": "tcpi-burn-rate-runway",
+          "term": "`TCPI`, *burn rate* & *runway* budgétaire",
+          "en": "To-Complete Performance Index (TCPI), Burn Rate & Runway",
+          "simple_definition": "Le **`TCPI`** indique l'efficacité (`CPI` futur) qu'il faudrait **atteindre dès demain** sur le travail restant pour réussir à finir *exactement* dans le budget initial `BAC`.",
+          "technical_definition": "`TCPI = Travail restant / Budget restant = (BAC − EV) / (BAC − AC)`. Contrairement à `CPI`, un **`TCPI > 1` est une mauvaise nouvelle** (plus difficile à tenir !). En pratique, lorsqu'un projet avancé affiche `CPI = 0,80` et `TCPI = 1,20` (ou `> 1,15–1,20`), rattraper le budget initial sans réduire le périmètre est généralement très peu réaliste (recalculer alors `TCPI` vers le nouvel `EAC`). Le ***burn rate*** est la vitesse mensuelle de dépense (`€/mois`) et le ***runway*** = `Budget restant / Burn rate`.",
+          "example": "`BAC = 150 k€`, `EV = 60 k€`, `AC = 75 k€` → `TCPI = (150 − 60) / (150 − 75) = 90 / 75 =` **`1,20`** (il faudrait passer de `0,80 €` produits/€ dépensé à **`1,20 €`**, soit +50 % de productivité !).",
+          "confusion_a_eviter": "Lire `TCPI = 1,20` comme « bonne nouvelle car supérieur à 1 » — c'est exactement l'**inverse** de `CPI` et `SPI` !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-budget-prestataires-pm-c03",
+        "title": "Quiz d'audit — RAF, FNP, EAC avancés & TCPI",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-pm5-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Calcul d'une Facture Non Parvenue (FNP)",
+            "prompt": "Un développeur externe a travaillé **`18 j.h` en décembre** (CRA signé) à **`650 € HT/j`**. Sa facture ne sera émise que le 10 janvier. Quel montant de **`FNP` (HT, en €)** remontez-vous à Sophie Laurent pour la clôture de décembre ?",
+            "formula_config": {
+              "formula": "18 * 650",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 11700,
+            "explanation_correct": "`18 × 650 = 11 700 € HT` (prestation consommée sur décembre → rattachée à l'exercice de décembre)."
+          },
+          {
+            "slug": "q-pm5-c03-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "EAC atypique (écart ponctuel non récurrent)",
+            "prompt": "Un projet a `BAC = 150 000 €`, `EV = 60 000 €` et `AC = 75 000 €`. Le surcoût de `15 000 €` vient d'un incident ponctuel unique désormais résolu (le reste avancera comme prévu). Calculez **`EAC = AC + (BAC − EV)`** (en €).",
+            "formula_config": {
+              "formula": "75000 + (150000 - 60000)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 165000,
+            "explanation_correct": "`75 000 + 90 000 = 165 000 €` (le surcoût de `15 000 €` est simplement conservé sans être extrapolé)."
+          },
+          {
+            "slug": "q-pm5-c03-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "EAC tendanciel (CPI constant)",
+            "prompt": "Mêmes chiffres (`BAC = 150 000 €`, `EV = 60 000 €`, `AC = 75 000 €`, donc `CPI = 0,80`), mais cette fois la dérive est **structurelle** (la tendance continue). Calculez **`EAC = BAC / CPI`** (en €).",
+            "formula_config": {
+              "formula": "150000 / (60000 / 75000)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 10,
+              "decimals": 0
+            },
+            "answer": 187500,
+            "explanation_correct": "`150 000 / 0,80 = 187 500 €` (dépassement projeté de **`−37 500 €`**)."
+          },
+          {
+            "slug": "q-pm5-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Calcul du TCPI (pour tenir le BAC)",
+            "prompt": "Toujours avec `BAC = 150 000 €`, `EV = 60 000 €` et `AC = 75 000 €`, calculez le **`TCPI = (BAC − EV) / (BAC − AC)`** nécessaire pour finir dans le budget initial `BAC` (arrondi à 0,01 près).",
+            "formula_config": {
+              "formula": "(150000 - 60000) / (150000 - 75000)",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 1.2,
+            "explanation_correct": "`90 000 / 75 000 = 1,20`. Passer de `CPI = 0,80` à `1,20` est très ambitieux → signal clair d'alerter le Sponsor pour ajuster périmètre ou budget."
+          },
+          {
+            "slug": "q-pm5-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Runway budgétaire",
+            "prompt": "Il reste **`75 000 €`** sur l'enveloppe et l'équipe consomme actuellement **`25 000 €/mois`** (*burn rate*). Combien de **mois de *runway* budgétaire** reste-t-il avant épuisement ?",
+            "formula_config": {
+              "formula": "75000 / 25000",
+              "variables": {},
+              "unit": "mois",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 3.0,
+            "explanation_correct": "`75 000 / 25 000 = 3,0 mois`."
+          },
+          {
+            "slug": "q-pm5-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Anti-pattern RAF = Budget - Réalisé",
+            "prompt": "Un Chef de Projet junior remplit chaque mois sa colonne `RAF` avec la formule Excel `= Budget_Initial - Realise`. Pourquoi cette formule est-elle **dangereuse** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Elle force mécaniquement `Atterrissage = Budget` et **masque toute dérive** jusqu'au jour où le budget atteint zéro alors que le travail n'est pas fini"
+              },
+              {
+                "key": "B",
+                "label": "Elle affiche `#DIV/0!` dans Excel"
+              },
+              {
+                "key": "C",
+                "label": "Elle compte la TVA deux fois"
+              },
+              {
+                "key": "D",
+                "label": "Elle interdit les `FNP`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le `RAF` est le *reste à faire opérationnel* ré-estimé vers l'avant (ce qui reste à *produire*), jamais le *reste à dépenser* (`Budget − Réalisé`).",
+            "distractor_explanations": {
+              "B": "C'est une simple soustraction sans division.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-pm5-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Distinction FNP vs CCA",
+            "prompt": "En décembre 2026, NovaShop reçoit et paie une facture de **`24 000 € HT`** pour un abonnement SaaS couvrant **toute l'année 2027** (janvier à décembre 2027). Comment la DAF retraite-t-elle cette facture à la clôture 2026 ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "En **`CCA` (*Charge Constatée d'Avance*)** afin de rattacher la charge à l'exercice 2027"
+              },
+              {
+                "key": "B",
+                "label": "En `FNP` (*Facture Non Parvenue*)"
+              },
+              {
+                "key": "C",
+                "label": "En amende pénale"
+              },
+              {
+                "key": "D",
+                "label": "En pénalité de retard SLA"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "**`FNP`** = fait, pas encore facturé. **`CCA`** = facturé, pas encore consommé.",
+            "distractor_explanations": {
+              "B": "C'est l'inverse : ici la facture est *déjà* parvenue.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-pm5-c03-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Interprétation inverse du TCPI (> 1)",
+            "prompt": "Vrai ou Faux : Contrairement à `CPI` et `SPI`, un **`TCPI` supérieur à `1,00`** (ex. `1,25`) indique qu'il sera **plus difficile** de terminer dans le budget de référence.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "`TCPI = 1,25` signifie qu'il faut produire `1,25 €` de valeur pour chaque euro encore disponible (donc être plus performant que le budget initial).",
+            "distractor_explanations": {
+              "faux": "Plus le budget restant au dénominateur rétrécit, plus le `TCPI` grimpe."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Les 5 stades de la dépense & le *cut-off* (`FNP` / `CCA`)",
+            "level": "Contrôle de gestion — Cycle de vie €",
+            "explanation": "Ne pilotez pas un budget sur les seuls paiements ! Suivez **{{terme:stades-depense-fnp-cca|les 5 stades}}** :\n`1. Budgété (enveloppe validée)` → `2. Engagé (bon de commande / contrat signé)` → **`3. Réalisé / Constaté (AC : CRA & livrables exécutés)`** → `4. Facturé (facture reçue)` → `5. Payé (virement exécuté)`.\n\n**Votre rituel mensuel avec la DAF (*cut-off*) :**\n- **`FNP` (*Facture Non Parvenue*) :** jours/prestations déjà effectués (CRA validés) sans facture reçue → charge ajoutée au mois.\n- **`CCA` (*Charge Constatée d'Avance*) :** facture reçue pour une licence/prestation qui ne sera consommée que sur les mois suivants → charge décalée.",
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `RAF` (*Reste à Faire*), atterrissage et *burn rate*",
+            "level": "Opérationnel — Zéro angle mort",
+            "explanation": "Ne confondez **pas** **Reste à Dépenser** (`RAD = Budget − Réalisé`, un simple solde de caisse) et **{{terme:raf-atterrissage-projet|Reste à Faire (`RAF`)}}** (la charge réellement nécessaire pour finir, ré-estimée chaque fin de mois/Sprint par les équipes).\n\n- **`Atterrissage = Réalisé (AC) + RAF`**.\n- **`Écart d'atterrissage = Budget (BAC) − Atterrissage`** (positif = économie ; négatif = dépassement anticipé).\n- **`% d'avancement physique = Réalisé / (Réalisé + RAF)`** *(bien plus réaliste que `Réalisé / Budget` !)* — sur un lot de `70 j.h` avec `45 j.h` consommés et `35 j.h` de `RAF`, vous êtes à `45 / 80 =` **56,3 %** (et non `45 / 70 = 64,3 %`).",
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Choisir la bonne formule d'`EAC` et lire le `TCPI`",
+            "level": "Avancé — Prévision EVM",
+            "explanation": "Complétez vos bases EVM avec **{{terme:eac-trois-formules|les 3 formules d'`EAC`}}** et **{{terme:tcpi-burn-rate-runway|le `TCPI`}}** :",
+            "table": {
+              "title": "Quelle formule d'EAC présenter en COPIL ?",
+              "headers": [
+                "Situation constatée",
+                "Formule `EAC`",
+                "Exemple (`BAC=150k, EV=60k, AC=75k`)"
+              ],
+              "rows": [
+                [
+                  "Écart **ponctuel / atypique** (résolu)",
+                  "`AC + (BAC − EV)`",
+                  "**`165 000 €`** *(+15 k€)*"
+                ],
+                [
+                  "Écart **structurel / tendanciel**",
+                  "`BAC / CPI`",
+                  "**`187 500 €`** *(+37,5 k€)*"
+                ],
+                [
+                  "Ancien chiffrage **obsolète**",
+                  "`AC + RAF_bottom_up`",
+                  "Selon ré-estimation détaillée *(ex. 177 k€)*"
+                ],
+                [
+                  "Double alerte **coût ET délai** (prudent)",
+                  "`AC + (BAC − EV) / (CPI × SPI)`",
+                  "Borne haute de prudence COPIL"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Comparez toujours `CPI` (performance *passée*) et **`TCPI = (BAC − EV) / (BAC − AC)`** (performance *future requise*) : si `CPI = 0,80` et `TCPI = 1,20`, un écart de `+0,40` est généralement le signe qu'il faut re-baseliner (demander du budget ou réduire le périmètre) plutôt que d'espérer un miracle."
+            ],
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "5 stades de la dépense : {{secret:Budgété → Engagé → Réalisé (`AC`) → Facturé → Payé}} (ne pas piloter uniquement sur le payé).",
+          "{{secret:`FNP`}} = prestation réalisée non encore facturée ; {{secret:`CCA`}} = facture reçue couvrant une période future.",
+          "Ne jamais calculer `RAF = Budget − Réalisé` : ré-estimer le {{secret:`RAF` opérationnel}} vers l'avant (`Atterrissage = Réalisé + RAF`).",
+          "3 `EAC` : atypique ({{secret:`AC + BAC − EV`}}), tendanciel ({{secret:`BAC / CPI`}}), ou *bottom-up* (`AC + RAF`).",
+          "{{secret:`TCPI = (BAC − EV) / (BAC − AC)`}} : `> 1` signifie **plus difficile** à tenir ; `Runway = Budget restant / Burn rate`."
+        ],
+        "rules_to_remember": [
+          "En gestion de projet IT, valider formellement les {{secret:CRA (Comptes Rendus d'Activité)}} chaque fin de mois fonde à la fois le `Réalisé`, les `FNP` et la validation des factures ESN.",
+          "Avancement réel par `RAF` = {{secret:`Réalisé / (Réalisé + RAF)`}} (pas `Réalisé / Budget`)."
+        ],
+        "method_steps": [
+          "1. Collecter et valider les CRA + factures du mois, calculer `FNP` et `CCA` pour la DAF.",
+          "2. Recueillir le `RAF` actualisé tâche par tâche et calculer l'atterrissage.",
+          "3. Comparer `EAC` atypique vs tendanciel + `TCPI` et alerter tôt en cas de dérive."
+        ],
+        "summary_table": {
+          "headers": [
+            "Terme",
+            "Formule / Définition",
+            "Sens favorable"
+          ],
+          "rows": [
+            [
+              "`RAD` (Reste à dépenser)",
+              "`Budget − Réalisé`",
+              "Solde disponible"
+            ],
+            [
+              "`RAF` (Reste à faire)",
+              "{{secret:Effort ré-estimé pour finir}}",
+              "`RAF <= RAD`"
+            ],
+            [
+              "`Atterrissage`",
+              "{{secret:`Réalisé + RAF`}}",
+              "`<= Budget`"
+            ],
+            [
+              "`TCPI`",
+              "{{secret:`(BAC − EV) / (BAC − AC)`}}",
+              "`<= 1,00`"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`RAD` (ce qu'il reste dans le *porte-monnaie*) ≠ `RAF` (ce qu'il reste dans la *liste de courses*).",
+          "`FNP` (travaillé, pas facturé) ≠ `CCA` (facturé, pas encore consommé)."
+        ],
+        "professional_expectations": "Tenir un fichier d'atterrissage mensuel fiable (`Engagé / Réalisé / FNP / RAF`) et interpréter avec lucidité les écarts entre `CPI` et `TCPI`."
+      },
+      "memo": {
+        "title": "Mémento Suivi Financier — RAF, FNP & EAC",
+        "usage_note": "Clôture budgétaire mensuelle du Chef de Projet.",
+        "formulas_or_rules": [
+          "Atterrissage = AC + RAF   |   Écart = BAC − Atterrissage",
+          "Avancement j.h = Réalisé / (Réalisé + RAF)",
+          "EAC atypique = AC + (BAC − EV)   |   EAC tendanciel = BAC / CPI",
+          "TCPI = (BAC − EV) / (BAC − AC)   |   Runway = RAD / Burn_rate_mensuel"
+        ],
+        "procedures_checklists": [
+          "Clôture mensuelle (J-1 à J+2) : [1] Valider 100 % des CRA prestataires → [2] Rapprocher factures reçues vs bons de commande → [3] Envoyer le tableau `FNP` / `CCA` à la DAF → [4] Mettre à jour `RAF` et courbe d'atterrissage."
+        ],
+        "thresholds_deadlines": [
+          "Prévenir la DAF/Sponsor dès que `TCPI` dépasse `~1,15` (ou que `Atterrissage > BAC + 5 à 10 %`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Pièce reçue fin décembre",
+            "Traitement *cut-off*"
+          ],
+          "rows": [
+            [
+              "CRA décembre signé, pas de facture",
+              "Provisionner en **`FNP`**"
+            ],
+            [
+              "Facture SaaS payée pour janvier–décembre N+1",
+              "Neutraliser en **`CCA`**"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-pm5-c03-guided",
+          "title": "Exercice guidé — Calculer l'atterrissage et l'avancement en `j.h`",
+          "enonce": "Un lot est budgété à **`70 j.h`**. À fin mois 2, l'équipe a consommé **`45 j.h`** et ré-estime le **`RAF` à `35 j.h`**. Calculez : (1) le `RAD`, (2) l'atterrissage (`j.h`), (3) la dérive (`j.h` et `%`), (4) le vrai `% d'avancement`.",
+          "hints": [
+            "Indice 1 : `Avancement = 45 / (45 + 35)`."
+          ],
+          "expected_method": "`RAD` → `Atterrissage` → `Écart` → `Avancement`.",
+          "detailed_correction": "(1) `RAD = 70 − 45 =` **25 j.h** restants au budget. (2) `Atterrissage = 45 + 35 =` **80 j.h**. (3) Dérive = **`+10 j.h`** (`+14,3 %`). (4) Avancement réel = `45 / 80 =` **56,3 %**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-pm5-c03-auto",
+          "title": "Exercice autonome — Comparer deux `EAC` pour une même situation",
+          "enonce": "`BAC = 100 k€`, `EV = 50 k€`, `AC = 62,5 k€`. Calculez `CPI`, `EAC` atypique, `EAC` tendanciel et `TCPI`. Quelle borne présenter en COPIL si la cause est une sous-estimation générale de la dette technique ?",
+          "detailed_correction": "`CPI = 50 / 62,5 = 0,80`. `EAC` atypique = `62,5 + 50 =` **112,5 k€**. `EAC` tendanciel = `100 / 0,80 =` **125,0 k€**. `TCPI = 50 / 37,5 =` **1,33**. La dette technique étant structurelle, présenter **`125 k€` (tendanciel)** comme référence prudente — et ne pas promettre `100 k€` (`TCPI = 1,33` irréaliste)."
+        },
+        "off_app_tp": {
+          "slug": "tp-pm5-c03-suivi-mensuel-fnp",
+          "title": "TP Hors-Appli — Produire le tableau de suivi Engagé / Réalisé / FNP / RAF",
+          "tools_required": [
+            "Excel / Google Sheets"
+          ],
+          "dataset_filename": "suivi_financier_m4_novashop.xlsx",
+          "business_brief": "À partir de 4 lots (Cadrage, Data Hub, CRM, Recette), 4 bons de commande, des CRA de décembre et des factures reçues, calculez automatiquement : `FNP` par prestataire, `Réalisé (AC)`, `RAD`, `Atterrissage (AC + RAF)`, `Écart` et `EAC` tendanciel.",
+          "deliverables": [
+            "1. Un onglet `Suivi_Budget` + un onglet `CutOff_FNP` prêt à envoyer à la comptabilité."
+          ],
+          "audit_checklist": [
+            "La colonne `RAF` est en **saisie manuelle bleue** (jamais calculée par `Budget − Réalisé`)."
+          ],
+          "solution_code": "FNP (€)      : =MAX(0; [@Realise_Cumule] - [@Facture_Cumule])\nAtterrissage : =[@Realise_Cumule] + [@RAF_Saisi]\nEcart (€)    : =[@Budget_BAC] - [@Atterrissage]",
+          "storytelling_restitution": "Séparer visuellement le `RAF` (saisie opérationnelle) du `RAD` (calcul comptable) met immédiatement en évidence les lots en surchauffe."
+        }
+      }
+    },
+    {
+      "slug": "mod-budget-prestataires-pm-c04",
+      "code": "Chapitre 4",
+      "title": "Achats IT, appel d'offres (`RFI`/`RFP`), négociation, clauses contractuelles ESN & TP synthèse",
+      "order": 4,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-12",
+      "source_reference": "PMI PMBOK Guide (Project Procurement Management), Code de la propriété intellectuelle & RGPD art. 28 (sous-traitance — règles juridiques à valider avec le service juridique).",
+      "introduction": {
+        "position_dans_module": "Module Budget & Prestataires / Chapitre 4 — Choisir le « moins cher » sur un appel d'offres IT coûte souvent le double en avenants et en retards. Conduire une consultation structurée (`RFI` / `RFP`), noter objectivement les candidats, verrouiller les clauses contractuelles vitales et piloter le prestataire dans la durée.",
+        "objectives": [
+          "Dérouler un processus d'appel d'offres structuré (`RFI`, `RFP`, *shortlist*, soutenance technique, `BAFO`).",
+          "Construire et appliquer une **matrice de dépouillement pondérée** distinguant le **mieux-disant** du simple **moins-disant**.",
+          "Identifier les 6 clauses contractuelles clés d'un projet IT/Data (propriété intellectuelle, réversibilité, `DPA`/RGPD, plafonds de pénalités, équipe dédiée, sous-traitance/délit de marchandage).",
+          "Piloter la relation prestataire au quotidien (validation CRA, comités `QBR`, application mesurée des pénalités) et réaliser le TP synthèse."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 3 : `TJM`, `TCO`, `VAN` et validation de CRA/factures."
+        ],
+        "utilite_pratique_et_metier": "Même avec une équipe Achats/Juridique, c'est le Chef de Projet qui rédige le cahier des charges, évalue l'équipe proposée en soutenance (pour éviter l'effet *« équipe A en vente, équipe B en production »*) et s'assure que le code livré appartient bien à l'entreprise.",
+        "plan": [
+          "1. Cycle d'appel d'offres (`RFI` / `RFP` / `BAFO`) et matrice de dépouillement pondérée",
+          "2. Les 6 clauses contractuelles essentielles (PI, réversibilité, RGPD, pénalités, délit de marchandage)",
+          "3. Pilotage contractuel (`QBR`, CRA, pénalités) & TP synthèse complet"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "appel-offres-rfi-rfp-bafo",
+          "term": "Cycle d'appel d'offres (`RFI`, `RFP`, `RFQ`, `BAFO`)",
+          "en": "Procurement Cycle (RFI, RFP, RFQ, BAFO)",
+          "simple_definition": "Entonnoir en plusieurs étapes pour choisir un fournisseur : explorer le marché (**`RFI`**), demander une proposition détaillée technique + prix (**`RFP`**), présélectionner 2–3 finalistes et demander leur **meilleure offre finale (`BAFO`)**.",
+          "technical_definition": "**`RFI` (*Request for Information*) :** sondage léger pour cartographier les acteurs (8–10 fournisseurs). **`RFP` (*Request for Proposal*) :** consultation complète sur cahier des charges (4–5 prestataires), suivie d'une phase de questions-réponses (réponses anonymisées partagées à *tous* les candidats pour l'équité), d'une **soutenance** avec les *vrais* consultants affectés, puis du **`BAFO` (*Best and Final Offer*)** avec les 2 finalistes. **`RFQ` (*Request for Quotation*) :** simple demande de devis prix sur un produit standardisé.",
+          "example": "Pour choisir l'intégrateur Data Hub NovaShop (`~100 k€`), envoi du `RFP` à 4 ESN, grille pondérée → *shortlist* de 2 finalistes (`Gamma` et `Alpha`), soutenance technique avec Thomas, `BAFO`, puis signature.",
+          "confusion_a_eviter": "Choisir uniquement sur un joli slide commercial sans rencontrer en soutenance le **Lead Tech et le Chef de Projet nominativement affectés** au démarrage."
+        },
+        {
+          "slug": "matrice-depouillement-mieux-disant",
+          "term": "Matrice pondérée : **mieux-disant** vs **moins-disant**",
+          "en": "Weighted Scoring Matrix (Best Value vs Lowest Price)",
+          "simple_definition": "Tableau fixant **à l'avance** le poids de chaque critère (ex. Technique 40 %, Équipe 25 %, Sécurité 15 %, Prix 20 %) pour élire l'offre offrant le meilleur rapport qualité/risque/prix (**mieux-disant**), pas forcément la moins chère (**moins-disant**).",
+          "technical_definition": "Note finale = $\\sum (\\text{poids}_i \\times \\text{note}_i)$ avec $\\sum \\text{poids}_i = 100\\%$. La note Prix se normalise couramment par **`Note_prix = 20 × (Prix_min / Prix_candidat)`** (l'offre la moins chère obtient `20/20` ; une offre 25 % plus chère obtient `20 × 80 / 100 = 16/20`). En cas de critère vital (ex. hébergement UE RGPD), ajouter une **note éliminatoire** (critère *Go/No-Go*).",
+          "example": "`ESN Beta` (moins-disant, prix `20/20`) termine dernière avec **`12,90/20`** à cause d'une technique faible (`11/20`), tandis qu'`ESN Gamma` (mieux-disant, prix `15/20`, technique/sécu solides) gagne avec **`15,40/20`**.",
+          "confusion_a_eviter": "Modifier les pondérations *après* avoir vu les notes pour faire gagner son prestataire préféré : les poids doivent être validés avec les Achats *avant* l'ouverture des enveloppes."
+        },
+        {
+          "slug": "clauses-pi-reversibilite-dpa",
+          "term": "Clauses clés : Propriété intellectuelle, Réversibilité & `DPA`",
+          "en": "Key Clauses: IP Assignment, Exit/Reversibility & DPA",
+          "simple_definition": "Trois garde-fous indispensables dans tout contrat IT : **qui possède le code** (PI), **comment récupérer ses données si on quitte le fournisseur** (réversibilité), et **comment il protège les données personnelles** (`DPA` RGPD).",
+          "technical_definition": "**Propriété intellectuelle (PI) :** en droit français, payer une facture à un freelance ou une ESN **ne transfère pas automatiquement** les droits d'auteur sur le code développé ! Il faut une **clause écrite de cession explicite** précisant les droits cédés, la durée, le territoire et les supports *(à faire rédiger par le juridique)*. **Réversibilité :** oblige le prestataire en fin de contrat (même conflictuelle) à restituer code, documentation et données dans un **format ouvert** (SQL, Parquet, CSV) avec transfert de compétences à un tarif encadré. **`DPA` (*Data Processing Agreement*) :** annexe obligatoire RGPD (art. 28) dès qu'un tiers traite des données personnelles.",
+          "example": "Sans clause de réversibilité, quitter un éditeur SaaS peut se traduire par un export payant à `15 k€` en format propriétaire inexploitable.",
+          "confusion_a_eviter": "Découvrir le jour où l'on rompt avec une ESN qu'elle reste propriétaire des sources spécifiques ou qu'aucun accès administrateur au dépôt Git/cloud n'est au nom du client !"
+        },
+        {
+          "slug": "delit-marchandage-penalites",
+          "term": "Pénalités plafonnées & prévention du délit de marchandage",
+          "en": "Capped SLA Penalties & Co-Employment Risk (France)",
+          "simple_definition": "Les **pénalités de retard** sont généralement **plafonnées** (ex. 5 à 10 % du forfait) ; en France, lorsqu'on travaille avec des prestataires externes (surtout au forfait), il faut veiller à ne pas exercer de **lien de subordination hiérarchique direct**.",
+          "technical_definition": "**Pénalités :** calculées par jour de retard (ex. `0,5 %` du lot/jour ouvré) avec un **plafond** contractuel (`min(retard × taux × forfait, plafond)`). Elles servent à *inciter* à la tenue des délais, pas à ruiner un partenaire. **Risque juridique en France (prêt de main-d'œuvre illicite / délit de marchandage) :** ne jamais sanctionner disciplinairement un externe, ne pas valider directement ses congés (c'est son manager ESN qui gère) et, sur un forfait, piloter par **livrables et résultats** via le Chef de Projet prestataire *(principes généraux à valider avec vos RH/juridique)*.",
+          "example": "Forfait `100 k€`, pénalité `0,5 %/j ouvré` (`500 €/j`), plafond `10 %` (`10 000 €`). Pour `25 j` de retard, la pénalité théorique (`12 500 €`) est **plafonnée à `10 000 €`**.",
+          "confusion_a_eviter": "Appliquer mécaniquement des pénalités sur un retard causé **en partie par le client lui-même** (ex. spécifications validées avec 3 semaines de retard) : le prestataire peut légitimement les contester."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-budget-prestataires-pm-c04",
+        "title": "Quiz d'audit — Appel d'offres, Clauses ESN & Pénalités",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-pm5-c04-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Score pondéré d'appel d'offres (ESN Gamma)",
+            "prompt": "Grille pondérée : Technique **`40 %`**, Métho/Équipe **`25 %`**, Sécu/Réversibilité **`15 %`**, Prix **`20 %`**. `ESN Gamma` obtient : `15` (Tech), `16` (Métho), `16` (Sécu) et `15` (Prix). Quelle est sa **note finale sur 20** ?",
+            "formula_config": {
+              "formula": "15 * 0.40 + 16 * 0.25 + 16 * 0.15 + 15 * 0.20",
+              "variables": {},
+              "unit": "/20",
+              "tolerance": 0.05,
+              "decimals": 2
+            },
+            "answer": 15.4,
+            "explanation_correct": "`6,00 + 4,00 + 2,40 + 3,00 = 15,40 / 20` (devant Alpha `14,65` et Beta `12,90`)."
+          },
+          {
+            "slug": "q-pm5-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Normalisation d'une note Prix",
+            "prompt": "Avec la formule standard **`Note_prix = 20 × (Prix_min / Prix_candidat)`**, l'offre la moins chère vaut **`80 000 €`** (`20/20`). Quelle note sur 20 reçoit un candidat proposant **`100 000 €`** ?",
+            "formula_config": {
+              "formula": "20 * (80000 / 100000)",
+              "variables": {},
+              "unit": "/20",
+              "tolerance": 0.05,
+              "decimals": 1
+            },
+            "answer": 16.0,
+            "explanation_correct": "`20 × (80 000 / 100 000) = 20 × 0,80 = 16,0 / 20`."
+          },
+          {
+            "slug": "q-pm5-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Calcul d'une pénalité de retard plafonnée",
+            "prompt": "Un forfait de **`100 000 €`** prévoit une pénalité de **`0,5 %` par jour ouvré** de retard imputable au prestataire, **plafonnée à `10 %`** du forfait. Le retard avéré est de **`25 jours ouvrés`**. Quel montant de pénalité (en €) s'applique ?",
+            "formula_config": {
+              "formula": "min(25 * 0.005 * 100000, 0.10 * 100000)",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 10000,
+            "explanation_correct": "Calcul brut : `25 × 500 € = 12 500 €`, mais le contrat **plafonne à `10 % × 100 000 = 10 000 €`** !"
+          },
+          {
+            "slug": "q-pm5-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Clause de cession de propriété intellectuelle (droit français)",
+            "prompt": "Une ESN ou un freelance développe une application spécifique pour NovaShop. Si le contrat ne contient **aucune clause de cession de propriété intellectuelle**, qui détient par principe les droits patrimoniaux d'auteur sur le code *(droit français)* ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **prestataire / freelance** : payer la facture ne vaut pas cession automatique des droits, une clause écrite explicite est nécessaire *(à valider avec le juridique)*"
+              },
+              {
+                "key": "B",
+                "label": "Le client automatiquement dès le virement bancaire"
+              },
+              {
+                "key": "C",
+                "label": "Le domaine public"
+              },
+              {
+                "key": "D",
+                "label": "L'hébergeur du dépôt Git"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La clause de cession écrite (droits cédés, durée, territoire, étendue) est un point incontournable avant le démarrage de tout développement externe.",
+            "distractor_explanations": {
+              "B": "Idée reçue très courante et source de litiges coûteux en France.",
+              "C": "Faux (sauf licence open-source explicite).",
+              "D": "Simple prestataire technique d'hébergement."
+            }
+          },
+          {
+            "slug": "q-pm5-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Clause de réversibilité",
+            "prompt": "À quoi sert une **clause de réversibilité** dans un contrat SaaS ou ESN ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Garantir la **restitution structurée** des données, du code et de la documentation (format ouvert + transfert de compétences) en fin de contrat pour éviter le *vendor lock-in*"
+              },
+              {
+                "key": "B",
+                "label": "Inverser automatiquement l'ordre des colonnes SQL"
+              },
+              {
+                "key": "C",
+                "label": "Annuler la facture après 2 ans d'utilisation"
+              },
+              {
+                "key": "D",
+                "label": "Permettre au prestataire de doubler ses tarifs librement"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Elle se négocie *avant* la signature (quand vous avez le pouvoir de négociation), pas au moment de divorcer.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "C'est au contraire une clause de *plafonnement d'indexation* qui protège contre les hausses."
+            }
+          },
+          {
+            "slug": "q-pm5-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Acronyme BAFO",
+            "prompt": "En fin d'appel d'offres (`RFP`), que signifie demander un **`BAFO`** aux 2 prestataires finalistes ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "*Best and Final Offer* — leur **meilleure offre technique et financière finale** après négociations et clarifications"
+              },
+              {
+                "key": "B",
+                "label": "*Budget Approved For Operations*"
+              },
+              {
+                "key": "C",
+                "label": "*Backup And Failover Order*"
+              },
+              {
+                "key": "D",
+                "label": "*Business Analyst First Output*"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le `BAFO` formalise par écrit les derniers ajustements de périmètre, TJM, engagements ou planning avant attribution définitive.",
+            "distractor_explanations": {
+              "B": "Acronyme inventé.",
+              "C": "Acronyme inventé.",
+              "D": "Acronyme inventé."
+            }
+          },
+          {
+            "slug": "q-pm5-c04-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Prévention du lien de subordination (France)",
+            "prompt": "Dans le cadre d'un contrat avec une ESN en France, laquelle de ces pratiques est **à éviter** pour ne pas caractériser un lien de subordination directe (risque de prêt de main-d'œuvre illicite / marchandage) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Convoquer le consultant externe pour un entretien annuel disciplinaire ou décider seul de ses congés payés sans passer par son manager ESN"
+              },
+              {
+                "key": "B",
+                "label": "Organiser un comité hebdomadaire de suivi de l'avancement des livrables"
+              },
+              {
+                "key": "C",
+                "label": "Partager la documentation technique et les règles de sécurité du site"
+              },
+              {
+                "key": "D",
+                "label": "Valider la conformité d'une livraison UAT"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les sujets RH/disciplinaires et les congés relèvent de l'employeur (l'ESN). Le client exprime un besoin d'organisation/continuité de service auprès du responsable prestataire.",
+            "distractor_explanations": {
+              "B": "Pilotage projet normal et attendu.",
+              "C": "Indispensable à l'exécution de la prestation.",
+              "D": "Droit normal du client lors de la recette."
+            }
+          },
+          {
+            "slug": "q-pm5-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Équité lors des Q&A d'un appel d'offres",
+            "prompt": "Vrai ou Faux : Lors d'un appel d'offres `RFP`, lorsqu'un candidat pose une question pertinente qui clarifie le cahier des charges, la bonne pratique (et une obligation en marchés publics) est d'envoyer la **question anonymisée et sa réponse à tous les candidats**.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Cela garantit l'égalité de traitement et permet surtout de recevoir des offres réellement **comparables** (« pommes avec pommes »).",
+            "distractor_explanations": {
+              "faux": "Répondre à un seul candidat crée des chiffrages sur des périmètres différents."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Conduire un appel d'offres (`RFI` / `RFP` / `BAFO`) & noter objectivement",
+            "level": "Achats — Sélection",
+            "explanation": "Déroulez le **{{terme:appel-offres-rfi-rfp-bafo|cycle `RFI → RFP → Shortlist → Soutenance → BAFO`}}** en verrouillant les pondérations de votre **{{terme:matrice-depouillement-mieux-disant|matrice de dépouillement}}** *avant* d'ouvrir les propositions :",
+            "table": {
+              "title": "Exemple de matrice pondérée — Appel d'offres Data Hub NovaShop (notes /20)",
+              "headers": [
+                "Critère",
+                "Poids",
+                "`ESN Alpha`",
+                "`ESN Beta` *(moins-disant)*",
+                "`ESN Gamma` *(mieux-disant)*"
+              ],
+              "rows": [
+                [
+                  "**Qualité technique & architecture**",
+                  "40 %",
+                  "16 *(6,40)*",
+                  "11 *(4,40)*",
+                  "15 *(6,00)*"
+                ],
+                [
+                  "**Méthodologie & CV équipe réelle**",
+                  "25 %",
+                  "15 *(3,75)*",
+                  "12 *(3,00)*",
+                  "16 *(4,00)*"
+                ],
+                [
+                  "**Sécurité, RGPD & réversibilité**",
+                  "15 %",
+                  "14 *(2,10)*",
+                  "10 *(1,50)*",
+                  "16 *(2,40)*"
+                ],
+                [
+                  "**Prix** (`20 × min / offre`)",
+                  "20 %",
+                  "12 *(2,40)*",
+                  "**20** *(4,00)*",
+                  "15 *(3,00)*"
+                ],
+                [
+                  "**NOTE FINALE / 20**",
+                  "**100 %**",
+                  "`14,65`",
+                  "`12,90` *(3e)*",
+                  "**`15,40` (1er ✅)**"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Les 6 clauses contractuelles à relire avec le Juridique",
+            "level": "Juridique — Protection du projet",
+            "explanation": "En complément de la lecture juridique officielle, vérifiez que ces 6 points figurent clairement au contrat (**{{terme:clauses-pi-reversibilite-dpa|PI, Réversibilité, DPA}}** & **{{terme:delit-marchandage-penalites|Pénalités / conformité sociale}}**) :\n1. **Propriété intellectuelle (PI) :** cession écrite et explicite des droits sur les développements spécifiques (et liste des briques open-source/propriétaires réutilisées).\n2. **Réversibilité :** restitution code + doc + données en format ouvert + jours d'accompagnement à tarif plafonné en fin de contrat.\n3. **`DPA` RGPD (art. 28) & localisation :** pays d'hébergement, durée de rétention, sous-traitants ultérieurs et délai de notification de faille.\n4. **Confidentialité (`NDA`) & sécurité :** accès au moindre privilège, propriété des comptes Git/cloud/noms de domaine **au nom du client**.\n5. **`SLA`, pénalités & plafonds :** délais d'intervention (`GTI`) et de rétablissement (`GTR`), pénalités plafonnées (souvent 5–10 %) et échéancier de paiement lié à des **jalons acceptés** (ex. `30 %` démarrage, `40 %` livraison UAT, `30 %` PV de recette / VSR).\n6. **Équipe nominative & sous-traitance :** accord préalable écrit avant tout changement de profil clé ou sous-traitance en cascade.",
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Piloter le prestataire en partenariat (CRA, `QBR` et pénalités)",
+            "level": "Exécution — Gouvernance fournisseur",
+            "explanation": "Un contrat signé n'est pas une arme qu'on sort au premier accroc, mais un **cadre clair** qui protège la relation :\n- **Au quotidien :** respecter les *obligations de collaboration du client* (fournir accès, réponses et validations dans les délais convenus — sinon votre retard annule l'engagement de date du prestataire !).\n- **Chaque mois :** rapprocher `CRA` (régie) ou `PV de jalon` (forfait) avant de donner le *Bon à Payer (BAP)* à la comptabilité.\n- **Chaque trimestre (`QBR` — *Quarterly Business Review*) :** revue stratégique avec le directeur de compte ESN (bilan SLA/qualité, stabilité de l'équipe, innovation, irritants, facturation).\n- **En cas de manquement répété :** consigner factuellement par écrit → plan d'amélioration (*PIP* fournisseur daté) → mise en demeure / pénalités en dernier recours (ou négociation d'un **avoir / jours gratuits** souvent plus constructif qu'un contentieux).",
+            "linked_chapters": [
+              "mod-budget-prestataires-pm-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Cycle d'achat : {{secret:`RFI`}} (explorer) → {{secret:`RFP`}} (consulter + Q&A partagées anonymisées) → *shortlist* & soutenance avec l'**équipe réelle** → {{secret:`BAFO`}} (offre finale).",
+          "La {{secret:matrice de dépouillement pondérée}} (poids figés *avant* ouverture) sélectionne le {{secret:mieux-disant}}, pas simplement le moins-disant.",
+          "En droit français, payer une facture {{secret:ne transfère pas automatiquement la propriété intellectuelle}} : prévoir une clause de cession écrite explicite.",
+          "Verrouiller {{secret:réversibilité}} (format ouvert), {{secret:`DPA` RGPD (art. 28)}}, propriété des comptes cloud/Git, et paiements indexés sur des **jalons acceptés**.",
+          "Pénalités de retard = généralement {{secret:plafonnées (5–10 %)}} ; prévenir le risque de {{secret:subordination directe}} (congés/RH gérés par l'ESN)."
+        ],
+        "rules_to_remember": [
+          "Toujours normaliser le prix de façon transparente, ex. {{secret:`20 × (Prix_min / Prix_candidat)`}}.",
+          "Respecter ses propres {{secret:obligations client}} (validations, accès) : tout retard client décale d'autant l'engagement forfaitaire du fournisseur."
+        ],
+        "method_steps": [
+          "1. Valider cahier des charges + grille pondérée (et critères éliminatoires) avec Achats & Tech.",
+          "2. Mener `RFP`, Q&A équitables, soutenances techniques et `BAFO`.",
+          "3. Faire relire les 6 clauses par le Juridique puis piloter par jalons, CRA et `QBR`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Clause contractuelle",
+            "Ce qu'elle évite"
+          ],
+          "rows": [
+            [
+              "Cession de PI explicite",
+              "{{secret:Ne pas être propriétaire du code pourtant payé}}"
+            ],
+            [
+              "Réversibilité",
+              "{{secret:Otage de l'éditeur/ESN (*vendor lock-in*)}}"
+            ],
+            [
+              "`DPA` (RGPD art. 28)",
+              "{{secret:Non-conformité légale sur données personnelles}}"
+            ],
+            [
+              "Accord changement équipe",
+              "{{secret:Effet « équipe A en vente, équipe B en prod »}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "**Moins-disant** (prix le plus bas) ≠ **Mieux-disant** (meilleure note globale pondérée).",
+          "`GTI` (Garantie de Temps d'*Intervention* : prise en charge du ticket) ≠ `GTR` (Garantie de Temps de *Rétablissement* : panne résolue)."
+        ],
+        "professional_expectations": "Préparer un dépouillement d'appel d'offres défendable, repérer les clauses à risque avant signature et piloter un prestataire avec fermeté et équité."
+      },
+      "memo": {
+        "title": "Mémento Achats & Contrats IT",
+        "usage_note": "Points de repère (toute clause engageante reste à valider par le service juridique).",
+        "formulas_or_rules": [
+          "Note globale = Σ (Poids_i × Note_i)   |   Note Prix = 20 × (Prix_min / Prix_offre)",
+          "Pénalité plafonnée = MIN(Jours_retard × Taux_j × Forfait ; Plafond_pct × Forfait)",
+          "Échéancier forfait typique : 30 % démarrage / 40 % livraison UAT / 30 % PV recette (VSR)"
+        ],
+        "procedures_checklists": [
+          "Checklist avant signature ESN : [1] Cession PI ? → [2] Réversibilité format ouvert ? → [3] `DPA` RGPD ? → [4] Comptes Git/cloud au nom du client ? → [5] `GTI` / `GTR` & plafond pénalités ? → [6] CV nominatifs annexés ? → [7] Facturation adossée aux PV de jalon ?"
+        ],
+        "thresholds_deadlines": [
+          "Comparer les retards et pénalités en **jours ouvrés** (ou calendaires) en vérifiant la définition exacte écrite au contrat."
+        ],
+        "decision_table": {
+          "headers": [
+            "Consultation",
+            "Format à envoyer"
+          ],
+          "rows": [
+            [
+              "Sonder un marché mal connu",
+              "`RFI` (*Request for Information*)"
+            ],
+            [
+              "Acheter un produit / licence standard identique",
+              "`RFQ` (*Request for Quotation*)"
+            ],
+            [
+              "Sélectionner un intégrateur / solution complexe",
+              "`RFP` (*Request for Proposal*) + soutenance + `BAFO`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-pm5-c04-guided",
+          "title": "Exercice guidé — Arbitrer `Alpha` vs `Beta` sur pondération 50/50",
+          "enonce": "Pondération simple : Technique `50 %`, Prix `50 %`. `Alpha` : Tech `14/20`, Prix `16/20`. `Beta` : Tech `18/20`, Prix `10/20`. Qui gagne ? Et qui gagne si la Technique passe à `70 %` (Prix `30 %`) ?",
+          "hints": [
+            "Indice 1 : Recalculez avec `0,70` et `0,30` pour voir la sensibilité aux poids."
+          ],
+          "expected_method": "Moyenne pondérée avant → après changement de poids.",
+          "detailed_correction": "- **50/50 :** `Alpha = 7 + 8 =` **`15,0/20`** (gagne) vs `Beta = 9 + 5 = 14,0/20`.\n- **70/30 :** `Alpha = 9,8 + 4,8 = 14,6/20` vs `Beta = 12,6 + 3,0 =` **`15,6/20`** (gagne) → d'où l'obligation de **figer les poids avant** d'ouvrir les offres !"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-pm5-c04-auto",
+          "title": "Exercice autonome — Distinguer `GTI` et `GTR` sur une panne",
+          "enonce": "Un contrat MCO prévoit `GTI = 1 h` et `GTR = 4 h` (heures ouvrées). Un incident critique est déclaré à `09h00`. Le prestataire accuse réception et démarre l'analyse à `09h45`, mais ne rétablit le service qu'à `14h30`. Les deux SLA sont-ils respectés ?",
+          "detailed_correction": "- **`GTI` (45 min ≤ 1 h) :** **Respectée ✅**.\n- **`GTR` (5 h 30 > 4 h) :** **Dépassée ❌** (retard de `1 h 30` sur l'engagement de rétablissement)."
+        },
+        "off_app_tp": {
+          "slug": "tp-pm5-c04-synthese-budget-rfp",
+          "title": "TP Hors-Appli (Synthèse Module PM5) — Pack DAF : Budget/TCO, Business Case VAN, Atterrissage & Dépouillement RFP (NovaShop)",
+          "tools_required": [
+            "Excel / Google Sheets (ou Python) + 2 slides synthèse"
+          ],
+          "dataset_filename": "tp_synthese_pm5_datahub_novashop.xlsx",
+          "business_brief": "Sophie Laurent et Marc Delacroix vous demandent de consolider le dossier financier & achats du Data Hub NovaShop :\n1. **Budget & CAPEX/OPEX :** Build interne/externe activable = `90 k€` (amorti sur 3 ans) + SaaS `12 k€/an` + Cloud `8 k€/an` + Formation initiale `6 k€` (puis MCO `10 k€/an` à partir de l'an 1).\n2. **Business Case (r = 10 %) :** `I0 = 100 k€` (arrondi projet avec cadrage), flux nets annuels `[40 k€, 45 k€, 55 k€]`.\n3. **Suivi M+3 (simulation) :** `BAC = 150 k€`, `EV = 60 k€`, `AC = 75 k€`, plus `18 j.h × 650 €` travaillés en décembre non encore facturés (`FNP`).\n4. **Dépouillement RFP (`40 % Tech / 25 % Métho / 15 % Sécu / 20 % Prix`) :** `Alpha (16, 15, 14, 12)`, `Beta (11, 12, 10, 20 — 80 k€)`, `Gamma (15, 16, 16, 15)`.\n\nProduisez le classeur 4 onglets et une recommandation exécutive de 10 lignes.",
+          "deliverables": [
+            "1. Onglet `Budget_TCO` : impact EBITDA/EBIT Année 1 + TCO 3 ans.",
+            "2. Onglet `Business_Case` : `ROI 3 ans`, `Payback`, `VAN` à 10 % + scénario pessimiste.",
+            "3. Onglet `Suivi_EVM_FNP` : `FNP`, `CPI`, `EAC` atypique vs tendanciel et `TCPI`.",
+            "4. Onglet `Depouillement_RFP` : classement pondéré + top 3 des clauses à négocier avant signature avec `ESN Gamma`."
+          ],
+          "audit_checklist": [
+            "`VAN` 10 % = **`+14 876 €`** (`ROI 3 ans = +40,0 %`, `Payback = 2,27 ans`).",
+            "`FNP` décembre = **`11 700 € HT`** ; `CPI = 0,80` ; `EAC atypique = 165 000 €` vs `EAC tendanciel = 187 500 €` ; `TCPI = 1,20`.",
+            "Attribution RFP : **`ESN Gamma` (`15,40/20`)** devant `Alpha` (`14,65/20`) et `Beta` (`12,90/20`)."
+          ],
+          "solution_code": "=== SYNTHÈSE PACK FINANCIER & ACHATS — DATA HUB NOVASHOP ===\n1. CAPEX/OPEX : 90 k€ CAPEX (amort. 30 k€/an) | OPEX An1 = 12k+8k+6k+10k = 36 k€ -> EBIT An1 = -66 k€\n   TCO 3 ans  : Build (90k + 6k form.) + 3 × (12k + 8k + 10k) = 96k + 90k = 186 k€\n2. Bus. Case  : I0 = 100k | CF = [40k, 45k, 55k] | r = 10 % -> VAN = +14 876 € | ROI = +40,0 % | Payback = 2,27 ans\n3. Exécution  : FNP déc. = 11 700 € HT | CPI = 0,80 | EAC atyp. = 165 k€ | EAC tend. = 187,5 k€ | TCPI = 1,20\n4. RFP        : Recommandation ESN Gamma (15,40/20, mieux-disant) > Alpha (14,65) > Beta (12,90)\n   3 clauses  : Cession explicite de PI | Réversibilité format ouvert | DPA RGPD art. 28 + pénalités plafonnées 10 %.",
+          "storytelling_restitution": "Ce pack à 4 volets prouve une maîtrise complète de la dimension économique et contractuelle d'un projet IT/Data : chiffrer, justifier, piloter l'atterrissage et contractualiser proprement."
+        }
+      }
+    }
+  ]
+}

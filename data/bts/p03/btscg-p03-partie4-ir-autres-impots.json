@@ -1,0 +1,1218 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P3 (actualisé LF 2026 & LFSS 2026)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 3 — Gestion des obligations fiscales), CGI, LPF, BOFiP-Impôts",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p03-obligations-fiscales",
+  "ue_code": "P3",
+  "ue_title": "Gestion des obligations fiscales",
+  "statut": "obligatoire",
+  "pole": "Fiscalité",
+  "file_name": "btscg-p03-partie4-ir-autres-impots.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, IS, régime réel normal TVA, capital 100 000 € divisé en 1 000 actions de 100 € entièrement libéré, 28 salariés, CA HT 1 850 000 €, clôture au 31/12)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, IS, capital 50 000 €, détenue à 80 % par SAS Atelier Nova depuis 4 ans)",
+    "entreprise_individuelle": "Maison Lemaire (EI BIC à l'IR, boutique de décoration d'intérieur)"
+  },
+  "partie": {
+    "slug": "btscg-p03-p04",
+    "order": 4,
+    "title": "Partie 4 — Impôt sur le revenu (IR) et autres impôts de l'entreprise",
+    "description": "Impôt sur le revenu (foyer fiscal, quotient familial, revenus catégoriels TS/BIC/RF/RCM, PFU 2026 à 31,4 %), liquidation IR 2026, plafonnement du quotient familial (1 807 €), prélèvements sociaux (18,6 % vs 17,2 %), PAS et impôts locaux (CET : CFE/CVAE, taxe foncière, taxes sur véhicules).",
+    "chapters": [
+      {
+        "slug": "btscg-p03-p04-c13",
+        "code": "Chapitre 13",
+        "title": "Impôt sur le revenu (IR) : foyer fiscal, quotient familial et revenus catégoriels (TS, BIC, RF, RCM, PFU)",
+        "order": 13,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "CGI art. 4 A, 4 B, 156, 197, 200 A, 1447, 1586 ter, 1647 B sexies ; CIBS art. L. 421-94 s. ; LF 2026 & LFSS 2026 (Loi n° 2025-1403)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 13 — Au cabinet Horizon Conseil, **Marc et Sophie Delmas** (mariés, 2 enfants mineurs à charge) sollicitent votre aide pour préparer leur déclaration de revenus 2026 (portant sur les revenus 2025). Marc est dirigeant salarié de la SAS Atelier Nova (salaire imposable 58 000 €), Sophie est salariée (34 000 €), le couple perçoit 12 000 € de loyers bruts d'un appartement non meublé (charges réelles déductibles : 5 200 €) et 10 000 € de dividendes distribués par la SAS Atelier Nova.",
+          "objectives": [
+            "Déterminer la composition du foyer fiscal et calculer le nombre de parts de quotient familial.",
+            "Calculer le revenu net catégoriel des traitements et salaires (abattement 10 % ou frais réels).",
+            "Déterminer les revenus fonciers (micro-foncier vs réel, imputation du déficit foncier).",
+            "Comparer l'imposition des revenus de capitaux mobiliers (RCM) au PFU 2026 (31,4 %) et au barème progressif."
+          ],
+          "prerequisites": [
+            "Maîtrise des mécanismes comptables courants (P1) et des travaux d'inventaire (P2)."
+          ],
+          "utilite_pratique_et_examen": "Compétence centrale de l'épreuve E41 du BTS CG et des missions fiscales courantes en cabinet comptable.",
+          "plan": [
+            "1. Foyer fiscal et quotient familial",
+            "2. Traitements et salaires (TS) et revenus professionnels (BIC/BNC)",
+            "3. Revenus fonciers (RF — locations nues)",
+            "4. Revenus de capitaux mobiliers (RCM) : PFU 2026 vs barème"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "quotient-familial-p03",
+            "term": "Quotient familial",
+            "simple_definition": "Mécanisme divisant le revenu net imposable du foyer fiscal par son nombre de parts (N) afin d'atténuer la progressivité du barème de l'IR selon les charges de famille.",
+            "dcg_definition": "Mécanisme divisant le revenu net imposable du foyer fiscal par son nombre de parts (N) afin d'atténuer la progressivité du barème de l'IR selon les charges de famille.",
+            "example": "Notion mise en œuvre dans le chapitre 13 (Impôt sur le revenu (IR) : foyer fiscal, quotient familial et revenus catégoriels (TS, BIC, RF, RCM, PFU)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}})."
+          },
+          {
+            "slug": "pfu-flat-tax-2026-p03",
+            "term": "PFU 2026 (Prélèvement Forfaitaire Unique)",
+            "simple_definition": "Imposition forfaitaire par défaut des revenus mobiliers (dividendes, intérêts, PV mobilières) fixée à 31,4 % en 2026 (12,8 % d'IR + 18,6 % de prélèvements sociaux suite à la LFSS 2026).",
+            "dcg_definition": "Imposition forfaitaire par défaut des revenus mobiliers (dividendes, intérêts, PV mobilières) fixée à 31,4 % en 2026 (12,8 % d'IR + 18,6 % de prélèvements sociaux suite à la LFSS 2026).",
+            "example": "Notion mise en œuvre dans le chapitre 13 (Impôt sur le revenu (IR) : foyer fiscal, quotient familial et revenus catégoriels (TS, BIC, RF, RCM, PFU)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}})."
+          },
+          {
+            "slug": "deficit-foncier-p03",
+            "term": "Déficit foncier",
+            "simple_definition": "Excédent des charges déductibles sur les loyers bruts en régime réel : imputable sur le revenu global jusqu'à 10 700 € pour la fraction hors intérêts d'emprunt, et reportable 10 ans sur les revenus fonciers pour le surplus.",
+            "dcg_definition": "Excédent des charges déductibles sur les loyers bruts en régime réel : imputable sur le revenu global jusqu'à 10 700 € pour la fraction hors intérêts d'emprunt, et reportable 10 ans sur les revenus fonciers pour le surplus.",
+            "example": "Notion mise en œuvre dans le chapitre 13 (Impôt sur le revenu (IR) : foyer fiscal, quotient familial et revenus catégoriels (TS, BIC, RF, RCM, PFU)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}})."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Foyer fiscal et quotient familial",
+              "level": "Débutant → Examen",
+              "explanation": "L'impôt sur le revenu (IR) est un impôt annuel, personnel et progressif calculé par **foyer fiscal** (personnes domiciliées fiscalement en France au sens de l'art. 4 B CGI : foyer, séjour principal > 183 jours, activité professionnelle principale ou centre des intérêts économiques).\n\n### Détermination du nombre de parts (`N`)\n| Situation du foyer | Nombre de parts |\n| :--- | :---: |\n| Célibataire, divorcé ou veuf sans enfant | **1 part** |\n| Couple marié ou pacsé (imposition commune) | **2 parts** |\n| 1er et 2e enfant à charge | **+0,5 part** chacun |\n| À partir du 3e enfant à charge | **+1 part** par enfant |\n| Parent isolé (case T) | **+0,5 part** supplémentaire dès le 1er enfant |\n| Enfant majeur rattaché (< 21 ans, ou < 25 ans si étudiant) | Même majoration de parts que mineur (ou abattement si marié/pacsé) |",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (1. Foyer fiscal et quotient familial).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}})."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Traitements et salaires (TS) et revenus professionnels (BIC/BNC)",
+              "level": "Débutant → Examen",
+              "explanation": "- **Traitements et salaires (TS)** : le revenu net imposable est obtenu en déduisant du salaire net imposable (figurant sur le bulletin de décembre) :\n  - Soit la **déduction forfaitaire de 10 %** pour frais professionnels (plancher et plafond actualisés chaque année) ;\n  - Soit les **frais réels justifiés** (trajets domicile-travail selon barème kilométrique, repas, matériel professionnel), sur option individuelle par membre du foyer.\n- **BIC / BNC / BA** : le bénéfice fiscal déterminé selon les règles professionnelles (micro ou réel, cf. Partie 3) est reporté sur la déclaration 2042-C-PRO et ajouté aux autres revenus du foyer.",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (2. Traitements et salaires (TS) et revenus professionnels (BIC/BNC)).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}})."
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Revenus fonciers (RF — locations nues)",
+              "level": "Débutant → Examen",
+              "explanation": "Les loyers de locations **nues** relèvent des revenus fonciers (les locations meublées relèvent des BIC) :\n- **Régime micro-foncier** (de plein droit si loyers bruts annuels <= **15 000 €**) : abattement forfaitaire de **30 %** (revenu net = 70 % des loyers bruts).\n- **Régime réel** (obligatoire > 15 000 € ou sur option irrévocable 3 ans) : déduction des charges réelles payées (travaux d'entretien/réparation, assurances, taxe foncière, frais de gestion, intérêts d'emprunt).\n- **Déficit foncier** : la fraction du déficit provenant des charges **autres que les intérêts d'emprunt** est imputable sur le revenu global dans la limite de **10 700 €** par an (sous condition de maintien en location pendant 3 ans). Le surplus et la fraction issue des intérêts d'emprunt sont reportables uniquement sur les revenus fonciers des **10 années suivantes**.",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (3. Revenus fonciers (RF — locations nues)).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}})."
+              ]
+            },
+            {
+              "id": "sec-4",
+              "title": "4. Revenus de capitaux mobiliers (RCM) : PFU 2026 vs barème",
+              "level": "Débutant → Examen",
+              "explanation": "Les dividendes et intérêts perçus par des particuliers sont soumis par défaut au **Prélèvement Forfaitaire Unique (PFU / flat-tax)**, relevé en 2026 par la LFSS 2026 (Loi n° 2025-1403) :\n\n| Modalité d'imposition des dividendes | Taux d'IR | Prélèvements sociaux 2026 | Total / Spécificités |\n| :--- | :---: | :---: | :--- |\n| **PFU (par défaut)** | **{{taux:ir.pfu_taux_ir}}** | **{{taux:ir.ps_mobiliers}}** | **{{taux:ir.pfu_total_mobiliers}}** sur le montant brut (aucun abattement, pas de CSG déductible). |\n| **Option globale pour le barème progressif** | Taux marginal du foyer (0 à 45 %) | **{{taux:ir.ps_mobiliers}}** (sur le brut) | **Abattement de 40 %** sur les dividendes éligibles + **CSG déductible de 6,8 %** l'année suivante. |\n\n*Règle de choix* : l'option pour le barème progressif (qui est globale pour l'ensemble des RCM et PV mobilières du foyer) est généralement avantageuse pour les contribuables dont la tranche marginale d'imposition (TMI) est de **0 % ou 11 %** ; à partir de la TMI à **30 %**, le PFU ({{taux:ir.pfu_taux_ir}} d'IR) est plus favorable.",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (4. Revenus de capitaux mobiliers (RCM) : PFU 2026 vs barème).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}})."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Quotient familial : 1 part (célibataire), 2 parts (couple), +0,5 pour chacun des 2 premiers enfants, +1 à partir du 3e enfant (+0,5 parent isolé).",
+            "TS : abattement forfaitaire de 10 % ou frais réels ; RF : micro-foncier <= 15 000 € (abattement 30 %) ou réel (déficit foncier hors intérêts imputable sur revenu global jusqu'à 10 700 €).",
+            "RCM en 2026 : PFU = {{taux:ir.pfu_total_mobiliers}} ({{taux:ir.pfu_taux_ir}} IR + {{taux:ir.ps_mobiliers}} PS, LFSS 2026) par défaut, ou option globale barème progressif (abattement 40 % sur dividendes + CSG déductible 6,8 %).",
+            "Les locations meublées relèvent des BIC, seules les locations nues relèvent des revenus fonciers."
+          ],
+          "common_pitfalls": [
+            "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}}).",
+            "Appliquer l'abattement de 40 % sur les dividendes en cas de PFU : l'abattement de 40 % n'existe QUE sur option pour le barème progressif.",
+            "Imputer un déficit foncier issu des intérêts d'emprunt sur le revenu global : seule la fraction hors intérêts est imputable (plafond 10 700 €)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Quotient familial : 1 part (célibataire), 2 parts (couple), +0,5 pour chacun des 2 premiers enfants, +1 à partir du 3e enfant (+0,5 parent isolé).",
+            "TS : abattement forfaitaire de 10 % ou frais réels ; RF : micro-foncier <= 15 000 € (abattement 30 %) ou réel (déficit foncier hors intérêts imputable sur revenu global jusqu'à 10 700 €).",
+            "RCM en 2026 : PFU = {{taux:ir.pfu_total_mobiliers}} ({{taux:ir.pfu_taux_ir}} IR + {{taux:ir.ps_mobiliers}} PS, LFSS 2026) par défaut, ou option globale barème progressif (abattement 40 % sur dividendes + CSG déductible 6,8 %).",
+            "Les locations meublées relèvent des BIC, seules les locations nues relèvent des revenus fonciers."
+          ],
+          "exam_tips": [
+            "Utiliser encore l'ancien taux global de PFU à 30 % : depuis la LFSS 2026, les prélèvements sociaux sur les revenus mobiliers sont passés à {{taux:ir.ps_mobiliers}}, portant le PFU à {{taux:ir.pfu_total_mobiliers}} (seuls l'assurance-vie et les revenus fonciers restent à {{taux:ir.ps_patrimoine_immobilier_av}}).",
+            "Appliquer l'abattement de 40 % sur les dividendes en cas de PFU : l'abattement de 40 % n'existe QUE sur option pour le barème progressif.",
+            "Imputer un déficit foncier issu des intérêts d'emprunt sur le revenu global : seule la fraction hors intérêts est imputable (plafond 10 700 €)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p03-p04-c13",
+          "title": "Quiz de validation — Impôt sur le revenu (IR) : foyer fiscal, quotient familial et revenus catégoriels (TS, BIC, RF, RCM, PFU)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p03-p04-c13-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Combien de parts fiscales obtient un couple marié ayant 3 enfants mineurs à char",
+              "prompt": "Combien de parts fiscales obtient un couple marié ayant 3 enfants mineurs à charge ?",
+              "choices": [
+                "A. 3 parts",
+                "B. 3,5 parts",
+                "C. 4 parts",
+                "D. 4,5 parts"
+              ],
+              "answer": "C",
+              "explanation_correct": "2 parts (couple) + 0,5 (1er enfant) + 0,5 (2e enfant) + 1 (3e enfant) = 4 parts.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "B": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quel est le taux global du PFU sur les dividendes et intérêts en 2026 (LFSS 2026",
+              "prompt": "Quel est le taux global du PFU sur les dividendes et intérêts en 2026 (LFSS 2026) ?",
+              "choices": [
+                "A. 25 %",
+                "B. 30 %",
+                "C. 31,4 %",
+                "D. 32,8 %"
+              ],
+              "answer": "C",
+              "explanation_correct": "En 2026, le PFU sur revenus mobiliers est de 31,4 % (12,8 % d'IR + 18,6 % de prélèvements sociaux).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "B": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quel est le plafond annuel d'imputation d'un déficit foncier (hors intérêts d'em",
+              "prompt": "Quel est le plafond annuel d'imputation d'un déficit foncier (hors intérêts d'emprunt) sur le revenu global ?",
+              "choices": [
+                "A. 5 000 €",
+                "B. 10 700 €",
+                "C. 15 000 €",
+                "D. Illimité"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le déficit foncier hors intérêts d'emprunt est imputable sur le revenu global dans la limite de 10 700 € par an (art. 156 I 3° CGI).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "C": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "De quelle catégorie d'IR relèvent les loyers d'un appartement loué MEUBLÉ par un",
+              "prompt": "De quelle catégorie d'IR relèvent les loyers d'un appartement loué MEUBLÉ par un particulier ?",
+              "choices": [
+                "A. Revenus fonciers (RF).",
+                "B. Bénéfices industriels et commerciaux (BIC).",
+                "C. Bénéfices non commerciaux (BNC).",
+                "D. Revenus de capitaux mobiliers (RCM)."
+              ],
+              "answer": "B",
+              "explanation_correct": "La location meublée est fiscalement une activité commerciale relevant des BIC (LMNP / LMP), et non des revenus fonciers.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "C": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Au régime micro-foncier (loyers bruts <= 15 000 €), l'abattement forfaitaire pou",
+              "prompt": "Au régime micro-foncier (loyers bruts <= 15 000 €), l'abattement forfaitaire pour charges est de 30 %.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, le micro-foncier applique un abattement forfaitaire de 30 % sur les loyers bruts annuels.",
+              "distractor_explanations": {
+                "Faux": "Oui, le micro-foncier applique un abattement forfaitaire de 30 % sur les loyers bruts annuels."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Lorsqu'un contribuable laisse ses dividendes au PFU (31,4 %), il bénéficie tout",
+              "prompt": "Lorsqu'un contribuable laisse ses dividendes au PFU (31,4 %), il bénéficie tout de même de l'abattement de 40 %.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "L'abattement de 40 % sur les dividendes est exclusivement réservé aux contribuables qui optent pour le barème progressif de l'IR.",
+              "distractor_explanations": {
+                "Vrai": "L'abattement de 40 % sur les dividendes est exclusivement réservé aux contribuables qui optent pour le barème progressif de l'IR."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Un salarié peut opter pour les frais réels alors que son conjoint conserve la dé",
+              "prompt": "Un salarié peut opter pour les frais réels alors que son conjoint conserve la déduction forfaitaire de 10 %.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "L'option pour les frais réels est individuelle au sein du foyer fiscal.",
+              "distractor_explanations": {
+                "Faux": "L'option pour les frais réels est individuelle au sein du foyer fiscal."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Un propriétaire perçoit 14 000 € de loyers nus bruts et relève du micro-foncier",
+              "prompt": "Un propriétaire perçoit 14 000 € de loyers nus bruts et relève du micro-foncier (abattement 30 %). Quel est son revenu foncier net imposable (en €) ?",
+              "formula_config": {
+                "formula": "loyers * 0.70",
+                "variables": {
+                  "loyers": 14000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 9800.0,
+              "explanation_correct": "Revenu net micro-foncier = 14 000 × (1 - 30 %) = 9 800 €."
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Un actionnaire perçoit 8 000 € de dividendes bruts soumis au PFU 2026 (31,4 %).",
+              "prompt": "Un actionnaire perçoit 8 000 € de dividendes bruts soumis au PFU 2026 (31,4 %). Quel est le montant total de l'impôt (IR + PS) prélevé (en €) ?",
+              "formula_config": {
+                "formula": "div * 0.314",
+                "variables": {
+                  "div": 8000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 2512.0,
+              "explanation_correct": "PFU 2026 = 8 000 × 31,4 % = 2 512 € (1 024 € d'IR + 1 488 € de PS)."
+            },
+            {
+              "slug": "q-btscg-p03-p04-c13-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Calculez le revenu net global d'un couple (salaires nets imposables : 45 000 € e",
+              "prompt": "Calculez le revenu net global d'un couple (salaires nets imposables : 45 000 € et 35 000 €, abattement 10 % pour les deux ; loyers nus micro-foncier : 10 000 €).",
+              "table_config": {
+                "title": "Revenu net global du foyer (en €)",
+                "columns": [
+                  "Catégorie",
+                  "Revenu net (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Traitements et salaires nets (après 10 %)",
+                    "editable": true,
+                    "expected": 72000
+                  },
+                  {
+                    "label": "Revenus fonciers nets (micro-foncier 30 %)",
+                    "editable": true,
+                    "expected": 7000
+                  },
+                  {
+                    "label": "Revenu brut global",
+                    "editable": true,
+                    "expected": 79000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 72000,
+                "row_1": 7000,
+                "row_2": 79000
+              },
+              "explanation_correct": "TS nets = (45 000 + 35 000) × 90 % = 72 000 € ; RF nets = 10 000 × 70 % = 7 000 € ; RBG = 79 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p03-p04-c13-g",
+            "title": "Exercice 13.1 — Revenu net catégoriel du foyer Delmas",
+            "enonce": "Calculez le nombre de parts et les revenus nets catégoriels de Marc et Sophie Delmas (mariés, 2 enfants mineurs) :\n- Salaires imposables : Marc 58 000 € (option 10 %), Sophie 34 000 € (frais réels justifiés : 4 600 €).\n- Loyers nus bruts : 12 000 € (charges réelles : 5 200 €). Quel régime foncier choisir ?\n- Dividendes bruts : 10 000 € (soumis au PFU 2026).",
+            "expected_method": "Appliquer méthodiquement les règles du CGI et les barèmes 2026.",
+            "detailed_correction": "1. **Nombre de parts** : 2 (couple) + 0,5 + 0,5 = **3 parts**.\n2. **Traitements et salaires** :\n   - Marc : 58 000 - (58 000 × 10 %) = **52 200 €**.\n   - Sophie : 34 000 - 4 600 = **29 400 €** (plus avantageux que 10 % = 3 400 €).\n   - Total TS net = **81 600 €**.\n3. **Revenus fonciers** :\n   - Micro-foncier (30 %) : 12 000 × 70 % = **8 400 €**.\n   - Régime réel : 12 000 - 5 200 = **6 800 €** -> **option pour le réel** plus favorable (-1 600 € de base).\n4. **Dividendes au PFU 2026** : imposés séparément à **31,4 %** = **3 140 €** (1 280 € d'IR + 1 860 € de PS), non ajoutés au barème progressif."
+          },
+          "exam_exercise": {
+            "slug": "prac-p03-p04-c13-e",
+            "title": "Exercice 13.2 — Imputation d'un déficit foncier",
+            "enonce": "Un propriétaire perçoit 10 000 € de loyers nus et paie 14 000 € d'intérêts d'emprunt et 12 500 € de travaux de réparation déductibles. Déterminez le déficit foncier imputable sur le revenu global et le déficit reportable sur les revenus fonciers futurs.",
+            "expected_method": "Structurer le calcul étape par étape comme à l'épreuve E41 du BTS CG.",
+            "detailed_correction": "- Revenu après intérêts d'emprunt : 10 000 - 14 000 = **-4 000 €** (déficit issu des intérêts -> **reportable uniquement sur les RF des 10 années suivantes**).\n- Autres charges (travaux) : **12 500 €** -> imputables sur le revenu global dans la limite de **10 700 €**.\n- Surplus de travaux non imputé (12 500 - 10 700 = 1 800 €) -> reportable sur les RF des 10 années suivantes.\n- **Total imputable sur le revenu global** : **10 700 €** ; **Total reportable sur les RF futurs** : 4 000 + 1 800 = **5 800 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p03-p04-c13-t",
+            "title": "Exercice 13.3 — Arbitrage PFU 2026 vs barème progressif",
+            "enonce": "Un contribuable célibataire situé dans la tranche marginale d'IR à 11 % perçoit 5 000 € de dividendes bruts en 2026. Comparez l'impôt sur le revenu (hors PS identiques à 18,6 %) au PFU et au barème progressif.",
+            "questions": [
+              "Résoudre le cas pratique en justifiant chaque traitement fiscal et comptable."
+            ],
+            "detailed_correction": "- **Au PFU (IR 12,8 %)** : 5 000 × 12,8 % = **640 €** d'IR.\n- **Au barème progressif (TMI 11 %, abattement 40 %)** : base imposable = 5 000 × 60 % = 3 000 € ; IR = 3 000 × 11 % = **330 €** (plus une économie future liée à la CSG déductible de 6,8 %).\n**Conclusion** : à la TMI 11 %, l'**option pour le barème progressif** économise 310 € d'IR (hors effet CSG déductible)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p03-p04-c14",
+        "code": "Chapitre 14",
+        "title": "Calcul de l'IR, prélèvements sociaux et prélèvement à la source (PAS)",
+        "order": 14,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "CGI art. 4 A, 4 B, 156, 197, 200 A, 1447, 1586 ter, 1647 B sexies ; CIBS art. L. 421-94 s. ; LF 2026 & LFSS 2026 (Loi n° 2025-1403)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 14 — Poursuivant le dossier de **Marc et Sophie Delmas** (mariés, 2 enfants mineurs -> 3 parts, revenu net imposable barème = **88 400 €**, revenus fonciers nets = 6 800 €, don à une association caritative = 1 000 €, frais d'emploi à domicile = 3 000 €), vous devez calculer leur impôt sur le revenu 2026 (en vérifiant le plafonnement du quotient familial), leurs prélèvements sociaux et le solde à régulariser après déduction du prélèvement à la source déjà acquitté (9 500 €).",
+          "objectives": [
+            "Liquider l'impôt sur le revenu 2026 à l'aide du barème progressif par tranches et du quotient familial.",
+            "Vérifier et appliquer le mécanisme du plafonnement du quotient familial (1 807 € par demi-part en 2026).",
+            "Distinguer les réductions d'impôt et les crédits d'impôt, ainsi que les taux de prélèvements sociaux 2026 (18,6 % vs 17,2 %).",
+            "Expliquer le fonctionnement du prélèvement à la source (PAS : retenue employeur via DSN / compte 4421, acomptes contemporains, taux individualisé)."
+          ],
+          "prerequisites": [
+            "Maîtrise des mécanismes comptables courants (P1) et des travaux d'inventaire (P2)."
+          ],
+          "utilite_pratique_et_examen": "Compétence centrale de l'épreuve E41 du BTS CG et des missions fiscales courantes en cabinet comptable.",
+          "plan": [
+            "1. Barème progressif 2026 (revenus 2025) et méthode de liquidation",
+            "2. Plafonnement du quotient familial, réductions et crédits d'impôt",
+            "3. Prélèvements sociaux 2026 (LFSS 2026)",
+            "4. Le prélèvement à la source (PAS)"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "plafonnement-quotient-familial-p03",
+            "term": "Plafonnement du quotient familial",
+            "simple_definition": "Limitation légale de l'avantage fiscal procuré par chaque demi-part supplémentaire d'enfant à charge, fixée à 1 807 € par demi-part pour l'imposition 2026.",
+            "dcg_definition": "Limitation légale de l'avantage fiscal procuré par chaque demi-part supplémentaire d'enfant à charge, fixée à 1 807 € par demi-part pour l'imposition 2026.",
+            "example": "Notion mise en œuvre dans le chapitre 14 (Calcul de l'IR, prélèvements sociaux et prélèvement à la source (PAS)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR)."
+          },
+          {
+            "slug": "prelevement-a-la-source-pas-p03",
+            "term": "Prélèvement à la source (PAS)",
+            "simple_definition": "Mode de recouvrement contemporain de l'IR via une retenue opérée par l'employeur sur les salaires (compte 4421 / DSN) et des acomptes prélevés par la DGFiP sur les BIC/BNC/RF.",
+            "dcg_definition": "Mode de recouvrement contemporain de l'IR via une retenue opérée par l'employeur sur les salaires (compte 4421 / DSN) et des acomptes prélevés par la DGFiP sur les BIC/BNC/RF.",
+            "example": "Notion mise en œuvre dans le chapitre 14 (Calcul de l'IR, prélèvements sociaux et prélèvement à la source (PAS)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR)."
+          },
+          {
+            "slug": "credit-vs-reduction-impot-p03",
+            "term": "Crédit d'impôt vs Réduction d'impôt",
+            "simple_definition": "La réduction d'impôt diminue l'IR jusqu'à zéro sans remboursement de l'excédent, tandis que le crédit d'impôt donne lieu à une restitution par le Trésor s'il dépasse l'impôt dû.",
+            "dcg_definition": "La réduction d'impôt diminue l'IR jusqu'à zéro sans remboursement de l'excédent, tandis que le crédit d'impôt donne lieu à une restitution par le Trésor s'il dépasse l'impôt dû.",
+            "example": "Notion mise en œuvre dans le chapitre 14 (Calcul de l'IR, prélèvements sociaux et prélèvement à la source (PAS)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Barème progressif 2026 (revenus 2025) et méthode de liquidation",
+              "level": "Débutant → Examen",
+              "explanation": "La liquidation de l'IR suit une chronologie rigoureuse :\n1. **Revenu net imposable (`RNI`)** = Revenu brut global - Charges déductibles du revenu global (CSG déductible, pensions alimentaires versées, cotisations PER).\n2. **Quotient familial (`QF`)** = `RNI / N` (où `N` est le nombre de parts).\n3. **Application du barème progressif 2026 (art. 197 CGI, LF 2026)** sur 1 part (`QF`) :\n\n| Tranche de quotient familial (par part) | Taux marginal |\n| :--- | :---: |\n| Jusqu'à **{{taux:ir.tranche_1_max}}** | **0 %** |\n| De 11 601 € à **{{taux:ir.tranche_2_max}}** | **11 %** |\n| De 29 580 € à **{{taux:ir.tranche_3_max}}** | **30 %** |\n| De 84 578 € à **{{taux:ir.tranche_4_max}}** | **41 %** |\n| Au-delà de {{taux:ir.tranche_4_max}} | **45 %** |\n\n4. **Impôt brut** = `Impôt pour 1 part × N`.",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (1. Barème progressif 2026 (revenus 2025) et méthode de liquidation).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Plafonnement du quotient familial, réductions et crédits d'impôt",
+              "level": "Débutant → Examen",
+              "explanation": "### A. Plafonnement du quotient familial\nL'avantage en impôt procuré par chaque **demi-part supplémentaire** (enfants à charge) est plafonné à **{{taux:ir.plafond_quotient_familial_demi_part}}** en 2026 :\n- On calcule l'impôt brut avec les **parts de base** (`N_base` = 2 parts pour un couple, 1 part pour un célibataire) -> `IR_base`.\n- On calcule l'impôt brut avec le **nombre réel de parts** (`N`) -> `IR_reel`.\n- Si `IR_base - IR_reel > Plafond` (où `Plafond = nb_demi_parts_supp × 1 807 €`), alors le plafonnement s'applique : `IR_plafonne = IR_base - Plafond`.\n\n### B. Décote, réductions et crédits d'impôt\n- **Décote** : allègement automatique pour les foyers faiblement imposés.\n- **Réductions d'impôt** (ex. dons aux œuvres 66 % ou 75 %, souscription PME) : diminuent l'impôt jusqu'à 0 €, **sans restitution** si elles excèdent l'IR.\n- **Crédits d'impôt** (ex. emploi d'un salarié à domicile 50 %, frais de garde d'enfant < 6 ans 50 %) : **remboursés** par la DGFiP pour la fraction excédant l'IR.",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (2. Plafonnement du quotient familial, réductions et crédits d'impôt).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR)."
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Prélèvements sociaux 2026 (LFSS 2026)",
+              "level": "Débutant → Examen",
+              "explanation": "En 2026, suite à la **LFSS 2026 (Loi n° 2025-1403)**, il convient de distinguer **deux taux** de prélèvements sociaux sur les revenus du patrimoine et de placement :\n\n| Catégorie de revenus | Taux PS 2026 | Détail |\n| :--- | :---: | :--- |\n| **Revenus mobiliers** (dividendes, intérêts, PV mobilières, crypto-actifs, PVLT BIC) | **{{taux:ir.ps_mobiliers}}** | Hausse de +1,4 pt (CSG passée de 9,2 % à 10,6 % via la contribution autonomie) + CRDS 0,5 % + prélèvement de solidarité 7,5 %. |\n| **Revenus fonciers, PV immobilières & Assurance-vie** | **{{taux:ir.ps_patrimoine_immobilier_av}}** | Taux inchangé (CSG 9,2 % + CRDS 0,5 % + prélèvement de solidarité 7,5 %). |",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (3. Prélèvements sociaux 2026 (LFSS 2026)).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR)."
+              ]
+            },
+            {
+              "id": "sec-4",
+              "title": "4. Le prélèvement à la source (PAS)",
+              "level": "Débutant → Examen",
+              "explanation": "Le PAS rend le paiement de l'IR contemporain de la perception des revenus :\n- **Retenue à la source** (salaires, pensions, allocations chômage) : prélevée mensuellement par l'employeur (collecteur) selon le taux transmis par la DGFiP via le compte rendu métier (CRM) de la DSN, et comptabilisée au crédit du **{{compte:4421}}** (*Prélèvements à la source — Impôt sur le revenu*) puis reversée à la DGFiP.\n- **Acomptes contemporains** (BIC, BNC, BA, revenus fonciers) : prélevés directement par la DGFiP sur le compte bancaire du contribuable (mensuellement le 15 du mois, ou trimestriellement sur option).\n- **Choix du taux** : depuis le **1er septembre 2025**, le **taux individualisé** est appliqué **par défaut** aux couples mariés ou pacsés (avec possibilité d'opter pour le taux personnalisé du foyer ou le taux neutre/non personnalisé).",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (4. Le prélèvement à la source (PAS)).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Barème IR 2026 par part : 0 % (<= {{taux:ir.tranche_1_max}}), 11 % (<= {{taux:ir.tranche_2_max}}), 30 % (<= {{taux:ir.tranche_3_max}}), 41 % (<= {{taux:ir.tranche_4_max}}), 45 % au-delà.",
+            "Plafonnement du quotient familial 2026 : {{taux:ir.plafond_quotient_familial_demi_part}} par demi-part supplémentaire (soit 3 614 € pour 2 enfants).",
+            "Prélèvements sociaux 2026 : {{taux:ir.ps_mobiliers}} sur les revenus mobiliers, mais {{taux:ir.ps_patrimoine_immobilier_av}} sur les revenus fonciers, PV immobilières et l'assurance-vie.",
+            "PAS : retenue à la source sur salaires en {{compte:4421}} via DSN ; acomptes contemporains sur BIC/RF ; taux individualisé par défaut pour les couples depuis le 01/09/2025."
+          ],
+          "common_pitfalls": [
+            "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR).",
+            "Appliquer le taux de PS de 18,6 % aux revenus fonciers : les revenus fonciers, PV immobilières et l'assurance-vie restent au taux de {{taux:ir.ps_patrimoine_immobilier_av}} en 2026.",
+            "Oublier de tester le plafonnement du quotient familial pour un couple aisé ayant des enfants : si l'économie dépasse 1 807 € par demi-part, l'impôt est recalculé sur 2 parts moins le plafond."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Barème IR 2026 par part : 0 % (<= {{taux:ir.tranche_1_max}}), 11 % (<= {{taux:ir.tranche_2_max}}), 30 % (<= {{taux:ir.tranche_3_max}}), 41 % (<= {{taux:ir.tranche_4_max}}), 45 % au-delà.",
+            "Plafonnement du quotient familial 2026 : {{taux:ir.plafond_quotient_familial_demi_part}} par demi-part supplémentaire (soit 3 614 € pour 2 enfants).",
+            "Prélèvements sociaux 2026 : {{taux:ir.ps_mobiliers}} sur les revenus mobiliers, mais {{taux:ir.ps_patrimoine_immobilier_av}} sur les revenus fonciers, PV immobilières et l'assurance-vie.",
+            "PAS : retenue à la source sur salaires en {{compte:4421}} via DSN ; acomptes contemporains sur BIC/RF ; taux individualisé par défaut pour les couples depuis le 01/09/2025."
+          ],
+          "exam_tips": [
+            "Confondre réduction d'impôt (non remboursable si > IR) et crédit d'impôt (remboursable par le Trésor si > IR).",
+            "Appliquer le taux de PS de 18,6 % aux revenus fonciers : les revenus fonciers, PV immobilières et l'assurance-vie restent au taux de {{taux:ir.ps_patrimoine_immobilier_av}} en 2026.",
+            "Oublier de tester le plafonnement du quotient familial pour un couple aisé ayant des enfants : si l'économie dépasse 1 807 € par demi-part, l'impôt est recalculé sur 2 parts moins le plafond."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p03-p04-c14",
+          "title": "Quiz de validation — Calcul de l'IR, prélèvements sociaux et prélèvement à la source (PAS)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p03-p04-c14-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quel est le plafond de la tranche à 0 % du barème de l'IR 2026 (par part)",
+              "prompt": "Quel est le plafond de la tranche à 0 % du barème de l'IR 2026 (par part) ?",
+              "choices": [
+                "A. 10 777 €",
+                "B. 11 294 €",
+                "C. 11 600 €",
+                "D. 12 400 €"
+              ],
+              "answer": "C",
+              "explanation_correct": "La loi de finances 2026 fixe le plafond de la tranche à 0 % à 11 600 € par part.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "B": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quel est le plafond de l'avantage fiscal par demi-part supplémentaire (quotient",
+              "prompt": "Quel est le plafond de l'avantage fiscal par demi-part supplémentaire (quotient familial) en 2026 ?",
+              "choices": [
+                "A. 1 500 €",
+                "B. 1 759 €",
+                "C. 1 807 €",
+                "D. 2 000 €"
+              ],
+              "answer": "C",
+              "explanation_correct": "Le plafonnement du quotient familial est fixé à 1 807 € par demi-part supplémentaire pour l'imposition 2026.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "B": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quel taux de prélèvements sociaux s'applique en 2026 aux revenus fonciers et à l",
+              "prompt": "Quel taux de prélèvements sociaux s'applique en 2026 aux revenus fonciers et à l'assurance-vie ?",
+              "choices": [
+                "A. 15,5 %",
+                "B. 17,2 %",
+                "C. 18,6 %",
+                "D. 20 %"
+              ],
+              "answer": "B",
+              "explanation_correct": "La hausse LFSS 2026 (+1,4 pt -> 18,6 %) ne concerne pas les revenus fonciers, les PV immobilières ni l'assurance-vie, qui restent à 17,2 %.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "C": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Dans quel compte comptable l'employeur enregistre-t-il la retenue de prélèvement",
+              "prompt": "Dans quel compte comptable l'employeur enregistre-t-il la retenue de prélèvement à la source (PAS) opérée sur les salaires ?",
+              "choices": [
+                "A. 431 — Sécurité sociale",
+                "B. 4421 — Prélèvements à la source (Impôt sur le revenu)",
+                "C. 444 — État, impôts sur les bénéfices",
+                "D. 631 — Impôts, taxes et versements assimilés sur rémunérations"
+              ],
+              "answer": "B",
+              "explanation_correct": "La retenue PAS prélevée sur le salaire net est une dette envers le Trésor enregistrée au crédit du compte 4421 (ce n'est pas une charge pour l'employeur).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "C": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Si un contribuable a un IR brut de 800 € et un crédit d'impôt emploi à domicile",
+              "prompt": "Si un contribuable a un IR brut de 800 € et un crédit d'impôt emploi à domicile de 1 500 €, la DGFiP lui rembourse 700 €.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, contrairement à une réduction d'impôt, un crédit d'impôt excédentaire est restitué par l'administration fiscale.",
+              "distractor_explanations": {
+                "Faux": "Oui, contrairement à une réduction d'impôt, un crédit d'impôt excédentaire est restitué par l'administration fiscale."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Depuis le 1er septembre 2025, le taux individualisé de PAS s'applique par défaut",
+              "prompt": "Depuis le 1er septembre 2025, le taux individualisé de PAS s'applique par défaut aux couples mariés ou pacsés.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, le taux individualisé est devenu le taux par défaut pour les couples (option possible pour le taux commun du foyer).",
+              "distractor_explanations": {
+                "Faux": "Oui, le taux individualisé est devenu le taux par défaut pour les couples (option possible pour le taux commun du foyer)."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Un entrepreneur individuel au BIC paie son PAS sur ses bénéfices professionnels",
+              "prompt": "Un entrepreneur individuel au BIC paie son PAS sur ses bénéfices professionnels par retenue effectuée par ses clients.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Les revenus BIC/BNC/RF font l'objet d'acomptes contemporains prélevés directement par la DGFiP sur le compte bancaire du contribuable.",
+              "distractor_explanations": {
+                "Vrai": "Les revenus BIC/BNC/RF font l'objet d'acomptes contemporains prélevés directement par la DGFiP sur le compte bancaire du contribuable."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Un célibataire (1 part) a un revenu net imposable de 25 600 € en 2026 (tranche 0",
+              "prompt": "Un célibataire (1 part) a un revenu net imposable de 25 600 € en 2026 (tranche 0 % jusqu'à 11 600 €, puis 11 % jusqu'à 29 579 €). Calculez son IR brut (en €).",
+              "formula_config": {
+                "formula": "(rni - 11600) * 0.11",
+                "variables": {
+                  "rni": 25600
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 1540.0,
+              "explanation_correct": "IR brut = (25 600 - 11 600) × 11 % = 14 000 × 11 % = 1 540 €."
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Un contribuable perçoit 15 000 € de revenus fonciers nets en 2026. Calculez le m",
+              "prompt": "Un contribuable perçoit 15 000 € de revenus fonciers nets en 2026. Calculez le montant de ses prélèvements sociaux (taux 17,2 %, en €).",
+              "formula_config": {
+                "formula": "rf * 0.172",
+                "variables": {
+                  "rf": 15000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 2580.0,
+              "explanation_correct": "PS revenus fonciers 2026 = 15 000 × 17,2 % = 2 580 €."
+            },
+            {
+              "slug": "q-btscg-p03-p04-c14-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Complétez la liquidation de l'IR d'un foyer : IR brut plafonné = 7 400 €, réduct",
+              "prompt": "Complétez la liquidation de l'IR d'un foyer : IR brut plafonné = 7 400 €, réduction dons = 600 €, crédit d'impôt garde d'enfant = 1 150 €, PAS déjà payé = 6 200 €.",
+              "table_config": {
+                "title": "Liquidation et solde de l'IR (en €)",
+                "columns": [
+                  "Élément",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "IR brut après plafonnement",
+                    "editable": false,
+                    "value": 7400
+                  },
+                  {
+                    "label": "IR net (après réduction et crédit d'impôt)",
+                    "editable": true,
+                    "expected": 5650
+                  },
+                  {
+                    "label": "Solde à payer (+) ou à rembourser (-)",
+                    "editable": true,
+                    "expected": -550
+                  }
+                ]
+              },
+              "answer": {
+                "row_1": 5650,
+                "row_2": -550
+              },
+              "explanation_correct": "IR net = 7 400 - 600 - 1 150 = 5 650 € ; Solde = 5 650 - 6 200 = -550 € (remboursement de 550 €)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p03-p04-c14-g",
+            "title": "Exercice 14.1 — Calcul de l'IR 2026 et test du plafonnement (Foyer Delmas)",
+            "enonce": "Le foyer Delmas (mariés, 2 enfants -> 3 parts) a un revenu net imposable au barème de **88 400 €**. 1. Calculez l'impôt brut avec 3 parts, puis avec 2 parts. Le plafonnement du quotient familial s'applique-t-il ? 2. Calculez l'IR net après un don de 1 000 € (réduction 66 %) et 3 000 € d'emploi à domicile (crédit 50 %), puis le solde après 9 500 € de PAS.",
+            "expected_method": "Appliquer méthodiquement les règles du CGI et les barèmes 2026.",
+            "detailed_correction": "1. **Calcul avec 3 parts** (`QF = 88 400 / 3 = 29 466,67 €` -> tranche 11 %) :\n   - Impôt 1 part = `(29 466,67 - 11 600) × 11 %` = `17 866,67 × 11 %` = 1 965,33 €.\n   - Impôt brut (3 parts) = `1 965,33 × 3` = **5 896 €**.\n   **Calcul avec 2 parts** (`QF = 88 400 / 2 = 44 200 €` -> tranche 30 %) :\n   - Tranche 11 % : `(29 579 - 11 600) × 11 %` = `17 979 × 11 %` = 1 977,69 €.\n   - Tranche 30 % : `(44 200 - 29 579) × 30 %` = `14 621 × 30 %` = 4 386,30 €.\n   - Impôt 1 part = 6 363,99 € ; Impôt brut (2 parts) = `6 363,99 × 2` = **12 728 €**.\n   **Test du plafonnement** : économie réelle = `12 728 - 5 896` = **6 832 €** > plafond pour 2 demi-parts (`2 × 1 807 = 3 614 €`).\n   -> Le plafonnement s'applique ! **IR brut plafonné** = `12 728 - 3 614` = **9 114 €**.\n2. **IR net et solde** :\n   - Réduction don (66 % × 1 000) = **-660 €** ; Crédit emploi à domicile (50 % × 3 000) = **-1 500 €**.\n   - **IR net barème** = `9 114 - 660 - 1 500` = **6 954 €**.\n   - **Solde après PAS (9 500 €)** = `6 954 - 9 500` = **-2 546 €** (remboursement de 2 546 € par la DGFiP en été 2026)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p03-p04-c14-e",
+            "title": "Exercice 14.2 — Prélèvements sociaux 2026 (fonciers vs mobiliers)",
+            "enonce": "Un contribuable perçoit en 2026 : 6 800 € de revenus fonciers nets et 10 000 € de dividendes bruts. Calculez le montant total des prélèvements sociaux dus en 2026.",
+            "expected_method": "Structurer le calcul étape par étape comme à l'épreuve E41 du BTS CG.",
+            "detailed_correction": "- **Revenus fonciers** (taux maintenu à 17,2 %) : `6 800 × 17,2 %` = **1 169,60 €** (arrondi à **1 170 €**).\n- **Dividendes** (taux LFSS 2026 à 18,6 %) : `10 000 × 18,6 %` = **1 860 €**.\n- **Total prélèvements sociaux** = `1 170 + 1 860` = **3 030 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p03-p04-c14-t",
+            "title": "Exercice 14.3 — Comptabilisation du PAS chez l'employeur",
+            "enonce": "Lors de la paie de mars 2026 de la SAS Atelier Nova, la retenue à la source (PAS) prélevée sur les salaires nets s'élève à 4 850 €. Indiquez l'écriture lors de la paie (impact sur le compte 421) et lors du reversement à la DGFiP via la DSN.",
+            "questions": [
+              "Résoudre le cas pratique en justifiant chaque traitement fiscal et comptable."
+            ],
+            "detailed_correction": "- **Lors de la paie** : la retenue est déduite du net à payer au salarié : Débit `421` (*Personnel — Rémunérations dues*) 4 850 € / Crédit `4421` (*Prélèvements à la source — IR*) 4 850 €.\n- **Lors du reversement à la DGFiP** (le 5 ou le 15 du mois suivant) : Débit `4421` 4 850 € / Crédit `512` 4 850 €."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p03-p04-c15",
+        "code": "Chapitre 15",
+        "title": "Impôts locaux et taxes diverses de l'entreprise (CET : CFE/CVAE, taxe foncière, taxes sur véhicules)",
+        "order": 15,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "CGI art. 4 A, 4 B, 156, 197, 200 A, 1447, 1586 ter, 1647 B sexies ; CIBS art. L. 421-94 s. ; LF 2026 & LFSS 2026 (Loi n° 2025-1403)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 15 — En fin d'exercice 2026, la direction financière de la **SAS Atelier Nova** (CA HT = 5 400 000 €, valeur ajoutée fiscale = 1 850 000 €, propriétaire de son atelier et utilisatrice de 2 véhicules de tourisme) vous demande de vérifier et comptabiliser ses impôts locaux et taxes annexes : CFE (4 800 €), CVAE (maintenue en 2026 par la LF 2026), taxe foncière (6 200 €) et taxes annuelles sur les véhicules de tourisme (1 850 €).",
+          "objectives": [
+            "Distinguer les deux composantes de la Contribution Économique Territoriale (CFE et CVAE) et calculer le plafonnement en fonction de la valeur ajoutée.",
+            "Maîtriser les règles d'assiette, d'échéances et de comptabilisation de la CFE, de la CVAE (maintenue jusqu'en 2030 par la LF 2026) et de la taxe foncière.",
+            "Calculer et comptabiliser les taxes annuelles sur l'affectation des véhicules de tourisme à des fins économiques (ex-TVS) et connaître leur traitement fiscal BIC vs IS."
+          ],
+          "prerequisites": [
+            "Maîtrise des mécanismes comptables courants (P1) et des travaux d'inventaire (P2)."
+          ],
+          "utilite_pratique_et_examen": "Compétence centrale de l'épreuve E41 du BTS CG et des missions fiscales courantes en cabinet comptable.",
+          "plan": [
+            "1. La Contribution Économique Territoriale (CET) : CFE + CVAE",
+            "2. La taxe foncière sur les propriétés bâties (TFPB)",
+            "3. Taxes annuelles sur l'affectation des véhicules de tourisme (ex-TVS)",
+            "4. Synthèse comptable (PCG 2025)"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "cet-cfe-cvae-p03",
+            "term": "CET (Contribution Économique Territoriale)",
+            "simple_definition": "Impôt local composé de la CFE (assise sur la valeur locative foncière N-2) et de la CVAE (assise sur la valeur ajoutée fiscale si CA > 500 000 €), plafonné à 1,438 % de la VA en 2026.",
+            "dcg_definition": "Impôt local composé de la CFE (assise sur la valeur locative foncière N-2) et de la CVAE (assise sur la valeur ajoutée fiscale si CA > 500 000 €), plafonné à 1,438 % de la VA en 2026.",
+            "example": "Notion mise en œuvre dans le chapitre 15 (Impôts locaux et taxes diverses de l'entreprise (CET : CFE/CVAE, taxe foncière, taxes sur véhicules)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030."
+          },
+          {
+            "slug": "plafonnement-valeur-ajoutee-pva-p03",
+            "term": "Plafonnement de la CET en fonction de la valeur ajoutée (PVA)",
+            "simple_definition": "Mécanisme de dégrèvement (art. 1647 B sexies CGI) limitant la somme CFE + CVAE à 1,438 % de la valeur ajoutée fiscale produite au cours de l'exercice en 2026.",
+            "dcg_definition": "Mécanisme de dégrèvement (art. 1647 B sexies CGI) limitant la somme CFE + CVAE à 1,438 % de la valeur ajoutée fiscale produite au cours de l'exercice en 2026.",
+            "example": "Notion mise en œuvre dans le chapitre 15 (Impôts locaux et taxes diverses de l'entreprise (CET : CFE/CVAE, taxe foncière, taxes sur véhicules)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030."
+          },
+          {
+            "slug": "taxes-annuelles-vehicules-tourisme-p03",
+            "term": "Taxes annuelles sur les véhicules de tourisme (ex-TVS)",
+            "simple_definition": "Double taxe (émissions de CO2 + émissions de polluants atmosphériques) due par les entreprises affectant des véhicules de tourisme à leur activité (63514), déductible en BIC mais non déductible en IS.",
+            "dcg_definition": "Double taxe (émissions de CO2 + émissions de polluants atmosphériques) due par les entreprises affectant des véhicules de tourisme à leur activité (63514), déductible en BIC mais non déductible en IS.",
+            "example": "Notion mise en œuvre dans le chapitre 15 (Impôts locaux et taxes diverses de l'entreprise (CET : CFE/CVAE, taxe foncière, taxes sur véhicules)) sur le dossier fil rouge SAS Atelier Nova / Maison Lemaire.",
+            "confusion_a_eviter": "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. La Contribution Économique Territoriale (CET) : CFE + CVAE",
+              "level": "Débutant → Examen",
+              "explanation": "La **CET** comprend deux cotisations distinctes : la **CFE** et la **CVAE**. Elle bénéficie d'un **plafonnement en fonction de la valeur ajoutée (PVA)** : si `CFE + CVAE` excède **1,438 % de la valeur ajoutée fiscale** en 2026 (art. 1647 B sexies CGI), l'entreprise peut demander un dégrèvement de l'excédent.\n\n### A. Cotisation Foncière des Entreprises (CFE)\n- **Champ et exonérations** : due par toute personne physique ou morale exerçant une activité professionnelle non salariée au **1er janvier N** (exonération totale l'année de création N ; réduction de 50 % de la base en N+1 ; exonération pour les entreprises dont le CA N-2 <= 5 000 €).\n- **Base et calcul** : valeur locative cadastrale des biens passibles de taxe foncière utilisés en **N-2** × taux voté par la commune/EPCI (ou cotisation minimum selon tranches de CA).\n- **Échéances** : acompte de **50 % au 15 juin** (uniquement si CFE N-1 >= 3 000 €), **solde au 15 décembre** (avis dématérialisé sur impots.gouv.fr).\n\n### B. Cotisation sur la Valeur Ajoutée des Entreprises (CVAE — LF 2026)\n- **Actualité LF 2026** : la suppression définitive de la CVAE a été **reportée à 2030**. En 2026, la CVAE reste due par les entreprises dont le **CA HT > 500 000 €** (obligation déclarative 1330-CVAE dès CA HT > 152 500 €).\n- **Assiette et taux** : `Valeur ajoutée fiscale × Taux effectif progressif` (variant selon le CA entre 500 000 € et 50 M€, jusqu'au taux maximal de **0,28 %** en 2026), majorée de la taxe additionnelle pour frais de chambres de commerce (CCI).\n- **Échéances** : 2 acomptes de **50 % au 15 juin** et **50 % au 15 septembre** (si CVAE N-1 > 1 500 €), puis déclaration et solde **1329-DEF** au plus tard le **2e jour ouvré suivant le 1er mai N+1**.",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (1. La Contribution Économique Territoriale (CET) : CFE + CVAE).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. La taxe foncière sur les propriétés bâties (TFPB)",
+              "level": "Débutant → Examen",
+              "explanation": "- **Redevable** : le **propriétaire** de l'immeuble au **1er janvier N** (même en cas de vente en cours d'année, sauf répartition conventionnelle prorata temporis dans l'acte de vente).\n- **Assiette** : **50 % de la valeur locative cadastrale** (abattement forfaitaire de 50 % pour frais de gestion, assurance, amortissement et entretien) × taux locaux.\n- **Déductibilité** : charge déductible en BIC et en IS si l'immeuble est inscrit à l'actif du bilan (ou si le bail commercial la met à la charge du locataire).\n- **Paiement** : en octobre N (ou mensualisation).",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (2. La taxe foncière sur les propriétés bâties (TFPB)).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030."
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Taxes annuelles sur l'affectation des véhicules de tourisme (ex-TVS)",
+              "level": "Débutant → Examen",
+              "explanation": "Les anciennes composantes de la TVS ont été remplacées par **deux taxes annuelles sur l'affectation des véhicules de tourisme à des fins économiques** (art. L. 421-94 s. CIBS) :\n1. **Taxe annuelle sur les émissions de CO2** : barème progressif au gramme de CO2/km (exonération totale pour les véhicules 100 % électriques).\n2. **Taxe annuelle sur les émissions de polluants atmosphériques** (ex-taxe sur l'ancienneté) : tarif forfaitaire selon la vignette Crit'Air / norme Euro (0 € pour les électriques, 100 € pour Crit'Air 1, 500 € pour les véhicules plus anciens).\n\n- **Déclaration et paiement** : calculées au prorata journalier d'affectation sur l'année civile N, déclarées et payées en **janvier N+1** sur l'annexe **3310-A** de la CA3 (régime réel normal) ou la CA12.\n- **Traitement fiscal (point clé examen)** : **déductibles en BIC (IR)**, mais **NON déductibles en IS** (réintégration à 100 % sur 2058-A).",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (3. Taxes annuelles sur l'affectation des véhicules de tourisme (ex-TVS)).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030."
+              ]
+            },
+            {
+              "id": "sec-4",
+              "title": "4. Synthèse comptable (PCG 2025)",
+              "level": "Débutant → Examen",
+              "explanation": "| Impôt ou taxe | Compte de charge | Compte de tiers / régularisation | Déductible BIC | Déductible IS |\n| :--- | :---: | :---: | :---: | :---: |\n| **CFE & CVAE** | {{compte:63511}} | {{compte:447}} (ou {{compte:4486}} à la clôture) | Oui | Oui |\n| **Taxe foncière** | {{compte:63512}} | {{compte:447}} | Oui | Oui |\n| **Taxes annuelles véhicules (ex-TVS)** | {{compte:63514}} | {{compte:447}} / {{compte:4486}} | **Oui** | **Non** (réintégration 2058-A) |",
+              "method_steps": [
+                "Étape 1 : Identifier la règle fiscale applicable (4. Synthèse comptable (PCG 2025)).",
+                "Étape 2 : Vérifier les seuils LF 2026 / LFSS 2026 et procéder au retraitement extracomptable ou à la liquidation."
+              ],
+              "pitfalls": [
+                "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "CET = CFE + CVAE, plafonnée à 1,438 % de la valeur ajoutée fiscale en 2026.",
+            "CFE : due au 1er janvier (exonération année de création), acompte 50 % au 15 juin si N-1 >= 3 000 €, solde au 15 décembre ({{compte:63511}}).",
+            "CVAE : suppression reportée à 2030 (LF 2026) ; due si CA HT > 500 000 € (déclaration dès 152 500 €) ; 2 acomptes (15/06 et 15/09 si > 1 500 €) + solde 1329-DEF en mai N+1.",
+            "Taxes annuelles véhicules de tourisme ({{compte:63514}}) = taxe CO2 + taxe polluants atmosphériques ; déclarées en janvier N+1 avec la TVA ; déductibles en BIC mais NON déductibles en IS."
+          ],
+          "common_pitfalls": [
+            "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030.",
+            "Enregistrer les taxes locales en compte 695 (IS) : la CFE/CVAE vont en {{compte:63511}}, la taxe foncière en {{compte:63512}} et les taxes véhicules en {{compte:63514}}.",
+            "Oublier de constater la charge à payer de taxe annuelle véhicules ({{compte:63514}} / {{compte:4486}}) au 31/12/N alors qu'elle n'est déclarée et payée qu'en janvier N+1."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "CET = CFE + CVAE, plafonnée à 1,438 % de la valeur ajoutée fiscale en 2026.",
+            "CFE : due au 1er janvier (exonération année de création), acompte 50 % au 15 juin si N-1 >= 3 000 €, solde au 15 décembre ({{compte:63511}}).",
+            "CVAE : suppression reportée à 2030 (LF 2026) ; due si CA HT > 500 000 € (déclaration dès 152 500 €) ; 2 acomptes (15/06 et 15/09 si > 1 500 €) + solde 1329-DEF en mai N+1.",
+            "Taxes annuelles véhicules de tourisme ({{compte:63514}}) = taxe CO2 + taxe polluants atmosphériques ; déclarées en janvier N+1 avec la TVA ; déductibles en BIC mais NON déductibles en IS."
+          ],
+          "exam_tips": [
+            "Croire que la CVAE a déjà été supprimée en 2024 : la loi de finances 2026 a reporté sa suppression définitive à 2030.",
+            "Enregistrer les taxes locales en compte 695 (IS) : la CFE/CVAE vont en {{compte:63511}}, la taxe foncière en {{compte:63512}} et les taxes véhicules en {{compte:63514}}.",
+            "Oublier de constater la charge à payer de taxe annuelle véhicules ({{compte:63514}} / {{compte:4486}}) au 31/12/N alors qu'elle n'est déclarée et payée qu'en janvier N+1."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p03-p04-c15",
+          "title": "Quiz de validation — Impôts locaux et taxes diverses de l'entreprise (CET : CFE/CVAE, taxe foncière, taxes sur véhicules)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p03-p04-c15-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quelles sont les deux cotisations composant la Contribution Économique Territori",
+              "prompt": "Quelles sont les deux cotisations composant la Contribution Économique Territoriale (CET) ?",
+              "choices": [
+                "A. Taxe foncière et taxe d'habitation.",
+                "B. CFE et CVAE.",
+                "C. CFE et taxe d'apprentissage.",
+                "D. CVAE et IS."
+              ],
+              "answer": "B",
+              "explanation_correct": "La CET se compose de la Cotisation Foncière des Entreprises (CFE) et de la Cotisation sur la Valeur Ajoutée des Entreprises (CVAE).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "C": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "À partir de quel seuil de chiffre d'affaires HT une entreprise est-elle effectiv",
+              "prompt": "À partir de quel seuil de chiffre d'affaires HT une entreprise est-elle effectivement redevable de la CVAE ?",
+              "choices": [
+                "A. 152 500 €",
+                "B. 250 000 €",
+                "C. 500 000 €",
+                "D. 1 000 000 €"
+              ],
+              "answer": "C",
+              "explanation_correct": "La déclaration 1330-CVAE est obligatoire dès 152 500 € de CA HT, mais la CVAE n'est effectivement due qu'au-delà de 500 000 € de CA HT.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "B": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "À partir de quel montant de CFE N-1 un acompte de 50 % est-il exigible le 15 jui",
+              "prompt": "À partir de quel montant de CFE N-1 un acompte de 50 % est-il exigible le 15 juin N ?",
+              "choices": [
+                "A. 1 500 €",
+                "B. 3 000 €",
+                "C. 5 000 €",
+                "D. 10 000 €"
+              ],
+              "answer": "B",
+              "explanation_correct": "Un acompte de 50 % au 15 juin est dû si la CFE de N-1 est >= 3 000 € (et en l'absence de mensualisation).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "C": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quel est le compte PCG 2025 utilisé pour comptabiliser la CFE et la CVAE",
+              "prompt": "Quel est le compte PCG 2025 utilisé pour comptabiliser la CFE et la CVAE ?",
+              "choices": [
+                "A. 63511 — Contribution économique territoriale",
+                "B. 63512 — Taxes foncières",
+                "C. 63514 — Taxe sur les véhicules des sociétés",
+                "D. 695 — Impôts sur les bénéfices"
+              ],
+              "answer": "A",
+              "explanation_correct": "La CFE et la CVAE sont comptabilisées au débit du compte 63511.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "C": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP.",
+                "D": "Proposition inexacte au regard du CGI, de la LF 2026 et de la doctrine BOFiP."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Une entreprise créée le 1er mars 2026 est exonérée de CFE au titre de l'année 20",
+              "prompt": "Une entreprise créée le 1er mars 2026 est exonérée de CFE au titre de l'année 2026.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, la CFE n'est pas due au titre de l'année de création (et sa base est réduite de 50 % l'année suivante).",
+              "distractor_explanations": {
+                "Faux": "Oui, la CFE n'est pas due au titre de l'année de création (et sa base est réduite de 50 % l'année suivante)."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "La taxe foncière d'un entrepôt détenu par une SAS est non déductible de l'IS.",
+              "prompt": "La taxe foncière d'un entrepôt détenu par une SAS est non déductible de l'IS.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "La taxe foncière portant sur un immeuble inscrit à l'actif professionnel est déductible tant en BIC qu'en IS.",
+              "distractor_explanations": {
+                "Vrai": "La taxe foncière portant sur un immeuble inscrit à l'actif professionnel est déductible tant en BIC qu'en IS."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Les véhicules de tourisme 100 % électriques sont exonérés de la taxe annuelle su",
+              "prompt": "Les véhicules de tourisme 100 % électriques sont exonérés de la taxe annuelle sur les émissions de CO2 et de la taxe sur les polluants atmosphériques.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, les véhicules 100 % électriques bénéficient d'une exonération totale des deux taxes annuelles d'affectation.",
+              "distractor_explanations": {
+                "Faux": "Oui, les véhicules 100 % électriques bénéficient d'une exonération totale des deux taxes annuelles d'affectation."
+              }
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-08",
+              "order": 8,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Une entreprise paie 12 000 € de CFE et 3 000 € de CVAE pour une valeur ajoutée f",
+              "prompt": "Une entreprise paie 12 000 € de CFE et 3 000 € de CVAE pour une valeur ajoutée fiscale de 800 000 € en 2026 (plafond PVA = 1,438 %). Calculez le dégrèvement PVA (en €).",
+              "formula_config": {
+                "formula": "(cfe + cvae) - (va * 0.01438)",
+                "variables": {
+                  "cfe": 12000,
+                  "cvae": 3000,
+                  "va": 800000
+                },
+                "tolerance": 0.5,
+                "unit": "€"
+              },
+              "answer": 3496.0,
+              "explanation_correct": "CET = 15 000 € ; Plafond = 800 000 × 1,438 % = 11 504 € ; Dégrèvement = 15 000 - 11 504 = 3 496 €."
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "La CFE 2025 d'une PME était de 5 600 €. Sa CFE 2026 s'élève à 6 100 €. Quel est",
+              "prompt": "La CFE 2025 d'une PME était de 5 600 €. Sa CFE 2026 s'élève à 6 100 €. Quel est le solde à payer au 15 décembre 2026 après l'acompte de juin (en €) ?",
+              "formula_config": {
+                "formula": "cfe26 - (cfe25 * 0.5)",
+                "variables": {
+                  "cfe26": 6100,
+                  "cfe25": 5600
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 3300.0,
+              "explanation_correct": "Acompte du 15 juin = 5 600 × 50 % = 2 800 € ; Solde du 15 décembre = 6 100 - 2 800 = 3 300 €."
+            },
+            {
+              "slug": "q-btscg-p03-p04-c15-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Pour une SAS soumise à l'IS ayant comptabilisé 4 800 € de CFE (63511), 6 200 € d",
+              "prompt": "Pour une SAS soumise à l'IS ayant comptabilisé 4 800 € de CFE (63511), 6 200 € de taxe foncière (63512) et 1 850 € de taxes véhicules de tourisme (63514), complétez le total des charges comptabilisées et le montant à réintégrer sur 2058-A.",
+              "table_config": {
+                "title": "Synthèse comptable et fiscale des impôts locaux (en €)",
+                "columns": [
+                  "Élément",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Total comptabilisé en charges (classe 635)",
+                    "editable": true,
+                    "expected": 12850
+                  },
+                  {
+                    "label": "Montant fiscalement déductible à l'IS",
+                    "editable": true,
+                    "expected": 11000
+                  },
+                  {
+                    "label": "Montant à réintégrer sur le tableau 2058-A",
+                    "editable": true,
+                    "expected": 1850
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 12850,
+                "row_1": 11000,
+                "row_2": 1850
+              },
+              "explanation_correct": "Total = 4 800 + 6 200 + 1 850 = 12 850 € ; Déductible IS = 4 800 + 6 200 = 11 000 € ; Réintégration 2058-A = 1 850 € (taxes véhicules)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p03-p04-c15-g",
+            "title": "Exercice 15.1 — Plafonnement de la CET en fonction de la valeur ajoutée",
+            "enonce": "En 2026, une entreprise industrielle paie 14 200 € de CFE et 2 800 € de CVAE (hors taxe additionnelle). Sa valeur ajoutée fiscale 2026 s'élève à 950 000 €. Peut-elle bénéficier du plafonnement de la CET (taux 2026 : 1,438 %) ? Si oui, calculez le dégrèvement.",
+            "expected_method": "Appliquer méthodiquement les règles du CGI et les barèmes 2026.",
+            "detailed_correction": "- **CET totale** = 14 200 + 2 800 = **17 000 €**.\n- **Plafond légal (1,438 % de la VA)** = `950 000 × 1,438 %` = **13 661 €**.\n- La CET excède le plafond -> **Dégrèvement PVA** = `17 000 - 13 661` = **3 339 €** (à demander via l'imprimé 1327-CET)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p03-p04-c15-e",
+            "title": "Exercice 15.2 — Échéancier et comptabilisation de la CFE",
+            "enonce": "La SAS Atelier Nova a payé 4 400 € de CFE en 2025. Son avis de CFE 2026 s'élève à 4 800 €. Déterminez l'acompte du 15 juin 2026, le solde du 15 décembre 2026 et passez les écritures comptables.",
+            "expected_method": "Structurer le calcul étape par étape comme à l'épreuve E41 du BTS CG.",
+            "detailed_correction": "- CFE 2025 (4 400 €) >= 3 000 € -> un acompte de 50 % est obligatoire.\n- **Acompte du 15/06/2026** : `4 400 × 50 %` = **2 200 €** (Débit `447` 2 200 € / Crédit `512` 2 200 €).\n- **Solde du 15/12/2026** : `4 800 - 2 200` = **2 600 €**.\n  - Constatation de la charge annuelle : Débit `63511` 4 800 € / Crédit `447` 4 800 €.\n  - Règlement du solde : Débit `447` 2 600 € / Crédit `512` 2 600 €."
+          },
+          "transversal_case": {
+            "slug": "prac-p03-p04-c15-t",
+            "title": "Exercice 15.3 — Taxes annuelles véhicules de tourisme à la clôture",
+            "enonce": "Au 31/12/2026, la SAS Atelier Nova calcule 1 850 € de taxes annuelles sur ses 2 véhicules de tourisme (déclarées sur la CA3 de décembre déposée en janvier 2027). Passez l'écriture d'inventaire au 31/12/2026 et précisez son incidence sur le tableau 2058-A.",
+            "questions": [
+              "Résoudre le cas pratique en justifiant chaque traitement fiscal et comptable."
+            ],
+            "detailed_correction": "- **Écriture au 31/12/2026** (charge à payer) : Débit `63514` (*Taxe sur les véhicules des sociétés*) 1 850 € / Crédit `4486` (*État — Charges à payer*) 1 850 €.\n- **Incidence fiscale (SAS à l'IS)** : charge **non déductible** -> **Réintégration extracomptable de +1 850 €** sur le tableau 2058-A de 2026."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p03-p04",
+      "title": "Cas de synthèse — Fiscalité personnelle du dirigeant (IR 2026 / PFU / PAS) et impôts locaux de la SAS Atelier Nova",
+      "duree_indicative": "50 min",
+      "contexte": "### Dossier 1 — Impôt sur le revenu 2026 du dirigeant (Marc et Sophie Delmas)\nMariés, 1 enfant mineur à charge (`2,5 parts`), Marc et Sophie perçoivent au titre de 2025 (imposition 2026) :\n- Salaires nets imposables : Marc 60 000 € (déduction 10 %), Sophie 40 000 € (déduction 10 %).\n- Loyers bruts d'un appartement loué nu : 14 000 € (option régime micro-foncier).\n- Dividendes bruts de la SAS Atelier Nova : 15 000 € (imposés au PFU 2026).\n- Frais de garde de leur enfant de 4 ans : 2 200 € (crédit d'impôt 50 %).\n- Prélèvement à la source (PAS) déjà acquitté en 2025 sur les salaires et acomptes fonciers : 13 200 €.\n\n### Dossier 2 — Impôts locaux et taxes annexes 2026 de la SAS Atelier Nova\n- CFE 2025 : 4 200 € ; CFE 2026 : 4 600 € ; CVAE 2026 : 1 900 € ; Valeur ajoutée fiscale 2026 : 400 000 €.\n- Taxe foncière 2026 sur l'atelier inscrit à l'actif : 5 800 €.\n- Taxes annuelles sur les véhicules de tourisme 2026 (ex-TVS) : 1 420 €.\n\n**Travail à faire** :\n1. Calculer le revenu net imposable au barème progressif du foyer Delmas, l'IR brut (en testant le plafonnement du quotient familial), l'IR net, le PFU sur dividendes, les PS sur revenus fonciers et le solde d'IR après PAS.\n2. Vérifier le plafonnement de la CET 2026 de la SAS Atelier Nova (taux 1,438 %), calculer le solde de CFE du 15 décembre 2026 et indiquer le retraitement 2058-A des taxes de ce dossier.",
+      "annexes": [],
+      "questions": [
+        "Traiter l'ensemble des questions du cas de synthèse en justifiant chaque calcul."
+      ],
+      "detailed_correction": "### Dossier 1 — Impôt sur le revenu 2026 du foyer Delmas (2,5 parts)\n1. **Revenu net imposable (barème)** :\n   - TS nets : `(60 000 + 40 000) × 90 %` = **90 000 €**.\n   - RF nets (micro-foncier 30 %) : `14 000 × 70 %` = **9 800 €**.\n   - **RNI barème** = `90 000 + 9 800` = **99 800 €**.\n2. **Liquidation IR barème et plafonnement** :\n   - Avec **2,5 parts** (`QF = 99 800 / 2,5 = 39 920 €`) :\n     - Tranche 11 % : `(29 579 - 11 600) × 11 %` = 1 977,69 €.\n     - Tranche 30 % : `(39 920 - 29 579) × 30 %` = `10 341 × 30 %` = 3 102,30 €.\n     - Impôt 1 part = 5 079,99 € -> **IR (2,5 parts)** = `5 079,99 × 2,5` = **12 700 €**.\n   - Avec **2 parts** (`QF = 99 800 / 2 = 49 900 €`) :\n     - Tranche 11 % : 1 977,69 € ; Tranche 30 % : `(49 900 - 29 579) × 30 %` = 6 096,30 €.\n     - Impôt 1 part = 8 073,99 € -> **IR (2 parts)** = `8 073,99 × 2` = **16 148 €**.\n   - **Test plafonnement** (1 demi-part = **1 807 €**) : économie réelle = `16 148 - 12 700` = **3 448 €** > 1 807 € -> plafonnement applicable !\n   - **IR brut plafonné** = `16 148 - 1 807` = **14 341 €**.\n3. **IR net barème, PFU, PS et solde** :\n   - Crédit d'impôt frais de garde (50 % × 2 200 €) = **-1 100 €** -> **IR net barème** = `14 341 - 1 100` = **13 241 €**.\n   - **Solde IR barème après PAS (13 200 €)** = `13 241 - 13 200` = **+41 €** à payer.\n   - **PFU 2026 sur dividendes (31,4 %)** = `15 000 × 31,4 %` = **4 710 €** (1 920 € d'IR + 2 790 € de PS, prélevé à la source par la SAS lors du versement).\n   - **PS 2026 sur revenus fonciers (17,2 %)** = `9 800 × 17,2 %` = **1 686 €**.\n\n### Dossier 2 — Impôts locaux et taxes de la SAS Atelier Nova\n1. **Plafonnement CET (PVA)** : CET = `4 600 + 1 900` = **6 500 €** ; Plafond = `400 000 × 1,438 %` = **5 752 €** -> **Dégrèvement PVA** = `6 500 - 5 752` = **748 €**.\n2. **Solde de CFE au 15/12/2026** : acompte du 15/06 = `4 200 × 50 %` = 2 100 € -> Solde = `4 600 - 2 100` = **2 500 €**.\n3. **Retraitement 2058-A (IS)** : CFE (`63511`), CVAE (`63511`) et taxe foncière (`63512`) sont déductibles ; seules les **taxes annuelles sur véhicules de tourisme (`63514`)** sont à réintégrer pour **+1 420 €**."
+    }
+  }
+}

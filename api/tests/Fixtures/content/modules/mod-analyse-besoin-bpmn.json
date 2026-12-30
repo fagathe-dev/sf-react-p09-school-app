@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0",
+  "module_slug": "mod-analyse-besoin-bpmn",
+  "code": "BA-01",
+  "title": "Analyse du besoin, BPMN et spécifications",
+  "description": "Recueillir un besoin, modéliser un processus en BPMN 2.0 et rédiger des user stories testables (critères d'acceptation Gherkin).",
+  "domain": "Business analysis",
+  "level": "Débutant",
+  "order": 5,
+  "estimated_hours": 12,
+  "tags": [
+    "BPMN",
+    "Agile",
+    "Business analysis"
+  ],
+  "tools": [
+    "Draw.io"
+  ],
+  "updated_at": "2026-12-11",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true
+  },
+  "business_case": {
+    "company": "ShopNova",
+    "sector": "E-commerce mode & maison",
+    "context": "ShopNova, e-commerçant de 120 salariés, centralise ses ventes, son catalogue et son support client dans un entrepôt de données MySQL."
+  },
+  "chapters": [
+    {
+      "slug": "mod-analyse-besoin-bpmn-ch01-bpmn-user-stories",
+      "code": "BA-01.1",
+      "title": "Du processus BPMN aux user stories testables",
+      "order": 1,
+      "duration_minutes": 70,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Lire et dessiner un processus BPMN simple",
+          "Rédiger une user story INVEST",
+          "Écrire des critères d'acceptation en Gherkin"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Transformer une demande floue en spécification que l'équipe peut développer et tester.",
+        "plan": [
+          "Modéliser un processus en BPMN",
+          "User stories et critères d'acceptation"
+        ],
+        "duree_indicative": "70 min"
+      },
+      "glossary": [
+        {
+          "slug": "bpmn",
+          "term": "BPMN",
+          "en": "Business Process Model and Notation",
+          "simple_definition": "Notation standard pour dessiner un processus métier.",
+          "technical_definition": "Standard OMG (BPMN 2.0) définissant événements, activités, passerelles, flux de séquence et de message, piscines et couloirs.",
+          "tags": [
+            "BPMN",
+            "Business analysis"
+          ]
+        },
+        {
+          "slug": "user-story",
+          "term": "User story",
+          "en": "User story",
+          "simple_definition": "Besoin exprimé du point de vue de l'utilisateur, en une phrase.",
+          "technical_definition": "Unité de valeur du backlog (gabarit rôle / besoin / bénéfice), qualifiée par les critères INVEST et complétée de critères d'acceptation.",
+          "tags": [
+            "Agile",
+            "Business analysis"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "bpmn",
+            "title": "Modéliser un processus en BPMN",
+            "explanation": "Un diagramme {{terme:bpmn|BPMN}} se compose d'événements (cercles), d'activités (rectangles arrondis), de passerelles (losanges) et de couloirs (lanes) par acteur. Une passerelle exclusive (XOR) choisit **un seul** chemin ; une passerelle parallèle (AND) les ouvre **tous**.",
+            "visual_table": {
+              "title": "Éléments BPMN essentiels",
+              "headers": [
+                "Élément",
+                "Forme",
+                "Usage"
+              ],
+              "rows": [
+                [
+                  "Événement",
+                  "Cercle",
+                  "Début, fin, message, minuterie"
+                ],
+                [
+                  "Activité",
+                  "Rectangle arrondi",
+                  "Tâche réalisée par un acteur"
+                ],
+                [
+                  "Passerelle XOR",
+                  "Losange avec X",
+                  "Choix exclusif"
+                ],
+                [
+                  "Passerelle AND",
+                  "Losange avec +",
+                  "Parallélisme"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "stories",
+            "title": "User stories et critères d'acceptation",
+            "explanation": "Une {{terme:user-story|user story}} suit le gabarit « En tant que… je veux… afin de… ». Ses critères d'acceptation, écrits en Gherkin, la rendent **testable**. Auto-test : « Le système doit être rapide » est-il un critère acceptable ? {{secret:Non : il n'est pas mesurable. On écrit plutôt « la liste s'affiche en moins de 2 secondes pour 1 000 tickets ».}}",
+            "code_block": {
+              "language": "gherkin",
+              "code": "Fonctionnalité: Remboursement d'une commande\n  En tant que conseiller support\n  Je veux déclencher un remboursement depuis le ticket\n  Afin de clôturer la réclamation sans changer d'outil\n\n  Scénario: Remboursement d'une commande livrée\n    Étant donné une commande \"CMD-1042\" livrée il y a 10 jours\n    Quand le conseiller demande un remboursement de 49,90 €\n    Alors le remboursement est créé au statut \"en attente\"\n    Et le client reçoit une notification",
+              "caption": "Critères d'acceptation en Gherkin (français)"
+            }
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "XOR = un chemin, AND = tous les chemins",
+          "Une story a une valeur utilisateur",
+          "Un critère d'acceptation est vérifiable"
+        ]
+      },
+      "memo": {
+        "title": "Mémo Gherkin",
+        "syntax": [
+          {
+            "language": "gherkin",
+            "code": "Scénario: ...\n  Étant donné <contexte>\n  Quand <action>\n  Alors <résultat attendu>",
+            "caption": "Given / When / Then"
+          }
+        ]
+      },
+      "practice": {
+        "off_app_tp": {
+          "slug": "tp-bpmn-support",
+          "title": "Cartographier le traitement des réclamations ShopNova",
+          "tools_required": [
+            "Draw.io"
+          ],
+          "dataset_filename": "shopnova_support_tickets.csv",
+          "estimated_minutes": 90,
+          "business_brief": "Le service client se plaint de délais de remboursement trop longs. À partir de l'extrait de tickets et de l'entretien ci-dessus, modélisez le processus actuel (AS-IS) dans Draw.io, identifiez les goulets d'étranglement et rédigez trois user stories pour le processus cible.",
+          "deliverables": [
+            "Un diagramme BPMN AS-IS (.drawio)",
+            "Une liste de trois irritants chiffrés",
+            "Trois user stories avec critères d'acceptation Gherkin"
+          ],
+          "audit_checklist": [
+            "Chaque couloir correspond à un acteur",
+            "Le processus a un événement de début et au moins un de fin",
+            "Les passerelles XOR ont des conditions libellées",
+            "Chaque story a au moins un scénario Gherkin"
+          ],
+          "solution_code": {
+            "language": "gherkin",
+            "code": "Fonctionnalité: Remboursement en un clic\n  En tant que conseiller support\n  Je veux rembourser une commande depuis le ticket\n  Afin de réduire le délai de traitement\n\n  Scénario: Remboursement sous le seuil d'autonomie\n    Étant donné un ticket lié à une commande de 80 €\n    Quand le conseiller valide le remboursement\n    Alors le remboursement est émis sans validation du manager\n\n  Scénario: Remboursement au-dessus du seuil\n    Étant donné un ticket lié à une commande de 450 €\n    Quand le conseiller demande le remboursement\n    Alors une validation du manager est requise",
+            "caption": "Corrigé : stories du processus cible"
+          },
+          "storytelling_restitution": "Le processus actuel impose une validation du manager pour tout remboursement : c'est l'étape qui concentre l'attente (4 jours en médiane dans l'extrait). En donnant aux conseillers une autonomie jusqu'à 150 €, on traite immédiatement la majorité des tickets et le manager ne voit plus que les cas à enjeu."
+        }
+      },
+      "quiz": {
+        "slug": "quiz-mod-analyse-besoin-bpmn-ch01-bpmn-user-stories",
+        "title": "Quiz d'audit — Du processus BPMN aux user stories testables",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "ba-01-1-q1",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "BPMN",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Quelle passerelle BPMN active tous les chemins sortants simultanément ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Exclusive (XOR)"
+              },
+              {
+                "key": "B",
+                "label": "Parallèle (AND)"
+              },
+              {
+                "key": "C",
+                "label": "Inclusive (OR)"
+              },
+              {
+                "key": "D",
+                "label": "Événementielle"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "La passerelle parallèle ouvre tous les chemins.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "ba-01-1-q2",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Gherkin",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Scénario : « Étant donné une commande non expédiée / Quand le client l'annule / ??? la commande passe au statut annulée ». Quel mot-clé Gherkin remplace ??? ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Étant donné"
+              },
+              {
+                "key": "B",
+                "label": "Quand"
+              },
+              {
+                "key": "C",
+                "label": "Alors"
+              },
+              {
+                "key": "D",
+                "label": "Contexte"
+              }
+            ],
+            "answer": "C",
+            "explanation_correct": "Le résultat attendu s'exprime avec « Alors » (Then).",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "ba-01-1-q3",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "Critères d'acceptation",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "« Le système doit être rapide » est un critère d'acceptation testable.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "faux",
+            "explanation_correct": "Il faut un seuil mesurable."
+          },
+          {
+            "slug": "ba-01-1-q4",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "INVEST",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Que signifie le « S » de INVEST ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Simple"
+              },
+              {
+                "key": "B",
+                "label": "Small (petite)"
+              },
+              {
+                "key": "C",
+                "label": "Spécifique"
+              },
+              {
+                "key": "D",
+                "label": "Sécurisée"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Independent, Negotiable, Valuable, Estimable, Small, Testable.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "ba-01-1-q5",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "BPMN",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "Dans un diagramme BPMN, un couloir (lane) représente un acteur ou un rôle.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Les couloirs répartissent les activités par responsable."
+          }
+        ]
+      }
+    }
+  ]
+}

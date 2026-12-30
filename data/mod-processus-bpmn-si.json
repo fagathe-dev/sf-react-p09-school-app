@@ -1,0 +1,2105 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "business-analyst",
+    "chef-de-projet"
+  ],
+  "module_slug": "mod-processus-bpmn-si",
+  "module_code": "Module BA2 / PM7",
+  "module_title": "Processus métier (BPMN 2.0, UML) & Culture technique SI",
+  "statut": "obligatoire",
+  "pole": "Business Analysis & Architecture SI",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 12 magasins physiques + site web + app mobile, Portail React, API Symfony, base PostgreSQL, ERP interne, CRM Salesforce et PSP Stripe)",
+    "project_context": "Cartographie et refonte du processus de traitement des commandes et réclamations B2B (As-Is manuel vers To-Be automatisé) et cadrage des échanges inter-applicatifs (APIs REST, webhooks, authentification JWT/SSO).",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Sponsor de la transformation)",
+      "Karim Benali (Responsable Relation Client & SAV — Pilote du processus métier)",
+      "Sophie Laurent (Directrice Administrative et Financière — Facturation & avoirs)",
+      "Thomas Girard (Lead Tech / Architecte SI — APIs, sécurité et environnements)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-processus-bpmn-si-c01",
+      "code": "Chapitre 1",
+      "title": "Cartographie des processus As-Is / To-Be, SIPOC et chasse aux goulots d'étranglement",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "BABOK Guide v3 (Business Process Analysis), Théorie des Contraintes (Eliyahu M. Goldratt — The Goal), Lean Management (8 gaspillages / Muda).",
+      "introduction": {
+        "position_dans_module": "Module Processus & Culture SI / Chapitre 1 — Automatiser un processus cassé ne fait que produire des erreurs plus vite. Avant de dessiner un diagramme BPMN détaillé ou de coder un écran, le BA et le Chef de Projet observent l'existant (As-Is), mesurent les attentes et éliminent les gaspillages.",
+        "objectives": [
+          "Cadrer rapidement les frontières d'un processus à l'aide d'un diagramme SIPOC.",
+          "Conduire une analyse As-Is (existant réel) pour concevoir un processus cible To-Be optimisé.",
+          "Identifier les 8 gaspillages Lean (Muda / DOWNTIME) et repérer un goulot d'étranglement (Théorie des Contraintes).",
+          "Calculer l'efficacité de cycle d'un processus (PCE) et chiffrer le gain annuel d'une automatisation."
+        ],
+        "prerequisites": [
+          "Module 1 : Cadrage métier, méthode des 5 Pourquoi et Business Case (ROI)."
+        ],
+        "utilite_pratique_et_metier": "Dans de nombreuses organisations, un dossier met 2 jours à être traité alors que le travail actif cumulé ne dure que 30 à 45 minutes. Mesurer précisément les ruptures de charge et les attentes permet de justifier immédiatement un projet de digitalisation en COPIL.",
+        "plan": [
+          "1. Cadrer les frontières d'un processus avec SIPOC",
+          "2. Cartographie As-Is vs To-Be et les 8 gaspillages Lean (DOWNTIME)",
+          "3. Goulots d'étranglement (Théorie des Contraintes) et efficacité de cycle"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "diagramme-sipoc",
+          "term": "Diagramme SIPOC",
+          "en": "SIPOC Diagram",
+          "simple_definition": "Tableau de cadrage d'une seule page qui fixe où commence et où s'arrête un processus, qui l'alimente, ce qu'il transforme et qui reçoit le résultat.",
+          "technical_definition": "Outil macro issu du Lean Six Sigma recensant 5 colonnes : **S**uppliers (fournisseurs internes/externes), **I**nputs (entrées/données déclenchantes), **P**rocess (5 à 7 grandes étapes de haut niveau), **O**utputs (livrables produits) et **C**ustomers (clients/destinataires des livrables). On le remplit souvent en commençant par le `P`, puis `C` et `O`, enfin `I` et `S` (*COPIS*).",
+          "example": "Pour « Traiter une réclamation B2B » chez NovaShop : **S** = Client B2B, Transporteur | **I** = Demande + photo + n° commande | **P** = Réceptionner → Vérifier → Décider → Émettre avoir → Clôturer | **O** = Avoir PDF + e-mail | **C** = Client B2B, Comptabilité.",
+          "confusion_a_eviter": "Mettre 25 sous-étapes et des « si/sinon » dans un SIPOC : il doit rester volontairement macro (5 à 7 étapes max) ; les branchements détaillés vont dans BPMN 2.0."
+        },
+        {
+          "slug": "cartographie-as-is-to-be",
+          "term": "Cartographie As-Is vs To-Be",
+          "en": "As-Is vs To-Be Process Mapping",
+          "simple_definition": "Comparer le fonctionnement **réel actuel** (*As-Is*) avec le fonctionnement **cible amélioré** (*To-Be*) afin de lister exactement les changements organisationnels et informatiques à mener (*Gap Analysis*).",
+          "technical_definition": "Démarche en trois temps : (1) modéliser l'**As-Is** *tel qu'il est réellement exécuté sur le terrain* (incluant doubles saisies, e-mails et exceptions), (2) diagnostiquer les irritants, délais et risques, (3) concevoir le **To-Be** simplifié, puis réaliser l'**analyse d'écarts (*Gap Analysis*)** qui alimentera le backlog et le plan de conduite du changement.",
+          "example": "En As-Is, la conseillère SAV saisit le numéro de facture dans 3 outils différents et attend une validation par e-mail (820 min de délai). En To-Be, le formulaire pré-remplit les données via API et automatise l'accord sous 100 € (110 min).",
+          "confusion_a_eviter": "Dessiner un *As-Is* « théorique » recopié depuis une vieille procédure que personne n'applique, ou passer au *To-Be* en se contentant de digitaliser à l'identique des étapes inutiles."
+        },
+        {
+          "slug": "goulot-etranglement-toc",
+          "term": "Goulot d'étranglement & Théorie des Contraintes (TOC)",
+          "en": "Bottleneck & Theory of Constraints (TOC)",
+          "simple_definition": "L'étape la plus lente (ou de plus faible capacité) d'une chaîne : c'est elle seule qui fixe la vitesse maximale de tout le processus.",
+          "technical_definition": "Formulée par Eliyahu M. Goldratt (*The Goal*, 1984) : le débit global d'un système séquentiel est égal au `MIN()` des capacités de ses étapes. Les 5 étapes d'amélioration continue : (1) **Identifier** la contrainte, (2) **Exploiter** sa capacité existante (éviter les pertes), (3) **Subordonner** tout le reste à son rythme, (4) **Élever** sa capacité (investir/automatiser), (5) **Recommencer** (le goulot s'est souvent déplacé ailleurs).",
+          "example": "Si une chaîne de validation traite `60 → 20 → 45 → 50` dossiers/jour, le débit global vaut **20 dossiers/jour**. Accélérer l'étape 1 de 60 à 100 ne fait pas sortir un seul dossier de plus — cela ne fait qu'empiler une file devant l'étape 2 !",
+          "confusion_a_eviter": "Investir du budget informatique pour optimiser une étape *non goulot* : c'est une illusion de gain sans impact sur le délai client final."
+        },
+        {
+          "slug": "gaspillages-lean-muda",
+          "term": "Les 8 gaspillages Lean (Muda / DOWNTIME)",
+          "en": "8 Wastes of Lean (DOWNTIME)",
+          "simple_definition": "Toute activité qui consomme du temps ou de l'argent sans apporter de valeur pour laquelle le client est prêt à payer (ex. attentes, doubles saisies, reprises d'erreurs).",
+          "technical_definition": "Typologie issue du *Toyota Production System* mémorisée par **DOWNTIME** : **D**efects (erreurs/reprises), **O**verproduction (rapports produits mais jamais lus), **W**aiting (attentes de validation/batch), **N**on-utilized talent (tâches manuelles confiées à des experts), **T**ransport (transferts inutiles de fichiers/pièces), **I**nventory (stocks de tickets non traités), **M**otion (allers-retours entre 6 onglets/écrans) et **E**xtra-processing (doubles saisies, sur-contrôles redondants).",
+          "example": "Ressaisir à la main les lignes d'un PDF reçu par e-mail dans l'ERP cumule *Extra-processing* (double saisie) et risque de *Defects* (faute de frappe).",
+          "confusion_a_eviter": "Distinguer les activités **VA** (valeur ajoutée client), **NVA nécessaires** (obligations légales/RGPD, à simplifier sans supprimer) et **NVA pures** (à éliminer)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-processus-bpmn-si-c01",
+        "title": "Quiz de validation — SIPOC, As-Is/To-Be & Goulots",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bp-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Capacité globale (Théorie des Contraintes)",
+            "prompt": "Un processus séquentiel de validation de comptes B2B comporte 4 étapes dont les capacités quotidiennes sont : Étape 1 (saisie) = **60**, Étape 2 (vérification solvabilité DAF) = **20**, Étape 3 (création ERP) = **45**, Étape 4 (activation portail) = **50** dossiers/jour. On automatise l'Étape 1 pour la passer à 120 dossiers/jour. Combien de dossiers complets sortent au maximum chaque jour ?",
+            "formula_config": {
+              "formula": "min(120, 20, 45, 50)",
+              "variables": {},
+              "unit": "dossiers/jour",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 20,
+            "explanation_correct": "Le débit global reste plafonné par le goulot non traité (Étape 2 = **20 dossiers/jour**). Automatiser l'Étape 1 avant l'Étape 2 ne fait que grossir la file d'attente devant la DAF."
+          },
+          {
+            "slug": "q-bp-c01-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Efficacité de cycle d'un processus (PCE)",
+            "prompt": "Dans le processus As-Is de réclamation NovaShop, les temps actifs cumulés (valeur ajoutée) sont de `5 + 15 + 10 + 10 = 40 minutes`, tandis que le temps total écoulé (incluant les attentes d'e-mails et validations) est de `820 minutes`. Calculez l'efficacité de cycle du processus `PCE = Temps VA / Temps total × 100` (en %, arrondie à 0,1 % près).",
+            "formula_config": {
+              "formula": "va / total * 100",
+              "variables": {
+                "va": 40,
+                "total": 820
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 4.9,
+            "explanation_correct": "40 / 820 × 100 ≈ **4,9 %**. Plus de 95 % du temps perçu par le client est de l'attente pure entre services."
+          },
+          {
+            "slug": "q-bp-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Chiffrage d'un gain d'automatisation (Business Case)",
+            "prompt": "Supprimer une double saisie dans l'ERP fait gagner **10 minutes** par dossier sur **500 dossiers par mois** (12 mois/an). Au coût horaire chargé de **40 €/heure**, quelle est l'économie annuelle théorique (en euros) ?",
+            "formula_config": {
+              "formula": "(dossiers_mois * 12 * min_gagnees / 60) * cout_h",
+              "variables": {
+                "dossiers_mois": 500,
+                "min_gagnees": 10,
+                "cout_h": 40
+              },
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 40000,
+            "explanation_correct": "500 × 12 × 10 = 60 000 min = 1 000 heures/an. 1 000 h × 40 €/h = **40 000 €/an**."
+          },
+          {
+            "slug": "q-bp-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Acronyme SIPOC",
+            "prompt": "Que signifie l'acronyme **SIPOC** utilisé pour cadrer un processus avant de le modéliser en détail ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Suppliers, Inputs, Process, Outputs, Customers"
+              },
+              {
+                "key": "B",
+                "label": "System, Interface, Protocol, Object, Code"
+              },
+              {
+                "key": "C",
+                "label": "Scope, Impact, Priority, Owner, Cost"
+              },
+              {
+                "key": "D",
+                "label": "Sprint, Increment, Product, Order, Cycle"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Fournisseurs → Entrées → Processus (5 à 7 étapes) → Sorties → Clients.",
+            "distractor_explanations": {
+              "B": "Acronyme inventé.",
+              "C": "Acronyme inventé.",
+              "D": "Mélange de termes Scrum."
+            }
+          },
+          {
+            "slug": "q-bp-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principe Lean avant automatisation",
+            "prompt": "Un service vous demande d'automatiser par robot (RPA) une validation papier/e-mail comportant 4 signatures redondantes dont 2 ne sont jamais lues. Quel est le bon réflexe Business Analyst ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Simplifier et éliminer d'abord les étapes sans valeur ajoutée dans le processus To-Be, puis automatiser ce qui reste nécessaire"
+              },
+              {
+                "key": "B",
+                "label": "Automatiser immédiatement les 4 signatures à l'identique pour ne froisser personne"
+              },
+              {
+                "key": "C",
+                "label": "Ajouter une 5e signature de sécurité"
+              },
+              {
+                "key": "D",
+                "label": "Passer directement au codage sans cartographier l'As-Is"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Comme l'exprime la maxime célèbre de Bill Gates, automatiser une opération inefficace ne fait qu'amplifier son inefficacité (et ajoute un coût de maintenance informatique inutile).",
+            "distractor_explanations": {
+              "B": "Fige des gaspillages dans le code.",
+              "C": "Aggrave le gaspillage *Waiting* et *Extra-processing*.",
+              "D": "Risque de reproduire des angles morts."
+            }
+          },
+          {
+            "slug": "q-bp-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "8 gaspillages Lean (DOWNTIME)",
+            "prompt": "Un analyste passe chaque lundi matin 3 heures à produire un rapport Excel de 15 onglets qui n'est ouvert par aucun destinataire depuis 8 mois. De quel gaspillage Lean s'agit-il principalement ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Surproduction (*Overproduction*)"
+              },
+              {
+                "key": "B",
+                "label": "Transport physique"
+              },
+              {
+                "key": "C",
+                "label": "Goulot d'index SQL"
+              },
+              {
+                "key": "D",
+                "label": "Obligation légale NVA nécessaire"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Produire un livrable, une fonctionnalité ou un rapport dont personne n'a besoin ou plus tôt que nécessaire est la définition exacte de la **surproduction**.",
+            "distractor_explanations": {
+              "B": "Le problème est l'inutilité du rapport, pas son déplacement.",
+              "C": "Sans rapport.",
+              "D": "Un rapport jamais lu n'a pas de valeur légale (sauf archive obligatoire identifiée)."
+            }
+          },
+          {
+            "slug": "q-bp-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Règle du SIPOC (niveau de détail)",
+            "prompt": "Vrai ou Faux : Un diagramme SIPOC doit volontairement rester limité à environ 5 à 7 grandes étapes de haut niveau, sans détailler toutes les exceptions ni les boucles d'erreur.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Le SIPOC sert à aligner rapidement les parties prenantes sur les *frontières* du périmètre (début/fin, entrées/sorties). Le détail logique vient ensuite dans BPMN 2.0.",
+            "distractor_explanations": {
+              "faux": "Un SIPOC surchargé perd sa lisibilité en atelier de cadrage."
+            }
+          },
+          {
+            "slug": "q-bp-c01-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "VA vs NVA nécessaire vs NVA pure",
+            "prompt": "Comment classer le contrôle obligatoire d'existence d'un numéro de TVA intracommunautaire avant d'émettre une facture B2B exonérée vers l'Allemagne ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Non-Valeur Ajoutée nécessaire (NVAN — obligation légale : à automatiser/simplifier, mais jamais à supprimer)"
+              },
+              {
+                "key": "B",
+                "label": "Gaspillage pur à supprimer immédiatement"
+              },
+              {
+                "key": "C",
+                "label": "Surproduction marketing"
+              },
+              {
+                "key": "D",
+                "label": "Bug applicatif"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le client n'achète pas un « contrôle de TVA », mais la loi l'impose : on la conserve en réduisant son coût (ex. vérification automatique via l'API européenne VIES).",
+            "distractor_explanations": {
+              "B": "Supprimer ce contrôle expose l'entreprise à un redressement fiscal.",
+              "C": "Sans rapport.",
+              "D": "C'est une exigence réglementaire."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Cadrer les frontières avec le SIPOC",
+            "level": "Fondamentaux — Cadrage processus",
+            "explanation": "Avant d'interviewer 10 personnes et de vous noyer dans les exceptions, cadrez le périmètre sur une seule page avec un **{{terme:diagramme-sipoc|SIPOC}}**. Un processus est une suite d'activités reproductibles qui transforme des *entrées* en *sorties* créatrices de valeur pour un *client* (interne ou externe).\n\nAstuce d'animation en atelier : commencez par poser l'événement **déclencheur** (ex. *réception d'une réclamation*) et l'événement de **clôture** (ex. *avoir envoyé et comptabilisé*), listez **5 à 7 verbes d'action** dans `Process`, puis complétez `Outputs / Customers` et `Inputs / Suppliers`.",
+            "table": {
+              "title": "Exemple SIPOC — Traitement d'une réclamation B2B NovaShop",
+              "headers": [
+                "Suppliers",
+                "Inputs",
+                "Process (5 étapes)",
+                "Outputs",
+                "Customers"
+              ],
+              "rows": [
+                [
+                  "Client B2B",
+                  "Mail / formulaire litige + photos",
+                  "1. Enregistrer le dossier",
+                  "Ticket qualifié",
+                  "Client B2B"
+                ],
+                [
+                  "ERP / WMS",
+                  "Preuve livraison + facture",
+                  "2. Vérifier éligibilité",
+                  "Dossier instruit",
+                  "Service SAV"
+                ],
+                [
+                  "Direction DAF",
+                  "Barème seuils d'avoir",
+                  "3. Approuver la décision",
+                  "Accord / refus motivé",
+                  "Comptabilité"
+                ],
+                [
+                  "—",
+                  "—",
+                  "4. Émettre l'avoir PDF",
+                  "Avoir comptabilisé",
+                  "—"
+                ],
+                [
+                  "—",
+                  "—",
+                  "5. Notifier et clôturer",
+                  "E-mail + enquête CSAT",
+                  "—"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Cartographie As-Is vs To-Be et les 8 gaspillages Lean",
+            "level": "Diagnostic — Transformation",
+            "explanation": "L'objectif de l'**{{terme:cartographie-as-is-to-be|analyse As-Is → To-Be}}** est de photographier la *vérité du terrain* (en incluant les doubles saisies, appels de relance, ruptures de charge entre services et fichiers Excel parallèles), puis de chasser les **{{terme:gaspillages-lean-muda|8 gaspillages Lean (DOWNTIME)}}**.\n\n**Trier chaque étape en 3 couleurs (post-its) :**\n- **Vert — Valeur Ajoutée (VA) :** transforme réellement le produit/dossier aux yeux du client, fait juste du premier coup.\n- **Jaune — NVA nécessaire (NVAN) :** imposé par la loi, la sécurité ou le RGPD (à simplifier/automatiser via API, jamais à supprimer).\n- **Rouge — NVA pure (Muda) :** attentes, doubles saisies, validations redondantes, corrections d'erreurs → **cible d'élimination prioritaire**.",
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Goulots d'étranglement et efficacité de cycle (PCE)",
+            "level": "Quantitatif — Priorisation",
+            "explanation": "La **{{terme:goulot-etranglement-toc|Théorie des Contraintes (TOC)}}** d'Eliyahu Goldratt prouve qu'un processus n'est jamais plus rapide que son maillon le plus lent (`Débit = MIN(capacités)`). Pour mesurer l'ampleur des attentes, on calcule l'**efficacité de cycle du processus** :\n`PCE (%) = Temps actif à valeur ajoutée / Temps total de traversée (Lead Time) × 100`.\n\n*Repère :* sur un processus administratif ou SAV non optimisé, le PCE se situe souvent entre **2 % et 10 %**. S'attaquer aux files d'attente et aux ruptures de charge rapporte typiquement bien plus que de demander aux agents de taper plus vite.",
+            "case_study": {
+              "title": "Diagnostic chiffré — Réclamation B2B NovaShop (As-Is vs To-Be)",
+              "enonce": "En As-Is : Enregistrement 5 min → *attente 120 min* → Vérification ERP 15 min → *attente accord mail DAF 480 min* → Émission avoir 10 min → *attente envoi lot soir 180 min* → Notification 10 min.\nEn To-Be : Formulaire portail auto + accord automatique < 100 € + génération PDF immédiate ramènent le temps total de 820 min à **110 min** (dont 20 min actives). Calculez le PCE As-Is, le PCE To-Be et le % de réduction du délai client.",
+              "correction_detaillee": "- **As-Is :** Temps actif = `40 min`, Temps total = `820 min` (~13,7 h) → **PCE = 40 / 820 = 4,9 %**.\n- **To-Be :** Temps actif = `20 min`, Temps total = `110 min` (~1,8 h) → **PCE = 20 / 110 = 18,2 %** (×3,7 d'efficacité !).\n- **Gain délai client :** `(820 − 110) / 820 × 100 =` **−86,6 %**."
+            },
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c02",
+              "mod-processus-bpmn-si-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:SIPOC}} (*Suppliers, Inputs, Process, Outputs, Customers*) cadre les frontières d'un processus en {{secret:5 à 7 étapes}} macro.",
+          "L'{{secret:As-Is}} décrit le fonctionnement *réel* du terrain (pas la procédure théorique) ; l'écart avec le {{secret:To-Be}} forme la *Gap Analysis*.",
+          "Trier chaque étape en {{secret:VA (valeur ajoutée)}}, {{secret:NVAN (obligation légale à simplifier)}} et {{secret:NVA pure (8 gaspillages DOWNTIME à éliminer)}}.",
+          "Selon la {{secret:Théorie des Contraintes}}, le débit global d'une chaîne vaut le {{secret:`MIN()` des capacités}} : optimiser une étape non goulot est vain.",
+          "Efficacité de cycle : {{secret:`PCE = Temps VA / Temps total × 100`}} (souvent < 10 % avant refonte)."
+        ],
+        "rules_to_remember": [
+          "Toujours {{secret:simplifier un processus}} *avant* de l'automatiser.",
+          "Chiffrer les temps d'{{secret:attente}} (ruptures de charge entre services) plutôt que les seuls temps de saisie."
+        ],
+        "method_steps": [
+          "1. Aligner les frontières avec un SIPOC.",
+          "2. Observer le terrain, cartographier l'As-Is et mesurer temps actifs / temps d'attente / PCE.",
+          "3. Éliminer les gaspillages, lever le goulot et dessiner le To-Be."
+        ],
+        "summary_table": {
+          "headers": [
+            "Outil",
+            "Granularité",
+            "Question répondue"
+          ],
+          "rows": [
+            [
+              "SIPOC",
+              "{{secret:Macro (5–7 étapes)}}",
+              "Où commence/finit le processus et avec qui ?"
+            ],
+            [
+              "As-Is + DOWNTIME",
+              "{{secret:Détaillée}}",
+              "Où perd-on du temps, des données ou de la qualité ?"
+            ],
+            [
+              "TOC (Goulot)",
+              "{{secret:Capacitaire}}",
+              "Quelle étape unique limite le débit global ?"
+            ],
+            [
+              "To-Be + Gap Analysis",
+              "{{secret:Cible}}",
+              "Quels écrans, APIs et changements humains déployer ?"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Processus prescrit (manuel qualité) ≠ processus réel (As-Is observé sur le terrain).",
+          "Digitaliser un processus (copier l'As-Is en ligne) ≠ optimiser un processus (repenser le To-Be)."
+        ],
+        "professional_expectations": "Mener un diagnostic processus factuel et chiffré (goulot, PCE, économies annuelles) avant de spécifier une solution technique."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — SIPOC, Lean & Goulots",
+        "usage_note": "Repères pour ateliers d'audit de processus.",
+        "formulas_or_rules": [
+          "Débit séquentiel = MIN(capacité étape 1, capacité étape 2, ...)",
+          "PCE (%) = (Temps actif VA / Lead Time total) × 100",
+          "Économie annuelle = (Volume annuel × Minutes gagnées / 60) × Coût horaire chargé"
+        ],
+        "procedures_checklists": [
+          "8 gaspillages DOWNTIME : Defects | Overproduction | Waiting | Non-utilized talent | Transport | Inventory | Motion | Extra-processing."
+        ],
+        "thresholds_deadlines": [
+          "Garder le SIPOC strictement entre 5 et 7 étapes macro sur une page."
+        ],
+        "decision_table": {
+          "headers": [
+            "Qualification d'une étape",
+            "Action en To-Be"
+          ],
+          "rows": [
+            [
+              "Valeur ajoutée (VA)",
+              "Sécuriser et accélérer (si goulot)"
+            ],
+            [
+              "NVA nécessaire (légal / RGPD)",
+              "Automatiser / alléger sans supprimer"
+            ],
+            [
+              "NVA pure (double saisie, attente)",
+              "Éliminer"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bp-c01-guided",
+          "title": "Exercice guidé — Identifier le goulot après une 1re amélioration",
+          "enonce": "Chaîne : `A = 50`, `B = 25`, `C = 35`, `D = 60` dossiers/jour. (1) Quel est le débit actuel ? (2) Si vous doublez `B` (`25 → 50`), quel devient le **nouveau** débit global et où s'est déplacé le goulot ?",
+          "hints": [
+            "Indice 1 : Recalculez `MIN(50, 50, 35, 60)` — c'est l'étape 5 de la Théorie des Contraintes !"
+          ],
+          "expected_method": "`MIN()` avant → `MIN()` après.",
+          "detailed_correction": "(1) Goulot initial = **`B` (25 dossiers/jour)**. (2) Après doublement de `B`, `MIN(50, 50, 35, 60) =` **35 dossiers/jour** (+40 %, pas +100 % !) : le goulot s'est déplacé sur **`C`**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bp-c01-auto",
+          "title": "Exercice autonome — Associer 4 irritants à DOWNTIME",
+          "enonce": "Associez chaque irritant à un gaspillage DOWNTIME : (1) 45 tickets bloqués en attente de validation manager ; (2) recopier un RIB reçu par PDF dans l'ERP puis dans la banque ; (3) 8 % de commandes réexpédiées pour erreur de picking ; (4) un Data Engineer senior qui exporte manuellement des CSV chaque matin.",
+          "detailed_correction": "(1) *Inventory* (stock) + *Waiting* (attente). (2) *Extra-processing* (double saisie). (3) *Defects* (erreurs/reprises). (4) *Non-utilized talent* (compétences sous-employées)."
+        },
+        "off_app_tp": {
+          "slug": "tp-bp-c01-sipoc-diagnostic",
+          "title": "TP Hors-Appli — Produire le SIPOC et le diagnostic PCE d'un onboarding client B2B",
+          "tools_required": [
+            "Excel / Notion / Draw.io"
+          ],
+          "dataset_filename": "interview_onboarding_b2b_novashop.txt",
+          "business_brief": "Un nouveau client B2B met en moyenne 4 jours ouvrés à obtenir son accès portail (pour 35 min de travail actif réparti entre Commercial, DAF et IT). Produisez le SIPOC, identifiez 4 gaspillages et chiffrez le PCE actuel.",
+          "deliverables": [
+            "1. Un SIPOC 5 colonnes (6 étapes max).",
+            "2. Un tableau VA / NVAN / NVA pure + calcul du PCE."
+          ],
+          "audit_checklist": [
+            "Temps convertis dans la même unité (minutes ou heures ouvrées) avant division."
+          ],
+          "solution_code": "Base 4 j ouvrés × 7 h × 60 min = 1 680 min.\nPCE As-Is = 35 / 1 680 × 100 = 2,1 %.\nLeviers To-Be : vérification SIRET automatique (API INSEE) + création compte portail déclenchée par webhook CRM.",
+          "storytelling_restitution": "Afficher un PCE de 2,1 % convainc immédiatement la direction que le délai d'onboarding n'est pas un problème d'effectif, mais un problème de transferts manuels entre 3 services."
+        }
+      }
+    },
+    {
+      "slug": "mod-processus-bpmn-si-c02",
+      "code": "Chapitre 2",
+      "title": "Modélisation des processus avec la notation BPMN 2.0 (événements, tâches, passerelles, pools & lanes)",
+      "order": 2,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-11",
+      "source_reference": "Norme internationale OMG BPMN 2.0.2 (ISO/IEC 19510), BPMN Method and Style (Bruce Silver), guide Camunda BPMN 2.0.",
+      "introduction": {
+        "position_dans_module": "Module Processus & Culture SI / Chapitre 2 — Maîtriser le langage graphique universel (norme ISO/IEC 19510) qui permet à un directeur métier, un BA et un développeur de lire exactement le même processus sans ambiguïté.",
+        "objectives": [
+          "Reconnaître et utiliser correctement les 4 familles de symboles BPMN 2.0 : événements, activités, passerelles (gateways) et flux.",
+          "Choisir la bonne passerelle : exclusive (XOR), parallèle (AND) et inclusive (OR), et éviter les blocages (*deadlocks*).",
+          "Structurer les responsabilités avec des *Pools* (organisations/systèmes) et des *Lanes* (rôles/services internes).",
+          "Appliquer strictement la règle entre flux de séquence (ligne pleine, intra-pool) et flux de message (pointillés, inter-pools)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : SIPOC et cartographie As-Is / To-Be."
+        ],
+        "utilite_pratique_et_metier": "BPMN 2.0 compte plus d'une centaine de symboles, mais une vingtaine suffit généralement à couvrir 90 % des besoins en entreprise. L'essentiel est de respecter la sémantique exacte des passerelles et des pools pour éviter des diagrammes trompeurs.",
+        "plan": [
+          "1. Événements (début, intermédiaire, fin) et types de tâches",
+          "2. Passerelles (XOR, AND, OR) : divergence, convergence et piège du deadlock",
+          "3. Pools, Lanes et distinction flux de séquence vs flux de message"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "bpmn-evenements-debut-fin",
+          "term": "Événements BPMN (début, intermédiaire, fin)",
+          "en": "BPMN Events (Start, Intermediate, End)",
+          "simple_definition": "Des cercles qui marquent *quelque chose qui arrive* : bord fin = début, double bord = en cours de route (ex. minuteur 48 h, réception mail), bord épais = fin.",
+          "technical_definition": "Trois épaisseurs normatives : **Début** (cercle trait fin — déclenche une instance), **Intermédiaire** (cercle double trait — en attente/réception *catching* avec icône vide, ou envoi *throwing* avec icône pleine ; ex. minuteur, message, erreur, bordure interruptive ou non) et **Fin** (cercle trait épais — termine un chemin ou l'instance). Un processus doit avoir au moins 1 début et 1 fin (souvent plusieurs fins nommées : *Commande livrée*, *Commande annulée*).",
+          "example": "Début « Enveloppe vide » (message reçu : commande soumise) → Événement minuteur de bordure `48 h` sur la tâche « Approuver la commande » (relance automatique si le manager n'a pas répondu) → Fin « Commande confirmée ».",
+          "confusion_a_eviter": "Utiliser des rectangles pour des événements (« Commande reçue ») ou oublier de nommer les différents événements de fin."
+        },
+        {
+          "slug": "bpmn-passerelles-gateways",
+          "term": "Passerelles BPMN (XOR, AND, OR)",
+          "en": "BPMN Gateways (Exclusive, Parallel, Inclusive)",
+          "simple_definition": "Des losanges qui ouvrent ou referment des chemins : **`X` (XOR)** = un seul choix possible ; **`+` (AND)** = tous les chemins en même temps ; **`O` (OR)** = un, plusieurs ou tous les chemins selon conditions.",
+          "technical_definition": "**Exclusive (XOR, `×` ou losange vide) :** à l'ouverture, exactement **1** branche suivie (poser une question + libeller chaque sortie, éventuellement une branche par défaut `/`) ; à la fermeture, laisse passer dès qu'*une* branche arrive. **Parallèle (AND, `+`) :** à l'ouverture, lance **toutes** les branches simultanément (pas de condition) ; à la fermeture, **attend (synchronise)** que *toutes* les branches entrantes soient arrivées. **Inclusive (OR, `○`) :** active 1 à N branches vraies et synchronise uniquement celles activées.",
+          "example": "Montant > 2 000 € ? → **XOR** (`Oui` → approbation manager / `Non` → confirmation directe). Une fois confirmée → **AND** lance simultanément « Préparer le colis » **et** « Émettre la facture ».",
+          "confusion_a_eviter": "Ouvrir avec un **XOR (`×`)** (1 seul jeton envoyé) et refermer avec un **AND (`+`)** (qui attend 2 jetons) crée un **interblocage (*deadlock*)** : le processus reste bloqué à l'infini !"
+        },
+        {
+          "slug": "bpmn-pools-et-lanes",
+          "term": "Pools (bassins) et Lanes (couloirs)",
+          "en": "BPMN Pools & Lanes",
+          "simple_definition": "Un *Pool* représente une organisation ou un participant indépendant (ex. NovaShop, Client, Stripe) ; les *Lanes* découpent l'intérieur d'un Pool en services ou rôles (SAV, DAF, Entrepôt).",
+          "technical_definition": "Un **Pool** encapsule un processus complet et autonome (un *black-box pool* replié représente un acteur externe dont on ne détaille pas la cuisine interne, ex. le prestataire bancaire). Les **Lanes** (couloirs de nage / *swimlanes*) partitionnent les activités *à l'intérieur* d'un même Pool pour visualiser la responsabilité (« qui fait quoi ») et les ruptures de charge.",
+          "example": "Pool `NovaShop` divisé en 3 Lanes (`Portail/API`, `Manager`, `Entrepôt`), dialoguant avec le Pool fermé `Client B2B` et le Pool fermé `Stripe`.",
+          "confusion_a_eviter": "Mettre `SAV` et `Comptabilité` dans deux *Pools* séparés quand ils exécutent le même processus interne orchestré (préférer 2 *Lanes* dans le même Pool `NovaShop`)."
+        },
+        {
+          "slug": "bpmn-flux-sequence-vs-message",
+          "term": "Flux de séquence vs flux de message",
+          "en": "Sequence Flow vs Message Flow",
+          "simple_definition": "La flèche pleine (séquence) relie les étapes **à l'intérieur** d'un même Pool ; la flèche en pointillés (message) sert exclusivement à communiquer **entre deux Pools** différents.",
+          "technical_definition": "Règle syntaxique stricte de la norme OMG BPMN 2.0 : (1) un **flux de séquence** (ligne pleine, pointe pleine) peut traverser les frontières entre *Lanes*, mais **ne doit JAMAIS traverser la frontière d'un Pool** ; (2) un **flux de message** (ligne pointillée, cercle vide au départ, pointe vide à l'arrivée) **ne s'utilise JAMAIS entre deux tâches d'un même Pool**, uniquement entre deux Pools.",
+          "example": "De la Lane `SAV` à la Lane `DAF` (même Pool `NovaShop`) → **flèche pleine** (séquence). De la tâche `Envoyer facture` (Pool `NovaShop`) vers le Pool `Client B2B` → **flèche pointillée** (message).",
+          "confusion_a_eviter": "Tirer une flèche pleine directement depuis un client externe jusqu'à une tâche interne de l'ERP : c'est l'erreur syntaxique BPMN la plus fréquente."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-processus-bpmn-si-c02",
+        "title": "Quiz d'audit — Notation BPMN 2.0",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bp-c02-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège du deadlock (XOR → AND)",
+            "prompt": "Un analyste ouvre un branchement conditionnel avec une passerelle **exclusive XOR (`×`)** (qui envoie le flux sur *une seule* des deux branches), puis referme ces deux branches avec une passerelle **parallèle AND (`+`)**. Que se passe-t-il à l'exécution ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **interblocage (*deadlock*)** : la passerelle `AND` attend indéfiniment l'arrivée de la seconde branche qui n'a jamais été déclenchée"
+              },
+              {
+                "key": "B",
+                "label": "La tâche suivante s'exécute deux fois"
+              },
+              {
+                "key": "C",
+                "label": "Le processus continue normalement sans problème"
+              },
+              {
+                "key": "D",
+                "label": "Les deux branches s'exécutent finalement en parallèle"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un `XOR` ouvrant se referme toujours avec un **`XOR` fermant** (pour garder la symétrie).",
+            "distractor_explanations": {
+              "B": "C'est le bug *inverse* (`AND` ouvrant refermé par un `XOR` fermant) qui duplique le jeton et exécute la suite deux fois !",
+              "C": "Faux : un `AND` convergent est strictement synchronisant.",
+              "D": "Une passerelle fermante ne modifie pas le routage en amont."
+            }
+          },
+          {
+            "slug": "q-bp-c02-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Piège inverse (AND → XOR)",
+            "prompt": "À l'inverse, si l'on ouvre avec une passerelle **parallèle AND (`+`)** (« Préparer colis » ET « Émettre facture ») et qu'on referme avec une passerelle **exclusive XOR (`×`)** avant « Envoyer mail de confirmation », que se passe-t-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le mail de confirmation est envoyé **deux fois** (une fois à la fin du colis, une seconde fois à la fin de la facture — manque de synchronisation)"
+              },
+              {
+                "key": "B",
+                "label": "Un interblocage (*deadlock*)"
+              },
+              {
+                "key": "C",
+                "label": "Aucun mail n'est envoyé"
+              },
+              {
+                "key": "D",
+                "label": "La facture est annulée"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La passerelle `XOR` fermante n'attend pas l'autre branche : elle laisse passer chaque jeton dès qu'il arrive. Il faut refermer avec un **`AND` (`+`)** pour synchroniser.",
+            "distractor_explanations": {
+              "B": "Le deadlock arrive dans le cas `XOR → AND`.",
+              "C": "Au contraire, deux jetons traversent la sortie.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-bp-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Flux de séquence vs flux de message",
+            "prompt": "Quelle flèche BPMN 2.0 relie une tâche de la Lane `Entrepôt` (Pool `NovaShop`) à un acteur externe représenté par le Pool `Transporteur DHL` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **flux de message** (ligne pointillée)"
+              },
+              {
+                "key": "B",
+                "label": "Un flux de séquence (ligne pleine)"
+              },
+              {
+                "key": "C",
+                "label": "Une passerelle parallèle"
+              },
+              {
+                "key": "D",
+                "label": "Un losange vide"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un flux de séquence ne traverse jamais la frontière d'un Pool : entre deux Pools, on utilise exclusivement un flux de message (pointillés).",
+            "distractor_explanations": {
+              "B": "Le flux de séquence (ligne pleine) est réservé aux échanges *intra-pool* (y compris entre Lanes).",
+              "C": "Une passerelle est un nœud de routage, pas un lien.",
+              "D": "Un losange vide est une passerelle XOR."
+            }
+          },
+          {
+            "slug": "q-bp-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Épaisseur des cercles d'événements",
+            "prompt": "Comment distingue-t-on visuellement un événement de **début**, un événement **intermédiaire** et un événement de **fin** en BPMN 2.0 ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Trait fin = Début | Double trait = Intermédiaire | Trait épais = Fin"
+              },
+              {
+                "key": "B",
+                "label": "Triangle = Début | Carré = Intermédiaire | Cercle = Fin"
+              },
+              {
+                "key": "C",
+                "label": "Trait épais = Début | Pointillés = Intermédiaire | Trait fin = Fin"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement par la couleur (vert, orange, rouge)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La norme BPMN 2.0 est indépendante de la couleur (même si vert/orange/rouge sont souvent ajoutés pour le confort visuel) : c'est la bordure du cercle qui fait foi.",
+            "distractor_explanations": {
+              "B": "Tous les événements BPMN sont des cercles.",
+              "C": "Inversé.",
+              "D": "Un diagramme imprimé en noir et blanc doit rester 100 % lisible."
+            }
+          },
+          {
+            "slug": "q-bp-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Passerelle inclusive (OR)",
+            "prompt": "Après validation d'un litige, le système peut envoyer selon les préférences du client **un e-mail**, **un SMS**, **ou les deux à la fois**. Quelle passerelle modélise exactement ce cas ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Passerelle inclusive **OR (`○`)**"
+              },
+              {
+                "key": "B",
+                "label": "Passerelle exclusive **XOR (`×`)**"
+              },
+              {
+                "key": "C",
+                "label": "Passerelle parallèle **AND (`+`)**"
+              },
+              {
+                "key": "D",
+                "label": "Aucun losange n'est autorisé"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'inclusive `OR` active une, plusieurs ou toutes les branches dont la condition est vraie.",
+            "distractor_explanations": {
+              "B": "`XOR` interdit d'envoyer les deux simultanément.",
+              "C": "`AND` oblige à envoyer les deux systématiquement, sans condition.",
+              "D": "Les passerelles rendent la logique explicite."
+            }
+          },
+          {
+            "slug": "q-bp-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Flux de séquence entre deux Lanes",
+            "prompt": "Vrai ou Faux : Un flux de séquence (ligne pleine) a tout à fait le droit de traverser la ligne de séparation entre deux **Lanes** appartenant au **même Pool**.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Oui ! Chaque passage d'une Lane à une autre en ligne pleine met d'ailleurs visuellement en évidence une rupture de charge interne (ex. SAV → DAF).",
+            "distractor_explanations": {
+              "faux": "C'est uniquement la frontière entre deux *Pools* distincts qu'un flux de séquence ne peut pas franchir."
+            }
+          },
+          {
+            "slug": "q-bp-c02-007",
+            "order": 7,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Événement de bordure interruptif vs non interruptif",
+            "prompt": "Sur la tâche « Approuver la commande », vous collez un minuteur `24 h` destiné à envoyer un **e-mail de relance** tout en **laissant la tâche d'approbation ouverte** pour le manager. Quel type d'événement de bordure choisissez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Minuteur de bordure **non interruptif** (double cercle en **pointillés**)"
+              },
+              {
+                "key": "B",
+                "label": "Minuteur de bordure **interruptif** (double cercle en **trait plein**)"
+              },
+              {
+                "key": "C",
+                "label": "Événement de fin d'erreur"
+              },
+              {
+                "key": "D",
+                "label": "Flux de message entrant"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un événement en bordure **pointillé** lance la branche de relance en parallèle *sans annuler* la tâche en cours. En trait plein, il annulerait l'approbation au bout de 24 h (utile pour un délai d'expiration de 7 jours).",
+            "distractor_explanations": {
+              "B": "Le trait plein interrompt et ferme la tâche (ex. annulation automatique).",
+              "C": "Termine le flux au lieu de relancer.",
+              "D": "Ne modélise pas un délai écoulé."
+            }
+          },
+          {
+            "slug": "q-bp-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Nommage des activités BPMN",
+            "prompt": "Vrai ou Faux : Par convention de lisibilité (BPMN Method & Style), chaque tâche (rectangle à coins arrondis) se nomme avec un **verbe d'action à l'infinitif + complément d'objet** (ex. « Vérifier le stock »).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Verbe + objet pour les tâches (« Vérifier le stock »), nom + participe passé pour les événements (« Commande reçue », « Avoir émis ») et question pour les passerelles XOR (« Montant > 2 000 € ? »).",
+            "distractor_explanations": {
+              "faux": "Contrairement au WBS (noms de livrables), les tâches BPMN décrivent des *actions*."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Le kit essentiel des 20 % de BPMN qui couvrent 80 % des besoins",
+            "level": "Fondamentaux — ISO/IEC 19510",
+            "explanation": "Inutile de mémoriser les ~116 symboles de la spécification **OMG BPMN 2.0**. Un BA ou Chef de Projet efficace maîtrise 4 briques :\n- **{{terme:bpmn-evenements-debut-fin|Événements (cercles)}} :** *Début* (bord fin), *Intermédiaire* (double bord — horloge, enveloppe, éclair d'erreur), *Fin* (bord épais). En bordure d'une tâche : **trait plein = interruptif** (annule la tâche), **pointillés = non interruptif** (ex. relance à 24 h).\n- **Activités (rectangles aux coins arrondis) :** nommées *Verbe + Objet*. On distingue couramment les tâches **Utilisateur** (icône silhouette : écran humain), **Service** (engrenages : API/automatique), **Script** et les **Sous-processus** (petit `+` en bas pour replier un niveau de détail).\n- **Passerelles / Gateways (losanges)** (voir section 2).\n- **Objets de données & annotations :** icône feuille cornée (document/PDF), cylindre (BDD/ERP) reliés en association pointillée.",
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Passerelles (XOR, AND, OR) et prévention des deadlocks",
+            "level": "Essentiel — Logique de routage",
+            "explanation": "La bonne utilisation des **{{terme:bpmn-passerelles-gateways|passerelles}}** garantit qu'un diagramme est exécutable et sans blocage :",
+            "table": {
+              "title": "Comparatif des 3 passerelles BPMN 2.0 essentielles",
+              "headers": [
+                "Symbole",
+                "Type",
+                "En ouverture (Split)",
+                "En fermeture (Merge)",
+                "Piège classique"
+              ],
+              "rows": [
+                [
+                  "`<X>`",
+                  "**Exclusive (XOR)**",
+                  "Exactement **1** branche suivie (poser une question)",
+                  "Passe dès qu'1 branche arrive",
+                  "Oublier une condition ou la branche par défaut `/`"
+                ],
+                [
+                  "`<+>`",
+                  "**Parallèle (AND)**",
+                  "**Toutes** les branches en même temps (sans condition)",
+                  "**Attend** toutes les branches entrantes",
+                  "Refermer un `XOR` avec un `AND` → **deadlock** !"
+                ],
+                [
+                  "`<O>`",
+                  "**Inclusive (OR)**",
+                  "**1 à N** branches vraies simultanément",
+                  "Attend uniquement les branches activées",
+                  "À réserver aux vrais « et/ou »"
+                ]
+              ]
+            },
+            "code_block": {
+              "language": "bash",
+              "caption": "Schéma BPMN 2.0 simplifié — Traitement commande B2B NovaShop",
+              "code": "Pool: Client B2B (boîte noire) -----------------------------------------\n       |  (flux message - - >)                              ^  (- - >)\n=======v====================================================|===========\nPool: NovaShop\n  Lane: Portail / API\n    (msg: Cmd reçue) --> [Vérifier stock] --> <X Stock OK ?>\n                                                |-- Non --> ((Fin: Refusée))\n                                                |-- Oui --> <X > 2 000 € ?>\n                                                              |-- Non ----------+\n  Lane: Manager B2B                                           |                 |\n                                                              +-- Oui --> [Approuver] --> <X>\n  Lane: Portail / Logistique                                                               |\n    +--------------------------------------------------------------------------------------+\n    v\n   <+> --+--> [Préparer colis (Entrepôt)] --+--> <+> --> [Notifier client] --> ((Fin: Traitée))\n         +--> [Émettre facture (Service)] --+"
+            },
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Pools, Lanes et règles de flux",
+            "level": "Qualité —lisibilité & norme",
+            "explanation": "Respectez systématiquement la séparation entre **{{terme:bpmn-pools-et-lanes|Pools et Lanes}}** et entre **{{terme:bpmn-flux-sequence-vs-message|flux de séquence et flux de message}}** :\n- **1 Pool = 1 organisation ou système indépendant** qui pilote son propre déroulement (`NovaShop`, `Client B2B`, `Stripe`, `Transporteur`).\n- **Lanes = rôles ou services internes** au sein d'un Pool (`Portail/API`, `Manager`, `Entrepôt`, `DAF`).\n- **Flèche pleine (séquence) :** uniquement *à l'intérieur* d'un Pool (traverse librement les Lanes).\n- **Flèche pointillée (message) :** uniquement *entre deux Pools* (jamais entre deux Lanes du même Pool !).\n- **Lecture horizontale :** toujours orienter le flux principal de **gauche à droite** et garder au maximum ~15 tâches visibles par diagramme (utiliser des sous-processus `+` au-delà).",
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Événements BPMN (cercles) : bord fin = {{secret:début}}, double bord = {{secret:intermédiaire}}, bord épais = {{secret:fin}}.",
+          "Passerelles : `XOR (<X>)` = {{secret:1 seul choix}}, `AND (<+>)` = {{secret:tout en parallèle + synchronisation}}, `OR (<O>)` = {{secret:1 à N choix}}.",
+          "Ouvrir en `XOR` et fermer en `AND` crée un {{secret:deadlock (interblocage)}} ; ouvrir en `AND` et fermer en `XOR` exécute la suite {{secret:deux fois}}.",
+          "Un {{secret:flux de séquence (plein)}} reste toujours *dans* un même Pool ; un {{secret:flux de message (pointillé)}} relie uniquement *deux Pools différents*.",
+          "Convention de nommage : Tâches = {{secret:Verbe + Objet}}, Événements = {{secret:Nom + participe passé}}, XOR = {{secret:Question}}."
+        ],
+        "rules_to_remember": [
+          "Privilégier la {{secret:symétrie des passerelles}} (fermer un `XOR` par un `XOR`, un `AND` par un `AND`).",
+          "En bordure de tâche : double cercle {{secret:plein = interruptif}} ; double cercle {{secret:pointillé = non interruptif}} (ex. relance)."
+        ],
+        "method_steps": [
+          "1. Créer le Pool interne + ses Lanes (rôles) et les Pools fermés externes.",
+          "2. Tracer le chemin nominal de gauche à droite, puis ajouter les passerelles XOR/AND et fins nommées.",
+          "3. Auditer : symétrie des passerelles, aucun flux plein inter-pools, max ~15 tâches par vue."
+        ],
+        "summary_table": {
+          "headers": [
+            "Élément",
+            "Visuel normatif",
+            "Usage"
+          ],
+          "rows": [
+            [
+              "Tâche utilisateur / service",
+              "{{secret:Rectangle arrondi + icône}}",
+              "Action humaine ou appel API automatique"
+            ],
+            [
+              "Passerelle XOR / AND / OR",
+              "{{secret:Losange `×` / `+` / `○`}}",
+              "Choix exclusif / parallélisme / inclusif"
+            ],
+            [
+              "Pool / Lane",
+              "{{secret:Grand cadre / couloir interne}}",
+              "Participant autonome / rôle interne"
+            ],
+            [
+              "Séquence / Message",
+              "{{secret:Ligne pleine / ligne pointillée}}",
+              "Intra-pool / inter-pools"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Tâche WBS (nom de livrable) ≠ Tâche BPMN (verbe d'action à l'infinitif + objet).",
+          "Lane (service interne du même processus) ≠ Pool (entité/participant externe autonome)."
+        ],
+        "professional_expectations": "Dessiner des diagrammes BPMN 2.0 propres (Camunda Modeler / Draw.io), sans deadlock ni confusion séquence/message, lisibles par le métier comme par les développeurs."
+      },
+      "memo": {
+        "title": "Mémento BPMN 2.0 — Les 20 % essentiels",
+        "usage_note": "Checklist avant de diffuser un diagramme BPMN en atelier.",
+        "formulas_or_rules": [
+          "Intra-pool (y compris inter-lanes) → Flux de SÉQUENCE (trait plein)",
+          "Inter-pools uniquement → Flux de MESSAGE (pointillés)",
+          "Symétrie : XOR ouvre/ferme XOR  |  AND ouvre/ferme AND  |  OR ouvre/ferme OR"
+        ],
+        "procedures_checklists": [
+          "Audit BPMN 2.0 express : [1] Sens gauche → droite ? → [2] Chaque tâche commence par un verbe ? → [3] Chaque sortie de XOR est étiquetée ? → [4] Aucun `XOR → AND` (deadlock) ? → [5] Aucun trait plein ne traverse un Pool ? → [6] Chaque fin est nommée ?"
+        ],
+        "thresholds_deadlines": [
+          "Au-delà de ~15–20 activités sur une page, regrouper des blocs cohérents dans des sous-processus (`+`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Outil gratuit recommandé",
+            "Point fort"
+          ],
+          "rows": [
+            [
+              "**Camunda Modeler**",
+              "Validation stricte de la norme BPMN 2.0 + export XML/SVG"
+            ],
+            [
+              "**Draw.io (diagrams.net)**",
+              "Rapide, palette BPMN 2.0 intégrée, simple à partager"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bp-c02-guided",
+          "title": "Exercice guidé — Auditer 3 erreurs dans un diagramme BPMN",
+          "enonce": "Un collègue vous montre son BPMN : (1) le flux passe par une passerelle `<+>` (avec les conditions `'Oui'` et `'Non'` écrites sur les flèches) ; (2) une flèche pleine part de la tâche `Envoyer devis` (Pool `NovaShop`) vers le Pool `Client` ; (3) un minuteur en bordure `trait plein` de 48 h envoie un rappel tout en attendant la réponse du client. Corrigez les 3 erreurs.",
+          "hints": [
+            "Indice 1 : `<+>` accepte-t-il des conditions ? Une relance doit-elle annuler la tâche ?"
+          ],
+          "expected_method": "Erreur → Règle BPMN 2.0 → Correctif.",
+          "detailed_correction": "1. **`<+>` conditionnel :** remplacer par une passerelle exclusive **`XOR (<X>)`** (une passerelle `AND` n'a jamais de condition).\n2. **Flèche pleine inter-pools :** remplacer par un **flux de message en pointillés**.\n3. **Minuteur trait plein :** un trait plein *interrompt* la tâche ; utiliser un **minuteur non interruptif (double cercle en pointillés)**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bp-c02-auto",
+          "title": "Exercice autonome — Choisir la passerelle exacte",
+          "enonce": "Choisissez `XOR`, `AND` ou `OR` : (1) Un paiement est soit accepté, soit refusé. (2) À l'embauche d'un salarié, l'IT crée son compte mail ET les RH préparent son contrat ET l'accueil prépare son badge simultanément. (3) Lors d'une inscription newsletter, l'utilisateur coche les thèmes Tech, Mobilier et/ou Promos (au moins un).",
+          "detailed_correction": "(1) **`XOR` (`×`)**. (2) **`AND` (`+`)** (fermé par un `AND` avant le jour J). (3) **`OR` (`○`)**."
+        },
+        "off_app_tp": {
+          "slug": "tp-bp-c02-bpmn-reclamation",
+          "title": "TP Hors-Appli — Modéliser la réclamation B2B NovaShop sur Camunda Modeler / Draw.io",
+          "tools_required": [
+            "Camunda Modeler (gratuit) ou Draw.io"
+          ],
+          "dataset_filename": "scenario_reclamation_b2b_bpmn.txt",
+          "business_brief": "Modélisez en BPMN 2.0 le processus To-Be : réception litige du Pool `Client B2B`, vérification auto < 100 € HT (accord direct) vs ≥ 100 € HT (approbation Manager avec relance non interruptive à 24 h et escalade DAF interruptive à 72 h), puis en parallèle émission de l'avoir PDF et notification client.",
+          "deliverables": [
+            "1. Fichier `.bpmn` ou `.drawio` + export SVG/PNG propre."
+          ],
+          "audit_checklist": [
+            "Symétrie `XOR/XOR` et `AND/AND` vérifiée.",
+            "Flux de message en pointillés avec le Pool `Client B2B`."
+          ],
+          "solution_code": "Pools : [Client B2B (black-box)] + [NovaShop (Lanes: API/Portail, Manager, DAF)]\nÉléments : 1 Start Message | 2 XOR (< 100€ ? / Approuvé ?) | 1 Timer non-interruptif 24h | 1 Timer interruptif 72h | 1 paire AND (Émettre avoir // Notifier client) | 2 Ends (Avoir émis / Litige refusé).",
+          "storytelling_restitution": "Ce schéma sert directement de support de validation avec Karim (SAV) et Sophie (DAF) avant d'écrire les scénarios Gherkin et le code Symfony."
+        }
+      }
+    },
+    {
+      "slug": "mod-processus-bpmn-si-c03",
+      "code": "Chapitre 3",
+      "title": "Diagrammes UML essentiels : cas d'utilisation, activité, séquence et états-transitions",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Spécification OMG UML 2.5.1, UML 2.0 in a Nutshell (O'Reilly), syntaxe PlantUML / Mermaid.",
+      "introduction": {
+        "position_dans_module": "Module Processus & Culture SI / Chapitre 3 — Quand BPMN décrit le *processus métier global*, les 4 diagrammes comportementaux UML les plus utiles au BA et au Chef de Projet zooment sur les **interactions avec le système informatique** (qui fait quoi, dans quel ordre chronologique entre composants, et selon quels statuts).",
+        "objectives": [
+          "Choisir le bon diagramme UML (cas d'utilisation, activité, séquence, états-transitions) selon le public et la question posée.",
+          "Lire et construire un diagramme de cas d'utilisation (Use Case) en distinguant rigoureusement `<<include>>` et `<<extend>>`.",
+          "Modéliser les échanges chronologiques entre acteurs et services (Front, API, BDD, PSP) via un diagramme de séquence.",
+          "Formaliser le cycle de vie complet d'une entité critique via un diagramme d'états-transitions (et versionner ses schémas en Mermaid/PlantUML)."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : BPMN 2.0 (pour situer la complémentarité avec UML).",
+          "Module Spécifications (Chapitre 4) : Notions de statuts et transitions (souhaitable)."
+        ],
+        "utilite_pratique_et_metier": "Un diagramme de séquence de 10 lignes en Mermaid ou PlantUML clarifie en 30 secondes un flux SSO ou un paiement Stripe asynchrone que 3 pages de texte laissent ambigu.",
+        "plan": [
+          "1. Diagramme de cas d'utilisation (Use Case) : acteurs, `<<include>>` vs `<<extend>>`",
+          "2. Diagramme de séquence : échanges chronologiques synchrones et asynchrones",
+          "3. Diagrammes d'activité et d'états-transitions (+ approche Diagrams-as-Code)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "uml-cas-utilisation-use-case",
+          "term": "Diagramme de cas d'utilisation (Use Case)",
+          "en": "UML Use Case Diagram",
+          "simple_definition": "Vue d'ensemble en « petits bonshommes et ovales » qui résume toutes les fonctionnalités offertes par une application à chaque profil d'utilisateur ou système externe.",
+          "technical_definition": "Diagramme comportemental UML 2.5 délimitant la **frontière du système** (rectangle), les **acteurs** à l'extérieur (*primaires* à gauche qui déclenchent le service, *secondaires* à droite sollicités par le système comme Stripe ou un serveur SMTP) et les **cas d'utilisation** (ovales, objectifs observables de valeur). L'héritage d'acteurs (flèche triangulaire) évite de répéter les liens communs.",
+          "example": "Frontière `Portail B2B` : `Acheteur` (gauche) → *Passer une commande*, *Consulter ses factures* ; `Manager` hérite d'`Acheteur` + *Approuver une commande* ; `Stripe` (droite) lié à *Payer en ligne*.",
+          "confusion_a_eviter": "Ne jamais dessiner des flèches d'ordre chronologique entre deux ovales Use Case : ce diagramme montre le *périmètre fonctionnel*, pas le déroulement dans le temps."
+        },
+        {
+          "slug": "uml-include-vs-extend",
+          "term": "Relations `<<include>>` vs `<<extend>>`",
+          "en": "Include vs Extend Relationships",
+          "simple_definition": "`<<include>>` = sous-étape **obligatoire** (flèche vers l'étape incluse) ; `<<extend>>` = option **facultative / conditionnelle** (flèche *depuis* l'option vers le cas de base !).",
+          "technical_definition": "**`A --<<include>>--> B` :** l'exécution de `A` inclut *systématiquement* `B` (factorisation d'un comportement commun obligatoire, ex. `Passer commande` inclut `S'authentifier` ou `Vérifier stock`). **`B --<<extend>>--> A` :** `B` enrichit *optionnellement* `A` sous condition précise (ex. `Appliquer un code promo` étend `Passer commande` — notez le **sens inversé** de la flèche, de l'extension vers la base).",
+          "example": "`Valider panier` `..<<include>>..>` `Calculer TVA` (toujours). `Appliquer code promo` `..<<extend>>..>` `Valider panier` (optionnel).",
+          "confusion_a_eviter": "Inverser la flèche d'`<<extend>>` : retenez *« la base ne connaît pas ses options, c'est l'option qui pointe vers la base »*."
+        },
+        {
+          "slug": "uml-diagramme-sequence",
+          "term": "Diagramme de séquence",
+          "en": "UML Sequence Diagram",
+          "simple_definition": "Schéma lu de haut en bas qui montre minute par minute qui appelle qui entre l'utilisateur, le navigateur, l'API, la base de données et les services externes.",
+          "technical_definition": "Modélise les interactions ordonnées chronologiquement le long de **lignes de vie (*lifelines*)** verticales via des messages **synchrones** (flèche pleine : l'appelant attend la réponse), **asynchrones** (flèche ouverte : *fire-and-forget* / webhook) et **retours** (flèche pointillée). Les cadres combinés (`alt` = si/sinon, `opt` = optionnel, `loop` = boucle) représentent la logique conditionnelle.",
+          "example": "Séquence SSO : `Browser → LMS (401)` → `Browser → Auth (/login)` → `Auth → API (POST /sso/login)` → retour `handshake_code` → `LMS → API (POST /sso/handshake)` → retour `JWT`.",
+          "confusion_a_eviter": "Oublier les branches d'échec (`alt 200 OK / else 401 ou 500`) : c'est souvent sur les timeouts et erreurs que se créent les bugs d'intégration."
+        },
+        {
+          "slug": "uml-diagramme-etats-transitions",
+          "term": "Diagramme d'états-transitions (State Machine)",
+          "en": "UML State Machine Diagram",
+          "simple_definition": "Schéma qui montre tous les statuts possibles d'un **seul** objet (ex. une commande) et les événements qui le font passer d'un statut à un autre.",
+          "technical_definition": "Décrit le cycle de vie complet d'une instance unique : état initial (disque noir plein `●`), états stables (rectangles arrondis), **transitions** fléchées annotées **`événement [garde / condition] / action`**, et état(s) final(aux) (disque encerclé `◉`). Directement traduisible en `enum` PHP/TypeScript ou en composant Symfony Workflow.",
+          "example": "`En attente` `-- approuver [montant <= plafond] / notifier_client() -->` `Confirmée`.",
+          "confusion_a_eviter": "Mélanger plusieurs objets dans un même diagramme d'états (ex. statuts d'une commande *et* statuts d'un colis) : créer un diagramme distinct par entité (ou par colonne `statut`)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-processus-bpmn-si-c03",
+        "title": "Quiz de validation — Diagrammes UML essentiels",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bp-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Sens de la flèche <<extend>> vs <<include>>",
+            "prompt": "Dans un diagramme de cas d'utilisation, `Appliquer un code promo` est **facultatif** lors de `Passer une commande`. Comment trace-t-on la relation UML exacte ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`Appliquer un code promo` `---<<extend>>--->` `Passer une commande` (flèche de l'option vers le cas de base)"
+              },
+              {
+                "key": "B",
+                "label": "`Passer une commande` `---<<extend>>--->` `Appliquer un code promo`"
+              },
+              {
+                "key": "C",
+                "label": "`Passer une commande` `---<<include>>--->` `Appliquer un code promo`"
+              },
+              {
+                "key": "D",
+                "label": "Une relation d'héritage entre deux acteurs"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Pour un comportement optionnel, on utilise `<<extend>>` et la flèche pointe toujours **depuis l'extension vers le cas de base**.",
+            "distractor_explanations": {
+              "B": "Sens inversé (erreur UML la plus fréquente).",
+              "C": "`<<include>>` rendrait le code promo obligatoire sur chaque commande !",
+              "D": "Ce sont des cas d'utilisation, pas des acteurs."
+            }
+          },
+          {
+            "slug": "q-bp-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choix du bon diagramme UML",
+            "prompt": "Vous voulez montrer exactement l'ordre chronologique des appels réseau (et retours HTTP `200`/`403`) entre React, Symfony, PostgreSQL et l'API Stripe lors d'un paiement. Quel diagramme UML choisissez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **diagramme de séquence**"
+              },
+              {
+                "key": "B",
+                "label": "Le diagramme de cas d'utilisation (Use Case)"
+              },
+              {
+                "key": "C",
+                "label": "Le diagramme SIPOC"
+              },
+              {
+                "key": "D",
+                "label": "Le diagramme d'états-transitions"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le diagramme de séquence met précisément en scène la chronologie verticale des messages échangés entre composants techniques ou acteurs.",
+            "distractor_explanations": {
+              "B": "Le Use Case ne montre ni chronologie ni appels techniques.",
+              "C": "SIPOC est un tableau macro processus (hors UML).",
+              "D": "Montre les statuts d'un seul objet, pas les échanges multi-systèmes."
+            }
+          },
+          {
+            "slug": "q-bp-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Relation <<include>>",
+            "prompt": "Que signifie la flèche `Télécharger une facture ---<<include>>---> Vérifier les droits d'accès` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La vérification des droits d'accès est exécutée **systématiquement (obligatoirement)** à chaque téléchargement de facture"
+              },
+              {
+                "key": "B",
+                "label": "La vérification est facultative"
+              },
+              {
+                "key": "C",
+                "label": "La vérification a lieu uniquement pour les administrateurs"
+              },
+              {
+                "key": "D",
+                "label": "Télécharger une facture est une erreur"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`<<include>>` exprime une inclusion obligatoire et inconditionnelle (flèche de la base vers le sous-cas inclus).",
+            "distractor_explanations": {
+              "B": "Ce serait `<<extend>>` (flèche inversée).",
+              "C": "Aucune condition n'est portée par `<<include>>`.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-bp-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cadres combinés d'un diagramme de séquence",
+            "prompt": "Dans un diagramme de séquence UML (ou Mermaid), quel fragment combiné modélise une alternative **Si / Sinon** (ex. `200 OK` vs `401 Non autorisé`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`alt` / `else`"
+              },
+              {
+                "key": "B",
+                "label": "`loop`"
+              },
+              {
+                "key": "C",
+                "label": "`par`"
+              },
+              {
+                "key": "D",
+                "label": "`opt` (qui ne gère qu'un « si » sans « sinon »)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`alt / else` = alternatives mutuellement exclusives ; `opt` = bloc optionnel unique ; `loop` = répétition ; `par` = exécution parallèle.",
+            "distractor_explanations": {
+              "B": "Sert à une boucle.",
+              "C": "Sert au parallélisme.",
+              "D": "`opt` ne comporte pas de branche `else`."
+            }
+          },
+          {
+            "slug": "q-bp-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Syntaxe d'une transition d'état UML",
+            "prompt": "Sur un diagramme d'états-transitions, une flèche porte le libellé `soumettre [montant > 2000] / envoyer_email_manager()`. Que représente l'élément entre crochets `[montant > 2000]` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **garde** (condition booléenne qui doit être vraie pour que la transition se déclenche)"
+              },
+              {
+                "key": "B",
+                "label": "Un commentaire ignoré"
+              },
+              {
+                "key": "C",
+                "label": "L'effet secondaire déclenché après la transition"
+              },
+              {
+                "key": "D",
+                "label": "Le nom de la table SQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Convention UML : `événement [garde] / action`.",
+            "distractor_explanations": {
+              "B": "La garde est une règle métier exécutable stricte.",
+              "C": "L'effet secondaire est `/ envoyer_email_manager()` (après le slash).",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-bp-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Acteurs externes dans un Use Case",
+            "prompt": "Vrai ou Faux : Dans un diagramme de cas d'utilisation UML, un acteur est obligatoirement un être humain (un système externe comme Stripe ou une API fiscale ne peut pas être un acteur).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Un acteur représente tout rôle *externe* au système qui interagit avec lui : utilisateur humain, système tiers (Stripe, ERP), ou même un déclencheur temporel (Cron).",
+            "distractor_explanations": {
+              "vrai": "Les systèmes externes sont couramment placés à droite comme acteurs secondaires (`<<system>>`)."
+            }
+          },
+          {
+            "slug": "q-bp-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "BPMN vs UML Diagramme d'activité",
+            "prompt": "Quelle est la principale différence d'usage entre un diagramme **BPMN 2.0** et un **diagramme d'activité UML** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "BPMN est le standard orienté **processus métier multi-acteurs** (échanges de messages, timers, gouvernance) ; le diagramme d'activité UML est plutôt orienté **logique logicielle / algorithme** interne"
+              },
+              {
+                "key": "B",
+                "label": "UML interdit les branchements conditionnels"
+              },
+              {
+                "key": "C",
+                "label": "BPMN sert uniquement à dessiner des classes PHP"
+              },
+              {
+                "key": "D",
+                "label": "Le diagramme d'activité UML remplace le MCD"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En pratique, les BA utilisent BPMN pour les processus métier partagés avec les directions et UML (séquence, états, cas d'utilisation) pour spécifier le système avec l'équipe dev.",
+            "distractor_explanations": {
+              "B": "Le diagramme d'activité UML dispose bien de nœuds de décision (losanges) et de fork/join.",
+              "C": "C'est le diagramme de classes UML.",
+              "D": "Le diagramme de classes UML est le cousin du MCD, pas le diagramme d'activité."
+            }
+          },
+          {
+            "slug": "q-bp-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Avantage du Diagrams-as-Code (Mermaid/PlantUML)",
+            "prompt": "Vrai ou Faux : Écrire ses diagrammes de séquence ou d'états en format texte (**Mermaid** ou **PlantUML**) permet de les versionner dans Git (avec diff lisible) directement dans la documentation Markdown ou les spécifications.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Le *Diagrams-as-Code* évite les images PNG figées jamais mises à jour et s'affiche nativement sur GitHub, GitLab, Notion et VS Code.",
+            "distractor_explanations": {
+              "faux": "C'est devenu une pratique standard dans les équipes produit/tech modernes."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Diagramme de cas d'utilisation (Use Case) : `<<include>>` vs `<<extend>>`",
+            "level": "Fondamentaux — Périmètre fonctionnel",
+            "explanation": "UML 2.5 compte 14 diagrammes, mais **4** suffisent pour 95 % du travail d'analyse. Le premier est le **{{terme:uml-cas-utilisation-use-case|diagramme de cas d'utilisation (Use Case)}}**, qui répond à : *« Qui utilise le système, et pour quels grands objectifs ? »*\n\nMaîtrisez le piège classique **{{terme:uml-include-vs-extend|`<<include>>` vs `<<extend>>`}}** :\n- **`Cas de base ..<<include>>..> Sous-cas obligatoire`** *(flèche partant de la base : toujours exécuté)*.\n- **`Option facultative ..<<extend>>..> Cas de base`** *(flèche pointant VERS la base : exécuté sous condition)*.\n- **`Acteur enfant ──▷ Acteur parent`** *(généralisation : `Manager` hérite de tous les cas d'`Acheteur`)*.",
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Diagramme de séquence : lire la chronologie technique",
+            "level": "Pratique — Pont BA / Dev",
+            "explanation": "Le **{{terme:uml-diagramme-sequence|diagramme de séquence}}** est le langage préféré des développeurs pour valider un flux API, un paiement ou une authentification. Il se lit verticalement de haut en bas (syntaxe **Mermaid** directement versionnable dans Git) :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Diagramme de séquence Mermaid — Paiement commande B2B avec webhook Stripe",
+              "code": "sequenceDiagram\n    actor Acheteur\n    participant Front as Portail React\n    participant API as API Symfony\n    participant Stripe as PSP Stripe\n\n    Acheteur->>Front: Cliquer \"Payer\"\n    Front->>API: POST /api/orders/42/pay (JWT)\n    API->>Stripe: Créer PaymentIntent (synchrone)\n    alt Carte acceptée\n        Stripe-->>API: 200 OK (client_secret)\n        Stripe--)API: Webhook payment_intent.succeeded (asynchrone)\n        API-->>Front: Statut commande = \"Confirmée\"\n    else Refus bancaire\n        Stripe-->>API: 402 Payment Required\n        API-->>Front: 402 + message \"Paiement refusé\"\n    end"
+            },
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Diagrammes d'états-transitions et d'activité",
+            "level": "Pratique — Règles & Workflows",
+            "explanation": "- **{{terme:uml-diagramme-etats-transitions|Diagramme d'états-transitions}} :** focus sur **une seule entité** (ex. `Commande`, `Facture`, `Litige`, `QuizAttempt`). Chaque flèche suit la grammaire **`événement [garde] / action`**. C'est la traduction visuelle directe d'un composant *Symfony Workflow* ou d'un champ `enum statut`.\n- **Diagramme d'activité :** très proche de BPMN (losanges de décision, barres noires *fork/join* pour le parallélisme), utilisé surtout pour décrire un algorithme ou le flux d'un écran précis.",
+            "table": {
+              "title": "Guide rapide : quel diagramme choisir ?",
+              "headers": [
+                "Question posée",
+                "Meilleur diagramme",
+                "Public principal"
+              ],
+              "rows": [
+                [
+                  "Quelles sont les frontières macro du processus ?",
+                  "SIPOC",
+                  "Sponsor / COPIL"
+                ],
+                [
+                  "Comment les services coopèrent-ils de bout en bout ?",
+                  "BPMN 2.0",
+                  "Directions métiers + BA"
+                ],
+                [
+                  "Quelles grandes fonctions offre l'app à chaque rôle ?",
+                  "UML Use Case",
+                  "Métier + PO + Dev"
+                ],
+                [
+                  "Dans quel ordre Front, API et Stripe s'appellent-ils ?",
+                  "UML Séquence",
+                  "BA + Dev + Architecte"
+                ],
+                [
+                  "Quels sont les statuts et transitions valides d'un objet ?",
+                  "UML États-transitions",
+                  "BA + Dev + QA"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c02",
+              "mod-processus-bpmn-si-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Les 4 diagrammes UML clés pour l'analyse sont : {{secret:Cas d'utilisation, Séquence, États-transitions et Activité}}.",
+          "En Use Case : {{secret:`<<include>>`}} = obligatoire (base → sous-cas) ; {{secret:`<<extend>>`}} = optionnel (flèche inversée : option → base).",
+          "Un acteur UML peut être un {{secret:humain}}, un {{secret:système externe (Stripe, ERP)}} ou un déclencheur temporel.",
+          "Le {{secret:diagramme de séquence}} lit les appels de haut en bas (synchrone, asynchrone, blocs {{secret:`alt / opt / loop`}}).",
+          "Une transition d'état UML suit la forme {{secret:`événement [garde] / action`}} pour **une seule entité**."
+        ],
+        "rules_to_remember": [
+          "Toujours inclure les {{secret:branches d'erreur (`alt / else`)}} dans un diagramme de séquence.",
+          "Versionner ses schémas en texte ({{secret:Mermaid / PlantUML}}) évite les captures figées obsolètes."
+        ],
+        "method_steps": [
+          "1. Cadrer les acteurs et fonctions avec un Use Case.",
+          "2. Sécuriser le cycle de vie des objets clés avec un diagramme d'états-transitions.",
+          "3. Dessiner un diagramme de séquence sur chaque flux critique (auth, paiement, synchro API)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Symbole UML",
+            "Diagramme",
+            "Signification"
+          ],
+          "rows": [
+            [
+              "`..<<include>>..>`",
+              "Use Case",
+              "{{secret:Inclusion obligatoire}}"
+            ],
+            [
+              "`..<<extend>>..>`",
+              "Use Case",
+              "{{secret:Extension optionnelle (vers la base)}}"
+            ],
+            [
+              "`alt / else`",
+              "Séquence",
+              "{{secret:Branchement conditionnel Si / Sinon}}"
+            ],
+            [
+              "`●` / `◉`",
+              "États / Activité",
+              "{{secret:État initial / État final}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Flèche `<<include>>` (base → inclus) ≠ flèche `<<extend>>` (extension → base).",
+          "Diagramme de séquence (interactions entre *plusieurs* composants) ≠ diagramme d'états (cycle de vie d'*une seule* entité)."
+        ],
+        "professional_expectations": "Choisir le diagramme juste sans sur-modéliser, et lire/rédiger un diagramme de séquence Mermaid avec les développeurs."
+      },
+      "memo": {
+        "title": "Mémento UML 2.5 — Use Case, Séquence & États",
+        "usage_note": "Rappels visuels et syntaxe Mermaid rapide.",
+        "formulas_or_rules": [
+          "Use Case : Base --<<include>>--> Obligatoire  |  Option --<<extend>>--> Base",
+          "Séquence Mermaid : ->> (synchrone) | -->> (retour) | -) (asynchrone) | alt/else/end",
+          "Transition d'état : evenement [condition_garde] / action_declenchee()"
+        ],
+        "procedures_checklists": [
+          "Audit d'un diagramme de séquence : [1] Les codes HTTP clés (200/201, 401/403, 404/422, 500) apparaissent-ils ? → [2] Y a-t-il une branche `else` pour les erreurs/timeouts ? → [3] Les appels asynchrones (webhooks) sont-ils bien distingués ?"
+        ],
+        "thresholds_deadlines": [
+          "GitHub, GitLab, Notion et Obsidian rendent les blocs de code `mermaid` nativement sans plugin payant."
+        ],
+        "decision_table": {
+          "headers": [
+            "Détail à clarifier avec les Devs",
+            "Diagramme à tracer (5 min)"
+          ],
+          "rows": [
+            [
+              "« Qui appelle qui lors du login JWT ? »",
+              "Séquence (Mermaid `sequenceDiagram`)"
+            ],
+            [
+              "« Peut-on annuler une commande déjà expédiée ? »",
+              "États-transitions (Mermaid `stateDiagram-v2`)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bp-c03-guided",
+          "title": "Exercice guidé — Écrire un `stateDiagram-v2` Mermaid pour une tentative de quiz",
+          "enonce": "Dans un LMS, une tentative de quiz (`QuizAttempt`) démarre à `in_progress`, passe à `submitted` quand l'utilisateur soumet (ou à `expired` quand le chrono atteint 0), puis après correction serveur à `passed` `[score >= 75%]` ou `failed` `[score < 75%]`. Écrivez le code Mermaid.",
+          "hints": [
+            "Indice 1 : En Mermaid `stateDiagram-v2`, `[*]` représente à la fois l'état initial et l'état final."
+          ],
+          "expected_method": "État initial → Transitions étiquetées avec gardes → États finaux.",
+          "detailed_correction": "```mermaid\nstateDiagram-v2\n    [*] --> in_progress : demarrer()\n    in_progress --> submitted : soumettre()\n    in_progress --> expired : timeout()\n    submitted --> passed : corriger() [score >= 75%]\n    submitted --> failed : corriger() [score < 75%]\n    expired --> [*]\n    passed --> [*]\n    failed --> [*]\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bp-c03-auto",
+          "title": "Exercice autonome — Corriger un Use Case",
+          "enonce": "Listez les acteurs primaires/secondaires et les relations `<<include>>` / `<<extend>>` pour `Portail B2B` : Acheteur passe commande (vérification stock obligatoire, code promo facultatif, paiement par Stripe), Manager approuve une commande > 2 000 € et peut aussi passer commande.",
+          "detailed_correction": "- **Acteurs primaires (gauche) :** `Acheteur`, `Manager` (hérite d'`Acheteur`).\n- **Acteur secondaire (droite) :** `Stripe` (relié à `Payer en ligne`).\n- **Relations :** `Passer commande ..<<include>>..> Vérifier stock` ; `Appliquer code promo ..<<extend>>..> Passer commande` ; `Approuver commande ..<<extend>>..> Passer commande` `[si montant > 2 000 €]` (relié aussi à `Manager`)."
+        },
+        "off_app_tp": {
+          "slug": "tp-bp-c03-sequence-auth-jwt",
+          "title": "TP Hors-Appli — Tracer la séquence complète Login JWT + appel protégé en Mermaid",
+          "tools_required": [
+            "VS Code / mermaid.live (gratuit)"
+          ],
+          "dataset_filename": "spec_auth_jwt_lms.txt",
+          "business_brief": "Modélisez la séquence entre `Utilisateur`, `App React (LMS)`, `API Symfony` et `MySQL` pour : (1) `POST /api/login` (succès `200` + JWT vs échec `401`), (2) `GET /api/tracks` avec header `Authorization: Bearer <token>` (succès `200` vs token expiré `401` → redirection `/login`).",
+          "deliverables": [
+            "1. Fichier `auth_jwt_sequence.mmd` + export SVG.",
+            "2. Une note précisant pourquoi le mot de passe est vérifié via hash (`password_verify`) et jamais stocké en clair."
+          ],
+          "audit_checklist": [
+            "Présence des deux blocs `alt / else` (login et route protégée).",
+            "Codes HTTP `200` et `401` explicitement inscrits."
+          ],
+          "solution_code": "sequenceDiagram\n    participant React as App React\n    participant API as API Symfony\n    participant DB as MySQL\n    React->>API: POST /api/login {email, password}\n    API->>DB: SELECT user WHERE email = ?\n    alt Hash valide\n        API-->>React: 200 OK {access_token (JWT)}\n    else Invalide\n        API-->>React: 401 Unauthorized\n    end\n    React->>API: GET /api/tracks (Authorization: Bearer JWT)\n    alt Token valide\n        API-->>React: 200 OK [tracks]\n    else Expiré / absent\n        API-->>React: 401 -> redirection /login\n    end",
+          "storytelling_restitution": "Ce schéma tient en 16 lignes de texte versionnées dans Git et évite tout malentendu entre développeurs front et back sur la gestion des erreurs `401`."
+        }
+      }
+    },
+    {
+      "slug": "mod-processus-bpmn-si-c04",
+      "code": "Chapitre 4",
+      "title": "Culture technique SI : architecture 3-tiers, APIs REST, JSON, webhooks, SSO et environnements",
+      "order": 4,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-11",
+      "source_reference": "RFC 9110 (HTTP Semantics), REST (Roy Fielding, 2000), RFC 7519 (JSON Web Token — JWT), OAuth 2.0 / OIDC, bonnes pratiques OWASP API Security.",
+      "introduction": {
+        "position_dans_module": "Module Processus & Culture SI / Chapitre 4 — Donner au Business Analyst et au Chef de Projet le socle technique nécessaire pour dialoguer d'égal à égal avec les développeurs, rédiger des matrices d'échanges API fiables, sécuriser les environnements — et boucler le module avec le TP synthèse complet.",
+        "objectives": [
+          "Expliquer le découpage Frontend / Backend / Base de données (architecture 3-tiers) et la notion de contrat d'interface.",
+          "Maîtriser les fondamentaux des APIs REST : ressources, verbes HTTP (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), idempotence, pagination et familles de codes HTTP (`2xx`, `3xx`, `4xx`, `5xx`).",
+          "Arbitrer entre Webhook (push événementiel), Polling (interrogation répétée) et transfert Batch (CSV/SFTP).",
+          "Distinguer les concepts clés d'authentification (Session, JWT, OAuth2/SSO) et le rôle des environnements (Dev, Recette/Staging, Pré-prod, Prod)."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 3 : BPMN 2.0 et diagramme de séquence."
+        ],
+        "utilite_pratique_et_metier": "Savoir faire la différence entre une `400` (payload invalide), une `401` (non connecté), une `403` (droits insuffisants) et une `500` (crash serveur), ou exiger une vérification de signature HMAC sur un webhook, fait immédiatement gagner en crédibilité et évite des semaines d'allers-retours.",
+        "plan": [
+          "1. Architecture 3-tiers, APIs REST, JSON, pagination et codes HTTP",
+          "2. Échanges inter-applicatifs : Webhook (push) vs Polling vs Batch et idempotence",
+          "3. Authentification (JWT, OAuth2/SSO), environnements & TP synthèse BPMN + API"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "architecture-client-serveur-api",
+          "term": "Architecture 3-tiers & contrat d'API",
+          "en": "3-Tier Architecture & API Contract",
+          "simple_definition": "Séparation d'une application en 3 couches indépendantes : ce que l'utilisateur voit (**Frontend**), le cerveau qui applique les règles (**Backend / API**), et la mémoire (**Base de données**).",
+          "technical_definition": "Modèle **Présentation (React/Navigateur) ↔ Logique métier (API Symfony) ↔ Données (PostgreSQL/MySQL)**. Le Frontend ne parle *jamais* directement à la base de données ; il consomme un **contrat d'interface** (souvent documenté en **OpenAPI / Swagger**) qui définit endpoints, schémas JSON d'entrée/sortie et codes d'erreur.",
+          "example": "Dans le LMS Data & Digital, `apps/lms` (React) affiche les écrans et appelle `apps/api` (Symfony), qui reste la source de vérité unique pour le calcul des scores de quiz et la base MySQL.",
+          "confusion_a_eviter": "Dupliquer une règle de calcul critique uniquement dans le Frontend : une app mobile ou un appel externe ne l'appliquerait pas (la logique métier de référence vit côté Backend)."
+        },
+        {
+          "slug": "api-rest-methodes-codes-http",
+          "term": "API REST : verbes HTTP & codes de statut",
+          "en": "REST API: HTTP Methods & Status Codes",
+          "simple_definition": "Standard d'échange web où chaque objet a une adresse (`/api/orders/42`), un verbe indique l'action (`GET` lire, `POST` créer, `PATCH` modifier partiellement, `DELETE` supprimer) et un nombre à 3 chiffres résume le résultat.",
+          "technical_definition": "Principaux codes HTTP (RFC 9110) : **`2xx` Succès** (`200 OK`, `201 Created`, `204 No Content`) ; **`3xx` Redirection** ; **`4xx` Erreur côté client** (`400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`, `409 Conflict`, `422 Unprocessable Entity`, `429 Too Many Requests`) ; **`5xx` Erreur côté serveur** (`500 Internal Server Error`, `502/503/504` indisponibilité/timeout).",
+          "example": "`POST /api/orders` avec un SIRET invalide renvoie **`422 Unprocessable Entity`** ; avec des données valides, **`201 Created`** et l'objet JSON créé.",
+          "confusion_a_eviter": "Renvoyer `200 OK` avec `{\"error\": \"Accès refusé\"}` dans le JSON : c'est un anti-pattern qui casse le monitoring et la gestion standard des erreurs."
+        },
+        {
+          "slug": "webhook-vs-polling",
+          "term": "Webhook (push) vs Polling (pull) & idempotence",
+          "en": "Webhook vs Polling & Idempotency",
+          "simple_definition": "Le *polling* consiste à demander toutes les minutes « C'est prêt ? » ; le *webhook* consiste à laisser son adresse URL pour être prévenu automatiquement dès que l'événement arrive.",
+          "technical_definition": "Un **webhook** est un appel HTTP `POST` inversé émis par le système source (ex. Stripe) vers le consommateur dès qu'un événement survient (`payment.succeeded`). Il exige trois garde-fous techniques à spécifier : (1) **vérification de signature cryptographique (HMAC)** pour prouver l'expéditeur, (2) **réponse rapide `2xx`** (traitement lourd déporté en file asynchrone) et (3) **idempotence** (stocker l'`event_id` pour ignorer tout doublon en cas de *retry* réseau).",
+          "example": "100 clients qui interrogent une API chaque minute génèrent **144 000 requêtes/jour** même s'il n'y a que **1 200 vrais événements** (−99,2 % d'appels inutiles avec un webhook !).",
+          "confusion_a_eviter": "Supposer qu'un webhook arrive *exactement une fois* : en pratique les fournisseurs garantissent « *at-least-once* » (au moins une fois), donc le récepteur *doit* être idempotent."
+        },
+        {
+          "slug": "sso-jwt-environnements-dtap",
+          "term": "SSO, JWT & environnements (Dev / Recette / Pré-prod / Prod)",
+          "en": "SSO, JWT & DTAP Environments",
+          "simple_definition": "Le **SSO** permet de se connecter une seule fois pour accéder à plusieurs applis ; le **JWT** est un badge signé qui prouve votre session ; les **environnements** isolent le chantier de développement du site utilisé par les vrais clients.",
+          "technical_definition": "**JWT** (*JSON Web Token*, 3 parties `header.payload.signature` encodées en Base64URL) : le payload est **signé (infalsifiable) mais PAS chiffré** (lisible par quiconque possède le token → ne jamais y mettre de mot de passe ou secret !). **OAuth 2.0** gère la délégation d'autorisation ; **OpenID Connect (OIDC)** ajoute l'identité (SSO). **Environnements :** `Dev` (développeurs) → `Recette / UAT / Staging` (tests métiers sur données anonymisées !) → `Pré-prod` (iso-prod pour tester la bascule) → `Production` (vrais utilisateurs).",
+          "example": "Copier telle quelle la base de production avec les vrais e-mails clients en environnement de `Recette` risque d'envoyer des milliers d'e-mails de test aux clients et viole le RGPD : on **anonymise** les données de recette et on neutralise le SMTP (`MAILER_DSN=null://null` ou Mailpit).",
+          "confusion_a_eviter": "Croire que le payload d'un JWT est secret parce qu'il ressemble à une chaîne aléatoire (`eyJhbGci...`) : il se décode instantanément en Base64 sans la clé !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-processus-bpmn-si-c04",
+        "title": "Quiz d'audit — APIs REST, Webhooks, JWT & Environnements",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-bp-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Codes HTTP 401 vs 403 vs 422 vs 500",
+            "prompt": "Un client authentifié soumet `POST /api/orders` avec une quantité négative (`\"quantite\": -3`). Quel code HTTP indique le plus précisément que la requête est comprise mais échoue aux règles de validation métier ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`422 Unprocessable Entity` (ou `400 Bad Request`)"
+              },
+              {
+                "key": "B",
+                "label": "`200 OK`"
+              },
+              {
+                "key": "C",
+                "label": "`401 Unauthorized`"
+              },
+              {
+                "key": "D",
+                "label": "`500 Internal Server Error`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`422` (validation sémantique) ou `400` (requête mal formée) signalent clairement une erreur dans les données envoyées par le client.",
+            "distractor_explanations": {
+              "B": "Anti-pattern : la commande n'a pas été créée.",
+              "C": "L'utilisateur est déjà authentifié.",
+              "D": "`500` est réservé à un bug/crash inattendu côté serveur."
+            }
+          },
+          {
+            "slug": "q-bp-c04-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Idempotence d'un webhook paiement",
+            "prompt": "Suite à un ralentissement réseau, Stripe envoie **deux fois** le même webhook `payment_intent.succeeded` (`event_id = \"evt_991\"`) à l'API NovaShop. Comment l'API doit-elle être spécifiée pour ne pas expédier la commande deux fois ?",
+            "code_snippet": {
+              "language": "json",
+              "code": "{\n  \"event_id\": \"evt_991\",\n  \"type\": \"payment_intent.succeeded\",\n  \"data\": { \"order_id\": 42, \"amount_cents\": 12000 }\n}"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "Rendre le traitement **idempotent** : stocker `event_id` avec contrainte `UNIQUE`, ignorer le 2e appel déjà traité et répondre `200 OK`"
+              },
+              {
+                "key": "B",
+                "label": "Renvoyer `500 Internal Server Error` sur le 2e appel"
+              },
+              {
+                "key": "C",
+                "label": "Créer une seconde commande puis la rembourser à la main"
+              },
+              {
+                "key": "D",
+                "label": "Désactiver la vérification de signature HMAC"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'idempotence via `event_id` unique empêche tout double traitement ; répondre `200 OK` indique à Stripe d'arrêter ses retries.",
+            "distractor_explanations": {
+              "B": "Renvoyer `500` ferait au contraire *réessayer* Stripe encore et encore pendant 24–72 h !",
+              "C": "Génère litiges clients et travail manuel.",
+              "D": "Ouvrirait une faille critique permettant à n'importe qui de simuler un paiement."
+            }
+          },
+          {
+            "slug": "q-bp-c04-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Sécurité du payload d'un JWT",
+            "prompt": "Vrai ou Faux : Par défaut, le contenu (payload) d'un JWT standard (JWS) est simplement encodé en Base64URL et **lisible par n'importe qui** — sa signature garantit son intégrité (non modifié), pas sa confidentialité.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Un JWT signé ne doit jamais contenir de mot de passe, clé secrète ou donnée hautement sensible (on y met typiquement `sub`, `roles`, `iat`, `exp`).",
+            "distractor_explanations": {
+              "faux": "Il ne faut pas confondre encodage Base64 (réversible sans clé), signature (intégrité) et chiffrement (confidentialité)."
+            }
+          },
+          {
+            "slug": "q-bp-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Idempotence des verbes HTTP",
+            "prompt": "Parmi ces verbes HTTP REST standards, lequel n'est **pas** considéré comme idempotent (l'appeler 3 fois de suite crée typiquement 3 ressources distinctes) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`POST`"
+              },
+              {
+                "key": "B",
+                "label": "`GET`"
+              },
+              {
+                "key": "C",
+                "label": "`PUT`"
+              },
+              {
+                "key": "D",
+                "label": "`DELETE`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Selon la RFC 9110, `GET`, `PUT` et `DELETE` sont idempotents (répéter la même requête laisse le serveur dans le même état final), tandis que `POST` crée une nouvelle ressource à chaque appel (sauf clé d'idempotence explicite).",
+            "distractor_explanations": {
+              "B": "`GET` est en lecture seule (sûr et idempotent).",
+              "C": "`PUT` remplace intégralement la ressource ciblée par la même représentation.",
+              "D": "La ressource ciblée reste supprimée au 2e appel."
+            }
+          },
+          {
+            "slug": "q-bp-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Code HTTP 429 (Rate Limiting)",
+            "prompt": "Votre script d'ingestion appelle une API fournisseur trop vite et reçoit **`429 Too Many Requests`**. Quelle bonne pratique appliquez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Respecter l'en-tête `Retry-After` et implémenter un délai d'attente croissant (*exponential backoff*)"
+              },
+              {
+                "key": "B",
+                "label": "Relancer immédiatement dans une boucle infinie sans pause"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer le header `Authorization`"
+              },
+              {
+                "key": "D",
+                "label": "Passer de `GET` à `DELETE`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le backoff exponentiel (ex. attendre 1 s, 2 s, 4 s, 8 s) évite de saturer le serveur partenaire et de faire bannir votre clé API.",
+            "distractor_explanations": {
+              "B": "Aggrave le blocage (comportement proche d'un DDoS).",
+              "C": "Provoquerait une `401`.",
+              "D": "Dangereux et hors sujet."
+            }
+          },
+          {
+            "slug": "q-bp-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Données en environnement de Recette",
+            "prompt": "Pour préparer la recette UAT du portail B2B NovaShop, l'équipe a besoin de données réalistes. Quelle règle devez-vous imposer sur l'environnement de **Recette (Staging)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Anonymiser/pseudonymiser les données personnelles (ou générer des données synthétiques) et bloquer tout envoi d'e-mail réel vers l'extérieur"
+              },
+              {
+                "key": "B",
+                "label": "Brancher l'environnement de recette directement sur le serveur SMTP et Stripe de production"
+              },
+              {
+                "key": "C",
+                "label": "Tester les nouvelles fonctionnalités directement sur les vrais comptes clients en production"
+              },
+              {
+                "key": "D",
+                "label": "Partager le mot de passe root de production dans Slack"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Protège la conformité RGPD et évite d'envoyer accidentellement des factures/relances fictives ou de débiter de vraies cartes bancaires.",
+            "distractor_explanations": {
+              "B": "Risque immédiat de mailings accidentels et de vrais paiements.",
+              "C": "Expose tous les clients aux bugs critiques.",
+              "D": "Faille de sécurité majeure."
+            }
+          },
+          {
+            "slug": "q-bp-c04-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Pagination REST",
+            "prompt": "Un endpoint `GET /api/b2b/invoices?page=1&limit=100` plafonne chaque réponse à **100 factures**. Un client possède **450 factures**. Combien d'appels HTTP `GET` faut-il effectuer pour tout récupérer ?",
+            "formula_config": {
+              "formula": "5",
+              "variables": {},
+              "unit": "appels",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 5,
+            "explanation_correct": "Pages 1 à 4 = 400 factures ; page 5 = les 50 dernières factures → `ceil(450 / 100) =` **5 appels**."
+          },
+          {
+            "slug": "q-bp-c04-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Webhook vs Polling (% d'appels évités)",
+            "prompt": "100 intégrations interrogent une API par *polling* **1 fois par minute** pendant 24 h (`100 × 1 440 = 144 000` requêtes/jour), alors qu'il n'y a réellement que **1 200 événements** par jour. Quel pourcentage d'appels HTTP inutiles supprime-t-on en passant aux **webhooks** (arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(polling - events) / polling * 100",
+              "variables": {
+                "polling": 144000,
+                "events": 1200
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 99.2,
+            "explanation_correct": "(144 000 − 1 200) / 144 000 × 100 = 142 800 / 144 000 × 100 ≈ **99,2 %** d'appels économisés !"
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Architecture 3-tiers, APIs REST, JSON et codes HTTP",
+            "level": "Fondamentaux — Culture Web",
+            "explanation": "Dans une **{{terme:architecture-client-serveur-api|architecture 3-tiers}}**, le **Frontend** (React/TypeScript) gère l'affichage, le **Backend / API** (Symfony/PHP, Python, Node) porte les règles métier, la sécurité RBAC et les validations, et la **Base de données** (PostgreSQL/MySQL) persiste les données.\n\nLes **{{terme:api-rest-methodes-codes-http|APIs REST}}** échangent des objets **JSON** via des URI orientées ressources (noms au pluriel : `/api/orders`, `/api/invoices/42`) :",
+            "table": {
+              "title": "Verbes HTTP et principaux codes de statut à maîtriser",
+              "headers": [
+                "Verbe / Code",
+                "Rôle / Signification",
+                "Idempotent ?",
+                "Exemple NovaShop"
+              ],
+              "rows": [
+                [
+                  "`GET`",
+                  "Lire une ressource ou liste paginée",
+                  "Oui",
+                  "`GET /api/invoices?page=1&limit=20`"
+                ],
+                [
+                  "`POST`",
+                  "Créer une ressource / déclencher action",
+                  "Non*",
+                  "`POST /api/orders` → `201 Created`"
+                ],
+                [
+                  "`PUT` / `PATCH`",
+                  "Remplacer (`PUT`) / modifier partiellement (`PATCH`)",
+                  "Oui (`PUT`)",
+                  "`PATCH /api/orders/42`"
+                ],
+                [
+                  "`DELETE`",
+                  "Supprimer / archiver logiquement",
+                  "Oui",
+                  "`DELETE /api/drafts/9` → `204 No Content`"
+                ],
+                [
+                  "`200 / 201 / 204`",
+                  "Succès (OK / Créé / Sans contenu)",
+                  "—",
+                  "Réponse nominale"
+                ],
+                [
+                  "`400 / 422`",
+                  "Requête invalide / erreur validation métier",
+                  "—",
+                  "Quantité négative ou SIRET invalide"
+                ],
+                [
+                  "`401 / 403`",
+                  "Non authentifié / droits insuffisants (RBAC)",
+                  "—",
+                  "Token expiré (`401`) vs autre client (`403`)"
+                ],
+                [
+                  "`404 / 409 / 429`",
+                  "Introuvable / conflit état / quota dépassé",
+                  "—",
+                  "Annuler une commande livrée (`409`)"
+                ],
+                [
+                  "`500 / 503 / 504`",
+                  "Bug serveur / indisponible / timeout",
+                  "—",
+                  "Crash API ou BDD inaccessible"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Oublier de spécifier la **pagination** (`page/limit` ou *cursor*), le **tri** et le **format des dates** (toujours **ISO 8601 UTC** : `2026-12-11T19:55:00Z`) dans un contrat d'API."
+            ],
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Intégration inter-applicative : Webhook vs Polling vs Batch",
+            "level": "Architecture — Flux",
+            "explanation": "Lorsque deux applications (ex. Portail B2B, Stripe, ERP, CRM) doivent se synchroniser, trois modes coexistent (**{{terme:webhook-vs-polling|Webhook vs Polling vs Batch}}**) :\n- **API REST synchrone (temps réel à la demande) :** le portail attend la réponse immédiate pour afficher l'écran (ex. vérifier le stock au clic).\n- **Webhook (push événementiel asynchrone) :** la source appelle une URL `POST` chez nous dès qu'un événement survient (ex. paiement confirmé Stripe). Toujours spécifier : **signature HMAC**, **réponse `2xx` rapide** et **idempotence** (clé `event_id` unique).\n- **Polling (pull répété) :** utile seulement si le partenaire ne propose pas de webhook (coûteux en requêtes vides).\n- **Batch planifié (CSV/JSON/Parquet via SFTP, API paginée ou ELT) :** idéal pour les gros volumes sans urgence à la seconde (ex. synchro catalogue ou mart Finance à 02h00).",
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Authentification (JWT, OAuth2/SSO) et cycle des environnements",
+            "level": "Sécurité & Delivery — Exploitation",
+            "explanation": "Tout Chef de Projet / BA doit connaître les bases de **{{terme:sso-jwt-environnements-dtap|l'authentification et des environnements}}** :\n- **Session/Cookie `HttpOnly` :** l'ID de session vit dans un cookie inaccessible au JavaScript (protège contre XSS) ; très solide pour une appli web classique.\n- **JWT (`Authorization: Bearer ...`) :** token autonome signé (`header.payload.signature`). Rappel : le payload est encodé en Base64URL (**lisible, pas chiffré**), donc jamais de secret dedans ; durée de vie courte + refresh token révocable si besoin.\n- **OAuth 2.0 / OIDC (SSO) :** connexion unique fédérée (ex. « Se connecter avec Microsoft/Google » ou portail Auth dédié émettant un ticket à usage unique *handshake*).\n- **Chaîne d'environnements :**\n  1. **Dev (local) :** poste développeur, données factices, SMTP désactivé.\n  2. **Recette / Staging (UAT) :** validation métier, données **anonymisées**, sandbox paiement/SMTP.\n  3. **Pré-production :** miroir quasi identique à la prod (*iso-prod*) pour répéter la bascule et tester la charge.\n  4. **Production :** vrais utilisateurs, sauvegardes testées, monitoring et accès restreints.",
+            "linked_chapters": [
+              "mod-processus-bpmn-si-c01",
+              "mod-processus-bpmn-si-c02",
+              "mod-processus-bpmn-si-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Architecture {{secret:3-tiers}} : Frontend (affichage) ↔ Backend/API (règles métier & sécurité) ↔ Base de données (persistance), reliés par un {{secret:contrat d'API (OpenAPI)}}.",
+          "Codes HTTP : `2xx` = {{secret:succès}}, `401` = {{secret:non authentifié}}, `403` = {{secret:non autorisé}}, `422` = {{secret:validation métier}}, `429` = {{secret:quota}}, `5xx` = {{secret:erreur serveur}}.",
+          "Un {{secret:webhook}} (push événementiel) évite le gaspillage du *polling* et exige : {{secret:signature HMAC}}, réponse rapide `2xx` et {{secret:idempotence (`event_id` unique)}}.",
+          "Le payload d'un {{secret:JWT}} est {{secret:signé (infalsifiable) mais PAS chiffré}} (jamais de secret dedans).",
+          "En environnement de {{secret:Recette (UAT)}}, utiliser des données {{secret:anonymisées}} et couper les envois réels (SMTP / paiement sandbox)."
+        ],
+        "rules_to_remember": [
+          "Toujours échanger les dates JSON au format {{secret:ISO 8601 UTC}} (`YYYY-MM-DDTHH:MM:SSZ`) et prévoir la pagination sur les listes.",
+          "En cas de doublon sur un webhook déjà traité, répondre {{secret:`200 OK`}} sans retraiter (jamais `500`)."
+        ],
+        "method_steps": [
+          "1. Cartographier les systèmes dans une matrice d'échanges (Source, Cible, Mode, Format, Fréquence, Volume, RGPD).",
+          "2. Spécifier pour chaque flux les cas d'erreur, la sécurité (JWT/HMAC) et l'idempotence.",
+          "3. Valider la chaîne d'environnements (Dev → Recette anonymisée → Pré-prod → Prod)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Mode d'échange",
+            "Sens / Latence",
+            "Cas d'usage idéal"
+          ],
+          "rows": [
+            [
+              "API REST synchrone",
+              "{{secret:Pull / milliseconde}}",
+              "Affichage écran, vérification stock live"
+            ],
+            [
+              "Webhook",
+              "{{secret:Push / quasi temps réel}}",
+              "Notification paiement Stripe, suivi colis"
+            ],
+            [
+              "Batch (API/SFTP/ELT)",
+              "{{secret:Planifié / horaire ou J+1}}",
+              "Catalogue, comptabilité, Data Warehouse"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Signature JWT (garantit que le token n'a pas été altéré) ≠ chiffrement (cache le contenu).",
+          "HTTP `401` (qui es-tu ?) ≠ HTTP `403` (je te connais, mais tu n'as pas le droit) ≠ HTTP `404` (n'existe pas)."
+        ],
+        "professional_expectations": "Rédiger une matrice d'échanges inter-applicatifs complète et dialoguer avec précision avec les équipes backend, data et ops."
+      },
+      "memo": {
+        "title": "Mémento SI — REST, Codes HTTP, Webhooks & JWT",
+        "usage_note": "Antisèche pour ateliers techniques et recettes réseau (onglet Network / Postman).",
+        "formulas_or_rules": [
+          "200 OK | 201 Created | 204 No Content | 400 Bad Request | 401 Unauth | 403 Forbidden | 404 Not Found | 409 Conflict | 422 Validation | 429 Rate limit | 500 Server Error | 504 Timeout",
+          "Date JSON standard : ISO 8601 UTC (2026-12-11T20:00:00Z)",
+          "Sécurité webhook : HMAC + réponse 2xx rapide + idempotence (event_id UNIQUE)"
+        ],
+        "procedures_checklists": [
+          "Colonnes d'une matrice de flux SI : [1] ID flux → [2] Source → [3] Cible → [4] Protocole (REST/Webhook/Batch) → [5] Déclencheur / Fréquence → [6] Format & données clés → [7] Auth / Sécurité → [8] Reprise sur erreur / Idempotence → [9] Classification RGPD."
+        ],
+        "thresholds_deadlines": [
+          "En cas de bug API en recette, toujours relever : URL, verbe HTTP, code de statut retourné, payload envoyé (masquer tokens/mots de passe) et horodatage."
+        ],
+        "decision_table": {
+          "headers": [
+            "Statut vu dans DevTools (Network)",
+            "Qui investigue en premier ?"
+          ],
+          "rows": [
+            [
+              "`400 / 422` (payload envoyé invalide)",
+              "Front / BA (vérifier le contrat d'API)"
+            ],
+            [
+              "`401 / 403` (auth ou RBAC)",
+              "Front (token envoyé ?) + Back (Voter/rôle)"
+            ],
+            [
+              "`500 / 502 / 504`",
+              "Backend / DevOps (consulter les logs serveur)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-bp-c04-guided",
+          "title": "Exercice guidé — Auditer un extrait de réponse API REST",
+          "enonce": "Un prestataire propose cet endpoint : `GET /api/deleteOrder?id=42` qui renvoie `HTTP 200 OK` avec `{\"status\": \"error\", \"msg\": \"Non connecté\", \"date\": \"11/12/2026\"}`. Relevez les **4 mauvaises pratiques REST**.",
+          "hints": [
+            "Indice 1 : Regardez (a) le verbe HTTP, (b) le nom de l'URL, (c) le code statut, (d) le format de date."
+          ],
+          "expected_method": "Revue REST/RFC 9110 → Proposition corrigée.",
+          "detailed_correction": "1. **`GET` utilisé pour supprimer** (un `GET` doit être en lecture seule) → utiliser **`DELETE`** (ou `POST /api/orders/42/cancel`).\n2. **Verbe dans l'URI** (`deleteOrder`) → préférer une ressource au pluriel **`/api/orders/42`**.\n3. **`200 OK` pour un échec d'authentification** → renvoyer **`401 Unauthorized`**.\n4. **Date non ISO (`11/12/2026`, ambiguë FR/US)** → **`2026-12-11T00:00:00Z`**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-bp-c04-auto",
+          "title": "Exercice autonome — Choisir le mode d'intégration pour 3 flux",
+          "enonce": "Choisissez entre **API REST synchrone**, **Webhook** et **Batch nocturne** : (1) Recevoir le changement de statut « Colis livré » depuis Chronopost. (2) Alimenter le Data Warehouse BigQuery avec les factures de la veille. (3) Vérifier en direct si un code promo saisi dans le panier est valide.",
+          "detailed_correction": "(1) **Webhook** (événement asynchrone imprévisible → évite le polling). (2) **Batch nocturne** (volume agrégé pour reporting J+1). (3) **API REST synchrone** (`POST /api/promo-codes/validate` — l'utilisateur attend la réponse immédiate)."
+        },
+        "off_app_tp": {
+          "slug": "tp-bp-c04-synthese-bpmn-matrice-api",
+          "title": "TP Hors-Appli (Synthèse Module) — BPMN As-Is / To-Be + Matrice d'échanges API/Webhooks (NovaShop)",
+          "tools_required": [
+            "Camunda Modeler ou Draw.io + Excel / Notion + mermaid.live"
+          ],
+          "dataset_filename": "tp_architecture_portail_b2b_novashop.txt",
+          "business_brief": "Digitalisez le parcours de souscription & 1re commande B2B NovaShop impliquant **5 composants** : `Portail React`, `API Symfony`, `PSP Stripe`, `ERP Facturation` et `CRM Salesforce`. Produisez le BPMN To-Be, un diagramme de séquence Mermaid du paiement, et la matrice complète des **5 flux inter-applicatifs** (F1 création compte → CRM, F2 vérif stock live ERP, F3 paiement Stripe, F4 webhook confirmation Stripe → API, F5 synchro comptable nocturne API → DWH).",
+          "deliverables": [
+            "1. Un SIPOC macro (6 étapes) + 3 gaspillages DOWNTIME supprimés par rapport à l'As-Is manuel.",
+            "2. Un diagramme BPMN 2.0 To-Be propre (Pools fermés externes, Lanes internes, passerelles symétriques, flux de message pointillés).",
+            "3. La matrice des 5 flux (ID, Source, Cible, Mode, Fréquence, Sécurité, Idempotence/Reprise erreur, RGPD)."
+          ],
+          "audit_checklist": [
+            "Aucun flux de séquence plein ne traverse la frontière entre Pools BPMN.",
+            "Le flux F4 (Webhook Stripe) inclut explicitement signature HMAC, `event_id` unique (idempotence) et réponse `200 OK` rapide.",
+            "La synchro analytique F5 est bien en Batch nocturne (et non en polling minute)."
+          ],
+          "solution_code": "ID | Source      | Cible       | Mode      | Freq.      | Sécurité    | Idempotence / Erreur        | RGPD\n---+-------------+-------------+-----------+------------+-------------+-----------------------------+---------\nF1 | API Symfony | CRM         | REST POST | Événement  | OAuth2/TLS  | Queue async + retry backoff | PII B2B\nF2 | API Symfony | ERP         | REST GET  | Temps réel | API Key/TLS | Timeout 2 s + fallback msg  | Non PII\nF3 | API Symfony | Stripe      | REST POST | Temps réel | Bearer/TLS  | Idempotency-Key (order_id)  | PCI-DSS\nF4 | Stripe      | API Symfony | Webhook   | Événement  | HMAC SHA256 | event_id UNIQUE -> 200 OK   | Réf.\nF5 | API Symfony | DWH         | Batch ELT | 02h00/jour | IAM/TLS     | Merge/upsert par date       | Pseudo.",
+          "storytelling_restitution": "Ce dossier synthétique (SIPOC + BPMN 2.0 + matrice de 5 flux) aligne en une seule réunion sponsor, métiers, développeurs et Data Engineer : les responsabilités, coûts d'intégration, contrôles RGPD et scénarios d'erreur sont tranchés avant la première ligne de code."
+        }
+      }
+    }
+  ]
+}

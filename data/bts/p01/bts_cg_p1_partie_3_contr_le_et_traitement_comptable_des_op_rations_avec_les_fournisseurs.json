@@ -1,0 +1,2336 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (RNCP niveau 5) — Référentiel P1 actualisé PCG 2025/2026 & Facturation électronique 2026",
+  "source_officielle": "Référentiel officiel BTS CG, Code de commerce (art. L. 123-22), CGI (art. 269, 271, 289, Annexe II art. 206), PCG (Règlement ANC n° 2014-03 modifié par ANC n° 2022-06)",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p01-operations-commerciales",
+  "ue_code": "P1",
+  "ue_title": "Contrôle et traitement comptable des opérations commerciales",
+  "statut": "obligatoire",
+  "pole": "Comptabilité",
+  "file_name": "btscg-p01-partie3-operations-fournisseurs.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et vente de mobilier éco-conçu, IS, régime réel normal TVA, capital 100 000 € entièrement libéré, 28 salariés, CA HT 1 850 000 €)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, IS, détenue à 80 % par SAS Atelier Nova depuis 4 ans)",
+    "entreprise_individuelle": "Maison Lemaire (EI BIC à l'IR, boutique de décoration d'intérieur)"
+  },
+  "partie": {
+    "slug": "btscg-p01-p03",
+    "order": 3,
+    "title": "Partie 3 — Contrôle et traitement comptable des opérations avec les fournisseurs",
+    "description": "Contrôle du processus achat et archivage probant, enregistrement des achats courants (réductions, avoirs, acomptes, emballages, devises), acquisition des immobilisations corporelles, incorporelles et financières, suivi des dettes fournisseurs et opérations de financement courant.",
+    "chapters": [
+      {
+        "slug": "btscg-p01-p03-c09",
+        "code": "Chapitre 9",
+        "title": "Contrôle du processus achat, détection d'anomalies et archivage probant",
+        "order": 9,
+        "duration_minutes": 75,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code de commerce art. L. 123-22, CGI art. 289 VII (PAF), Arrêté du 22 mars 2017 (Copie fiable) — Réforme facturation électronique 2026",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 9 — Sécuriser les sorties d'argent de l'entreprise : contrôler chaque facture fournisseur avant de la saisir et de la payer, déjouer les anomalies et fraudes, et archiver avec valeur probante.",
+          "objectives": [
+            "Maîtriser les étapes du processus achat (expression du besoin, commande, réception, contrôle, validation, paiement) et le rapprochement à 3 voies.",
+            "Détecter les anomalies courantes sur les factures fournisseurs (erreur de prix, de quantité, de TVA, doublon) et prévenir les risques de fraude (faux fournisseur, changement de RIB).",
+            "Gérer la réception des factures électroniques (obligation générale depuis le 1er septembre 2026) et les statuts de cycle de vie sur la plateforme agréée.",
+            "Appliquer les règles d'archivage probant (copie fiable PDF/A-3 horodatée et durée de conservation de 10 ans)."
+          ],
+          "prerequisites": [
+            "BTS CG P1 Chapitres 1 et 4 — Piste d'audit fiable, mentions obligatoires des factures et facturation électronique."
+          ],
+          "utilite_pratique_et_examen": "Le poste achats représente la principale sortie de trésorerie d'une entreprise. En BTS CG (E41), on demande fréquemment d'auditer une facture fournisseur reçue, de rédiger un mail de réclamation motivé et d'identifier une faille de contrôle interne.",
+          "plan": [
+            "1. Le processus achat et le contrôle à 3 voies",
+            "2. Détection des anomalies comptables/fiscales et prévention de la fraude aux achats",
+            "3. Réception des factures électroniques (2026) et archivage à valeur probante"
+          ],
+          "duree_indicative": "1h15"
+        },
+        "glossary": [
+          {
+            "slug": "processus-achat",
+            "term": "Processus achat (Procure-to-Pay)",
+            "simple_definition": "Enchaînement complet des étapes depuis le besoin exprimé par un service jusqu'au paiement du fournisseur et à l'archivage de la facture.",
+            "dcg_definition": "Processus opérationnel et comptable couvrant l'expression du besoin, la sélection du fournisseur, l'émission du bon de commande, la réception contrôlée des biens/services, le contrôle et l'enregistrement de la facture, le bon à payer et le règlement.",
+            "example": "Chez SAS Atelier Nova, le chef d'atelier émet une demande de bois, le service achats commande, le magasinier signe le bon de réception, la comptable contrôle la facture et le président valide le virement.",
+            "confusion_a_eviter": "Le processus achat ne commence pas à la réception de la facture : un bon contrôle interne commence dès l'autorisation de la commande."
+          },
+          {
+            "slug": "rapprochement-trois-voies",
+            "term": "Rapprochement à 3 voies (Three-way matching)",
+            "simple_definition": "Vérification croisée de trois documents avant de payer un fournisseur : ce qui a été commandé, ce qui a été réellement livré et ce qui est facturé.",
+            "dcg_definition": "Contrôle clé du contrôle interne et de la piste d'audit fiable consistant à rapprocher systématiquement le bon de commande (prix, remises, conditions), le bon de réception/livraison signé (quantités et qualité conformes) et la facture fournisseur.",
+            "example": "Le rapprochement à 3 voies révèle que la scierie a facturé 100 planches alors que le bon de réception signé n'en mentionne que 90 : la facture est bloquée en litige.",
+            "confusion_a_eviter": "Pour une prestation de services (ex. maintenance informatique), il n'y a pas de bon de livraison matériel : on rapproche la facture du devis/contrat et de l'attestation de service fait."
+          },
+          {
+            "slug": "bon-a-payer",
+            "term": "Bon à payer (BAP)",
+            "simple_definition": "Validation formelle (signature ou clic dans le PGI) par un responsable autorisé confirmant que la facture fournisseur est exacte et peut être payée.",
+            "dcg_definition": "Visa d'autorisation matérialisant l'accord d'un responsable hiérarchique habilité (après contrôle matériel et comptable) permettant la mise en paiement d'une facture fournisseur à son échéance.",
+            "example": "Dans le PGI de SAS Atelier Nova, aucune facture dépassant 1 500 € ne peut entrer dans le fichier de virements SEPA sans le « Bon à payer » électronique du dirigeant.",
+            "confusion_a_eviter": "Le Bon à payer autorise le paiement, mais il ne remplace pas la vérification fiscale de la facture par le comptable (taux de TVA, mentions légales)."
+          },
+          {
+            "slug": "copie-fiable",
+            "term": "Copie fiable (numérisation probante)",
+            "simple_definition": "Scan d'une facture papier respectant des règles techniques strictes (format PDF/A-3, horodatage, scellement) qui permet légalement de jeter l'original papier.",
+            "dcg_definition": "Procédé de numérisation de factures papier encadré par l'article A. 102 B-2 du Livre des procédures fiscales garantissant la reproduction à l'identique, la sécurisation (cachet serveur, empreinte numérique ou signature qualifiée) et la conservation dans un format pérenne (PDF/A-3).",
+            "example": "SAS Atelier Nova utilise un coffre-fort électronique certifié qui horodate et scelle ses tickets de péage et factures papier en PDF/A-3 : elle peut alors détruire le papier.",
+            "confusion_a_eviter": "Un simple scan enregistré en PDF ordinaire sur un ordinateur ne constitue PAS une copie fiable : en cas de destruction du papier, l'administration peut rejeter la déduction de la TVA."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Le cycle achat et le rapprochement à 3 voies",
+              "level": "Débutant → BTS CG",
+              "explanation": "Contrairement au cycle clients où l'entreprise maîtrise ses propres factures, le **{{terme:processus-achat|processus achat}}** expose l'entreprise à des factures émises par des tiers (erreurs, surfacturations, doublons). Il repose sur un contrôle préalable strict organisé en 4 étapes :\n1. **Autorisation de la commande** : émission d'un bon de commande numéroté précisant les quantités, prix unitaires négociés et conditions de remise/port.\n2. **Contrôle quantitatif et qualitatif à la réception** : le magasinier vérifie les colis livrés, émet des **réserves précises** sur le bon de livraison en cas d'avarie ou de manquant (ex. « 2 colis ouverts, 5 poignées manquantes » — les mentions vagues comme *« sous réserve de déballage »* n'ont aucune valeur juridique !).\n3. **{{terme:rapprochement-trois-voies|Rapprochement à 3 voies}}** : à réception de la facture, le comptable compare **Bon de commande = Bon de réception = Facture** et vérifie l'exactitude arithmétique et fiscale (taux de TVA, mentions obligatoires).\n4. **{{terme:bon-a-payer|Bon à payer (BAP)}}** : validation par le responsable habilité avant la mise en règlement à l'échéance.",
+              "method_steps": [
+                "Étape 1 : Rapprocher le bon de commande (prix, remises) et la facture.",
+                "Étape 2 : Rapprocher le bon de réception signé (quantités livrées, réserves éventuelles) et la facture.",
+                "Étape 3 : Recalculer les lignes HT, la TVA et le TTC, puis obtenir le Bon à payer."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova reçoit une facture de 50 litres de vernis à 18 € HT/L (900 € HT). Le BC indique 18 € HT/L et le BL signé confirme 50 litres reçus en bon état → rapprochement conforme, enregistrement et BAP.",
+                "examen": "Un transporteur livre des vitres brisées à SARL Nova Distribution. Le salarié signe le bon de livraison en écrivant « sous réserve de déballage ». Cette mention est juridiquement inefficace : il fallait écrire des réserves précises et caractérisées (« 3 vitres brisées constatées au déballage ») et confirmer par LRAR sous 3 jours ouvrables au transporteur (art. L. 133-3 C. com.)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Contrôle effectué",
+                  "Documents comparés",
+                  "Risque évité"
+                ],
+                "rows": [
+                  [
+                    "Conformité des prix et remises",
+                    "Bon de commande ↔ Facture",
+                    "Surfacturation ou oubli d'une remise négociée"
+                  ],
+                  [
+                    "Conformité des quantités livrées",
+                    "Bon de réception ↔ Facture",
+                    "Payer des marchandises non reçues ou abîmées"
+                  ],
+                  [
+                    "Conformité fiscale et arithmétique",
+                    "Facture seule (mentions & calculs)",
+                    "Rejet de la TVA déductible lors d'un contrôle"
+                  ],
+                  [
+                    "Absence de double paiement",
+                    "Facture ↔ Grand livre fournisseur (401)",
+                    "Payer deux fois la même facture (duplicata)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Traiter un litige sur facture fournisseur",
+                "enonce": "SAS Atelier Nova reçoit la facture n° F882 d'un fournisseur de quincaillerie : 200 charnières à 4,50 € HT (soit 900 € HT + 180 € TVA = 1 080 € TTC). Le bon de commande prévoyait 200 charnières à 4,00 € HT avec 5 % de remise, et le bon de réception indique 180 charnières livrées. Quelles anomalies relevez-vous et quelle procédure suivre ?",
+                "correction_detaillee": "**3 anomalies** : (1) Prix unitaire facturé 4,50 € au lieu de 4,00 € ; (2) Oubli de la remise de 5 % ; (3) 200 charnières facturées pour seulement 180 livrées. Montant HT réellement dû = 180 × 4,00 × 0,95 = **684 € HT** (soit 820,80 € TTC) au lieu de 1 080 € TTC.\n**Procédure** : bloquer le Bon à payer, enregistrer le litige (statut « Litige » ou « Refusée » sur la plateforme électronique) et adresser une réclamation écrite au fournisseur exigeant un avoir de régularisation (ou une nouvelle facture après avoir total)."
+              },
+              "pitfalls": [
+                "Accepter la mention « sous réserve de déballage » comme une réserve valable contre un transporteur.",
+                "Enregistrer un duplicata de facture déjà comptabilisée sans vérifier le compte 401 du fournisseur."
+              ],
+              "vigilance_exceptions": [
+                "Certains PGI bloquent automatiquement la saisie si un même couple `(Numéro de fournisseur + Numéro de facture)` est entré deux fois (contrôle anti-doublon)."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p01-c01",
+                "btscg-p01-p03-c10"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Détection d'anomalies fiscales et prévention de la fraude aux achats",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Au-delà des erreurs involontaires, le comptable fournisseurs est en première ligne face à deux risques majeurs :\n\n**1. Le risque fiscal (perte du droit à déduction de la TVA) :**\nPour que SAS Atelier Nova puisse déduire la TVA d'une facture fournisseur (art. 271 CGI), trois conditions sont impératives :\n- La facture doit comporter toutes les **mentions obligatoires** (notamment le n° TVA intracommunautaire, le taux et le montant de TVA, et le nom exact de SAS Atelier Nova — une facture libellée au nom personnel du dirigeant n'est PAS déductible !).\n- La dépense ne doit pas être frappée d'**exclusion légale** (voiture de tourisme, hôtel salariés, transport de personnes, cadeau > 73 € TTC).\n- Pour une **prestation de services**, la TVA n'est déductible qu'au **paiement**, sauf si la facture porte expressément la mention *« TVA acquittée d'après les débits »*.\n\n**2. Le risque de fraude (fraude au faux fournisseur / fraude au président) :**\n{{hl:La fraude au changement de RIB est l'une des escroqueries les plus fréquentes en PME}} : un escroc usurpe l'identité d'un fournisseur habituel par e-mail et envoie un « nouveau RIB » pour détourner le prochain virement. **Règle absolue de contrôle interne** : ne JAMAIS modifier un RIB fournisseur dans le PGI sur simple réception d'un e-mail ; effectuer un **contre-appel téléphonique** sur le numéro habituel connu du fournisseur (jamais le numéro inscrit dans l'e-mail suspect !).",
+              "method_steps": [
+                "Étape 1 : Contrôler le destinataire exact de la facture (raison sociale de l'entreprise) et le taux de TVA.",
+                "Étape 2 : Vérifier l'exigibilité chez le fournisseur (bien vs service avec ou sans option débits).",
+                "Étape 3 : En cas de demande de changement de RIB ou de virement urgent inhabituel, bloquer et effectuer un contre-appel sur un canal vérifié."
+              ],
+              "examples": {
+                "simple": "Le dirigeant remet une facture de téléphone portable libellée à son nom personnel (M. Nova) au lieu de « SAS Atelier Nova » : la TVA ne peut pas être déduite tant que la facture n'est pas au nom de la société.",
+                "examen": "La comptable de SAS Atelier Nova reçoit un e-mail de son fournisseur habituel Bois du Jura annonçant un changement de banque urgent et joignant un RIB domicilié dans un autre pays. Elle appelle le directeur commercial de Bois du Jura sur son numéro habituel enregistré dans le PGI : celui-ci confirme qu'il n'a jamais changé de banque (tentative d'escroquerie déjouée)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Anomalie ou menace",
+                  "Indice d'alerte",
+                  "Réflexe comptable obligatoire"
+                ],
+                "rows": [
+                  [
+                    "Facture au nom du dirigeant",
+                    "Raison sociale absente",
+                    "Refuser la déduction de TVA / demander rectification"
+                  ],
+                  [
+                    "Doublon de facture",
+                    "Même montant / même date / mention « Duplicata »",
+                    "Vérifier le grand livre 401 avant toute saisie"
+                  ],
+                  [
+                    "Fraude au changement de RIB",
+                    "E-mail inhabituel demandant un virement urgent sur nouveau RIB",
+                    "Contre-appel téléphonique obligatoire sur numéro habituel"
+                  ],
+                  [
+                    "Erreur de taux de TVA",
+                    "TVA 20 % facturée sur un bien à 5,5 %",
+                    "Demander une facture rectificative (la TVA facturée à tort n'est pas déductible !)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Détecter une TVA facturée à tort",
+                "enonce": "Un traiteur facture à SAS Atelier Nova un buffet de réception (alimentation consommée sur place relevant du taux intermédiaire de 10 %) en appliquant par erreur un taux de TVA de 20 % (1 000 € HT + 200 € TVA). SAS Atelier Nova peut-elle déduire les 200 € ?",
+                "correction_detaillee": "NON. Selon le Code général des impôts (art. 271), **la TVA facturée à tort par un fournisseur n'est jamais déductible par le client**. SAS Atelier Nova doit bloquer le règlement et demander au traiteur une facture rectificative (avoir + nouvelle facture au taux légal de 10 %, soit 100 € de TVA)."
+              },
+              "pitfalls": [
+                "Déduire une TVA facturée à un taux erroné sous prétexte qu'elle figure sur la facture : l'administration fiscale rejette la déduction de l'excédent lors d'un contrôle.",
+                "Appeler le numéro de téléphone figurant dans le mail frauduleux pour vérifier un changement de RIB."
+              ],
+              "vigilance_exceptions": [
+                "En cas d'achat de biens d'occasion soumis au régime de la marge, la facture ne mentionne pas de TVA séparément et n'ouvre aucun droit à déduction."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p03-c10"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Réception des factures électroniques (2026) et archivage probant",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Depuis le **1er septembre 2026**, **toutes les entreprises françaises** (dont SAS Atelier Nova, SARL Nova Distribution et Maison Lemaire) doivent être raccordées à une **plateforme agréée (PDP)** pour **recevoir** les factures électroniques émises par leurs fournisseurs Grandes Entreprises et ETI (énergie, télécoms, grands distributeurs, fournisseurs industriels).\n\n**Cycle de vie d'une facture fournisseur reçue sur la plateforme agréée :**\nL'acheteur (ou son PGI connecté) gère des statuts normés qui sécurisent les échanges :\n- `Reçue` / `Prise en charge` : la facture est arrivée dans le SIC de l'acheteur.\n- `Approuvée` : le rapprochement à 3 voies est validé (équivalent du Bon à payer).\n- `En litige` ou `Refusée` (statut obligatoire à motiver) : en cas d'erreur de prix, de quantité ou de doublon (bloque la facture et alerte le fournisseur).\n- `Paiement transmis` : informe le fournisseur du règlement.\n\n**Archivage à valeur probante (10 ans) :**\n- **Factures reçues en format électronique structuré (Factur-X, UBL, CII)** : elles doivent être archivées **dans leur format électronique d'origine** (avec les données XML et les journaux d'événements) pendant 10 ans (les imprimer pour jeter le fichier numérique fait perdre la valeur probante !).\n- **Factures reçues sur papier** (petits fournisseurs jusqu'en septembre 2027 ou tickets) : soit on conserve l'original papier 10 ans, soit on réalise une **{{terme:copie-fiable|copie fiable}}** conforme (PDF/A-3 + horodatage qualifié + cachet/empreinte) permettant de détruire le papier.",
+              "method_steps": [
+                "Étape 1 : Récupérer quotidiennement les factures entrantes depuis la plateforme agréée vers le PGI.",
+                "Étape 2 : Affecter le statut exact (Approuvée vs Refusée/En litige motivé).",
+                "Étape 3 : Archiver dans le format d'origine (électronique structuré ou copie fiable PDF/A-3) pendant 10 ans."
+              ],
+              "examples": {
+                "simple": "En novembre 2026, SAS Atelier Nova reçoit sa facture d'électricité au format Factur-X sur sa PDP : le PGI lit automatiquement le XML, propose la pré-imputation au 6061 et archive le fichier original 10 ans dans le coffre-fort électronique.",
+                "examen": "Un stagiaire imprime toutes les factures Factur-X reçues sur la PDP, les range dans un classeur papier et supprime les fichiers XML pour libérer de l'espace disque. C'est une faute grave : une facture née électronique DOIT être conservée sous sa forme électronique originelle."
+              },
+              "visual_table": {
+                "headers": [
+                  "Origine de la facture fournisseur",
+                  "Format d'archivage probant (10 ans)",
+                  "Destruction du papier autorisée ?"
+                ],
+                "rows": [
+                  [
+                    "Facture électronique (Factur-X, UBL, CII)",
+                    "Fichier électronique d'origine (XML/PDF-A3)",
+                    "Sans objet (ne jamais archiver uniquement en papier)"
+                  ],
+                  [
+                    "Facture papier scannée en copie fiable",
+                    "PDF/A-3 + horodatage + scellement (art. A. 102 B-2 LPF)",
+                    "OUI"
+                  ],
+                  [
+                    "Facture papier scannée simplement",
+                    "Original papier obligatoire",
+                    "NON (perte de valeur probante)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Gérer le refus d'une facture électronique erronée",
+                "enonce": "En octobre 2026, SAS Atelier Nova reçoit via sa plateforme agréée une facture Factur-X d'un grand fournisseur d'emballages qui lui a déjà facturé cette même livraison la semaine précédente (doublon). Quel statut doit-elle appliquer sur la plateforme ?",
+                "correction_detaillee": "SAS Atelier Nova doit appliquer le statut **« Refusée »** (statut obligatoire normé) en sélectionnant le motif de refus « Doublon de facture » (référence à la facture initiale). Le fournisseur est notifié instantanément et devra émettre un avoir d'annulation ; aucune écriture de charge n'est validée en double dans le PGI."
+              },
+              "pitfalls": [
+                "Imprimer une facture électronique structurée et supprimer le fichier numérique d'origine : la version papier d'une facture électronique n'a pas valeur d'original fiscal.",
+                "Oublier de motiver le statut « Refusée » sur la plateforme agréée."
+              ],
+              "vigilance_exceptions": [
+                "Pour les factures fournisseurs non encore passées à l'e-invoicing (ex. fournisseurs étrangers ou TPE avant le 01/09/2027), la piste d'audit fiable (PAF) reste pleinement obligatoire."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p02-c04"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Contrôle clé des achats : le {{secret:rapprochement à 3 voies}} compare {{secret:Bon de commande, Bon de réception signé et Facture}} avant d'apposer le {{secret:Bon à payer (BAP)}}.",
+            "TVA facturée à tort par un fournisseur : {{secret:jamais déductible}} (exiger une facture rectificative).",
+            "Prévention de la fraude au changement de RIB : {{secret:contre-appel téléphonique obligatoire}} sur le numéro habituel connu du fournisseur.",
+            "Archivage probant (10 ans) : une facture électronique se conserve dans son {{secret:format électronique d'origine}} ; une facture papier numérisée n'autorise la destruction du papier qu'en cas de {{secret:copie fiable (PDF/A-3 horodaté et scellé)}}."
+          ],
+          "rules_to_remember": [
+            "La mention « sous réserve de déballage » sur un bon de livraison n'a {{secret:aucune valeur juridique}} : il faut des réserves précises et caractérisées.",
+            "Une facture libellée au {{secret:nom personnel du dirigeant}} n'ouvre pas droit à déduction de la TVA par la société."
+          ],
+          "method_steps": [
+            "1. Réaliser le rapprochement à 3 voies (BC / BL / Facture).",
+            "2. Vérifier les mentions fiscales, le destinataire, le taux de TVA et l'absence de doublon.",
+            "3. Valider (BAP / statut Approuvée) ou bloquer (Litige / Refusée) et archiver 10 ans."
+          ],
+          "summary_table": {
+            "headers": [
+              "Contrôle",
+              "Règle impérative"
+            ],
+            "rows": [
+              [
+                "Réserves livraison",
+                "Précises + confirmées par LRAR sous 3 j ouvrables au transporteur"
+              ],
+              [
+                "Changement de RIB",
+                "Contre-appel obligatoire sur numéro habituel"
+              ],
+              [
+                "Réception e-invoicing",
+                "Obligatoire pour toutes les entreprises depuis le 01/09/2026"
+              ],
+              [
+                "Conservation",
+                "10 ans dans le format d'origine (ou copie fiable)"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Simple scan PDF ≠ Copie fiable conforme (art. A. 102 B-2 LPF).",
+            "Bon à payer (autorisation de paiement) ≠ Enregistrement comptable."
+          ],
+          "exam_expectations": "Auditer une facture fournisseur, détecter les erreurs de prix/quantité/TVA ou les risques de fraude au RIB, et maîtriser les règles d'archivage probant."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Contrôle achats, Fraude & Archivage",
+          "usage_note": "Check-list de vérification avant toute saisie et mise en paiement fournisseur.",
+          "formulas_or_rules": [
+            "Contrôle 3 voies : BC (prix/remises) = BL signé (quantités) = Facture.",
+            "TVA facturée à tort = TVA NON déductible."
+          ],
+          "accounts_pcg": [],
+          "standard_entries": [],
+          "procedures_checklists": [
+            "Audit facture fournisseur : 1) Destinataire exact = SAS Atelier Nova ? 2) Pas de doublon dans le 401 ? 3) Concordance BC/BL ? 4) Taux TVA exact ? 5) RIB inchangé (sinon contre-appel) ? 6) BAP obtenu ?"
+          ],
+          "thresholds_deadlines": [
+            "3 jours ouvrables : délai LRAR au transporteur pour confirmer des réserves (art. L. 133-3 C. com.)",
+            "10 ans : durée légale de conservation des pièces comptables",
+            "01/09/2026 : réception obligatoire des factures électroniques pour toutes les entreprises"
+          ],
+          "decision_tables": [
+            {
+              "question": "Peut-on détruire l'original papier d'une facture fournisseur après l'avoir scannée ?",
+              "branches": [
+                "Scan simple en PDF/JPEG sur disque dur → NON (conserver le papier 10 ans)",
+                "Copie fiable conforme (PDF/A-3 + horodatage + scellement) → OUI"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p01-p03-c09",
+          "title": "Quiz de validation — Contrôle des achats et archivage probant",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p01-p03-c09-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Rapprochement à 3 voies",
+              "prompt": "Quels sont les trois documents comparés lors du rapprochement à 3 voies sur un achat de marchandises ?",
+              "choices": [
+                "A. Devis, relevé bancaire et bilan",
+                "B. Bon de commande, bon de réception (ou livraison) signé et facture fournisseur",
+                "C. Trois factures de trois fournisseurs différents",
+                "D. Grand livre, balance et FEC"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le rapprochement à 3 voies vérifie que la facture correspond bien à ce qui a été commandé (BC) et réellement réceptionné (BL/BR).",
+              "distractor_explanations": {
+                "A": "Faux.",
+                "C": "Faux.",
+                "D": "Ce sont des états comptables, pas les pièces amont de l'achat."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 30,
+              "notion_tested": "Valeur de la mention sous réserve de déballage",
+              "prompt": "Vrai ou Faux : Écrire « sous réserve de déballage » sur un bon de livraison suffit juridiquement à engager la responsabilité du transporteur en cas de casse.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Faux. Les réserves doivent être précises, significatives et caractérisées (nature et quantité exactes des dégâts), puis confirmées par LRAR sous 3 jours ouvrables.",
+              "distractor_explanations": {
+                "Vrai": "Idée reçue très répandue : les tribunaux rejettent systématiquement les réserves générales."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Bon à payer (BAP)",
+              "prompt": "À quoi correspond le « Bon à payer » (BAP) dans le circuit d'une facture fournisseur ?",
+              "choices": [
+                "A. Un moyen de paiement remis au fournisseur",
+                "B. La validation par un responsable habilité autorisant le règlement de la facture après contrôle",
+                "C. Une remise commerciale de 5 %",
+                "D. Un avis de virement bancaire"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le BAP est le visa interne d'autorisation de paiement après vérification de la conformité de la facture.",
+              "distractor_explanations": {
+                "A": "Ce n'est pas un titre de paiement.",
+                "C": "Faux.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Fraude au changement de RIB",
+              "prompt": "La comptable reçoit un e-mail d'un fournisseur habituel lui demandant de payer sa prochaine facture de 18 000 € sur un nouveau RIB joint en pièce jointe. Quel est le réflexe impératif ?",
+              "choices": [
+                "A. Modifier immédiatement le RIB dans le PGI et lancer le virement",
+                "B. Répondre à l'e-mail pour demander confirmation",
+                "C. Effectuer un contre-appel téléphonique sur le numéro habituel connu du fournisseur (hors e-mail reçu)",
+                "D. Payer la moitié sur l'ancien RIB et la moitié sur le nouveau"
+              ],
+              "answer": "C",
+              "explanation_correct": "Seul un contre-appel via un canal indépendant et déjà authentifié (numéro habituel dans le PGI) permet de déjouer une usurpation d'adresse e-mail.",
+              "distractor_explanations": {
+                "A": "Risque maximal de détournement de fonds.",
+                "B": "L'escroc qui contrôle l'e-mail confirmera évidemment !",
+                "D": "Absurde."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "TVA facturée à tort",
+              "prompt": "Un fournisseur facture par erreur 20 % de TVA au lieu de 5,5 % sur un achat de SAS Atelier Nova. Que doit faire Atelier Nova ?",
+              "choices": [
+                "A. Déduire les 20 % tels qu'ils figurent sur la facture",
+                "B. Bloquer la facture et demander une facture rectificative au taux légal de 5,5 % car la TVA facturée à tort n'est pas déductible",
+                "C. Modifier elle-même le taux au stylo sur la facture",
+                "D. Ne pas comptabiliser la facture"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'article 271 du CGI interdit de déduire une TVA facturée à tort. Il faut obtenir une facture rectificative du fournisseur.",
+              "distractor_explanations": {
+                "A": "Redressement fiscal assuré sur la différence.",
+                "C": "Interdit d'altérer une pièce justificative.",
+                "D": "La dette existe, elle doit être régularisée."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "vrai_faux",
+              "timeout_seconds": 35,
+              "notion_tested": "Archivage d'une facture électronique structurée",
+              "prompt": "Vrai ou Faux : Une facture reçue au format électronique Factur-X via une plateforme agréée peut être imprimée sur papier puis supprimée informatiquement.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Faux. Une facture électronique doit impérativement être archivée dans son format électronique d'origine pendant 10 ans.",
+              "distractor_explanations": {
+                "Vrai": "L'impression papier d'une facture électronique n'a pas valeur d'original fiscal."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Facture au nom du dirigeant",
+              "prompt": "Le président de SAS Atelier Nova présente une facture d'achat d'ordinateur libellée à son nom personnel (et non à SAS Atelier Nova). La société peut-elle déduire la TVA ?",
+              "choices": [
+                "A. Oui, car il est le dirigeant",
+                "B. Non, une facture doit impérativement être libellée au nom exact de l'entreprise assujettie pour ouvrir droit à déduction de la TVA",
+                "C. Oui, à hauteur de 50 %",
+                "D. Oui, s'il paie avec sa carte personnelle"
+              ],
+              "answer": "B",
+              "explanation_correct": "Condition formelle stricte de l'art. 271 CGI : la TVA n'est déductible que si la facture est établie au nom de l'entreprise elle-même.",
+              "distractor_explanations": {
+                "A": "La société a une personnalité juridique et fiscale distincte de son dirigeant.",
+                "C": "Pas de déduction partielle.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Conditions de la copie fiable",
+              "prompt": "À quelle condition SAS Atelier Nova peut-elle détruire l'original papier d'une facture fournisseur après numérisation ?",
+              "choices": [
+                "A. Dès qu'elle est sauvegardée en JPEG sur une clé USB",
+                "B. Uniquement si la numérisation respecte les critères de la copie fiable (PDF/A-3, horodatage, scellement / empreinte conforme à l'art. A. 102 B-2 LPF)",
+                "C. Après un délai de 6 mois",
+                "D. Jamais en France"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'arrêté du 22 mars 2017 (art. A. 102 B-2 LPF) autorise la destruction du papier si le processus de numérisation produit une copie fiable sécurisée et documentée.",
+              "distractor_explanations": {
+                "A": "Un JPEG simple n'offre aucune garantie d'intégrité.",
+                "C": "Aucun délai de 6 mois n'existe.",
+                "D": "C'est autorisé depuis 2017 sous conditions strictes."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Statut de refus sur plateforme agréée",
+              "prompt": "Sur la plateforme agréée (PDP), SAS Atelier Nova reçoit une facture électronique comportant une erreur de quantité. Quel statut normé doit-elle utiliser pour bloquer la facture ?",
+              "choices": [
+                "A. « Encaissée »",
+                "B. « Refusée » (ou « En litige ») avec indication obligatoire du motif",
+                "C. Supprimer le compte PDP",
+                "D. « Approuvée »"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le statut « Refusée » (motivé) ou « En litige » informe formellement le fournisseur et l'empêche de considérer la facture comme validée.",
+              "distractor_explanations": {
+                "A": "Réservé au vendeur.",
+                "C": "Illégal.",
+                "D": "Validerait une facture fausse."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c09-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Délai de confirmation des réserves transporteur",
+              "prompt": "En cas d'avarie constatée à la réception d'une livraison par un transporteur routier, dans quel délai l'acheteur doit-il confirmer ses réserves par LRAR au transporteur (art. L. 133-3 C. com.) ?",
+              "choices": [
+                "A. 3 jours ouvrables (non compris les jours fériés)",
+                "B. 30 jours calendaires",
+                "C. 2 mois",
+                "D. 1 an"
+              ],
+              "answer": "A",
+              "explanation_correct": "L'article L. 133-3 du Code de commerce impose une protestation motivée par LRAR dans les 3 jours ouvrables suivant la réception.",
+              "distractor_explanations": {
+                "B": "Forclusion déjà acquise.",
+                "C": "Forclusion.",
+                "D": "Forclusion."
+              }
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-btscg-p01-p03-c09-g",
+            "title": "Exercice guidé — Contrôle à 3 voies sur un achat de bois",
+            "enonce": "Bon de commande n° BC-412 : 40 m² de panneaux chêne à 50 € HT/m², remise 5 %, port franco. Bon de réception n° BR-412 : « 38 m² reçus conformes, 2 m² manquants ». Facture reçue n° F-908 : 40 m² × 50 € = 2 000 € HT + port 80 € HT = 2 080 € HT + TVA 20 % = 2 496 € TTC. Relevez toutes les anomalies et calculez le montant TTC réellement dû.",
+            "hints": [
+              "Indice 1 : Comparez la quantité (38 vs 40), la remise (5 % oubliée) et le port (franco vs 80 €).",
+              "Indice 2 : Montant HT exact = 38 × 50 × 0,95 = 1 805 € HT."
+            ],
+            "expected_method": "Lister les 3 écarts puis calculer le montant HT, la TVA et le TTC réellement dus.",
+            "detailed_correction": "- **Écarts** : (1) 2 m² facturés non livrés ; (2) Remise de 5 % omise ; (3) Port de 80 € facturé alors que la commande était franco de port.\n- **Calcul exact** : 38 × 50 € = 1 900 € − 5 % (95 €) = **1 805,00 € HT** + TVA 20 % (361,00 €) = **2 166,00 € TTC** (trop-facturé de 330,00 € TTC → bloquer le BAP et demander un avoir)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-btscg-p01-p03-c09-a",
+            "title": "Exercice autonome — Procédure anti-fraude au changement de RIB",
+            "enonce": "Rédigez en 4 points clés la procédure interne que SAS Atelier Nova doit diffuser à son service comptable pour sécuriser toute modification de RIB fournisseur.",
+            "expected_method": "Inclure séparation des tâches, contre-appel sur canal indépendant, pièce justificative officielle et traçabilité dans le PGI.",
+            "detailed_correction": "1. **Interdiction de modifier un RIB sur simple e-mail** ou pièce jointe PDF.\n2. **Contre-appel téléphonique obligatoire** auprès de l'interlocuteur habituel sur un numéro déjà enregistré dans le PGI (jamais le numéro figurant dans le mail).\n3. **Obtention d'un RIB officiel** avec en-tête bancaire et contrôle de cohérence du pays/titulaire.\n4. **Double validation** : la modification dans la fiche tiers du PGI par le comptable est validée par le dirigeant avant tout virement SEPA."
+          },
+          "transversal_case": {
+            "slug": "prac-btscg-p01-p03-c09-t",
+            "title": "Cas transversal — Audit de la dématérialisation chez Maison Lemaire",
+            "enonce": "En novembre 2026, Maison Lemaire reçoit deux factures : (1) facture EDF au format Factur-X sur sa PDP (que M. Lemaire imprime puis efface de la PDP) ; (2) facture papier d'un artisan peintre qu'il prend en photo avec son smartphone avant de jeter l'original.",
+            "questions": [
+              "1. Expliquez les risques fiscaux encourus pour chacune des deux pratiques.",
+              "2. Indiquez la conduite conforme à adopter dans chaque cas."
+            ],
+            "detailed_correction": "1. **Risques** : (1) La suppression du fichier Factur-X fait perdre l'original fiscal (rejet possible de la TVA déductible) ; (2) Une simple photo smartphone ne respecte pas les normes de la copie fiable (PDF/A-3 + horodatage + scellement) → perte de valeur probante.\n2. **Conduites conformes** : (1) Archiver le fichier Factur-X électronique d'origine 10 ans ; (2) Conserver l'original papier de l'artisan 10 ans OU passer par une solution certifiée de copie fiable."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p01-p03-c10",
+        "code": "Chapitre 10",
+        "title": "Enregistrement des achats de biens, services, réductions, avoirs et devises",
+        "order": 10,
+        "duration_minutes": 100,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG art. 946-60, 946-61/62, 947-765, CGI art. 206 Annexe II (exclusions TVA), art. 269 (acomptes) — Référentiel BTS CG P1",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 10 — Le symétrique exact du cycle clients : enregistrer sans erreur toutes les factures d'achat (biens, services, réductions, port, avoirs, acomptes, emballages, devises et exclusions de TVA).",
+          "objectives": [
+            "Comptabiliser les achats de biens et services (601, 602, 606, 607, 61x/62x) avec réductions commerciales, escompte obtenu ({{pcg:765}}) et frais accessoires ({{pcg:6241}} ou {{pcg:608}}).",
+            "Enregistrer les factures d'avoir fournisseurs (retours au Crédit du 601/607, RRR hors facture au Crédit du {{pcg:609}}), les acomptes versés ({{pcg:4091}}) et les emballages consignés ({{pcg:4096}}, mali {{pcg:6136}}).",
+            "Appliquer en comptabilité les exclusions légales de TVA déductible (enregistrement en TTC lorsque la TVA est non récupérable : hôtel salariés, transport de personnes, cadeaux > 73 € TTC, carburant 80 %).",
+            "Enregistrer les achats intracommunautaires (AIC), importations (autoliquidation) et factures fournisseurs en devises étrangères ({{pcg:656}}/{{pcg:756}})."
+          ],
+          "prerequisites": [
+            "BTS CG P1 Chapitres 5 et 6 — Mécanismes symétriques des ventes, réductions, acomptes et emballages."
+          ],
+          "utilite_pratique_et_examen": "Savoir passer instantanément du point de vue vendeur au point de vue acheteur sans inverser les comptes (665 vs 765, 709 vs 609, 4191 vs 4091, 7086 vs 6136) est le test classique de maîtrise du P1.",
+          "plan": [
+            "1. Achats courants, escompte obtenu (765) et frais accessoires (6241 / 608)",
+            "2. Avoirs fournisseurs (609), acomptes versés (4091) et emballages consignés (4096 / mali 6136)",
+            "3. Exclusions de TVA sur achats, autoliquidation (AIC/Import) et achats en devises"
+          ],
+          "duree_indicative": "1h40"
+        },
+        "glossary": [
+          {
+            "slug": "escompte-obtenu",
+            "term": "Escompte obtenu (765)",
+            "simple_definition": "Réduction financière obtenue d'un fournisseur parce qu'on paie comptant ou avant l'échéance ; c'est un produit financier pour l'acheteur.",
+            "dcg_definition": "Réduction à caractère financier accordée par un fournisseur pour paiement anticipé, obligatoirement comptabilisée au crédit du compte {{pcg:765}} « Escomptes obtenus » pour son montant HT (symétrique du 665 chez le vendeur).",
+            "example": "Sur un achat de 5 000 € de Net Commercial avec 2 % d'escompte (100 €), SAS Atelier Nova débite {{pcg:601}} (5 000 €) et crédite {{pcg:765}} (100 €).",
+            "confusion_a_eviter": "Sur une facture d'achat de biens/services, l'escompte va au Crédit du {{pcg:765}}. En revanche, sur l'achat d'une IMMOBILISATION (Chapitre 11), l'escompte se déduit directement du coût d'entrée en classe 2 !"
+          },
+          {
+            "slug": "frais-accessoires-achat",
+            "term": "Frais accessoires d'achat (6241 / 608)",
+            "simple_definition": "Frais payés en plus du prix du bien pour l'acheminer jusqu'à l'entreprise (port, assurance transport, droits de douane).",
+            "dcg_definition": "Coûts externes directement liés à l'achat (transports sur achats, commissions, assurances) enregistrés soit par nature (ex. {{pcg:6241}} Transports sur achats), soit au compte {{pcg:608}} « Frais accessoires incorporés aux achats », soit directement dans le compte d'achat concerné (601/607).",
+            "example": "SAS Atelier Nova enregistre 120 € HT de frais de port sur une facture de bois au débit du {{pcg:6241}} (ou du {{pcg:608}} selon le plan comptable interne).",
+            "confusion_a_eviter": "6241 = Transports sur ACHATS (à l'entrée) ; 6242 = Transports sur VENTES (à la sortie)."
+          },
+          {
+            "slug": "rrr-obtenus",
+            "term": "RRR obtenus hors facture (609)",
+            "simple_definition": "Rabais, remise ou ristourne accordés par un fournisseur sur une facture d'avoir après la facture initiale, enregistrés en diminution de charge au crédit du 609.",
+            "dcg_definition": "Compte de diminution de charge ({{pcg:609}} « Rabais, remises et ristournes obtenus sur achats ») crédité pour le montant HT des réductions commerciales obtenues hors facture (sur avoir).",
+            "example": "Une ristourne annuelle de 500 € HT accordée par la scierie s'enregistre : Débit {{pcg:401}} (600) / Crédit {{pcg:609}} (500) et Crédit {{pcg:44566}} (100).",
+            "confusion_a_eviter": "Pour un RETOUR physique de marchandises au fournisseur, on ne crédite PAS le 609 mais directement le compte d'achat initial ({{pcg:601}} ou {{pcg:607}})."
+          },
+          {
+            "slug": "mali-emballage",
+            "term": "Mali sur emballages consignés (6136)",
+            "simple_definition": "Perte subie par l'acheteur lorsque le fournisseur lui rembourse moins que le prix de consignation parce que les caisses ont été rendues abîmées.",
+            "dcg_definition": "Charge d'exploitation enregistrée au débit du compte {{pcg:6136}} « Malis sur emballages » égale à la différence HT entre le prix de consignation initial ({{pcg:4096}}) et le prix de reprise inférieur accordé par le fournisseur (symétrique du boni 7086 chez le vendeur).",
+            "example": "Palettes consignées 250 € reprises 190 € : différence 60 € TTC → Mali HT = 50 € (D {{pcg:6136}}) + TVA déductible 10 € (D {{pcg:44566}}).",
+            "confusion_a_eviter": "Si l'acheteur décide de GARDER les emballages (non-retour), ce n'est pas un mali : c'est un achat d'emballages ({{pcg:6026}} ou classe 2 si immobilisation) + TVA 44566."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Enregistrement des achats courants, escompte obtenu et frais accessoires",
+              "level": "Débutant → BTS CG",
+              "explanation": "L'enregistrement d'une facture d'achat dans le journal `AC` est l'image miroir exacte de la facture de vente :\n- **Comptes de charges (Débit pour le dernier Net Commercial HT)** :\n  - {{pcg:601}} Matières premières (entreprise industrielle : bois, visserie chez SAS Atelier Nova)\n  - {{pcg:607}} Marchandises (négoce pur : objets revendus en l'état chez Maison Lemaire)\n  - {{pcg:606}} Achats non stockés (6061 énergie/carburant, 6063 petit équipement < 500 € HT, 6064 fournitures de bureau)\n  - {{pcg:61}}/{{pcg:62}} Services extérieurs (613 loyers, 615 entretien, 616 assurances, 6226 honoraires, 623 publicité, 625 déplacements/réceptions, 626 télécoms/affranchissements).\n- **{{terme:frais-accessoires-achat|Frais de port facturés par le fournisseur}}** : enregistrés au débit du **{{pcg:6241}}** « Transports sur achats » (ou au {{pcg:608}} si l'entreprise choisit d'incorporer les frais accessoires aux achats).\n- **{{terme:escompte-obtenu|Escompte de règlement obtenu}}** : toujours enregistré au **CRÉDIT du {{pcg:765}}** « Escomptes obtenus » (HT).\n- **TVA déductible** : au débit du **{{pcg:44566}}** (calculée sur le Net Financier + Port HT) — *attention : si c'est une prestation de services sans option pour les débits, la TVA n'est déductible qu'au paiement (compte d'attente {{pcg:4458}} jusqu'au règlement, ou vérification lors de la CA3)*.\n- **Dette fournisseur** : au crédit du **{{pcg:401}}** pour le Net à payer TTC.",
+              "method_steps": [
+                "Étape 1 : Choisir le compte de charge exact (601, 607, 606x, 61x ou 62x) et y porter le dernier Net Commercial HT au Débit.",
+                "Étape 2 : Porter le port au Débit du 6241 (ou 608) et l'escompte éventuel au Crédit du 765.",
+                "Étape 3 : Porter la TVA déductible au Débit du 44566 (si récupérable) et le Net à payer TTC au Crédit du 401."
+              ],
+              "examples": {
+                "simple": "Maison Lemaire achète 2 000 € HT de vases (remise 10 % → NC = 1 800 €), port 50 € HT, TVA 20 % (370 €), TTC = 2 220 €. Écriture : D {{pcg:607}} (1 800), D {{pcg:6241}} (50), D {{pcg:44566}} (370) / C {{pcg:401}} (2 220).",
+                "examen": "SAS Atelier Nova achète 8 000 € HT de bois, remise 10 % (NC = 7 200 €), escompte 2 % (144 € → NF = 7 056 €), port 144 € HT (Base TVA = 7 200 €), TVA 20 % = 1 440 €, TTC = 8 640 €. Écriture : D {{pcg:601}} (7 200), D {{pcg:6241}} (144), D {{pcg:44566}} (1 440) / C {{pcg:765}} (144), C {{pcg:401}} (8 640). *(Total D = 8 784 € = Total C)*."
+              },
+              "visual_table": {
+                "headers": [
+                  "Poste de la facture d'achat",
+                  "Compte acheteur",
+                  "Sens"
+                ],
+                "rows": [
+                  [
+                    "Net Commercial HT (après RRR)",
+                    "601 / 607 / 606 / 61x / 62x",
+                    "DÉBIT"
+                  ],
+                  [
+                    "Port sur achat HT",
+                    "6241 (ou 608)",
+                    "DÉBIT"
+                  ],
+                  [
+                    "TVA déductible sur ABS",
+                    "44566",
+                    "DÉBIT"
+                  ],
+                  [
+                    "Escompte obtenu HT",
+                    "765 Escomptes obtenus",
+                    "CRÉDIT"
+                  ],
+                  [
+                    "Net à payer TTC",
+                    "401 Fournisseurs",
+                    "CRÉDIT"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Enregistrer une facture d'achat avec escompte et port",
+                "enonce": "SAS Atelier Nova reçoit une facture de la Scierie du Jura : Brut 5 000 € HT, remise 5 %, escompte 2 %, port 95 € HT, TVA 20 %. Passez l'écriture au journal AC.",
+                "correction_detaillee": "- NC = 5 000 × 0,95 = **4 750,00 €**\n- Escompte 2 % = **95,00 €** → NF = 4 655,00 €\n- Port = +95,00 € → Base TVA = 4 750,00 €\n- TVA 20 % = **950,00 €** → Net à payer TTC = **5 700,00 €**\n**Écriture (AC)** : D {{pcg:601}} (4 750), D {{pcg:6241}} (95), D {{pcg:44566}} (950) / C {{pcg:765}} (95), C {{pcg:401}} (5 700)."
+              },
+              "pitfalls": [
+                "Enregistrer l'escompte obtenu au débit du 665 : 665 est pour les VENTES, **765** est pour les ACHATS !",
+                "Oublier que si la facture d'achat porte sur une immobilisation (classe 2), l'escompte obtenu ne va PAS au 765 mais diminue le coût d'entrée (Chapitre 11)."
+              ],
+              "vigilance_exceptions": [
+                "Pour un achat de prestation de services sans option pour les débits (ex. honoraires d'expert-comptable 6226), la TVA est inscrite au débit du 4458 (TVA en attente) à la facturation, puis transférée au 44566 lors du règlement."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p02-c05",
+                "btscg-p01-p03-c11"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Avoirs fournisseurs, acomptes versés (4091) et emballages consignés (4096)",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "**1. Factures d'avoir reçues des fournisseurs (Débit {{pcg:401}}) :**\n- *Retour de biens* : Crédit {{pcg:601}} / {{pcg:607}} (NC retourné) + Crédit {{pcg:44566}} (TVA) / Débit {{pcg:401}} (+ Débit {{pcg:765}} si escompte initial repris).\n- *{{terme:rrr-obtenus|RRR hors facture}}* : Débit {{pcg:401}} (TTC) / Crédit **{{pcg:609}}** (HT) + Crédit {{pcg:44566}} (TVA).\n- *Escompte hors facture* : Débit {{pcg:401}} (TTC) / Crédit **{{pcg:765}}** (HT) + Crédit {{pcg:44566}} (TVA).\n\n**2. Avances et acomptes versés aux fournisseurs ({{pcg:4091}}) :**\n- *Au paiement de l'acompte (ex. 1 200 € TTC, TVA 20 % = 200 €)* : Débit **{{pcg:4091}}** Fournisseurs — Avances et acomptes versés (1 200 €) / Crédit {{pcg:512}} (1 200 €). Depuis 2023, la TVA étant devenue exigible chez le fournisseur dès l'acompte (biens et services), l'acheteur peut immédiatement constater sa TVA déductible sur facture d'acompte : Débit {{pcg:44566}} (200 €) / Crédit {{pcg:4458}} (200 €).\n- *À réception de la facture définitive* : on enregistre 100 % de l'achat HT au 601/607, on solde {{pcg:4091}} au **Crédit**, on déduit le solde de TVA au 44566 (+ solde 4458 au Débit) et on crédite {{pcg:401}} pour le Net à payer.\n\n**3. Emballages consignés par les fournisseurs ({{pcg:4096}}) :**\n- *Consignation (sans TVA)* : Débit **{{pcg:4096}}** Fournisseurs — Créances pour emballages à rendre / Crédit {{pcg:401}}.\n- *Retour intact* : Débit {{pcg:401}} / Crédit {{pcg:4096}}.\n- *Retour à prix inférieur ({{terme:mali-emballage|mali}})* : Débit {{pcg:401}} (prix repris), Débit **{{pcg:6136}}** Malis sur emballages (différence HT), Débit **{{pcg:44566}}** (TVA sur mali) / Crédit **{{pcg:4096}}** (prix consigné).\n- *Non-retour (l'acheteur garde les emballages)* : Débit **{{pcg:6026}}** Achats d'emballages (HT), Débit {{pcg:44566}} (TVA) / Crédit {{pcg:4096}} (si consigné TTC).",
+              "method_steps": [
+                "Étape 1 : Repérer le symétrique exact du cycle client (4191 ↔ 4091 ; 4196 ↔ 4096 ; 709 ↔ 609 ; 7086 ↔ 6136).",
+                "Étape 2 : Toujours solder les comptes 4091 et 4096 au CRÉDIT lors du dénouement de l'opération."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova reçoit un avoir de 400 € HT (TVA 80 €) de ristourne trimestrielle : D {{pcg:401}} (480) / C {{pcg:609}} (400), C {{pcg:44566}} (80).",
+                "examen": "Un fournisseur avait consigné 10 palettes à 25 € (250 € au Débit du 4096). SAS Atelier Nova les rend abîmées ; le fournisseur les reprend 190 € (retenue de 60 € TTC = 50 € HT + 10 € TVA). Écriture de l'avoir reçu : D {{pcg:401}} (190), D {{pcg:6136}} (50), D {{pcg:44566}} (10) / C {{pcg:4096}} (250)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Opération",
+                  "Chez le VENDEUR (Partie 2)",
+                  "Chez l'ACHETEUR (Partie 3)"
+                ],
+                "rows": [
+                  [
+                    "Escompte de règlement",
+                    "Débit 665 Escomptes accordés",
+                    "Crédit 765 Escomptes obtenus"
+                  ],
+                  [
+                    "RRR hors facture (avoir)",
+                    "Débit 709 RRR accordés",
+                    "Crédit 609 RRR obtenus"
+                  ],
+                  [
+                    "Acompte sur commande",
+                    "Crédit 4191 (Dette)",
+                    "Débit 4091 (Créance)"
+                  ],
+                  [
+                    "Emballages consignés",
+                    "Crédit 4196 (Dette)",
+                    "Débit 4096 (Créance)"
+                  ],
+                  [
+                    "Écart reprise emballages",
+                    "Crédit 7086 Boni (+ C 44571)",
+                    "Débit 6136 Mali (+ D 44566)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Traiter un acompte versé et un mali d'emballage",
+                "enonce": "Le 03/05, SAS Atelier Nova verse 600 € TTC d'acompte (sur facture d'acompte, TVA 20 %) à un fournisseur de vernis. Le 15/05, elle reçoit la facture finale : 2 500 € HT, TVA 20 %, consignation de 5 bidons à 20 € (100 €), déduction de l'acompte. Passez les écritures des deux dates.",
+                "correction_detaillee": "- **03/05** : TVA acompte = 100 €. D {{pcg:4091}} (600) / C {{pcg:512}} (600) ; D {{pcg:44566}} (100) / C {{pcg:4458}} (100).\n- **15/05** : Total TTC + consignation = 2 500 + 500 + 100 = 3 100 € − 600 € (acompte) = **2 500 € Net à payer**. Solde TVA = 500 − 100 = 400 €.\n  D {{pcg:602}} (2 500), D {{pcg:44566}} (400), D {{pcg:4458}} (100), D {{pcg:4096}} (100) / C {{pcg:4091}} (600), C {{pcg:401}} (2 500)."
+              },
+              "pitfalls": [
+                "Confondre 4091 (acompte sur achat courant) et 238 (acompte sur immobilisation, vu au Chapitre 11).",
+                "Enregistrer un mali d'emballage TTC au 6136 sans extraire la TVA déductible (44566)."
+              ],
+              "vigilance_exceptions": [
+                "Les achats d'emballages perdus (cartons jetables livrés définitivement aux clients) s'enregistrent directement en charges au compte {{pcg:60261}}."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p02-c06",
+                "btscg-p01-p03-c11"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Exclusions de TVA sur achats, autoliquidation et achats en devises",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "**1. Règle comptable face à une TVA non déductible (exclusions légales) :**\nLorsque la loi exclut totalement ou partiellement la TVA d'une dépense (art. 206 Annexe II CGI), {{hl:la part de TVA non récupérable s'ajoute directement au compte de charge (enregistrement TTC ou partiellement TTC)}} !\n- **Exclusions totales (0 % déductible → charge enregistrée TTC)** : entretien/location de **véhicule de tourisme**, **hôtel/logement des dirigeants et salariés**, **billets de train/avion/taxi** (transports de personnes), **cadeaux clients > 73 € TTC/an/bénéficiaire**.\n- **Exclusion partielle (80 % déductible)** : **essence et gazole pour véhicule de tourisme** → 80 % de la TVA va au {{pcg:44566}}, et les 20 % non déductibles s'ajoutent au compte {{pcg:6061}} ! *(Pour un véhicule utilitaire ou l'électricité : 100 % déductible).*\n- **Déductibles à 100 %** : **frais de restaurant** professionnels (salariés/clients), cadeaux <= 73 € TTC.\n\n**2. Achats intracommunautaires (AIC) et Importations hors UE (Autoliquidation) :**\nSur une AIC (ex. bois acheté 10 000 € HT en Allemagne) ou une importation hors UE (autoliquidation obligatoire sur CA3 depuis 2022) : le fournisseur facture HT. L'entreprise autoliquide la TVA française (2 000 €) en enregistrant **simultanément** : Débit **{{pcg:44566}}** (2 000 €) ET Crédit **{{pcg:4452}}** « TVA due intracommunautaire » (ou {{pcg:44571}} pour importation) pour 2 000 € → impact net sur la dette fournisseur = 0 € !\n\n**3. Achats en devises étrangères (hors zone euro) :**\n- À la facturation : conversion au cours du jour (D 601/607 / C 401).\n- Au règlement : on solde le 401 pour sa valeur d'origine, on crédite 512 pour la somme payée, et la différence va en **{{pcg:656}}** (perte de change si on paie PLUS cher que prévu) ou **{{pcg:756}}** (gain de change si on paie MOINS cher que prévu).",
+              "method_steps": [
+                "Étape 1 : Vérifier si la dépense est frappée d'une exclusion TVA (0 %, 80 % ou 100 % déductible) et intégrer toute TVA non récupérable dans le compte de charge.",
+                "Étape 2 : Pour une AIC ou une importation, passer l'écriture d'autoliquidation (D 44566 / C 4452 ou 44571).",
+                "Étape 3 : Pour un achat en devise, comparer le montant payé (C 512) à la dette initiale (D 401) pour constater 656 ou 756."
+              ],
+              "examples": {
+                "simple": "Note de carburant essence pour la berline de tourisme du président : 120 € TTC (100 € HT + 20 € TVA). TVA déductible 80 % = 16 € ; TVA non déductible = 4 € ajoutée à la charge → D {{pcg:6061}} (104), D {{pcg:44566}} (16) / C {{pcg:512}} (120).",
+                "examen": "SAS Atelier Nova achète 10 000 CHF de pièces en Suisse (1 CHF = 1,05 € → dette 10 500 €). Au règlement, 1 CHF = 1,02 € (virement de 10 200 €) : elle paie 300 € de moins que prévu → **Gain de change** au Crédit du 756 ! Écriture : D {{pcg:401}} (10 500) / C {{pcg:512}} (10 200), C {{pcg:756}} (300)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Dépense d'entreprise",
+                  "TVA déductible ?",
+                  "Montant porté en charge"
+                ],
+                "rows": [
+                  [
+                    "Hôtel salarié / Train / Entretien voiture tourisme",
+                    "NON (0 %)",
+                    "Montant TTC intégral"
+                  ],
+                  [
+                    "Essence ou Gazole (véhicule de tourisme)",
+                    "80 %",
+                    "HT + 20 % de la TVA"
+                  ],
+                  [
+                    "Essence / Gazole (utilitaire) ou Restaurant pro",
+                    "OUI (100 %)",
+                    "Montant HT"
+                  ],
+                  [
+                    "Cadeaux clients <= 73 € TTC vs > 73 € TTC",
+                    "100 % vs 0 %",
+                    "HT (si <= 73 €) / TTC (si > 73 €)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Enregistrer une note de frais mixte et une AIC",
+                "enonce": "En juin, SAS Atelier Nova : (1) paie par carte bancaire une note d'hôtel de 165 € TTC (TVA 10 %) et un repas restaurant client de 88 € TTC (TVA 10 %) pour son commercial ; (2) reçoit une facture allemande (AIC) de 6 000 € HT de fournitures bois (taux français 20 %). Passez les écritures.",
+                "correction_detaillee": "1. **Note de frais** : Hôtel salarié exclu (0 % TVA) → 165 € TTC au {{pcg:6251}} ; Restaurant déductible 100 % (88 / 1,10 = 80 € HT + 8 € TVA) → 80 € au {{pcg:6257}} + 8 € au {{pcg:44566}}.\n   Écriture : D {{pcg:6251}} (165), D {{pcg:6257}} (80), D {{pcg:44566}} (8) / C {{pcg:512}} (253).\n2. **AIC Allemagne (6 000 € HT, autoliquidation 1 200 €)** :\n   D {{pcg:601}} (6 000), D {{pcg:44566}} (1 200) / C {{pcg:401}} (6 000), C {{pcg:4452}} (1 200)."
+              },
+              "pitfalls": [
+                "Inverser le sens du gain/perte de change sur un achat : quand le cours de la devise BAISSE entre l'achat et le paiement, on paie MOINS d'euros → c'est un **GAIN de change (Crédit 756)** (inverse de la vente !).",
+                "Déduire la TVA d'une nuit d'hôtel d'un salarié en déplacement : seul le restaurant est déductible, jamais l'hôtel des salariés/dirigeants."
+              ],
+              "vigilance_exceptions": [
+                "L'hôtel payé pour héberger un CLIENT ou un tiers externe (hors dirigeants et salariés) reste déductible à 100 %."
+              ],
+              "linked_chapters": []
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Escompte obtenu sur achat courant : toujours au {{secret:Crédit du 765}} ; RRR hors facture fournisseur : au {{secret:Crédit du 609}}.",
+            "Acompte versé fournisseur : {{secret:Débit 4091}} ; Emballages consignés par fournisseur : {{secret:Débit 4096 (sans TVA)}}.",
+            "Reprise d'emballage à prix inférieur : l'écart TTC se ventile en {{secret:Mali HT (Débit 6136)}} et {{secret:TVA déductible (Débit 44566)}}.",
+            "Toute TVA légalement non déductible (hôtel salarié, tourisme, 20 % du carburant tourisme, cadeaux > 73 € TTC) s'incorpore dans le {{secret:compte de charge}}."
+          ],
+          "rules_to_remember": [
+            "AIC (achat UE) : autoliquidation par {{secret:Débit 44566 et Crédit 4452}}.",
+            "Achat en devise : si le paiement en euros est INFÉRIEUR à la dette initiale → {{secret:Gain de change (Crédit 756)}} ; s'il est SUPÉRIEUR → {{secret:Perte de change (Débit 656)}}."
+          ],
+          "method_steps": [
+            "1. Vérifier si la TVA est déductible à 100 %, 80 % ou 0 %.",
+            "2. Enregistrer le Net Commercial en charge, le port en 6241/608 et l'escompte en 765.",
+            "3. Solder les comptes 4091/4096 au crédit lors du dénouement."
+          ],
+          "summary_table": {
+            "headers": [
+              "Compte acheteur",
+              "Intitulé",
+              "Sens habituel"
+            ],
+            "rows": [
+              [
+                "6241 / 608",
+                "Transports sur achats / Frais accessoires",
+                "Débit"
+              ],
+              [
+                "765",
+                "Escomptes obtenus",
+                "Crédit"
+              ],
+              [
+                "609",
+                "RRR obtenus sur achats (avoir)",
+                "Crédit"
+              ],
+              [
+                "4091 / 4096",
+                "Avances versées / Emballages à rendre",
+                "Débit (soldés au Crédit)"
+              ],
+              [
+                "6136",
+                "Malis sur emballages",
+                "Débit"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "665 (escompte accordé, client) ≠ 765 (escompte obtenu, fournisseur).",
+            "6241 (transport sur achats) ≠ 6242 (transport sur ventes).",
+            "Gain de change sur achat = cours de la devise qui BAISSE (on paie moins d'euros)."
+          ],
+          "exam_expectations": "Comptabiliser sans aucune erreur de sens les factures d'achat complexes, les avoirs, les malis d'emballage, les exclusions de TVA et les règlements en devises."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Achats, Avoirs, TVA exclue & Devises",
+          "usage_note": "Écritures types du journal des achats (AC).",
+          "formulas_or_rules": [
+            "Carburant tourisme (TVA 20 %) : TVA déductible = (TTC / 6) × 0,80 ; Charge = TTC - TVA déductible.",
+            "Mali HT = (Prix consignation - Prix reprise) / 1,20."
+          ],
+          "accounts_pcg": [
+            "{{pcg:401}} Fournisseurs / {{pcg:4091}} Avances versées / {{pcg:4096}} Emballages à rendre",
+            "{{pcg:601}} / {{pcg:607}} / {{pcg:606}} Achats / {{pcg:609}} RRR obtenus",
+            "{{pcg:6241}} Transports sur achats / {{pcg:6136}} Malis sur emballages",
+            "{{pcg:765}} Escomptes obtenus / {{pcg:44566}} TVA déductible ABS / {{pcg:4452}} TVA due intracom."
+          ],
+          "standard_entries": [
+            "Achat avec escompte et port : D 601/607 (NC), D 6241 (Port), D 44566 (TVA) | C 765 (Escompte), C 401 (TTC).",
+            "Mali emballage : D 401 (repris), D 6136 (mali HT), D 44566 (TVA) | C 4096 (consigné).",
+            "AIC (UE) : D 601/607 (HT), D 44566 (TVA) | C 401 (HT), C 4452 (TVA)."
+          ],
+          "procedures_checklists": [
+            "Avant d'enregistrer une charge en 625/6061/615 : vérifier immédiatement le coefficient d'admission TVA (0 %, 80 % ou 100 %)."
+          ],
+          "thresholds_deadlines": [
+            "73 € TTC : plafond des cadeaux clients ouvrant droit à déduction de TVA",
+            "80 % : taux de TVA déductible sur essence et gazole pour véhicules de tourisme"
+          ],
+          "decision_tables": [
+            {
+              "question": "Quel compte utiliser pour une facture d'avoir reçue d'un fournisseur ?",
+              "branches": [
+                "Retour physique de biens → Crédit 601 / 607",
+                "Rabais, remise ou ristourne sans retour → Crédit 609",
+                "Escompte pour paiement anticipé → Crédit 765",
+                "Déconsignation d'emballages → Crédit 4096 (+ Débit 6136 si mali)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p01-p03-c10",
+          "title": "Quiz de validation — Achats courants, avoirs, TVA exclue et devises",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p01-p03-c10-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Compte d'escompte obtenu sur achat",
+              "prompt": "Dans quel compte SAS Atelier Nova enregistre-t-elle un escompte de 2 % obtenu sur une facture d'achat de matières premières ?",
+              "choices": [
+                "A. Débit 665 Escomptes accordés",
+                "B. Crédit 765 Escomptes obtenus",
+                "C. Crédit 609 RRR obtenus",
+                "D. Il ne se comptabilise pas"
+              ],
+              "answer": "B",
+              "explanation_correct": "Un escompte obtenu d'un fournisseur sur un achat courant est un produit financier enregistré au crédit du compte 765.",
+              "distractor_explanations": {
+                "A": "665 est utilisé chez le vendeur.",
+                "C": "609 vise les réductions commerciales hors facture.",
+                "D": "L'escompte se comptabilise toujours."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Compte de RRR obtenus hors facture",
+              "prompt": "Un fournisseur envoie une facture d'avoir à Maison Lemaire pour lui accorder une ristourne de fin d'année de 300 € HT. Quel compte est crédité pour 300 € ?",
+              "choices": [
+                "A. 607 Achats de marchandises",
+                "B. 609 Rabais, remises et ristournes obtenus sur achats",
+                "C. 709 RRR accordés",
+                "D. 765 Escomptes obtenus"
+              ],
+              "answer": "B",
+              "explanation_correct": "Les RRR commerciaux obtenus hors facture s'enregistrent au crédit du compte 609.",
+              "distractor_explanations": {
+                "A": "607 au crédit sert aux retours physiques de marchandises.",
+                "C": "709 est utilisé chez le vendeur.",
+                "D": "765 concerne l'escompte financier."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 30,
+              "notion_tested": "Enregistrement d'une dépense à TVA non déductible",
+              "prompt": "Vrai ou Faux : Lorsqu'une facture d'hôtel pour un salarié (110 € TTC dont 10 € de TVA non déductible) est comptabilisée, on enregistre 110 € TTC directement au débit du compte 6251.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Vrai. Toute TVA légalement non récupérable constitue une charge définitive pour l'entreprise et s'intègre au compte de charge concerné.",
+              "distractor_explanations": {
+                "Faux": "On n'utilise pas le compte 44566 pour une TVA exclue du droit à déduction."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 45,
+              "notion_tested": "Charge comptabilisée sur carburant véhicule de tourisme",
+              "prompt": "SAS Atelier Nova paie 180 € TTC d'essence (TVA 20 % = 30 €, déductible à 80 %) pour une voiture de tourisme. Quel montant exact est porté au débit du compte de charge 6061 (en €) ?",
+              "formula_config": {
+                "formula": "round(180 - ((180 / 1.20) * 0.20 * 0.80), 2)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 156,
+              "explanation_correct": "HT = 150 €, TVA totale = 30 €. TVA déductible (80 %) = 24 € (D 44566). TVA non déductible (20 %) = 6 € → Charge au 6061 = 150 + 6 = 156 € (ou 180 - 24 = 156 €)."
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 50,
+              "notion_tested": "Calcul du mali HT sur emballages",
+              "prompt": "Un fournisseur avait consigné 10 palettes pour 250 € (4096). Il les reprend abîmées pour 190 € (retenue de 60 € TTC, TVA 20 %). Quel montant de mali HT est débité au compte 6136 (en €) ?",
+              "formula_config": {
+                "formula": "round((250 - 190) / 1.20, 2)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 50,
+              "explanation_correct": "Différence TTC retenue = 250 - 190 = 60 € TTC → Mali HT (D 6136) = 60 / 1,20 = 50 € (et TVA déductible D 44566 = 10 €)."
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Autoliquidation sur AIC (achat UE)",
+              "prompt": "SAS Atelier Nova achète 10 000 € HT de bois à un fournisseur allemand (AIC, taux français 20 %). Quels comptes de TVA sont mouvementés lors de l'enregistrement ?",
+              "choices": [
+                "A. Aucun compte de TVA",
+                "B. Débit 44566 (2 000 €) et Crédit 4452 TVA due intracommunautaire (2 000 €)",
+                "C. Débit 44566 (2 000 €) uniquement",
+                "D. Crédit 44571 (2 000 €) uniquement"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'autoliquidation de l'AIC se traduit par une écriture neutre en trésorerie : D 44566 (2 000) et C 4452 (2 000).",
+              "distractor_explanations": {
+                "A": "L'autoliquidation est obligatoire.",
+                "C": "Oublie la TVA due intracommunautaire (déséquilibre).",
+                "D": "Oublie le droit à déduction."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Compte d'acompte versé sur achat courant",
+              "prompt": "Dans quel compte enregistre-t-on un acompte versé par SAS Atelier Nova à un fournisseur de matières premières avant la livraison ?",
+              "choices": [
+                "A. 4191 au Crédit",
+                "B. 4091 au Débit",
+                "C. 601 au Débit",
+                "D. 238 au Débit"
+              ],
+              "answer": "B",
+              "explanation_correct": "Un acompte versé sur commande d'exploitation crée une créance temporaire sur le fournisseur : Débit 4091 / Crédit 512.",
+              "distractor_explanations": {
+                "A": "4191 concerne les acomptes reçus des clients.",
+                "C": "On ne constate jamais la charge avant réception/facture.",
+                "D": "238 est réservé aux acomptes sur immobilisations."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 50,
+              "notion_tested": "Gain de change sur achat en devises",
+              "prompt": "SAS Atelier Nova achète 10 000 CHF de pièces en Suisse au cours 1 CHF = 1,05 €. Elle règle la facture lorsque 1 CHF = 1,02 €. Quel gain de change est enregistré au crédit du 756 (en €) ?",
+              "formula_config": {
+                "formula": "round(10000 * (1.05 - 1.02), 2)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 300,
+              "explanation_correct": "Dette initiale = 10 500 €. Paiement effectif = 10 200 €. Atelier Nova paie 300 € de moins → Gain de change commercial de 300 € au Crédit du 756."
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Non-retour d'emballages consignés par un fournisseur",
+              "prompt": "SAS Atelier Nova décide de conserver définitivement des caisses consignées par son fournisseur (compte 4096). Quel compte débite-t-elle pour constater l'acquisition de ces emballages (hors immobilisation) ?",
+              "choices": [
+                "A. 6136 Malis sur emballages",
+                "B. 6026 Achats d'emballages (+ 44566 pour la TVA)",
+                "C. 7088 Autres produits",
+                "D. 609 RRR obtenus"
+              ],
+              "answer": "B",
+              "explanation_correct": "Conserver des emballages consignés équivaut à les acheter : Débit 6026 (HT) + Débit 44566 (TVA) / Crédit 4096 (et 401 si TVA en sus).",
+              "distractor_explanations": {
+                "A": "6136 ne sert qu'en cas de retour effectif à un prix inférieur.",
+                "C": "7088 est utilisé chez le vendeur.",
+                "D": "Sans rapport."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c10-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 90,
+              "notion_tested": "Écriture complète d'une facture d'achat",
+              "prompt": "Complétez les montants de l'écriture d'achat de SAS Atelier Nova : Brut 8 000 € HT, remise 10 %, escompte 2 %, port 144 € HT, TVA 20 %.",
+              "table_config": {
+                "title": "Journal AC — SAS Atelier Nova",
+                "columns": [
+                  "Compte",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Débit 601 Achats matières premières (NC)",
+                    "editable": true,
+                    "expected": 7200
+                  },
+                  {
+                    "label": "Débit 6241 Transports sur achats",
+                    "editable": false,
+                    "value": 144
+                  },
+                  {
+                    "label": "Débit 44566 TVA déductible (20 % sur NF + Port)",
+                    "editable": true,
+                    "expected": 1440
+                  },
+                  {
+                    "label": "Crédit 765 Escomptes obtenus (2 % sur NC)",
+                    "editable": true,
+                    "expected": 144
+                  },
+                  {
+                    "label": "Crédit 401 Fournisseurs (Net à payer TTC)",
+                    "editable": true,
+                    "expected": 8640
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 7200,
+                "row_2": 1440,
+                "row_3": 144,
+                "row_4": 8640
+              },
+              "explanation_correct": "NC = 7 200 €. Escompte = 144 € → NF = 7 056 €. Base TVA = 7 056 + 144 = 7 200 € → TVA = 1 440 €. Net à payer TTC = 7 200 + 1 440 = 8 640 €. Vérification : D = 8 784 € = C."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-btscg-p01-p03-c10-g",
+            "title": "Exercice guidé — Enregistrer une facture d'achat et son avoir",
+            "enonce": "(1) 05/04 : Maison Lemaire achète des marchandises : Brut 4 000 € HT, remise 10 %, escompte 2 %, TVA 20 %. (2) 10/04 : Maison Lemaire retourne 1 000 € brut de marchandises défectueuses de cette facture. Passez les deux écritures.",
+            "hints": [
+              "Indice 1 : 05/04 → NC = 3 600 €, Escompte = 72 € (C 765), NF = 3 528 €, TVA = 705,60 €, TTC = 4 233,60 €.",
+              "Indice 2 : 10/04 → Retour aux mêmes conditions : NC = 900 € (C 607), Escompte repris = 18 € (D 765), NF = 882 €, TVA = 176,40 €."
+            ],
+            "expected_method": "Calculer la facture puis l'avoir en reprenant remise et escompte initiaux.",
+            "detailed_correction": "- **05/04** : D {{pcg:607}} (3 600), D {{pcg:44566}} (705,60) / C {{pcg:765}} (72), C {{pcg:401}} (4 233,60).\n- **10/04** : D {{pcg:401}} (1 058,40), D {{pcg:765}} (18) / C {{pcg:607}} (900), C {{pcg:44566}} (176,40)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-btscg-p01-p03-c10-a",
+            "title": "Exercice autonome — Dépenses avec exclusions de TVA",
+            "enonce": "Enregistrez ces 3 dépenses payées par carte bancaire par SAS Atelier Nova : (1) Billet de train TGV d'un commercial : 140 € TTC ; (2) Repas d'affaires au restaurant avec un client : 110 € TTC (TVA 10 %) ; (3) Plein de gazole de la berline de tourisme : 96 € TTC (TVA 20 %).",
+            "expected_method": "Appliquer les coefficients d'admission (0 %, 100 %, 80 %) et imputer les comptes 6251, 6257 et 6061.",
+            "detailed_correction": "1. TGV (exclu 0 %) : D {{pcg:6251}} (140) / C {{pcg:512}} (140).\n2. Restaurant (100 % déductible) : D {{pcg:6257}} (100), D {{pcg:44566}} (10) / C {{pcg:512}} (110).\n3. Gazole tourisme (TVA totale 16 €, 80 % déductible = 12,80 €, 20 % en charge = 3,20 €) : D {{pcg:6061}} (83,20), D {{pcg:44566}} (12,80) / C {{pcg:512}} (96)."
+          },
+          "transversal_case": {
+            "slug": "prac-btscg-p01-p03-c10-t",
+            "title": "Cas transversal — Achat en dollars et importation",
+            "enonce": "Le 04/07, SAS Atelier Nova importe un lot de bois exotique du Canada pour 11 000 USD (cours : 1 € = 1,10 USD). La TVA française à l'importation (20 %) est autoliquidée. Le 04/08, elle règle le fournisseur canadien par virement (cours : 1 € = 1,05 USD).",
+            "questions": [
+              "1. Enregistrez la facture d'importation et l'autoliquidation de la TVA au 04/07.",
+              "2. Enregistrez le règlement du 04/08 et qualifiez la différence de change."
+            ],
+            "detailed_correction": "1. **04/07** : 11 000 / 1,10 = 10 000 €. TVA autoliquidée = 2 000 €. D {{pcg:601}} (10 000), D {{pcg:44566}} (2 000) / C {{pcg:401}} (10 000), C {{pcg:44571}} (2 000).\n2. **04/08** : 11 000 / 1,05 = 10 476,19 € payés vs 10 000 € de dette → **Perte de change commerciale de 476,19 €**.\n   D {{pcg:401}} (10 000), D {{pcg:656}} (476,19) / C {{pcg:512}} (10 476,19)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p01-p03-c11",
+        "code": "Chapitre 11",
+        "title": "Acquisition et enregistrement des immobilisations (corporelles, incorporelles, financières)",
+        "order": 11,
+        "duration_minutes": 95,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG art. 211-1, 212-1, 213-8 (coût d'acquisition d'une immobilisation), art. 942-20 à 942-27",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 11 — Distinguer un investissement durable (classe 2) d'une charge courante (classe 6) et maîtriser le calcul exact du coût d'entrée et les comptes spécifiques aux immobilisations ({{pcg:404}}, {{pcg:44562}}, {{pcg:238}}).",
+          "objectives": [
+            "Distinguer une immobilisation d'une charge courante (critères d'actif, durée > 1 an, tolérance de 500 € HT).",
+            "Déterminer le coût d'acquisition exact d'une immobilisation corporelle ou incorporelle (prix net de RRR et d'escompte + frais directement attribuables ; traitement des frais d'acquisition sur option).",
+            "Comptabiliser l'acquisition d'immobilisations incorporelles ({{pcg:205}}) et corporelles ({{pcg:21}}), y compris les avances ({{pcg:238}}) et le cas particulier du véhicule de tourisme (TTC).",
+            "Comptabiliser les immobilisations financières (titres de participation {{pcg:261}}, dépôts et cautionnements {{pcg:275}}) en les distinguant des VMP ({{pcg:50}})."
+          ],
+          "prerequisites": [
+            "BTS CG P1 Chapitre 2 (Architecture du PCG) et Chapitre 10 (Achats courants et exclusions de TVA)."
+          ],
+          "utilite_pratique_et_examen": "L'acquisition d'une machine avec frais de transport/installation/formation/escompte et l'achat d'un véhicule de tourisme (avec carte grise et carburant) font partie des grands classiques de l'épreuve E41 du BTS CG.",
+          "plan": [
+            "1. Critères de distinction immobilisation/charge et coût d'acquisition (PCG art. 213-8)",
+            "2. Enregistrement des immobilisations incorporelles, corporelles, avances (238) et véhicule de tourisme",
+            "3. Enregistrement des immobilisations financières (261, 271, 275) vs VMP (50)"
+          ],
+          "duree_indicative": "1h35"
+        },
+        "glossary": [
+          {
+            "slug": "cout-acquisition-immo",
+            "term": "Coût d'acquisition d'une immobilisation",
+            "simple_definition": "Montant total inscrit au bilan (classe 2) pour une machine ou un bien durable : prix d'achat net + tous les frais indispensables pour la mettre en état de fonctionner.",
+            "dcg_definition": "Valeur d'entrée à l'actif (PCG art. 213-8) égale au prix d'achat HT diminué des rabais, remises, ristournes ET escomptes de règlement, majoré des droits de douane, taxes non récupérables et coûts directement attribuables engagés pour mettre l'actif en place et en état de fonctionner (transport, installation, montage, mise en service).",
+            "example": "Machine 30 000 € HT − remise 1 000 € − escompte 500 € + transport 800 € + installation 1 200 € = coût d'acquisition 30 500 € au {{pcg:2154}}.",
+            "confusion_a_eviter": "Contrairement aux achats courants, sur une immobilisation l'escompte de règlement se DÉDUIT du coût d'entrée (pas de 765) ; et les frais de formation du personnel ou frais administratifs généraux sont TOUJOURS exclus du coût d'entrée (enregistrés en charges 6xx)."
+          },
+          {
+            "slug": "fournisseur-immobilisations",
+            "term": "Fournisseur d'immobilisations (404)",
+            "simple_definition": "Compte spécifique remplaçant le compte 401 lorsqu'on achète une immobilisation (classe 2) plutôt qu'une charge courante.",
+            "dcg_definition": "Compte de dette fournisseurs spécifique ({{pcg:404}}) utilisé obligatoirement pour enregistrer les dettes liées à l'acquisition d'immobilisations corporelles ou incorporelles, afin de les séparer des dettes d'exploitation (401) au bilan et dans l'analyse financière.",
+            "example": "Achat d'une scie industrielle 24 000 € TTC : Débit {{pcg:2154}} (20 000), Débit {{pcg:44562}} (4 000) / Crédit {{pcg:404}} (24 000).",
+            "confusion_a_eviter": "Toujours associer le duo **404** (fournisseur d'immobilisations) + **44562** (TVA déductible sur immobilisations), et non 401 + 44566 !"
+          },
+          {
+            "slug": "immobilisation-en-cours",
+            "term": "Avances et acomptes sur immobilisations (238)",
+            "simple_definition": "Acompte versé à un fournisseur avant la livraison d'une machine ou d'un véhicule, inscrit en classe 2 (compte 238) et non en 4091.",
+            "dcg_definition": "Compte d'actif immobilisé ({{pcg:238}} pour les corporelles, {{pcg:237}} pour les incorporelles) enregistrant les sommes versées avant la livraison/réception d'une immobilisation, soldé au crédit lors de la facturation définitive.",
+            "example": "Acompte de 6 000 € versé à la commande d'un camion utilitaire : Débit {{pcg:238}} (6 000) / Crédit {{pcg:512}} (6 000).",
+            "confusion_a_eviter": "4091 = acompte sur achat courant (exploitation) ; **238** = acompte sur immobilisation corporelle (investissement)."
+          },
+          {
+            "slug": "titres-immobilises",
+            "term": "Titres de participation (261) vs VMP (50)",
+            "simple_definition": "Les titres achetés pour contrôler ou s'allier durablement avec une autre entreprise sont des immobilisations financières (261) ; ceux achetés juste pour placer sa trésorerie à court terme sont des VMP (50).",
+            "dcg_definition": "Les titres de participation ({{pcg:261}}) sont des actions ou parts détenues durablement dans le but d'exercer une influence ou un contrôle sur la société émettrice ; les Valeurs Mobilières de Placement ({{pcg:503}}/{{pcg:506}}) sont acquises en vue de réaliser un gain spéculatif ou de placement à brève échéance.",
+            "example": "Les 80 % de parts de SARL Nova Distribution détenues par SAS Atelier Nova figurent au {{pcg:261}} ; des actions cotées achetées pour placer un excédent de trésorerie sur 3 mois figurent au {{pcg:503}}.",
+            "confusion_a_eviter": "C'est l'**intention de détention** (durable/contrôle vs placement court terme) qui décide entre classe 2 et classe 5, pas la nature boursière du titre."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Immobilisation vs charge et calcul du coût d'acquisition",
+              "level": "Débutant → BTS CG",
+              "explanation": "Un bien est inscrit en **immobilisation (classe 2)** s'il répond à la définition d'un actif (élément identifiable, contrôlé, procurant des avantages économiques futurs) destiné à servir **durablement (> 1 an)** l'activité. Par tolérance, les petits matériels, outillages et logiciels d'une valeur unitaire **<= 500 € HT** peuvent passer directement en charges ({{pcg:6063}} / {{pcg:615}}).\n\n**Détermination du {{terme:cout-acquisition-immo|coût d'acquisition}} (PCG art. 213-8) :**\n- **Inclus obligatoirement dans le compte d'immobilisation (classe 2) :**\n  - Prix d'achat HT **net de toutes réductions commerciales ET de l'escompte de règlement** (règle propre aux immobilisations !)\n  - Droits de douane et taxes non récupérables (ex. **TVA non déductible sur un véhicule de tourisme**)\n  - Coûts directement attribuables pour mettre l'actif en place et en état de fonctionner : **transport, manutention, installation, montage, mise en service, honoraires d'architecte/géomètre**.\n- **Exclus obligatoirement du coût d'acquisition (enregistrés en charges classe 6) :**\n  - **Frais de formation** du personnel à l'utilisation de la machine ({{pcg:6333}} ou {{pcg:6228}}/{{pcg:6185}}), frais administratifs généraux, **carte grise** d'un véhicule ({{pcg:6354}}), **carburant** ({{pcg:6061}}), contrat de maintenance annuelle ({{pcg:615}}).\n- **Sur option comptable globale** : les **droits de mutation, honoraires de notaire, commissions et frais d'actes** peuvent être soit passés en charges ({{pcg:6354}}, {{pcg:6226}}, {{pcg:6227}} — méthode courante des PME), soit rattachés au coût d'acquisition de l'immobilisation.",
+              "method_steps": [
+                "Étape 1 : Vérifier si le bien est une immobilisation (> 1 an et > 500 € HT).",
+                "Étape 2 : Calculer le prix net en déduisant RRR ET escompte de règlement.",
+                "Étape 3 : Ajouter uniquement les frais directement attribuables (port, installation, mise en service, TVA non déductible) et isoler en classe 6 les frais exclus (formation, carte grise, carburant, maintenance)."
+              ],
+              "examples": {
+                "simple": "Achat d'une ponceuse industrielle : Brut 20 000 € HT, remise 5 % (19 000 €), escompte 2 % (380 € → 18 620 €), livraison 380 € HT, mise en service 1 000 € HT → Coût d'acquisition inscrit au {{pcg:2154}} = 18 620 + 380 + 1 000 = **20 000 €**.",
+                "examen": "Sur la même facture figurent 1 500 € HT de formation des opérateurs : ces 1 500 € ne vont PAS au 2154 mais en charge de formation (et ouvrent droit à TVA déductible au 44566, et non 44562 !)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Élément figurant sur la facture",
+                  "Inclus dans le coût d'entrée (Classe 2) ?",
+                  "Traitement"
+                ],
+                "rows": [
+                  [
+                    "Rabais, remises, ristournes et ESCOMPTE",
+                    "Déduits du prix",
+                    "Diminuent directement le compte 2xx (pas de 765 !)"
+                  ],
+                  [
+                    "Transport, installation, montage, mise en service",
+                    "OUI (obligatoire)",
+                    "Inclus dans le compte 2xx"
+                  ],
+                  [
+                    "TVA non déductible (ex. véhicule de tourisme)",
+                    "OUI (obligatoire)",
+                    "Immobilisation enregistrée TTC au 2182"
+                  ],
+                  [
+                    "Formation du personnel, carburant, carte grise, maintenance",
+                    "NON (interdit)",
+                    "Enregistrés en charges (6xx)"
+                  ],
+                  [
+                    "Honoraires notaire, droits de mutation, frais d'actes",
+                    "Au choix (option globale)",
+                    "En charges (6226/6354) OU incorporés au 2xx"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Calculer le coût d'entrée d'une machine numérique",
+                "enonce": "SAS Atelier Nova achète une découpeuse CNC : Prix catalogue 50 000 € HT, remise 10 %, escompte 2 %, frais de transport 900 € HT, frais d'installation 2 000 € HT, formation des menuisiers 1 800 € HT (TVA 20 % sur l'ensemble). Calculez le coût d'acquisition à inscrire au {{pcg:2154}} et la TVA au {{pcg:44562}}.",
+                "correction_detaillee": "- Prix net = 50 000 × 0,90 = 45 000 € ; − escompte 2 % (900 €) = 44 100 €.\n- + Transport (900 €) + Installation (2 000 €) = **Coût d'acquisition au {{pcg:2154}} = 47 000 € HT**.\n- TVA sur immobilisation ({{pcg:44562}}) = 47 000 × 20 % = **9 400 €**.\n- La formation (1 800 € HT + 360 € TVA au {{pcg:44566}}) est enregistrée séparément en charge (ex. {{pcg:6228}} / {{pcg:6333}})."
+              },
+              "pitfalls": [
+                "Utiliser le compte 765 Escomptes obtenus pour une immobilisation : sur une immobilisation, l'escompte est obligatoirement déduit du coût d'entrée (PCG art. 213-8) !",
+                "Incorporer les frais de formation du personnel dans le coût de la machine."
+              ],
+              "vigilance_exceptions": [
+                "Les logiciels acquis destinés à un usage interne durable (> 500 € HT) s'enregistrent au compte {{pcg:205}} « Concessions et droits similaires, brevets, licences, logiciels » (immobilisation incorporelle), alors que les abonnements SaaS mensuels/annuels vont en charge ({{pcg:613}} ou {{pcg:651}})."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p02-c05"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Comptabilisation des immobilisations incorporelles, corporelles et du véhicule de tourisme",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "L'écriture standard d'acquisition d'une immobilisation utilise deux comptes dédiés à ne jamais confondre avec le cycle achats courants :\n- Débit **Classe 2** ({{pcg:205}} Logiciels, {{pcg:211}} Terrains, {{pcg:213}} Constructions, {{pcg:2154}} Matériel industriel, {{pcg:2182}} Matériel de transport, {{pcg:2183}} Matériel informatique, {{pcg:2184}} Mobilier) pour le coût d'acquisition.\n- Débit **{{pcg:44562}}** « TVA déductible sur immobilisations » *(et NON 44566 !)*.\n- Crédit **{{pcg:404}}** « {{terme:fournisseur-immobilisations|Fournisseurs d'immobilisations}} » *(et NON 401 !)* pour le Net à payer TTC *(ou Crédit {{pcg:238}} si un acompte avait été versé au préalable)*.\n\n**Cas particulier très fréquent à l'examen : l'achat d'un véhicule de tourisme :**\nLa TVA sur l'acquisition d'un véhicule de tourisme est **exclue du droit à déduction (C_adm = 0)** :\n1. Le véhicule (y compris options et frais de mise à la route/gravage) s'enregistre **TTC** au débit du **{{pcg:2182}}** (AUCUNE ligne 44562 !).\n2. La **carte grise** (taxe d'immatriculation, exonérée de TVA) va au débit du **{{pcg:6354}}** « Droits d'enregistrement et de timbre ».\n3. Le **plein de carburant** facturé à la livraison va au **{{pcg:6061}}** (TVA essence/gazole déductible à **80 %** au **{{pcg:44566}}**, les 20 % restants au 6061).\n*(À l'inverse, pour un véhicule utilitaire — camionnette, fourgon — la TVA est déductible à 100 % au {{pcg:44562}} et le véhicule est enregistré HT au {{pcg:2182}}).* ",
+              "method_steps": [
+                "Étape 1 : Choisir le compte d'immobilisation (205, 2154, 2182, 2183, 2184...).",
+                "Étape 2 : Vérifier si la TVA est déductible (utilitaire/machine → 44562 ; voiture de tourisme → incluse dans le 2182 en TTC).",
+                "Étape 3 : Solder le compte 238 au Crédit si un acompte avait été versé et porter le solde à payer au Crédit du 404."
+              ],
+              "examples": {
+                "simple": "Achat d'un logiciel de CAO pour 2 400 € HT (TVA 20 % = 480 €) : D {{pcg:205}} (2 400), D {{pcg:44562}} (480) / C {{pcg:404}} (2 880).",
+                "examen": "SAS Atelier Nova achète une berline de tourisme : 25 000 € HT (TVA 20 % = 5 000 € → 30 000 € TTC), carte grise 450 € (sans TVA), plein d'essence 60 € TTC (50 € HT + 10 € TVA dont 8 € déductibles). Total facture = 30 510 €. Écriture : D {{pcg:2182}} (30 000), D {{pcg:6354}} (450), D {{pcg:6061}} (52), D {{pcg:44566}} (8) / C {{pcg:404}} (30 510)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Bien acquis",
+                  "Compte immo",
+                  "TVA déductible ?",
+                  "Compte fournisseur"
+                ],
+                "rows": [
+                  [
+                    "Logiciel acquis (> 500 € HT)",
+                    "205 (HT)",
+                    "OUI → 44562",
+                    "404"
+                  ],
+                  [
+                    "Machine industrielle / Utilitaire",
+                    "2154 / 2182 (HT)",
+                    "OUI → 44562",
+                    "404"
+                  ],
+                  [
+                    "Véhicule de tourisme",
+                    "2182 (TTC !)",
+                    "NON (exclue)",
+                    "404"
+                  ],
+                  [
+                    "Acompte sur machine avant livraison",
+                    "238 (TTC)",
+                    "Selon facture acompte",
+                    "512 (au paiement)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Enregistrer un utilitaire précédé d'un acompte",
+                "enonce": "Le 02/03, SAS Atelier Nova verse un acompte de 4 800 € TTC (TVA 20 % = 800 € sur facture d'acompte) pour un fourgon utilitaire. Le 20/03, elle reçoit le fourgon et la facture définitive : Prix HT 24 000 €, TVA 20 % (4 800 €), carte grise 380 € (sans TVA), déduction de l'acompte. Passez les deux écritures.",
+                "correction_detaillee": "- **02/03** : D {{pcg:238}} (4 800) / C {{pcg:512}} (4 800) ; D {{pcg:44562}} (800) / C {{pcg:4458}} (800).\n- **20/03** : Total facture = 24 000 + 4 800 + 380 = 29 180 € − 4 800 € (acompte) = **24 380 € Net à payer**. Solde TVA immo = 4 800 − 800 = 4 000 €.\n  D {{pcg:2182}} (24 000), D {{pcg:6354}} (380), D {{pcg:44562}} (4 000), D {{pcg:4458}} (800) / C {{pcg:238}} (4 800), C {{pcg:404}} (24 380)."
+              },
+              "pitfalls": [
+                "Utiliser 44566 et 401 pour une immobilisation : une machine ou un véhicule utilise impérativement **44562** et **404** (indispensable pour remplir la ligne « TVA déductible sur immobilisations » de la CA3 !).",
+                "Mettre la carte grise dans le coût d'entrée du véhicule (2182) : la carte grise est une taxe enregistrée au **6354**."
+              ],
+              "vigilance_exceptions": [
+                "Si la facture d'acquisition d'un utilitaire comporte aussi du carburant ou de l'entretien, la TVA du véhicule va au {{pcg:44562}}, mais la TVA du carburant/entretien reste au {{pcg:44566}} (ABS)."
+              ],
+              "linked_chapters": []
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Enregistrement des immobilisations financières (261, 271, 275) vs VMP (50)",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Les immobilisations financières regroupent les investissements durables de nature financière :\n1. **{{terme:titres-immobilises|Titres de participation (261)}}** : actions ou parts acquises durablement pour exercer une influence ou un contrôle sur une filiale (ex. SAS Atelier Nova détient 80 % de SARL Nova Distribution au {{pcg:261}}).\n2. **Autres titres immobilisés ({{pcg:271}} actions / {{pcg:272}} obligations)** : titres conservés durablement sans objectif de contrôle.\n3. **Dépôts et cautionnements versés ({{pcg:275}})** : dépôt de garantie versé à un propriétaire lors de la signature d'un bail commercial (restituable en fin de bail → c'est une créance immobilisée, JAMAIS une charge de loyer !).\n\n**Traitement des frais d'acquisition de titres (commissions bancaires/courtage, soumises à TVA 20 %) :**\n- Par principe en PME, ils sont enregistrés en charges au débit du **{{pcg:6271}}** « Frais sur titres » (+ {{pcg:44566}} TVA déductible) — ou sur option incorporés au coût des titres.\n- **Attention à ne pas confondre avec les VMP ({{pcg:503}} Actions / {{pcg:506}} Obligations)** : lorsque SAS Atelier Nova place un excédent temporaire de trésorerie en Bourse pour quelques mois, les titres entrent en **classe 5** ({{pcg:503}}), et non en classe 2 !",
+              "method_steps": [
+                "Étape 1 : Identifier l'intention de l'entreprise (Contrôle durable → 261 ; Placement durable sans contrôle → 271/272 ; Placement court terme → 503/506 ; Caution sur bail → 275).",
+                "Étape 2 : Enregistrer le prix d'achat des titres au Débit (sans TVA sur les titres) et les commissions bancaires au 6271 (+ TVA 44566)."
+              ],
+              "examples": {
+                "simple": "SARL Nova Distribution verse un dépôt de garantie de 3 600 € (2 mois de loyer) lors de la signature du bail de son showroom : D {{pcg:275}} Dépôts et cautionnements versés (3 600) / C {{pcg:512}} (3 600) — aucune TVA !",
+                "examen": "SAS Atelier Nova achète 100 actions d'un partenaire stratégique (20 % du capital, conservation durable) à 150 € pièce (15 000 €) ; la banque prélève 150 € HT de commission (TVA 20 % = 30 €). Écriture : D {{pcg:261}} Titres de participation (15 000), D {{pcg:6271}} Frais sur titres (150), D {{pcg:44566}} (30) / C {{pcg:512}} (15 180)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Opération financière",
+                  "Compte PCG",
+                  "TVA sur l'opération ?"
+                ],
+                "rows": [
+                  [
+                    "Achat de titres de participation (contrôle/influence)",
+                    "261",
+                    "NON (sauf sur commissions 6271)"
+                  ],
+                  [
+                    "Achat de titres immobilisés (durable sans contrôle)",
+                    "271 (actions) / 272 (oblig.)",
+                    "NON (sauf sur commissions 6271)"
+                  ],
+                  [
+                    "Achat de VMP (placement de trésorerie CT)",
+                    "503 (actions) / 506 (oblig.)",
+                    "NON (sauf sur commissions 6271)"
+                  ],
+                  [
+                    "Dépôt de garantie versé (bail commercial)",
+                    "275",
+                    "NON (dépôt restituable)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Distinguer titres de participation, VMP et dépôt de garantie",
+                "enonce": "En septembre, SAS Atelier Nova : (1) verse 4 000 € de dépôt de garantie pour un nouvel entrepôt ; (2) achète 200 actions cotées à 45 € pièce (9 000 €, commission bancaire 50 € HT + 10 € TVA) dans l'objectif de les revendre sous 4 mois. Passez les deux écritures.",
+                "correction_detaillee": "1. **Dépôt de garantie** : D {{pcg:275}} (4 000) / C {{pcg:512}} (4 000).\n2. **Actions court terme (VMP)** : D {{pcg:503}} Actions (9 000), D {{pcg:6271}} Frais sur titres (50), D {{pcg:44566}} (10) / C {{pcg:512}} (9 060)."
+              },
+              "pitfalls": [
+                "Enregistrer un dépôt de garantie de bail commercial en charge de loyer (613) : c'est une créance immobilisée restituable inscrite au **275**.",
+                "Soumettre le prix d'achat d'actions ou d'un dépôt de garantie à la TVA : seules les commissions bancaires (6271) supportent la TVA à 20 %."
+              ],
+              "vigilance_exceptions": [
+                "Les titres de participation (261) et VMP (503) ne s'amortissent jamais, mais peuvent faire l'objet d'une dépréciation en fin d'exercice (2961 / 5903) si leur valeur diminue."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p02-c06"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Coût d'acquisition d'une immobilisation (PCG art. 213-8) = Prix HT net de {{secret:RRR et d'escompte de règlement}} + frais directement attribuables ({{secret:transport, installation, mise en service}}).",
+            "Duo obligatoire pour une immobilisation : TVA au {{secret:44562}} et dette au {{secret:404}} (et acompte au {{secret:238}}).",
+            "Véhicule de tourisme : TVA non déductible → enregistré {{secret:TTC au 2182}} ; carte grise au {{secret:6354}} ; carburant au {{secret:6061 (TVA 80 % au 44566)}}.",
+            "Distinction titres : contrôle durable = {{secret:261}} ; placement court terme = {{secret:503 (VMP)}} ; dépôt de garantie bail = {{secret:275}}."
+          ],
+          "rules_to_remember": [
+            "Les frais de {{secret:formation du personnel}} et de maintenance ne s'incorporent JAMAIS au coût d'une immobilisation (charges classe 6).",
+            "L'escompte de règlement sur une immobilisation {{secret:ne va PAS au 765}} : il diminue directement le coût d'entrée en classe 2."
+          ],
+          "method_steps": [
+            "1. Calculer le coût d'entrée (Prix − RRR − Escompte + Port/Installation).",
+            "2. Séparer les frais exclus (formation, carte grise, carburant) en classe 6.",
+            "3. Utiliser 44562 (sauf tourisme TTC), 404 et 238."
+          ],
+          "summary_table": {
+            "headers": [
+              "Type d'immobilisation",
+              "Comptes clés"
+            ],
+            "rows": [
+              [
+                "Logiciel acquis (> 500 € HT)",
+                "205 + 44562 / 404"
+              ],
+              [
+                "Machine / Utilitaire / Informatique",
+                "2154 / 2182 / 2183 + 44562 / 404"
+              ],
+              [
+                "Véhicule de tourisme",
+                "2182 (TTC) / 404 (+ 6354 carte grise)"
+              ],
+              [
+                "Titres de participation / Caution",
+                "261 / 275 (+ 6271 frais sur titres)"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "404 + 44562 (immobilisations) ≠ 401 + 44566 (achats courants ABS).",
+            "238 (acompte sur immobilisation) ≠ 4091 (acompte sur achat courant).",
+            "261 (titres de participation) ≠ 503 (VMP court terme)."
+          ],
+          "exam_expectations": "Calculer exactement un coût d'acquisition d'immobilisation (avec escompte et frais), enregistrer un véhicule de tourisme sans erreur de TVA et distinguer 261, 275 et 503."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Acquisition d'immobilisations",
+          "usage_note": "Règles d'évaluation et comptes dédiés aux investissements.",
+          "formulas_or_rules": [
+            "Coût d'entrée immo = Prix HT - RRR - Escompte + Transport + Installation + Mise en service (+ TVA non déductible)."
+          ],
+          "accounts_pcg": [
+            "{{pcg:205}} Logiciels / {{pcg:2154}} Matériel industriel / {{pcg:2182}} Matériel de transport / {{pcg:2183}} Informatique / {{pcg:2184}} Mobilier",
+            "{{pcg:238}} Avances et acomptes versés sur immo corporelles",
+            "{{pcg:261}} Titres de participation / {{pcg:275}} Dépôts et cautionnements / {{pcg:503}} VMP",
+            "{{pcg:404}} Fournisseurs d'immobilisations / {{pcg:44562}} TVA déductible sur immobilisations",
+            "{{pcg:6354}} Carte grise / {{pcg:6271}} Frais sur titres"
+          ],
+          "standard_entries": [
+            "Immobilisation (TVA déductible) : D 2xx (Coût entrée), D 44562 (TVA) | C 404 (TTC).",
+            "Véhicule de tourisme : D 2182 (TTC), D 6354 (Carte grise) | C 404 (Total).",
+            "Dépôt de garantie bail : D 275 | C 512."
+          ],
+          "procedures_checklists": [
+            "Pièges à vérifier sur une facture d'immo : 1) Y a-t-il un escompte à déduire du 2xx ? 2) Y a-t-il une formation ou carte grise à sortir en 6xx ? 3) Est-ce un véhicule de tourisme (TTC) ?"
+          ],
+          "thresholds_deadlines": [
+            "500 € HT : seuil de tolérance d'inscription en charge du petit matériel durable"
+          ],
+          "decision_tables": [
+            {
+              "question": "Comment enregistrer un véhicule neuf acquis par l'entreprise ?",
+              "branches": [
+                "Véhicule utilitaire (camionnette, fourgon) → D 2182 (HT) + D 44562 (TVA) / C 404",
+                "Véhicule de tourisme (berline, SUV) → D 2182 (TTC, pas de 44562) / C 404"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p01-p03-c11",
+          "title": "Quiz de validation — Acquisition des immobilisations",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p01-p03-c11-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Duo de comptes pour une immobilisation",
+              "prompt": "Quels comptes de TVA et de fournisseur utilise-t-on obligatoirement lors de l'acquisition à crédit d'une machine industrielle (TVA déductible) ?",
+              "choices": [
+                "A. 44566 et 401",
+                "B. 44562 et 404",
+                "C. 44571 et 411",
+                "D. 44562 et 401"
+              ],
+              "answer": "B",
+              "explanation_correct": "Les immobilisations utilisent spécifiquement le 44562 (TVA déductible sur immobilisations) et le 404 (Fournisseurs d'immobilisations).",
+              "distractor_explanations": {
+                "A": "Réservés aux achats courants (ABS).",
+                "C": "Réservés aux ventes clients.",
+                "D": "Il faut utiliser 404 et non 401."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 30,
+              "notion_tested": "TVA sur véhicule de tourisme",
+              "prompt": "Vrai ou Faux : Lors de l'achat d'une voiture de tourisme par SAS Atelier Nova, le véhicule est enregistré pour son montant TTC au débit du compte 2182.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Vrai. La TVA sur les véhicules de tourisme étant non déductible, elle s'incorpore obligatoirement au coût d'acquisition (enregistrement TTC au 2182).",
+              "distractor_explanations": {
+                "Faux": "Aucune TVA ne peut être portée au 44562 sur un véhicule de tourisme."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Dépôt de garantie sur bail commercial",
+              "prompt": "SARL Nova Distribution verse un dépôt de garantie de 3 000 € lors de la signature du bail de son showroom. Dans quel compte l'enregistre-t-elle ?",
+              "choices": [
+                "A. 613 Locations",
+                "B. 275 Dépôts et cautionnements versés",
+                "C. 4096 Emballages consignés",
+                "D. 261 Titres de participation"
+              ],
+              "answer": "B",
+              "explanation_correct": "Un dépôt de garantie versé étant restituable en fin de bail, c'est une immobilisation financière enregistrée au débit du 275.",
+              "distractor_explanations": {
+                "A": "Ce n'est pas une charge consommée.",
+                "C": "Réservé aux emballages.",
+                "D": "Réservé aux titres de filiales."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 55,
+              "notion_tested": "Calcul du coût d'acquisition d'une machine",
+              "prompt": "SAS Atelier Nova achète une machine : Prix brut 40 000 € HT, remise 5 %, escompte 2 %, transport 1 200 € HT, installation 1 560 € HT, formation des opérateurs 1 400 € HT. Calculez le coût d'acquisition inscrit au compte 2154 (en €).",
+              "formula_config": {
+                "formula": "round((40000 * 0.95 * 0.98) + 1200 + 1560, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 40000,
+              "explanation_correct": "Prix net = 40 000 × 0,95 = 38 000 € − escompte 2 % (760 €) = 37 240 €. Coût d'entrée = 37 240 + 1 200 (transport) + 1 560 (installation) = 40 000 € (la formation de 1 400 € est exclue et passe en charge)."
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Traitement de l'escompte sur immobilisation",
+              "prompt": "Comment enregistre-t-on un escompte de règlement obtenu lors de l'acquisition d'un matériel industriel ?",
+              "choices": [
+                "A. Au crédit du compte 765 Escomptes obtenus",
+                "B. Il vient directement en déduction du coût d'acquisition inscrit au compte 2154",
+                "C. Au débit du compte 665",
+                "D. Au crédit du compte 609"
+              ],
+              "answer": "B",
+              "explanation_correct": "Conformément à l'article 213-8 du PCG, les escomptes de règlement obtenus sur une immobilisation se déduisent directement du coût d'entrée en classe 2.",
+              "distractor_explanations": {
+                "A": "Le 765 est réservé aux achats de biens/services (classe 6).",
+                "C": "Faux.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Compte de carte grise",
+              "prompt": "Lors de l'achat d'un véhicule, dans quel compte enregistre-t-on le coût de la carte grise (certificat d'immatriculation) ?",
+              "choices": [
+                "A. 2182 Matériel de transport",
+                "B. 6354 Droits d'enregistrement et de timbre",
+                "C. 6061 Fournitures non stockables",
+                "D. 44562 TVA déductible"
+              ],
+              "answer": "B",
+              "explanation_correct": "La carte grise est une taxe fiscale non soumise à TVA enregistrée en charge au débit du 6354.",
+              "distractor_explanations": {
+                "A": "La carte grise ne s'incorpore pas au coût du véhicule.",
+                "C": "6061 vise le carburant.",
+                "D": "Sans TVA."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Compte d'acompte sur immobilisation",
+              "prompt": "SAS Atelier Nova verse un acompte de 5 000 € à la commande d'un nouveau camion de livraison. Quel compte débite-t-elle ?",
+              "choices": [
+                "A. 4091 Fournisseurs — Avances et acomptes versés",
+                "B. 238 Avances et acomptes versés sur commandes d'immobilisations corporelles",
+                "C. 2182 Matériel de transport",
+                "D. 404 Fournisseurs d'immobilisations"
+              ],
+              "answer": "B",
+              "explanation_correct": "Tout acompte versé avant la livraison d'une immobilisation corporelle s'enregistre au débit du compte 238.",
+              "distractor_explanations": {
+                "A": "4091 concerne les achats courants.",
+                "C": "Le 2182 n'est mouvementé qu'à la livraison/facturation.",
+                "D": "404 enregistre la dette après facturation."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Distinction 261 vs 503",
+              "prompt": "SAS Atelier Nova achète 500 actions d'une grande société cotée uniquement pour placer un excédent de trésorerie pendant 3 mois. Quel compte débite-t-elle ?",
+              "choices": [
+                "A. 261 Titres de participation",
+                "B. 271 Titres immobilisés",
+                "C. 503 Actions (Valeurs mobilières de placement)",
+                "D. 607 Achats de marchandises"
+              ],
+              "answer": "C",
+              "explanation_correct": "L'intention étant un placement de trésorerie à court terme, les titres sont des VMP enregistrées au compte 503.",
+              "distractor_explanations": {
+                "A": "261 suppose une intention de contrôle/influence durable.",
+                "B": "271 suppose une conservation durable.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 50,
+              "notion_tested": "Montant porté au 2182 sur facture de voiture de tourisme",
+              "prompt": "Facture d'achat d'une berline de tourisme : Véhicule 26 000 € HT + Peinture métallisée 1 000 € HT (TVA 20 % sur l'ensemble) + Carte grise 480 € (sans TVA) + Carburant 60 € TTC. Quel montant exact est inscrit au débit du compte 2182 (en €) ?",
+              "formula_config": {
+                "formula": "round((26000 + 1000) * 1.20, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 32400,
+              "explanation_correct": "Véhicule + option = 27 000 € HT × 1,20 = 32 400 € TTC au 2182 (TVA exclue). La carte grise (480 €) va au 6354 et le carburant (60 € TTC) au 6061/44566."
+            },
+            {
+              "slug": "q-btscg-p01-p03-c11-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Logiciel acquis vs abonnement SaaS",
+              "prompt": "SAS Atelier Nova achète une licence perpétuelle de logiciel de comptabilité pour 1 800 € HT (usage sur 4 ans) et paie un abonnement mensuel de 90 € HT pour un outil cloud SaaS. Quels comptes utilise-t-elle respectivement ?",
+              "choices": [
+                "A. 205 (pour les deux)",
+                "B. 205 pour la licence perpétuelle et 613/651 (charge) pour l'abonnement SaaS",
+                "C. 2183 pour la licence et 205 pour le SaaS",
+                "D. 6064 pour les deux"
+              ],
+              "answer": "B",
+              "explanation_correct": "La licence acquise (> 500 € HT, usage durable) est une immobilisation incorporelle (205), tandis que l'abonnement SaaS est une prestation récurrente enregistrée en charge.",
+              "distractor_explanations": {
+                "A": "Un abonnement SaaS n'est pas contrôlé durablement comme un actif.",
+                "C": "2183 vise le matériel informatique physique (ordinateur), pas le logiciel.",
+                "D": "Faux."
+              }
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-btscg-p01-p03-c11-g",
+            "title": "Exercice guidé — Acquisition d'une machine avec frais et formation",
+            "enonce": "SAS Atelier Nova acquiert une presse à bois : Brut 30 000 € HT, remise 10 %, escompte 1 %, transport 570 € HT, installation 1 200 € HT, formation du personnel 900 € HT (TVA 20 % sur tout). Calculez le coût d'entrée au 2154 et passez l'écriture.",
+            "hints": [
+              "Indice 1 : Prix net = 30 000 × 0,90 = 27 000 € ; − escompte 1 % (270 €) = 26 730 €.",
+              "Indice 2 : Coût d'entrée 2154 = 26 730 + 570 + 1 200 = 28 500 € HT (TVA 44562 = 5 700 €). Formation = 900 € HT en 6228 + TVA 44566 = 180 €."
+            ],
+            "expected_method": "Séparer le coût d'acquisition immobilisable (2154 + 44562) de la formation en charge (6228 + 44566).",
+            "detailed_correction": "D {{pcg:2154}} (28 500), D {{pcg:44562}} (5 700), D {{pcg:6228}} (900), D {{pcg:44566}} (180) / C {{pcg:404}} (35 280). *(Total D = 35 280 € = Total C)*."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-btscg-p01-p03-c11-a",
+            "title": "Exercice autonome — Achat d'un véhicule de tourisme",
+            "enonce": "SARL Nova Distribution achète une voiture de tourisme : 22 000 € HT (TVA 20 %), frais de mise en service 300 € HT (TVA 20 %), carte grise 410 € (sans TVA), plein de gazole 90 € TTC (TVA 20 %). Passez l'écriture.",
+            "expected_method": "Immobiliser véhicule + mise en service en TTC au 2182, isoler carte grise (6354) et gazole (80 % TVA au 44566).",
+            "detailed_correction": "- 2182 : (22 000 + 300) × 1,20 = **26 760 € TTC**.\n- Carte grise : 410 € au 6354.\n- Gazole (90 € TTC = 75 € HT + 15 € TVA) : TVA déductible 80 % = 12 € (44566) ; Charge 6061 = 75 + 3 = 78 €.\n**Écriture** : D {{pcg:2182}} (26 760), D {{pcg:6354}} (410), D {{pcg:6061}} (78), D {{pcg:44566}} (12) / C {{pcg:404}} (27 260)."
+          },
+          "transversal_case": {
+            "slug": "prac-btscg-p01-p03-c11-t",
+            "title": "Cas transversal — Portefeuille financier de SAS Atelier Nova",
+            "enonce": "Le 15/10, SAS Atelier Nova réalise deux opérations bancaires : (1) souscription de 15 % du capital d'une start-up de recyclage du bois (partenariat industriel durable) pour 30 000 € (frais d'acte 400 € HT + 80 € TVA passés en charges) ; (2) achat de 100 actions cotées à 80 € pièce pour placer sa trésorerie sur 2 mois (commission bancaire 60 € HT + 12 € TVA).",
+            "questions": [
+              "1. Qualifiez comptablement chaque catégorie de titres.",
+              "2. Passez les deux écritures au journal."
+            ],
+            "detailed_correction": "1. (1) **Titres de participation ({{pcg:261}})** (détention durable >= 10 % et partenariat industriel) ; (2) **VMP ({{pcg:503}})** (placement temporaire de trésorerie).\n2. **Écritures** :\n   - (1) D {{pcg:261}} (30 000), D {{pcg:6227}} (400), D {{pcg:44566}} (80) / C {{pcg:512}} (30 480).\n   - (2) D {{pcg:503}} (8 000), D {{pcg:6271}} (60), D {{pcg:44566}} (12) / C {{pcg:512}} (8 072)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p01-p03-c12",
+        "code": "Chapitre 12",
+        "title": "Suivi des dettes fournisseurs, échéancier et opérations de financement courant",
+        "order": 12,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG art. 944-403, 941-164, 946-612, 946-661 — Référentiel BTS CG P1",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 12 — Clôture du cycle fournisseurs et financements associés : piloter les règlements par l'échéancier, enregistrer les effets à payer ({{pcg:403}}), les emprunts bancaires ({{pcg:164}}) et le crédit-bail ({{pcg:612}}).",
+          "objectives": [
+            "Suivre les comptes fournisseurs par le lettrage et préparer les campagnes de règlement à partir de l'échéancier fournisseurs.",
+            "Comptabiliser les effets de commerce à payer (acceptation d'une traite / souscription d'un billet à ordre au {{pcg:403}} et règlement à l'échéance).",
+            "Enregistrer la mise à disposition d'un emprunt bancaire ({{pcg:164}}) et le paiement des échéances (remboursement du capital + intérêts {{pcg:661}}).",
+            "Enregistrer les opérations de crédit-bail (dépôt de garantie {{pcg:275}}, redevances {{pcg:612}} et levée d'option d'achat en classe 2)."
+          ],
+          "prerequisites": [
+            "BTS CG P1 Chapitre 7 (Lettrage et effets clients) et Chapitre 11 (Immobilisations)."
+          ],
+          "utilite_pratique_et_examen": "Savoir lire un tableau d'amortissement d'emprunt pour passer l'écriture d'échéance (distinguer capital au 164 et intérêts au 661) et comptabiliser un crédit-bail sont des attendus systématiques du BTS CG.",
+          "plan": [
+            "1. Suivi des dettes fournisseurs : lettrage, échéancier et effets à payer (403)",
+            "2. Financement par emprunt bancaire (164) : obtention et remboursement des échéances",
+            "3. Financement par crédit-bail (612) et financements de trésorerie à court terme"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "echeancier-fournisseurs",
+            "term": "Échéancier fournisseurs",
+            "simple_definition": "Calendrier issu du PGI qui liste toutes les factures fournisseurs à payer classées par date d'échéance afin de préparer les virements sans retard ni découvert.",
+            "dcg_definition": "État de gestion récapitulant les dettes fournisseurs non lettrées (401, 403, 404) par date d'échéance, permettant de respecter les délais légaux LME, de générer les remises de virements SEPA et d'alimenter le budget de trésorerie.",
+            "example": "Chaque jeudi, la comptable de SAS Atelier Nova édite l'échéancier fournisseurs des 7 prochains jours pour soumettre le lot de virements SEPA à la signature du président.",
+            "confusion_a_eviter": "Ne pas confondre l'échéancier (tourné vers les dates futures à payer) avec la balance âgée (qui met surtout en évidence les retards déjà échus)."
+          },
+          {
+            "slug": "effet-a-payer",
+            "term": "Fournisseur — Effets à payer (403)",
+            "simple_definition": "Compte qui remplace le 401 lorsque l'entreprise accepte une lettre de change ou signe un billet à ordre au profit de son fournisseur.",
+            "dcg_definition": "Compte de passif circulant ({{pcg:403}}, ou {{pcg:405}} pour un fournisseur d'immobilisations) enregistrant l'engagement cambiaire pris par l'entreprise de régler une dette fournisseur à une échéance déterminée.",
+            "example": "SAS Atelier Nova accepte une LCR de 5 400 € tirée par la Scierie du Jura : Débit {{pcg:401}} (5 400) / Crédit {{pcg:403}} (5 400).",
+            "confusion_a_eviter": "À l'échéance, le règlement de l'effet solde le **403** au débit (D 403 / C 512), jamais le 401 qui a déjà été soldé lors de l'acceptation !"
+          },
+          {
+            "slug": "emprunt-bancaire",
+            "term": "Emprunt auprès des établissements de crédit (164)",
+            "simple_definition": "Prêt à moyen ou long terme accordé par une banque ; seul le capital emprunté figure au 164, les intérêts payés chaque mois ou chaque année vont en charges financières (661).",
+            "dcg_definition": "Dette financière enregistrée au crédit du compte {{pcg:164}} lors du déblocage des fonds et amortie progressivement au débit du 164 lors de chaque échéance, la rémunération du prêteur étant enregistrée au débit du compte {{pcg:661}} « Charges d'intérêts » (exonérée de TVA).",
+            "example": "Sur une annuité de 24 000 € comprenant 20 000 € de capital et 4 000 € d'intérêts : D {{pcg:164}} (20 000), D {{pcg:661}} (4 000) / C {{pcg:512}} (24 000).",
+            "confusion_a_eviter": "Ne JAMAIS débiter le 164 de l'annuité totale (capital + intérêts) : les intérêts ne diminuent pas la dette de capital, ils vont obligatoirement au 661 !"
+          },
+          {
+            "slug": "credit-bail",
+            "term": "Crédit-bail (Leasing)",
+            "simple_definition": "Location d'une machine ou d'un véhicule avec possibilité de l'acheter en fin de contrat pour un prix résiduel convenu à l'avance.",
+            "dcg_definition": "Contrat de location assorti d'une promesse unilatérale de vente au profit du preneur : en comptabilité française (comptes individuels PCG), le bien n'entre PAS à l'actif pendant la location ; l'entreprise enregistre des redevances de crédit-bail en charges ({{pcg:612}}) et n'immobilise le bien qu'à la levée d'option d'achat.",
+            "example": "SAS Atelier Nova loue un utilitaire en crédit-bail : loyer mensuel de 600 € HT enregistré au Débit du {{pcg:6122}} + TVA 120 € au {{pcg:44566}}.",
+            "confusion_a_eviter": "En comptes individuels français (PCG), un bien pris en crédit-bail ne figure JAMAIS en classe 2 avant la levée de l'option d'achat (il est mentionné en annexe hors bilan)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Suivi des dettes fournisseurs, échéancier et effets à payer (403)",
+              "level": "Débutant → BTS CG",
+              "explanation": "La gestion rigoureuse des dettes fournisseurs repose sur le **lettrage** des comptes {{pcg:401}} (pour ne jamais payer deux fois) et sur le pilotage de l'**{{terme:echeancier-fournisseurs|échéancier fournisseurs}}** (pour payer à bonne date sans pénalité LME et préparer les virements SEPA).\n\n**Traitement des {{terme:effet-a-payer|effets à payer (403)}} chez le client (acheteur) :**\n1. **Acceptation d'une lettre de change (LCR) ou souscription d'un billet à ordre :**\n   - On transfère la dette ordinaire du {{pcg:401}} vers le {{pcg:403}} : **Débit {{pcg:401}} / Crédit {{pcg:403}}** *(ou D {{pcg:404}} / C {{pcg:405}} s'il s'agit d'un fournisseur d'immobilisations)*.\n2. **Règlement de l'effet à l'échéance (avis de débit bancaire) :**\n   - La banque prélève automatiquement le montant nominal (domiciliation bancaire) : **Débit {{pcg:403}} / Crédit {{pcg:512}}** *(contrairement au vendeur, l'acheteur ne paie généralement pas de commission d'encaissement sur le paiement normal de sa traite).* ",
+              "method_steps": [
+                "Étape 1 : À l'acceptation de la traite, solder 401 au Débit et créditer 403.",
+                "Étape 2 : À l'échéance (avis de débit), solder 403 au Débit par le Crédit du 512."
+              ],
+              "examples": {
+                "simple": "Le 10/04, SAS Atelier Nova accepte une LCR de 3 600 € de la Scierie du Jura (échéance 31/05) : D {{pcg:401}} (3 600) / C {{pcg:403}} (3 600). Le 31/05, avis de débit bancaire : D {{pcg:403}} (3 600) / C {{pcg:512}} (3 600).",
+                "examen": "SAS Atelier Nova accepte une traite de 12 000 € pour régler le fournisseur d'une machine industrielle : comme la dette initiale était au 404, l'écriture d'acceptation est D {{pcg:404}} (12 000) / C {{pcg:405}} « Fournisseurs d'immobilisations — Effets à payer » (12 000)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Étape effet fournisseur",
+                  "Fournisseur exploitation (401)",
+                  "Fournisseur d'immo (404)"
+                ],
+                "rows": [
+                  [
+                    "Acceptation / Souscription",
+                    "D 401 / C 403",
+                    "D 404 / C 405"
+                  ],
+                  [
+                    "Paiement à l'échéance",
+                    "D 403 / C 512",
+                    "D 405 / C 512"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Enregistrer un effet à payer sur immobilisation",
+                "enonce": "Le 05/06, SAS Atelier Nova accepte un effet à payer de 18 000 € à échéance du 31/07 pour régler le solde de l'achat d'un chariot élévateur. Passez les écritures du 05/06 et du 31/07.",
+                "correction_detaillee": "- **05/06** : D {{pcg:404}} (18 000) / C {{pcg:405}} (18 000).\n- **31/07** : D {{pcg:405}} (18 000) / C {{pcg:512}} (18 000)."
+              },
+              "pitfalls": [
+                "Oublier d'utiliser le compte 405 lorsque l'effet à payer règle une dette d'immobilisation (404).",
+                "Débiter le 401 au lieu du 403 lors du prélèvement à l'échéance."
+              ],
+              "vigilance_exceptions": [
+                "Pour un paiement anticipé avec escompte conditionnel non prévu sur la facture initiale, le fournisseur émet un avoir d'escompte (ou l'acheteur constate directement le 765 + 44566 au moment du règlement)."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p02-c07"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Financement par emprunt bancaire (164) : réception et remboursement",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Pour financer ses investissements (machines, locaux, véhicules), l'entreprise contracte un **{{terme:emprunt-bancaire|emprunt bancaire}}** :\n\n**1. À la réception des fonds (déblocage de l'emprunt) :**\n- Débit {{pcg:512}} Banques (montant net versé)\n- Débit {{pcg:627}} Services bancaires (frais de dossier bancaires éventuels, exonérés ou soumis à TVA selon nature)\n- Crédit **{{pcg:164}}** Emprunts auprès des établissements de crédit (100 % du capital emprunté).\n\n**2. À chaque échéance (mensualité ou annuité lue sur le tableau d'amortissement de l'emprunt) :**\nChaque prélèvement bancaire comprend **trois composantes distinctes** :\n- Le remboursement d'une fraction du **capital** (amortissement de l'emprunt) → **Débit {{pcg:164}}**\n- Les **intérêts** calculés sur le capital restant dû (exonérés de TVA !) → **Débit {{pcg:6611}}** « Intérêts des emprunts et dettes »\n- L'**assurance emprunteur** éventuelle (exonérée de TVA) → **Débit {{pcg:616}}** « Primes d'assurance »\n- En contrepartie : **Crédit {{pcg:512}}** pour le montant total prélevé.",
+              "method_steps": [
+                "Étape 1 (Déblocage) : Créditer 164 pour la totalité du capital emprunté (et porter les frais de dossier éventuels en 627).",
+                "Étape 2 (Échéance) : Lire sur le tableau d'amortissement la colonne Amortissement du capital (D 164), la colonne Intérêts (D 6611) et l'Assurance (D 616).",
+                "Étape 3 : Vérifier que Capital + Intérêts + Assurance = Prélèvement total au Crédit du 512 (aucune TVA sur les intérêts ni sur l'assurance)."
+              ],
+              "examples": {
+                "simple": "Déblocage d'un emprunt de 100 000 € avec 500 € de frais de dossier (sans TVA) prélevés directement : D {{pcg:512}} (99 500), D {{pcg:627}} (500) / C {{pcg:164}} (100 000).",
+                "examen": "Première annuité d'un emprunt de 100 000 € sur 5 ans à 4 % (amortissement constant = 20 000 €/an), assurance annuelle 300 € : Intérêts = 100 000 × 4 % = 4 000 €. Total prélevé = 24 300 €. Écriture : D {{pcg:164}} (20 000), D {{pcg:6611}} (4 000), D {{pcg:616}} (300) / C {{pcg:512}} (24 300)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Composante d'une échéance d'emprunt",
+                  "Compte débité",
+                  "TVA ?"
+                ],
+                "rows": [
+                  [
+                    "Remboursement du capital (amortissement)",
+                    "164 Emprunts bancaires",
+                    "NON"
+                  ],
+                  [
+                    "Intérêts de l'emprunt",
+                    "6611 Intérêts des emprunts",
+                    "NON (exonérés)"
+                  ],
+                  [
+                    "Assurance emprunteur",
+                    "616 Primes d'assurance",
+                    "NON (exonérée)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Enregistrer une mensualité d'emprunt de SAS Atelier Nova",
+                "enonce": "Le 01/04, SAS Atelier Nova emprunte 60 000 € sur 5 ans à 3,6 % annuel (0,3 % mensuel). La 1re mensualité du 01/05 s'élève à 1 115 € : capital remboursé 910 €, intérêts 180 €, assurance 25 €. Passez les écritures du 01/04 et du 01/05.",
+                "correction_detaillee": "- **01/04 (Déblocage)** : D {{pcg:512}} (60 000) / C {{pcg:164}} (60 000).\n- **01/05 (1re mensualité)** : D {{pcg:164}} (910), D {{pcg:6611}} (180), D {{pcg:616}} (25) / C {{pcg:512}} (1 115)."
+              },
+              "pitfalls": [
+                "Calculer de la TVA sur les intérêts d'emprunt (6611) ou l'assurance emprunteur (616) : les opérations bancaires d'intérêts et les assurances sont exonérées de TVA.",
+                "Passer le remboursement du capital (164) en charge : rembourser un prêt diminue une dette au bilan, cela n'est PAS une charge au compte de résultat (seuls les intérêts 6611 et l'assurance 616 impactent le résultat !)."
+              ],
+              "vigilance_exceptions": [
+                "À la clôture de l'exercice, si une échéance est à cheval sur deux années, les intérêts courus non échus font l'objet d'une écriture d'inventaire (D 6611 / C 16884, traitée en P2)."
+              ],
+              "linked_chapters": []
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Crédit-bail (612) et financements courants de trésorerie",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "**1. Le {{terme:credit-bail|crédit-bail}} (mobilier {{pcg:6122}} / immobilier {{pcg:6125}}) en 3 étapes :**\n- *Signature du contrat* : versement éventuel d'un dépôt de garantie → Débit **{{pcg:275}}** / Crédit {{pcg:512}} (sans TVA). Le bien n'entre PAS en classe 2.\n- *Paiement des redevances (loyers périodiques)* : Débit **{{pcg:6122}}** (crédit-bail mobilier) ou **{{pcg:6125}}** (immobilier) + Débit **{{pcg:44566}}** (TVA 20 %, *sauf si le bien loué est un véhicule de tourisme → enregistrement TTC au 6122 !*) / Crédit {{pcg:401}} ou {{pcg:512}}.\n- *Levée de l'option d'achat en fin de contrat* : l'entreprise devient enfin propriétaire du bien au prix résiduel convenu → **Débit Classe 2** ({{pcg:2154}} / {{pcg:2182}}), Débit **{{pcg:44562}}** / Crédit {{pcg:404}} ou {{pcg:512}} *(et récupération ou imputation du dépôt de garantie 275 au Crédit)*!\n\n**2. Financements de trésorerie à court terme (découvert bancaire) :**\nLorsque le compte {{pcg:512}} passe ponctuellement à découvert (solde créditeur), la banque prélève des **agios trimestriels** composés :\n- d'**intérêts débiteurs** (exonérés de TVA) → Débit **{{pcg:6616}}** « Intérêts bancaires et sur opérations de financement »\n- de **commissions bancaires** (soumises à TVA 20 % ou exonérées selon nature) → Débit **{{pcg:627}}** (+ {{pcg:44566}} si TVA) / Crédit {{pcg:512}}.",
+              "method_steps": [
+                "Étape 1 (Crédit-bail) : Enregistrer le dépôt au 275, les loyers au 6122/6125 (attention au véhicule de tourisme en TTC !), et n'immobiliser en classe 2 qu'au jour de la levée d'option.",
+                "Étape 2 (Agios de découvert) : Ventiler les intérêts en 6616 (sans TVA) et les commissions en 627 (+ 44566 si TVA)."
+              ],
+              "examples": {
+                "simple": "Loyer mensuel en crédit-bail d'un fourgon utilitaire : 500 € HT + 100 € TVA → D {{pcg:6122}} (500), D {{pcg:44566}} (100) / C {{pcg:512}} (600).",
+                "examen": "Au terme de 4 ans de crédit-bail sur une machine (dépôt de garantie initial 2 000 € au 275), SAS Atelier Nova lève l'option d'achat de 5 000 € HT (TVA 20 % = 1 000 €, TTC = 6 000 €) et le crédit-bailleur impute le dépôt de 2 000 € sur le prix à payer (reste 4 000 € payés par banque). Écriture : D {{pcg:2154}} (5 000), D {{pcg:44562}} (1 000) / C {{pcg:275}} (2 000), C {{pcg:512}} (4 000)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Étape du crédit-bail",
+                  "Écriture comptable (ex. machine / utilitaire)"
+                ],
+                "rows": [
+                  [
+                    "Dépôt de garantie initial",
+                    "D 275 / C 512 (sans TVA)"
+                  ],
+                  [
+                    "Redevance périodique",
+                    "D 6122 (HT) + D 44566 (TVA) / C 401 ou 512"
+                  ],
+                  [
+                    "Levée d'option d'achat finale",
+                    "D 21x (prix résiduel HT) + D 44562 (TVA) / C 275 (dépôt) + C 512"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Enregistrer un crédit-bail sur voiture de tourisme et des agios",
+                "enonce": "En novembre, SAS Atelier Nova paie par prélèvement : (1) le loyer de crédit-bail de la berline de tourisme du président : 650 € HT (TVA 20 % = 130 €) ; (2) les agios trimestriels sur découvert : intérêts débiteurs 185 € (sans TVA) et commission de plus fort découvert 30 € HT (TVA 20 % = 6 €). Passez les écritures.",
+                "correction_detaillee": "1. **Crédit-bail voiture de tourisme (TVA exclue → TTC au 6122)** : D {{pcg:6122}} (780) / C {{pcg:512}} (780).\n2. **Agios de découvert** : D {{pcg:6616}} (185), D {{pcg:627}} (30), D {{pcg:44566}} (6) / C {{pcg:512}} (221)."
+              },
+              "pitfalls": [
+                "Déduire la TVA (44566) sur les loyers de crédit-bail d'un véhicule de tourisme : l'exclusion TVA vise aussi bien l'achat que la location et le crédit-bail de tourisme !",
+                "Inscrire le bien pris en crédit-bail en classe 2 dès la signature du contrat (cela ne se fait qu'en normes IFRS / consolidation, jamais en comptes individuels PCG)."
+              ],
+              "vigilance_exceptions": [
+                "L'amortissement comptable d'un bien acquis après levée d'option de crédit-bail se calcule uniquement sur son prix résiduel d'achat (et sur sa durée restante d'utilisation)."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p04-c13"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Effet à payer fournisseur : acceptation = {{secret:D 401 / C 403}} (ou {{secret:D 404 / C 405}} sur immo) ; paiement = {{secret:D 403 (ou 405) / C 512}}.",
+            "Emprunt bancaire ({{pcg:164}}) : à chaque échéance, le {{secret:capital}} va au Débit du {{secret:164}}, les {{secret:intérêts (sans TVA)}} au {{secret:6611}} et l'assurance au {{secret:616}}.",
+            "Crédit-bail (PCG) : le bien n'entre pas en classe 2 pendant la location ; redevances au {{secret:6122 (mobilier)}} ou {{secret:6125 (immobilier)}}, et immobilisation uniquement à la {{secret:levée d'option}}.",
+            "Agios de découvert : intérêts débiteurs au {{secret:6616 (sans TVA)}} et commissions bancaires au {{secret:627 (+ 44566 si TVA)}}."
+          ],
+          "rules_to_remember": [
+            "Les loyers de crédit-bail d'un {{secret:véhicule de tourisme}} sont enregistrés {{secret:TTC au 6122}} (TVA non déductible).",
+            "Le remboursement du capital d'un emprunt (D 164) n'est {{secret:pas une charge}} au compte de résultat."
+          ],
+          "method_steps": [
+            "1. Suivre l'échéancier fournisseurs pour respecter les délais LME.",
+            "2. Lire rigoureusement les colonnes Capital / Intérêts / Assurance du tableau d'amortissement d'emprunt.",
+            "3. Distinguer location crédit-bail (612) et levée d'option (classe 2)."
+          ],
+          "summary_table": {
+            "headers": [
+              "Opération",
+              "Comptes clés"
+            ],
+            "rows": [
+              [
+                "Effet à payer (exploitation / immo)",
+                "403 / 405"
+              ],
+              [
+                "Échéance emprunt bancaire",
+                "D 164 (capital) + D 6611 (intérêts) + D 616 (assur.) / C 512"
+              ],
+              [
+                "Crédit-bail (loyer / levée d'option)",
+                "6122/6125 (loyer) → 21x + 44562 (levée d'option)"
+              ],
+              [
+                "Agios bancaires (découvert)",
+                "D 6616 (intérêts) + D 627 (comm.) + D 44566 / C 512"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "403 (effet à payer exploitation) ≠ 405 (effet à payer immobilisation) ≠ 413 (effet à recevoir client).",
+            "Capital remboursé (164, bilan) ≠ Intérêts payés (6611, charge)."
+          ],
+          "exam_expectations": "Enregistrer un effet à payer, une échéance d'emprunt à partir d'un tableau d'amortissement, les 3 phases d'un crédit-bail et des agios de découvert sans erreur de TVA."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Effets 403, Emprunts 164 & Crédit-bail 612",
+          "usage_note": "Écritures types de règlement fournisseurs et financements courants.",
+          "formulas_or_rules": [
+            "Intérêts d'une période = Capital restant dû en début de période × Taux de la période.",
+            "Annuité / Mensualité = Amortissement du capital (164) + Intérêts (6611) + Assurance (616)."
+          ],
+          "accounts_pcg": [
+            "{{pcg:403}} / {{pcg:405}} Fournisseurs — Effets à payer (exploitation / immo)",
+            "{{pcg:164}} Emprunts auprès des établissements de crédit",
+            "{{pcg:6611}} Intérêts des emprunts / {{pcg:6616}} Intérêts bancaires (découvert)",
+            "{{pcg:6122}} Crédit-bail mobilier / {{pcg:6125}} Crédit-bail immobilier / {{pcg:275}} Dépôt de garantie"
+          ],
+          "standard_entries": [
+            "Échéance emprunt : D 164 (Capital), D 6611 (Intérêts), D 616 (Assurance) | C 512.",
+            "Loyer crédit-bail utilitaire : D 6122 (HT), D 44566 (TVA) | C 512.",
+            "Levée d'option crédit-bail : D 21x (Prix résiduel HT), D 44562 (TVA) | C 275 (Dépôt), C 512."
+          ],
+          "procedures_checklists": [
+            "Avant d'enregistrer une échéance d'emprunt : ne jamais mettre de TVA sur le 6611 ni sur le 616 !"
+          ],
+          "thresholds_deadlines": [],
+          "decision_tables": [
+            {
+              "question": "Comment comptabiliser un bien financé par crédit-bail ?",
+              "branches": [
+                "Pendant la période de location → Redevances en charge au 6122/6125 (jamais en classe 2)",
+                "Lors de la levée de l'option d'achat finale → Entrée en classe 2 pour le prix résiduel"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p01-p03-c12",
+          "title": "Quiz de validation — Dettes fournisseurs, emprunts et crédit-bail",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p01-p03-c12-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Acceptation d'un effet à payer",
+              "prompt": "SAS Atelier Nova accepte une lettre de change de 4 500 € tirée par son fournisseur de bois (401). Quelle écriture enregistre-t-elle ?",
+              "choices": [
+                "A. D 413 (4 500) / C 411 (4 500)",
+                "B. D 401 (4 500) / C 403 (4 500)",
+                "C. D 403 (4 500) / C 512 (4 500)",
+                "D. D 403 (4 500) / C 401 (4 500)"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'acceptation solde la dette ordinaire (D 401) pour constater l'effet à payer au passif (C 403).",
+              "distractor_explanations": {
+                "A": "Écriture côté client (effet à recevoir).",
+                "C": "C'est l'écriture de paiement à l'échéance.",
+                "D": "Sens inversé."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 30,
+              "notion_tested": "TVA sur intérêts d'emprunt",
+              "prompt": "Vrai ou Faux : Les intérêts payés sur un emprunt bancaire (compte 6611) sont soumis à la TVA à 20 %.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Faux. Les intérêts d'emprunt et de découvert bancaire sont exonérés de TVA.",
+              "distractor_explanations": {
+                "Vrai": "Ne pas confondre intérêts bancaires (exonérés) et commissions de services (soumises à TVA)."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Crédit-bail dans les comptes individuels PCG",
+              "prompt": "Pendant la durée d'un contrat de crédit-bail portant sur un utilitaire, comment l'opération est-elle enregistrée en comptabilité française (PCG) ?",
+              "choices": [
+                "A. Le véhicule est inscrit immédiatement au débit du 2182",
+                "B. Les redevances périodiques sont enregistrées en charges au débit du 6122 (+ TVA 44566)",
+                "C. On enregistre un emprunt au compte 164",
+                "D. Aucune écriture avant la fin du contrat"
+              ],
+              "answer": "B",
+              "explanation_correct": "Dans les comptes individuels PCG, l'entreprise n'étant pas propriétaire pendant la location, elle comptabilise les redevances en charges au 6122.",
+              "distractor_explanations": {
+                "A": "Uniquement lors de la levée de l'option d'achat en fin de contrat.",
+                "C": "Uniquement en consolidation/IFRS.",
+                "D": "Les loyers doivent être comptabilisés à chaque échéance."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 50,
+              "notion_tested": "Échéance d'un emprunt bancaire",
+              "prompt": "SAS Atelier Nova a emprunté 100 000 € à 4 % annuel (remboursement constant du capital sur 5 ans : 20 000 €/an, sans assurance). Quel montant total est prélevé en banque (Crédit 512) lors de la 1re annuité (en €) ?",
+              "formula_config": {
+                "formula": "20000 + (100000 * 0.04)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 24000,
+              "explanation_correct": "Amortissement du capital (D 164) = 20 000 € + Intérêts année 1 (D 6611) = 100 000 × 4 % = 4 000 € → Prélèvement total (C 512) = 24 000 €."
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Effet à payer sur immobilisation",
+              "prompt": "Quel compte d'effet à payer utilise-t-on lorsqu'une lettre de change règle un fournisseur d'immobilisations (compte 404) ?",
+              "choices": [
+                "A. 403",
+                "B. 405 Fournisseurs d'immobilisations — Effets à payer",
+                "C. 413",
+                "D. 164"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le compte 405 correspond au compte 404 (immobilisations), tout comme le 403 correspond au 401 (exploitation).",
+              "distractor_explanations": {
+                "A": "403 est réservé aux achats courants (401).",
+                "C": "413 vise les clients.",
+                "D": "164 vise les emprunts bancaires."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Impact sur le résultat d'une échéance d'emprunt",
+              "prompt": "Sur une mensualité d'emprunt de 1 200 € comprenant 950 € de capital, 220 € d'intérêts et 30 € d'assurance, quel montant diminue le résultat comptable de l'exercice ?",
+              "choices": [
+                "A. 1 200 €",
+                "B. 950 €",
+                "C. 250 € (220 € d'intérêts + 30 € d'assurance)",
+                "D. 0 €"
+              ],
+              "answer": "C",
+              "explanation_correct": "Seules les charges (6611 Intérêts = 220 € et 616 Assurance = 30 €) pèsent sur le compte de résultat ; les 950 € remboursent une dette au bilan (164).",
+              "distractor_explanations": {
+                "A": "Inclut à tort le remboursement du capital.",
+                "B": "Le capital n'est pas une charge.",
+                "D": "Intérêts et assurance sont bien des charges."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Crédit-bail sur véhicule de tourisme",
+              "prompt": "SAS Atelier Nova paie une redevance de crédit-bail de 500 € HT (+ 100 € TVA) pour une berline de tourisme. Quel montant est enregistré au débit du compte 6122 ?",
+              "choices": [
+                "A. 500 € HT (et 100 € au 44566)",
+                "B. 600 € TTC (TVA non déductible incluse dans la charge 6122)",
+                "C. 500 € au 2182",
+                "D. 600 € au 2182"
+              ],
+              "answer": "B",
+              "explanation_correct": "La TVA sur les loyers de crédit-bail de véhicules de tourisme est exclue du droit à déduction → enregistrement TTC au 6122.",
+              "distractor_explanations": {
+                "A": "TVA non récupérable sur voiture de tourisme.",
+                "C": "Pas de classe 2 pendant le crédit-bail.",
+                "D": "Pas de classe 2 pendant le crédit-bail."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 50,
+              "notion_tested": "Intérêts de la 2e annuité d'emprunt",
+              "prompt": "Suite de l'emprunt de 100 000 € à 4 % annuel (amortissement constant de 20 000 €/an). Quel sera le montant des intérêts (6611) lors de la 2e annuité (en €) ?",
+              "formula_config": {
+                "formula": "(100000 - 20000) * 0.04",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 3200,
+              "explanation_correct": "Après le 1er remboursement de 20 000 €, le capital restant dû en début d'année 2 est de 80 000 €. Intérêts année 2 = 80 000 × 4 % = 3 200 €."
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Levée d'option de crédit-bail",
+              "prompt": "À la fin d'un contrat de crédit-bail sur une machine industrielle (dépôt de garantie 1 500 € au 275), SAS Atelier Nova lève l'option d'achat pour 4 000 € HT (TVA 20 % = 800 €) en déduisant le dépôt. Quelle écriture est EXACTE ?",
+              "choices": [
+                "A. D 6122 (4 000), D 44566 (800) / C 275 (1 500), C 512 (3 300)",
+                "B. D 2154 (4 000), D 44562 (800) / C 275 (1 500), C 512 (3 300)",
+                "C. D 2154 (4 800) / C 512 (4 800)",
+                "D. D 2154 (2 500), D 44562 (800) / C 512 (3 300)"
+              ],
+              "answer": "B",
+              "explanation_correct": "La levée d'option fait entrer la machine à l'actif pour son prix résiduel HT (D 2154 : 4 000) + TVA immo (D 44562 : 800), soldant le dépôt (C 275 : 1 500) et la banque pour le solde (C 512 : 3 300).",
+              "distractor_explanations": {
+                "A": "La levée d'option est un achat d'immobilisation, pas un loyer.",
+                "C": "Oublie la TVA déductible et le dépôt de garantie.",
+                "D": "Le dépôt de garantie ne réduit pas le coût d'entrée de la machine (il est un moyen de règlement)."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p03-c12-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Enregistrement des agios sur découvert",
+              "prompt": "La banque prélève 140 € d'intérêts de découvert (sans TVA) et 20 € HT de commissions bancaires (TVA 20 % = 4 €). Quelle écriture passe SAS Atelier Nova ?",
+              "choices": [
+                "A. D 627 (160), D 44566 (4) / C 512 (164)",
+                "B. D 6616 (140), D 627 (20), D 44566 (4) / C 512 (164)",
+                "C. D 6616 (164) / C 512 (164)",
+                "D. D 164 (140), D 627 (20), D 44566 (4) / C 512 (164)"
+              ],
+              "answer": "B",
+              "explanation_correct": "Les intérêts débiteurs vont au 6616 (charges financières, sans TVA), les commissions au 627 (services bancaires) et la TVA au 44566.",
+              "distractor_explanations": {
+                "A": "Mélange intérêts financiers (6616) et commissions (627).",
+                "C": "Omet la ventilation 627 et la TVA déductible.",
+                "D": "164 concerne les emprunts à moyen/long terme, pas les intérêts de découvert."
+              }
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-btscg-p01-p03-c12-g",
+            "title": "Exercice guidé — Emprunt bancaire : déblocage et deux échéances",
+            "enonce": "Le 01/01/N, SAS Atelier Nova emprunte 80 000 € sur 4 ans au taux annuel de 5 % (remboursement par amortissements constants de 20 000 €/an, pas d'assurance). Frais de dossier 400 € (sans TVA) retenus au déblocage. Passez les écritures du 01/01/N, du 31/12/N (1re annuité) et du 31/12/N+1 (2e annuité).",
+            "hints": [
+              "Indice 1 : 01/01/N → Net versé = 79 600 €, Frais 627 = 400 €, Emprunt 164 = 80 000 €.",
+              "Indice 2 : Intérêts N = 80 000 × 5 % = 4 000 € ; Intérêts N+1 = 60 000 × 5 % = 3 000 €."
+            ],
+            "expected_method": "Passer le déblocage puis les deux échéances en distinguant 164 et 6611.",
+            "detailed_correction": "- **01/01/N** : D 512 (79 600), D 627 (400) / C 164 (80 000).\n- **31/12/N** : D 164 (20 000), D 6611 (4 000) / C 512 (24 000).\n- **31/12/N+1** : D 164 (20 000), D 6611 (3 000) / C 512 (23 000)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-btscg-p01-p03-c12-a",
+            "title": "Exercice autonome — Cycle complet d'un crédit-bail mobilier",
+            "enonce": "SARL Nova Distribution conclut un crédit-bail sur un chariot élévateur : (1) 01/02/N : versement d'un dépôt de garantie de 1 200 € ; (2) 01/03/N : paiement de la 1re redevance mensuelle de 450 € HT (TVA 20 %) ; (3) 01/02/N+4 : levée de l'option d'achat pour 3 000 € HT (TVA 20 %), le dépôt de garantie étant imputé en déduction du solde payé par virement. Passez les 3 écritures.",
+            "expected_method": "Utiliser 275, 6122 + 44566 puis 2154/2182 + 44562 en soldant le 275.",
+            "detailed_correction": "1. **01/02/N** : D {{pcg:275}} (1 200) / C {{pcg:512}} (1 200).\n2. **01/03/N** : D {{pcg:6122}} (450), D {{pcg:44566}} (90) / C {{pcg:512}} (540).\n3. **01/02/N+4** : TTC levée d'option = 3 600 € − 1 200 € (dépôt) = 2 400 € virés. D {{pcg:2154}} (3 000), D {{pcg:44562}} (600) / C {{pcg:275}} (1 200), C {{pcg:512}} (2 400)."
+          },
+          "transversal_case": {
+            "slug": "prac-btscg-p01-p03-c12-t",
+            "title": "Cas transversal — Piloter l'échéancier fournisseurs de SAS Atelier Nova",
+            "enonce": "Au 10 juin, le solde bancaire de SAS Atelier Nova est de 14 000 €. Son échéancier fournisseurs du 15 juin comporte : (1) Effet à payer 403 Scierie du Jura = 7 500 € ; (2) Échéance d'emprunt bancaire (capital 3 000 €, intérêts 450 €, assurance 50 €) ; (3) Facture fournisseur VernisPro = 4 800 € TTC (échéance 15/06). Aucun encaissement client n'est prévu avant le 22 juin.",
+            "questions": [
+              "1. Calculez le total des décaissements du 15 juin et le découvert prévisionnel.",
+              "2. Passez les écritures des opérations (1) et (2) au 15 juin."
+            ],
+            "detailed_correction": "1. **Décaissements du 15/06** = 7 500 + 3 500 + 4 800 = **15 800 €** vs solde 14 000 € → **découvert prévisionnel de 1 800 €** du 15 au 22 juin (nécessitant soit un accord de facilité de caisse, soit de relancer un client en amont).\n2. **Écritures du 15/06** :\n   - (1) D {{pcg:403}} (7 500) / C {{pcg:512}} (7 500).\n   - (2) D {{pcg:164}} (3 000), D {{pcg:6611}} (450), D {{pcg:616}} (50) / C {{pcg:512}} (3 500)."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p01-p03",
+      "title": "Cas de synthèse Partie 3 — Gestion complète du cycle fournisseurs et investissements de SAS Atelier Nova",
+      "duree_indicative": "1h00",
+      "contexte": "Au cours du mois de septembre 2026, le service comptable de SAS Atelier Nova (assujettie à la TVA au taux normal de 20 % sur toutes ses activités) doit contrôler et enregistrer des opérations variées : achats courants avec réductions/emballages, acquisition d'une machine industrielle, achat d'un véhicule de tourisme, effets à payer et financement par emprunt.",
+      "annexes": [
+        "Annexe 1 — Achats de matières et emballages (Scierie du Jura) : (04/09) Réception facture F-510 : Brut 10 000 € HT de planches de chêne, remise 10 %, escompte 2 %, port 180 € HT, TVA 20 %, consignation de 10 palettes à 25 € pièce (250 €). (12/09) Retour de 8 palettes intactes et 2 palettes abîmées reprises 19 € pièce (Avoir A-112). (15/09) Acceptation d'une LCR à échéance du 31/10 pour le solde net dû sur la facture F-510 après déduction de l'avoir A-112.",
+        "Annexe 2 — Investissements de septembre : (18/09) Réception facture d'une nouvelle raboteuse industrielle : Prix brut 25 000 € HT, remise 4 %, escompte 2 %, transport 480 € HT, installation 1 000 € HT, formation des opérateurs 1 200 € HT (TVA 20 % sur l'ensemble) ; un acompte de 6 000 € TTC (dont 1 000 € de TVA déjà déduite au 44562 via 4458) avait été versé en août au 238. (22/09) Facture concessionnaire pour une berline de tourisme : 24 000 € HT (TVA 20 %), carte grise 430 € (sans TVA), plein d'essence 120 € TTC (TVA 20 %).",
+        "Annexe 3 — Financement bancaire : (28/09) Prélèvement bancaire de la mensualité de l'emprunt atelier : amortissement du capital 1 650 €, intérêts 280 €, assurance emprunteur 40 €."
+      ],
+      "questions": [
+        "1. Calculez le décompte de la facture F-510 et de l'avoir A-112 (Annexe 1), puis passez les écritures des 04/09, 12/09 et 15/09.",
+        "2. Déterminez le coût d'acquisition de la raboteuse industrielle et passez les deux écritures d'investissements (Annexe 2 : 18/09 et 22/09).",
+        "3. Passez l'écriture de l'échéance d'emprunt du 28/09 (Annexe 3) et précisez son impact exact sur le résultat comptable de 2026."
+      ],
+      "detailed_correction": "### 1. Opérations Scierie du Jura (Annexe 1)\n- **04/09 (Fact. F-510)** : Brut 10 000 − Remise 10 % (1 000) = **NC 9 000 €** ; − Escompte 2 % (180 €) = **NF 8 820 €** ; + Port 180 € = **Base TVA 9 000 €** ; + TVA 20 % (1 800 €) = 10 800 € TTC ; + Consignation 10 palettes (250 € sans TVA) = **Net à payer 11 050 €**.\n  **Écriture (AC)** : D {{pcg:601}} (9 000), D {{pcg:6241}} (180), D {{pcg:44566}} (1 800), D {{pcg:4096}} (250) / C {{pcg:765}} (180), C {{pcg:401}} (11 050). *(Total D = 11 230 € = Total C)*.\n- **12/09 (Avoir A-112 sur 10 palettes)** : 8 intactes = 200 € ; 2 abîmées consignées 50 €, reprises 38 € → écart 12 € TTC (Mali HT = 10 €, TVA = 2 €). Total déduit du 401 = 200 + 38 = **238 €**.\n  **Écriture (AC)** : D {{pcg:401}} (238), D {{pcg:6136}} (10), D {{pcg:44566}} (2) / C {{pcg:4096}} (250).\n- **15/09 (Acceptation LCR)** : Solde dû au 401 = 11 050 − 238 = **10 812 €**.\n  **Écriture (OD)** : D {{pcg:401}} (10 812) / C {{pcg:403}} (10 812).\n\n### 2. Investissements (Annexe 2)\n- **18/09 (Raboteuse industrielle)** : Prix net = 25 000 × 0,96 = 24 000 € − escompte 2 % (480 €) = 23 520 €. Coût d'acquisition 2154 = 23 520 + 480 (transport) + 1 000 (installation) = **25 000 € HT** → TVA immo totale = 5 000 € (dont 1 000 € déjà déduits sur acompte → solde au 44562 = 4 000 € et solde 4458 = 1 000 €).\n  Formation exclue du 2154 : 1 200 € HT en {{pcg:6228}} + 240 € TVA au {{pcg:44566}}.\n  Total facture TTC = (25 000 + 1 200) × 1,20 = 31 440 € − 6 000 € (acompte) = **25 440 € Net à payer**.\n  **Écriture (AC)** : D {{pcg:2154}} (25 000), D {{pcg:44562}} (4 000), D {{pcg:4458}} (1 000), D {{pcg:6228}} (1 200), D {{pcg:44566}} (240) / C {{pcg:238}} (6 000), C {{pcg:404}} (25 440).\n- **22/09 (Berline de tourisme)** : Véhicule TTC = 24 000 × 1,20 = **28 800 €** au 2182 (TVA exclue) ; Carte grise = 430 € au 6354 ; Essence (120 € TTC = 100 € HT + 20 € TVA) → TVA déductible 80 % = 16 € (44566) et Charge 6061 = 104 €. Total = 29 350 €.\n  **Écriture (AC)** : D {{pcg:2182}} (28 800), D {{pcg:6354}} (430), D {{pcg:6061}} (104), D {{pcg:44566}} (16) / C {{pcg:404}} (29 350).\n\n### 3. Échéance d'emprunt (Annexe 3)\n- **28/09 (BQ)** : D {{pcg:164}} (1 650), D {{pcg:6611}} (280), D {{pcg:616}} (40) / C {{pcg:512}} (1 970).\n- **Impact sur le résultat 2026** : **−320 €** uniquement (280 € d'intérêts + 40 € d'assurance ; le remboursement de 1 650 € de capital diminue la dette au bilan sans affecter le résultat)."
+    }
+  }
+}

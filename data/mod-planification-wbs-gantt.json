@@ -1,0 +1,2675 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "chef-de-projet"
+  ],
+  "module_slug": "mod-planification-wbs-gantt",
+  "module_code": "Module 2",
+  "module_title": "Planification prédictive, WBS, PERT, Gantt & Chemin critique",
+  "statut": "obligatoire",
+  "pole": "Gestion de Projet IT & Data",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 12 magasins physiques + site web + app mobile, base PostgreSQL, ERP interne et CRM Salesforce)",
+    "project_context": "Refonte du portail client B2B et mise en place du connecteur ERP/CRM avec date réglementaire de facturation électronique imposée sous 6 mois.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Sponsor du projet)",
+      "Karim Benali (Responsable Relation Client & Référent métier B2B)",
+      "Sophie Laurent (Directrice Administrative et Financière — Contrôle budgétaire)",
+      "Thomas Girard (Lead Data Engineer & Référent technique SI)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-planification-wbs-gantt-c01",
+      "code": "Chapitre 2.1",
+      "title": "Arbitrage méthodologique : cycle en V (prédictif) vs approches itératives et hybrides",
+      "order": 1,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-11",
+      "source_reference": "PMBOK Guide (7e édition, PMI — Approches de développement et cycle de vie), modèle du Triangle d'Or (Iron Triangle), matrice de Stacey.",
+      "introduction": {
+        "position_dans_module": "Module 2 / Chapitre 2.1 — Avant de tracer un diagramme de Gantt ou de lancer des Sprints, un chef de projet doit choisir le cycle de vie adapté au niveau d'incertitude du projet et comprendre les équilibres du Triangle d'Or.",
+        "objectives": [
+          "Distinguer les logiques prédictive (Cascade, Cycle en V), itérative/incrémentale (Agile) et hybride.",
+          "Expliquer la symétrie conception / validation propre au Cycle en V.",
+          "Utiliser la matrice de Stacey (stabilité du besoin × maîtrise technique) pour arbitrer une approche méthodologique.",
+          "Piloter les contraintes interdépendantes du Triangle d'Or (Périmètre, Coût, Délai, Qualité) selon l'approche choisie."
+        ],
+        "prerequisites": [
+          "Module 1 : Cadrage projet, périmètre MVP vs cible et matrice RACI."
+        ],
+        "utilite_pratique_et_metier": "Imposer un Cycle en V rigide sur un produit digital exploratoire crée un effet tunnel coûteux ; à l'inverse, lancer un projet réglementaire à contrat forfaitaire sans jalons prédictifs expose à des dérives juridiques et budgétaires.",
+        "plan": [
+          "1. Les grands cycles de vie : Cascade, Cycle en V, Agile et Hybride",
+          "2. Choisir la bonne approche avec la matrice de Stacey",
+          "3. Le Triangle d'Or inversé : comparer les variables fixes et ajustables"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "cycle-en-v-predictif",
+          "term": "Cycle en V (approche prédictive)",
+          "en": "V-Model (Predictive Lifecycle)",
+          "simple_definition": "Méthode séquentielle où chaque étape de conception (branche descendante) est associée directement à son niveau de test correspondant (branche montante).",
+          "technical_definition": "Modèle de cycle de vie prédictif dérivé de la Cascade (Waterfall) structurant le projet en phases ordonnées : la branche gauche descendante spécifie et conçoit (besoin → spécifications fonctionnelles → architecture → conception détaillée) jusqu'au codage, puis la branche droite montante valide en miroir (tests unitaires → intégration → vérification système → recette métier UAT).",
+          "example": "Pour le connecteur de facturation électronique de NovaShop soumis à une norme fiscale stable, la branche descendante fixe le cahier des charges et la branche montante vérifie chaque exigence avant la mise en production.",
+          "confusion_a_eviter": "Le Cycle en V n'interdit pas de rédiger les plans de tests dès la phase de conception ; au contraire, c'est son principal avantage par rapport à la Cascade classique."
+        },
+        {
+          "slug": "effet-tunnel",
+          "term": "Effet tunnel",
+          "en": "Tunnel Effect",
+          "simple_definition": "Période longue durant laquelle l'équipe technique travaille sans montrer de résultat concret au métier, avec le risque de livrer un produit qui ne correspond plus au besoin.",
+          "technical_definition": "Risque majeur des cycles prédictifs longs caractérisé par l'absence de démonstration incrémentale entre la validation des spécifications et la phase de recette (UAT), retardant la détection des malentendus fonctionnels jusqu'au moment où leur correction est la plus coûteuse.",
+          "example": "Développer le portail B2B de NovaShop pendant 7 mois sans maquette testée auprès de Karim Benali, puis découvrir en recette que le processus de validation des devis multi-sites a été mal compris.",
+          "confusion_a_eviter": "Un projet prédictif bien piloté limite l'effet tunnel grâce à des jalons de revue de maquettes et de prototypes intermédiaires."
+        },
+        {
+          "slug": "modele-hybride-projet",
+          "term": "Approche hybride",
+          "en": "Hybrid Project Management",
+          "simple_definition": "Combinaison pragmatique d'un cadrage/planning global prédictif (jalons, budget) et d'une réalisation en itérations courtes de type Agile.",
+          "technical_definition": "Cycle de vie combinant des éléments prédictifs (WBS macro, jalons de gouvernance COPIL, date de bascule fixe, contrat forfaitaire) pour les volets stables et des itérations incrémentales (Sprints, revues régulières) pour les volets évolutifs comme l'interface utilisateur ou le reporting.",
+          "example": "Chez NovaShop, la date limite réglementaire et le budget annuel sont pilotés en mode prédictif (Gantt de jalons), tandis que les écrans du portail client B2B sont construits et présentés toutes les 2 semaines en Sprint Review.",
+          "confusion_a_eviter": "L'hybride est un choix conscient et documenté, pas une excuse pour ne respecter ni la rigueur de planification du prédictif ni les rituels de feedback de l'Agile."
+        },
+        {
+          "slug": "triangle-dor-contraintes",
+          "term": "Triangle d'Or (Périmètre, Coût, Délai)",
+          "en": "Iron Triangle / Triple Constraint",
+          "simple_definition": "Modèle montrant qu'un projet repose sur trois curseurs liés — ce qu'on livre, le budget et le temps — et qu'on ne peut pas modifier l'un sans impacter au moins un autre ou la qualité.",
+          "technical_definition": "Cadre d'arbitrage projet reliant Périmètre (Scope), Coût (Cost/Resources) et Délai (Time/Schedule) autour de la Qualité comme contrainte structurante. En prédictif, le périmètre est fixé et coûts/délais s'ajustent ; en Agile, coûts et délais sont souvent fixés (timebox) et le périmètre est priorisé.",
+          "example": "Si Claire Moreau ajoute un module de paiement différé (+15 jours de charge) à 1 mois d'une date de lancement fixe, il faut soit ajouter des ressources (coût), soit reporter la date (délai), soit retirer une fonctionnalité secondaire (périmètre).",
+          "confusion_a_eviter": "La qualité ne doit pas servir de variable d'ajustement silencieuse (supprimer les tests ou accumuler de la dette technique), car son coût de correction explose après la mise en production."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-planification-wbs-gantt-c01",
+        "title": "Quiz de validation — Chapitre 2.1",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m2-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Symétrie du Cycle en V",
+            "prompt": "Dans un Cycle en V classique, à quelle étape de la branche descendante (conception) correspond la phase de recette métier (UAT — User Acceptance Testing) sur la branche montante ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Expression des besoins / Cahier des charges métier"
+              },
+              {
+                "key": "B",
+                "label": "Conception détaillée des classes et fonctions"
+              },
+              {
+                "key": "C",
+                "label": "Développement / Codage unitaire"
+              },
+              {
+                "key": "D",
+                "label": "Installation matérielle des serveurs"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En Cycle en V, les tests de haut niveau (recette métier UAT) valident directement les exigences de haut niveau définies lors de l'expression des besoins.",
+            "distractor_explanations": {
+              "B": "La conception détaillée correspond en miroir aux tests unitaires.",
+              "C": "Le codage se situe à la pointe basse du V.",
+              "D": "L'infrastructure relève de la mise en environnement et des tests d'exploitation/architecture."
+            }
+          },
+          {
+            "slug": "q-m2-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage prédictif vs Agile",
+            "prompt": "Quel projet est le MEILLEUR candidat pour une approche majoritairement prédictive (Cycle en V) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une mise en conformité réglementaire fiscale aux spécifications officielles publiées, stables et assortie d'une échéance légale"
+              },
+              {
+                "key": "B",
+                "label": "Le lancement d'une nouvelle application grand public dont le concept et l'ergonomie doivent être testés auprès d'utilisateurs"
+              },
+              {
+                "key": "C",
+                "label": "Un prototype de recommandation IA explorant des algorithmes inédits"
+              },
+              {
+                "key": "D",
+                "label": "La refonte expérimentale d'un parcours marketing optimisé par A/B tests continus"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un besoin clair, stable, documenté par la loi et une technologie maîtrisée placent le projet dans la zone simple/compliquée, adaptée au Cycle en V.",
+            "distractor_explanations": {
+              "B": "Le fort flou fonctionnel nécessite des itérations rapides et du feedback utilisateur.",
+              "C": "La forte incertitude technique appelle une démarche itérative et exploratoire.",
+              "D": "L'optimisation continue relève typiquement d'une approche produit agile."
+            }
+          },
+          {
+            "slug": "q-m2-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Définition de l'effet tunnel",
+            "prompt": "Vrai ou Faux : L'effet tunnel désigne la période pendant laquelle les développeurs codent sans visibilité ni démonstration intermédiaire au métier, augmentant le risque d'écart découvert tardivement.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Plus le délai entre l'expression du besoin et la première démonstration concrète est long, plus le risque de décalage et le coût de reprise augmentent.",
+            "distractor_explanations": {
+              "faux": "C'est bien la définition exacte de l'effet tunnel en gestion de projet."
+            }
+          },
+          {
+            "slug": "q-m2-c01-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Triangle d'Or prédictif vs Agile",
+            "prompt": "Comment le Triangle d'Or est-il généralement piloté dans une approche prédictive (ex. forfait) par opposition à une approche Agile ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "En prédictif le périmètre est fixé et les délais/coûts sont estimés ; en Agile les délais et coûts d'équipe sont fixés et le périmètre est ajusté par priorisation"
+              },
+              {
+                "key": "B",
+                "label": "En prédictif la qualité est facultative, contrairement à l'Agile"
+              },
+              {
+                "key": "C",
+                "label": "En Agile il n'y a ni budget ni échéance, seuls les développeurs décident du délai"
+              },
+              {
+                "key": "D",
+                "label": "Les deux approches imposent de figer simultanément périmètre, coût, délai et qualité sans aucun arbitrage"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'inversion du Triangle d'Or repose sur la variable d'ajustement principale : charges/délais (via avenants) en prédictif, vs contenu du backlog priorisé en Agile.",
+            "distractor_explanations": {
+              "B": "Dans les deux modèles, la qualité est une exigence structurante.",
+              "C": "L'Agile encadre fortement les coûts et délais via des équipes stables et des timeboxes (Sprints).",
+              "D": "Figer les 3 sommets sans marge de manœuvre conduit souvent à dégrader silencieusement la qualité."
+            }
+          },
+          {
+            "slug": "q-m2-c01-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Matrice de Stacey",
+            "prompt": "Sur la matrice de Stacey, quels deux axes permettent de situer la complexité d'un projet pour choisir la méthodologie adaptée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le degré de certitude technique (comment faire) et le degré d'accord/clarté sur les exigences (quoi faire)"
+              },
+              {
+                "key": "B",
+                "label": "Le nombre de lignes de code et le nombre de serveurs cloud"
+              },
+              {
+                "key": "C",
+                "label": "L'ancienneté de l'entreprise et son chiffre d'affaires annuel"
+              },
+              {
+                "key": "D",
+                "label": "Le coût journalier moyen (TJM) et le nombre de réunions par semaine"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La matrice de Stacey croise l'incertitude sur le QUOI (exigences/accord des parties prenantes) et sur le COMMENT (technologie/maîtrise technique).",
+            "distractor_explanations": {
+              "B": "La volumétrie technique seule ne dicte pas le cycle de vie.",
+              "C": "La taille de l'entreprise influe sur la gouvernance, pas sur les axes de Stacey.",
+              "D": "Ce sont des paramètres opérationnels, pas les axes de complexité de Stacey."
+            }
+          },
+          {
+            "slug": "q-m2-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Application approche hybride",
+            "prompt": "NovaShop doit migrer sa base comptable vers un format légal strict au 1er juillet (spécifications fixes) tout en construisant un nouveau dashboard commercial dont les indicateurs seront affinés avec les directeurs régionaux. Quelle approche recommandez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une approche hybride : Cycle en V / Gantt strict pour la migration légale, itérations courtes avec revues pour le dashboard commercial"
+              },
+              {
+                "key": "B",
+                "label": "Tout faire sans planning car il y a un dashboard"
+              },
+              {
+                "key": "C",
+                "label": "Figer 100 % des graphiques du dashboard 6 mois à l'avance et refuser tout retour des directeurs"
+              },
+              {
+                "key": "D",
+                "label": "Livrer la migration légale partiellement après la date officielle"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque lot est piloté selon son vrai niveau d'incertitude, tout en restant coordonné par un planning directeur unique au niveau COPIL.",
+            "distractor_explanations": {
+              "B": "L'échéance légale impose des jalons et un suivi rigoureux des dépendances.",
+              "C": "En BI, les utilisateurs affinent souvent leurs besoins en voyant les premières données réelles.",
+              "D": "Une échéance réglementaire n'est pas négociable librement."
+            }
+          },
+          {
+            "slug": "q-m2-c01-007",
+            "order": 7,
+            "difficulty": "avance",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage du Triangle d'Or",
+            "prompt": "Vrai ou Faux : Ajouter des développeurs en urgence sur un projet informatique déjà en retard permet systématiquement de diviser le délai restant de manière proportionnelle.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "D'après la loi de Brooks (« Ajouter des ressources à un projet logiciel en retard le retarde davantage »), le temps d'onboarding et l'explosion des canaux de communication ralentissent initialement l'équipe.",
+            "distractor_explanations": {
+              "vrai": "Les tâches intellectuelles complexes ne sont pas infiniment divisibles et l'intégration de nouveaux arrivants mobilise les seniors existants."
+            }
+          },
+          {
+            "slug": "q-m2-c01-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Canaux de communication (Loi de Brooks)",
+            "prompt": "Le nombre de canaux de communication bilatéraux au sein d'une équipe de n personnes vaut n × (n − 1) / 2. Une équipe passe de 4 à 8 personnes en milieu de projet. Combien de canaux de communication SUPPLÉMENTAIRES sont créés ?",
+            "formula_config": {
+              "formula": "(n2 * (n2 - 1) / 2) - (n1 * (n1 - 1) / 2)",
+              "variables": {
+                "n1": 4,
+                "n2": 8
+              },
+              "unit": "canaux",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 22,
+            "explanation_correct": "Pour 4 personnes : 4 × 3 / 2 = 6 canaux. Pour 8 personnes : 8 × 7 / 2 = 28 canaux. Soit 28 − 6 = 22 canaux supplémentaires (+367 % en doublant seulement l'effectif)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Les grands cycles de vie : Cascade, Cycle en V, Agile et Hybride",
+            "level": "Fondamentaux — Méthodologies",
+            "explanation": "Un chef de projet ne choisit pas une méthode par effet de mode, mais par adéquation au contexte du projet (stabilité des exigences, contraintes contractuelles, risques réglementaires). On distingue quatre grands modèles :\n\n- **La Cascade (*Waterfall*) :** enchaînement linéaire strict (Analyse → Conception → Réalisation → Tests → Déploiement). Une phase ne démarre qu'une fois la précédente validée par un jalon. Simple à comprendre, mais rigide face aux changements.\n- **Le {{terme:cycle-en-v-predictif|Cycle en V}} :** évolution directe de la Cascade. Sa force réside dans la **correspondance en miroir** entre la branche descendante (spécification et conception) et la branche montante (vérification et validation). Dès qu'on rédige les spécifications fonctionnelles, on peut préparer les scénarios de tests d'intégration et de recette. Son principal risque sur les projets longs reste l'**{{terme:effet-tunnel|effet tunnel}}**.\n- **Les approches itératives et incrémentales (Agile — Scrum, Kanban) :** le produit est livré par incréments fonctionnels courts (souvent 1 à 4 semaines). Chaque itération permet d'ajuster le cap à partir du retour réel des utilisateurs. (Ce volet est approfondi dans le module dédié `mod-pilotage-agile`.)\n- **L'{{terme:modele-hybride-projet|approche hybride}} :** très répandue en entreprise. Elle combine un squelette prédictif (enveloppe budgétaire, jalons de comité de pilotage, dépendances réglementaires ou infrastructure) avec une exécution itérative sur les lots logiciels ou analytiques évolutifs.",
+            "code_block": {
+              "language": "bash",
+              "caption": "Symétrie conception / validation du Cycle en V",
+              "code": "Expression des besoins   <--- [Plan de recette UAT] --->   Recette métier (UAT)\n  \\                                                            /\n   Spécifications fonct. <--- [Tests système]       --->   Tests système\n     \\                                                      /\n      Architecture SI    <--- [Tests d'intégration] --->   Tests d'intégration\n        \\                                                /\n         Conception dét. <--- [Tests unitaires]     ---> Tests unitaires\n           \\                                            /\n            +---------->  Développement / Code  -------+"
+            },
+            "pitfalls": [
+              "Opposer caricaturalement Cycle en V (« archaïque ») et Agile (« moderne ») : une migration d'infrastructure bancaire ou une échéance fiscale gagne à garder une colonne vertébrale prédictive.",
+              "Attendre la fin du codage pour écrire le cahier de recette UAT : en Cycle en V, il se rédige dès la validation de l'expression des besoins."
+            ],
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Choisir la bonne approche avec la matrice de Stacey",
+            "level": "Méthodologie — Arbitrage",
+            "explanation": "Développée par Ralph Stacey, la **matrice de Stacey** aide le chef de projet à objectiver le choix du cycle de vie en croisant deux dimensions :\n1. **L'incertitude sur le « Quoi » (exigences) :** les parties prenantes sont-elles d'accord et capables de décrire précisément le produit final dès le départ ?\n2. **L'incertitude sur le « Comment » (technologie) :** l'équipe maîtrise-t-elle déjà parfaitement la stack, les données et les intégrations requises ?\n\nOn obtient quatre zones opérationnelles :\n- **Simple (proche de la certitude et de l'accord) :** processus connus, exigences figées → **Prédictif (Cascade / Cycle en V)** ou procédure standard.\n- **Compliqué (incertitude modérée sur un axe) :** faisable avec de l'expertise et de l'analyse préalable → **Cycle en V structuré ou Hybride**.\n- **Complexe (forte incertitude fonctionnelle et/ou technique) :** la bonne solution émerge en testant et en apprenant → **Agile (Scrum, Kanban, prototypage)**.\n- **Chaotique (aucun repère, crise urgente) :** panne majeure en production → **Action immédiate de stabilisation** avant toute planification.",
+            "table": {
+              "title": "Grille comparative pour arbitrer le cycle de vie",
+              "headers": [
+                "Critère",
+                "Prédictif (Cycle en V)",
+                "Hybride",
+                "Agile (Itératif)"
+              ],
+              "rows": [
+                [
+                  "Stabilité du besoin",
+                  "Élevée (cahier des charges clair)",
+                  "Mixte (socle fixe + écrans évolutifs)",
+                  "Faible à moyenne (évolutive)"
+                ],
+                [
+                  "Type de contrat fréquent",
+                  "Forfait (engagement de résultat)",
+                  "Forfait par lots ou mixte",
+                  "Régie / équipe dédiée"
+                ],
+                [
+                  "Implication métier requise",
+                  "Forte au début et à la recette",
+                  "Jalons clés + revues de lots",
+                  "Continue à chaque itération"
+                ],
+                [
+                  "Visibilité budgétaire initiale",
+                  "Élevée (si périmètre stable)",
+                  "Bonne sur l'enveloppe globale",
+                  "Pilotée par enveloppe / vélocité"
+                ]
+              ]
+            },
+            "examples": {
+              "simple": "Migrer 500 boîtes mail vers un nouveau fournisseur relève du prédictif ; inventer une nouvelle app sociale relève de l'Agile.",
+              "metier": "Sur le projet NovaShop (facturation électronique + refonte portail B2B), le flux XML fiscal est en zone *Simple/Compliquée* (Cycle en V) tandis que le configurateur de devis B2B est en zone *Complexe* (itérations de 2 semaines)."
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Le Triangle d'Or : gérer les arbitrages Périmètre, Coût, Délai",
+            "level": "Pilotage — Arbitrages",
+            "explanation": "Le **{{terme:triangle-dor-contraintes|Triangle d'Or}}** résume la physique élémentaire de tout projet : **Périmètre**, **Coût** (budget/ressources) et **Délai** (calendrier) sont rigidement liés autour de la **Qualité**.\n\n- **En mode prédictif :** le **Périmètre** est la contrainte fixe (défini contractuellement dans le cahier des charges). Le chef de projet *estime* en conséquence les Coûts et les Délais (via WBS, PERT et Gantt). Si le périmètre augmente en cours de route, un arbitrage formel doit relever le budget et/ou repousser la date.\n- **En mode Agile (Triangle inversé) :** les **Coûts** (taille d'équipe) et les **Délais** (durée des Sprints ou date de release) sont fixés. La variable d'ajustement devient le **Périmètre** : on livre toujours les fonctionnalités de plus forte valeur en premier.\n\n**Attention à la loi de Brooks :** lorsqu'un projet IT prend du retard, le réflexe managérial consiste souvent à injecter des développeurs supplémentaires. Or, le nombre de canaux de communication bilatéraux croît de façon quadratique selon la formule `n × (n − 1) / 2`. À court terme, la montée en compétence des nouveaux arrivants mobilise les seniors et accentue généralement le retard.",
+            "case_study": {
+              "title": "Application guidée — Arbitrage Triangle d'Or chez NovaShop",
+              "enonce": "À 8 semaines de la mise en production obligatoire du portail B2B NovaShop (date légale du 1er juillet non négociable), Claire Moreau demande l'ajout d'une fonctionnalité d'export comptable personnalisé estimée à 20 jours-homme. L'équipe de 3 développeurs est déjà chargée à 100 % sur les lots obligatoires.\nQuelles sont les 3 options réalistes à présenter en comité de pilotage (COPIL), et quelle option devez-vous refuser ?",
+              "correction_detaillee": "1. **Option 1 — Ajuster le périmètre (recommandée) :** reporter l'export comptable personnalisé en lot V1.1 (juillet/août) ou déprioriser une fonctionnalité non réglementaire de 20 jours-homme.\n2. **Option 2 — Ajuster le périmètre fonctionnel de la demande (dégradé / MVP) :** livrer un export CSV standard (3 jours-homme) pour le 1er juillet plutôt que le format personnalisable.\n3. **Option 3 — Ajuster le coût (avec réserve Brooks) :** sous-traiter ce module uniquement s'il est strictement découplé du cœur du code, afin de limiter l'effort de coordination.\n4. **Option à refuser :** accepter les 20 jours-homme à date, budget et périmètre constants en supprimant la phase de recette UAT (sacrifice silencieux de la qualité → risque critique en production)."
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c02",
+              "mod-planification-wbs-gantt-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:Cycle en V}} associe en miroir chaque phase de conception (branche descendante) à son niveau de test (branche montante).",
+          "Le principal risque d'un cycle prédictif long sans démonstration intermédiaire est l'{{secret:effet tunnel}}.",
+          "La {{secret:matrice de Stacey}} croise la clarté des exigences (Quoi) et la maîtrise technique (Comment) pour choisir le cycle de vie.",
+          "En approche {{secret:prédictive}}, le périmètre est fixé et coûts/délais s'ajustent ; en approche {{secret:Agile}}, coûts et délais sont fixés et le périmètre est priorisé.",
+          "Selon la {{secret:loi de Brooks}}, ajouter des personnes sur un projet logiciel déjà en retard tend d'abord à aggraver le retard à cause des canaux de communication (`n(n-1)/2`)."
+        ],
+        "rules_to_remember": [
+          "Ne jamais utiliser la {{secret:qualité}} comme variable d'ajustement silencieuse lors d'une négociation de délai.",
+          "En Cycle en V, rédiger les {{secret:plans de tests et la recette UAT}} dès la phase de spécification."
+        ],
+        "method_steps": [
+          "1. Situer chaque grand lot du projet sur la matrice de Stacey (Quoi × Comment).",
+          "2. Choisir le cycle de vie adapté (prédictif, hybride ou agile) et valider la variable d'ajustement du Triangle d'Or avec le sponsor.",
+          "3. Insérer des jalons de démonstration intermédiaires pour neutraliser l'effet tunnel."
+        ],
+        "summary_table": {
+          "headers": [
+            "Zone de Stacey",
+            "Caractéristiques",
+            "Approche adaptée"
+          ],
+          "rows": [
+            [
+              "Simple / Compliquée",
+              "{{secret:Exigences stables et tech maîtrisée}}",
+              "Prédictif (Cascade / Cycle en V)"
+            ],
+            [
+              "Mixte (multi-lots)",
+              "{{secret:Socle fixe + interface évolutive}}",
+              "Hybride (jalons macro + itérations)"
+            ],
+            [
+              "Complexe",
+              "{{secret:Fortes incertitudes Quoi / Comment}}",
+              "Agile (Scrum, Kanban, prototypage)"
+            ],
+            [
+              "Chaotique",
+              "{{secret:Urgence critique sans repères}}",
+              "Stabilisation immédiate"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Approche hybride (combinaison structurée et assumée) ≠ absence de méthode.",
+          "Cycle en V ≠ Cascade pure (le Cycle en V prépare la validation en miroir dès chaque étape de conception)."
+        ],
+        "professional_expectations": "Savoir argumenter objectivement le choix d'un cycle de vie devant un sponsor et poser des arbitrages clairs sur le Triangle d'Or."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Cycles de vie & Triangle d'Or",
+        "usage_note": "Repères rapides pour choisir la méthodologie en phase de lancement projet.",
+        "formulas_or_rules": [
+          "Canaux de communication bilatéraux = n × (n − 1) / 2",
+          "Triangle prédictif : Périmètre FIXE → Coûts & Délais ESTIMÉS",
+          "Triangle agile : Coûts & Délais FIXES (timebox) → Périmètre PRIORISÉ"
+        ],
+        "procedures_checklists": [
+          "Avant de lancer un Cycle en V : [1] Les exigences sont-elles stables ? → [2] Chaque document de conception a-t-il son test miroir ? → [3] Des revues de maquettes sont-elles prévues contre l'effet tunnel ?"
+        ],
+        "thresholds_deadlines": [
+          "Règle pratique de taille d'équipe autonome : 5 à 9 personnes (au-delà, les canaux de communication dépassent 36 et imposent un découpage en sous-équipes)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Demande sponsor en cours de projet prédictif",
+            "Levier d'arbitrage à proposer"
+          ],
+          "rows": [
+            [
+              "Ajout fonctionnel + date fixe",
+              "Retrait d'une autre fonctionnalité (iso-charge) ou report en V2"
+            ],
+            [
+              "Ajout fonctionnel + périmètre complet obligatoire",
+              "Décalage de la date cible et/ou avenant budgétaire"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m2-c01-guided",
+          "title": "Exercice guidé — Positionner 4 projets sur la matrice de Stacey",
+          "enonce": "Choisissez et justifiez l'approche (Prédictif / Cycle en V, Hybride ou Agile) pour ces 4 projets :\n(1) Mise à jour de version PostgreSQL 14 → 17 d'un parc de 8 bases internes.\n(2) Création d'un assistant IA conversationnel interne pour aider le SAV à répondre aux tickets.\n(3) Déploiement d'un ERP comptable standard (paramétrage légal + portail de notes de frais mobile sur mesure).\n(4) Réparation en urgence d'une faille de paiement bloquant 100 % des commandes en production.",
+          "hints": [
+            "Indice 1 : Évaluez séparément la clarté du besoin (Quoi) et la maîtrise technique (Comment).",
+            "Indice 2 : Un projet urgent en crise n'est ni en Cycle en V ni en Scrum."
+          ],
+          "expected_method": "Évaluation Quoi / Comment → Zone de Stacey → Cycle de vie recommandé.",
+          "detailed_correction": "- **(1) Migration PostgreSQL :** Quoi clair, Comment maîtrisé → zone *Simple/Compliquée* → **Prédictif (plan de bascule & tests de non-régression)**.\n- **(2) Assistant IA SAV :** Quoi et Comment évolutifs (qualité des réponses à tester sur vrais tickets) → zone *Complexe* → **Agile (itérations courtes et évaluations continues)**.\n- **(3) ERP + portail mobile :** Socle légal ERP stable + ergonomie mobile évolutive → **Hybride**.\n- **(4) Panne paiement en prod :** Zone *Chaotique* → **Gestion de crise / stabilisation immédiate** (hotfix / rollback), puis post-mortem."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m2-c01-auto",
+          "title": "Exercice autonome — Impact d'un renfort d'équipe (canaux de communication)",
+          "enonce": "Une équipe projet compte actuellement 5 personnes. Pour rattraper 2 semaines de retard, un manager propose de passer l'équipe à 10 personnes. Calculez le nombre de canaux de communication avant et après renfort, calculez le pourcentage d'augmentation, et rédigez une réponse courte de 4 lignes expliquant les risques et une alternative.",
+          "detailed_correction": "- **Avant (n = 5) :** 5 × 4 / 2 = **10 canaux**.\n- **Après (n = 10) :** 10 × 9 / 2 = **45 canaux**.\n- **Augmentation :** +35 canaux, soit **+350 %**.\n- **Réponse :** Doubler l'effectif en cours de route multiplie par 4,5 la complexité de coordination et mobilise les membres seniors pour former les arrivants (loi de Brooks). Alternative : isoler un sous-lot totalement indépendant si l'on ajoute 1 à 2 profils, ou renégocier le périmètre MVP pour tenir l'échéance."
+        },
+        "off_app_tp": {
+          "slug": "tp-m2-c01-charte-methode",
+          "title": "TP Hors-Appli — Rédiger la note de choix méthodologique d'un projet SI/Data",
+          "tools_required": [
+            "Éditeur Markdown / Notion / Word ou Draw.io"
+          ],
+          "dataset_filename": "brief_refonte_portail_b2b_novashop.txt",
+          "business_brief": "Claire Moreau lance le projet « Portail B2B & Facturation électronique » (budget 140 k€, date légale J+6 mois). Il comprend 3 lots : (L1) Connecteur XML fiscal avec l'ERP, (L2) Portail web de prise de commande B2B, (L3) Tableau de bord de suivi des encours clients. Justifiez le choix d'architecture méthodologique pour le COPIL de lancement.",
+          "deliverables": [
+            "1. Un positionnement visuel des 3 lots sur la matrice de Stacey.",
+            "2. Un tableau comparatif précisant pour chaque lot : cycle de vie choisi, variable fixe/ajustable du Triangle d'Or et mécanisme anti-effet tunnel.",
+            "3. Une recommandation de gouvernance globale en 10 lignes."
+          ],
+          "audit_checklist": [
+            "Vérifier que la date légale de L1 est bien verrouillée comme contrainte dure.",
+            "Vérifier que la qualité n'apparaît jamais comme variable d'ajustement."
+          ],
+          "solution_code": "| Lot | Stacey | Approche | Variable fixe | Anti-effet tunnel |\n|---|---|---|---|---|\n| L1 — XML fiscal ERP | Compliqué | Cycle en V | Périmètre & Délai | Tests unitaires/flux dès M+2 |\n| L2 — Portail web B2B | Complexe | Agile (Sprints 2 sem.) | Coût & Délai | Démo + tests clients fin de Sprint |\n| L3 — Dashboard encours | Complexe | Itératif | Délai | Maquette validée sur données réelles |",
+          "storytelling_restitution": "Recommandation COPIL : pilotage hybride. Un Gantt directeur synchronise les 3 lots autour de l'échéance légale, tout en laissant de la souplesse fonctionnelle sur les écrans B2B et le reporting."
+        }
+      }
+    },
+    {
+      "slug": "mod-planification-wbs-gantt-c02",
+      "code": "Chapitre 2.2",
+      "title": "Structuration du projet : organigramme des tâches (WBS / OTP), lots de travaux et jalons",
+      "order": 2,
+      "duration_minutes": 85,
+      "updated_at": "2026-12-11",
+      "source_reference": "PMI Practice Standard for Work Breakdown Structures (3e édition), PMBOK Guide (Scope Baseline), norme ISO 21502.",
+      "introduction": {
+        "position_dans_module": "Module 2 / Chapitre 2.2 — Impossible d'estimer fiablement un budget ou une durée sur un projet monolithique. Le WBS découpe le projet en livrables tangibles et en lots de travaux maîtrisables.",
+        "objectives": [
+          "Construire un organigramme des tâches (WBS / OTP) orienté livrables plutôt qu'orienté verbes d'action.",
+          "Appliquer strictement la règle des 100 % et la règle d'indépendance (MECE : mutuellement exclusif, collectivement exhaustif).",
+          "Définir la granularité optimale d'un lot de travaux (Work Package) et rédiger son dictionnaire WBS.",
+          "Positionner des jalons (milestones) pertinents de durée nulle pour rythmer la gouvernance."
+        ],
+        "prerequisites": [
+          "Chapitre 2.1 : Choix du cycle de vie et Triangle d'Or.",
+          "Module 1 : Périmètre MVP et matrice RACI."
+        ],
+        "utilite_pratique_et_metier": "Un oubli dans le WBS (ex. la reprise de données historiques, la formation ou le plan de bascule) devient mécaniquement un surcoût ou un retard en fin de projet. Le WBS sert de colonne vertébrale au chiffrage, au planning et au suivi budgétaire.",
+        "plan": [
+          "1. Principes du WBS (OTP) : approche orientée livrables et règle des 100 %",
+          "2. Lots de travaux (Work Packages), codification et règle 8/80",
+          "3. Dictionnaire WBS et jalons (milestones) de pilotage"
+        ],
+        "duree_indicative": "1h25"
+      },
+      "glossary": [
+        {
+          "slug": "wbs-organigramme-taches",
+          "term": "WBS / OTP (Work Breakdown Structure)",
+          "en": "Work Breakdown Structure",
+          "simple_definition": "Arborescence hiérarchique qui découpe l'ensemble d'un projet en sous-ensembles de plus en plus petits jusqu'à des blocs faciles à estimer, attribuer et contrôler.",
+          "technical_definition": "Décomposition hiérarchique orientée **livrables** de l'intégralité du travail à exécuter par l'équipe projet pour atteindre les objectifs et produire les livrables requis. En français : Organigramme des Tâches du Projet (OTP).",
+          "example": "Le WBS du projet Portail B2B NovaShop se décompose au niveau 1 en : `1.1 Gestion de projet`, `1.2 Cadrage & Conception`, `1.3 Connecteur ERP`, `1.4 Portail Web B2B`, `1.5 Recette & Déploiement`.",
+          "confusion_a_eviter": "Le WBS ne montre PAS l'ordre chronologique ni les dépendances entre tâches (c'est le rôle du PERT et du Gantt) : il décrit uniquement le QUOI (le périmètre)."
+        },
+        {
+          "slug": "regle-des-100-pourcent",
+          "term": "Règle des 100 % (WBS)",
+          "en": "100% Rule",
+          "simple_definition": "La somme de tous les sous-éléments d'une branche doit représenter exactement 100 % du travail de cette branche : ni oubli, ni travail hors périmètre, ni doublon.",
+          "technical_definition": "Règle fondamentale du PMI stipulant que le WBS inclut 100 % du travail défini par le périmètre du projet (y compris les livrables de gestion de projet, tests, documentation et formation) et 0 % hors périmètre. Elle s'applique à chaque niveau parent/enfant et rejoint le principe MECE.",
+          "example": "Si le lot `1.3 Connecteur ERP` contient `1.3.1 Spécifications flux`, `1.3.2 Développement API` et `1.3.3 Tests d'intégration`, ces 3 sous-lots couvrent intégralement `1.3` sans qu'une tâche soit comptée dans deux branches.",
+          "confusion_a_eviter": "Oublier la branche « Gestion de projet » (réunions, COPIL, reporting) ou « Conduite du changement » (formation, documentation) fausse la règle des 100 % et sous-estime généralement la charge de 15 à 25 %."
+        },
+        {
+          "slug": "lot-de-travaux-work-package",
+          "term": "Lot de travaux (Work Package)",
+          "en": "Work Package",
+          "simple_definition": "Dernier niveau (« feuille ») d'une branche du WBS : un bloc de travail suffisamment précis pour être confié à un responsable, chiffré en coût et en durée, et suivi.",
+          "technical_definition": "Élément terminal d'une décomposition WBS permettant d'estimer de manière fiable la charge, la durée et le budget, d'affecter un responsable unique (souvent lié à l'OBS via une matrice RAM/RACI) et de contrôler l'avancement. Il sera ensuite découpé en activités élémentaires pour le planning.",
+          "example": "`1.4.2 Module panier & devis B2B` (estimé à 6 jours-homme, soit ~42 h, confié au binôme Frontend/Backend).",
+          "confusion_a_eviter": "Un lot trop gros (ex. 80 jours-homme) cache les dérives ; un lot trop fin (ex. 30 minutes) génère du micro-management coûteux."
+        },
+        {
+          "slug": "jalon-milestone",
+          "term": "Jalon (Milestone)",
+          "en": "Project Milestone",
+          "simple_definition": "Point de repère clé dans le calendrier marquant un événement important ou une décision (validation d'un livrable, Go/No-Go), représenté par une durée égale à zéro.",
+          "technical_definition": "Événement significatif du projet de **durée nulle (0 jour)** et sans consommation directe de ressources, matérialisant l'achèvement d'un livrable majeur, la fin d'une phase (stage gate) ou une échéance externe/contractuelle. Représenté par un losange sur un diagramme de Gantt.",
+          "example": "`J1 — Cahier des charges validé` (0 j), `J2 — Fin des développements (Code Freeze)` (0 j), `J3 — Go / No-Go Mise en production` (0 j).",
+          "confusion_a_eviter": "Un jalon n'est pas une tâche : écrire « Jalon : Recette métier (10 jours) » est une erreur. La recette est une tâche de 10 jours, suivie du jalon « PV de recette signé (0 jour) »."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-planification-wbs-gantt-c02",
+        "title": "Quiz de validation — Chapitre 2.2",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m2-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Nature du WBS",
+            "prompt": "Quelle information un WBS (Organigramme des Tâches du Projet) NE montre-t-il PAS ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'ordre chronologique exact et les dépendances Fin-Début entre les tâches"
+              },
+              {
+                "key": "B",
+                "label": "Le découpage hiérarchique du périmètre en livrables"
+              },
+              {
+                "key": "C",
+                "label": "Les lots de travaux terminaux (Work Packages)"
+              },
+              {
+                "key": "D",
+                "label": "Les codes d'identification hiérarchiques (1.1, 1.2.1...)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le WBS est une décomposition statique du périmètre (le QUOI). La chronologie et les dépendances relèvent du réseau PERT et du diagramme de Gantt (le QUAND).",
+            "distractor_explanations": {
+              "B": "C'est l'objet même du WBS.",
+              "C": "Les feuilles du WBS sont précisément les lots de travaux.",
+              "D": "La codification numérique structure l'arborescence et le suivi analytique."
+            }
+          },
+          {
+            "slug": "q-m2-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Durée d'un jalon",
+            "prompt": "Quelle est par définition la durée d'un jalon (milestone) sur un planning projet ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "0 jour (événement ponctuel de validation ou de décision)"
+              },
+              {
+                "key": "B",
+                "label": "1 semaine minimum"
+              },
+              {
+                "key": "C",
+                "label": "La durée totale de la phase qu'il clôture"
+              },
+              {
+                "key": "D",
+                "label": "10 % de la durée totale du projet"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un jalon marque un instant T précis (ex. signature d'un PV, décision Go/No-Go) et a donc une durée nulle (symbole losange sur un Gantt).",
+            "distractor_explanations": {
+              "B": "Si cela dure une semaine, c'est une tâche, pas un jalon.",
+              "C": "C'est la durée de la tâche récapitulative (phase), pas du jalon.",
+              "D": "Il ne s'agit pas d'une marge tampon."
+            }
+          },
+          {
+            "slug": "q-m2-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Règle des 100 %",
+            "prompt": "Vrai ou Faux : Selon la règle des 100 % du WBS, la gestion de projet (pilotage, COPIL, reporting), la documentation et la formation doivent figurer dans l'arborescence au même titre que les développements.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Tout effort nécessaire à la réussite et à la livraison du projet doit apparaître dans le WBS pour être estimé, financé et suivi.",
+            "distractor_explanations": {
+              "faux": "Omettre le pilotage, la recette ou la formation conduit systématiquement à sous-chiffrer le budget et le planning."
+            }
+          },
+          {
+            "slug": "q-m2-c02-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Orientation livrables",
+            "prompt": "Parmi ces intitulés de lot de travaux WBS, lequel respecte le mieux la bonne pratique « orienté livrable » ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "1.3.2 Documentation API & contrats d'interface validés"
+              },
+              {
+                "key": "B",
+                "label": "1.3.2 Discuter avec les développeurs de l'API"
+              },
+              {
+                "key": "C",
+                "label": "1.3.2 Travailler sur le backend"
+              },
+              {
+                "key": "D",
+                "label": "1.3.2 Essayer de connecter l'ERP"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un intitulé nominal décrit un résultat tangible et vérifiable (on peut dire objectivement si la documentation est produite et validée).",
+            "distractor_explanations": {
+              "B": "« Discuter » est une activité vague sans critère d'achèvement clair.",
+              "C": "Impossible de mesurer objectivement quand « travailler sur le backend » est fini.",
+              "D": "« Essayer » décrit un effort, pas un livrable."
+            }
+          },
+          {
+            "slug": "q-m2-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Règle heuristique 8/80",
+            "prompt": "Que recommande la règle pratique dite des « 8/80 » pour calibrer la taille d'un lot de travaux (Work Package) sur un projet informatique de taille moyenne ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un lot doit représenter généralement entre 8 heures (~1 jour) et 80 heures (~2 semaines) de travail"
+              },
+              {
+                "key": "B",
+                "label": "Consacrer 8 % du temps au code et 80 % aux réunions"
+              },
+              {
+                "key": "C",
+                "label": "Limiter le WBS à exactement 8 niveaux et 80 branches"
+              },
+              {
+                "key": "D",
+                "label": "Affecter entre 8 et 80 personnes sur chaque lot"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En dessous de 8 h on tombe dans le micro-management ; au-delà de 80 h le lot devient trop opaque pour détecter tôt une dérive.",
+            "distractor_explanations": {
+              "B": "Rien à voir avec la répartition code/réunions.",
+              "C": "8 niveaux est beaucoup trop profond pour la majorité des projets (souvent 3 à 4 niveaux).",
+              "D": "Un lot est conçu pour une équipe réduite ou un responsable unique."
+            }
+          },
+          {
+            "slug": "q-m2-c02-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Dictionnaire WBS",
+            "prompt": "Quel est le rôle principal du dictionnaire WBS qui accompagne l'arborescence graphique ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Détailler pour chaque lot le contenu exact, les exclusions, les critères d'acceptation, le responsable et les estimations"
+              },
+              {
+                "key": "B",
+                "label": "Traduire les termes informatiques en anglais uniquement"
+              },
+              {
+                "key": "C",
+                "label": "Remplacer le schéma de base de données SQL"
+              },
+              {
+                "key": "D",
+                "label": "Lister les congés annuels de toute l'entreprise"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un simple titre dans une boîte WBS laisse place à l'interprétation : le dictionnaire précise les frontières exactes (inclus / exclu) et les critères de validation.",
+            "distractor_explanations": {
+              "B": "C'est le rôle d'un glossaire bilingue.",
+              "C": "C'est le rôle du dictionnaire de données techniques.",
+              "D": "Les disponibilités relèvent du calendrier des ressources."
+            }
+          },
+          {
+            "slug": "q-m2-c02-007",
+            "order": 7,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Audit d'un WBS (doublon MECE)",
+            "prompt": "Dans le WBS NovaShop, la tâche « Tests du connecteur XML » apparaît à la fois sous `1.3 Connecteur ERP` (5 j.h) et sous `1.5 Recette globale` (5 j.h). Quel principe du WBS est violé ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La règle des 100 % / exclusivité mutuelle (risque de double comptage budgétaire)"
+              },
+              {
+                "key": "B",
+                "label": "La loi de Brooks"
+              },
+              {
+                "key": "C",
+                "label": "Le principe du chemin critique"
+              },
+              {
+                "key": "D",
+                "label": "La règle de Tukey"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si deux lots se chevauchent, la somme des enfants dépasse 100 % du travail réel (double comptage des charges et confusion sur qui réalise le test).",
+            "distractor_explanations": {
+              "B": "La loi de Brooks concerne l'ajout de ressources sur un projet en retard.",
+              "C": "Le chemin critique relève de l'ordonnancement PERT/Gantt.",
+              "D": "La règle de Tukey sert à détecter des outliers statistiques."
+            }
+          },
+          {
+            "slug": "q-m2-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Consolidation ascendante WBS (Roll-up)",
+            "prompt": "Le lot `1.0 Portail B2B` comprend quatre sous-lots exhaustifs : `1.1 Pilotage` (14 j.h), `1.2 Conception` (18 j.h), `1.3 Réalisation` (52 j.h) et `1.4 Recette & MEP` (16 j.h). Quelle part (en %) représente le pilotage dans la charge totale du projet ?",
+            "formula_config": {
+              "formula": "pilotage / (pilotage + conception + realisation + recette) * 100",
+              "variables": {
+                "pilotage": 14,
+                "conception": 18,
+                "realisation": 52,
+                "recette": 16
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 14.0,
+            "explanation_correct": "Charge totale = 14 + 18 + 52 + 16 = 100 j.h. Part du pilotage = 14 / 100 × 100 = 14,0 % (ordre de grandeur usuel de 10 à 15 % sur un projet SI)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Principes du WBS (OTP) : approche orientée livrables et règle des 100 %",
+            "level": "Fondamentaux — Structuration",
+            "explanation": "Le **{{terme:wbs-organigramme-taches|WBS (*Work Breakdown Structure*)}}**, appelé en français **OTP** (*Organigramme des Tâches du Projet*), est la carte complète du périmètre d'un projet. Son objectif est simple : « diviser pour régner » en décomposant un projet complexe en éléments maîtrisables.\n\nDeux règles fondent un WBS robuste :\n1. **Penser en livrables (noms), pas en activités (verbes) :** on préfère *« 1.2.1 Maquettes UI validées »* plutôt que *« 1.2.1 Dessiner les écrans »*. Un livrable permet une vérification binaire et objective (fait / pas fait).\n2. **Respecter la {{terme:regle-des-100-pourcent|règle des 100 %}} (logique MECE) :**\n   - **Collectivement exhaustif :** la somme des enfants couvre 100 % du parent. Incluez les branches souvent oubliées : *Gestion de projet*, *Reprise de données*, *Sécurité/RGPD*, *Documentation*, *Formation* et *Déploiement*.\n   - **Mutuellement exclusif :** aucun livrable ne doit figurer dans deux branches différentes (zéro double comptage).\n   - **Zéro hors-périmètre :** ce qui n'est pas dans le WBS ne fait pas partie du projet.",
+            "code_block": {
+              "language": "bash",
+              "caption": "Exemple de WBS codifié à 3 niveaux — Projet Portail B2B NovaShop",
+              "code": "1.0 Projet Portail B2B & Facturation Électronique\n├── 1.1 Gestion de projet\n│   ├── 1.1.1 Charte projet & RACI\n│   ├── 1.1.2 Planning directeur & registre risques\n│   └── 1.1.3 Supports COPIL & clôture\n├── 1.2 Cadrage & Conception\n│   ├── 1.2.1 Spécifications fonctionnelles validées\n│   ├── 1.2.2 Architecture technique & sécurité\n│   └── 1.2.3 Maquettes UX/UI validées\n├── 1.3 Connecteur ERP / Facturation XML\n│   ├── 1.3.1 Contrat d'interface & mapping champs\n│   ├── 1.3.2 API génération XML fiscal\n│   └── 1.3.3 Tests d'intégration ERP\n├── 1.4 Portail Web B2B\n│   ├── 1.4.1 Authentification & gestion des comptes\n│   ├── 1.4.2 Catalogue tarifs négociés & panier\n│   └── 1.4.3 Espace téléchargement factures\n└── 1.5 Recette, Changement & Déploiement\n    ├── 1.5.1 Reprise des données clients B2B\n    ├── 1.5.2 Cahier & exécution recette UAT\n    ├── 1.5.3 Guide utilisateur & formation SAV\n    └── 1.5.4 Plan de bascule & mise en production"
+            },
+            "pitfalls": [
+              "Oublier la reprise de données historiques (nettoyage, mapping, migration à blanc) : sur les projets ERP/CRM/Data, c'est l'une des premières sources de dérapage.",
+              "Vouloir ordonner chronologiquement chaque boîte du WBS : la séquence temporelle sera modélisée ensuite dans le PERT et le Gantt."
+            ],
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Lots de travaux (Work Packages), codification et règle 8/80",
+            "level": "Pratique — Granularité",
+            "explanation": "Jusqu'à quel niveau faut-il découper un WBS ? En pratique, la majorité des projets IT/Data comptent **3 à 4 niveaux** jusqu'aux **{{terme:lot-de-travaux-work-package|lots de travaux (*Work Packages*)}}**.\n\n**Trois critères pour savoir quand arrêter le découpage :**\n- **Règle heuristique des 8/80 :** sur un projet classique de quelques mois, un lot de travaux se situe généralement entre **8 heures (~1 jour)** et **80 heures (~2 semaines)** de charge. (Sur un mégaprojet pluriannuel, le seuil haut est adapté à la durée d'une période de reporting.)\n- **Estimabilité fiable :** l'expert technique capable de réaliser le lot peut en estimer la charge et le coût sans deviner au hasard.\n- **Responsabilité unique :** on peut associer un seul propriétaire (`R` ou `A` dans la matrice RACI) à chaque lot.\n\n**Intérêt de la codification numérique (`1.3.2`) :** chaque niveau porte un code hiérarchique unique. Il permet le **roll-up** (consolidation automatique des charges et budgets du bas vers le haut dans Excel ou un outil PPM) et la liaison directe avec la comptabilité analytique (imputation des temps passés).",
+            "table": {
+              "title": "Comment calibrer la granularité d'un lot de travaux",
+              "headers": [
+                "Signal observé",
+                "Diagnostic",
+                "Action corrective"
+              ],
+              "rows": [
+                [
+                  "Lot estimé à 65 jours-homme (« Développer le portail »)",
+                  "Trop macro (risque de dérive masquée)",
+                  "Redécouper en sous-modules fonctionnels de 3 à 10 j.h"
+                ],
+                [
+                  "Lot estimé à 1 heure (« Ajouter le bouton Valider »)",
+                  "Trop micro (coût de suivi > valeur)",
+                  "Regrouper au sein du livrable écran/formulaire parent"
+                ],
+                [
+                  "Lot partagé entre 3 services sans pilote clair",
+                  "Frontière floue",
+                  "Scinder par responsabilité ou désigner un unique pilote"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Dictionnaire WBS et jalons (milestones) de pilotage",
+            "level": "Gouvernance — Contrôle",
+            "explanation": "Un WBS visuel est toujours complété par deux éléments opérationnels :\n\n**1. Le dictionnaire WBS**\nPour chaque lot de travaux critique, une fiche courte (souvent une ligne enrichie dans Excel/Notion) précise : le code WBS, l'intitulé, le responsable, la **description du contenu inclus**, les **exclusions explicites** (crucial contre le *scope creep*), les livrables attendus, les critères d'acceptation et la charge estimée.\n\n**2. Les {{terme:jalon-milestone|jalons (*milestones*)}}**\nUn jalon est un événement ponctuel de **durée nulle (0 jour)** marquant une porte de décision (*stage gate*) ou une échéance clé. En comité de pilotage (COPIL), la direction ne lit généralement pas 80 tâches détaillées : elle pilote le projet à travers **6 à 10 jalons majeurs** (ex. *J1 Lancement*, *J2 Spécifications signées*, *J3 Fin de dev*, *J4 Go/No-Go MEP*, *J5 Bilan post-déploiement*).",
+            "case_study": {
+              "title": "Application guidée — Auditer un WBS incomplet avant chiffrage",
+              "enonce": "Un prestataire transmet ce WBS pour la refonte d'un outil de reporting Power BI (forfait 25 j.h) :\n- `1.1 Extraction SQL` (8 j.h)\n- `1.2 Création des dashboards` (14 j.h)\n- `1.3 Livraison` (3 j.h)\nIdentifiez au moins 4 oublis majeurs au regard de la règle des 100 % et proposez 4 jalons de durée nulle.",
+              "correction_detaillee": "1. **Oublis majeurs :** (a) *Gestion de projet* (cadrage, comités, suivi) ; (b) *Spécifications KPI & dictionnaire de données* ; (c) *Audit qualité des sources & modélisation en étoile* ; (d) *Recette métier (UAT) et correction d'anomalies* ; (e) *Documentation technique/DAX et formation des utilisateurs*.\n2. **4 jalons de durée nulle (0 j) :**\n- `J1 — Dictionnaire des KPI et maquettes validés` (0 j)\n- `J2 — Modèle de données recetté techniquement` (0 j)\n- `J3 — PV de recette métier (UAT) signé` (0 j)\n- `J4 — Mise en production et clôture` (0 j)."
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c04",
+              "mod-planification-wbs-gantt-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:WBS / OTP}} découpe hiérarchiquement le périmètre en {{secret:livrables}} (le QUOI), sans représenter la chronologie.",
+          "La {{secret:règle des 100 %}} impose d'inclure tout le travail requis (y compris pilotage, tests, reprise de données, formation) sans doublon ni hors-périmètre.",
+          "Un {{secret:lot de travaux (Work Package)}} est le niveau feuille estimable et attribuable, calibré en pratique autour de la règle {{secret:8/80}} (8 h à 80 h).",
+          "Le {{secret:dictionnaire WBS}} précise les inclus, exclusions explicites et critères d'acceptation de chaque lot.",
+          "Un {{secret:jalon (milestone)}} a toujours une durée de {{secret:0 jour}} et matérialise une validation ou un événement clé."
+        ],
+        "rules_to_remember": [
+          "Toujours formuler les éléments du WBS avec des {{secret:noms de livrables vérifiables}} plutôt que des verbes d'action vagues.",
+          "Ce qui n'est pas dans le WBS doit faire l'objet d'une {{secret:demande de changement}} avant d'être exécuté."
+        ],
+        "method_steps": [
+          "1. Lister les grandes branches niveau 1 (incluant pilotage et conduite du changement).",
+          "2. Décomposer en sous-livrables jusqu'à la granularité 8/80 et vérifier la règle des 100 % (MECE).",
+          "3. Codifier (`1.1.1`), compléter le dictionnaire WBS et poser les jalons (0 jour)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Élément",
+            "Nature",
+            "Question éclairée"
+          ],
+          "rows": [
+            [
+              "WBS / OTP",
+              "{{secret:Arborescence de livrables}}",
+              "Quel est 100 % du périmètre à produire ?"
+            ],
+            [
+              "Work Package",
+              "{{secret:Feuille terminale (8 h – 80 h)}}",
+              "Quelle unité chiffre-t-on et attribue-t-on ?"
+            ],
+            [
+              "Dictionnaire WBS",
+              "{{secret:Fiches détaillées inclus/exclus}}",
+              "Comment valide-t-on objectivement ce lot ?"
+            ],
+            [
+              "Jalon (Milestone)",
+              "{{secret:Événement de durée 0 jour}}",
+              "Quelles décisions rythment le projet ?"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "WBS (structure du périmètre / livrables) ≠ Gantt (calendrier chronologique).",
+          "Phase de recette (tâche avec durée) ≠ Jalon PV de recette signé (durée 0 jour)."
+        ],
+        "professional_expectations": "Produire des WBS exhaustifs qui préviennent les angles morts de chiffrage (reprise de données, tests, déploiement, pilotage)."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Construction d'un WBS & Jalons",
+        "usage_note": "Grille de contrôle qualité avant de passer à l'estimation des charges.",
+        "formulas_or_rules": [
+          "Règle des 100 % : Somme(Enfants) = 100 % du Parent (MECE)",
+          "Heuristique 8/80 : 1 lot = 8 h (~1 j.h) à 80 h (~10 j.h)",
+          "Durée d'un jalon = 0 jour (0 ressource consommée)"
+        ],
+        "procedures_checklists": [
+          "Checklist anti-oubli WBS IT/Data : [1] Gestion de projet (10–15 %) → [2] Sécurité / RGPD → [3] Reprise / nettoyage de données → [4] Environnements & déploiement → [5] Recette & corrections → [6] Documentation & formation → [7] Support post-MEP (hypercare)."
+        ],
+        "thresholds_deadlines": [
+          "Profondeur usuelle d'un WBS : 3 à 4 niveaux ; nombre de jalons COPIL : 6 à 10 sur un projet de 6 mois."
+        ],
+        "decision_table": {
+          "headers": [
+            "Question de contrôle",
+            "Si NON, action"
+          ],
+          "rows": [
+            [
+              "Puis-je vérifier objectivement que le lot est fini ?",
+              "Reformuler en nom de livrable + critère d'acceptation"
+            ],
+            [
+              "Le lot a-t-il un unique responsable ?",
+              "Scinder le lot ou clarifier le RACI"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m2-c02-guided",
+          "title": "Exercice guidé — Reformuler en livrables et identifier les jalons",
+          "enonce": "Transformez chaque élément mal formulé ci-dessous soit en **lot WBS orienté livrable**, soit en **jalon (0 j)** :\n1. « Réunir les équipes pour lancer le projet »\n2. « Coder l'authentification des utilisateurs »\n3. « Jalon : Faire les tests utilisateurs pendant 2 semaines »\n4. « Former le service client »",
+          "hints": [
+            "Indice 1 : Remplacez les verbes d'action par le document ou le composant obtenu à la fin.",
+            "Indice 2 : Séparez l'activité de test (durée) de sa validation (jalon 0 j)."
+          ],
+          "expected_method": "Distinction tâche/livrable vs jalon → Formulation nominale précise.",
+          "detailed_correction": "1. **Jalon (0 j) :** `J1 — Lancement officiel (Kick-off réalisé)` *(précédé du lot `Support & compte rendu de kick-off`)*.\n2. **Lot WBS :** `Module d'authentification sécurisé et testé`.\n3. **À scinder :** Lot WBS `Exécution de la recette UAT & rapport d'anomalies` (10 j) + **Jalon (0 j)** `PV de recette UAT signé`.\n4. **Lot WBS :** `Support de formation & sessions SAV réalisées`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m2-c02-auto",
+          "title": "Exercice autonome — Rédiger une fiche de dictionnaire WBS",
+          "enonce": "Rédigez la fiche de dictionnaire WBS du lot `1.5.1 Reprise des données clients B2B` du projet NovaShop en incluant : Responsable, Contenu inclus (3 points), Exclusions explicites (2 points), Livrables (2 points) et Critère d'acceptation mesurable.",
+          "detailed_correction": "- **Code / Lot :** `1.5.1 Reprise des données clients B2B` — **Responsable :** Thomas Girard (Lead Data Engineer).\n- **Inclus :** (1) Extraction et dédoublonnage des fiches clients B2B actives depuis l'ancien CRM ; (2) Mapping vers le nouveau schéma PostgreSQL (SIRET, adresses de facturation) ; (3) 1 migration à blanc sur environnement de recette + 1 migration finale.\n- **Exclus :** (1) Saisie manuelle des SIRET manquants (à la charge des commerciaux) ; (2) Reprise des prospects inactifs depuis plus de 3 ans (purge RGPD).\n- **Livrables :** Script automatisé de migration + rapport de réconciliation avant/après.\n- **Critère d'acceptation :** 100 % des comptes clients B2B actifs repris avec 0 doublon SIRET et écart de comptage = 0."
+        },
+        "off_app_tp": {
+          "slug": "tp-m2-c02-wbs-excel",
+          "title": "TP Hors-Appli — Construire un WBS complet et son dictionnaire sous Draw.io / Excel",
+          "tools_required": [
+            "Draw.io (ou XMind) + Excel / Notion"
+          ],
+          "dataset_filename": "perimetre_portail_b2b_novashop.txt",
+          "business_brief": "Décomposez le projet « Migration du CRM commercial de NovaShop » (200 utilisateurs, historique 3 ans, connexion au site e-commerce) en un WBS codifié à 3 niveaux respectant la règle des 100 %.",
+          "deliverables": [
+            "1. Un schéma WBS visuel comportant 5 branches de niveau 1 et au moins 15 lots de travaux (niveau 2/3).",
+            "2. Un onglet Excel « Dictionnaire WBS » avec 5 colonnes : Code, Livrable, Responsable, Inclus/Exclus, Critère d'acceptation.",
+            "3. Une liste de 6 jalons clés de durée nulle."
+          ],
+          "audit_checklist": [
+            "Présence d'une branche dédiée à la gestion de projet et d'un lot reprise de données.",
+            "Aucun chevauchement entre deux lots (MECE)."
+          ],
+          "solution_code": "Code | Niveau | Livrable | Type | Durée\n1.1.1 | 3 | Charte projet validée | Lot | 2 j\nJ1 | - | Kick-off & cadrage validés | Jalon | 0 j\n1.5.1 | 3 | Base clients migrée et réconciliée | Lot | 5 j\nJ5 | - | Go / No-Go bascule prod | Jalon | 0 j",
+          "storytelling_restitution": "Un WBS propre évite les « surprises cachées » en fin de projet : le sponsor visualise immédiatement que la migration technique ne représente qu'une partie du coût global face à la donnée, la recette et la formation."
+        }
+      }
+    },
+    {
+      "slug": "mod-planification-wbs-gantt-c03",
+      "code": "Chapitre 2.3",
+      "title": "Estimation des charges : chiffrage analytique, estimation à trois points (loi PERT) et abaques",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "PMBOK Guide (Project Schedule & Cost Management — Techniques d'estimation), distribution Bêta PERT, travaux de D. Kahneman sur le biais d'optimisme (Planning Fallacy).",
+      "introduction": {
+        "position_dans_module": "Module 2 / Chapitre 2.3 — Une fois le WBS découpé en lots de travaux, il faut transformer chaque lot en charge réaliste (jours-homme) puis en durée calendaire (jours ouvrés), en intégrant l'incertitude.",
+        "objectives": [
+          "Distinguer rigoureusement charge (jours-homme), durée (jours ouvrés) et délai calendaire (date à date).",
+          "Choisir entre estimation par analogie, paramétrique (abaques) et analytique ascendante (bottom-up) selon la maturité du projet.",
+          "Calculer la durée espérée, l'écart-type et la variance d'une tâche ou d'une chaîne grâce à l'estimation à trois points (loi PERT Bêta).",
+          "Neutraliser les biais classiques de chiffrage (optimisme, loi de Parkinson, syndrome de l'étudiant) par des marges gérées intelligemment."
+        ],
+        "prerequisites": [
+          "Chapitre 2.2 : WBS et lots de travaux."
+        ],
+        "utilite_pratique_et_metier": "La majorité des dérapages projet proviennent moins d'une mauvaise exécution que d'une confusion charge/durée (ex. oublier les réunions, congés et jours fériés) ou d'estimations ponctuelles trop optimistes vendues comme des engagements fermes.",
+        "plan": [
+          "1. Charge vs Durée vs Délai : convertir proprement en calendrier",
+          "2. Les grandes méthodes de chiffrage (analogique, paramétrique, bottom-up)",
+          "3. Estimation à trois points (loi PERT Bêta) et gestion des biais cognitifs"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "charge-duree-delai",
+          "term": "Charge, Durée et Délai",
+          "en": "Effort, Duration & Lead/Elapsed Time",
+          "simple_definition": "La charge est la quantité de travail (jours-homme), la durée est le temps actif sur le planning (jours ouvrés selon les ressources disponibles), et le délai est le temps calendaire de date à date (week-ends et attentes inclus).",
+          "technical_definition": "Trois grandeurs distinctes reliées par la capacité productive : `Durée (j. ouvrés) = Charge (j.h) / (Nombre de ressources × Taux d'affectation)`. Le délai calendaire inclut en sus les jours non ouvrés, congés et temps d'attente externes (ex. validation client).",
+          "example": "Une tâche de 10 j.h de charge réalisée par 1 développeur affecté à 50 % (mi-temps projet) a une **durée** de 20 jours ouvrés, soit un **délai** d'environ 4 semaines calendaires (28 jours).",
+          "confusion_a_eviter": "Promettre qu'une tâche de 5 j.h sera finie vendredi matin alors que le développeur est affecté à 60 % sur le projet et a 2 jours de support en production."
+        },
+        {
+          "slug": "estimation-bottom-up-analytique",
+          "term": "Estimation analytique ascendante (Bottom-Up)",
+          "en": "Bottom-Up Estimating",
+          "simple_definition": "Chiffrage précis consistant à estimer chaque petit lot de travaux (feuille du WBS) individuellement avec les experts, puis à additionner vers le haut.",
+          "technical_definition": "Méthode consistant à évaluer la charge de chaque lot terminal ou activité du WBS puis à agréger (roll-up) les estimations pour obtenir le total par phase et pour le projet. Plus longue à mener que l'analogie, elle offre généralement la meilleure précision une fois le périmètre détaillé.",
+          "example": "Pour chiffrer le forfait définitif du portail B2B NovaShop, Thomas Girard chiffre chacun des 16 lots du WBS avec son équipe avant de consolider le total à 112 j.h.",
+          "confusion_a_eviter": "Appliquer un chiffrage *bottom-up* détaillé dès le tout premier jour d'une idée vague : en avant-projet, une fourchette par analogie suffit."
+        },
+        {
+          "slug": "estimation-pert-trois-points",
+          "term": "Estimation à trois points (Loi PERT Bêta)",
+          "en": "Three-Point Estimating (PERT Beta)",
+          "simple_definition": "Méthode qui évite de donner un chiffre unique risqué en combinant trois scénarios : Optimiste (O), le plus probable (M) et Pessimiste (P).",
+          "technical_definition": "Modèle probabiliste pondérant fortement le scénario le plus probable (distribution Bêta) : durée espérée `E = (O + 4M + P) / 6`, écart-type `σ = (P − O) / 6` et variance `V = σ²`. Contrairement à la moyenne triangulaire `(O + M + P) / 3`, elle intègre l'asymétrie fréquente des risques projet (dérive haute plus forte que gain bas).",
+          "example": "Pour un connecteur API : O = 4 j, M = 6 j, P = 14 j. Moyenne PERT `E = (4 + 24 + 14) / 6 = 7,0 j`, écart-type `σ = (14 − 4) / 6 = 1,67 j`.",
+          "confusion_a_eviter": "Pour cumuler l'incertitude de plusieurs tâches indépendantes en série, on **additionne les variances** (`V_tot = Σ σ_i²`) puis on prend la racine carrée — on n'additionne jamais directement les écarts-types."
+        },
+        {
+          "slug": "planning-fallacy-biais-optimisme",
+          "term": "Erreur de planification & loi de Parkinson",
+          "en": "Planning Fallacy & Parkinson's Law",
+          "simple_definition": "Deux travers humains opposés : on sous-estime systématiquement le temps nécessaire au départ (biais d'optimisme), mais si l'on cache une marge dans chaque tâche, le travail s'étale pour tout consommer (Parkinson).",
+          "technical_definition": "Le *Planning Fallacy* (Kahneman & Tversky) décrit la tendance à imaginer un scénario idéal sans imprévu. La *loi de Parkinson* énonce que « tout travail tend à se dilater pour occuper le temps disponible ». Le *syndrome de l'étudiant* consiste à attendre la dernière limite pour démarrer une tâche disposant d'une marge cachée.",
+          "example": "Un développeur ajoute +50 % de sécurité cachée sur chaque ticket ; les marges sont consommées sur du fignolage en amont et ne profitent plus aux tâches qui rencontrent un vrai blocage.",
+          "confusion_a_eviter": "La bonne pratique consiste à estimer les tâches au plus juste et à regrouper la réserve pour aléas dans un **tampon (buffer) explicite et piloté** au niveau projet."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-planification-wbs-gantt-c03",
+        "title": "Quiz de validation — Chapitre 2.3",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m2-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Conversion Charge → Durée",
+            "prompt": "Une tâche de développement est estimée à 16 jours-homme de charge. Elle est confiée à 1 développeur dédié au projet à 80 % de son temps (20 % réservés au support). Quelle est la durée de la tâche en jours ouvrés ?",
+            "formula_config": {
+              "formula": "charge / (nb_res * taux)",
+              "variables": {
+                "charge": 16,
+                "nb_res": 1,
+                "taux": 0.8
+              },
+              "unit": "j. ouvrés",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 20.0,
+            "explanation_correct": "Durée = 16 / (1 × 0,80) = 20,0 jours ouvrés (soit 4 semaines ouvrées de 5 jours)."
+          },
+          {
+            "slug": "q-m2-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Durée espérée PERT (loi Bêta)",
+            "prompt": "Pour la reprise de données NovaShop, les experts estiment : Optimiste O = 3 j, le plus probable M = 5 j, Pessimiste P = 13 j. Calculez la durée espérée PERT `E = (O + 4M + P) / 6` (en jours).",
+            "formula_config": {
+              "formula": "(o + 4 * m + p) / 6",
+              "variables": {
+                "o": 3,
+                "m": 5,
+                "p": 13
+              },
+              "unit": "jours",
+              "tolerance": 0.05,
+              "decimals": 2
+            },
+            "answer": 6.0,
+            "explanation_correct": "E = (3 + 4×5 + 13) / 6 = (3 + 20 + 13) / 6 = 36 / 6 = 6,0 jours."
+          },
+          {
+            "slug": "q-m2-c03-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Écart-type PERT",
+            "prompt": "Une tâche d'intégration API présente les estimations O = 4 j, M = 7 j et P = 16 j. Calculez son écart-type PERT `σ = (P − O) / 6` (en jours).",
+            "formula_config": {
+              "formula": "(p - o) / 6",
+              "variables": {
+                "p": 16,
+                "o": 4
+              },
+              "unit": "jours",
+              "tolerance": 0.05,
+              "decimals": 2
+            },
+            "answer": 2.0,
+            "explanation_correct": "σ = (16 − 4) / 6 = 12 / 6 = 2,0 jours. L'intervalle de confiance approximatif à ±1σ (~68 %) est donc [6 ; 10] jours autour de E = 8 jours."
+          },
+          {
+            "slug": "q-m2-c03-004",
+            "order": 4,
+            "difficulty": "avance",
+            "type": "calcul",
+            "timeout_seconds": 75,
+            "notion_tested": "Cumul des variances PERT sur un chemin",
+            "prompt": "Un chemin critique est composé de deux tâches indépendantes A et B ayant respectivement pour écarts-types σ_A = 3 jours et σ_B = 4 jours. Calculez l'écart-type total du chemin critique `σ_total = sqrt(σ_A² + σ_B²)` (en jours).",
+            "formula_config": {
+              "formula": "sqrt(sa * sa + sb * sb)",
+              "variables": {
+                "sa": 3,
+                "sb": 4
+              },
+              "unit": "jours",
+              "tolerance": 0.05,
+              "decimals": 2
+            },
+            "answer": 5.0,
+            "explanation_correct": "On additionne les variances : V_total = 3² + 4² = 9 + 16 = 25. Puis σ_total = √25 = 5,0 jours (et NON 3 + 4 = 7 jours)."
+          },
+          {
+            "slug": "q-m2-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choix de méthode d'estimation",
+            "prompt": "En phase d'avant-projet très amont (le WBS n'existe pas encore), le sponsor vous demande sous 24 heures un ordre de grandeur budgétaire pour migrer un second site e-commerce similaire à celui livré l'an dernier. Quelle méthode utilisez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'estimation par analogie (top-down), assortie d'une large fourchette d'incertitude"
+              },
+              {
+                "key": "B",
+                "label": "L'estimation analytique bottom-up au quart d'heure près"
+              },
+              {
+                "key": "C",
+                "label": "Un engagement forfaitaire ferme sans marge"
+              },
+              {
+                "key": "D",
+                "label": "Le calcul du chemin critique sur 120 tâches inventées"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'analogie exploite les données historiques réelles d'un projet comparable : rapide et peu coûteuse, idéale pour un ordre de grandeur initial (ROM : typiquement −25 % / +75 %).",
+            "distractor_explanations": {
+              "B": "Impossible et trompeur sans WBS détaillé.",
+              "C": "S'engager fermement sur un périmètre flou est un risque financier majeur.",
+              "D": "Des données inventées produisent une fausse précision dangereuse."
+            }
+          },
+          {
+            "slug": "q-m2-c03-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Estimation paramétrique (abaques)",
+            "prompt": "Un cabinet estime la migration de 40 rapports Power BI sur la base d'un abaque historique : 1,5 jour-homme par rapport simple (30 rapports) et 4 jours-homme par rapport complexe (10 rapports), soit 85 j.h. De quelle méthode s'agit-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'estimation paramétrique (par abaques / unités d'œuvre)"
+              },
+              {
+                "key": "B",
+                "label": "Le syndrome de l'étudiant"
+              },
+              {
+                "key": "C",
+                "label": "La méthode triangulaire aléatoire"
+              },
+              {
+                "key": "D",
+                "label": "Le chemin critique"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'estimation paramétrique multiplie une quantité d'unités d'œuvre (écrans, API, rapports, tables) par un ratio de productivité calibré sur l'historique.",
+            "distractor_explanations": {
+              "B": "C'est un biais comportemental, pas une méthode de chiffrage.",
+              "C": "Pas de tirage aléatoire ni de 3 points ici.",
+              "D": "Le chemin critique calcule la durée globale à partir des dépendances."
+            }
+          },
+          {
+            "slug": "q-m2-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Gestion des marges de sécurité",
+            "prompt": "Vrai ou Faux : Il vaut mieux regrouper la réserve pour aléas dans un tampon (buffer) explicite piloté par le chef de projet plutôt que de laisser chaque membre gonfler secrètement chacune de ses tâches.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Les marges cachées dans chaque tâche sont souvent gaspillées (loi de Parkinson et syndrome de l'étudiant) et ne sont pas mutualisables entre tâches qui avancent vite et tâches bloquées.",
+            "distractor_explanations": {
+              "faux": "Mutualiser la réserve dans un buffer visible améliore la transparence et la protection réelle de la date de fin."
+            }
+          },
+          {
+            "slug": "q-m2-c03-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Loi de Parkinson vs Syndrome de l'étudiant",
+            "prompt": "Une tâche estimée 4 jours se voit allouer 8 jours « par sécurité ». Le responsable attend le 5e jour pour la commencer, puis rencontre un bug imprévu et livre avec 2 jours de retard. Quel biais illustre cette situation ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le syndrome de l'étudiant"
+              },
+              {
+                "key": "B",
+                "label": "La loi de Brooks"
+              },
+              {
+                "key": "C",
+                "label": "Le paradoxe de Simpson"
+              },
+              {
+                "key": "D",
+                "label": "La règle des 100 %"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le syndrome de l'étudiant consiste à reporter le démarrage réel jusqu'au dernier moment perçu comme suffisant, dilapidant ainsi la marge de sécurité avant même le premier imprévu.",
+            "distractor_explanations": {
+              "B": "La loi de Brooks porte sur l'ajout de ressources sur un projet en retard.",
+              "C": "Le paradoxe de Simpson est un biais d'agrégation statistique.",
+              "D": "La règle des 100 % concerne l'exhaustivité du WBS."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Charge vs Durée vs Délai : convertir proprement en calendrier",
+            "level": "Fondamentaux — Chiffrage",
+            "explanation": "L'erreur la plus fréquente lors de la mise en planning est de recopier la charge chiffrée directement comme durée dans le calendrier. Il faut distinguer trois notions (**{{terme:charge-duree-delai|Charge, Durée, Délai}}**) :\n\n- **Charge (*Effort*) :** volume intrinsèque de travail nécessaire, exprimé en **jours-homme (j.h)** ou en heures. Elle sert à calculer le **coût** (`Charge × TJM`).\n- **Durée (*Duration*) :** nombre de **jours ouvrés** nécessaires sur le planning compte tenu des effectifs et de leur taux réel d'affectation (souvent **0,70 à 0,85** pour un membre « à temps plein » une fois déduites réunions transverses, e-mails et aléas quotidiens) : `Durée = Charge / (Ressources × Taux d'affectation)`.\n- **Délai calendaire (*Elapsed Time*) :** intervalle de date à date incluant week-ends, jours fériés, congés planifiés et temps d'attente incompressibles (ex. 5 jours de délai de validation juridique ou de livraison d'un serveur).\n\n**Attention aux tâches à durée fixe :** certaines tâches ne se compressent pas en ajoutant du monde (ex. une période de mise en chauffe, un délai bancaire ou un cycle d'A/B test de 14 jours).",
+            "examples": {
+              "simple": "10 j.h de charge × 1 personne à 100 % = 10 j. ouvrés (2 semaines). À 50 % = 20 j. ouvrés (4 semaines).",
+              "metier": "Chez NovaShop, la recette UAT représente 8 j.h de charge pour Karim Benali, qui ne peut y consacrer que 2 jours par semaine (taux = 40 %) : il faut donc bloquer **20 jours ouvrés (4 semaines)** sur le Gantt."
+            },
+            "pitfalls": [
+              "Planifier une équipe à 100 % de taux d'occupation (5 j.h productifs par semaine) : la moindre réunion ou absence fait immédiatement déraper tout le planning."
+            ],
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Les grandes méthodes de chiffrage : cône d'incertitude",
+            "level": "Méthodologie — Techniques",
+            "explanation": "La précision d'une estimation progresse au fil de la maturité du projet (c'est le **cône d'incertitude**). On adapte donc la méthode au stade d'avancement : Une fois le WBS stabilisé avant l'engagement définitif, l'**{{terme:estimation-bottom-up-analytique|estimation analytique ascendante (bottom-up)}}** remplace progressivement l'analogie et les abaques.",
+            "table": {
+              "title": "Comparatif des principales méthodes d'estimation prédictive",
+              "headers": [
+                "Méthode",
+                "Principe",
+                "Quand l'utiliser ?",
+                "Fourchette typique"
+              ],
+              "rows": [
+                [
+                  "Analogique (Top-Down)",
+                  "Comparer à un projet passé similaire et ajuster globalement",
+                  "Avant-projet / opportunité (ROM)",
+                  "Large (ex. −25 % à +75 %)"
+                ],
+                [
+                  "Paramétrique (Abaques)",
+                  "Quantité d'unités d'œuvre × ratio historique (ex. j.h / écran)",
+                  "Cadrage / devis structuré",
+                  "Moyenne (ex. −15 % à +30 %)"
+                ],
+                [
+                  "Analytique (Bottom-Up)",
+                  "Chiffrer chaque lot feuille du WBS puis additionner",
+                  "Avant engagement définitif / baseline",
+                  "Fine (ex. −5 % à +15 %)"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Communiquer un chiffre ponctuel (« 47 j.h ») en avant-projet : donnez toujours une fourchette et vos hypothèses structurantes (ce qui est inclus, exclu, et le niveau de disponibilité métier attendu)."
+            ],
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Estimation à trois points (loi PERT Bêta) et gestion des biais cognitifs",
+            "level": "Statistique appliquée — Risque délai",
+            "explanation": "Pour éviter le piège du chiffre unique biaisé par l'**{{terme:planning-fallacy-biais-optimisme|erreur de planification}}**, l'**{{terme:estimation-pert-trois-points|estimation à trois points (loi PERT Bêta)}}** demande aux experts trois bornes :\n- **O (Optimiste) :** tout se déroule idéalement sans aucun blocage.\n- **M (Most Likely — le plus probable) :** scénario réaliste normal.\n- **P (Pessimiste) :** les principaux risques crédibles se réalisent (hors catastrophe majeure).\n\n**Formules clés PERT (distribution Bêta) :**\n- Durée espérée : `E = (O + 4M + P) / 6`\n- Écart-type : `σ = (P − O) / 6` *(mesure l'incertitude de la tâche)*\n- Variance : `V = σ² = ((P − O) / 6)²`\n- Pour une chaîne de tâches indépendantes : `E_total = Σ E_i` et `σ_total = √(Σ V_i)`.\n\n**Interprétation probabiliste (approximation loi normale sur une chaîne suffisante) :**\n- `E` ≈ 50 % de chance de tenir la date.\n- `E + 1σ` ≈ **84 %** de chance de tenir la date.\n- `E + 2σ` ≈ **97,7 %** de chance de tenir la date.\n\nPlutôt que de cacher des marges dans chaque tâche (ce qui active la loi de Parkinson et le syndrome de l'étudiant), on pilote les tâches sur `E` (ou `M`) et on place `+1σ` à `+2σ` en **tampon projet explicite**.",
+            "case_study": {
+              "title": "Application guidée — Sécuriser une date d'engagement PERT chez NovaShop",
+              "enonce": "Le lot critique « Connecteur XML » comprend 3 tâches séquentielles indépendantes :\n- **T1 (Mapping) :** O = 2 j, M = 4 j, P = 12 j.\n- **T2 (Développement API) :** O = 5 j, M = 8 j, P = 17 j.\n- **T3 (Tests flux ERP) :** O = 3 j, M = 5 j, P = 13 j.\nCalculez `E`, `σ` et `V` pour chaque tâche, puis la durée espérée totale `E_total`, l'écart-type global `σ_total` et l'engagement recommandé à `E + 2σ` (~97,7 %).",
+              "correction_detaillee": "- **T1 :** `E1 = (2 + 16 + 12)/6 = 5,0 j` | `σ1 = (12 − 2)/6 = 1,67 j` | `V1 = (10/6)² = 2,78`.\n- **T2 :** `E2 = (5 + 32 + 17)/6 = 9,0 j` | `σ2 = (17 − 5)/6 = 2,00 j` | `V2 = 4,00`.\n- **T3 :** `E3 = (3 + 20 + 13)/6 = 6,0 j` | `σ3 = (13 − 3)/6 = 1,67 j` | `V3 = 2,78`.\n- **Total :** `E_total = 5 + 9 + 6 = 20,0 j`.\n- **Variance totale :** `V_total = 2,78 + 4,00 + 2,78 = 9,56`.\n- **Écart-type total :** `σ_total = √9,56 ≈ 3,09 j`.\n- **Engagement à ~97,7 % (`E + 2σ`) :** `20,0 + 2 × 3,09 ≈ 26,2 jours ouvrés` → communiquer **26 à 27 jours ouvrés** (dont ~6 à 7 j de buffer explicite), et non la somme des pires cas (42 j) qui serait excessivement conservatrice."
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:Durée = Charge / (Ressources × Taux d'affectation)}} ; le délai ajoute week-ends, fériés, congés et attentes.",
+          "La précision évolue selon le {{secret:cône d'incertitude}} : analogie en avant-projet → paramétrique au cadrage → {{secret:bottom-up}} avant engagement.",
+          "La formule PERT Bêta vaut {{secret:E = (O + 4M + P) / 6}} avec un écart-type {{secret:σ = (P − O) / 6}}.",
+          "Pour additionner l'incertitude de tâches indépendantes en série, on additionne les {{secret:variances (σ²)}} puis on prend la racine carrée.",
+          "Mutualiser les marges dans un {{secret:buffer projet explicite}} neutralise la loi de Parkinson et le syndrome de l'étudiant."
+        ],
+        "rules_to_remember": [
+          "Ne jamais additionner directement les {{secret:écarts-types}} de plusieurs tâches indépendantes.",
+          "Toujours accompagner un chiffrage de ses {{secret:hypothèses et d'une fourchette}} cohérente avec le stade du projet."
+        ],
+        "method_steps": [
+          "1. Choisir la méthode d'estimation selon la maturité (analogie, paramétrique ou bottom-up).",
+          "2. Collecter O, M et P auprès des personnes qui réaliseront réellement le travail.",
+          "3. Convertir la charge en durée avec un taux d'affectation réaliste (0,75–0,85 max) et dimensionner le buffer."
+        ],
+        "summary_table": {
+          "headers": [
+            "Formule PERT",
+            "Expression",
+            "Interprétation"
+          ],
+          "rows": [
+            [
+              "Durée espérée (E)",
+              "{{secret:(O + 4M + P) / 6}}",
+              "~50 % de probabilité de respect"
+            ],
+            [
+              "Écart-type (σ)",
+              "{{secret:(P − O) / 6}}",
+              "Dispersion / niveau d'incertitude"
+            ],
+            [
+              "Seuil ~84 %",
+              "{{secret:E + 1σ}}",
+              "Engagement interne ambitieux"
+            ],
+            [
+              "Seuil ~97,7 %",
+              "{{secret:E + 2σ}}",
+              "Engagement externe / contractuel sécurisé"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Charge (jours-homme = coût) ≠ Durée (jours ouvrés = planning) ≠ Délai (date à date).",
+          "Moyenne PERT Bêta `(O + 4M + P) / 6` ≠ moyenne triangulaire `(O + M + P) / 3`."
+        ],
+        "professional_expectations": "Produire des estimations transparentes, réalistes et probabilisées plutôt que des engagements optimistes non documentés."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Estimation des charges & PERT 3 points",
+        "usage_note": "Formules prêtes à l'emploi dans vos feuilles de chiffrage Excel.",
+        "formulas_or_rules": [
+          "Durée (j. ouvrés) = Charge (j.h) / (Effectif × Taux d'affectation)",
+          "PERT Bêta : E = (O + 4M + P) / 6  |  σ = (P − O) / 6  |  V = σ²",
+          "Triangulaire : E = (O + M + P) / 3",
+          "Chaîne indépendante : σ_total = RACINE(SOMME(V_i))"
+        ],
+        "procedures_checklists": [
+          "Checklist chiffrage Excel : [1] Les réalisateurs ont-ils validé les estimations ? → [2] Taux d'affectation ≤ 85 % ? → [3] Congés et jours fériés retirés ? → [4] Hypothèses et exclusions écrites ? → [5] Buffer séparé et visible ?"
+        ],
+        "thresholds_deadlines": [
+          "Taux de productivité projet réaliste pour un temps plein interne : 0,75 à 0,85 (soit ~3,8 à 4,2 j.h utiles / semaine)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Niveau de risque / enjeu de l'échéance",
+            "Date d'engagement PERT conseillée"
+          ],
+          "rows": [
+            [
+              "Projet interne flexible",
+              "E + 1σ (~84 % de confiance)"
+            ],
+            [
+              "Contrat forfaitaire ou date légale",
+              "E + 2σ (~97,7 % de confiance)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m2-c03-guided",
+          "title": "Exercice guidé — Comparer un chiffrage paramétrique et PERT",
+          "enonce": "Vous devez chiffrer le développement d'un connecteur de paiement : O = 6 j.h, M = 9 j.h, P = 18 j.h.\n1. Calculez `E` et `σ` selon la loi PERT Bêta.\n2. Si le développeur est affecté à 75 %, quelle durée en jours ouvrés correspond à `E` ?\n3. Si le TJM est de 600 €, quel est le coût budgétaire correspondant à `E` ?",
+          "hints": [
+            "Indice 1 : `E` s'exprime d'abord en jours-homme (charge) puis se divise par 0,75 pour obtenir la durée.",
+            "Indice 2 : Le coût se calcule toujours sur la CHARGE, pas sur la durée."
+          ],
+          "expected_method": "PERT 3 points → Conversion charge/durée → Calcul coût = Charge × TJM.",
+          "detailed_correction": "1. **PERT :** `E = (6 + 4×9 + 18) / 6 = 60 / 6 = 10,0 j.h` ; `σ = (18 − 6) / 6 = 2,0 j.h`.\n2. **Durée :** `10,0 / 0,75 = 13,3 jours ouvrés` (arrondir à **14 jours ouvrés**).\n3. **Coût :** `10,0 j.h × 600 € = 6 000 €` (et non 14 × 600 € !)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m2-c03-auto",
+          "title": "Exercice autonome — Dimensionner un buffer sur 2 tâches critiques",
+          "enonce": "Deux tâches indépendantes en série composent la fin d'un déploiement : `A` (O=4, M=7, P=16) et `B` (O=2, M=5, P=20). Calculez `E_total`, `σ_total`, et la date cible recommandée au seuil `E + 1σ` (arrondie à 0,1 j près).",
+          "detailed_correction": "- **Tâche A :** `E_A = (4 + 28 + 16)/6 = 8,0 j` | `σ_A = (16 − 4)/6 = 2,0 j` | `V_A = 4,0`.\n- **Tâche B :** `E_B = (2 + 20 + 20)/6 = 7,0 j` | `σ_B = (20 − 2)/6 = 3,0 j` | `V_B = 9,0`.\n- **Total :** `E_total = 15,0 j` | `V_total = 13,0` | `σ_total = √13 ≈ 3,61 j`.\n- **Cible `E + 1σ` :** `15,0 + 3,61 = 18,6 jours` (buffer explicite ≈ **3,6 j**)."
+        },
+        "off_app_tp": {
+          "slug": "tp-m2-c03-feuille-chiffrage-pert",
+          "title": "TP Hors-Appli — Créer un modèle Excel de chiffrage PERT automatisé",
+          "tools_required": [
+            "Excel ou LibreOffice Calc"
+          ],
+          "dataset_filename": "lots_chiffrage_portail_b2b.csv",
+          "business_brief": "Sophie Laurent (DAF) exige désormais que tous les devis internes NovaShop affichent une estimation PERT à 3 points, le coût estimé (TJM différenciés Dev/Data/PM) et le niveau de confiance à 84 % et 97,7 %.",
+          "deliverables": [
+            "1. Un tableau Excel de 12 lots avec saisie de O, M, P, Taux d'affectation et TJM.",
+            "2. Les colonnes calculées : Charge E, Écart-type σ, Variance V, Durée (j. ouvrés), Coût (E × TJM).",
+            "3. Un bloc synthèse calculant `E_total`, `σ_total = RACINE(SOMME(V))`, `E + 1σ` et `E + 2σ`."
+          ],
+          "audit_checklist": [
+            "Vérifier que `σ_total` utilise bien la racine de la somme des variances (et non `SOMME(σ)`).",
+            "Vérifier qu'une règle de validation Excel empêche de saisir `O > M` ou `M > P`."
+          ],
+          "solution_code": "Charge E (j.h)    : =(C2 + 4*D2 + E2)/6\nÉcart-type σ      : =(E2 - C2)/6\nVariance V        : =G2^2\nDurée (j. ouvrés) : =ARRONDI.SUP(F2 / (I2 * J2); 0)\nCoût (€)          : =F2 * K2\nσ_total           : =RACINE(SOMME(H2:H13))",
+          "storytelling_restitution": "Plutôt que de négocier un rabais arbitraire de −20 % avec la direction, la feuille PERT montre mathématiquement le niveau de risque pris pour chaque jour retiré du buffer."
+        }
+      }
+    },
+    {
+      "slug": "mod-planification-wbs-gantt-c04",
+      "code": "Chapitre 2.4",
+      "title": "Ordonnancement : réseau PERT / MPM, calcul des marges (libre/totale) et chemin critique",
+      "order": 4,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-11",
+      "source_reference": "Méthode du Chemin Critique (CPM — Kelley & Walker, 1957), PERT (US Navy, 1958), Méthode des Potentiels Métra (MPM — Bernard Roy, 1958), PMBOK Guide.",
+      "introduction": {
+        "position_dans_module": "Module 2 / Chapitre 2.4 — Le cœur mathématique de la planification prédictive : transformer une liste de tâches et de dépendances en réseau ordonnancé pour identifier la durée minimale du projet et les tâches critiques.",
+        "objectives": [
+          "Modéliser les dépendances entre tâches sous forme de réseau PERT / MPM (graphe orienté acyclique).",
+          "Calculer la passe avant (dates de début et fin au plus tôt : ES / EF) pour déterminer la durée minimale du projet.",
+          "Calculer la passe arrière (dates de début et fin au plus tard : LS / LF) sans retarder la date de fin.",
+          "Calculer et distinguer la marge totale (MT) et la marge libre (ML), puis identifier le ou les chemins critiques."
+        ],
+        "prerequisites": [
+          "Chapitre 2.2 : Lots de travaux et découpage.",
+          "Chapitre 2.3 : Estimation des durées en jours ouvrés."
+        ],
+        "utilite_pratique_et_metier": "Même si les logiciels (MS Project, GanttProject, Jira Plans) calculent le chemin critique automatiquement, savoir le faire à la main permet d'auditer un planning absurde, de savoir quel retard menace vraiment la date finale et où concentrer son énergie de chef de projet.",
+        "plan": [
+          "1. Représenter un réseau de tâches (MPM / Activity-on-Node)",
+          "2. Passe avant (au plus tôt) et passe arrière (au plus tard)",
+          "3. Marge totale vs Marge libre, chemin critique et cas complet résolu"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "reseau-pert-mpm",
+          "term": "Réseau PERT / MPM (Activity-on-Node)",
+          "en": "PERT / PDM Network Diagram",
+          "simple_definition": "Schéma reliant toutes les tâches par des flèches d'antériorité (qui doit finir avant qui) afin de calculer la durée totale minimale du projet.",
+          "technical_definition": "Graphe orienté acyclique (DAG) modélisant les contraintes logiques entre activités. La notation moderne **MPM / PDM (*Activity-on-Node*)** place chaque tâche dans un nœud (boîte à 6 ou 7 cases : ES, durée, EF, LS, marge, LF) et les dépendances sur les flèches, évitant les tâches fictives du PERT historique fléché.",
+          "example": "La boîte `G (4 j)` reçoit deux flèches entrantes depuis `D` et `E` : `G` ne peut démarrer qu'une fois `D` ET `E` terminées.",
+          "confusion_a_eviter": "Un réseau ne doit jamais contenir de **boucle (cycle)** (`A → B → C → A`), sinon le calcul est mathématiquement impossible."
+        },
+        {
+          "slug": "passe-avant-passe-arriere",
+          "term": "Passe avant (ES/EF) et passe arrière (LS/LF)",
+          "en": "Forward Pass & Backward Pass",
+          "simple_definition": "Double lecture du réseau : de gauche à droite avec des MAX pour trouver la fin minimale, puis de droite à gauche avec des MIN pour trouver les dates limites sans retard.",
+          "technical_definition": "Algorithme CPM : en **passe avant** (convention début à `t = 0`), `ES = max(EF des prédécesseurs)` et `EF = ES + durée`. La durée minimale du projet vaut `max(EF)`. En **passe arrière**, `LF = min(LS des successeurs)` (ou durée projet pour les tâches finales) et `LS = LF − durée`.",
+          "example": "Si `D` finit au plus tôt à `t = 14` et `E` finit à `t = 10`, alors leur successeur `G` démarre au plus tôt à `max(14, 10) = 14`.",
+          "confusion_a_eviter": "Inverser `max` et `min` : retenez **Avant = MAX** (on attend le prédécesseur le plus lent), **Arrière = MIN** (on doit livrer pour le successeur le plus pressé)."
+        },
+        {
+          "slug": "marge-totale-vs-marge-libre",
+          "term": "Marge totale (MT) vs Marge libre (ML)",
+          "en": "Total Float vs Free Float",
+          "simple_definition": "La marge totale est le retard maximal possible sans retarder la FIN DU PROJET ; la marge libre est le retard maximal possible sans retarder la TÂCHE SUIVANTE.",
+          "technical_definition": "`MT = LS − ES = LF − EF`. `ML = min(ES des successeurs immédiats) − EF`. On a toujours la propriété `0 ≤ ML ≤ MT` (sauf contrainte de date externe imposée générant une marge négative).",
+          "example": "Sur une chaîne `C (EF=7) → E (ES=7, LS=11) → G (ES=14)`, `C` a une marge totale de **4 j** mais une marge libre de **0 j** : tout retard de `C` décale immédiatement le début au plus tôt de `E` (en consommant sa marge partagée), même si le projet ne prend pas encore de retard.",
+          "confusion_a_eviter": "La marge totale est une ressource **partagée** par toute une chaîne non critique : si `C` consomme ses 4 jours de marge totale, `E` devient immédiatement critique (`MT = 0`) !"
+        },
+        {
+          "slug": "chemin-critique-cpm",
+          "term": "Chemin critique",
+          "en": "Critical Path",
+          "simple_definition": "La chaîne de tâches la plus longue du projet : sa marge totale est nulle, donc le moindre retard sur l'une de ces tâches retarde directement la livraison finale.",
+          "technical_definition": "Séquence continue d'activités reliant le début à la fin du réseau dont la durée cumulée est **maximale** (égale à la durée minimale du projet) et dont chaque tâche présente une **marge totale nulle (`MT = 0`)**. Un projet peut posséder **plusieurs chemins critiques parallèles**, ce qui accroît le risque de retard.",
+          "example": "Sur un projet de 20 jours, la chaîne `A(3) → B(5) → D(6) → G(4) → H(2)` totalise 20 jours et `MT = 0` sur chaque nœud : c'est le chemin critique.",
+          "confusion_a_eviter": "Croire que le chemin critique est le chemin « le plus court » ou qu'il contient forcément les tâches les plus compliquées techniquement : une simple attente administrative de 15 jours peut être critique."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-planification-wbs-gantt-c04",
+        "title": "Quiz de validation — Chapitre 2.4",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m2-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Définition du chemin critique",
+            "prompt": "Sur un réseau PERT / MPM sans date externe imposée, quelle phrase caractérise exactement le chemin critique ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "C'est le chemin le plus LONG en durée, composé des tâches de marge totale nulle (MT = 0)"
+              },
+              {
+                "key": "B",
+                "label": "C'est le chemin le plus COURT reliant le début à la fin du projet"
+              },
+              {
+                "key": "C",
+                "label": "C'est l'ensemble des tâches ayant le coût journalier le plus élevé"
+              },
+              {
+                "key": "D",
+                "label": "Un projet ne peut mathématiquement posséder qu'un seul chemin critique"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Comme toutes les branches parallèles doivent être achevées pour finir le projet, c'est la chaîne la plus longue qui impose la durée minimale (et possède une marge nulle).",
+            "distractor_explanations": {
+              "B": "Confusion très fréquente : finir la chaîne la plus courte ne termine pas le projet.",
+              "C": "Le chemin critique est un concept purement temporel, pas budgétaire.",
+              "D": "Plusieurs chemins parallèles peuvent atteindre exactement la même durée maximale."
+            }
+          },
+          {
+            "slug": "q-m2-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Passe avant (ES avec convergence)",
+            "prompt": "Une tâche `G` (durée 4 j) a deux prédécesseurs obligatoires : `D` (finit au plus tôt à j = 14) et `E` (finit au plus tôt à j = 10). À quel jour `G` se TERMINE-t-elle au plus tôt (EF) ?",
+            "formula_config": {
+              "formula": "max(ef_d, ef_e) + dur_g",
+              "variables": {
+                "ef_d": 14,
+                "ef_e": 10,
+                "dur_g": 4
+              },
+              "unit": "j",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 18,
+            "explanation_correct": "ES(G) = max(14, 10) = 14. EF(G) = 14 + 4 = 18."
+          },
+          {
+            "slug": "q-m2-c04-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Passe arrière (LF avec divergence)",
+            "prompt": "Une tâche `C` (durée 4 j) précède deux tâches : `E` (début au plus tard LS = 11) et `F` (début au plus tard LS = 16). Quel est le début au plus tard (LS) de `C` ?",
+            "formula_config": {
+              "formula": "min(ls_e, ls_f) - dur_c",
+              "variables": {
+                "ls_e": 11,
+                "ls_f": 16,
+                "dur_c": 4
+              },
+              "unit": "j",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 7,
+            "explanation_correct": "En passe arrière on prend le MIN : LF(C) = min(11, 16) = 11. LS(C) = 11 − 4 = 7."
+          },
+          {
+            "slug": "q-m2-c04-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Calcul de la marge totale",
+            "prompt": "Une tâche `X` démarre au plus tôt à ES = 5, finit au plus tôt à EF = 9, et doit finir au plus tard à LF = 15. Quelle est sa marge totale (MT) en jours ?",
+            "formula_config": {
+              "formula": "lf - ef",
+              "variables": {
+                "lf": 15,
+                "ef": 9
+              },
+              "unit": "jours",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 6,
+            "explanation_correct": "MT = LF − EF = 15 − 9 = 6 jours (équivalent à LS − ES = 11 − 5 = 6 jours)."
+          },
+          {
+            "slug": "q-m2-c04-005",
+            "order": 5,
+            "difficulty": "avance",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Calcul de la marge libre",
+            "prompt": "Dans un réseau, la tâche `C` finit au plus tôt à EF = 7 (LF = 11). Ses deux successeurs immédiats sont `E` (ES = 7) et `F` (ES = 7). Quelle est la marge LIBRE (ML) de `C` en jours ?",
+            "formula_config": {
+              "formula": "min(es_e, es_f) - ef_c",
+              "variables": {
+                "es_e": 7,
+                "es_f": 7,
+                "ef_c": 7
+              },
+              "unit": "jours",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 0,
+            "explanation_correct": "ML(C) = min(7, 7) − 7 = 0 jour. Même si sa marge totale vaut 4 jours (11 − 7), tout retard sur C décale immédiatement E et F."
+          },
+          {
+            "slug": "q-m2-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Relation marge libre / marge totale",
+            "prompt": "Vrai ou Faux : La marge libre (ML) d'une tâche est toujours inférieure ou égale à sa marge totale (MT).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "On ne peut pas disposer de plus de retard sans décaler son successeur immédiat que sans décaler la fin globale du projet : ML ≤ MT.",
+            "distractor_explanations": {
+              "faux": "Un retard qui décalerait la fin du projet décale nécessairement au moins un successeur sur la chaîne."
+            }
+          },
+          {
+            "slug": "q-m2-c04-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Impact d'un retard sur tâche non critique",
+            "prompt": "Dans le réseau du cas NovaShop (durée 20 j), la tâche `C` a une marge totale MT = 4 j et une marge libre ML = 0 j. `C` prend finalement **6 jours de retard**. Quel est l'impact sur la date de fin du projet ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le projet prend 2 jours de retard (fin portée à j = 22) et la branche de C devient le nouveau chemin critique"
+              },
+              {
+                "key": "B",
+                "label": "Le projet prend 6 jours de retard (fin portée à j = 26)"
+              },
+              {
+                "key": "C",
+                "label": "Aucun impact car C n'était pas critique initialement"
+              },
+              {
+                "key": "D",
+                "label": "Le projet gagne 2 jours"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les 4 premiers jours de retard consomment la marge totale de C ; les 2 jours excédentaires (6 − 4) décalent directement la fin du projet à 20 + 2 = 22 jours.",
+            "distractor_explanations": {
+              "B": "Vous avez oublié de déduire les 4 jours de marge totale disponibles.",
+              "C": "Un chemin non critique devient critique dès que son retard dépasse sa marge totale.",
+              "D": "Un retard ne peut jamais raccourcir un chemin."
+            }
+          },
+          {
+            "slug": "q-m2-c04-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Marge négative",
+            "prompt": "Que signifie une marge totale NÉGATIVE (ex. MT = −5 jours) calculée par un logiciel de planification ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le planning actuel dépasse de 5 jours une date de fin imposée (contrainte dure) : une action de compression ou de réduction de périmètre est requise"
+              },
+              {
+                "key": "B",
+                "label": "Le projet a 5 jours d'avance sur l'échéance"
+              },
+              {
+                "key": "C",
+                "label": "La tâche dure −5 jours"
+              },
+              {
+                "key": "D",
+                "label": "Le logiciel comporte forcément un bug d'installation"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si LF est forcé par une date contractuelle (ex. j = 20) alors que le réseau se termine à EF = 25, on obtient MT = 20 − 25 = −5 jours (retard prévisionnel à résorber).",
+            "distractor_explanations": {
+              "B": "De l'avance produit une marge positive, pas négative.",
+              "C": "La durée reste positive ; c'est LF qui est inférieur à EF.",
+              "D": "C'est une alerte standard des moteurs CPM (MS Project, Primavera)."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Représenter un réseau de tâches (notation MPM / Activity-on-Node)",
+            "level": "Fondamentaux — Graphes",
+            "explanation": "Avant de dessiner un diagramme de Gantt, le chef de projet liste les tâches issues du WBS avec leur **durée** et leurs **prédécesseurs immédiats** (les tâches devant impérativement précéder). On représente cet ensemble sous la forme d'un **{{terme:reseau-pert-mpm|réseau PERT / MPM}}** (*Activity-on-Node*).\n\nChaque boîte (nœud) affiche 6 valeurs standardisées :\n- **Ligne du haut (passe avant) :** `ES` (Début au plus tôt) | `Durée (d)` | `EF` (Fin au plus tôt)\n- **Centre :** Nom / code de la tâche\n- **Ligne du bas (passe arrière) :** `LS` (Début au plus tard) | `MT` (Marge totale) | `LF` (Fin au plus tard)\n\n*Convention de comptage :* la convention **début à `t = 0`** est la plus simple et la moins sujette aux erreurs de `±1` : une tâche de 3 jours démarrant à `0` finit à `3` (fin du 3e jour), et son successeur démarre immédiatement à `3` (début du 4e jour).",
+            "code_block": {
+              "language": "bash",
+              "caption": "Légende d'un nœud MPM (convention t = 0)",
+              "code": "+------+-------+------+\n|  ES  |   d   |  EF  |   EF = ES + d\n+------+-------+------+\n|      Tâche  X       |\n+------+-------+------+\n|  LS  |  MT   |  LF  |   LS = LF - d   |   MT = LS - ES = LF - EF\n+------+-------+------+"
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Passe avant (au plus tôt) et passe arrière (au plus tard)",
+            "level": "Méthodologie — Algorithme CPM",
+            "explanation": "L'algorithme **{{terme:passe-avant-passe-arriere|passe avant / passe arrière}}** résout n'importe quel réseau acyclique en deux parcours mécaniques :\n\n**1. Passe avant (de gauche à droite — trouver la durée minimale) :**\n- Pour toute tâche sans prédécesseur : `ES = 0`.\n- Pour toute autre tâche : **`ES = max(EF de tous ses prédécesseurs immédiats)`**.\n- `EF = ES + durée`.\n- **Durée minimale du projet** = `max(EF de toutes les tâches sans successeur)`.\n\n**2. Passe arrière (de droite à gauche — trouver les dates limites) :**\n- Pour toute tâche sans successeur : `LF = Durée minimale du projet` *(sauf date imposée)*.\n- Pour toute autre tâche : **`LF = min(LS de tous ses successeurs immédiats)`**.\n- `LS = LF − durée`.\n\n**3. Calcul des marges et repérage du chemin critique :**\n- **{{terme:marge-totale-vs-marge-libre|Marge Totale}} :** `MT = LS − ES = LF − EF` *(retard toléré sans décaler la fin du projet)*.\n- **Marge Libre :** `ML = min(ES des successeurs immédiats) − EF` *(retard toléré sans décaler le début au plus tôt d'aucun successeur)*.\n- **{{terme:chemin-critique-cpm|Chemin critique}} :** chaîne(s) reliant le début à la fin où chaque tâche vérifie `MT = 0`.",
+            "method_steps": [
+              "Étape 1 : Tracer les niveaux du graphe de gauche à droite sans flèches inutiles.",
+              "Étape 2 : Passe avant avec MAX → lire la durée minimale du projet à droite.",
+              "Étape 3 : Passe arrière avec MIN → vérifier qu'au moins une tâche de départ retombe sur LS = 0.",
+              "Étape 4 : Calculer MT et ML, puis surligner le(s) chemin(s) critique(s) (MT = 0)."
+            ],
+            "pitfalls": [
+              "Oublier un prédécesseur lors d'une convergence (prendre le premier lu au lieu du MAX).",
+              "Confondre MT et ML sur la première tâche d'une branche non critique comportant au moins 2 tâches en série."
+            ],
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Cas complet résolu — Réseau PERT du connecteur commandes NovaShop",
+            "level": "Pratique — Calcul complet",
+            "explanation": "Soit le mini-projet de refonte du connecteur commandes NovaShop composé de 8 tâches (`A` à `H`, durées en jours ouvrés) :\n- `A` (3 j, prédécesseur : —)\n- `B` (5 j, préd. : `A`) | `C` (4 j, préd. : `A`)\n- `D` (6 j, préd. : `B`) | `E` (3 j, préd. : `C`) | `F` (2 j, préd. : `C`)\n- `G` (4 j, préd. : `D, E`)\n- `H` (2 j, préd. : `G, F`)\n\nLe tableau ci-dessous présente la résolution intégrale issue des passes avant et arrière :",
+            "table": {
+              "title": "Résolution complète du réseau PERT NovaShop (Durée minimale = 20 jours)",
+              "headers": [
+                "Tâche",
+                "Durée",
+                "Préd.",
+                "ES",
+                "EF",
+                "LS",
+                "LF",
+                "MT",
+                "ML",
+                "Critique ?"
+              ],
+              "rows": [
+                [
+                  "A",
+                  "3",
+                  "—",
+                  "0",
+                  "3",
+                  "0",
+                  "3",
+                  "0",
+                  "0",
+                  "Oui"
+                ],
+                [
+                  "B",
+                  "5",
+                  "A",
+                  "3",
+                  "8",
+                  "3",
+                  "8",
+                  "0",
+                  "0",
+                  "Oui"
+                ],
+                [
+                  "C",
+                  "4",
+                  "A",
+                  "3",
+                  "7",
+                  "7",
+                  "11",
+                  "4",
+                  "0",
+                  "Non"
+                ],
+                [
+                  "D",
+                  "6",
+                  "B",
+                  "8",
+                  "14",
+                  "8",
+                  "14",
+                  "0",
+                  "0",
+                  "Oui"
+                ],
+                [
+                  "E",
+                  "3",
+                  "C",
+                  "7",
+                  "10",
+                  "11",
+                  "14",
+                  "4",
+                  "4",
+                  "Non"
+                ],
+                [
+                  "F",
+                  "2",
+                  "C",
+                  "7",
+                  "9",
+                  "16",
+                  "18",
+                  "9",
+                  "9",
+                  "Non"
+                ],
+                [
+                  "G",
+                  "4",
+                  "D, E",
+                  "14",
+                  "18",
+                  "14",
+                  "18",
+                  "0",
+                  "0",
+                  "Oui"
+                ],
+                [
+                  "H",
+                  "2",
+                  "G, F",
+                  "18",
+                  "20",
+                  "18",
+                  "20",
+                  "0",
+                  "0",
+                  "Oui"
+                ]
+              ]
+            },
+            "case_study": {
+              "title": "Lecture managériale du cas NovaShop (focus sur la tâche C)",
+              "enonce": "En examinant le tableau ci-dessus : (1) Quel est le chemin critique et sa durée ? (2) Pourquoi la tâche `C` a-t-elle `MT = 4` mais `ML = 0` ? (3) Que se passe-t-il si `F` prend 8 jours de retard ?",
+              "correction_detaillee": "1. **Chemin critique :** `A → B → D → G → H` (`3 + 5 + 6 + 4 + 2 = 20 jours ouvrés`).\n2. **Subtilité de `C` (`MT = 4`, `ML = 0`) :** `LF(C) = min(LS(E)=11, LS(F)=16) = 11`, donc `MT(C) = 11 − 7 = 4 j`. En revanche, `min(ES(E)=7, ES(F)=7) = 7`, donc `ML(C) = 7 − 7 = 0 j`. Si `C` glisse de 2 jours (finit à `9`), elle décale immédiatement le démarrage de `E` et `F` à `9` (il faut prévenir leurs équipes !), mais `E` finit à `12 ≤ 14` donc `G` et le projet (20 j) ne sont pas retardés.\n3. **Retard de 8 jours sur `F` :** comme `8 ≤ ML(F) = 9`, ni `H` ni la fin du projet ne bougent (`F` finit à `17 ≤ 18`)."
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Passe avant (gauche → droite) : {{secret:ES = max(EF des prédécesseurs)}} ; durée projet = `max(EF)`.",
+          "Passe arrière (droite → gauche) : {{secret:LF = min(LS des successeurs)}} ; `LS = LF − durée`.",
+          "Marge totale : {{secret:MT = LS − ES = LF − EF}} (retard sans impacter la fin du projet).",
+          "Marge libre : {{secret:ML = min(ES des successeurs) − EF}} (retard sans impacter la tâche suivante).",
+          "Le {{secret:chemin critique}} est la chaîne la plus longue du réseau, caractérisée par {{secret:MT = 0}}."
+        ],
+        "rules_to_remember": [
+          "Toujours vérifier l'inégalité {{secret:ML ≤ MT}} sur chaque tâche.",
+          "La marge totale est {{secret:partagée}} entre les tâches d'une même branche non critique ; la marge libre est propre à la tâche."
+        ],
+        "method_steps": [
+          "1. Construire le graphe MPM sans boucle (convention début t = 0).",
+          "2. Exécuter la passe avant (MAX) → obtenir la durée minimale.",
+          "3. Exécuter la passe arrière (MIN) → calculer MT et ML → tracer le chemin critique."
+        ],
+        "summary_table": {
+          "headers": [
+            "Paramètre",
+            "Formule",
+            "Sens de parcours"
+          ],
+          "rows": [
+            [
+              "ES (Début tôt)",
+              "{{secret:max(EF prédécesseurs)}}",
+              "Gauche → Droite"
+            ],
+            [
+              "EF (Fin tôt)",
+              "{{secret:ES + durée}}",
+              "Gauche → Droite"
+            ],
+            [
+              "LF (Fin tard)",
+              "{{secret:min(LS successeurs)}}",
+              "Droite → Gauche"
+            ],
+            [
+              "LS (Début tard)",
+              "{{secret:LF − durée}}",
+              "Droite → Gauche"
+            ],
+            [
+              "MT (Marge totale)",
+              "{{secret:LF − EF}}",
+              "Après double passe"
+            ],
+            [
+              "ML (Marge libre)",
+              "{{secret:min(ES successeurs) − EF}}",
+              "Après double passe"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Chemin critique = chemin le plus LONG en durée (pas le plus court !).",
+          "Marge totale = retard sans décaler le projet ≠ Marge libre = retard sans décaler le successeur immédiat."
+        ],
+        "professional_expectations": "Savoir calculer et auditer manuellement un réseau de 10 à 15 tâches, et expliquer l'impact exact d'un retard à un comité projet."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Formules PERT / MPM & Marges",
+        "usage_note": "Mémo de référence pour résoudre un réseau CPM en convention t = 0.",
+        "formulas_or_rules": [
+          "Avant = MAX : ES = max(EF_pred) ; EF = ES + d",
+          "Arrière = MIN : LF = min(LS_succ) ; LS = LF − d",
+          "MT = LS − ES = LF − EF  |  ML = min(ES_succ) − EF  |  ML ≤ MT",
+          "Chemin critique : toutes les tâches avec MT = 0 (plusieurs chemins possibles)"
+        ],
+        "procedures_checklists": [
+          "Auto-contrôle rapide : [1] Aucun cycle dans le graphe ? → [2] Au moins une tâche initiale a LS = 0 ? → [3] La somme des durées du chemin critique égale bien la durée totale ? → [4] ML ≤ MT partout ?"
+        ],
+        "thresholds_deadlines": [
+          "Surveiller de près les tâches « quasi-critiques » (MT = 1 ou 2 jours) : un aléa mineur les fait basculer sur le chemin critique."
+        ],
+        "decision_table": {
+          "headers": [
+            "Retard r constaté sur une tâche",
+            "Conséquence immédiate"
+          ],
+          "rows": [
+            [
+              "r ≤ ML",
+              "Aucun impact ni sur le successeur ni sur la fin du projet"
+            ],
+            [
+              "ML < r ≤ MT",
+              "Décale le successeur (alerter son équipe), fin projet préservée"
+            ],
+            [
+              "r > MT",
+              "Retarde la fin du projet de (r − MT) jours → plan d'action requis"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m2-c04-guided",
+          "title": "Exercice guidé — Résoudre un réseau de 5 tâches",
+          "enonce": "Calculez ES, EF, LS, LF, MT, ML, la durée minimale et le chemin critique pour ce projet :\n- `A` (2 j, —)\n- `B` (4 j, `A`)\n- `C` (6 j, `A`)\n- `D` (3 j, `B`)\n- `E` (2 j, `C, D`)",
+          "hints": [
+            "Indice 1 : Comparez les deux branches entre A et E : `B+D` (4+3 = 7 j) vs `C` (6 j).",
+            "Indice 2 : La branche la plus longue impose ES(E) = 2 + 7 = 9."
+          ],
+          "expected_method": "Passe avant → Durée projet → Passe arrière → MT / ML → Chemin critique.",
+          "detailed_correction": "- **A (2 j) :** ES=0, EF=2, LS=0, LF=2, MT=0, ML=0 *(critique)*.\n- **B (4 j) :** ES=2, EF=6, LS=2, LF=6, MT=0, ML=0 *(critique)*.\n- **C (6 j) :** ES=2, EF=8, LS=3, LF=9, **MT=1, ML=1**.\n- **D (3 j) :** ES=6, EF=9, LS=6, LF=9, MT=0, ML=0 *(critique)*.\n- **E (2 j) :** ES=9, EF=11, LS=9, LF=11, MT=0, ML=0 *(critique)*.\n- **Durée minimale :** **11 jours**. **Chemin critique :** `A → B → D → E`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m2-c04-auto",
+          "title": "Exercice autonome — Distinguer MT et ML sur une chaîne de 2 tâches",
+          "enonce": "Résolvez le réseau suivant : `A` (4 j, —), `B` (3 j, `A`), `C` (2 j, `B`), `D` (8 j, `A`), `E` (3 j, `C, D`). Indiquez la durée minimale, le chemin critique, et expliquez la différence entre MT et ML pour la tâche `B`.",
+          "detailed_correction": "- **A (4 j) :** ES=0, EF=4, LS=0, LF=4, MT=0, ML=0 *(critique)*.\n- **B (3 j) :** ES=4, EF=7, LS=7, LF=10, **MT=3, ML=0**.\n- **C (2 j) :** ES=7, EF=9, LS=10, LF=12, **MT=3, ML=3**.\n- **D (8 j) :** ES=4, EF=12, LS=4, LF=12, MT=0, ML=0 *(critique)*.\n- **E (3 j) :** ES=12, EF=15, LS=12, LF=15, MT=0, ML=0 *(critique)*.\n- **Durée minimale :** **15 jours**. **Chemin critique :** `A → D → E`.\n- **Focus sur B :** `MT = 3 j` (la branche `B+C` dure 5 j contre 8 j pour `D`), mais `ML = 0 j` car `C` démarre au plus tôt à `t = 7 = EF(B)`. Tout retard de `B` repousse `C` d'autant et consomme la marge partagée."
+        },
+        "off_app_tp": {
+          "slug": "tp-m2-c04-pert-papier-drawio",
+          "title": "TP Hors-Appli — Tracer le réseau MPM complet d'une mise en production Data",
+          "tools_required": [
+            "Draw.io (ou papier / Excel)"
+          ],
+          "dataset_filename": "reseau_mpm_connecteur_novashop.csv",
+          "business_brief": "Représentez graphiquement le réseau MPM de 8 tâches du cas NovaShop (`A` à `H` avec boîtes à 6 cases) puis simulez un scénario « Crise » où la tâche `C` passe de 4 jours à 10 jours.",
+          "deliverables": [
+            "1. Le graphe MPM initial (20 jours) avec le chemin critique surligné en rouge.",
+            "2. Le graphe MPM mis à jour après glissement de `C` (+6 jours) avec recalcul des marges.",
+            "3. Une recommandation de 4 lignes sur la tâche à prioriser pour revenir à 20 jours."
+          ],
+          "audit_checklist": [
+            "Toutes les boîtes affichent ES, d, EF, LS, MT, LF.",
+            "Dans le scénario crise, la nouvelle durée est bien 22 jours et `A → C → E → G → H` devient critique."
+          ],
+          "solution_code": "Scénario crise (C = 10 j) :\nA(0-3) -> C(3-13) -> E(13-16) -> G(16-20) -> H(20-22) : MT = 0 (NOUVEAU chemin critique, 22 j)\nB(3-8, LS=5-10, MT=2) -> D(8-14, LS=10-16, MT=2)",
+          "storytelling_restitution": "En visualisant le basculement du chemin critique, le chef de projet cesse de concentrer ses efforts sur B et D (qui disposent désormais de 2 j de marge) pour débloquer immédiatement E ou G."
+        }
+      }
+    },
+    {
+      "slug": "mod-planification-wbs-gantt-c05",
+      "code": "Chapitre 2.5",
+      "title": "Diagramme de Gantt : dépendances avancées, compression, lissage des ressources et baseline",
+      "order": 5,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-11",
+      "source_reference": "Henry Gantt (1910), PMBOK Guide (Schedule Compression — Crashing & Fast-Tracking, Resource Optimization — Leveling & Smoothing, Schedule Baseline).",
+      "introduction": {
+        "position_dans_module": "Module 2 / Chapitre 2.5 — Dernière étape de la planification prédictive : traduire le réseau PERT en un diagramme de Gantt lisible, réaliste vis-à-vis des ressources disponibles, compressé si nécessaire et figé en baseline de suivi.",
+        "objectives": [
+          "Utiliser à bon escient les 4 types de dépendances (FD, DD, FF, DF) ainsi que les avances (leads) et retards (lags).",
+          "Raccourcir un chemin critique via les deux techniques de compression : Crashing (renfort de coûts) et Fast-Tracking (mise en parallèle).",
+          "Distinguer lissage (resource smoothing, sans bouger la date fin) et nivellement (resource leveling, qui peut repousser la fin).",
+          "Figer une référence de base (baseline) et suivre les écarts calendaires en cours d'exécution."
+        ],
+        "prerequisites": [
+          "Chapitre 2.4 : Réseau PERT/MPM, marges libre/totale et chemin critique."
+        ],
+        "utilite_pratique_et_metier": "Un PERT sans contrainte de ressources suppose implicitement que vous avez une armée infinie d'experts disponibles en parallèle. Le diagramme de Gantt confronte le planning théorique au calendrier réel et devient l'outil visuel partagé avec l'équipe et le COPIL.",
+        "plan": [
+          "1. Les 4 types de dépendances (FD, DD, FF, DF), avances (leads) et décalages (lags)",
+          "2. Compresser un planning en retard : Crashing vs Fast-Tracking",
+          "3. Optimiser les ressources (lissage vs nivellement) et piloter par la baseline"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "dependances-fd-dd-ff-df",
+          "term": "Dépendances FD, DD, FF, DF (et Lead / Lag)",
+          "en": "Task Dependencies (FS, SS, FF, SF) & Leads/Lags",
+          "simple_definition": "Les quatre façons de relier deux tâches dans le temps (après la fin, en même temps au début, en même temps à la fin, etc.), avec possibilité de recouvrement ou de temps d'attente.",
+          "technical_definition": "**FD (Fin–Début / FS) :** B commence quand A finit (cas le plus courant, très majoritaire). **DD (Début–Début / SS) :** B commence dès que A commence. **FF (Fin–Fin / FF) :** B ne peut finir avant la fin de A. **DF (Début–Fin / SF) :** rare (relève d'équipe/bascule). Un **Lead (avance)** crée un chevauchement (`FD − 2 j`) ; un **Lag (décalage)** ajoute une attente (`FD + 3 j`).",
+          "example": "Rédiger la documentation utilisateur en parallèle du développement : `DD + 3 j` (démarre 3 jours après le début du dev) ou `FF` (s'achève en même temps que le dev).",
+          "confusion_a_eviter": "Abuser des liens DD/FF et des avances masque la complexité du réseau et fragilise les prévisions : privilégier FD par défaut."
+        },
+        {
+          "slug": "crashing-vs-fast-tracking",
+          "term": "Crashing vs Fast-Tracking (compression de planning)",
+          "en": "Schedule Compression: Crashing vs Fast-Tracking",
+          "simple_definition": "Deux façons de raccourcir la durée d'un projet sans réduire le périmètre : mettre plus de moyens (Crashing = plus cher) ou faire en parallèle ce qui devait être séquentiel (Fast-Tracking = plus risqué).",
+          "technical_definition": "Techniques appliquées **exclusivement sur le chemin critique** : le **Crashing** (compression par les ressources) ajoute budget/heures/prestataires sur les tâches critiques offrant le plus faible surcoût par jour gagné. Le **Fast-Tracking** (exécution accélérée par chevauchement) parallélise des tâches normalement en séquence FD, augmentant le risque de reprise (*rework*).",
+          "example": "Démarrer le développement du portail avant la signature définitive de 100 % des maquettes = **Fast-Tracking**. Recruter un second prestataire QA pour exécuter les tests deux fois plus vite = **Crashing**.",
+          "confusion_a_eviter": "Appliquer du Crashing sur une tâche **hors chemin critique** augmente le coût du projet sans gagner un seul jour sur la date de livraison finale !"
+        },
+        {
+          "slug": "lissage-vs-nivellement-ressources",
+          "term": "Lissage vs Nivellement des ressources",
+          "en": "Resource Smoothing vs Resource Leveling",
+          "simple_definition": "Deux méthodes pour supprimer les surcharges d'un collaborateur (ex. affecté à 200 %) : le lissage décale uniquement dans les marges (date finale intacte), le nivellement peut repousser la date finale si les marges ne suffisent pas.",
+          "technical_definition": "**Lissage (*Smoothing*) :** ajuste les dates des tâches *uniquement dans la limite de leurs marges libre et totale* pour équilibrer la charge → ne modifie ni le chemin critique ni la date de fin. **Nivellement (*Leveling*) :** résout impérativement toutes les sur-affectations lorsque les ressources sont limitées → peut modifier le chemin critique et **allonger** la durée du projet.",
+          "example": "Thomas Girard est affecté simultanément sur `B` (critique) et `C` (MT = 4 j). Décaler `C` de 3 jours dans sa marge pour éviter la surcharge est un **lissage** ; s'il fallait la décaler de 6 jours et repousser le projet, ce serait un **nivellement**.",
+          "confusion_a_eviter": "En français, certains parlent de « lissage » pour les deux concepts : précisez toujours si la date de fin reste fixe (smoothing) ou peut glisser (leveling)."
+        },
+        {
+          "slug": "baseline-reference-planning",
+          "term": "Baseline (Référence de base du planning)",
+          "en": "Schedule Baseline",
+          "simple_definition": "Photographie officielle du planning initial validé avant le démarrage, conservée en arrière-plan pour mesurer objectivement les avances et les retards.",
+          "technical_definition": "Version approuvée du modèle de calendrier (dates de début/fin initiales, jalons, charges) utilisée comme étalon de comparaison (*variance analysis* : `Écart délai = Date prévue/réelle − Date baseline`). Elle ne doit être modifiée qu'à la suite d'une demande de changement (*Change Request*) officiellement approuvée en COPIL.",
+          "example": "Sur le Gantt NovaShop, la barre grise fine montre la baseline validée en janvier (jalon `J3` le 15 mai), tandis que la barre bleue montre le prévisionnel actualisé (`J3` le 22 mai → écart de **+5 j. ouvrés**).",
+          "confusion_a_eviter": "Écraser les dates initiales sans garder de baseline fait perdre toute mémoire des dérives et empêche d'apprendre pour les projets futurs."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-planification-wbs-gantt-c05",
+        "title": "Quiz de validation — Chapitre 2.5",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m2-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cible de compression",
+            "prompt": "Pour raccourcir la durée totale d'un projet de 3 jours sans réduire le périmètre, sur quelles tâches devez-vous impérativement appliquer le Crashing ou le Fast-Tracking ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sur les tâches du chemin critique (MT = 0)"
+              },
+              {
+                "key": "B",
+                "label": "Sur les tâches ayant la plus grande marge totale"
+              },
+              {
+                "key": "C",
+                "label": "Sur les jalons de durée nulle"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement sur les tâches déjà terminées"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Seule la réduction de la durée du chemin critique (et de tous les chemins critiques s'il y en a plusieurs en parallèle) raccourcit la durée finale du projet.",
+            "distractor_explanations": {
+              "B": "Accélérer une tâche qui a déjà de la marge ne change pas la date de fin globale.",
+              "C": "Un jalon dure 0 jour et ne peut pas être compressé.",
+              "D": "On ne peut agir que sur les tâches futures ou en cours."
+            }
+          },
+          {
+            "slug": "q-m2-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Crashing vs Fast-Tracking",
+            "prompt": "Vous décidez de démarrer le codage de l'interface web 5 jours avant la fin officielle de la phase de maquettage UX afin de rattraper du retard. De quelle technique s'agit-il et quel est son principal risque ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Fast-Tracking — risque accru de reprises (rework) et d'anomalies si les maquettes changent"
+              },
+              {
+                "key": "B",
+                "label": "Crashing — aucun risque technique"
+              },
+              {
+                "key": "C",
+                "label": "Lissage des ressources — allongement du délai"
+              },
+              {
+                "key": "D",
+                "label": "Chiffrage analogique — perte de la baseline"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Faire se chevaucher deux tâches normalement séquentielles est du Fast-Tracking (mise en parallèle) : coût direct faible au départ, mais risque élevé de devoir refaire du travail.",
+            "distractor_explanations": {
+              "B": "Le Crashing consiste à ajouter des moyens/budget, pas à paralléliser des phases.",
+              "C": "Le lissage résout une surcharge humaine dans les marges.",
+              "D": "Sans rapport avec le chiffrage."
+            }
+          },
+          {
+            "slug": "q-m2-c05-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 70,
+            "notion_tested": "Optimisation du coût de Crashing (pente de coût)",
+            "prompt": "Vous devez gagner **2 jours** sur le chemin critique. Deux tâches critiques sont compressibles : `T1` (coût normal 4 000 €, durée 8 j → compressée 6 j pour 5 200 €) et `T2` (coût normal 3 000 €, durée 6 j → compressée 4 j pour 5 000 €). Quel est le **surcoût minimal total** (en euros) pour gagner ces 2 jours ?",
+            "formula_config": {
+              "formula": "min((c1_crash - c1_norm) / (d1_norm - d1_crash), (c2_crash - c2_norm) / (d2_norm - d2_crash)) * jours",
+              "variables": {
+                "c1_crash": 5200,
+                "c1_norm": 4000,
+                "d1_norm": 8,
+                "d1_crash": 6,
+                "c2_crash": 5000,
+                "c2_norm": 3000,
+                "d2_norm": 6,
+                "d2_crash": 4,
+                "jours": 2
+              },
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 1200,
+            "explanation_correct": "Coût marginal par jour gagné : T1 = (5 200 − 4 000) / 2 = 600 €/jour ; T2 = (5 000 − 3 000) / 2 = 1 000 €/jour. On compresse donc T1 en priorité : 2 × 600 € = 1 200 €."
+          },
+          {
+            "slug": "q-m2-c05-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Types de dépendances (Lag)",
+            "prompt": "Comment note-t-on la dépendance suivante : « La migration finale (B) ne peut démarrer que 2 jours après la fin de l'envoi du mail d'information aux clients (A) » ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "FD + 2 j (Fin–Début avec un lag / décalage de 2 jours)"
+              },
+              {
+                "key": "B",
+                "label": "FD − 2 j (Fin–Début avec un lead / avance de 2 jours)"
+              },
+              {
+                "key": "C",
+                "label": "DD − 2 j"
+              },
+              {
+                "key": "D",
+                "label": "DF + 2 j"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "B attend la fin de A (FD) puis un temps d'attente supplémentaire positif (+ 2 j, appelé lag ou décalage).",
+            "distractor_explanations": {
+              "B": "Un signe moins (lead) signifierait que la migration démarre 2 jours AVANT l'envoi du mail.",
+              "C": "Le décompte part de la fin de A, pas de son début, et en positif.",
+              "D": "Début–Fin ne correspond pas à cette logique."
+            }
+          },
+          {
+            "slug": "q-m2-c05-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Lissage vs Nivellement",
+            "prompt": "Un Data Engineer est affecté à 200 % la semaine 6 sur deux tâches parallèles. Vous résolvez la surcharge en décalant la tâche non critique de 2 jours dans sa marge totale de 4 jours, sans modifier la date de fin du projet. Quelle technique avez-vous appliquée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le lissage des ressources (Resource Smoothing)"
+              },
+              {
+                "key": "B",
+                "label": "Le nivellement avec report de la date finale (Resource Leveling)"
+              },
+              {
+                "key": "C",
+                "label": "Le Fast-Tracking"
+              },
+              {
+                "key": "D",
+                "label": "La re-baselining"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Puisque l'ajustement reste strictement contenu dans la marge existante et laisse la date de fin intacte, il s'agit de lissage (smoothing).",
+            "distractor_explanations": {
+              "B": "Le nivellement repousse la date de fin lorsque les marges ne suffisent plus.",
+              "C": "Le Fast-Tracking met au contraire davantage de tâches en parallèle.",
+              "D": "La baseline n'est pas modifiée ici."
+            }
+          },
+          {
+            "slug": "q-m2-c05-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Gouvernance de la baseline",
+            "prompt": "Vrai ou Faux : Chaque fois qu'une tâche prend du retard, le chef de projet doit écraser la baseline pour que le Gantt reste « propre » et sans écart en COPIL.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "La baseline ne se modifie qu'après validation formelle d'un changement majeur (Change Request) en COPIL. L'écraser masque les dérives et fausse le pilotage.",
+            "distractor_explanations": {
+              "vrai": "Le rôle même de la baseline est de rendre visibles les écarts entre le plan validé et le réel."
+            }
+          },
+          {
+            "slug": "q-m2-c05-007",
+            "order": 7,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Piège du double chemin critique lors du Crashing",
+            "prompt": "Un projet possède **deux chemins critiques parallèles** de 24 jours (`T5 → T7 → T11` et `T5 → T8 → T10 → T11`). Vous payez pour compresser uniquement `T7` de 2 jours. Quelle devient la durée totale du projet ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Toujours 24 jours, car l'autre chemin critique parallèle (T8 → T10) dure encore 24 jours"
+              },
+              {
+                "key": "B",
+                "label": "22 jours"
+              },
+              {
+                "key": "C",
+                "label": "23 jours"
+              },
+              {
+                "key": "D",
+                "label": "20 jours"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En présence de deux chemins critiques parallèles, réduire un seul chemin ne libère aucun jour sur la livraison finale : il faut réduire les deux simultanément (ou une tâche commune comme `T5` ou `T11`).",
+            "distractor_explanations": {
+              "B": "Vous auriez dû aussi compresser `T8` ou `T10` de 2 jours.",
+              "C": "La convergence sur `T11` prend le MAX des deux branches, pas la moyenne.",
+              "D": "Les gains ne s'additionnent pas en parallèle."
+            }
+          },
+          {
+            "slug": "q-m2-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Écart calendaire vs Baseline",
+            "prompt": "Sur la baseline validée, le jalon `J3` était prévu au jour ouvré 42. Après réévaluation du reste à faire, il est désormais prévu au jour ouvré 49. Si un plan de Fast-Tracking permet de récupérer 3 jours ouvrés sur le chemin critique, quel sera l'écart résiduel (en jours ouvrés de retard) par rapport à la baseline ?",
+            "formula_config": {
+              "formula": "(prev - gain) - base",
+              "variables": {
+                "prev": 49,
+                "gain": 3,
+                "base": 42
+              },
+              "unit": "j. ouvrés",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 4,
+            "explanation_correct": "Nouvelle date prévue = 49 − 3 = jour 46. Écart résiduel vs baseline = 46 − 42 = +4 jours ouvrés de retard."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Du PERT au Gantt : dépendances (FD, DD, FF, DF), leads et lags",
+            "level": "Fondamentaux — Ordonnancement",
+            "explanation": "Le **diagramme de Gantt** projette le réseau PERT sur une échelle de temps calendaire (jours/semaines/mois). Chaque tâche est une barre horizontale dont la longueur correspond à sa **durée** ; chaque phase est une barre récapitulative ; chaque jalon est un **losange (0 j)**.\n\nLes logiciels de planning gèrent **{{terme:dependances-fd-dd-ff-df|4 types de liens}}** complétés par des **leads** (avances, `-`) et des **lags** (attentes, `+`) :",
+            "table": {
+              "title": "Les 4 types de dépendances sur un diagramme de Gantt",
+              "headers": [
+                "Code",
+                "Nom",
+                "Règle logique",
+                "Exemple IT / Data"
+              ],
+              "rows": [
+                [
+                  "FD (FS)",
+                  "Fin – Début",
+                  "B démarre quand A est finie",
+                  "Développer après validation des specs (cas standard)"
+                ],
+                [
+                  "DD (SS)",
+                  "Début – Début",
+                  "B démarre quand A démarre",
+                  "Écrire la doc dès le début du dev (ex. `DD + 2 j`)"
+                ],
+                [
+                  "FF (FF)",
+                  "Fin – Fin",
+                  "B finit au plus tôt quand A finit",
+                  "Clôturer les tests quand les correctifs sont finis"
+                ],
+                [
+                  "DF (SF)",
+                  "Début – Fin",
+                  "B ne finit pas avant le début de A",
+                  "Couper l'ancien ERP uniquement quand le nouveau démarre"
+                ]
+              ]
+            },
+            "code_block": {
+              "language": "bash",
+              "caption": "Extrait visuel Gantt ASCII — Cas NovaShop (20 jours ouvrés)",
+              "code": "Tâche | Dur | 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20\n------+-----+------------------------------------------------------------\nA (*) |  3  | [======]\nB (*) |  5  |          [============]\nC     |  4  |          [=========]..........\nD (*) |  6  |                         [===============]\nE     |  3  |                      [======]...........\nF     |  2  |                      [===]..........................\nG (*) |  4  |                                           [=========]\nH (*) |  2  |                                                       [===]\n\nLégende : (*) = critique  |  [===] = durée active  |  ... = marge totale"
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Compresser un planning : Crashing vs Fast-Tracking",
+            "level": "Pilotage — Rattrapage",
+            "explanation": "Lorsqu'une date calculée dépasse l'échéance cible (marge négative) ou qu'un aléa survient en cours de route, le chef de projet dispose de **{{terme:crashing-vs-fast-tracking|deux techniques de compression}}** à périmètre constant — à appliquer **uniquement sur le(s) chemin(s) critique(s)** :\n\n- **Crashing (ajout de moyens) :** injecter du budget (heures supplémentaires, renfort expert, outil automatisé) sur les tâches critiques en commençant par celle dont la **pente de coût marginal** est la plus faible : `Coût par jour gagné = (Coût compressé − Coût normal) / (Durée normale − Durée compressée)`. Attention : vérifiez à chaque jour gagné qu'un **second chemin** ne devient pas critique à son tour !\n- **Fast-Tracking (chevauchement / mise en parallèle) :** transformer des liens séquentiels `FD` en liens avec avance (`FD − k`) ou `DD`. Peu coûteux sur le papier, mais augmente sensiblement le risque de retours arrière (*rework*) et d'anomalies si la tâche amont évolue.",
+            "pitfalls": [
+              "Compresser un seul chemin critique alors qu'il existe deux chemins critiques parallèles : dépense engagée pour zéro jour gagné.",
+              "Oublier de recalculer la marge des autres branches après chaque étape de Crashing."
+            ],
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Optimiser les ressources (lissage vs nivellement) et suivre la baseline",
+            "level": "Exécution — Contrôle",
+            "explanation": "Un Gantt réaliste passe obligatoirement par l'histogramme de charge de chaque collaborateur (vérifier qu'aucune personne clé ne dépasse 100 % sur une semaine donnée).\n\n- **{{terme:lissage-vs-nivellement-ressources|Lissage (*Resource Smoothing*)}} :** on déplace uniquement les tâches non critiques **à l'intérieur de leurs marges** pour écrêter les pics de charge. Avantage : la date de fin ne bouge pas. Limite : ne résout pas toujours 100 % des surcharges.\n- **Nivellement (*Resource Leveling*) :** on impose le plafond de capacité (ex. max 1 ETP) en priorité absolue. Si les marges sont insuffisantes, les tâches sont décalées et **la date finale du projet recule**.\n\n**Figer et suivre la {{terme:baseline-reference-planning|baseline}} :**\nUne fois le Gantt approuvé en comité de lancement, on **enregistre la baseline**. Chaque semaine, on trace la **ligne d'avancement** (date du jour), on saisit le **reste à faire (RAF)** — jamais seulement un « % ressenti » — et on compare les dates prévisionnelles actualisées aux barres de baseline. Toute dérive sur le chemin critique déclenche une alerte et une proposition d'arbitrage.",
+            "case_study": {
+              "title": "Application guidée — Suivi à mi-parcours par le Reste à Faire (RAF)",
+              "enonce": "Une tâche critique `D` était prévue pour **6 jours** (du jour 8 au jour 14). À la fin du jour 12, le développeur a déjà consommé **4 jours** et vous dit « j'en suis à environ 70 % ». En creusant avec lui sur les sous-éléments restants, vous estimez qu'il reste encore **4 jours pleins** de travail (RAF = 4 j).\n1. Quelle est la nouvelle durée totale estimée et la nouvelle fin prévue de `D` ?\n2. Quel est l'impact sur la date finale du projet (baseline = jour 20) ?",
+              "correction_detaillee": "1. **Nouvelle durée :** Consommé (4 j) + RAF (4 j) = **8 jours** (soit un % d'avancement physique réel de `4 / 8 = 50 %`, bien loin des 70 % ressentis !). Nouvelle fin prévue = fin du jour 12 + 4 j = **jour 16**.\n2. **Impact baseline :** `D` étant critique (`MT = 0`), ce glissement de `16 − 14 = +2 jours` décale immédiatement la livraison finale de **20 à 22 jours ouvrés**. *Leçon :* toujours piloter un Gantt en demandant « Combien de jours reste-t-il pour finir ? » (RAF) plutôt qu'un pourcentage subjectif."
+            },
+            "linked_chapters": [
+              "mod-planification-wbs-gantt-c03",
+              "mod-planification-wbs-gantt-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Les 4 dépendances Gantt sont {{secret:FD, DD, FF, DF}} ; un {{secret:lead (−)}} crée un chevauchement, un {{secret:lag (+)}} ajoute une attente.",
+          "La compression agit uniquement sur le(s) {{secret:chemin(s) critique(s)}} : {{secret:Crashing}} (plus de coût) vs {{secret:Fast-Tracking}} (plus de risque de rework).",
+          "Le {{secret:lissage (smoothing)}} déplace les tâches dans leurs marges sans changer la fin ; le {{secret:nivellement (leveling)}} peut repousser la date finale.",
+          "La {{secret:baseline}} est la photographie officielle initiale : elle ne se réécrit qu'après validation formelle d'un changement majeur.",
+          "En suivi, le pourcentage réel d'avancement se déduit du {{secret:Reste à Faire (RAF)}} : `Consommé / (Consommé + RAF)`."
+        ],
+        "rules_to_remember": [
+          "Lors du Crashing, toujours compresser d'abord la tâche critique au {{secret:plus faible surcoût par jour gagné}}.",
+          "Toujours re-vérifier l'apparition éventuelle d'un {{secret:second chemin critique}} après toute compression."
+        ],
+        "method_steps": [
+          "1. Saisir les tâches, durées, jalons et dépendances (FD par défaut) dans l'outil Gantt.",
+          "2. Affecter les ressources, contrôler les surcharges (lissage / nivellement) et compresser si marge négative.",
+          "3. Faire valider le Gantt, figer la baseline, puis actualiser chaque semaine avec le RAF."
+        ],
+        "summary_table": {
+          "headers": [
+            "Technique",
+            "Impact Délai",
+            "Impact Coût / Risque"
+          ],
+          "rows": [
+            [
+              "Crashing",
+              "{{secret:Réduit la durée}}",
+              "Augmente le coût"
+            ],
+            [
+              "Fast-Tracking",
+              "{{secret:Réduit la durée}}",
+              "Augmente le risque de rework"
+            ],
+            [
+              "Lissage (Smoothing)",
+              "{{secret:Inchangé (dans marges)}}",
+              "Équilibre la charge"
+            ],
+            [
+              "Nivellement (Leveling)",
+              "{{secret:Peut allonger la durée}}",
+              "Supprime les surcharges > 100 %"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Lead (avance / chevauchement, `-`) ≠ Lag (décalage / attente, `+`).",
+          "Avancement en temps consommé (`4/6 = 67 %`) ≠ avancement réel basé sur le RAF (`4/(4+4) = 50 %`)."
+        ],
+        "professional_expectations": "Construire un Gantt lisible et réaliste en ressources, savoir proposer un plan de rattrapage chiffré et animer un suivi hebdomadaire objectif basé sur le RAF."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Gantt, Compression & Suivi Baseline",
+        "usage_note": "Réflexes de construction et de mise à jour hebdomadaire d'un planning.",
+        "formulas_or_rules": [
+          "Coût marginal Crashing = (Coût_compressé − Coût_normal) / (Durée_normale − Durée_compressée)",
+          "% avancement réel = Consommé / (Consommé + Reste à Faire)",
+          "Écart délai vs Baseline = Date_prévue − Date_baseline (> 0 = retard)"
+        ],
+        "procedures_checklists": [
+          "Rituel hebdo de mise à jour Gantt (20 min) : [1] Positionner la date du jour → [2] Collecter le RAF des tâches en cours → [3] Recalculer le chemin critique → [4] Comparer les jalons à la baseline → [5] Lister les actions de rattrapage si écart > 0."
+        ],
+        "thresholds_deadlines": [
+          "Privilégier le lien FD (Fin–Début) sur la très grande majorité des dépendances pour garder un planning auditable."
+        ],
+        "decision_table": {
+          "headers": [
+            "Problème détecté sur le Gantt",
+            "Technique à activer en premier"
+          ],
+          "rows": [
+            [
+              "Surcharge ponctuelle sur une tâche avec marge",
+              "Lissage (smoothing) dans la marge"
+            ],
+            [
+              "Retard critique avec un peu de budget disponible",
+              "Crashing sur la pente de coût la plus faible"
+            ],
+            [
+              "Retard critique sans budget supplémentaire",
+              "Fast-Tracking ciblé (risque suivi) ou réduction de périmètre"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m2-c05-guided",
+          "title": "Exercice guidé — Choisir la bonne tâche critique à compresser",
+          "enonce": "Vous devez gagner **3 jours** sur un chemin critique unique contenant :\n- `A` : normale 6 j (3 000 €), min 4 j (4 600 €)\n- `B` : normale 10 j (8 000 €), min 8 j (9 000 €)\n- `C` : normale 5 j (2 500 €), non compressible\nCalculez le coût marginal par jour gagné de `A` et `B`, puis déterminez la combinaison la moins chère pour gagner 3 jours (en supposant qu'aucun autre chemin ne devient critique).",
+          "hints": [
+            "Indice 1 : `B` ne peut gagner que 2 jours maximum (10 − 8).",
+            "Indice 2 : Prenez le maximum sur la moins chère, puis complétez avec la suivante."
+          ],
+          "expected_method": "Pente de coût de chaque tâche → Sélection gloutonne du moins cher au plus cher → Total surcoût.",
+          "detailed_correction": "- **Pente B :** `(9 000 − 8 000) / (10 − 8) = 500 €/jour` (max 2 j gagnables).\n- **Pente A :** `(4 600 − 3 000) / (6 − 4) = 800 €/jour` (max 2 j gagnables).\n- **Combinaison optimale (3 j) :** **2 j sur B** (`2 × 500 = 1 000 €`) + **1 j sur A** (`1 × 800 = 800 €`) = **1 800 € de surcoût minimal**."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m2-c05-auto",
+          "title": "Exercice autonome — Recalcul d'avancement réel et dérive",
+          "enonce": "Une tâche critique devait durer 10 jours (du jour 5 au jour 15). À la fin du jour 11 (6 jours écoulés), le prestataire annonce « 60 % d'avancement » en divisant simplement 6 par 10. Après vérification des livrables, il reste 6 jours de travail effectif (RAF = 6 j). Calculez le vrai % d'avancement, la nouvelle date de fin et le retard engendré par rapport à la baseline.",
+          "detailed_correction": "- **Durée totale réestimée :** `6 + 6 = 12 jours`.\n- **% d'avancement réel :** `6 / 12 = 50,0 %` (et non 60 %).\n- **Nouvelle date de fin :** jour `11 + 6 = jour 17`.\n- **Retard vs baseline :** `17 − 15 = +2 jours ouvrés` sur la livraison finale."
+        },
+        "off_app_tp": {
+          "slug": "tp-m2-c05-projet-gantt-15-taches",
+          "title": "TP Hors-Appli (Synthèse Module 2) — WBS, PERT et Gantt complet de 15 tâches (Refonte portail client)",
+          "tools_required": [
+            "Excel (mise en forme conditionnelle ou graphique barres empilées) ou GanttProject (gratuit)"
+          ],
+          "dataset_filename": "tp_gantt_15_taches_portail_novashop.csv",
+          "business_brief": "Vous planifiez la refonte complète du portail client B2B NovaShop composée de 15 tâches (`T1` à `T15`, durées en jours ouvrés) :\n- `T1` (2 j, —) | `T2` (3 j, `T1`) | `T3` (4 j, `T1`) | `T4` (2 j, `T2`) | `T5` (5 j, `T2,T3`) | `T6` (3 j, `T3`)\n- `T7` (6 j, `T4,T5`) | `T8` (4 j, `T5`) | `T9` (3 j, `T6`) | `T10` (2 j, `T8,T9`)\n- `T11` (4 j, `T7,T10`) | `T12` (3 j, `T7`) | `T13` (2 j, `T11,T12`) | `T14` (2 j, `T12`) | `T15` (1 j, `T13,T14`).\nRegroupez ces tâches dans un WBS à 4 phases, calculez le réseau PERT complet, montez le diagramme de Gantt avec baseline et identifiez le piège caché sur le chemin critique.",
+          "deliverables": [
+            "1. Un regroupement WBS logique en 4 phases + 4 jalons de durée nulle.",
+            "2. Le tableau PERT complet (ES, EF, LS, LF, MT, ML) des 15 tâches.",
+            "3. Le diagramme de Gantt visuel (Excel ou GanttProject) mettant en évidence les tâches critiques et les marges.",
+            "4. Une note de 5 lignes expliquant quelle tâche compresser en priorité si la direction exige 22 jours au lieu de 24."
+          ],
+          "audit_checklist": [
+            "La durée totale minimale trouvée est exactement 24 jours ouvrés.",
+            "Les deux branches critiques parallèles entre T5 et T11 sont bien identifiées.",
+            "Vérifier que `ML ≤ MT` sur les 15 lignes (ex. `T2` : MT=1, ML=0 ; `T6` : MT=3, ML=0 ; `T12` : MT=1, ML=0)."
+          ],
+          "solution_code": "Tâche | d | ES | EF | LS | LF | MT | ML | Critique\nT1    | 2 |  0 |  2 |  0 |  2 |  0 |  0 | *\nT2    | 3 |  2 |  5 |  3 |  6 |  1 |  0 |\nT3    | 4 |  2 |  6 |  2 |  6 |  0 |  0 | *\nT4    | 2 |  5 |  7 |  9 | 11 |  4 |  4 |\nT5    | 5 |  6 | 11 |  6 | 11 |  0 |  0 | *\nT6    | 3 |  6 |  9 |  9 | 12 |  3 |  0 |\nT7    | 6 | 11 | 17 | 11 | 17 |  0 |  0 | *\nT8    | 4 | 11 | 15 | 11 | 15 |  0 |  0 | *\nT9    | 3 |  9 | 12 | 12 | 15 |  3 |  3 |\nT10   | 2 | 15 | 17 | 15 | 17 |  0 |  0 | *\nT11   | 4 | 17 | 21 | 17 | 21 |  0 |  0 | *\nT12   | 3 | 17 | 20 | 18 | 21 |  1 |  0 |\nT13   | 2 | 21 | 23 | 21 | 23 |  0 |  0 | *\nT14   | 2 | 20 | 22 | 21 | 23 |  1 |  1 |\nT15   | 1 | 23 | 24 | 23 | 24 |  0 |  0 | *\n\nDurée minimale : 24 jours ouvrés.\nPiège — DOUBLE chemin critique entre T5 et T11 :\n- Chemin 1 : T1 -> T3 -> T5 -> T7 -> T11 -> T13 -> T15 (24 j)\n- Chemin 2 : T1 -> T3 -> T5 -> T8 -> T10 -> T11 -> T13 -> T15 (24 j)\nPour descendre à 22 j, compresser en priorité une tâche COMMUNE aux deux chemins (ex. T5 ou T11) — en surveillant T2, T12 et T14 qui n'ont que 1 j de marge totale !",
+          "storytelling_restitution": "Constat : le projet dure 24 jours ouvrés mais présente un risque élevé car deux chemins critiques parallèles convergent sur T11 (et 3 autres tâches n'ont qu'1 jour de marge). Recommandation : protéger T5 et T11 en priorité et placer un buffer projet explicite avant l'engagement externe."
+        }
+      }
+    }
+  ]
+}

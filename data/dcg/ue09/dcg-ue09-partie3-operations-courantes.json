@@ -1,0 +1,2848 @@
+{
+  "schema_version": "2.1",
+  "referentiel": "Arrêté du 4 août 2025 (NOR : MENS2523324A) — Applicable session 2027",
+  "source_officielle": "Arrêté du 4 août 2025 — Programme officiel DCG UE 9 Comptabilité & PCG 2025 (ANC n° 2022-06)",
+  "updated_at": "2026-12-05",
+  "diplome": "dcg",
+  "ue_slug": "dcg-ue09",
+  "ue_code": "UE 9",
+  "ue_title": "Comptabilité",
+  "statut": "obligatoire",
+  "pole": "Comptabilité & Audit",
+  "file_name": "dcg-ue09-partie3-operations-courantes.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "Atelier Nova SAS (PME industrielle lyonnaise, 56 salariés, appliquant le PCG modernisé ANC n° 2022-06)",
+    "context": "Comptabilité générale 2026 — PCG 2025/2026 (ANC n° 2022-06) & Programme DCG Session 2027 (Arrêté du 4 août 2025)"
+  },
+  "parties": [
+    {
+      "slug": "dcg-ue09-p03",
+      "order": 3,
+      "title": "Partie 3 — L'analyse comptable des opérations courantes",
+      "official_hours": 70,
+      "description": "TVA et liquidation CA3, achats/ventes/réductions/avoirs, acomptes/emballages/devises (656/756), trésorerie/effets/ERB, paie et PAS (4421), acquisition/production d'immobilisations (20/21/72), financement/subventions (164/612/747 PCG 2025), services extérieurs et VMP (50/667/767).",
+      "chapters": [
+        {
+          "slug": "dcg-ue09-p03-c06",
+          "code": "Chapitre 6",
+          "title": "La Taxe sur la Valeur Ajoutée (TVA) : mécanisme et liquidation",
+          "order": 6,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 9 (Arrêté du 4 août 2025) & PCG 2025 (ANC n° 2022-06) — Partie 3, Chapitre 6",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 6 — Taux de TVA en France, exigibilité (biens vs services / option débits), exclusions du droit à déduction, autoliquidation UE/import et écriture de liquidation CA3.",
+            "objectives": [
+              "Appliquer les taux de TVA (20 %, 10 %, 5,5 %, 2,1 %) et les règles d'exigibilité (biens vs prestations de services)",
+              "Identifier les principales exclusions du droit à déduction (véhicules de tourisme, logement, essence/gazole)",
+              "Enregistrer l'autoliquidation intracommunautaire/importation et la liquidation mensuelle de la TVA (CA3)"
+            ],
+            "prerequisites": [
+              "Mécanisme de la partie double et architecture du PCG (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Les écritures courantes constituent la base technique quotidienne de tout comptable et une part importante des dossiers de l'épreuve DCG UE 9.",
+            "plan": [
+              "1. Mécanisme, exigibilité et droit à déduction",
+              "2. Opérations UE/import et liquidation CA3"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "tva-a-decaisser-dcg-ue09",
+              "term": "TVA à décaisser (44551)",
+              "simple_definition": "Dette envers le Trésor public constatée en fin de période lorsque la TVA collectée excède la TVA déductible et le crédit de TVA antérieur.",
+              "dcg_definition": "Dette envers le Trésor public constatée en fin de période lorsque la TVA collectée excède la TVA déductible et le crédit de TVA antérieur.",
+              "example": "TVA collectée 18 000 € - TVA déductible 11 500 € = 6 500 € au crédit du 44551.",
+              "confusion_a_eviter": "Ne constitue pas une charge pour l'entreprise (compte de tiers classe 4)."
+            },
+            {
+              "slug": "autoliquidation-tva-dcg-ue09",
+              "term": "Autoliquidation de la TVA",
+              "simple_definition": "Mécanisme par lequel l'acheteur assujetti calcule, déclare et déduit lui-même la TVA sur une acquisition intracommunautaire ou une importation.",
+              "dcg_definition": "Mécanisme par lequel l'acheteur assujetti calcule, déclare et déduit lui-même la TVA sur une acquisition intracommunautaire ou une importation.",
+              "example": "Débit 445662 / Crédit 4452 pour 20 % du montant HT de l'achat UE.",
+              "confusion_a_eviter": "L'entreprise ne paie pas de TVA au fournisseur étranger (facture HT)."
+            },
+            {
+              "slug": "option-debits-tva-dcg-ue09",
+              "term": "Option pour les débits (TVA)",
+              "simple_definition": "Option fiscale permettant à un prestataire de services de rendre la TVA exigible dès la facturation au lieu d'attendre l'encaissement.",
+              "dcg_definition": "Option fiscale permettant à un prestataire de services de rendre la TVA exigible dès la facturation au lieu d'attendre l'encaissement.",
+              "example": "Mention obligatoire « TVA acquittée d'après les débits » sur les factures.",
+              "confusion_a_eviter": "Ne retarde jamais l'exigibilité sur un acompte encaissé avant facturation."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Mécanisme, exigibilité et droit à déduction",
+                "level": "Licence DCG → Examen",
+                "explanation": "La **TVA** est un impôt indirect neutre pour l'entreprise assujettie : elle collecte la TVA sur ses ventes (`44571`) et déduit la TVA sur ses achats d'immobilisations (`44562`) et d'autres biens et services (`44566`). Taux en vigueur en France métropolitaine : **20 %** (normal), **10 %** (intermédiaire : restauration, travaux rénovation, transports), **5,5 %** (réduit : alimentation de base, livres, abonnements gaz/électricité) et **2,1 %** (particulier : presse, médicaments remboursés).\n\n**Exigibilité** :\n- **Livraisons de biens** : à la **livraison** (et dès l'**encaissement** d'un acompte depuis 2023).\n- **Prestations de services** : à l'**encaissement** du prix ou des acomptes (sauf **option pour les débits** -> exigibilité dès la facturation).\n\n**Exclusions du droit à déduction** (enregistrement TTC en charge/immobilisation) : véhicules de tourisme (VP), frais d'hébergement des dirigeants/salariés (mais déductible pour les tiers/clients et la restauration), cadeaux > 73 € TTC/an/bénéficiaire ; carburants VP (essence et gazole déductibles à **80 %** pour les VP, **100 %** pour les VU).",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Mécanisme, exigibilité et droit à déduction).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Toujours vérifier les règles de TVA (exigibilité, exclusions du droit à déduction) et les comptes PCG 2025."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Opérations UE/import et liquidation CA3",
+                "level": "Licence DCG → Examen",
+                "explanation": "Pour une **acquisition intracommunautaire (AIC)** ou une **importation**, l'entreprise française pratique l'**autoliquidation** : elle enregistre simultanément la TVA due (`4452`) au crédit et la TVA déductible (`445662`) au débit (opération neutre en trésorerie si droit à déduction intégral).\n\nÀ la fin de chaque mois (déclaration **CA3**), on solde `44571` (au Débit) et `44562`/`44566`/`44567` (au Crédit) :\n- Si TVA collectée > TVA déductible + crédit antérieur -> **TVA à décaisser** au Crédit du `44551`.\n- Si TVA déductible > TVA collectée -> **Crédit de TVA à reporter** au Débit du `44567`.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Opérations UE/import et liquidation CA3).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Pour un véhicule de tourisme (VP), la TVA n'est JAMAIS déductible : il s'enregistre pour son prix TTC au débit du compte 2182 !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Appliquer les taux de TVA (20 %, 10 %, 5,5 %, 2,1 %) et les règles d'exigibilité (biens vs prestations de services)",
+              "Identifier les principales exclusions du droit à déduction (véhicules de tourisme, logement, essence/gazole)",
+              "Enregistrer l'autoliquidation intracommunautaire/importation et la liquidation mensuelle de la TVA (CA3)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais comptabiliser un rabais/remise/ristourne figurant sur une facture de doit : seul le Net commercial s'enregistre.",
+              "Ne pas oublier l'escompte (665/765) qui se comptabilise TOUJOURS, même sur facture de doit."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Appliquer les taux de TVA (20 %, 10 %, 5,5 %, 2,1 %) et les règles d'exigibilité (biens vs prestations de services)",
+              "Identifier les principales exclusions du droit à déduction (véhicules de tourisme, logement, essence/gazole)",
+              "Enregistrer l'autoliquidation intracommunautaire/importation et la liquidation mensuelle de la TVA (CA3)"
+            ],
+            "exam_tips": [
+              "Présenter systématiquement le décompte de facture (Brut -> Net commercial -> Net financier -> TVA -> Net à payer) avant de passer l'écriture au journal."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue09-p03-c06",
+            "title": "Quiz de validation — La Taxe sur la Valeur Ajoutée (TVA) : mécanisme et liquidation",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue09-p03-c06-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Exigibilité prestations de services",
+                "prompt": "Par défaut (sans option), quand la TVA sur une prestation de services devient-elle exigible ?",
+                "choices": [
+                  "A. À la signature du devis",
+                  "B. À la date de la facture",
+                  "C. À l'encaissement du prix ou des acomptes",
+                  "D. À la clôture de l'exercice"
+                ],
+                "answer": "C",
+                "explanation_correct": "Pour les services, l'exigibilité intervient lors de l'encaissement (sauf option pour les débits).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "B": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "TVA sur véhicule de tourisme",
+                "prompt": "La TVA sur l'achat d'un véhicule de tourisme (VP) utilisé par le dirigeant d'une PME industrielle est intégralement déductible.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Les véhicules de tourisme sont exclus du droit à déduction ; ils s'enregistrent TTC en 2182.",
+                "distractor_explanations": {
+                  "Vrai": "Les véhicules de tourisme sont exclus du droit à déduction ; ils s'enregistrent TTC en 2182."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Calcul de la TVA à décaisser",
+                "prompt": "TVA collectée = 42 000 €, TVA déductible ABS = 21 500 €, TVA déductible immo = 8 000 €, crédit de TVA antérieur = 2 500 €. Calculer la TVA à décaisser (en €).",
+                "formula_config": {
+                  "formula": "42000 - 21500 - 8000 - 2500",
+                  "variables": {},
+                  "tolerance": 0.5,
+                  "unit": "€"
+                },
+                "answer": 10000.0,
+                "explanation_correct": "42 000 - 21 500 - 8 000 - 2 500 = 10 000 € (crédit du 44551)."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte de crédit de TVA",
+                "prompt": "Lorsque la TVA déductible du mois est supérieure à la TVA collectée, l'excédent est porté au débit du compte :",
+                "choices": [
+                  "A. 44551",
+                  "B. 44567 (Crédit de TVA à reporter)",
+                  "C. 44571",
+                  "D. 635"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le compte 44567 enregistre la créance de TVA reportable sur le mois suivant.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Déduction carburant VP",
+                "prompt": "Quel est le pourcentage de TVA déductible sur l'essence ou le gazole consommé par un véhicule de tourisme (VP) ?",
+                "choices": [
+                  "A. 0 %",
+                  "B. 50 %",
+                  "C. 80 %",
+                  "D. 100 %"
+                ],
+                "answer": "C",
+                "explanation_correct": "La TVA sur l'essence comme sur le gazole est déductible à 80 % pour un VP (100 % pour un VU).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "B": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "TVA et compte de résultat",
+                "prompt": "Pour une entreprise qui récupère intégralement la TVA, la TVA est une charge qui réduit son résultat net.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "La TVA est fiscalement et comptablement neutre (comptes de bilan 445).",
+                "distractor_explanations": {
+                  "Vrai": "La TVA est fiscalement et comptablement neutre (comptes de bilan 445)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Extraction du HT depuis le TTC",
+                "prompt": "Une facture de prestation soumise à la TVA à 20 % s'élève à 7 200 € TTC. Calculer le montant HT (en €).",
+                "formula_config": {
+                  "formula": "7200 / 1.2",
+                  "variables": {},
+                  "tolerance": 0.5,
+                  "unit": "€"
+                },
+                "answer": 6000.0,
+                "explanation_correct": "7 200 / 1,20 = 6 000 € HT (TVA = 1 200 €)."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Autoliquidation UE",
+                "prompt": "Lors d'une acquisition intracommunautaire de marchandises, la TVA due est enregistrée au crédit du compte :",
+                "choices": [
+                  "A. 44571",
+                  "B. 4452 (TVA due intracommunautaire)",
+                  "C. 44566",
+                  "D. 401"
+                ],
+                "answer": "B",
+                "explanation_correct": "Autoliquidation : Débit 445662 / Crédit 4452.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Cadeaux clients",
+                "prompt": "La TVA sur un cadeau d'affaires remis à un client est déductible si sa valeur unitaire n'excède pas 73 € TTC par an et par bénéficiaire.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Au-delà de 73 € TTC, la TVA n'est pas déductible.",
+                "distractor_explanations": {
+                  "Faux": "Au-delà de 73 € TTC, la TVA n'est pas déductible."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c06-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Comptes de TVA PCG",
+                "prompt": "Associer chaque compte de TVA à son libellé.",
+                "table_config": {
+                  "title": "Codification TVA",
+                  "columns": [
+                    "Compte",
+                    "Libellé"
+                  ],
+                  "rows": [
+                    {
+                      "label": "44562",
+                      "editable": true,
+                      "expected": "TVA déductible sur immobilisations"
+                    },
+                    {
+                      "label": "44566",
+                      "editable": true,
+                      "expected": "TVA déductible sur ABS"
+                    },
+                    {
+                      "label": "44571",
+                      "editable": true,
+                      "expected": "TVA collectée"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "TVA déductible sur immobilisations",
+                  "row_1": "TVA déductible sur ABS",
+                  "row_2": "TVA collectée"
+                },
+                "explanation_correct": "La séparation 44562 / 44566 / 44571 facilite l'établissement direct de la CA3."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue09-p03-c06-g",
+              "title": "Liquidation mensuelle CA3",
+              "enonce": "En mars : TVA collectée = 32 400 €, TVA déductible immo = 6 200 €, TVA déductible ABS = 18 900 €, crédit de TVA de février = 1 300 €. Passer l'écriture de liquidation au 31/03.",
+              "expected_method": "Solder 44571 au Débit et 44562, 44566, 44567 au Crédit ; inscrire la différence en 44551.",
+              "detailed_correction": "Débit 44571 (32 400) / Crédit 44562 (6 200), Crédit 44566 (18 900), Crédit 44567 (1 300), Crédit 44551 TVA à décaisser (6 000)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue09-p03-c06-e",
+              "title": "Achat véhicule de tourisme vs utilitaire",
+              "enonce": "Une entreprise achète un véhicule de tourisme 30 000 € HT (TVA 20 %) et une camionnette utilitaire 25 000 € HT (TVA 20 %). Pour quel montant enregistrer chacun en 2182 ?",
+              "expected_method": "Appliquer l'exclusion VP et la déductibilité VU.",
+              "detailed_correction": "Véhicule de tourisme : 36 000 € TTC en 2182 (TVA non déductible). Utilitaire : 25 000 € HT en 2182 + 5 000 € en 44562."
+            },
+            "transversal_case": {
+              "slug": "prac-ue09-p03-c06-t",
+              "title": "Autoliquidation AIC",
+              "enonce": "Achat de marchandises à un fournisseur allemand pour 10 000 € HT (numéros de TVA intracommunautaire fournis). Passer l'écriture comptable.",
+              "questions": [
+                "Débiter 607 et 445662 ; créditer 401 et 4452."
+              ],
+              "detailed_correction": "Débit 6072 (10 000), Débit 445662 (2 000) / Crédit 401 (10 000), Crédit 4452 (2 000)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue09-p03-c07",
+          "code": "Chapitre 7",
+          "title": "Achats, ventes, réductions et factures d'avoir",
+          "order": 7,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 9 (Arrêté du 4 août 2025) & PCG 2025 (ANC n° 2022-06) — Partie 3, Chapitre 7",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 7 — Factures de doit, réductions commerciales (RRR en cascade) et financières (escompte 665/765), frais accessoires d'achat (608) et port facturé (7085), et factures d'avoir.",
+            "objectives": [
+              "Calculer le décompte exact d'une facture de doit comportant remises en cascade, escompte et port",
+              "Enregistrer les achats et ventes chez le client et chez le fournisseur (avec escompte 665/765 et port 7085/6241)",
+              "Comptabiliser les factures d'avoir pour retour de marchandises ou réductions hors facture (609/709)"
+            ],
+            "prerequisites": [
+              "Mécanisme de la partie double et architecture du PCG (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Les écritures courantes constituent la base technique quotidienne de tout comptable et une part importante des dossiers de l'épreuve DCG UE 9.",
+            "plan": [
+              "1. Facture de doit : réductions en cascade, escompte et port",
+              "2. Factures d'avoir : retours et réductions hors facture"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "net-commercial-financier-dcg-ue09",
+              "term": "Net commercial vs Net financier",
+              "simple_definition": "Le Net commercial est le montant HT après réductions commerciales (RRR) ; le Net financier est obtenu après déduction de l'escompte financier sur le Net commercial.",
+              "dcg_definition": "Le Net commercial est le montant HT après réductions commerciales (RRR) ; le Net financier est obtenu après déduction de l'escompte financier sur le Net commercial.",
+              "example": "Brut 10 000 € - Remise 10 % = 9 000 € (Net comm.) ; - Escompte 2 % = 8 820 € (Net fin.).",
+              "confusion_a_eviter": "Les comptes 607/707 s'enregistrent au Net commercial, tandis que la TVA se calcule sur le Net financier (+ port)."
+            },
+            {
+              "slug": "escompte-reglement-dcg-ue09",
+              "term": "Escompte de règlement (665 / 765)",
+              "simple_definition": "Réduction financière accordée pour paiement comptant ou anticipé, toujours enregistrée en charge financière (665) chez le vendeur et en produit financier (765) chez l'acheteur.",
+              "dcg_definition": "Réduction financière accordée pour paiement comptant ou anticipé, toujours enregistrée en charge financière (665) chez le vendeur et en produit financier (765) chez l'acheteur.",
+              "example": "Vente 9 000 € Net comm., escompte 180 € : Crédit 707 (9 000), Débit 665 (180).",
+              "confusion_a_eviter": "Contrairement aux RRR sur facture de doit, l'escompte est systématiquement comptabilisé."
+            },
+            {
+              "slug": "rrr-hors-facture-dcg-ue09",
+              "term": "RRR hors facture (609 / 709)",
+              "simple_definition": "Réductions commerciales accordées a posteriori sur une facture d'avoir, enregistrées au crédit du 609 chez le client et au débit du 709 chez le fournisseur.",
+              "dcg_definition": "Réductions commerciales accordées a posteriori sur une facture d'avoir, enregistrées au crédit du 609 chez le client et au débit du 709 chez le fournisseur.",
+              "example": "Ristourne annuelle de fin d'exercice accordée sur le volume d'achats.",
+              "confusion_a_eviter": "Les comptes à 9 en 3e position fonctionnent en sens inverse de leur classe."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Facture de doit : réductions en cascade, escompte et port",
+                "level": "Licence DCG → Examen",
+                "explanation": "Les réductions se calculent **en cascade** dans l'ordre impératif suivant :\n1. **Montant brut HT**\n2. **- Réductions commerciales (Rabais, Remise, Ristourne)** = **Net commercial** (les RRR sur facture de doit ne se comptabilisent JAMAIS ; on enregistre directement le dernier Net commercial en `607`/`707`).\n3. **- Escompte de règlement (réduction financière)** = **Net financier** (l'escompte se comptabilise TOUJOURS : `765` Produits financiers chez le client ; `665` Charges financières chez le fournisseur).\n4. **+ Frais de port forfaitaires** (enregistrés en `7085` chez le vendeur et en `6241` ou `608` chez l'acheteur ; soumis au même taux de TVA que la vente) = **Base HT TVA**.\n5. **+ TVA** = **Net à payer TTC**.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Facture de doit : réductions en cascade, escompte et port).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Toujours vérifier les règles de TVA (exigibilité, exclusions du droit à déduction) et les comptes PCG 2025."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Factures d'avoir : retours et réductions hors facture",
+                "level": "Licence DCG → Examen",
+                "explanation": "- **Retour de marchandises** : inverse l'écriture de vente/achat sur la base des conditions de la facture initiale (même taux de remise et d'escompte !).\n- **RRR accordé hors facture (sur avoir ultérieur)** : enregistré en **`709`** (au Débit chez le fournisseur) et en **`609`** (au Crédit chez le client), avec régularisation de la TVA.\n- **Escompte accordé sur avoir** : enregistré en **`665`** (Débit vendeur) / **`765`** (Crédit acheteur), avec régularisation de la TVA.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Factures d'avoir : retours et réductions hors facture).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Piège classique : un client achète 10 000 € avec 10 % de remise puis 2 % d'escompte. Le taux global n'est PAS 12 % : Net commercial = 9 000 €, Escompte = 2 % × 9 000 = 180 €, Net financier = 8 820 € !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Calculer le décompte exact d'une facture de doit comportant remises en cascade, escompte et port",
+              "Enregistrer les achats et ventes chez le client et chez le fournisseur (avec escompte 665/765 et port 7085/6241)",
+              "Comptabiliser les factures d'avoir pour retour de marchandises ou réductions hors facture (609/709)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais comptabiliser un rabais/remise/ristourne figurant sur une facture de doit : seul le Net commercial s'enregistre.",
+              "Ne pas oublier l'escompte (665/765) qui se comptabilise TOUJOURS, même sur facture de doit."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Calculer le décompte exact d'une facture de doit comportant remises en cascade, escompte et port",
+              "Enregistrer les achats et ventes chez le client et chez le fournisseur (avec escompte 665/765 et port 7085/6241)",
+              "Comptabiliser les factures d'avoir pour retour de marchandises ou réductions hors facture (609/709)"
+            ],
+            "exam_tips": [
+              "Présenter systématiquement le décompte de facture (Brut -> Net commercial -> Net financier -> TVA -> Net à payer) avant de passer l'écriture au journal."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue09-p03-c07",
+            "title": "Quiz de validation — Achats, ventes, réductions et factures d'avoir",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue09-p03-c07-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "RRR sur facture de doit",
+                "prompt": "Sur une facture de doit, une remise commerciale de 5 % est enregistrée :",
+                "choices": [
+                  "A. Au crédit du compte 609",
+                  "B. Au débit du compte 665",
+                  "C. Elle n'est pas enregistrée isolément : on comptabilise directement le Net commercial",
+                  "D. En charges exceptionnelles"
+                ],
+                "answer": "C",
+                "explanation_correct": "Seules les réductions commerciales HORS facture (avoir) utilisent 609/709.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "B": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Escompte sur facture de doit",
+                "prompt": "Un escompte de règlement figurant sur une facture de doit est enregistré au débit du compte 665 chez le vendeur et au crédit du compte 765 chez l'acheteur.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "L'escompte financier est toujours comptabilisé distinctement.",
+                "distractor_explanations": {
+                  "Faux": "L'escompte financier est toujours comptabilisé distinctement."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Réductions en cascade",
+                "prompt": "Brut HT = 5 000 €, Remise 10 %, puis Escompte 2 %. Calculer le Net financier HT (en €).",
+                "formula_config": {
+                  "formula": "5000 * 0.9 * 0.98",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 4410.0,
+                "explanation_correct": "Net comm. = 4 500 € ; Escompte = 90 € ; Net fin. = 4 410 €."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Net à payer TTC avec port",
+                "prompt": "Net financier = 4 410 € HT, Port forfaitaire = 90 € HT, TVA = 20 %. Calculer le Net à payer TTC (en €).",
+                "formula_config": {
+                  "formula": "(4410 + 90) * 1.2",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 5400.0,
+                "explanation_correct": "Base HT = 4 500 € ; TVA = 900 € ; TTC = 5 400 €."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte de port facturé au client",
+                "prompt": "Lorsque le fournisseur facture un port forfaitaire sur sa vente, il crédite le compte :",
+                "choices": [
+                  "A. 6241",
+                  "B. 7085 (Ports et frais accessoires facturés)",
+                  "C. 765",
+                  "D. 4096"
+                ],
+                "answer": "B",
+                "explanation_correct": "7085 est un produit des activités annexes chez le vendeur.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Ristourne obtenue sur avoir",
+                "prompt": "Chez l'acheteur, une ristourne obtenue sur facture d'avoir s'enregistre au :",
+                "choices": [
+                  "A. Débit du 609",
+                  "B. Crédit du 609",
+                  "C. Débit du 709",
+                  "D. Crédit du 765"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le compte 609 (RRR obtenus) vient en diminution des charges, donc au Crédit.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Base de calcul de la TVA",
+                "prompt": "En présence d'un escompte sur facture de doit, la TVA se calcule sur le Net financier (et non sur le Net commercial).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "L'escompte réduit la base imposable à la TVA.",
+                "distractor_explanations": {
+                  "Faux": "L'escompte réduit la base imposable à la TVA."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Frais accessoires d'achat",
+                "prompt": "Chez l'acheteur, les frais de transport facturés par le fournisseur sur un achat de marchandises peuvent être enregistrés en :",
+                "choices": [
+                  "A. 6241 Transports sur achats ou 6087 Frais accessoires d'achat",
+                  "B. 7085",
+                  "C. 2182",
+                  "D. 665"
+                ],
+                "answer": "A",
+                "explanation_correct": "Le PCG autorise l'enregistrement par nature (6241) ou en frais accessoires incorporés (608).",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Retour de marchandises",
+                "prompt": "Lors d'un retour de marchandises ayant bénéficié d'une remise de 10 % sur la facture initiale, l'avoir est établi au prix brut sans remise.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "L'avoir reprend exactement les conditions tarifaires (remises/escomptes) de la facture d'origine.",
+                "distractor_explanations": {
+                  "Vrai": "L'avoir reprend exactement les conditions tarifaires (remises/escomptes) de la facture d'origine."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c07-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Comptes de réductions",
+                "prompt": "Associer chaque réduction à son compte PCG.",
+                "table_config": {
+                  "title": "Comptabilisation des réductions",
+                  "columns": [
+                    "Situation",
+                    "Compte PCG"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Escompte accordé au client",
+                      "editable": true,
+                      "expected": "665"
+                    },
+                    {
+                      "label": "Escompte obtenu du fournisseur",
+                      "editable": true,
+                      "expected": "765"
+                    },
+                    {
+                      "label": "Rabais accordé au client sur avoir",
+                      "editable": true,
+                      "expected": "709"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "665",
+                  "row_1": "765",
+                  "row_2": "709"
+                },
+                "explanation_correct": "Ne jamais inverser 665/765 ni 609/709."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue09-p03-c07-g",
+              "title": "Facture de doit complète chez le vendeur",
+              "enonce": "Vente de marchandises : Brut = 10 000 € HT, Remise 5 %, Escompte 2 %, Port forfaitaire 150 € HT, TVA 20 %. Calculer le Net à payer et passer l'écriture chez le fournisseur.",
+              "expected_method": "Calculer en cascade : Brut -> Net comm. -> Escompte -> Net fin. -> Base TVA -> TTC.",
+              "detailed_correction": "Net comm. = 9 500 € ; Escompte = 190 € ; Net fin. = 9 310 € ; Base TVA = 9 310 + 150 = 9 460 € ; TVA = 1 892 € ; TTC = 11 352 €. Débit 411 (11 352), Débit 665 (190) / Crédit 707 (9 500), Crédit 7085 (150), Crédit 44571 (1 892)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue09-p03-c07-e",
+              "title": "Facture d'avoir pour ristourne annuelle",
+              "enonce": "Le fournisseur accorde sur avoir une ristourne de 800 € HT (TVA 20 %). Passer l'écriture chez le client et chez le fournisseur.",
+              "expected_method": "Utiliser 609 chez le client et 709 chez le fournisseur.",
+              "detailed_correction": "Client : Débit 401 (960) / Crédit 6097 (800), Crédit 44566 (160). Fournisseur : Débit 7097 (800), Débit 44571 (160) / Crédit 411 (960)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue09-p03-c07-t",
+              "title": "Retour de marchandises avec remise initiale",
+              "enonce": "Le client retourne 2 000 € brut de marchandises issues d'une facture qui comportait 10 % de remise (TVA 20 %, sans escompte). Passer l'avoir chez le fournisseur.",
+              "questions": [
+                "Appliquer la même remise de 10 % sur le retour."
+              ],
+              "detailed_correction": "Net commercial retourné = 1 800 € ; TVA = 360 € ; TTC = 2 160 €. Débit 707 (1 800), Débit 44571 (360) / Crédit 411 (2 160)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue09-p03-c08",
+          "code": "Chapitre 8",
+          "title": "Acomptes, emballages et opérations en devises étrangères",
+          "order": 8,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 9 (Arrêté du 4 août 2025) & PCG 2025 (ANC n° 2022-06) — Partie 3, Chapitre 8",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 8 — Avances et acomptes (4091/4191 et TVA sur acomptes biens & services), consignation et non-restitution d'emballages (4096/4196, 6136/7086) et opérations en devises (656/756).",
+            "objectives": [
+              "Enregistrer les avances et acomptes versés/reçus (4091/4191) en intégrant la TVA exigible sur acomptes",
+              "Comptabiliser les consignations, déconsignations (au prix ou prix inférieur : mali 6136 / boni 7086) et non-restitutions d'emballages",
+              "Enregistrer les factures d'achats/ventes en devises et les écarts de change réalisés (656/756)"
+            ],
+            "prerequisites": [
+              "Mécanisme de la partie double et architecture du PCG (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Les écritures courantes constituent la base technique quotidienne de tout comptable et une part importante des dossiers de l'épreuve DCG UE 9.",
+            "plan": [
+              "1. Avances/acomptes et emballages consignés",
+              "2. Opérations courantes en devises étrangères"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "comptes-4091-4191-dcg-ue09",
+              "term": "Avances et acomptes (4091 / 4191)",
+              "simple_definition": "Sommes versées avant exécution complète d'une commande d'exploitation : créance chez le client (4091) et dette chez le fournisseur (4191), soldées lors de la facture finale.",
+              "dcg_definition": "Sommes versées avant exécution complète d'une commande d'exploitation : créance chez le client (4091) et dette chez le fournisseur (4191), soldées lors de la facture finale.",
+              "example": "Acompte de 3 000 € reçu d'un client : Débit 512 / Crédit 4191 (avec régularisation TVA).",
+              "confusion_a_eviter": "Pour une commande d'immobilisation, on utilise 237/238 (et non 4091)."
+            },
+            {
+              "slug": "mali-boni-emballages-dcg-ue09",
+              "term": "Mali / Boni sur emballages (6136 / 7086)",
+              "simple_definition": "Différence entre le prix de consignation et un prix de reprise inférieur d'emballages récupérables : charge soumise à TVA chez le client (6136) et produit chez le fournisseur (7086).",
+              "dcg_definition": "Différence entre le prix de consignation et un prix de reprise inférieur d'emballages récupérables : charge soumise à TVA chez le client (6136) et produit chez le fournisseur (7086).",
+              "example": "Consignation 500 €, reprise 440 € -> Mali/Boni de 60 € TTC (50 € HT + 10 € TVA).",
+              "confusion_a_eviter": "La consignation initiale est hors TVA ; seul le mali/boni (ou la non-restitution) est soumis à TVA."
+            },
+            {
+              "slug": "ecarts-change-656-756-dcg-ue09",
+              "term": "Pertes et gains de change commerciaux (656 / 756)",
+              "simple_definition": "Différences de change définitives constatées lors du règlement de créances clients ou dettes fournisseurs en devises, classées en résultat d'exploitation.",
+              "dcg_definition": "Différences de change définitives constatées lors du règlement de créances clients ou dettes fournisseurs en devises, classées en résultat d'exploitation.",
+              "example": "Créance facturée 10 000 €, encaissée 10 450 € -> Crédit 756 (450 €).",
+              "confusion_a_eviter": "Réserver 666 et 766 aux seules opérations financières (emprunts/trésorerie en devises)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Avances/acomptes et emballages consignés",
+                "level": "Licence DCG → Examen",
+                "explanation": "**Avances et acomptes sur commandes d'exploitation** : enregistrés en **`4091`** (Débit chez le client) et **`4191`** (Crédit chez le fournisseur), puis soldés lors de la facturation définitive. Depuis le 1er janvier 2023, la **TVA est exigible dès l'encaissement de l'acompte aussi bien sur les prestations de services que sur les livraisons de biens** (le fournisseur collecte la TVA sur l'acompte via `44571` / contrepartie `4458`, puis facture le solde de TVA à la livraison).\n\n**Emballages récupérables non identifiables (palettes, caisses)** :\n- **Consignation** (hors TVA car ce n'est pas une vente) : `4096` (Débit client) / `4196` (Crédit fournisseur).\n- **Déconsignation à un prix inférieur** : la différence est un **mali** pour le client (`6136` + TVA `44566`) et un **boni** pour le fournisseur (`7086` + TVA `44571`).\n- **Non-restitution (conservation par le client)** : la consignation se transforme en **vente ferme soumise à TVA** (`6026` chez le client / `7088` chez le fournisseur).",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Avances/acomptes et emballages consignés).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Toujours vérifier les règles de TVA (exigibilité, exclusions du droit à déduction) et les comptes PCG 2025."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Opérations courantes en devises étrangères",
+                "level": "Licence DCG → Examen",
+                "explanation": "Une facture d'achat ou de vente libellée en devise étrangère (ex. USD, GBP, CHF) est convertie en euros au **cours du jour de la facturation**.\n\nLors du **règlement**, la différence entre le montant en euros payé/encaissé et le montant initialement enregistré constitue un **écart de change définitif** :\n- Pour les **créances et dettes commerciales (exploitation)** : **`656`** (Pertes de change sur créances et dettes commerciales) ou **`756`** (Gains de change sur créances et dettes commerciales).\n- Pour les opérations **financières** (emprunts, prêts en devises) : **`666`** (Pertes de change financières) ou **`766`** (Gains de change financiers).",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Opérations courantes en devises étrangères).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Depuis le règlement ANC 2015-05 (et confirmé PCG 2025), les gains et pertes de change sur achats/ventes commerciaux s'enregistrent en résultat d'EXPLOITATION (756 / 656) et non plus en résultat financier (766 / 666) !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Enregistrer les avances et acomptes versés/reçus (4091/4191) en intégrant la TVA exigible sur acomptes",
+              "Comptabiliser les consignations, déconsignations (au prix ou prix inférieur : mali 6136 / boni 7086) et non-restitutions d'emballages",
+              "Enregistrer les factures d'achats/ventes en devises et les écarts de change réalisés (656/756)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais comptabiliser un rabais/remise/ristourne figurant sur une facture de doit : seul le Net commercial s'enregistre.",
+              "Ne pas oublier l'escompte (665/765) qui se comptabilise TOUJOURS, même sur facture de doit."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Enregistrer les avances et acomptes versés/reçus (4091/4191) en intégrant la TVA exigible sur acomptes",
+              "Comptabiliser les consignations, déconsignations (au prix ou prix inférieur : mali 6136 / boni 7086) et non-restitutions d'emballages",
+              "Enregistrer les factures d'achats/ventes en devises et les écarts de change réalisés (656/756)"
+            ],
+            "exam_tips": [
+              "Présenter systématiquement le décompte de facture (Brut -> Net commercial -> Net financier -> TVA -> Net à payer) avant de passer l'écriture au journal."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue09-p03-c08",
+            "title": "Quiz de validation — Acomptes, emballages et opérations en devises étrangères",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue09-p03-c08-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "TVA sur consignation d'emballages",
+                "prompt": "Lors de la consignation d'emballages récupérables au client, la somme consignée est :",
+                "choices": [
+                  "A. Soumise à la TVA à 20 %",
+                  "B. Hors TVA (simple dépôt de garantie)",
+                  "C. Enregistrée en 707",
+                  "D. Déduite du chiffre d'affaires"
+                ],
+                "answer": "B",
+                "explanation_correct": "La consignation n'est pas une vente : elle est hors TVA.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "TVA sur acomptes de biens",
+                "prompt": "Depuis 2023, la TVA est exigible dès l'encaissement d'un acompte sur une livraison de biens (comme sur une prestation de services).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "La mise en conformité européenne a aligné l'exigibilité des acomptes sur biens et sur services.",
+                "distractor_explanations": {
+                  "Faux": "La mise en conformité européenne a aligné l'exigibilité des acomptes sur biens et sur services."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Gain de change commercial",
+                "prompt": "Lors de l'encaissement d'une créance client en devises, un gain de change réalisé s'enregistre au crédit du compte :",
+                "choices": [
+                  "A. 766",
+                  "B. 756 (Gains de change sur créances et dettes commerciales)",
+                  "C. 707",
+                  "D. 778"
+                ],
+                "answer": "B",
+                "explanation_correct": "Les écarts de change commerciaux sont classés en résultat d'exploitation (656 / 756).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Calcul d'un écart de change",
+                "prompt": "Une dette fournisseur enregistrée pour 15 000 € est réglée 15 650 € suite à la hausse de la devise. Calculer la perte de change en 656 (en €).",
+                "formula_config": {
+                  "formula": "15650 - 15000",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 650.0,
+                "explanation_correct": "On paie 650 € de plus que prévu -> Débit 656 (650 €)."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte d'acompte versé au fournisseur",
+                "prompt": "Lorsqu'une entreprise verse un acompte sur une commande de marchandises, elle débite le compte :",
+                "choices": [
+                  "A. 4191",
+                  "B. 4091 (Fournisseurs — Avances et acomptes versés)",
+                  "C. 238",
+                  "D. 401"
+                ],
+                "answer": "B",
+                "explanation_correct": "4091 chez le client (actif) ; 4191 chez le fournisseur (passif).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Boni HT sur emballages",
+                "prompt": "Emballages consignés 1 000 €, repris 880 € (différence 120 € TTC, TVA 20 %). Calculer le boni HT enregistré en 7086 (en €).",
+                "formula_config": {
+                  "formula": "(1000 - 880) / 1.2",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 100.0,
+                "explanation_correct": "120 / 1,20 = 100 € HT (+ 20 € de TVA collectée)."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Non-restitution d'emballages",
+                "prompt": "Si le client décide de conserver définitivement des emballages consignés, l'opération devient une vente soumise à TVA.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Le fournisseur émet une facture de vente (7088 + 44571) et solde 4196.",
+                "distractor_explanations": {
+                  "Faux": "Le fournisseur émet une facture de vente (7088 + 44571) et solde 4196."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte de mali sur emballages",
+                "prompt": "Chez le client, la perte subie lors d'une reprise d'emballages à un prix inférieur à la consignation s'enregistre au débit du compte :",
+                "choices": [
+                  "A. 6136 (Malis sur emballages)",
+                  "B. 7086",
+                  "C. 607",
+                  "D. 4096"
+                ],
+                "answer": "A",
+                "explanation_correct": "6136 chez le client ; 7086 chez le fournisseur.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Compte 4096",
+                "prompt": "Le compte 4096 (Fournisseurs — Créances pour emballages et matériel à rendre) est un compte de créance figurant à l'actif du client.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Le fournisseur doit rembourser la consignation au retour des emballages.",
+                "distractor_explanations": {
+                  "Faux": "Le fournisseur doit rembourser la consignation au retour des emballages."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c08-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Comptes spécifiques",
+                "prompt": "Associer chaque opération à son compte PCG.",
+                "table_config": {
+                  "title": "Acomptes, emballages et devises",
+                  "columns": [
+                    "Opération",
+                    "Compte PCG"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Acompte reçu d'un client",
+                      "editable": true,
+                      "expected": "4191"
+                    },
+                    {
+                      "label": "Perte de change sur achat commercial",
+                      "editable": true,
+                      "expected": "656"
+                    },
+                    {
+                      "label": "Consignation d'emballages chez le fournisseur",
+                      "editable": true,
+                      "expected": "4196"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "4191",
+                  "row_1": "656",
+                  "row_2": "4196"
+                },
+                "explanation_correct": "La bonne maîtrise des comptes à 9 en 3e position évite toute confusion de sens."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue09-p03-c08-g",
+              "title": "Déconsignation avec mali/boni",
+              "enonce": "10 palettes consignées 50 € pièce (500 €) sont reprises par le fournisseur 44 € pièce (440 €), TVA 20 % sur le boni. Passer l'écriture chez le fournisseur.",
+              "expected_method": "Solder 4196 pour 500 €, créditer 411 pour 440 € et ventiler 60 € TTC en 7086 (50 € HT) et 44571 (10 €).",
+              "detailed_correction": "Débit 4196 (500) / Crédit 411 (440), Crédit 7086 (50), Crédit 44571 (10)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue09-p03-c08-e",
+              "title": "Règlement d'une vente en devises",
+              "enonce": "Vente export facturée 20 000 USD le 01/04 au cours 1 € = 1,10 USD (soit 18 181,82 €). Encaissement le 30/04 au cours 1 € = 1,05 USD (soit 19 047,62 €). Passer l'écriture d'encaissement.",
+              "expected_method": "Comparer encaissement (19 047,62 €) et créance initiale (18 181,82 €) -> gain de change en 756.",
+              "detailed_correction": "Débit 512 (19 047,62) / Crédit 411 (18 181,82), Crédit 756 Gains de change commerciaux (865,80)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue09-p03-c08-t",
+              "title": "Acompte sur marchandises",
+              "enonce": "Un client verse 2 400 € d'acompte sur une commande de marchandises de 10 000 € HT (TVA 20 %). Quel compte est crédité chez le fournisseur lors de l'encaissement ?",
+              "questions": [
+                "Utiliser 4191 (et collecter la TVA sur acompte de 400 €)."
+              ],
+              "detailed_correction": "Débit 512 (2 400) / Crédit 4191 (2 400) ; et TVA exigible : Débit 4458 (400) / Crédit 44571 (400)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue09-p03-c09",
+          "code": "Chapitre 9",
+          "title": "Trésorerie, effets de commerce et rapprochement bancaire",
+          "order": 9,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 9 (Arrêté du 4 août 2025) & PCG 2025 (ANC n° 2022-06) — Partie 3, Chapitre 9",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 9 — Moyens de règlement, effets de commerce (création 413/403, encaissement 5113, escompte 5114/6616/6275, impayés) et état de rapprochement bancaire (ERB).",
+            "objectives": [
+              "Enregistrer la création, la remise à l'encaissement, la remise à l'escompte et les impayés d'effets de commerce",
+              "Établir un état de rapprochement bancaire (ERB) complet et enregistrer les écritures de régularisation"
+            ],
+            "prerequisites": [
+              "Mécanisme de la partie double et architecture du PCG (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Les écritures courantes constituent la base technique quotidienne de tout comptable et une part importante des dossiers de l'épreuve DCG UE 9.",
+            "plan": [
+              "1. Les effets de commerce (LCR / Billet à ordre)",
+              "2. L'état de rapprochement bancaire (ERB)"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "escompte-effet-5114-dcg-ue09",
+              "term": "Escompte d'effet de commerce (5114)",
+              "simple_definition": "Opération par laquelle une entreprise cède un effet de commerce à sa banque avant l'échéance afin d'en recevoir immédiatement le montant diminué des agios (6616 + 6275).",
+              "dcg_definition": "Opération par laquelle une entreprise cède un effet de commerce à sa banque avant l'échéance afin d'en recevoir immédiatement le montant diminué des agios (6616 + 6275).",
+              "example": "Traite de 10 000 € escomptée : 512 (9 876 €), 6616 (100 €), 6275 (20 €), 44566 (4 €) / 5114 (10 000 €).",
+              "confusion_a_eviter": "Les intérêts d'escompte (6616) sont exonérés de TVA ; seules les commissions bancaires (6275) supportent la TVA à 20 %."
+            },
+            {
+              "slug": "rapprochement-bancaire-dcg-ue09",
+              "term": "État de rapprochement bancaire (ERB)",
+              "simple_definition": "Contrôle périodique comparant le compte 512 de l'entreprise et le relevé bancaire afin d'expliquer les écarts et de comptabiliser les opérations omises.",
+              "dcg_definition": "Contrôle périodique comparant le compte 512 de l'entreprise et le relevé bancaire afin d'expliquer les écarts et de comptabiliser les opérations omises.",
+              "example": "Rapprochement mensuel aboutissant à deux soldes égaux et de sens opposés.",
+              "confusion_a_eviter": "Ne pas passer d'écriture pour les chèques en circulation déjà enregistrés dans le 512."
+            },
+            {
+              "slug": "comptes-413-403-dcg-ue09",
+              "term": "Effets à recevoir (413) / à payer (403)",
+              "simple_definition": "Comptes de tiers matérialisant une créance ou une dette mobilisée par une lettre de change (LCR) ou un billet à ordre.",
+              "dcg_definition": "Comptes de tiers matérialisant une créance ou une dette mobilisée par une lettre de change (LCR) ou un billet à ordre.",
+              "example": "Acceptation d'une LCR : Débit 413 / Crédit 411 chez le fournisseur.",
+              "confusion_a_eviter": "La création d'un effet ne solde pas la dette : elle change seulement sa forme juridique."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Les effets de commerce (LCR / Billet à ordre)",
+                "level": "Licence DCG → Examen",
+                "explanation": "Un effet de commerce mobilise une créance à terme :\n1. **Création / Acceptation** : chez le fournisseur `Débit 413 Clients — Effets à recevoir / Crédit 411` ; chez le client `Débit 401 / Crédit 403 Fournisseurs — Effets à payer`.\n2. **Remise à l'encaissement** (à l'échéance) : `Débit 5113 / Crédit 413`, puis à réception de l'avis de crédit : `Débit 512`, `Débit 6275` (frais bancaires) + `44566` / `Crédit 5113`.\n3. **Remise à l'escompte** (avant l'échéance pour obtenir de la trésorerie immédiate) : `Débit 5114 / Crédit 413`, puis avis de crédit : `Débit 512` (net), `Débit 6616` (intérêts d'escompte, hors TVA), `Débit 6275` (commissions HT), `Débit 44566` (TVA sur commissions) / `Crédit 5114`.\n4. **Effet impayé** : annulation de l'effet, reconstitution de la créance client en `411` majorée des frais bancaires refacturés (compte `708` ou `758` / suppression du `791` en PCG 2025 !).",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Les effets de commerce (LCR / Billet à ordre)).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Toujours vérifier les règles de TVA (exigibilité, exclusions du droit à déduction) et les comptes PCG 2025."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. L'état de rapprochement bancaire (ERB)",
+                "level": "Licence DCG → Examen",
+                "explanation": "Le solde du compte `512` tenu par l'entreprise diffère presque toujours du solde figurant sur le relevé de la banque à cause des **décalages temporels** (chèques émis non encore encaissés par les fournisseurs) et des **opérations non encore comptabilisées** (frais bancaires, agios, virements reçus directement, prélèvements).\n\n**Méthode de l'ERB** :\n1. Pointer les sommes réciproques (Débit 512 = Crédit relevé ; Crédit 512 = Débit relevé).\n2. Inscrire dans le tableau `Compte 512` les opérations figurant sur le relevé mais absentes du 512.\n3. Inscrire dans le tableau `Relevé bancaire` les opérations figurant dans le 512 mais absentes du relevé.\n4. Vérifier que les **deux soldes rapprochés sont strictement égaux et de sens opposés**.\n5. Passer en comptabilité **uniquement les écritures de la colonne Compte 512**.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (L'état de rapprochement bancaire (ERB)).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Seules les opérations inscrites dans la partie 'Compte 512 chez l'entreprise' de l'ERB font l'objet d'écritures de régularisation au journal !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Enregistrer la création, la remise à l'encaissement, la remise à l'escompte et les impayés d'effets de commerce",
+              "Établir un état de rapprochement bancaire (ERB) complet et enregistrer les écritures de régularisation"
+            ],
+            "common_pitfalls": [
+              "Ne jamais comptabiliser un rabais/remise/ristourne figurant sur une facture de doit : seul le Net commercial s'enregistre.",
+              "Ne pas oublier l'escompte (665/765) qui se comptabilise TOUJOURS, même sur facture de doit."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Enregistrer la création, la remise à l'encaissement, la remise à l'escompte et les impayés d'effets de commerce",
+              "Établir un état de rapprochement bancaire (ERB) complet et enregistrer les écritures de régularisation"
+            ],
+            "exam_tips": [
+              "Présenter systématiquement le décompte de facture (Brut -> Net commercial -> Net financier -> TVA -> Net à payer) avant de passer l'écriture au journal."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue09-p03-c09",
+            "title": "Quiz de validation — Trésorerie, effets de commerce et rapprochement bancaire",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue09-p03-c09-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "TVA sur intérêts d'escompte",
+                "prompt": "Lors d'une remise à l'escompte d'un effet de commerce, les intérêts d'escompte (compte 6616) sont :",
+                "choices": [
+                  "A. Soumis à la TVA à 20 %",
+                  "B. Exonérés de TVA (opérations bancaires de crédit)",
+                  "C. Enregistrés en 765",
+                  "D. Enregistrés en 411"
+                ],
+                "answer": "B",
+                "explanation_correct": "Seules les commissions de service (6275) supportent la TVA à 20 % ; les intérêts (6616) sont exonérés.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Écritures après ERB",
+                "prompt": "Les chèques émis par l'entreprise mais non encore encaissés par les fournisseurs doivent faire l'objet d'une nouvelle écriture au journal après l'ERB.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Ils sont déjà enregistrés dans le compte 512 ; il suffit d'attendre leur passage en banque.",
+                "distractor_explanations": {
+                  "Vrai": "Ils sont déjà enregistrés dans le compte 512 ; il suffit d'attendre leur passage en banque."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Net porté en banque après escompte",
+                "prompt": "Effet de 15 000 € escompté : intérêts = 180 €, commission bancaire = 30 € HT (TVA 20 %). Calculer le montant net crédité en banque 512 (en €).",
+                "formula_config": {
+                  "formula": "15000 - 180 - 30 * 1.2",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 14784.0,
+                "explanation_correct": "15 000 - 180 - 36 = 14 784 €."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Solde rapproché ERB",
+                "prompt": "Solde 512 débiteur = 8 500 €. Sur le relevé figurent un virement client de 1 200 € et des frais bancaires TTC de 48 € non encore comptabilisés. Calculer le solde 512 rapproché (en €).",
+                "formula_config": {
+                  "formula": "8500 + 1200 - 48",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 9652.0,
+                "explanation_correct": "8 500 + 1 200 - 48 = 9 652 € débiteur."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte d'effet remis à l'encaissement",
+                "prompt": "Lors de la remise d'un effet de commerce à la banque pour encaissement à l'échéance, on débite le compte :",
+                "choices": [
+                  "A. 5114",
+                  "B. 5113 (Effets à l'encaissement)",
+                  "C. 403",
+                  "D. 6616"
+                ],
+                "answer": "B",
+                "explanation_correct": "5113 pour l'encaissement ; 5114 pour l'escompte.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Sens des soldes rapprochés",
+                "prompt": "Dans un état de rapprochement bancaire juste, le solde final du compte 512 et le solde final du relevé bancaire sont égaux et de sens opposés.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Un solde débiteur dans le 512 correspond à un solde créditeur sur le relevé de la banque.",
+                "distractor_explanations": {
+                  "Faux": "Un solde débiteur dans le 512 correspond à un solde créditeur sur le relevé de la banque."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Acceptation d'une traite par le client",
+                "prompt": "Lorsque le client accepte une lettre de change de son fournisseur, il passe l'écriture :",
+                "choices": [
+                  "A. Débit 403 / Crédit 401",
+                  "B. Débit 401 / Crédit 403",
+                  "C. Débit 413 / Crédit 411",
+                  "D. Débit 512 / Crédit 403"
+                ],
+                "answer": "B",
+                "explanation_correct": "La dette fournisseur ordinaire (401) est transférée en effet à payer (403).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Effet impayé",
+                "prompt": "Si un effet remis à l'encaissement revient impayé, la créance sur le client :",
+                "choices": [
+                  "A. Est définitivement annulée",
+                  "B. Est reconstituée au débit du 411 (avec refacturation éventuelle des frais)",
+                  "C. Passe en immobilisation",
+                  "D. Est portée en capital social"
+                ],
+                "answer": "B",
+                "explanation_correct": "L'impayé ne fait pas disparaître la créance juridique sur le client.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Endossement",
+                "prompt": "Endosser un effet de commerce consiste pour le bénéficiaire à le transmettre à l'un de ses propres fournisseurs en règlement d'une dette.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Écriture : Débit 401 / Crédit 413.",
+                "distractor_explanations": {
+                  "Faux": "Écriture : Débit 401 / Crédit 413."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c09-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Comptes d'effets de commerce",
+                "prompt": "Associer chaque compte à son libellé.",
+                "table_config": {
+                  "title": "Codification des effets",
+                  "columns": [
+                    "Compte",
+                    "Libellé"
+                  ],
+                  "rows": [
+                    {
+                      "label": "413",
+                      "editable": true,
+                      "expected": "Clients — Effets à recevoir"
+                    },
+                    {
+                      "label": "5114",
+                      "editable": true,
+                      "expected": "Effets à l'escompte"
+                    },
+                    {
+                      "label": "6616",
+                      "editable": true,
+                      "expected": "Intérêts bancaires et sur opérations de financement"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "Clients — Effets à recevoir",
+                  "row_1": "Effets à l'escompte",
+                  "row_2": "Intérêts bancaires et sur opérations de financement"
+                },
+                "explanation_correct": "La distinction 413 / 5113 / 5114 est un grand classique du DCG UE 9."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue09-p03-c09-g",
+              "title": "Avis de crédit d'escompte",
+              "enonce": "Une traite de 12 000 € remise à l'escompte (en 5114) génère 120 € d'intérêts d'escompte et 25 € HT de commission (TVA 20 %). Passer l'écriture de réception de l'avis de crédit.",
+              "expected_method": "Intérêts en 6616 (hors TVA), commission en 6275 + TVA 44566 (5 €), net en 512.",
+              "detailed_correction": "Débit 512 (11 850), Débit 6616 (120), Débit 6275 (25), Débit 44566 (5) / Crédit 5114 (12 000)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue09-p03-c09-e",
+              "title": "État de rapprochement bancaire",
+              "enonce": "Au 31/05 : Solde 512 = 14 200 € (débiteur) ; Solde relevé bancaire = 16 050 € (créditeur). Écarts : chèque fournisseur non débité = 2 100 €, frais bancaires sur relevé = 50 € HT (TVA 10 €), virement client non enregistré = 300 €, prélèvement EDF non enregistré = 490 €. Vérifier le solde rapproché.",
+              "expected_method": "Ajuster 512 (+300 - 60 - 490) et Relevé (-2 100).",
+              "detailed_correction": "512 rapproché = 14 200 + 300 - 60 - 490 = 13 950 € (débiteur). Relevé rapproché = 16 050 - 2 100 = 13 950 € (créditeur). Égalité vérifiée !"
+            },
+            "transversal_case": {
+              "slug": "prac-ue09-p03-c09-t",
+              "title": "Écritures après ERB",
+              "enonce": "À partir de l'exercice précédent, quelles opérations doivent être enregistrées au journal de l'entreprise ?",
+              "questions": [
+                "Comptabiliser uniquement les ajustements du compte 512."
+              ],
+              "detailed_correction": "Virement client (+300 : D 512 / C 411), frais bancaires (D 627 50, D 44566 10 / C 512 60), prélèvement EDF (D 6061 ou 401 490 / C 512 490). Rien pour le chèque de 2 100 € déjà comptabilisé."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue09-p03-c10",
+          "code": "Chapitre 10",
+          "title": "Les frais de personnel et la comptabilisation de la paie",
+          "order": 10,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 9 (Arrêté du 4 août 2025) & PCG 2025 (ANC n° 2022-06) — Partie 3, Chapitre 10",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 10 — Composantes du bulletin de paie, salaires bruts (641), cotisations salariales et patronales (645, 431, 437), PAS (4421), acomptes/oppositions (425/427) et net à payer (421).",
+            "objectives": [
+              "Passer l'écriture complète de comptabilisation des salaires bruts, retenues salariales, PAS et net à payer",
+              "Enregistrer les cotisations sociales patronales (645) et les règlements aux salariés et organismes sociaux",
+              "Traiter les acomptes (425), oppositions sur salaires (427) et avantages en nature"
+            ],
+            "prerequisites": [
+              "Mécanisme de la partie double et architecture du PCG (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Les écritures courantes constituent la base technique quotidienne de tout comptable et une part importante des dossiers de l'épreuve DCG UE 9.",
+            "plan": [
+              "1. Écritures de paie et de charges patronales"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "compte-421-net-a-payer-dcg-ue09",
+              "term": "Personnel — Rémunérations dues (421)",
+              "simple_definition": "Compte de dette sociale enregistrant le salaire net à payer aux salariés après déduction des cotisations salariales, du PAS, des acomptes et des oppositions.",
+              "dcg_definition": "Compte de dette sociale enregistrant le salaire net à payer aux salariés après déduction des cotisations salariales, du PAS, des acomptes et des oppositions.",
+              "example": "Brut 30 000 € - Cotis. sal. 6 600 € - PAS 1 400 € - Acompte 1 000 € = 21 000 € au crédit du 421.",
+              "confusion_a_eviter": "Ne pas confondre avec le compte 641 qui enregistre le salaire BRUT."
+            },
+            {
+              "slug": "compte-4421-pas-dcg-ue09",
+              "term": "Prélèvement à la source (4421)",
+              "simple_definition": "Impôt sur le revenu du salarié retenu à la source par l'employeur sur le bulletin de paie et reversé à l'État via la DSN.",
+              "dcg_definition": "Impôt sur le revenu du salarié retenu à la source par l'employeur sur le bulletin de paie et reversé à l'État via la DSN.",
+              "example": "Crédit 4421 lors de l'OD de paie ; Débit 4421 / Crédit 512 lors du prélèvement DGFiP.",
+              "confusion_a_eviter": "Neutre sur le compte de résultat de l'employeur."
+            },
+            {
+              "slug": "charges-patronales-645-dcg-ue09",
+              "term": "Charges sociales patronales (645)",
+              "simple_definition": "Cotisations sociales à la charge de l'employeur (URSSAF, retraite complémentaire, prévoyance) qui s'ajoutent au salaire brut pour former le coût total du travail.",
+              "dcg_definition": "Cotisations sociales à la charge de l'employeur (URSSAF, retraite complémentaire, prévoyance) qui s'ajoutent au salaire brut pour former le coût total du travail.",
+              "example": "Débit 645 / Crédit 431 et 437.",
+              "confusion_a_eviter": "Les cotisations salariales ne s'enregistrent JAMAIS en 645 (elles sont déjà incluses dans le brut en 641)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Écritures de paie et de charges patronales",
+                "level": "Licence DCG → Examen",
+                "explanation": "La comptabilisation mensuelle de la paie (issue du livre de paie / DSN) s'effectue en **deux écritures principales** (hors règlements) :\n1. **Salaires bruts et retenues salariales** :\n   - **Débit `641`** (Rémunérations du personnel : salaires, primes, heures supplémentaires) pour le **Salaire brut total**.\n   - **Crédit `431`** (Sécurité sociale / URSSAF — part salariale).\n   - **Crédit `437`** (Autres organismes sociaux : retraite Agirc-Arrco, prévoyance, mutuelle — part salariale).\n   - **Crédit `4421`** (Prélèvement à la source — impôt sur le revenu collecté pour la DGFiP).\n   - **Crédit `425`** (Avances et acomptes versés en cours de mois) et **`427`** (Oppositions/saisies sur salaires).\n   - **Crédit `421`** (Personnel — Rémunérations dues) pour le **Net à payer**.\n2. **Cotisations patronales** :\n   - **Débit `645`** (Charges de Sécurité sociale et de prévoyance : `6451` URSSAF, `6453` retraite, `6454` France Travail, etc.).\n   - **Crédit `431`** et **`437`** (part patronale).\n\nEn fin de mois (ou le 5/15 du mois suivant pour la DSN), le paiement solde `421`, `431`, `437` et `4421` par le crédit du `512`.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Écritures de paie et de charges patronales).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Le prélèvement à la source (PAS, compte 4421) n'est PAS une charge de l'entreprise : c'est une retenue sur le salaire net du salarié reversée à la DGFiP !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Passer l'écriture complète de comptabilisation des salaires bruts, retenues salariales, PAS et net à payer",
+              "Enregistrer les cotisations sociales patronales (645) et les règlements aux salariés et organismes sociaux",
+              "Traiter les acomptes (425), oppositions sur salaires (427) et avantages en nature"
+            ],
+            "common_pitfalls": [
+              "Ne jamais comptabiliser un rabais/remise/ristourne figurant sur une facture de doit : seul le Net commercial s'enregistre.",
+              "Ne pas oublier l'escompte (665/765) qui se comptabilise TOUJOURS, même sur facture de doit."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Passer l'écriture complète de comptabilisation des salaires bruts, retenues salariales, PAS et net à payer",
+              "Enregistrer les cotisations sociales patronales (645) et les règlements aux salariés et organismes sociaux",
+              "Traiter les acomptes (425), oppositions sur salaires (427) et avantages en nature"
+            ],
+            "exam_tips": [
+              "Présenter systématiquement le décompte de facture (Brut -> Net commercial -> Net financier -> TVA -> Net à payer) avant de passer l'écriture au journal."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue09-p03-c10",
+            "title": "Quiz de validation — Les frais de personnel et la comptabilisation de la paie",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue09-p03-c10-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Montant inscrit en 641",
+                "prompt": "Lors de la comptabilisation de la paie, quel montant est inscrit au débit du compte 641 ?",
+                "choices": [
+                  "A. Le salaire net à payer",
+                  "B. Le salaire brut total",
+                  "C. Les seules cotisations patronales",
+                  "D. Le prélèvement à la source"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le compte 641 enregistre toujours la rémunération brute (incluant les cotisations salariales).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Nature du PAS (4421)",
+                "prompt": "Le prélèvement à la source (compte 4421) constitue une charge fiscale déductible pour l'employeur.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Il est prélevé sur le salaire du salarié (aucune charge supplémentaire pour l'entreprise).",
+                "distractor_explanations": {
+                  "Vrai": "Il est prélevé sur le salaire du salarié (aucune charge supplémentaire pour l'entreprise)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Calcul du net à payer",
+                "prompt": "Salaire brut = 25 000 €, cotisations salariales = 5 500 €, PAS = 1 200 €, acompte = 800 €. Calculer le net à payer (crédit 421, en €).",
+                "formula_config": {
+                  "formula": "25000 - 5500 - 1200 - 800",
+                  "variables": {},
+                  "tolerance": 0.5,
+                  "unit": "€"
+                },
+                "answer": 17500.0,
+                "explanation_correct": "25 000 - 5 500 - 1 200 - 800 = 17 500 €."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Coût total employeur",
+                "prompt": "Salaire brut = 25 000 €, cotisations salariales = 5 500 €, cotisations patronales = 9 800 €. Calculer la charge totale de personnel au compte de résultat (641 + 645, en €).",
+                "formula_config": {
+                  "formula": "25000 + 9800",
+                  "variables": {},
+                  "tolerance": 0.5,
+                  "unit": "€"
+                },
+                "answer": 34800.0,
+                "explanation_correct": "Coût employeur = 641 (25 000) + 645 (9 800) = 34 800 € (les cotisations salariales sont déjà dans le brut)."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte d'acompte au personnel",
+                "prompt": "Un acompte versé à un salarié le 15 du mois est enregistré au débit du compte :",
+                "choices": [
+                  "A. 421",
+                  "B. 425 (Personnel — Avances et acomptes)",
+                  "C. 427",
+                  "D. 641"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le compte 425 est débité lors du versement et soldé au crédit lors de l'OD de paie.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte d'opposition sur salaire",
+                "prompt": "Une saisie-arrêt (opposition) retenue sur le bulletin de paie d'un salarié au profit d'un tiers créancier est créditée au compte :",
+                "choices": [
+                  "A. 425",
+                  "B. 427 (Personnel — Oppositions)",
+                  "C. 431",
+                  "D. 4421"
+                ],
+                "answer": "B",
+                "explanation_correct": "427 enregistre la somme retenue en attente de reversement au créancier saisissant.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Cotisations salariales en 645",
+                "prompt": "Les cotisations salariales URSSAF sont enregistrées au débit du compte 645.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Seules les cotisations PATRONALES sont enregistrées au débit du compte 645.",
+                "distractor_explanations": {
+                  "Vrai": "Seules les cotisations PATRONALES sont enregistrées au débit du compte 645."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte URSSAF",
+                "prompt": "Les dettes envers la Sécurité sociale (URSSAF) sont enregistrées au crédit du compte :",
+                "choices": [
+                  "A. 431",
+                  "B. 437",
+                  "C. 4421",
+                  "D. 401"
+                ],
+                "answer": "A",
+                "explanation_correct": "431 Sécurité sociale (URSSAF) ; 437 Autres organismes sociaux (retraite, mutuelle, prévoyance).",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Remboursement de charges de personnel PCG 2025",
+                "prompt": "Dans le PCG 2025 (suppression des 79), les remboursements d'indemnités journalières (IJSS subrogées) s'enregistrent au crédit du compte 649 (et non plus en 791).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Le PCG 2025 a créé le compte 649 pour les remboursements de charges de personnel.",
+                "distractor_explanations": {
+                  "Faux": "Le PCG 2025 a créé le compte 649 pour les remboursements de charges de personnel."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c10-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Comptes de paie",
+                "prompt": "Associer chaque élément de paie à son compte PCG.",
+                "table_config": {
+                  "title": "Comptabilisation de la paie",
+                  "columns": [
+                    "Élément",
+                    "Compte PCG"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Salaire brut",
+                      "editable": true,
+                      "expected": "641"
+                    },
+                    {
+                      "label": "Prélèvement à la source (IR)",
+                      "editable": true,
+                      "expected": "4421"
+                    },
+                    {
+                      "label": "Salaire net à payer",
+                      "editable": true,
+                      "expected": "421"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "641",
+                  "row_1": "4421",
+                  "row_2": "421"
+                },
+                "explanation_correct": "La rigueur sur les comptes de paie garantit une balance sociale juste."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue09-p03-c10-g",
+              "title": "OD de paie mensuelle complète",
+              "enonce": "Salaires bruts = 40 000 €, cotisations salariales URSSAF = 5 200 €, retraite/prévoyance salariale = 3 600 €, PAS = 2 200 €, acompte déjà versé = 1 500 €, cotisations patronales URSSAF = 11 000 €, retraite patronale = 4 500 €. Calculer le net à payer (421) et le coût total employeur.",
+              "expected_method": "Net à payer = Brut - Retenues ; Coût employeur = Brut + Charges patronales.",
+              "detailed_correction": "Net à payer (421) = 40 000 - 5 200 - 3 600 - 2 200 - 1 500 = 27 500 €. Coût total employeur = 40 000 + 11 000 + 4 500 = 55 500 €."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue09-p03-c10-e",
+              "title": "Acompte sur salaire en cours de mois",
+              "enonce": "Un salarié reçoit un acompte de 600 € par virement le 15 du mois. Passer l'écriture du 15, puis indiquer comment le 425 est soldé le 30.",
+              "expected_method": "Débiter 425 le 15 ; créditer 425 dans l'OD de paie du 30.",
+              "detailed_correction": "Le 15 : Débit 425 (600) / Crédit 512 (600). Le 30 : le compte 425 est crédité de 600 € dans l'OD de paie, réduisant d'autant le net à payer (421)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue09-p03-c10-t",
+              "title": "Paiement des organismes sociaux et PAS",
+              "enonce": "Passer l'écriture de règlement au 15 du mois suivant des dettes URSSAF (16 200 €), retraite (8 100 €) et PAS (2 200 €).",
+              "questions": [
+                "Débiter 431, 437 et 4421 par le crédit du 512."
+              ],
+              "detailed_correction": "Débit 431 (16 200), Débit 437 (8 100), Débit 4421 (2 200) / Crédit 512 (26 500)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue09-p03-c11",
+          "code": "Chapitre 11",
+          "title": "Acquisition et production d'immobilisations",
+          "order": 11,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 9 (Arrêté du 4 août 2025) & PCG 2025 (ANC n° 2022-06) — Partie 3, Chapitre 11",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 11 — Critères d'activation d'une immobilisation, seuil de 500 € HT, coût d'acquisition (frais inclus/exclus, option droits de mutation), immobilisations produites (72), avances (237/238) et composants.",
+            "objectives": [
+              "Distinguer immobilisation (classe 2) et charge (classe 6) selon la définition d'un actif et le seuil de tolérance de 500 € HT",
+              "Calculer le coût d'entrée d'une immobilisation acquise (prix net d'escompte + coûts directement attribuables) ou produite par l'entreprise (72)",
+              "Enregistrer l'acquisition d'immobilisations incorporelles (20), corporelles (21), financières (26/27), avances (238) et composants"
+            ],
+            "prerequisites": [
+              "Mécanisme de la partie double et architecture du PCG (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Les écritures courantes constituent la base technique quotidienne de tout comptable et une part importante des dossiers de l'épreuve DCG UE 9.",
+            "plan": [
+              "1. Définition d'une immobilisation et coût d'acquisition",
+              "2. Avances (237/238), production immobilisée (72) et composants"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "cout-entree-immobilisation-dcg-ue09",
+              "term": "Coût d'entrée d'une immobilisation",
+              "simple_definition": "Prix d'achat HT net de RRR et d'escompte, augmenté des coûts directement attribuables à la mise en service (transport, montage, installation) et sur option des frais d'acquisition.",
+              "dcg_definition": "Prix d'achat HT net de RRR et d'escompte, augmenté des coûts directement attribuables à la mise en service (transport, montage, installation) et sur option des frais d'acquisition.",
+              "example": "Machine 50 000 € - Escompte 1 000 € + Installation 3 000 € = 52 000 € au débit du 2154.",
+              "confusion_a_eviter": "Les frais de formation des opérateurs ne sont jamais incorporables au coût d'entrée (charge 6333/618)."
+            },
+            {
+              "slug": "production-immobilisee-dcg-ue09",
+              "term": "Production immobilisée (72)",
+              "simple_definition": "Compte de produit crédité en contrepartie de la classe 2 lorsqu'une entreprise fabrique elle-même une immobilisation, afin de neutraliser les charges engagées.",
+              "dcg_definition": "Compte de produit crédité en contrepartie de la classe 2 lorsqu'une entreprise fabrique elle-même une immobilisation, afin de neutraliser les charges engagées.",
+              "example": "Débit 2154 / Crédit 722 pour le coût de production d'une machine construite en interne.",
+              "confusion_a_eviter": "Ne génère aucune marge commerciale (évaluation au coût de production uniquement)."
+            },
+            {
+              "slug": "compte-404-dcg-ue09",
+              "term": "Fournisseurs d'immobilisations (404)",
+              "simple_definition": "Compte de dette spécifique utilisé pour enregistrer les achats d'immobilisations à crédit, distinct du compte 401 réservé aux achats d'exploitation.",
+              "dcg_definition": "Compte de dette spécifique utilisé pour enregistrer les achats d'immobilisations à crédit, distinct du compte 401 réservé aux achats d'exploitation.",
+              "example": "Débit 2183, Débit 44562 / Crédit 404.",
+              "confusion_a_eviter": "Utiliser 404 permet de distinguer dettes d'investissement et dettes d'exploitation au bilan fonctionnel."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Définition d'une immobilisation et coût d'acquisition",
+                "level": "Licence DCG → Examen",
+                "explanation": "Une **immobilisation** est un actif identifiable, contrôlé par l'entité, porteur d'avantages économiques futurs et destiné à servir **durablement** (> 1 an). Par tolérance fiscale et comptable, les petits matériels de valeur unitaire **≤ 500 € HT** peuvent être enregistrés directement en charges (`6063`).\n\n**Coût d'acquisition d'une immobilisation (PCG art. 213-8)** :\n- Prix d'achat HT **net de RRR et net d'escompte de règlement** (attention : contrairement aux achats courants, l'escompte sur immobilisation vient en **diminution du coût d'entrée** et non en `765` !).\n- **+ Coûts directement attribuables** à la mise en état d'utilisation : transport, installation, montage, mise en service, droits de douane, TVA non récupérable.\n- **Sur option globale** (dans les comptes individuels) : droits de mutation, honoraires de notaire, commissions et frais d'actes peuvent être **soit incorporés au coût d'entrée, soit passés en charges** (`6226`, `6354`).\n- **Exclus** : frais de formation du personnel, frais administratifs généraux, frais d'inauguration.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Définition d'une immobilisation et coût d'acquisition).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Piège majeur du DCG : un escompte obtenu lors de l'achat d'une immobilisation se déduit du coût d'entrée en classe 2 (pas de compte 765) !"
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Avances (237/238), production immobilisée (72) et composants",
+                "level": "Licence DCG → Examen",
+                "explanation": "- **Avances et acomptes sur immobilisations** : `237` (incorporelles) ou `238` (corporelles) au Débit, soldés lors de la facture définitive (`404` Fournisseurs d'immobilisations).\n- **Immobilisation produite par l'entreprise pour elle-même** : évaluée au **coût de production** (matières + MOD + charges indirectes de production) et enregistrée par `Débit 21x / Crédit 722 Production immobilisée` (neutralise les charges déjà enregistrées en classe 6).\n- **Approche par composants** : si un bien comporte des éléments à durée d'utilisation différente devant être remplacés (ex. toiture d'un immeuble, moteur d'une machine), on enregistre séparément la **structure** (`2131.1`) et les **composants** (`2131.2`) pour les amortir sur leurs durées respectives.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Avances (237/238), production immobilisée (72) et composants).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Toujours vérifier les règles de TVA (exigibilité, exclusions du droit à déduction) et les comptes PCG 2025."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Distinguer immobilisation (classe 2) et charge (classe 6) selon la définition d'un actif et le seuil de tolérance de 500 € HT",
+              "Calculer le coût d'entrée d'une immobilisation acquise (prix net d'escompte + coûts directement attribuables) ou produite par l'entreprise (72)",
+              "Enregistrer l'acquisition d'immobilisations incorporelles (20), corporelles (21), financières (26/27), avances (238) et composants"
+            ],
+            "common_pitfalls": [
+              "Ne jamais comptabiliser un rabais/remise/ristourne figurant sur une facture de doit : seul le Net commercial s'enregistre.",
+              "Ne pas oublier l'escompte (665/765) qui se comptabilise TOUJOURS, même sur facture de doit."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Distinguer immobilisation (classe 2) et charge (classe 6) selon la définition d'un actif et le seuil de tolérance de 500 € HT",
+              "Calculer le coût d'entrée d'une immobilisation acquise (prix net d'escompte + coûts directement attribuables) ou produite par l'entreprise (72)",
+              "Enregistrer l'acquisition d'immobilisations incorporelles (20), corporelles (21), financières (26/27), avances (238) et composants"
+            ],
+            "exam_tips": [
+              "Présenter systématiquement le décompte de facture (Brut -> Net commercial -> Net financier -> TVA -> Net à payer) avant de passer l'écriture au journal."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue09-p03-c11",
+            "title": "Quiz de validation — Acquisition et production d'immobilisations",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue09-p03-c11-01",
+                "order": 1,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Escompte sur immobilisation",
+                "prompt": "Un escompte de règlement obtenu sur l'achat d'une machine industrielle s'enregistre :",
+                "choices": [
+                  "A. Au crédit du compte 765",
+                  "B. En diminution du coût d'acquisition de la machine (compte 2154)",
+                  "C. Au débit du compte 665",
+                  "D. En charges exceptionnelles"
+                ],
+                "answer": "B",
+                "explanation_correct": "Contrairement aux achats courants, l'escompte sur immobilisation réduit directement le coût d'entrée en classe 2.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Frais de formation",
+                "prompt": "Les frais de formation du personnel à l'utilisation d'une nouvelle machine s'incorporent au coût d'entrée de cette machine.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Les frais de formation sont toujours exclus du coût d'entrée et enregistrés en charges.",
+                "distractor_explanations": {
+                  "Vrai": "Les frais de formation sont toujours exclus du coût d'entrée et enregistrés en charges."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Calcul du coût d'entrée",
+                "prompt": "Machine : Prix HT 30 000 €, escompte 2 %, transport et installation 1 600 € HT, formation opérateurs 900 € HT. Calculer le coût d'entrée en 2154 (en €).",
+                "formula_config": {
+                  "formula": "30000 * 0.98 + 1600",
+                  "variables": {},
+                  "tolerance": 0.5,
+                  "unit": "€"
+                },
+                "answer": 31000.0,
+                "explanation_correct": "30 000 × 0,98 + 1 600 = 29 400 + 1 600 = 31 000 € (formation exclue)."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Seuil de tolérance petit matériel",
+                "prompt": "En dessous de quel seuil unitaire un petit matériel (ex. imprimante, outillage) peut-il être passé directement en charges ?",
+                "choices": [
+                  "A. 100 € HT",
+                  "B. 500 € HT",
+                  "C. 1 500 € HT",
+                  "D. 5 000 € HT"
+                ],
+                "answer": "B",
+                "explanation_correct": "Tolérance fiscale et comptable de 500 € HT par unité.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte fournisseur d'immobilisations",
+                "prompt": "L'achat à crédit d'une immobilisation corporelle s'enregistre au crédit du compte :",
+                "choices": [
+                  "A. 401",
+                  "B. 404 (Fournisseurs d'immobilisations)",
+                  "C. 164",
+                  "D. 238"
+                ],
+                "answer": "B",
+                "explanation_correct": "404 est dédié aux fournisseurs d'immobilisations.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Avance sur immobilisation",
+                "prompt": "Une avance versée à un fournisseur pour la commande d'une machine est débitée au compte 238 (et non 4091).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "237 pour incorporelles, 238 pour corporelles.",
+                "distractor_explanations": {
+                  "Faux": "237 pour incorporelles, 238 pour corporelles."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Production immobilisée",
+                "prompt": "Lorsqu'une entreprise construit elle-même un hangar pour son propre usage, quel compte est crédité en contrepartie du 213 ?",
+                "choices": [
+                  "A. 701",
+                  "B. 722 (Production immobilisée — Immobilisations corporelles)",
+                  "C. 757",
+                  "D. 101"
+                ],
+                "answer": "B",
+                "explanation_correct": "722 neutralise les charges de construction engagées en classe 6.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Droits de mutation et honoraires de notaire",
+                "prompt": "Dans les comptes individuels français, les droits de mutation et honoraires de notaire sur l'achat d'un immeuble :",
+                "choices": [
+                  "A. Sont obligatoirement des charges",
+                  "B. Peuvent sur option globale être soit incorporés au coût d'entrée, soit passés en charges",
+                  "C. Sont toujours amortis sur 2 ans",
+                  "D. Sont portés en 101"
+                ],
+                "answer": "B",
+                "explanation_correct": "Option comptable globale et permanente prévue par le PCG.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Titres de participation vs VMP",
+                "prompt": "Des titres acquis durablement pour exercer une influence sur la société émettrice sont enregistrés en 261 (immobilisations financières) et non en 50 (VMP).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "La détention durable et l'intention de contrôle/influence caractérisent le compte 261.",
+                "distractor_explanations": {
+                  "Faux": "La détention durable et l'intention de contrôle/influence caractérisent le compte 261."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c11-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Comptes d'immobilisations",
+                "prompt": "Associer chaque bien à son compte d'immobilisation.",
+                "table_config": {
+                  "title": "Codification classe 2",
+                  "columns": [
+                    "Bien",
+                    "Compte PCG"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Logiciel acquis",
+                      "editable": true,
+                      "expected": "205"
+                    },
+                    {
+                      "label": "Matériel informatique",
+                      "editable": true,
+                      "expected": "2183"
+                    },
+                    {
+                      "label": "Avance versée sur machine",
+                      "editable": true,
+                      "expected": "238"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "205",
+                  "row_1": "2183",
+                  "row_2": "238"
+                },
+                "explanation_correct": "La précision de la codification classe 2 facilite le suivi des amortissements."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue09-p03-c11-g",
+              "title": "Coût d'entrée d'une machine industrielle",
+              "enonce": "Achat d'une machine : prix catalogue 40 000 € HT, remise 5 %, escompte 2 %, frais de livraison et montage 2 200 € HT, formation des opérateurs 1 500 € HT (TVA 20 %). Calculer le coût d'entrée en 2154.",
+              "expected_method": "Déduire remise et escompte, ajouter montage, exclure formation.",
+              "detailed_correction": "Net comm. = 38 000 € ; Net fin. = 38 000 × 0,98 = 37 240 € ; + Montage 2 200 € = 39 440 € en 2154. La formation (1 500 €) passe en charge (618/6333)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue09-p03-c11-e",
+              "title": "Décomposition d'un immeuble",
+              "enonce": "Un bâtiment industriel acquis 500 000 € HT comprend la structure (420 000 €, durée 30 ans) et la toiture (80 000 €, durée 15 ans). Passer l'écriture d'acquisition (TVA 20 %, crédit 404).",
+              "expected_method": "Subdiviser le compte 2131 entre structure et composant.",
+              "detailed_correction": "Débit 21311 Structure (420 000), Débit 21312 Composant toiture (80 000), Débit 44562 (100 000) / Crédit 404 (600 000)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue09-p03-c11-t",
+              "title": "Production immobilisée d'un logiciel interne",
+              "enonce": "Atelier Nova développe un logiciel de gestion interne : coûts de développement éligibles = 18 000 € (salaires et charges déjà passés en classe 6). Passer l'écriture à la mise en service.",
+              "questions": [
+                "Débiter 205 par le crédit du 721."
+              ],
+              "detailed_correction": "Débit 205 Logiciels (18 000) / Crédit 721 Production immobilisée — Immobilisations incorporelles (18 000)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue09-p03-c12",
+          "code": "Chapitre 12",
+          "title": "Financement : capitaux propres, emprunts, crédit-bail et subventions",
+          "order": 12,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 9 (Arrêté du 4 août 2025) & PCG 2025 (ANC n° 2022-06) — Partie 3, Chapitre 12",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 12 — Apports en capital (101/108), emprunts bancaires (164, 6611), crédit-bail (612), et subventions d'exploitation (741), d'équilibre (742) et d'investissement (131/139/747 en PCG 2025).",
+            "objectives": [
+              "Enregistrer les apports initiaux en capital (101 en société, 108 en entreprise individuelle)",
+              "Comptabiliser la souscription et les échéances d'un emprunt bancaire (164, 6611) ainsi que le crédit-bail (612)",
+              "Enregistrer les subventions d'exploitation (741) et les subventions d'investissement (131, 139 et 747 en PCG 2025)"
+            ],
+            "prerequisites": [
+              "Mécanisme de la partie double et architecture du PCG (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Les écritures courantes constituent la base technique quotidienne de tout comptable et une part importante des dossiers de l'épreuve DCG UE 9.",
+            "plan": [
+              "1. Capitaux propres, emprunts bancaires et crédit-bail",
+              "2. Subventions d'exploitation et subventions d'investissement (PCG 2025)"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "compte-164-emprunt-dcg-ue09",
+              "term": "Emprunts auprès des établissements de crédit (164)",
+              "simple_definition": "Compte de dette financière enregistrant le capital emprunté auprès d'une banque, diminué au fur et à mesure des remboursements en capital.",
+              "dcg_definition": "Compte de dette financière enregistrant le capital emprunté auprès d'une banque, diminué au fur et à mesure des remboursements en capital.",
+              "example": "Échéance de 12 000 € (10 000 € capital + 2 000 € intérêts) : Débit 164 (10 000), Débit 6611 (2 000) / Crédit 512 (12 000).",
+              "confusion_a_eviter": "Ne jamais enregistrer les intérêts dans le compte 164."
+            },
+            {
+              "slug": "subvention-investissement-747-dcg-ue09",
+              "term": "Subvention d'investissement (131 / 139 / 747)",
+              "simple_definition": "Aide publique finançant un actif immobilisé, inscrite en capitaux propres (131) et reprise progressivement en produit (747 en PCG 2025) au rythme de l'amortissement du bien.",
+              "dcg_definition": "Aide publique finançant un actif immobilisé, inscrite en capitaux propres (131) et reprise progressivement en produit (747 en PCG 2025) au rythme de l'amortissement du bien.",
+              "example": "Subvention de 20 000 € sur une machine amortie sur 5 ans -> reprise annuelle de 4 000 € (Débit 139 / Crédit 747).",
+              "confusion_a_eviter": "Le compte 747 remplace l'ancien compte 777 depuis 2025."
+            },
+            {
+              "slug": "redevance-credit-bail-612-dcg-ue09",
+              "term": "Redevances de crédit-bail (612)",
+              "simple_definition": "Loyers périodiques payés au crédit-bailleur pendant la durée du contrat, enregistrés en charges externes (6122 mobilier / 6125 immobilier).",
+              "dcg_definition": "Loyers périodiques payés au crédit-bailleur pendant la durée du contrat, enregistrés en charges externes (6122 mobilier / 6125 immobilier).",
+              "example": "Débit 6122, Débit 44566 / Crédit 401.",
+              "confusion_a_eviter": "Le bien en crédit-bail ne figure pas à l'actif du bilan social tant que l'option d'achat n'est pas levée."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Capitaux propres, emprunts bancaires et crédit-bail",
+                "level": "Licence DCG → Examen",
+                "explanation": "- **Apports en capital** : à la création d'une société, `Débit 512 / Crédit 101 Capital social` (ou compte de l'exploitant `108` en entreprise individuelle).\n- **Emprunt bancaire** : lors du déblocage, `Débit 512 / Crédit 164 Emprunts auprès des établissements de crédit` (les frais d'émission peuvent être passés en `627`). Lors de chaque échéance : `Débit 164` (amortissement du capital), `Débit 6611` (intérêts), `Débit 616` (assurance emprunteur) / `Crédit 512` (annuité totale).\n- **Crédit-bail** : le bien n'entre pas au bilan pendant la location ; les redevances sont enregistrées en charges (`Débit 612`, `Débit 44566` / `Crédit 401` ou `512`). Lors de la levée d'option finale, le bien entre en classe 2 pour le seul prix résiduel de l'option.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Capitaux propres, emprunts bancaires et crédit-bail).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Toujours vérifier les règles de TVA (exigibilité, exclusions du droit à déduction) et les comptes PCG 2025."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Subventions d'exploitation et subventions d'investissement (PCG 2025)",
+                "level": "Licence DCG → Examen",
+                "explanation": "- **Subvention d'exploitation** (compense une insuffisance de produits ou des charges d'exploitation) : `Débit 4417 / Crédit 741` dès l'attribution, puis `Débit 512 / Crédit 4417` à l'encaissement.\n- **Subvention d'investissement** (finance une immobilisation) : enregistrée au crédit du **`131`** (capitaux propres) lors de son attribution (`Débit 4411 / Crédit 131`). Elle peut être étalée au rythme de l'amortissement du bien financé : chaque année à la clôture, on passe **`Débit 139` (Subventions d'investissement inscrites au compte de résultat) / `Crédit 747` (Quote-part des subventions d'investissement virée au résultat de l'exercice — compte PCG 2025 remplaçant le 777 !)**. Lorsque le bien est totalement amorti, on solde `131` par `139`.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Subventions d'exploitation et subventions d'investissement (PCG 2025)).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Ne jamais utiliser le compte 777 pour la reprise de subvention d'investissement : le PCG 2025 (ANC n° 2022-06) impose le compte 747 !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Enregistrer les apports initiaux en capital (101 en société, 108 en entreprise individuelle)",
+              "Comptabiliser la souscription et les échéances d'un emprunt bancaire (164, 6611) ainsi que le crédit-bail (612)",
+              "Enregistrer les subventions d'exploitation (741) et les subventions d'investissement (131, 139 et 747 en PCG 2025)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais comptabiliser un rabais/remise/ristourne figurant sur une facture de doit : seul le Net commercial s'enregistre.",
+              "Ne pas oublier l'escompte (665/765) qui se comptabilise TOUJOURS, même sur facture de doit."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Enregistrer les apports initiaux en capital (101 en société, 108 en entreprise individuelle)",
+              "Comptabiliser la souscription et les échéances d'un emprunt bancaire (164, 6611) ainsi que le crédit-bail (612)",
+              "Enregistrer les subventions d'exploitation (741) et les subventions d'investissement (131, 139 et 747 en PCG 2025)"
+            ],
+            "exam_tips": [
+              "Présenter systématiquement le décompte de facture (Brut -> Net commercial -> Net financier -> TVA -> Net à payer) avant de passer l'écriture au journal."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue09-p03-c12",
+            "title": "Quiz de validation — Financement : capitaux propres, emprunts, crédit-bail et subventions",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue09-p03-c12-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Reprise subvention d'investissement PCG 2025",
+                "prompt": "Dans le PCG 2025, la reprise annuelle d'une subvention d'investissement s'enregistre :",
+                "choices": [
+                  "A. Débit 131 / Crédit 777",
+                  "B. Débit 139 / Crédit 747",
+                  "C. Débit 747 / Crédit 139",
+                  "D. Débit 512 / Crédit 741"
+                ],
+                "answer": "B",
+                "explanation_correct": "Débit 139 / Crédit 747 (le compte 747 remplace l'ancien 777).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Crédit-bail au bilan social",
+                "prompt": "Dans les comptes individuels français (PCG), un matériel pris en crédit-bail est inscrit à l'actif en compte 2154 dès la signature du contrat.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Il reste hors bilan (engagements en annexe) ; seules les redevances passent en 612.",
+                "distractor_explanations": {
+                  "Vrai": "Il reste hors bilan (engagements en annexe) ; seules les redevances passent en 612."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Quote-part annuelle de subvention",
+                "prompt": "Une subvention de 45 000 € finance un matériel amorti en linéaire sur 6 ans (acquis le 01/01). Calculer la reprise annuelle en 747 (en €).",
+                "formula_config": {
+                  "formula": "45000 / 6",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 7500.0,
+                "explanation_correct": "45 000 / 6 = 7 500 € par an."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Remboursement d'emprunt",
+                "prompt": "Lors du paiement d'une échéance d'emprunt, le montant du capital remboursé est enregistré au :",
+                "choices": [
+                  "A. Débit du 6611",
+                  "B. Débit du 164",
+                  "C. Crédit du 164",
+                  "D. Débit du 627"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le remboursement diminue la dette au Débit du 164 ; les intérêts vont au Débit du 6611.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Intérêts 1re échéance",
+                "prompt": "Emprunt de 180 000 € au taux annuel de 4,5 % (amortissement constant sur 6 ans). Calculer le montant total de la 1re annuité (en €).",
+                "formula_config": {
+                  "formula": "180000 / 6 + 180000 * 0.045",
+                  "variables": {},
+                  "tolerance": 0.5,
+                  "unit": "€"
+                },
+                "answer": 38100.0,
+                "explanation_correct": "Capital = 30 000 € ; Intérêts = 8 100 € ; Annuité = 38 100 €."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Compte 108",
+                "prompt": "Dans une entreprise individuelle, les prélèvements et apports personnels de l'exploitant transitent par le compte 108 (Compte de l'exploitant).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "En fin d'exercice, le compte 108 est soldé par le compte 101.",
+                "distractor_explanations": {
+                  "Faux": "En fin d'exercice, le compte 108 est soldé par le compte 101."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Solde de la subvention",
+                "prompt": "Lorsque l'immobilisation financée par une subvention est totalement amortie, comment solde-t-on les comptes 131 et 139 ?",
+                "choices": [
+                  "A. Débit 131 / Crédit 139",
+                  "B. Débit 139 / Crédit 131",
+                  "C. Débit 512 / Crédit 131",
+                  "D. Débit 131 / Crédit 747"
+                ],
+                "answer": "A",
+                "explanation_correct": "Le 131 (créditeur) est soldé au Débit par le Crédit du 139 (débiteur).",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Subvention d'exploitation",
+                "prompt": "Une aide publique destinée à compenser une charge salariale (ex. aide à l'embauche d'un apprenti) s'enregistre au crédit du compte :",
+                "choices": [
+                  "A. 131",
+                  "B. 741 (Subventions d'exploitation)",
+                  "C. 747",
+                  "D. 164"
+                ],
+                "answer": "B",
+                "explanation_correct": "Les aides liées à l'exploitation courante sont créditées en 741.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "TVA sur redevances de crédit-bail",
+                "prompt": "Les redevances de crédit-bail portant sur un matériel industriel ouvrent droit à déduction de la TVA.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "En revanche, pour un véhicule de tourisme en crédit-bail, la TVA sur les loyers n'est pas déductible.",
+                "distractor_explanations": {
+                  "Faux": "En revanche, pour un véhicule de tourisme en crédit-bail, la TVA sur les loyers n'est pas déductible."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c12-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Comptes de financement",
+                "prompt": "Associer chaque flux de financement à son compte PCG.",
+                "table_config": {
+                  "title": "Codification du financement",
+                  "columns": [
+                    "Flux",
+                    "Compte PCG"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Capital d'emprunt bancaire",
+                      "editable": true,
+                      "expected": "164"
+                    },
+                    {
+                      "label": "Redevance de crédit-bail mobilier",
+                      "editable": true,
+                      "expected": "6122"
+                    },
+                    {
+                      "label": "Quote-part de subvention d'investissement (PCG 2025)",
+                      "editable": true,
+                      "expected": "747"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "164",
+                  "row_1": "6122",
+                  "row_2": "747"
+                },
+                "explanation_correct": "Bien distinguer capitaux propres, dettes financières et engagements hors bilan."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue09-p03-c12-g",
+              "title": "Échéance d'emprunt bancaire",
+              "enonce": "Atelier Nova rembourse la 1re annuité d'un emprunt de 100 000 € à 4 % sur 5 ans (amortissements constants). Passer l'écriture d'échéance.",
+              "expected_method": "Capital = 100 000 / 5 = 20 000 € ; Intérêts = 100 000 × 4 % = 4 000 €.",
+              "detailed_correction": "Débit 164 (20 000), Débit 6611 (4 000) / Crédit 512 (24 000)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue09-p03-c12-e",
+              "title": "Subvention d'investissement en PCG 2025",
+              "enonce": "L'entreprise obtient le 01/01/2026 une subvention régionale de 30 000 € finançant une machine de 120 000 € amortie en linéaire sur 5 ans. Passer l'écriture d'attribution puis la reprise au 31/12/2026.",
+              "expected_method": "Attribution : D 4411 / C 131. Reprise : 30 000 / 5 = 6 000 € (D 139 / C 747).",
+              "detailed_correction": "01/01 : Débit 4411 (30 000) / Crédit 131 (30 000). 31/12 : Débit 139 (6 000) / Crédit 747 (6 000)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue09-p03-c12-t",
+              "title": "Levée d'option de crédit-bail",
+              "enonce": "Au terme d'un contrat de crédit-bail de 4 ans sur un matériel d'origine 80 000 €, l'entreprise lève l'option d'achat pour 4 000 € HT (TVA 20 %). Passer l'écriture.",
+              "questions": [
+                "Entrer le bien en 2154 pour le seul prix de levée d'option."
+              ],
+              "detailed_correction": "Débit 2154 (4 000), Débit 44562 (800) / Crédit 512 ou 404 (4 800)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue09-p03-c13",
+          "code": "Chapitre 13",
+          "title": "Autres opérations courantes, VMP et Cas de synthèse Partie 3",
+          "order": 13,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 9 (Arrêté du 4 août 2025) & PCG 2025 (ANC n° 2022-06) — Partie 3, Chapitre 13",
+          "introduction": {
+            "position_dans_ue": "Partie 3 / Chapitre 13 — Services extérieurs (61/62), impôts et taxes (63), autres charges/produits de gestion courante (65/75), valeurs mobilières de placement (50) et cessions (667/767) — Cas de synthèse Partie 3.",
+            "objectives": [
+              "Imputer correctement les services extérieurs (61/62), impôts et taxes (63) et autres charges/produits courants (65/75)",
+              "Enregistrer l'acquisition, les revenus (764) et la cession de valeurs mobilières de placement (50, 667/767)",
+              "Enchaîner toutes les écritures courantes d'un mois d'activité dans un cas de synthèse complet"
+            ],
+            "prerequisites": [
+              "Mécanisme de la partie double et architecture du PCG (Parties 1 et 2)."
+            ],
+            "utilite_pratique_et_examen": "Les écritures courantes constituent la base technique quotidienne de tout comptable et une part importante des dossiers de l'épreuve DCG UE 9.",
+            "plan": [
+              "1. Services extérieurs (61/62), impôts et taxes (63) et VMP (50)",
+              "2. Cas de synthèse Partie 3 — Mois d'octobre d'Atelier Nova SAS"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "vmp-compte-50-dcg-ue09",
+              "term": "Valeurs Mobilières de Placement (50)",
+              "simple_definition": "Titres financiers (actions 503, obligations 506, SICAV 508) acquis dans une optique de placement de trésorerie à court terme.",
+              "dcg_definition": "Titres financiers (actions 503, obligations 506, SICAV 508) acquis dans une optique de placement de trésorerie à court terme.",
+              "example": "Placement d'un excédent temporaire en actions cotées (Débit 503 / Crédit 512).",
+              "confusion_a_eviter": "Ne pas confondre avec les titres immobilisés (261/271) détenus durablement."
+            },
+            {
+              "slug": "cession-vmp-667-767-dcg-ue09",
+              "term": "Cession de VMP (667 / 767)",
+              "simple_definition": "Comptabilisation de la vente de VMP en enregistrant directement la plus-value nette au crédit du 767 ou la moins-value nette au débit du 667.",
+              "dcg_definition": "Comptabilisation de la vente de VMP en enregistrant directement la plus-value nette au crédit du 767 ou la moins-value nette au débit du 667.",
+              "example": "VMP achetées 10 000 € vendues 10 800 € : Débit 512 (10 800) / Crédit 503 (10 000), Crédit 767 (800).",
+              "confusion_a_eviter": "Les commissions bancaires de courtage s'enregistrent séparément en 6271."
+            },
+            {
+              "slug": "impots-taxes-63-vs-695-dcg-ue09",
+              "term": "Impôts et taxes (63) vs IS (695)",
+              "simple_definition": "Les impôts liés à l'exploitation (CFE, taxe foncière, taxes sur salaires) s'enregistrent en classe 63 ; l'impôt sur les sociétés (IS) s'enregistre en 695 (hors EBE).",
+              "dcg_definition": "Les impôts liés à l'exploitation (CFE, taxe foncière, taxes sur salaires) s'enregistrent en classe 63 ; l'impôt sur les sociétés (IS) s'enregistre en 695 (hors EBE).",
+              "example": "Taxe foncière en 63512 ; acompte et liquidation d'IS en 695 / 444.",
+              "confusion_a_eviter": "Ne jamais enregistrer l'IS dans le compte 635."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Services extérieurs (61/62), impôts et taxes (63) et VMP (50)",
+                "level": "Licence DCG → Examen",
+                "explanation": "- **Services extérieurs (`61` et `62`)** : loyers (`613`), entretien et réparations (`615`), assurances (`616`, exonérées de TVA), personnel extérieur/intérim (`621`), honoraires (`6226`), publicité (`623`), transports (`624`), déplacements/missions/réceptions (`625`), frais postaux et télécoms (`626`), services bancaires (`627`).\n- **Impôts, taxes et versements assimilés (`63`)** : taxe d'apprentissage (`6312`), CFP (`6333`), CET — CFE et CVAE (`63511`), taxe foncière (`63512`), taxes sur les véhicules (`63514`). Attention : l'impôt sur les sociétés (IS) ne va PAS en 63 mais en **`695`** !\n- **Valeurs Mobilières de Placement (VMP — compte `50`)** : titres acquis à court terme pour placer un excédent de trésorerie (`503` Actions, `506` Obligations). Frais d'achat enregistrés en `6271` (ou incorporés sur option). Lors de la **cession de VMP** : on enregistre le **résultat net de cession** : **gain** au crédit du **`767`** (Produits nets sur cessions de VMP) ou **perte** au débit du **`667`** (Charges nettes sur cessions de VMP) — et les frais de vente en `6271`.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Services extérieurs (61/62), impôts et taxes (63) et VMP (50)).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Toujours vérifier les règles de TVA (exigibilité, exclusions du droit à déduction) et les comptes PCG 2025."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Cas de synthèse Partie 3 — Mois d'octobre d'Atelier Nova SAS",
+                "level": "Licence DCG → Examen",
+                "explanation": "Au cours du mois d'octobre 2026, Atelier Nova SAS réalise : (1) vente de produits finis avec remise 5 %, escompte 2 % et port 120 € HT ; (2) acquisition intracommunautaire de matières premières 15 000 € HT (autoliquidation) ; (3) achat d'une machine 36 000 € HT avec escompte 2 % et installation 1 280 € HT financée par emprunt 164 et subvention régionale 131 ; (4) OD de paie mensuelle avec PAS `4421` ; (5) cession de 200 VMP achetées 50 € et revendues 54 € (`767` = +800 €) ; (6) état de rapprochement bancaire et liquidation CA3 de fin de mois.\n\nCette chaîne complète illustre la cohérence intégrale des opérations courantes au format PCG 2025.",
+                "method_steps": [
+                  "Étape 1 : Calculer les montants HT, TVA et TTC en respectant l'ordre des réductions (Cas de synthèse Partie 3 — Mois d'octobre d'Atelier Nova SAS).",
+                  "Étape 2 : Enregistrer au journal en vérifiant numéros de comptes PCG 2025 et équilibre Débit = Crédit."
+                ],
+                "pitfalls": [
+                  "Lors de la cession de VMP (compte 50), on passe directement le gain net en 767 ou la perte nette en 667 (en une seule écriture soldant le compte 50), contrairement à une cession d'immobilisation qui sépare le prix de vente (757) et la sortie de la VNC (657) !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Imputer correctement les services extérieurs (61/62), impôts et taxes (63) et autres charges/produits courants (65/75)",
+              "Enregistrer l'acquisition, les revenus (764) et la cession de valeurs mobilières de placement (50, 667/767)",
+              "Enchaîner toutes les écritures courantes d'un mois d'activité dans un cas de synthèse complet"
+            ],
+            "common_pitfalls": [
+              "Ne jamais comptabiliser un rabais/remise/ristourne figurant sur une facture de doit : seul le Net commercial s'enregistre.",
+              "Ne pas oublier l'escompte (665/765) qui se comptabilise TOUJOURS, même sur facture de doit."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Imputer correctement les services extérieurs (61/62), impôts et taxes (63) et autres charges/produits courants (65/75)",
+              "Enregistrer l'acquisition, les revenus (764) et la cession de valeurs mobilières de placement (50, 667/767)",
+              "Enchaîner toutes les écritures courantes d'un mois d'activité dans un cas de synthèse complet"
+            ],
+            "exam_tips": [
+              "Présenter systématiquement le décompte de facture (Brut -> Net commercial -> Net financier -> TVA -> Net à payer) avant de passer l'écriture au journal."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue09-p03-c13",
+            "title": "Quiz de validation — Autres opérations courantes, VMP et Cas de synthèse Partie 3",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue09-p03-c13-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Cession de VMP en plus-value",
+                "prompt": "Lors de la cession avec gain d'actions classées en VMP (503), la plus-value nette est créditée au compte :",
+                "choices": [
+                  "A. 757",
+                  "B. 767 (Produits nets sur cessions de VMP)",
+                  "C. 707",
+                  "D. 764"
+                ],
+                "answer": "B",
+                "explanation_correct": "767 enregistre la plus-value nette sur cession de VMP (667 pour la moins-value nette).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "TVA sur assurances",
+                "prompt": "Les primes d'assurance (compte 616) sont soumises à la TVA à 20 %.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Les opérations d'assurance sont exonérées de TVA (elles supportent une taxe spécifique non récupérable incluse en 616).",
+                "distractor_explanations": {
+                  "Vrai": "Les opérations d'assurance sont exonérées de TVA (elles supportent une taxe spécifique non récupérable incluse en 616)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Plus-value sur cession de VMP",
+                "prompt": "200 VMP achetées 60 € pièce sont revendues 68 € pièce (hors frais). Calculer le montant crédité en 767 (en €).",
+                "formula_config": {
+                  "formula": "200 * (68 - 60)",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 1600.0,
+                "explanation_correct": "200 × 8 € = 1 600 € au crédit du 767."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Compte d'impôt sur les sociétés",
+                "prompt": "Dans quel compte enregistre-t-on la charge d'impôt sur les sociétés (IS) ?",
+                "choices": [
+                  "A. 63511",
+                  "B. 695 (Impôts sur les bénéfices)",
+                  "C. 44551",
+                  "D. 6611"
+                ],
+                "answer": "B",
+                "explanation_correct": "L'IS s'enregistre en 695 (et jamais en 63).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Honoraires de l'expert-comptable",
+                "prompt": "La facture d'honoraires de l'expert-comptable s'enregistre au débit du compte :",
+                "choices": [
+                  "A. 641",
+                  "B. 6226 (Honoraires)",
+                  "C. 613",
+                  "D. 635"
+                ],
+                "answer": "B",
+                "explanation_correct": "Les honoraires des professions libérales (expert-comptable, avocat, CAC) vont en 6226.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Dividendes reçus sur VMP",
+                "prompt": "Les dividendes encaissés sur des actions détenues en VMP (503) sont enregistrés au crédit du compte 764 (Revenus des VMP).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "764 enregistre les revenus courants (dividendes, coupons) des VMP.",
+                "distractor_explanations": {
+                  "Faux": "764 enregistre les revenus courants (dividendes, coupons) des VMP."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Moins-value sur VMP",
+                "prompt": "150 actions (503) acquises à 40 € sont vendues à 35 €. Calculer la charge nette enregistrée au débit du 667 (en €).",
+                "formula_config": {
+                  "formula": "150 * (40 - 35)",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 750.0,
+                "explanation_correct": "150 × 5 € = 750 € au débit du 667."
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Personnel intérimaire",
+                "prompt": "Les factures d'une agence de travail temporaire (intérim) s'enregistrent en :",
+                "choices": [
+                  "A. 641 Rémunérations du personnel",
+                  "B. 621 Personnel extérieur à l'entreprise",
+                  "C. 607 Achats",
+                  "D. 421"
+                ],
+                "answer": "B",
+                "explanation_correct": "L'intérimaire n'est pas salarié de l'entreprise : c'est un service extérieur (621).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "C": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9).",
+                  "D": "Proposition inexacte au regard du PCG 2025 et des règles fiscales/sociales 2026 (DCG UE 9)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Frais d'achat de VMP",
+                "prompt": "Les frais bancaires de courtage lors de l'achat de VMP sont enregistrés en 6271 (ou incorporés au compte 50 sur option).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Option similaire aux frais d'acquisition de titres.",
+                "distractor_explanations": {
+                  "Faux": "Option similaire aux frais d'acquisition de titres."
+                }
+              },
+              {
+                "slug": "q-dcg-ue09-p03-c13-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Imputation charges courantes",
+                "prompt": "Associer chaque charge à son compte PCG.",
+                "table_config": {
+                  "title": "Services extérieurs et impôts",
+                  "columns": [
+                    "Charge",
+                    "Compte PCG"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Prime d'assurance",
+                      "editable": true,
+                      "expected": "616"
+                    },
+                    {
+                      "label": "Intérim (personnel extérieur)",
+                      "editable": true,
+                      "expected": "621"
+                    },
+                    {
+                      "label": "Taxe foncière",
+                      "editable": true,
+                      "expected": "63512"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "616",
+                  "row_1": "621",
+                  "row_2": "63512"
+                },
+                "explanation_correct": "La maîtrise du plan de comptes accélère considérablement la rédaction à l'examen."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue09-p03-c13-g",
+              "title": "Cession de VMP avec plus-value",
+              "enonce": "L'entreprise cède 100 actions (VMP compte 503) achetées 45 € l'unité au prix unitaire de 52 €. Commission bancaire = 30 € HT (TVA 20 %). Passer l'écriture.",
+              "expected_method": "Prix de vente = 5 200 €, Coût d'achat = 4 500 € -> Plus-value 767 = 700 €. Frais = 30 € HT + 6 € TVA.",
+              "detailed_correction": "Débit 512 (5 164), Débit 6271 (30), Débit 44566 (6) / Crédit 503 (4 500), Crédit 767 (700)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue09-p03-c13-e",
+              "title": "Cession de VMP avec moins-value",
+              "enonce": "Cession de 50 actions (503) achetées 80 € l'unité au prix unitaire de 72 € (sans frais). Passer l'écriture.",
+              "expected_method": "Prix vente = 3 600 €, Coût = 4 000 € -> Moins-value 667 = 400 €.",
+              "detailed_correction": "Débit 512 (3 600), Débit 667 (400) / Crédit 503 (4 000)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue09-p03-c13-t",
+              "title": "Imputation services extérieurs et taxes",
+              "enonce": "Imputer dans le bon compte PCG : (1) Prime d'assurance multirisque ; (2) Honoraires de l'expert-comptable ; (3) CFE (Cotisation Foncière des Entreprises).",
+              "questions": [
+                "Mobiliser les classes 61, 62 et 63."
+              ],
+              "detailed_correction": "(1) 616 (exonéré de TVA) ; (2) 6226 (+ TVA 44566) ; (3) 63511 (hors TVA)."
+            }
+          }
+        }
+      ],
+      "cas_de_synthese": {
+        "slug": "synth-dcg-ue09-p03",
+        "title": "Cas de synthèse Partie 3 — Opérations courantes d'octobre (Atelier Nova SAS)",
+        "context": "En octobre 2026, Atelier Nova SAS enregistre une vente avec remise/escompte/port, une acquisition UE autoliquidée, l'achat d'une machine avec escompte financée par emprunt et subvention (PCG 2025), la paie mensuelle avec PAS, une cession de VMP, un ERB et la liquidation CA3.",
+        "questions": [
+          "Enregistrer les factures commerciales (vente, AIC autoliquidée) et l'acquisition de la machine (escompte déduit du 2154).",
+          "Passer l'OD de paie (641, 645, 431, 437, 4421, 421) et la cession des VMP (767).",
+          "Établir l'état de rapprochement bancaire et l'écriture de liquidation de TVA (CA3)."
+        ],
+        "correction": "Respecter l'escompte en 665/765 sur ventes/achats courants mais en déduction du 2154 sur immobilisation, autoliquider l'AIC (445662/4452), enregistrer le gain VMP net en 767 et solder la TVA en 44551/44567."
+      }
+    }
+  ]
+}

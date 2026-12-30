@@ -1,0 +1,27 @@
+{# Code à usage unique. Contexte : dto (App\Mailer\Dto\OtpCodeEmailDto). #}
+{% extends 'emails/base_email.html.twig' %}
+
+{% block preheader %}Votre code de vérification est valable {{ dto.expiresInMinutes }} minutes.{% endblock %}
+
+{% block body %}
+  {% include '@CorePhp/components/_text.html.twig' with {
+    level: 'h1',
+    content: 'Votre code de vérification'
+  } only %}
+
+  {% include '@CorePhp/components/_text.html.twig' with {
+    content: 'Bonjour ' ~ (dto.displayName|e) ~ ', voici le code à saisir pour confirmer votre ' ~ (dto.purpose|e) ~ ' :'
+  } only %}
+
+  {# Police mono (JetBrains Mono / tabular-nums côté LMS), rendu « code » du composant core-php #}
+  {% include '@CorePhp/components/_code.html.twig' with {
+    code: dto.code,
+    label: 'Code à usage unique'
+  } only %}
+
+  {% include '@CorePhp/components/_alert.html.twig' with {
+    type: 'warning',
+    title: 'Valable ' ~ dto.expiresInMinutes ~ ' minutes',
+    content: 'Ne communiquez jamais ce code : notre équipe ne vous le demandera pas.'
+  } only %}
+{% endblock %}

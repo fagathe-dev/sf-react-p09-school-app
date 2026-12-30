@@ -1,0 +1,1861 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "data-analyst"
+  ],
+  "module_slug": "mod-projet-fil-rouge-da",
+  "module_code": "Module DA9",
+  "module_title": "Projet fil rouge Data Analyst, Analyses Business (RFM, Cohortes, LTV) & Portfolio",
+  "statut": "obligatoire",
+  "pole": "Synthèse, Business Analytics & Portfolio",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, CA annuel 18,0 M€ vs 16,5 M€ N-1, base PostgreSQL + exports CSV + Power BI Desktop)",
+    "project_context": "Étude complète de bout en bout (« Audit Rétention, Valeur Client & Marge NovaShop ») combinant cadrage KPI, audit qualité & réconciliation SQL/Python, analyses métier avancées (cohortes, RFM, Pareto, LTV/CAC), dashboard Power BI et soutenance devant un jury exécutif.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Acquisition — Arbitrage CAC, rétention et relance CRM)",
+      "Sophie Laurent (Directrice Administrative et Financière — Exactitude des totaux, marge nette et ROI)",
+      "Karim Benali (Responsable Relation Client — Réactivation des clients 'À risque' et impact retards)",
+      "Thomas Girard (Lead Data Engineer — Qualité des données sources, schéma et dépôt Git)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-projet-fil-rouge-da-c01",
+      "code": "Chapitre 1",
+      "title": "Cadrer une étude data de bout en bout : question décisionnelle, dictionnaire KPI & plan d'analyse",
+      "order": 1,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-12",
+      "source_reference": "Méthodologie CRISP-DM (Business Understanding & Data Understanding), DAMA-DMBOK v2 (Data Quality Dimensions), Pyramide de Minto (arbre d'hypothèses).",
+      "introduction": {
+        "position_dans_module": "Module Projet Fil Rouge DA / Chapitre 1 — Un projet d'analyse raté se joue souvent dans les 30 premières minutes : plonger tête baissée dans le SQL ou Pandas sans avoir figé la **décision attendue**, les **hypothèses à tester** et les **définitions exactes des KPI**.",
+        "objectives": [
+          "Transformer une demande floue (*« Regarde pourquoi nos clients partent »*) en **question décisionnelle** structurée et arbre d'hypothèses (MECE).",
+          "Rédiger un **plan d'analyse** préalable (question → hypothèse → source/table → méthode → livrable).",
+          "Formaliser un **dictionnaire de KPI** non ambigu (formule, grain, inclusions/exclusions, source de vérité, propriétaire).",
+          "Évaluer la fiabilité initiale des tables sources selon les **6 dimensions de la qualité des données** (DAMA)."
+        ],
+        "prerequisites": [
+          "Modules Cadrage KPI, Modélisation, SQL, Excel/Power Query et Python Pandas."
+        ],
+        "utilite_pratique_et_metier": "Dans une vraie étude (et lors d'un test technique / *case study* de recrutement), montrer un brief de cadrage d'1 page *avant* le code prouve que vous analysez pour **éclairer une décision**, pas juste pour produire des graphiques.",
+        "plan": [
+          "1. Du brief flou à l'arbre d'hypothèses (MECE) et au plan d'analyse",
+          "2. Verrouiller le dictionnaire de KPI et les exclusions métier",
+          "3. Fiche d'audit qualité initiale (6 dimensions DAMA) & périmètre"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "arbre-hypotheses-mece",
+          "term": "Arbre d'hypothèses & principe `MECE`",
+          "en": "Issue / Hypothesis Tree & MECE Principle",
+          "simple_definition": "Découper une grande question floue (*« Pourquoi la marge baisse ? »*) en sous-branches **qui ne se chevauchent pas** et **qui couvrent tout** (ex. `Marge = Volume × (Prix net − Coût unitaire)`).",
+          "technical_definition": "`MECE` (*Mutually Exclusive, Collectively Exhaustive*, popularisé par McKinsey) garantit qu'on ne compte rien deux fois et qu'on n'oublie pas une piste majeure. Chaque feuille de l'arbre devient une **hypothèse testable** par 1 requête SQL ou 1 graphique Python (acceptée, réfutée ou non mesurable faute de donnée).",
+          "example": "`CA = Visites × Taux de conversion × Panier moyen` (décomposition mathématique parfaitement MECE : si le CA recule, la cause est *nécessairement* dans au moins un de ces 3 facteurs).",
+          "confusion_a_eviter": "Mélanger dans le même niveau d'arbre des catégories qui se recoupent (ex. « Clients mobiles », « Clients français » et « Clients VIP » ne sont pas mutuellement exclusifs)."
+        },
+        {
+          "slug": "plan-analyse-prealable",
+          "term": "Plan d'analyse (*Analysis Plan*)",
+          "en": "Pre-Analysis Plan",
+          "simple_definition": "Tableau de bord de votre propre enquête rédigé **avant** d'ouvrir Jupyter : chaque ligne relie une hypothèse à la table à lire, au calcul prévu et à la décision qu'elle éclairerait.",
+          "technical_definition": "Document vivant en 5 colonnes (`ID Hypothèse | Question testable | Tables & colonnes | Méthode SQL/Python | Décision si confirmée`). Il prévient la *paralysie par l'analyse* (creuser 12 pistes intéressantes mais inutiles) et le *p-hacking* (chercher une histoire après coup).",
+          "example": "`H2 | Les clients livrés avec > 48 h de retard rachètent-ils moins à M+3 ? | commandes + livraisons | Cohorte M+3 + Chi² | Renégocier SLA transporteur / geste commercial auto`.",
+          "confusion_a_eviter": "Ne jamais laisser une hypothèse sans colonne *« Décision si confirmée »* : si la réponse ne change aucune action, la piste est probablement secondaire."
+        },
+        {
+          "slug": "dictionnaire-kpi-etude",
+          "term": "Dictionnaire de KPI (contrat sémantique)",
+          "en": "KPI Dictionary / Semantic Contract",
+          "simple_definition": "Fiche d'identité exacte de chaque chiffre clé de l'étude afin que le Marketing, la Finance et le Data Analyst calculent tous exactement la même chose.",
+          "technical_definition": "Spécifie pour chaque indicateur : **nom métier**, **formule exacte** (numérateur / dénominateur), **unité & arrondi**, **grain temporel / date de référence** (date commande vs date paiement vs date expédition), **exclusions explicites** (annulées, avoirs, commandes tests, bots), **source de vérité** et **propriétaire**.",
+          "example": "`CA Net HT` = `SUM(qte × prix_unitaire_ht − remise_ligne_ht)` sur `statut IN ('validee', 'expediee')`, date de référence = `date_paiement`, **hors** frais de port, annulées, avoirs et comptes `@novashop.fr`.",
+          "confusion_a_eviter": "Définir « client actif » différemment dans deux slides (ex. 1 achat sur 12 mois en slide 2 vs 1 connexion sur 30 jours en slide 5)."
+        },
+        {
+          "slug": "six-dimensions-qualite-dama",
+          "term": "Les 6 dimensions de la qualité des données (DAMA)",
+          "en": "6 Dimensions of Data Quality (DAMA-DMBOK)",
+          "simple_definition": "Grille standard pour noter la santé d'une table avant de l'analyser : est-elle complète, unique, valide, cohérente, exacte et à jour ?",
+          "technical_definition": "1. **Complétude** (`%` non null sur champs obligatoires). 2. **Unicité** (`%` sans doublon sur clé primaire/métier). 3. **Validité** (respect du format/type/domaine : ex. `prix_ht >= 0`, ISO date). 4. **Cohérence** (absence de contradiction : `date_livraison >= date_commande`, intégrité FK). 5. **Exactitude** (conformité à la réalité externe / ERP / banque). 6. **Fraîcheur / Ponctualité** (délai depuis le dernier chargement).",
+          "example": "Sur `50 000` fiches clients, `1 500` e-mails manquants = **complétude `97,0 %`** ; `1 200` lignes en double (`48 800` uniques) = **taux de doublons `2,4 %`**.",
+          "confusion_a_eviter": "Une colonne peut être 100 % *complète* et 100 % *valide* (ex. `'01/01/1900'` saisi partout en date de naissance) tout en étant totalement **inexacte** !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-projet-fil-rouge-da-c01",
+        "title": "Quiz d'audit — Cadrage, MECE & Qualité DAMA",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-da9-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de complétude (DAMA)",
+            "prompt": "Une table `clients` contient **`50 000` lignes**, dont **`1 500`** ont `email` manquant (`NULL` ou vide). Quel est le **taux de complétude** de la colonne `email` (en %, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(50000 - 1500) / 50000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 97.0,
+            "explanation_correct": "`48 500 / 50 000 × 100 = 97,0 %`."
+          },
+          {
+            "slug": "q-da9-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de doublons (Unicité)",
+            "prompt": "Une table brute de **`50 000` lignes** ne contient que **`48 800` `cmd_id` distincts**. Quel est le **taux de lignes en doublon** (`(50 000 − 48 800) / 50 000 × 100`, en %) ?",
+            "formula_config": {
+              "formula": "(50000 - 48800) / 50000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 2.4,
+            "explanation_correct": "`1 200 / 50 000 × 100 = 2,4 %` de lignes dupliquées à neutraliser avant toute somme."
+          },
+          {
+            "slug": "q-da9-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Identifier une décomposition MECE",
+            "prompt": "Laquelle de ces décompositions des clients NovaShop respecte le principe **`MECE`** (*mutuellement exclusifs, collectivement exhaustifs*) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`0 commande` | `1 commande` | `2 commandes ou plus`"
+              },
+              {
+                "key": "B",
+                "label": "`Clients B2B` | `Clients mobiles` | `Clients parisiens`"
+              },
+              {
+                "key": "C",
+                "label": "`Clients satisfaits` | `Clients ayant payé par carte`"
+              },
+              {
+                "key": "D",
+                "label": "`1 à 3 commandes` | `3 à 5 commandes` (la valeur 3 est comptée deux fois !)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque client appartient à **exactement une** des 3 tranches, et la somme des 3 retrouve 100 % de la base.",
+            "distractor_explanations": {
+              "B": "Un même client peut être B2B, mobile et parisien (fort chevauchement).",
+              "C": "Deux axes indépendants mélangés.",
+              "D": "Borne `3` non mutuellement exclusive + oubli de `0` et `> 5`."
+            }
+          },
+          {
+            "slug": "q-da9-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Dimension qualité : Validité vs Cohérence vs Exactitude",
+            "prompt": "Un enregistrement affiche `date_commande = '2026-03-15'` et **`date_livraison = '2026-03-10'`** (livrée 5 jours *avant* d'être commandée !). Quelle dimension qualité DAMA est principalement violée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **cohérence** (les deux dates sont valides individuellement, mais se contredisent entre elles)"
+              },
+              {
+                "key": "B",
+                "label": "La complétude (aucune n'est nulle)"
+              },
+              {
+                "key": "C",
+                "label": "L'unicité"
+              },
+              {
+                "key": "D",
+                "label": "La fraîcheur"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La cohérence vérifie les règles logiques **inter-colonnes ou inter-tables** (`date_livraison >= date_commande`, `montant_ht == qte * prix_ht`).",
+            "distractor_explanations": {
+              "B": "Les deux champs sont remplis.",
+              "C": "Ne concerne pas un doublon d'identifiant.",
+              "D": "Ne concerne pas l'ancienneté du chargement."
+            }
+          },
+          {
+            "slug": "q-da9-c01-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Exactitude vs Complétude",
+            "prompt": "Pour contourner un champ obligatoire, des conseillers saisissent `'01/01/1900'` dans `date_naissance` pour 30 % des comptes. Quel diagnostic qualité posez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Complétude = 100 %**, format **valide**, mais **exactitude dégradée** (valeur sentinelle factice à détecter via `value_counts()` / histogramme des âges)"
+              },
+              {
+                "key": "B",
+                "label": "Qualité parfaite puisque `isna().sum() == 0`"
+              },
+              {
+                "key": "C",
+                "label": "Problème d'encodage UTF-8"
+              },
+              {
+                "key": "D",
+                "label": "Problème de pagination REST"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toujours inspecter les valeurs extrêmes et les modes (`top 5` des fréquences) pour repérer les valeurs par défaut déguisées (`1900-01-01`, `99999`, `test@test.fr`).",
+            "distractor_explanations": {
+              "B": "Illusion fréquente lorsqu'on ne regarde que les `NULL`.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-da9-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Première étape face à une demande floue",
+            "prompt": "Un directeur vous écrit : *« Peux-tu analyser les ventes de l'année pour voir ce qui cloche ? »*. Quelle est votre première action avant d'écrire la moindre requête SQL ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Clarifier en 15 min la **décision attendue**, la période, le périmètre/exclusions, les KPI exacts et l'échéance, puis poser un court **plan d'analyse**"
+              },
+              {
+                "key": "B",
+                "label": "Écrire 40 requêtes SQL au hasard pendant 3 jours"
+              },
+              {
+                "key": "C",
+                "label": "Refuser en disant que la demande n'est pas au format Gherkin"
+              },
+              {
+                "key": "D",
+                "label": "Exporter toute la base en CSV par e-mail"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Dix minutes de reformulation évitent des jours d'analyse hors sujet.",
+            "distractor_explanations": {
+              "B": "Forte probabilité de répondre à côté du vrai enjeu.",
+              "C": "Posture trop rigide : c'est le rôle du Data Analyst d'aider à structurer le besoin.",
+              "D": "Inexploitable et risqué (RGPD)."
+            }
+          },
+          {
+            "slug": "q-da9-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Importance de la date de référence d'un KPI",
+            "prompt": "Vrai ou Faux : Le CA mensuel calculé par `date_commande` (E-commerce) peut légitimement différer légèrement du CA comptable calculé par `date_facturation` ou `date_expédition` (Finance) à cause des commandes passées le 31 du mois.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est pourquoi le dictionnaire de KPI doit **toujours** indiquer explicitement la date de référence utilisée (et la raison d'un éventuel écart avec la comptabilité).",
+            "distractor_explanations": {
+              "faux": "L'effet de bascule de fin de mois (*cut-off*) est une source très classique d'écarts entre dashboards Marketing et Finance."
+            }
+          },
+          {
+            "slug": "q-da9-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Méthode CRISP-DM itérative",
+            "prompt": "Vrai ou Faux : Dans la démarche `CRISP-DM`, le cycle est **itératif** (une anomalie découverte en *Data Understanding* renvoie souvent préciser le cadrage *Business Understanding*).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Découvrir que 40 % des motifs de retour ne sont pas renseignés conduit aussitôt à ajuster la question initiale et les hypothèses avec le sponsor.",
+            "distractor_explanations": {
+              "faux": "Les flèches de `CRISP-DM` comportent volontairement des boucles de retour."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Reformuler le besoin : arbre `MECE` et plan d'analyse",
+            "level": "Cadrage — CRISP-DM",
+            "explanation": "Tout projet fil rouge ou *business case* commence par 3 questions posées au sponsor : *(1) Quelle décision allez-vous prendre grâce à cette étude ? (2) À quelle date ? (3) À quel chiffre officiel (ERP/Finance) mes résultats doivent-ils être réconciliés ?*\n\nDécomposez ensuite le problème en **{{terme:arbre-hypotheses-mece|arbre d'hypothèses `MECE`}}** (`CA = Visites × Conversion × Panier moyen`, ou `Marge = CA × Taux marge − Port offert`), puis posez **4 à 6 hypothèses priorisées** dans votre **{{terme:plan-analyse-prealable|plan d'analyse}}**.",
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c02",
+              "mod-projet-fil-rouge-da-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Formaliser le dictionnaire de KPI (zéro ambiguïté)",
+            "level": "Sémantique — Gouvernance",
+            "explanation": "Annexe incontournable de toute étude professionnelle, le **{{terme:dictionnaire-kpi-etude|dictionnaire de KPI}}** fige une seule vérité :",
+            "table": {
+              "title": "Extrait de dictionnaire KPI — Audit NovaShop",
+              "headers": [
+                "KPI",
+                "Formule exacte",
+                "Date de réf.",
+                "Exclusions"
+              ],
+              "rows": [
+                [
+                  "**CA Net HT**",
+                  "`SUM(qte × prix_ht − remise_ht)`",
+                  "`date_commande`",
+                  "Annulées, tests, frais de port"
+                ],
+                [
+                  "**Marge Brute %**",
+                  "`SUM(marge_ht) / NULLIF(SUM(ca_ht), 0)`",
+                  "`date_commande`",
+                  "Idem + lignes sans coût"
+                ],
+                [
+                  "**Client actif (12m)**",
+                  "`COUNT(DISTINCT client_id)` ≥ 1 achat",
+                  "`date_commande`",
+                  "Annulées uniquement"
+                ],
+                [
+                  "**Rétention M+3**",
+                  "Actifs cohorte `M0` achetant en `M0+3` / Taille `M0`",
+                  "Mois 1er achat",
+                  "Cohortes < 3 mois d'ancienneté"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Scorecard initiale des 6 dimensions qualité (DAMA)",
+            "level": "Audit — Data Understanding",
+            "explanation": "Avant de modéliser ou calculer vos KPI, consacrez 30 à 60 minutes à dresser une **fiche de santé des tables** sur les **{{terme:six-dimensions-qualite-dama|6 dimensions DAMA}}** (*Complétude, Unicité, Validité, Cohérence, Exactitude, Fraîcheur*). Documentez chaque anomalie dans un tableau `Anomalie | Table | Volume (%) | Impact estimé | Décision (exclure / corriger / imputer / escalader)` — cette transparence vous protège lors des questions pointues du jury ou de la DAF.",
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Toujours clarifier la {{secret:décision attendue}}, l'échéance et la source officielle *avant* d'ouvrir SQL ou Python.",
+          "Décomposer la question en {{secret:arbre d'hypothèses `MECE`}} (mutuellement exclusifs, collectivement exhaustifs).",
+          "Chaque ligne du {{secret:plan d'analyse}} relie hypothèse → table → méthode → décision si confirmée.",
+          "Le {{secret:dictionnaire de KPI}} précise formule, **date de référence** et **exclusions** (explique les écarts Marketing vs Finance).",
+          "Les 6 dimensions qualité DAMA : {{secret:Complétude, Unicité, Validité, Cohérence, Exactitude, Fraîcheur}} (attention aux valeurs sentinelles comme `'1900-01-01'`)."
+        ],
+        "rules_to_remember": [
+          "Complétude = `100 %` ne garantit pas l'{{secret:exactitude}} (détecter valeurs par défaut et modes anormaux).",
+          "Inscrire chaque choix d'exclusion/imputation dans un {{secret:journal d'hypothèses}} annexé à l'étude."
+        ],
+        "method_steps": [
+          "1. Rédiger un brief d'1 page + arbre d'hypothèses `MECE`.",
+          "2. Valider le dictionnaire de KPI avec le sponsor (formule, date, exclusions).",
+          "3. Établir la scorecard qualité (6 dimensions DAMA) de chaque table brute."
+        ],
+        "summary_table": {
+          "headers": [
+            "Dimension DAMA",
+            "Test SQL / Pandas rapide"
+          ],
+          "rows": [
+            [
+              "Complétude",
+              "{{secret:`1 − isna().mean()`}}"
+            ],
+            [
+              "Unicité",
+              "{{secret:`nunique() == len(df)`}}"
+            ],
+            [
+              "Validité",
+              "{{secret:`(prix_ht >= 0).all()`}}"
+            ],
+            [
+              "Cohérence",
+              "{{secret:`(date_livr >= date_cmd).all()`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Validité (bon format `DATE`) ≠ Cohérence (`date_livraison >= date_commande`) ≠ Exactitude (vraie date réelle).",
+          "Client actif E-commerce vs Comptabilité : toujours expliciter la définition."
+        ],
+        "professional_expectations": "Ouvrir toute étude data par un cadrage structuré, un dictionnaire KPI net et une évaluation transparente des limites des données."
+      },
+      "memo": {
+        "title": "Mémento Cadrage Étude & Qualité DAMA",
+        "usage_note": "Gabarit de démarrage pour tout *case study* ou mission Data Analyst.",
+        "formulas_or_rules": [
+          "Taux de complétude = (Nb non nulls / Nb total) × 100",
+          "Taux de doublons = (Nb total − Nb clés uniques) / Nb total × 100",
+          "Arbre CA e-commerce : CA = Trafic × Conversion × Panier moyen"
+        ],
+        "procedures_checklists": [
+          "Brief 1 page : [1] Contexte & décision → [2] 4–6 hypothèses MECE → [3] Dictionnaire KPI → [4] Limites & exclusions → [5] Planning & livrables."
+        ],
+        "thresholds_deadlines": [
+          "Exclure explicitement les comptes internes (`@novashop.fr`), commandes de test et bots dès la couche de préparation."
+        ],
+        "decision_table": {
+          "headers": [
+            "Anomalie découverte en EDA",
+            "Action"
+          ],
+          "rows": [
+            [
+              "< 1 % de lignes sans prix sur un gros volume",
+              "Isoler en rejets, exclure de l'analyse, documenter"
+            ],
+            [
+              "25 % de coûts d'achat manquants sur 1 catégorie",
+              "Stopper et alerter la DAF/achats *avant* de calculer la marge"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-da9-c01-guided",
+          "title": "Exercice guidé — Tracer l'arbre MECE d'une baisse de CA",
+          "enonce": "Le CA de NovaShop recule de `−8 %` ce mois-ci. Décomposez mathématiquement le CA en 2 niveaux `MECE` (niveau 1 : 3 facteurs multiplicatifs ; niveau 2 : sous-facteurs du panier moyen).",
+          "hints": [
+            "Indice 1 : `Panier moyen = Nb articles / commande × Prix moyen net par article`."
+          ],
+          "expected_method": "Identité multiplicative exacte.",
+          "detailed_correction": "- **Niveau 1 :** `CA = Visites × Taux de conversion × Panier moyen`.\n- **Niveau 2 (Panier) :** `Panier moyen = Articles par commande (UPT) × Prix unitaire catalogue moyen × (1 − Taux de remise moyen)`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-da9-c01-auto",
+          "title": "Exercice autonome — Associer 4 anomalies aux dimensions DAMA",
+          "enonce": "Classez : (1) `code_postal = 'ABCDE'` ; (2) le dernier chargement date d'il y a 9 jours au lieu d'hier ; (3) deux factures portent le numéro `FAC-2026-0042` ; (4) `total_ttc < total_ht` alors que la TVA est positive.",
+          "detailed_correction": "(1) **Validité** (format). (2) **Fraîcheur**. (3) **Unicité**. (4) **Cohérence**."
+        },
+        "off_app_tp": {
+          "slug": "tp-da9-c01-brief-etude",
+          "title": "TP Hors-Appli — Rédiger le brief de cadrage et le dictionnaire KPI NovaShop",
+          "tools_required": [
+            "Notion / Markdown / Excel"
+          ],
+          "dataset_filename": "01_brief_cadrage_novashop.md",
+          "business_brief": "Rédigez le document d'ouverture (1 page) du projet fil rouge « Audit Rétention & Marge NovaShop » : question décisionnelle, 5 hypothèses `MECE`, dictionnaire de 6 KPI et grille vide de scorecard qualité DAMA.",
+          "deliverables": [
+            "1. Fichier `docs/01_brief_cadrage.md` prêt à être versionné dans le dépôt portfolio."
+          ],
+          "audit_checklist": [
+            "Chaque hypothèse a une colonne *« Action métier si confirmée »*."
+          ],
+          "solution_code": "| ID | Hypothèse | Source | Méthode | Action si confirmée |\n| H1 | La rétention M+3 baisse suite aux retards >48h | commandes, livraisons | Cohorte + Chi² | Geste commercial auto |\n| H2 | 20% des clients font >65% du CA | commandes | Pareto + RFM | Programme fidélité VIP |",
+          "storytelling_restitution": "Placer `01_brief_cadrage.md` dans votre dépôt GitHub démontre immédiatement une posture conseil structurée."
+        }
+      }
+    },
+    {
+      "slug": "mod-projet-fil-rouge-da-c02",
+      "code": "Chapitre 2",
+      "title": "Chaîne technique analytique : SQL modulaire, réconciliation multi-sources et parité des totaux",
+      "order": 2,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-12",
+      "source_reference": "Bonnes pratiques de contrôle de cohérence BI / Finance, style guide SQL modulaire (staging → intermediate → mart).",
+      "introduction": {
+        "position_dans_module": "Module Projet Fil Rouge DA / Chapitre 2 — Avant de lancer des cohortes ou de styliser Power BI, assembler une chaîne de préparation **en 3 couches** (`raw → clean/staging → marts`) et **réconcilier les chiffres** entre ERP, paiement et table analytique pour obtenir une source de vérité indiscutable.",
+        "objectives": [
+          "Organiser ses requêtes SQL ou scripts Python en 3 couches propres (`raw`, `staging`, `marts` / schéma en étoile).",
+          "Conduire une **réconciliation multi-sources** (`ERP` vs `DWH` vs `Stripe`) avec seuil de tolérance documenté et explication des écarts.",
+          "Choisir quand exécuter une transformation en **SQL**, en **Power Query**, en **Python** ou en **DAX** (*Roche's Maxim*).",
+          "Implémenter une batterie de **tests automatisés de parité** (`COUNT`, `SUM`, `COUNT DISTINCT`) garantissant la cohérence de bout en bout."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Dictionnaire KPI & scorecard qualité.",
+          "Modules SQL Analytique & Python Pandas."
+        ],
+        "utilite_pratique_et_metier": "La pire situation en soutenance ou en `COPIL` survient quand la DAF ouvre son propre export et annonce : *« Je n'ai pas 18,0 M€, j'ai 17,4 M€ — vos chiffres sont faux ! »*. Une réconciliation préalable de 10 minutes élimine cette crise.",
+        "plan": [
+          "1. *Roche's Maxim* et architecture analytique légère en 3 couches",
+          "2. Protocole de réconciliation multi-sources (seuil de tolérance & bridge d'écart)",
+          "3. Contrôles de parité automatisés (SQL / Python → Power BI)"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "roches-maxim-transformations",
+          "term": "Maxime de Roche (*Roche's Maxim*)",
+          "en": "Roche's Maxim of Data Transformation",
+          "simple_definition": "Règle d'or pour savoir *où* nettoyer une donnée : la transformer **le plus en amont possible** (en base/SQL pour que tout le monde en profite), et **le plus en aval nécessaire** (en DAX seulement si ça dépend d'un clic utilisateur).",
+          "technical_definition": "Formulée par Matthew Roche (Microsoft Power BI CAT) : *« Data should be transformed as far upstream as possible, and as far downstream as necessary. »* Ordre habituel de priorité : Source / ERP → **SQL / DWH / dbt** (partagé entre tous les outils, rapide) → Power Query / Python (si pas d'accès écriture DWH) → **DAX / mesures BI** (uniquement calculs dynamiques sensibles aux filtres : ratios, YoY, parts du total).",
+          "example": "Corriger la casse de `segment` (`' b2b ' → 'B2B'`) en **SQL** (1 fois pour tous) plutôt que dans 5 fichiers Power BI différents ; calculer `Taux de marge % = DIVIDE([Marge], [CA])` en **DAX** (dépend des filtres).",
+          "confusion_a_eviter": "Entasser toute la logique de nettoyage métier dans des colonnes calculées DAX lourdes et non réutilisables par Python ou SQL."
+        },
+        {
+          "slug": "reconciliation-multi-sources",
+          "term": "Réconciliation multi-sources & pont d'écart (*Bridge*)",
+          "en": "Multi-Source Reconciliation & Variance Bridge",
+          "simple_definition": "Comparer les totaux de votre table analytique au système officiel de référence (ERP / comptabilité / Stripe) et **expliquer chaque euro d'écart** jusqu'à tomber sous la tolérance fixée.",
+          "technical_definition": "Calculer `Écart (%) = |Valeur_analytique − Valeur_référence| / Valeur_référence × 100`. Si l'écart dépasse la tolérance convenue avec la Finance (ex. repère courant `0,1 %` à `0,5 %` hors causes connues), **bloquer la publication** et investiguer via `FULL OUTER JOIN` : commandes annulées incluses d'un côté ? `HT` vs `TTC` ? Frais de port ? Doublons ? Effet de *cut-off* (fuseau horaire `UTC` vs `Europe/Paris`) ?",
+          "example": "`ERP = 1 250 000 €`, `DWH = 1 247 500 €` → écart = `−2 500 €` (**`0,20 %`**, inférieur au seuil `0,5 %` et expliqué par 4 commandes en attente de synchronisation). À l'inverse, `Stripe = 312 000 €` vs `ERP = 300 000 €` → **`+4,0 %`** (**alerte bloquante** à investiguer !).",
+          "confusion_a_eviter": "Ne vérifier que `COUNT(*)` (le nombre de lignes peut être identique alors que deux montants sont faux ou en TTC au lieu de HT) : toujours contrôler le triptyque **`COUNT(*)` + `COUNT(DISTINCT id)` + `SUM(montant)`**."
+        },
+        {
+          "slug": "architecture-3-couches-analytique",
+          "term": "Couches `raw` → `staging` → `marts`",
+          "en": "3-Layer Analytical Structuring",
+          "simple_definition": "Ranger ses fichiers/requêtes en 3 étapes nettes : **brut intact** (`raw`), **nettoyé & typé** (`staging`), puis **prêt pour l'analyse et le dashboard** (`marts`).",
+          "technical_definition": "Architecture modulaire légère (compatible dossiers SQL, Parquet ou projet `dbt` Medallion) : **`raw` (Bronze)** = lecture seule, copie exacte des sources pour pouvoir tout rejouer ; **`staging` (Silver)** = 1:1 avec la source, renommage `snake_case`, typage, dates, dédoublonnage ; **`marts` (Gold)** = tables finales orientées métier (`fait_ventes`, `dim_client_rfm`, `mart_cohortes`, `dim_date`).",
+          "example": "Séparer `01_staging_orders.sql`, `02_mart_sales.sql` et `03_mart_cohorts.sql` évite un monolithe SQL de 500 lignes impossible à déboguer.",
+          "confusion_a_eviter": "Écraser un fichier brut `raw` avec la version nettoyée : en cas d'erreur de filtre, vous perdez la source originale."
+        },
+        {
+          "slug": "parite-bout-en-bout",
+          "term": "Parité bout en bout (SQL ↔ Python ↔ BI)",
+          "en": "End-to-End Metric Parity",
+          "simple_definition": "Vérifier que la carte `CA Net HT` de Power BI affiche **exactement le même chiffre** que la requête SQL source et que la slide de synthèse COMEX.",
+          "technical_definition": "Contrôle final de cohérence entre toutes les couches de restitution sur 3 témoins fixes (ex. Total annuel, 1 mois précis, 1 catégorie précise). Les écarts les plus fréquents proviennent d'un **filtre oublié sur une page Power BI**, d'un cache TCD/dataset non actualisé ou d'un arrondi intermédiaire additionné.",
+          "example": "SQL `mart_sales` = `18 012 450 €` | Python `clean.parquet` = `18 012 450 €` | Carte Power BI = `18,01 M€` | Note COMEX = `18,0 M€` → **parité validée**.",
+          "confusion_a_eviter": "Sommer des pourcentages ou des `k€` déjà arrondis (ex. `10,4 + 10,4 = 20,8` affiché `10 + 10 = 21`) sans ajouter une courte note *« Les totaux sont calculés avant arrondi »*."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-projet-fil-rouge-da-c02",
+        "title": "Quiz d'audit — Roche's Maxim & Réconciliation",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-da9-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Écart relatif de réconciliation ERP vs DWH",
+            "prompt": "L'ERP affiche un CA de référence de **`1 250 000 €`** et votre table DWH affiche **`1 247 500 €`**. Quel est l'écart relatif absolu `|DWH − ERP| / ERP × 100` (en %, arrondi à 0,01 % près) ?",
+            "formula_config": {
+              "formula": "abs(1247500 - 1250000) / 1250000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 0.2,
+            "explanation_correct": "`2 500 / 1 250 000 × 100 = 0,20 %` (en dessous d'un seuil de tolérance courant de `0,5 %`, à documenter malgré tout)."
+          },
+          {
+            "slug": "q-da9-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Alerte réconciliation Stripe vs ERP",
+            "prompt": "Stripe indique **`312 000 €`** encaissés sur le mois contre **`300 000 €`** facturés dans l'ERP (tolérance `0,5 %`). Quel est l'écart en % (`(312 000 − 300 000) / 300 000 × 100`) ?",
+            "formula_config": {
+              "formula": "(312000 - 300000) / 300000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 4.0,
+            "explanation_correct": "`+12 000 / 300 000 × 100 = +4,0 %` — largement au-dessus de la tolérance : investiguer via `FULL OUTER JOIN` (ex. TVA/frais de port inclus, webhooks manqués ou double capture)."
+          },
+          {
+            "slug": "q-da9-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Application de Roche's Maxim",
+            "prompt": "Selon la **maxime de Roche**, où vaut-il mieux corriger la casse et les espaces parasites de la colonne `segment` (`' b2b ' → 'B2B'`) lorsqu'elle alimente 4 dashboards Power BI et 2 notebooks Python ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le plus en **amont** possible (dans la couche **SQL / staging / dbt**), afin que les 6 consommateurs héritent d'une seule règle propre"
+              },
+              {
+                "key": "B",
+                "label": "En recopiant la même colonne calculée DAX dans les 4 fichiers `.pbix` et 2 fois en Python"
+              },
+              {
+                "key": "C",
+                "label": "Dans un commentaire PowerPoint"
+              },
+              {
+                "key": "D",
+                "label": "Manuellement dans Excel chaque lundi"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "« Le plus en amont possible, le plus en aval nécessaire » évite de dupliquer la logique et garantit la cohérence inter-outils.",
+            "distractor_explanations": {
+              "B": "6 endroits à maintenir → divergence garantie.",
+              "C": "Ne corrige pas la donnée.",
+              "D": "Lent et source d'erreur humaine."
+            }
+          },
+          {
+            "slug": "q-da9-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cause fréquente d'écart exactement égal à 20 %",
+            "prompt": "Lors d'une réconciliation e-commerce en France, les paiements Stripe dépassent les ventes ERP d'exactement **`+20,0 %`** sur presque chaque commande. Quelle est l'hypothèse n°1 à vérifier immédiatement ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Stripe enregistre des montants **`TTC`** (incluant `20 %` de TVA normale en France) tandis que l'ERP exporte en **`HT`**"
+              },
+              {
+                "key": "B",
+                "label": "Un biais du survivant"
+              },
+              {
+                "key": "C",
+                "label": "Un fuseau horaire UTC"
+              },
+              {
+                "key": "D",
+                "label": "La limite `Integer` de VBA"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un ratio constant de `1,20` (ou `1,055` / `1,10` selon taux réduit) pointe quasi immédiatement vers une comparaison `TTC` vs `HT`.",
+            "distractor_explanations": {
+              "B": "Sans rapport.",
+              "C": "Un décalage UTC ne touche que les commandes passées entre 22h/23h et minuit.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-da9-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Triptyque minimum de contrôle de parité",
+            "prompt": "Quel ensemble minimal de 3 contrôles garantit qu'une table `mart_sales` est cohérente avec la source avant de publier un rapport ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`COUNT(*)` (volumétrie) + `COUNT(DISTINCT cmd_id)` (unicité) + `SUM(montant_ht)` (conservation financière)"
+              },
+              {
+                "key": "B",
+                "label": "Uniquement `df.head(3)`"
+              },
+              {
+                "key": "C",
+                "label": "Uniquement la couleur des onglets"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement `COUNT(*)`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Ces 3 contrôles attrapent simultanément pertes de lignes, duplications cachées et altérations de montants (HT/TTC, arrondis, `NULL`).",
+            "distractor_explanations": {
+              "B": "Ne contrôle que 3 lignes sur des milliers.",
+              "C": "Pure mise en forme.",
+              "D": "Peut masquer une erreur d'unité (`centimes` vs `euros`) ou un décalage de colonne."
+            }
+          },
+          {
+            "slug": "q-da9-c02-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cause d'un décalage uniquement sur les commandes de 23h à minuit",
+            "prompt": "Les totaux mensuels diffèrent légèrement et **100 % des commandes en écart** ont été passées le 31 du mois entre **22h05 et 23h55** heure de Paris. Quelle est la cause la plus probable ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **décalage de fuseau horaire** (`UTC` vs `Europe/Paris`, `UTC+1` hiver / `UTC+2` été) qui bascule ces commandes au 1er du mois suivant"
+              },
+              {
+                "key": "B",
+                "label": "Un encodage Windows-1252"
+              },
+              {
+                "key": "C",
+                "label": "Un doublon sur la clé primaire"
+              },
+              {
+                "key": "D",
+                "label": "Une division par zéro"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Harmoniser systématiquement le fuseau métier (ex. `AT TIME ZONE 'Europe/Paris'` en PostgreSQL) avant d'extraire le mois.",
+            "distractor_explanations": {
+              "B": "Ne modifie que les caractères spéciaux/accents.",
+              "C": "Toucherait toutes les heures de la journée.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-da9-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Immutabilité de la couche raw",
+            "prompt": "Vrai ou Faux : Dans une organisation `raw → staging → marts`, on ne modifie jamais les fichiers dans `raw` à la main afin de pouvoir rejouer intégralement la chaîne à l'identique en cas d'erreur.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "La traçabilité et la reproductibilité exigent que `raw` reste en lecture seule.",
+            "distractor_explanations": {
+              "faux": "Corriger une cellule manuellement dans `raw` détruit l'auditabilité."
+            }
+          },
+          {
+            "slug": "q-da9-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Où placer un ratio dynamique (Marge %)",
+            "prompt": "Vrai ou Faux : Selon la maxime de Roche (« le plus en aval *nécessaire* »), un ratio comme `Taux de marge %` (qui dépend dynamiquement des filtres sélectionnés par l'utilisateur dans Power BI) doit être calculé en **mesure DAX** plutôt que figé en colonne moyenne.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "On prépare les briques additives (`ca_ht`, `marge_ht`) en amont (SQL), et on divise à la volée en aval (DAX `DIVIDE`).",
+            "distractor_explanations": {
+              "faux": "Pré-calculer un `%` ligne à ligne ne peut pas être agrégé correctement par moyenne."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. *Roche's Maxim* et chaîne propre `raw → staging → marts`",
+            "level": "Architecture — Organisation projet",
+            "explanation": "Appliquez **{{terme:roches-maxim-transformations|la maxime de Roche}}** (*upstream as possible, downstream as necessary*) dans une **{{terme:architecture-3-couches-analytique|structure en 3 couches}}** :\n- **`raw/` (intouchable) :** CSV / Parquet / exports SQL tels que reçus.\n- **`staging/` (`stg_*`) :** renommage `snake_case`, typage strict, gestion `UTC → Europe/Paris`, normalisation texte, dédoublonnage.\n- **`marts/` (`fait_*`, `dim_*`) :** modèle en étoile propre alimentant simultanément vos notebooks d'analyse et votre `.pbix` Power BI.\n- **Couche BI (`_Mesures` DAX) :** ratios dynamiques (`DIVIDE`), parts du total et *Time Intelligence*.",
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Conduire une réconciliation multi-sources",
+            "level": "Contrôle — Fiabilité financière",
+            "explanation": "Avant toute analyse approfondie, croisez votre `mart_sales` via une **{{terme:reconciliation-multi-sources|réconciliation multi-sources}}** avec la source financière officielle (`FULL OUTER JOIN` + tableau *bridge* expliquant 100 % de l'écart). **Les 5 causes classiques d'écarts :** (1) `HT` vs `TTC` (+20 %), (2) inclusion/exclusion des frais de port ou avoirs, (3) date de commande vs date de facturation (*cut-off*), (4) fuseau horaire `UTC` vs `Europe/Paris` (fin de mois 22h–00h), (5) unités mixtes (`centimes` Stripe vs `euros` ERP).",
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Contrôle de parité bout en bout (SQL ↔ Python ↔ BI)",
+            "level": "Recette — Zéro surprise en soutenance",
+            "explanation": "Conservez un contrôle de **{{terme:parite-bout-en-bout|parité bout en bout}}** (courte requête SQL / Python) rejouée après chaque mise à jour :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Tableau de réconciliation témoin (à glisser en annexe de soutenance)",
+              "code": "Couche / Source       | Nb lignes | Cmd uniques |  CA Net HT (€) | Écart vs ERP\n----------------------+-----------+-------------+----------------+-------------\n1. ERP Officiel (réf) |    45 000 |      45 000 |  1 250 000,00  |       —\n2. DWH raw_orders     |    46 820 |      46 100 |  1 318 400,00  |  +5,47 % (annulées + doublons)\n3. DWH mart_sales     |    44 910 |      44 910 |  1 247 500,00  |  -0,20 % (4 cmd cut-off UTC)\n4. Power BI (.pbix)   |    44 910 |      44 910 |  1 247 500,00  |  -0,20 % (parité DWH = 0,00 €)"
+            },
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:Maxime de Roche}} : transformer le plus en **amont** possible (SQL/staging) et le plus en **aval** nécessaire (mesures DAX dynamiques).",
+          "Structurer le projet en 3 couches : {{secret:`raw`}} (immuable), {{secret:`staging`}} (nettoyé/typé), {{secret:`marts`}} (étoile prête BI/Python).",
+          "Réconcilier via `|Analytique − Réf| / Réf` avec le triptyque {{secret:`COUNT(*)`, `COUNT(DISTINCT id)`, `SUM(montant)`}}.",
+          "5 suspects récurrents d'écart : {{secret:`HT/TTC`, port/avoirs, date réf., fuseau `UTC/Paris`, centimes/euros}}.",
+          "Valider la {{secret:parité bout en bout}} (SQL = Python = Power BI = Slides) et documenter tout écart résiduel en annexe."
+        ],
+        "rules_to_remember": [
+          "Ajouter la mention *« Totaux calculés avant arrondi »* quand la somme visuelle de nombres arrondis diffère de 1 unité.",
+          "Ne jamais écraser la couche `raw`."
+        ],
+        "method_steps": [
+          "1. Écrire la transformation `raw → staging → marts` en SQL ou Python chaîné.",
+          "2. Exécuter le tableau de réconciliation face à la référence Finance/ERP.",
+          "3. Vérifier la parité sur 3 témoins (total, 1 mois, 1 catégorie) dans Power BI."
+        ],
+        "summary_table": {
+          "headers": [
+            "Signature de l'écart",
+            "Cause probable n°1"
+          ],
+          "rows": [
+            [
+              "`+20,0 %` constant",
+              "{{secret:`TTC` vs `HT` (TVA 20 %)}}"
+            ],
+            [
+              "`× 100` exact",
+              "{{secret:Centimes (Stripe) vs euros (ERP)}}"
+            ],
+            [
+              "Écarts uniquement à 22h–23h59 fin de mois",
+              "{{secret:Fuseau `UTC` vs `Europe/Paris`}}"
+            ],
+            [
+              "CA exactement doublé sur quelques SKU",
+              "{{secret:Fan-trap (doublon sur dimension jointe)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Écart inexpliqué de `−0,2 %` (à comprendre malgré tout) ≠ écart expliqué par 4 commandes *cut-off* (maîtrisé).",
+          "Staging (nettoyage technique 1:1) ≠ Mart (modèle analytique agrégé ou en étoile)."
+        ],
+        "professional_expectations": "Présenter en annexe un tableau de réconciliation net prouvant que vos chiffres concordent avec la source officielle."
+      },
+      "memo": {
+        "title": "Mémento Réconciliation & Parité",
+        "usage_note": "Réflexes de contrôle avant toute restitution.",
+        "formulas_or_rules": [
+          "Écart relatif (%) = |Analytique − Référence| / Référence × 100",
+          "PostgreSQL fuseau FR : date_utc AT TIME ZONE 'UTC' AT TIME ZONE 'Europe/Paris'",
+          "Pont d'écart : Total_Brut − Doublons − Annulées − Tests = Total_Net_HT"
+        ],
+        "procedures_checklists": [
+          "Contrôle 3 témoins SQL ↔ Power BI : [1] Total global 12 mois → [2] 1 mois clos (ex. mars) → [3] 1 segment/catégorie (ex. B2B / Mobilier)."
+        ],
+        "thresholds_deadlines": [
+          "Tolérance indicative courant hors causes identifiées : `0,0 %` entre DWH et Power BI ; `≤ 0,1–0,5 %` entre ERP et DWH (selon latence synchro)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Écart vs référence Finance",
+            "Action"
+          ],
+          "rows": [
+            [
+              "Expliqué et `≤ 0,5 %`",
+              "Documenter en note de bas de page et poursuivre"
+            ],
+            [
+              "Inexpliqué ou `> 0,5 %`",
+              "Bloquer la restitution et auditer via `FULL OUTER JOIN`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-da9-c02-guided",
+          "title": "Exercice guidé — Construire le pont d'écart (*bridge*) Brut → Net",
+          "enonce": "Export brut = `500 000 €`. Vous retirez `15 000 €` de doublons, `42 000 €` de commandes annulées, `3 000 €` de comptes internes `@novashop.fr` et `20 000 €` de frais de port. Quel est le `CA Net HT` final ? L'ERP affiche `420 500 €` : calculez l'écart résiduel en `€` et en `%`.",
+          "hints": [
+            "Indice 1 : `500k − (15k + 42k + 3k + 20k)`."
+          ],
+          "expected_method": "Somme exclusions → CA net → écart relatif vs `420 500 €`.",
+          "detailed_correction": "- Exclusions = `80 000 €` → **`CA Net HT = 420 000 €`**.\n- Écart vs ERP = `420 000 − 420 500 =` **`−500 €`** (`0,12 %` → très faible, probablement 1–2 commandes de fin de mois)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-da9-c02-auto",
+          "title": "Exercice autonome — Arbitrer la couche (*Roche's Maxim*)",
+          "enonce": "Placez en **SQL (staging/mart)** ou en **DAX (Power BI)** : (1) Convertir les montants Stripe de centimes en euros (`/ 100`). (2) Calculer la part `%` dynamique d'une catégorie selon les segments cochés. (3) Filtrer définitivement les commandes des bots de test.",
+          "detailed_correction": "(1) **SQL staging** (règle fixe universelle). (2) **DAX** (`ALLSELECTED`, dépend des clics utilisateur). (3) **SQL staging** (évite que les bots ne polluent aussi Python)."
+        },
+        "off_app_tp": {
+          "slug": "tp-da9-c02-script-reconciliation",
+          "title": "TP Hors-Appli — Rédiger le tableau de réconciliation automatisé",
+          "tools_required": [
+            "SQLite / PostgreSQL ou Python Pandas"
+          ],
+          "dataset_filename": "02_reconciliation.py",
+          "business_brief": "Écrivez un script Python comparant `raw.csv`, `mart_sales.parquet` et un fichier de totaux de référence `erp_ref.csv` par mois, calculant l'écart absolu et `%`, et levant une alerte si un mois dépasse `0,5 %`.",
+          "deliverables": [
+            "1. Un script `src/reconcile.py` + sortie console/CSV du tableau de parité."
+          ],
+          "audit_checklist": [
+            "Teste à la fois `nb_cmd_uniques` et `ca_net_ht`."
+          ],
+          "solution_code": "rec['ecart_pct'] = (rec['ca_mart'] - rec['ca_erp']).abs() / rec['ca_erp'] * 100\nassert (rec['ecart_pct'] <= 0.5).all(), rec.loc[rec['ecart_pct'] > 0.5]",
+          "storytelling_restitution": "Ce contrôle automatisé prouve votre rigueur de production et évite toute contestation des chiffres le jour de la soutenance."
+        }
+      }
+    },
+    {
+      "slug": "mod-projet-fil-rouge-da-c03",
+      "code": "Chapitre 3",
+      "title": "Analyses métier phares : rétention par cohortes, segmentation `RFM`, `Pareto` 80/20 & `LTV`/`CAC`",
+      "order": 3,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-12",
+      "source_reference": "Lean Analytics (Alistair Croll & Benjamin Yoskovitz, O'Reilly), SQL for Data Analysis (Cathy Tanimura, O'Reilly — Cohort & RFM Analysis).",
+      "introduction": {
+        "position_dans_module": "Module Projet Fil Rouge DA / Chapitre 3 — Quatre cadres d'analyse business incontournables en e-commerce, SaaS, banque et retail : les **cohortes de rétention**, la **segmentation `RFM`**, la courbe de **concentration (Pareto)** et l'économie unitaire **`LTV / CAC`**.",
+        "objectives": [
+          "Construire et lire une **matrice triangulaire de rétention par cohortes** d'acquisition (`M0`, `M+1`, `M+3`, `M+6`).",
+          "Segmenter une base clients par la méthode **`RFM`** (*Récence, Fréquence, Montant*) et associer à chaque segment une action CRM concrète.",
+          "Mesurer la concentration du chiffre d'affaires (**Pareto 80/20**).",
+          "Calculer le ***churn***, la **`LTV`** (*Customer Lifetime Value* basée sur la **marge** !), le ratio **`LTV / CAC`** et le *CAC Payback*."
+        ],
+        "prerequisites": [
+          "Modules SQL (`GROUP BY`, *Window Functions*) et Python (`groupby`, `pivot_table`, `qcut`)."
+        ],
+        "utilite_pratique_et_metier": "Ces quatre analyses reviennent systématiquement dans les missions Data Analyst et les études de cas en entretien car elles relient directement les données transactionnelles aux leviers marketing et financiers.",
+        "plan": [
+          "1. Analyse de rétention par cohortes (heatmap triangulaire `M0 → M+N`)",
+          "2. Segmentation `RFM` (Récence, Fréquence, Montant) & concentration Pareto",
+          "3. *Unit Economics* : *churn*, `LTV` (en marge !), ratio `LTV / CAC` & *Payback*"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "analyse-cohortes-retention",
+          "term": "Analyse par cohortes de rétention",
+          "en": "Cohort Retention Analysis",
+          "simple_definition": "Regrouper les clients selon leur **mois de premier achat** (`cohorte M0`) puis mesurer quel `%` d'entre eux rachète à `M+1`, `M+2`, `M+3`…",
+          "technical_definition": "Une matrice de cohortes se lit dans **3 directions** : (1) **Horizontalement** (ligne) = vieillissement d'une même cohorte (la courbe s'aplatit-elle ou chute-t-elle vers 0 % ?), (2) **Verticalement** (colonne `M+3`) = évolution de la qualité d'acquisition / produit d'un mois sur l'autre, (3) **En diagonale** = effet calendaire ponctuel touchant toutes les cohortes en même temps (ex. Black Friday, panne site).",
+          "example": "Cohorte janvier = `1 000` nouveaux clients (`M0 = 100 %`). `380` rachètent en février (**`M+1 = 38,0 %`**), `240` en avril (**`M+3 = 24,0 %`**), `180` en juillet (**`M+6 = 18,0 %`**).",
+          "confusion_a_eviter": "Inclure une cohorte trop récente (ex. clients acquis en novembre) dans le calcul de la moyenne `M+3` en janvier (*censure à droite* : ils n'ont pas encore eu 3 mois pour racheter !)."
+        },
+        {
+          "slug": "segmentation-rfm",
+          "term": "Segmentation `RFM` (Récence, Fréquence, Montant)",
+          "en": "RFM Customer Segmentation",
+          "simple_definition": "Méthode simple et très efficace qui note chaque client de `1` à `5` sur 3 critères — **R**écence (dernier achat), **F**réquence (nb achats) et **M**ontant (CA cumulé) — pour cibler les campagnes CRM.",
+          "technical_definition": "Attention au **sens inversé de la Récence (`R`)** : *plus* le nombre de jours depuis le dernier achat est **petit** (achat récent), *plus* la note `R` est **élevée** (`5`). Pour `F` et `M`, plus c'est élevé, meilleure est la note (`5`, souvent par quintiles `pd.qcut` / `NTILE(5)` SQL). Les segments phares : **Champions** (`R` 5, `F/M` 4–5), **Fidèles**, **Nouveaux** (`R` 5, `F` 1), **À risque** (`R` 1–2, anciens `F/M` 4–5 → **priorité réactivation !**) et **Perdus / Hibernants** (`R/F/M` 1–2).",
+          "example": "Réactiver `8 %` des `10 000` clients *« À risque »* (panier `85 €`, marge `40 %`) génère `10 000 × 0,08 × 85 × 0,40 =` **`27 200 €` de marge nette** sans dépenser de budget d'acquisition payante.",
+          "confusion_a_eviter": "Envoyer un gros code promo `−25 %` à vos **Champions** (`5-5-5`) qui auraient acheté de toute façon au prix fort (*effet d'aubaine / cannibalisation de marge*)."
+        },
+        {
+          "slug": "ltv-cac-unit-economics",
+          "term": "*Unit Economics* : *Churn*, `LTV`, ratio `LTV / CAC` & *Payback*",
+          "en": "Churn, Customer Lifetime Value (LTV) & CAC Ratio",
+          "simple_definition": "Mesure si l'entreprise **gagne plus d'argent** sur un client pendant toute sa vie (**`LTV`**) que ce qu'elle a dépensé en pub/vente pour le recruter (**`CAC`**).",
+          "technical_definition": "**`Churn` mensuel** = `Clients perdus sur le mois / Clients actifs au début du mois`. Formule simplifiée contractuelle (abonnement stable) : **$LTV = \\frac{ARPU \\times \\text{Taux de marge brute} }{\\text{Churn mensuel} }$** *(toujours pondérer par la **marge brute**, pas le CA brut !)*. **`CAC`** = `(Dépenses Marketing + Commerciales d'acquisition) / Nouveaux clients acquis`. **`CAC Payback` (mois)** = `CAC / (ARPU × Taux de marge)`. *Repères indicatifs SaaS/abonnement (variables selon secteur et maturité) :* `LTV / CAC` souvent visé `≥ 3×`, *Payback* souvent `< 12 mois`.",
+          "example": "`ARPU = 40 €/mois`, marge `50 %` (`20 €/mois`), `churn = 4 %/mois` (durée de vie moyenne théorique `1 / 0,04 = 25 mois`) → **`LTV = 500 €`**. Avec `CAC = 125 €` → **`LTV / CAC = 4,0×`** et ***Payback* = `6,25 mois`**.",
+          "confusion_a_eviter": "Calculer la `LTV` sur le **CA brut** (`40 / 0,04 = 1 000 €`) au lieu de la **marge brute** (`500 €`) surestime la rentabilité du double !"
+        },
+        {
+          "slug": "concentration-pareto-clients",
+          "term": "Courbe de concentration (Pareto 80/20)",
+          "en": "Pareto Concentration Curve",
+          "simple_definition": "Vérifier quelle part du chiffre d'affaires est concentrée sur les `10 %` ou `20 %` meilleurs clients (ou produits) afin de mesurer à la fois les leviers VIP et le risque de dépendance.",
+          "technical_definition": "On trie les clients par `ca_ht` décroissant, on calcule le `% cumulé` des clients (axe X) et le `% cumulé` du CA (axe Y). Un `20 % → 68 %` est courant en e-commerce mixte ; un `1 % → 50 %` en B2B signale un **risque commercial majeur** (perdre 2 comptes fait plonger la société).",
+          "example": "Chez NovaShop, les **20 % meilleurs clients** (`36 000` sur `180 000`) génèrent **`12,24 M€`** sur `18,0 M€`, soit **`68,0 %`** du chiffre d'affaires.",
+          "confusion_a_eviter": "Le « 80/20 » est un **principe empirique**, pas une loi mathématique exacte (en pratique on observe souvent 70/20, 65/20 ou 85/15)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-projet-fil-rouge-da-c03",
+        "title": "Quiz d'audit — Cohortes, RFM, Pareto & LTV/CAC",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-da9-c03-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Calcul de la LTV basée sur la marge brute",
+            "prompt": "Pour une offre abonnement NovaShop+, `ARPU = 40 €/mois`, **taux de marge brute = `50 %`** (`0,50`) et **`churn` mensuel = `4 %`** (`0,04`). Calculez la **`LTV` simplifiée** `(ARPU × marge) / churn` (en €).",
+            "formula_config": {
+              "formula": "(40 * 0.50) / 0.04",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 500,
+            "explanation_correct": "Marge mensuelle = `20 €`. Durée de vie théorique = `1 / 0,04 = 25 mois`. `LTV = 20 × 25 = 500 €`."
+          },
+          {
+            "slug": "q-da9-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Ratio LTV / CAC",
+            "prompt": "Avec **`LTV = 500 €`** et un coût d'acquisition client **`CAC = 125 €`**, quel est le ratio **`LTV / CAC`** ?",
+            "formula_config": {
+              "formula": "500 / 125",
+              "variables": {},
+              "unit": "x",
+              "tolerance": 0.05,
+              "decimals": 1
+            },
+            "answer": 4.0,
+            "explanation_correct": "`500 / 125 = 4,0×` (au-dessus du repère usuel de `3×` → acquisition généralement rentable sous hypothèse de churn stable)."
+          },
+          {
+            "slug": "q-da9-c03-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "CAC Payback en mois",
+            "prompt": "Toujours avec `CAC = 125 €`, `ARPU = 40 €/mois` et marge brute = `50 %` (`20 €` de marge/mois), combien de **mois** faut-il pour amortir le `CAC` (`125 / 20`, à 0,01 près) ?",
+            "formula_config": {
+              "formula": "125 / (40 * 0.50)",
+              "variables": {},
+              "unit": "mois",
+              "tolerance": 0.05,
+              "decimals": 2
+            },
+            "answer": 6.25,
+            "explanation_correct": "`125 / 20 = 6,25 mois` (inférieur au repère courant de 12 mois)."
+          },
+          {
+            "slug": "q-da9-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de rétention cohorte M+3",
+            "prompt": "La cohorte janvier compte **`1 000`** nouveaux clients (`M0`). En avril (`M+3`), **`240`** d'entre eux passent une commande. Quel est le **taux de rétention `M+3`** (en %) ?",
+            "formula_config": {
+              "formula": "240 / 1000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 24.0,
+            "explanation_correct": "`240 / 1 000 × 100 = 24,0 %`."
+          },
+          {
+            "slug": "q-da9-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de churn mensuel",
+            "prompt": "Un service compte **`2 000`** abonnés actifs au 1er mars et en perd **`80`** durant le mois (hors nouveaux recrutés). Quel est le **taux de *churn* mensuel** (en %) ?",
+            "formula_config": {
+              "formula": "80 / 2000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 4.0,
+            "explanation_correct": "`80 / 2 000 × 100 = 4,0 %`."
+          },
+          {
+            "slug": "q-da9-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Sens inversé du score Récence (R) en RFM",
+            "prompt": "Dans une segmentation **`RFM`** notée de `1` (moins bon) à `5` (meilleur), quelle note **`R` (Récence)** reçoit un client dont le dernier achat remonte à **2 jours** vs un client inactif depuis **340 jours** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`R = 5`** pour 2 jours (très récent = meilleur) et **`R = 1`** pour 340 jours (inactif)"
+              },
+              {
+                "key": "B",
+                "label": "`R = 1` pour 2 jours et `R = 5` pour 340 jours"
+              },
+              {
+                "key": "C",
+                "label": "`R = 3` pour les deux"
+              },
+              {
+                "key": "D",
+                "label": "La Récence est toujours exprimée en euros"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Piège fréquent dans `pd.qcut(recence, 5, labels=[5, 4, 3, 2, 1])` : penser à inverser les étiquettes pour `R` (mais `[1, 2, 3, 4, 5]` pour `F` et `M`).",
+            "distractor_explanations": {
+              "B": "Inverserait complètement Champions et Perdus !",
+              "C": "Faux.",
+              "D": "La Récence se mesure en jours écoulés depuis la dernière commande."
+            }
+          },
+          {
+            "slug": "q-da9-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Lecture d'une diagonale dans une heatmap de cohortes",
+            "prompt": "Sur une matrice triangulaire de cohortes (`lignes = mois d'acquisition`, `colonnes = M+0, M+1, M+2…`), vous voyez une **chute brutale en diagonale** (cohorte jan. à `M+5`, fév. à `M+4`, mar. à `M+3`, avr. à `M+2`). Que représente cette diagonale ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **événement calendaire ponctuel en juin** qui a frappé *toutes* les cohortes en même temps (ex. panne du site, rupture stock, fin de promo)"
+              },
+              {
+                "key": "B",
+                "label": "Un défaut spécifique uniquement aux clients recrutés en janvier"
+              },
+              {
+                "key": "C",
+                "label": "La baisse normale à `M+1`"
+              },
+              {
+                "key": "D",
+                "label": "Un bug d'arrondi Excel"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Ligne = une cohorte | Colonne = un âge client (`M+k`) | **Diagonale = un même mois calendaire** (`jan+5 = fév+4 = mar+3 = juin`).",
+            "distractor_explanations": {
+              "B": "Cela se verrait sur une seule *ligne* (janvier).",
+              "C": "Cela se verrait sur une seule *colonne* (`M+1`).",
+              "D": "Un motif diagonal coordonné reflète un choc de période."
+            }
+          },
+          {
+            "slug": "q-da9-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Action CRM adaptée au segment RFM 'Champions'",
+            "prompt": "Quelle action marketing est **la moins pertinente** (car destructrice de marge) pour le segment `RFM` **Champions (`R=5, F=5, M=5`)** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Leur envoyer massivement des gros coupons **`−30 %`** de réactivation (ils achètent déjà spontanément au prix fort → cannibalisation)"
+              },
+              {
+                "key": "B",
+                "label": "Leur offrir un accès en avant-première aux nouveautés ou un programme ambassadeur / parrainage"
+              },
+              {
+                "key": "C",
+                "label": "Recueillir leur feedback produit qualitatif"
+              },
+              {
+                "key": "D",
+                "label": "Soigner leur expérience SAV prioritaire"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Réserver les remises agressives aux clients **À risque** (`R=1–2, F/M=4–5`) ; fidéliser les **Champions** par la reconnaissance, l'exclusivité et le service.",
+            "distractor_explanations": {
+              "B": "Très bon levier sans casser la marge.",
+              "C": "Précieux (attention au biais du survivant : interroger aussi les churners).",
+              "D": "Protège votre meilleure source de revenus."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Construire une matrice de rétention par cohortes",
+            "level": "Analytics — Rétention",
+            "explanation": "Les courbes de CA global masquent souvent un problème de « seau percé » (*leaky bucket* : le marketing recrute massivement pendant que les anciens clients partent). La **{{terme:analyse-cohortes-retention|matrice de rétention par cohortes}}** (3 étapes : trouver le mois `M0` du 1er achat par client → calculer l'index `age_mois = mois_cmd − M0` → pivoter `M0 × age_mois` et diviser chaque ligne par sa colonne `M+0`) dévoile immédiatement la réalité.",
+            "code_block": {
+              "language": "python",
+              "caption": "Matrice de rétention par cohortes en 8 lignes Pandas",
+              "code": "import pandas as pd\n\ncmd = pd.DataFrame({\n    'client_id': [1, 1, 2, 3, 3, 4],\n    'mois': pd.to_datetime(['2026-01-01','2026-02-01','2026-01-01','2026-02-01','2026-03-01','2026-01-01']),\n})\ncmd['cohorte'] = cmd.groupby('client_id')['mois'].transform('min')\ncmd['age_m'] = (cmd['mois'].dt.year - cmd['cohorte'].dt.year) * 12 + (cmd['mois'].dt.month - cmd['cohorte'].dt.month)\n\nmat = cmd.pivot_table(index='cohorte', columns='age_m', values='client_id', aggfunc='nunique')\nretention = (mat.div(mat[0], axis=0) * 100).round(1)\nprint(retention)"
+            },
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Segmentation `RFM` & concentration Pareto",
+            "level": "CRM — Actionnabilité",
+            "explanation": "En complément de la **{{terme:concentration-pareto-clients|courbe de concentration Pareto}}**, la **{{terme:segmentation-rfm|segmentation `RFM`}}** part d'une date de référence `date_ref = max(date_commande) + 1 jour`, calculez par client : `recence_j`, `frequence` (`nunique` commandes) et `montant` (`sum` CA HT), puis notez en quintiles `1..5` (en **inversant `R`** : `[5, 4, 3, 2, 1]`). Associez toujours un **plan d'action marketing** à chaque segment :",
+            "table": {
+              "title": "Grille opérationnelle des segments RFM",
+              "headers": [
+                "Segment RFM",
+                "Profil typique",
+                "Action CRM recommandée"
+              ],
+              "rows": [
+                [
+                  "**Champions**",
+                  "`R=5`, `F/M=4–5`",
+                  "Avant-premières, parrainage, SAV VIP (**pas de grosse promo** !)"
+                ],
+                [
+                  "**Clients fidèles**",
+                  "`R=3–5`, `F=3–5`",
+                  "Cross-sell / upsell, programme points"
+                ],
+                [
+                  "**Nouveaux prometteurs**",
+                  "`R=4–5`, `F=1`",
+                  "Séquence d'onboarding pour déclencher le **2e achat**"
+                ],
+                [
+                  "**À risque** *(prioritaire)*",
+                  "`R=1–2`, `F/M=4–5`",
+                  "Campagne de réactivation ciblée, enquête + offre incitative"
+                ],
+                [
+                  "**Hibernants / Perdus**",
+                  "`R=1–2`, `F/M=1–2`",
+                  "Relance automatisée low-cost ou suppression des envois (délivrabilité)"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. *Unit Economics* : *churn*, `LTV`, `LTV / CAC` & *Payback*",
+            "level": "Business — Rentabilité client",
+            "explanation": "Reliez la rétention à la finance via les **{{terme:ltv-cac-unit-economics|*unit economics* (`churn`, `LTV`, `LTV / CAC` & *Payback*)}}** :\n- **`Churn` mensuel** = `Perdus_mois / Actifs_début_mois`.\n- **Durée de vie moyenne simplifiée** = `1 / Churn_mensuel` *(hypothèse : taux de churn constant ; sur des modèles non contractuels comme l'e-commerce pur, on mesure plutôt une **LTV historique observée** à 12 ou 24 mois, ou des modèles probabilistes type BG/NBD)*.\n- **`LTV` simplifiée** = `(ARPU × Taux de marge brute) / Churn_mensuel`.\n- **Santé de l'acquisition :** ratio `LTV / CAC` (repère indicatif `≥ 3×`) et `CAC Payback = CAC / (ARPU × Taux de marge)` (repère indicatif `< 12 mois`).",
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Matrice de {{secret:cohortes}} : ligne = vieillissement, colonne = qualité de recrutement `M+k`, {{secret:diagonale = choc calendaire}} (attention à la censure à droite sur les cohortes récentes).",
+          "En {{secret:`RFM`}}, la note **Récence `R` est inversée** (achat récent = `5`, inactif = `1`).",
+          "En CRM, réserver les remises aux clients {{secret:« À risque »}} (`R` faible, anciens `F/M` élevés) et ne pas cannibaliser les {{secret:Champions}}.",
+          "Toujours calculer la {{secret:`LTV` sur la marge brute}} (`ARPU × marge / churn`), jamais sur le CA brut.",
+          "Repères indicatifs *unit economics* (variables selon secteur) : {{secret:`LTV / CAC ≥ 3×`}} et {{secret:`CAC Payback < 12 mois`}}."
+        ],
+        "rules_to_remember": [
+          "En e-commerce non contractuel (sans abonnement), préférer la {{secret:LTV observée à 12 ou 24 mois}} à la formule `1 / churn`.",
+          "La courbe de {{secret:Pareto}} mesure à la fois le poids VIP et le risque de dépendance à quelques comptes."
+        ],
+        "method_steps": [
+          "1. Construire la cohorte `M0 × age_mois` et la visualiser en heatmap.",
+          "2. Calculer `R, F, M` par client (`qcut` ou seuils métier) et associer 1 action par segment.",
+          "3. Quantifier `LTV`, `LTV / CAC` et *Payback* (par canal d'acquisition si possible)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Indicateur",
+            "Formule (modèle abonnement simple)"
+          ],
+          "rows": [
+            [
+              "`Churn` mensuel",
+              "{{secret:`Perdus / Actifs début de mois`}}"
+            ],
+            [
+              "`LTV` (marge)",
+              "{{secret:`(ARPU × Taux de marge) / Churn`}}"
+            ],
+            [
+              "Ratio `LTV / CAC`",
+              "{{secret:`LTV / CAC`}}"
+            ],
+            [
+              "`CAC Payback` (mois)",
+              "{{secret:`CAC / (ARPU × Taux de marge)`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`LTV` sur CA (surestimée) ≠ `LTV` sur **marge brute** (exacte).",
+          "Diagonale de cohorte (même date calendaire) ≠ colonne (même ancienneté client)."
+        ],
+        "professional_expectations": "Maîtriser les 4 analyses business phares en SQL/Python et traduire chaque résultat en recommandation chiffrée."
+      },
+      "memo": {
+        "title": "Mémento Analyses Business — Cohortes, RFM & LTV",
+        "usage_note": "Formules et commandes Pandas clés.",
+        "formulas_or_rules": [
+          "LTV = (ARPU × Marge_%) / Churn   |   CAC Payback = CAC / (ARPU × Marge_%)",
+          "RFM R inversé : pd.qcut(r, 5, labels=[5, 4, 3, 2, 1], duplicates='drop')",
+          "Note Pandas qcut : si beaucoup d'ex-aequo sur F (ex. 70 % de F=1), utiliser des seuils métier explicites (pd.cut)"
+        ],
+        "procedures_checklists": [
+          "Audit d'une analyse cohortes : [1] Les cohortes incomplètes sont-elles laissées vides (`NaN`, pas `0 %`) ? → [2] `M+0` vaut-il bien `100 %` ? → [3] La taille brute `n` de chaque cohorte est-elle affichée en 1re colonne ?"
+        ],
+        "thresholds_deadlines": [
+          "En e-commerce, `F = 1` représente souvent plus de 50 % des clients : découper `F` manuellement (`1`, `2`, `3–4`, `5–9`, `10+`) plutôt qu'avec `qcut`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Segment `RFM`",
+            "Budget promo à allouer ?"
+          ],
+          "rows": [
+            [
+              "Champions (`5-5-5`)",
+              "Non (exclusivité / service / parrainage)"
+            ],
+            [
+              "À risque (`1-5-5` / `2-4-5`)",
+              "Oui (priorité forte, fort ROI potentiel)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-da9-c03-guided",
+          "title": "Exercice guidé — Évaluer un canal d'acquisition (`LTV / CAC`)",
+          "enonce": "Sur un canal payant : `ARPU = 30 €/mois`, marge brute = `60 %`, `churn = 5 %/mois`, `CAC = 150 €`. Calculez : (1) la marge mensuelle, (2) la `LTV`, (3) le ratio `LTV / CAC`, (4) le `CAC Payback` (mois). Que recommandez-vous ?",
+          "hints": [
+            "Indice 1 : Marge/mois = `30 × 0,60 = 18 €`."
+          ],
+          "expected_method": "Marge → `LTV` → ratio → *Payback* → diagnostic.",
+          "detailed_correction": "(1) **`18 €/mois`**. (2) `LTV = 18 / 0,05 =` **`360 €`**. (3) `LTV / CAC = 360 / 150 =` **`2,4×`** (un peu sous le repère indicatif `3×`). (4) `Payback = 150 / 18 ≈` **`8,3 mois`**. **Action :** optimiser le ciblage/landing page pour baisser le `CAC` sous `120 €` ou réduire le `churn` sous `4 %` avant d'augmenter le budget."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-da9-c03-auto",
+          "title": "Exercice autonome — Pourquoi laisser `NaN` (et non `0 %`) en bas à droite d'une heatmap de cohortes ?",
+          "enonce": "En décembre 2026, que se passe-t-il si vous mettez `fill_value=0` dans le `pivot_table` des cohortes pour `cohorte = novembre 2026` à `age_m = 3` ?",
+          "detailed_correction": "Février 2027 n'a pas encore eu lieu ! Mettre `0 %` ferait croire à une chute catastrophique et **effondrerait artificiellement la courbe moyenne de rétention `M+3`** (biais de censure à droite). Les cellules futures doivent rester `NaN` (vides)."
+        },
+        "off_app_tp": {
+          "slug": "tp-da9-c03-rfm-python",
+          "title": "TP Hors-Appli — Segmenter la base clients NovaShop en `RFM` + heatmap cohortes",
+          "tools_required": [
+            "Python (Pandas, Seaborn) ou SQL"
+          ],
+          "dataset_filename": "mart_sales_novashop.parquet",
+          "business_brief": "Calculez la table `dim_client_rfm` (récence, fréquence, montant, scores, segment métier) avec un découpage manuel pour `F`, affichez effectif + CA + part CA par segment, puis tracez la heatmap triangulaire de rétention avec `sns.heatmap(retention, annot=True, fmt='.0f', cmap='Blues')`.",
+          "deliverables": [
+            "1. Tableau `rfm_summary` + heatmap PNG `cohort_retention.png`."
+          ],
+          "audit_checklist": [
+            "La somme des CA de tous les segments `RFM` égale le `CA Net HT` de référence."
+          ],
+          "solution_code": "rfm = df.groupby('client_id', as_index=False).agg(\n    recence_j=('date_cmd', lambda s: (date_ref - s.max()).days),\n    frequence=('cmd_id', 'nunique'),\n    montant=('ca_ht', 'sum'),\n)",
+          "storytelling_restitution": "Croiser effectif (`%` clients) et valeur (`%` CA) par segment `RFM` met immédiatement en lumière le gisement exact de réactivation sur les clients « À risque »."
+        }
+      }
+    },
+    {
+      "slug": "mod-projet-fil-rouge-da-c04",
+      "code": "Chapitre 4",
+      "title": "Portfolio GitHub, soutenance jury & Projet fil rouge final Data Analyst — « Audit Rétention & Marge NovaShop »",
+      "order": 4,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-12",
+      "source_reference": "Standards de documentation portfolio Data Analyst (GitHub / README orienté impact), Pyramide de Minto & soutenance jury technique/métier.",
+      "introduction": {
+        "position_dans_module": "Module Projet Fil Rouge DA / Chapitre 4 — Dernier chapitre du parcours **Data Analyst** ! Transformer une analyse technique en un **projet portfolio professionnel** sur GitHub, préparer sa soutenance orale face à un jury mixte (Direction + Lead Data), et livrer l'étude complète **« Audit Rétention & Marge NovaShop »**.",
+        "objectives": [
+          "Structurer un dépôt **GitHub portfolio** irréprochable (`README.md` orienté résultats, aperçus visuels, architecture propre, zéro donnée sensible).",
+          "Préparer une **soutenance orale de 15 minutes** (pyramide de Minto : recommandation en tête, 3 preuves visuelles, limites honnêtes et Q&A techniques).",
+          "Anticiper les 5 questions pièges classiques d'un jury / recruteur Data Analyst (SQL, biais, `p-value`, parité, ROI).",
+          "Réaliser le **Projet fil rouge final Data Analyst** mobilisant l'ensemble des 9 modules du cursus."
+        ],
+        "prerequisites": [
+          "Ensemble du parcours Data Analyst (`DA1` à `DA8` et chapitres 1 à 3 de `DA9`)."
+        ],
+        "utilite_pratique_et_metier": "Un recruteur passe souvent **moins de 60 secondes** sur un dépôt GitHub : un `README.md` qui commence par `pip install pandas` perd son attention ; un `README.md` qui ouvre sur le problème métier, 3 chiffres clés, 1 capture du dashboard épuré et 2 recommandations actionnables décroche l'entretien.",
+        "plan": [
+          "1. Bâtir un dépôt GitHub portfolio qui se lit en 60 secondes (`README.md`)",
+          "2. Soutenance orale (15 min) & préparation aux questions jury / entretien",
+          "3. **PROJET FIL ROUGE FINAL DATA ANALYST** — « Audit Rétention & Marge NovaShop »"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "readme-portfolio-github",
+          "term": "`README.md` portfolio orienté impact",
+          "en": "Impact-First Portfolio README",
+          "simple_definition": "Vitrine de votre projet GitHub : en 1 écran, un recruteur non technique doit comprendre **la question métier, les résultats clés et voir le dashboard**, et un Lead Data doit voir **la stack, la méthode et le code propre**.",
+          "technical_definition": "Plan recommandé en 7 sections courtes : (1) Titre clair + badges stack (`SQL`, `Python`, `Power BI`), (2) **Contexte & question business** (3 lignes), (3) **Synthèse exécutive & recommandations chiffrées** (pyramide de Minto), (4) **Aperçu visuel** (capture PNG haute netteté du dashboard / heatmap cohortes — *crucial !*), (5) **Données, qualité & limites** (réconciliation + hypothèses), (6) **Arborescence du dépôt & reproductibilité** (`requirements.txt`, `Restart & Run All`), (7) **Pistes d'amélioration** (V2 : ex. `dbt`, Airflow, test A/B).",
+          "example": "Placer `assets/dashboard_preview.png` dès la 1re moitié du `README.md` : les visuels retiennent immédiatement l'œil avant le code.",
+          "confusion_a_eviter": "Uploader des datasets célèbres ultra-vus non contextualisés (ex. *Titanic* sans angle business) ou publier des données d'entreprise confidentielles non anonymisées."
+        },
+        {
+          "slug": "soutenance-jury-mixte",
+          "term": "Soutenance face à un jury mixte (Métier + Tech)",
+          "en": "Mixed-Audience Capstone Presentation",
+          "simple_definition": "Exercice réaliste d'entretien/certification où il faut convaincre **le dirigeant** (impact €, décisions, simplicité) tout en rassurant **le Lead Data** (SQL/DAX exact, biais maîtrisés, reproductibilité — prêts en annexe).",
+          "technical_definition": "Répartition recommandée pour **15 minutes** : `0–2 min` Synthèse exécutive (`SCQA` + recommandation), `2–4 min` Contexte, données, qualité & réconciliation (1 slide sobre), `4–11 min` 3 enseignements majeurs (1 slide/graphique déclaratif chacun : démo courte Power BI possible — *toujours avoir des captures de secours si le Wi-Fi/PC lâche !*), `11–13 min` Plan d'action priorisé & impact estimé (avec hypothèses), `13–15 min` Limites méthodologiques & prochaines étapes. **Annexes préparées :** dictionnaire KPI, modèle en étoile, réconciliation, tests stats (`p-value`, `SRM`), requêtes SQL clés.",
+          "example": "Lors d'une question technique pointue (*« Comment avez-vous géré les commandes annulées ? »*), basculer calmement sur la slide Annexe *Dictionnaire KPI & Bridge d'écart*.",
+          "confusion_a_eviter": "Répondre en inventant un chiffre lorsqu'on ne sait pas : dire *« Je n'ai pas cette ventilation en séance, voici comment je la vérifierais en SQL en 5 minutes et je vous l'envoie aujourd'hui »* inspire bien plus confiance."
+        },
+        {
+          "slug": "quantification-impact-recommandation",
+          "term": "Chiffrage d'impact d'une recommandation (avec hypothèses)",
+          "en": "Quantifying Recommendation Impact (Back-of-the-Envelope)",
+          "simple_definition": "Passer d'un conseil flou (*« Relancer les clients à risque »*) à une estimation transparente en euros (*« Population × taux cible × panier × marge = +27 k€ de marge potentielle »*) en précisant ses hypothèses.",
+          "technical_definition": "Toujours présenter une formule explicite **et** une **fourchette** (prudente / centrale / optimiste) + le **coût estimé** et le **protocole de mesure** (ex. A/B test sur 20 % témoin / *holdout group* pour vérifier l'incrémentalité réelle et éviter l'effet d'aubaine).",
+          "example": "`10 000 clients À risque × 8 % réactivés (fourchette 5–10 %) × 85 € panier × 40 % marge =` **`27 200 €` de marge nette estimée** (hors coût e-mail/remise éventuelle, à valider via un groupe témoin de 10 % non relancé).",
+          "confusion_a_eviter": "Présenter une hypothèse de simulation (`+27 k€`) comme une promesse certaine garantie."
+        },
+        {
+          "slug": "chaine-competences-data-analyst",
+          "term": "Chaîne complète Data Analyst (SQL → Excel → Python → Stats → BI)",
+          "en": "End-to-End Data Analyst Skill Stack",
+          "simple_definition": "Savoir choisir le **bon outil** à chaque maillon au lieu de tout forcer dans Excel ou tout forcer en Python.",
+          "technical_definition": "Maillons complémentaires : **(1) Cadrage & KPI** (MECE, qualité DAMA), **(2) Modélisation** (grain, schéma en étoile, `dim_date`), **(3) SQL** (extraction, CTE, *Window Functions*), **(4) Excel / Power Query / VBA** (analyses ad-hoc rapides, consolidations bureautiques, audit legacy), **(5) Python / Pandas** (EDA gros volumes, nettoyage reproductible, cohortes/RFM, automation), **(6) Statistiques** (outliers, IC 95 %, biais, A/B testing), **(7) BI & Storytelling** (Power BI / DAX, *decluttering*, pyramide de Minto).",
+          "example": "Dans NovaShop : **SQL** pour extraire & modéliser `mart_sales`, **Python** pour l'EDA, les cohortes, la `RFM` et le Z-test, **Power BI (DAX)** pour le dashboard self-service, et **Minto/SCQA** pour la décision COMEX.",
+          "confusion_a_eviter": "Opposer Excel, SQL et Python : en entreprise, les Data Analysts les plus efficaces les **combinent** intelligemment."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-projet-fil-rouge-da-c04",
+        "title": "Quiz final — Portfolio, Soutenance & Synthèse DA",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-da9-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Chiffrage d'impact d'une campagne de réactivation RFM",
+            "prompt": "Vous proposez de relancer **`10 000` clients « À risque »**. Hypothèses : taux de réactivation = **`8 %`** (`0,08`), panier moyen = **`85 €`**, taux de marge brute = **`40 %`** (`0,40`). Quelle est la **marge nette brute estimée** (avant coût remise/envoi, en €) ?",
+            "formula_config": {
+              "formula": "10000 * 0.08 * 85 * 0.40",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 10,
+              "decimals": 0
+            },
+            "answer": 27200,
+            "explanation_correct": "`10 000 × 0,08 = 800` clients réactivés × `85 €` = `68 000 €` de CA × `0,40` = **`27 200 €` de marge**."
+          },
+          {
+            "slug": "q-da9-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Croissance annuelle fil rouge NovaShop",
+            "prompt": "Dans le brief fil rouge, le CA annuel de NovaShop passe de **`16,5 M€` (N-1)** à **`18,0 M€` (N)**. Quelle est la variation YoY (en %, arrondie à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(18.0 - 16.5) / 16.5 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 9.1,
+            "explanation_correct": "`1,5 / 16,5 × 100 ≈ +9,1 %`."
+          },
+          {
+            "slug": "q-da9-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Concentration Pareto du CA",
+            "prompt": "Les `20 %` meilleurs clients (`36 000` sur `180 000`) génèrent **`12,24 M€`** sur **`18,0 M€`** de CA total. Quel pourcentage du CA concentrent-ils (`12,24 / 18,0 × 100`) ?",
+            "formula_config": {
+              "formula": "12.24 / 18.0 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 68.0,
+            "explanation_correct": "`12,24 / 18,0 × 100 = 68,0 %`."
+          },
+          {
+            "slug": "q-da9-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Mesurer l'incrémentalité réelle d'une relance (holdout group)",
+            "prompt": "Pour vérifier que la campagne de relance des `10 000` clients « À risque » génère bien des commandes *supplémentaires* (et pas des clients qui allaient revenir d'eux-mêmes), quelle pratique recommandez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Conserver un **groupe témoin (*holdout group*, ex. 10 % tirés au hasard)** qui ne reçoit pas l'offre, et comparer son taux de retour à celui des 90 % relancés"
+              },
+              {
+                "key": "B",
+                "label": "Attribuer 100 % des achats du mois suivant à l'e-mail"
+              },
+              {
+                "key": "C",
+                "label": "Envoyer l'e-mail uniquement aux Champions"
+              },
+              {
+                "key": "D",
+                "label": "Ne jamais mesurer les résultats après envoi"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si les relancés reviennent à `8 %` et le *holdout group* revient spontanément à `3 %`, le **lift incrémental réel** est `5 pts` (et non `8 pts`).",
+            "distractor_explanations": {
+              "B": "Surestime fortement le ROI (biais d'attribution / retour spontané).",
+              "C": "Change totalement la cible.",
+              "D": "Empêche toute amélioration `PDCA`."
+            }
+          },
+          {
+            "slug": "q-da9-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Élément clé d'un README.md portfolio",
+            "prompt": "Que doit voir un recruteur dès les **30 premières secondes** en ouvrant le `README.md` de votre projet Data Analyst sur GitHub ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **question métier**, la **synthèse des insights/recommandations chiffrées** et une **capture nette du dashboard** (avant les détails techniques d'installation)"
+              },
+              {
+                "key": "B",
+                "label": "500 lignes de logs `pip install`"
+              },
+              {
+                "key": "C",
+                "label": "Uniquement un lien vers un `.ipynb` non commenté de 200 cellules"
+              },
+              {
+                "key": "D",
+                "label": "Une phrase « Projet final de cours » sans aucune image"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "On applique la pyramide de Minto jusque dans son `README.md` : valeur et visuels en haut, stack et reproductibilité juste dessous.",
+            "distractor_explanations": {
+              "B": "Décourage tout lecteur dès la ligne 1.",
+              "C": "Trop long à parcourir pour un premier tri.",
+              "D": "Ne montre aucune compétence analytique ni storytelling."
+            }
+          },
+          {
+            "slug": "q-da9-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Attitude face à une question inconnue en soutenance",
+            "prompt": "Pendant les questions du jury, la DAF vous demande un chiffre précis que vous n'avez pas calculé pendant votre étude (ex. la marge sur les clients suisses uniquement). Quelle est la meilleure réaction ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le reconnaître **simplement sans inventer**, expliquer **comment vous le calculeriez** (`WHERE pays = 'CH'` + vérification volume `n`) et proposer de l'envoyer après la séance"
+              },
+              {
+                "key": "B",
+                "label": "Inventer un pourcentage approximatif au hasard avec assurance"
+              },
+              {
+                "key": "C",
+                "label": "Changer brutalement de sujet"
+              },
+              {
+                "key": "D",
+                "label": "Dire que la Suisse n'a aucune importance"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'intégrité intellectuelle est la qualité n°1 d'un Data Analyst : un seul chiffre inventé détruit la crédibilité de toute une étude.",
+            "distractor_explanations": {
+              "B": "Erreur éliminatoire en entreprise comme en jury.",
+              "C": "Très mal perçu par un décideur.",
+              "D": "Dédaigneux et infondé."
+            }
+          },
+          {
+            "slug": "q-da9-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Captures de secours pour une démo BI live",
+            "prompt": "Vrai ou Faux : Même si vous prévoyez une démonstration interactive en direct dans Power BI pendant votre soutenance, il est prudent d'inclure des **captures d'écran de secours** dans vos slides en cas de souci technique.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Une panne de Wi-Fi, un rafraîchissement lent ou un écran mal résolu ne doit jamais interrompre votre récit de 15 minutes.",
+            "distractor_explanations": {
+              "faux": "Anticiper l'imprévu fait partie de la préparation professionnelle."
+            }
+          },
+          {
+            "slug": "q-da9-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage d'outil dans la stack Data Analyst",
+            "prompt": "Pour la suite du parcours, quel outil est généralement le plus adapté pour **automatiser un modèle SQL de 2 millions de lignes**, **construire un dashboard partagé** et **tester une hypothèse `Chi²` / `RFM`** respectivement ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**SQL** (modélisation/extraction) · **Power BI / DAX** (dashboard) · **Python / Pandas / SciPy** (RFM & tests stats)"
+              },
+              {
+                "key": "B",
+                "label": "PowerPoint pour les trois"
+              },
+              {
+                "key": "C",
+                "label": "VBA pour les trois"
+              },
+              {
+                "key": "D",
+                "label": "Word pour les trois"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque outil excelle sur son maillon : c'est leur articulation cohérente qui fait la force du Data Analyst.",
+            "distractor_explanations": {
+              "B": "Support de présentation uniquement.",
+              "C": "Inadapté à 2 millions de lignes et aux tests stats modernes.",
+              "D": "Traitement de texte."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Construire un dépôt GitHub portfolio lisible en 60 secondes",
+            "level": "Carrière — Portfolio",
+            "explanation": "Structurez votre dépôt **{{terme:readme-portfolio-github|GitHub portfolio}}** de façon nette et immédiatement navigable :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Arborescence GitHub recommandée pour votre projet fil rouge Data Analyst",
+              "code": "novashop-retention-margin-audit/\n├── README.md                    # Synthèse exécutive, insights, captures, stack & limites\n├── .gitignore                   # Ignore .venv/, .env, gros CSV bruts\n├── requirements.txt             # Versions Python figées\n├── assets/\n│   ├── dashboard_exec.png       # Capture 16:9 haute netteté de la page Power BI\n│   └── cohort_heatmap.png       # Heatmap triangulaire de rétention\n├── docs/\n│   ├── 01_brief_cadrage.md      # Question, arbre MECE, dictionnaire KPI\n│   └── 02_presentation_comex.pdf# Deck 8–10 slides (titres déclaratifs)\n├── sql/\n│   ├── 01_staging_orders.sql    # Nettoyage, typage, dédup\n│   ├── 02_mart_sales.sql        # Modèle en étoile\n│   └── 03_reconciliation.sql    # Contrôles de parité\n├── notebooks/\n│   └── eda_rfm_cohorts_ab.ipynb # Testé via Restart & Run All\n└── bi/\n    └── novashop_audit.pbix      # Modèle étoile + _Mesures DAX + 2 pages"
+            },
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c01",
+              "mod-projet-fil-rouge-da-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Réussir sa soutenance (15 min) & chiffrer ses recommandations",
+            "level": "Oral — Posture Analyst",
+            "explanation": "Pour réussir votre **{{terme:soutenance-jury-mixte|soutenance face à un jury mixte (Métier + Tech)}}**, adoptez le rythme **2 / 2 / 7 / 2 / 2** (Synthèse → Données/Qualité → 3 Preuves → **{{terme:quantification-impact-recommandation|Plan d'action chiffré}}** avec *holdout group* → Limites & V2) et gardez vos preuves techniques en **annexe**.\n\n**Top 5 des questions classiques en entretien/jury :**\n1. *« Comment êtes-vous sûr que vos chiffres sont justes ? »* → Parler du pont de réconciliation (`ERP vs DWH vs BI`) et des `assert`.\n2. *« Pourquoi la médiane plutôt que la moyenne ici ? »* → Asymétrie à droite / extrêmes B2B.\n3. *« Votre résultat prouve-t-il une causalité ? »* → Nuance corrélation/causalité + proposition d'A/B test / *holdout group*.\n4. *« Que feriez-vous avec 2 semaines de plus ? »* → Automatisation `dbt`/Airflow, enrichissement coûts SAV, segmentation prédictive.\n5. *« Quelle a été la plus grosse difficulté rencontrée ? »* → Réponse `STAR` honnête (ex. dates mixtes ou fan-trap sur `SKU` en double détecté par `validate='m:1'`).",
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Panorama final : la chaîne de compétences Data Analyst",
+            "level": "Synthèse — Fin de parcours",
+            "explanation": "Vous disposez désormais de l'ensemble de la **{{terme:chaine-competences-data-analyst|chaîne de compétences Data Analyst}}** : cadrer (`MECE`, `DAMA`), modéliser (étoile, `dim_date`), extraire (`SQL` avancé, CTE, *Window Functions*), analyser en bureautique (`Excel`, `TCD`, `Power Query`, audit `VBA`), explorer et automatiser en code (`Python`, `Pandas`, `Seaborn`, audit IA + `assert`), valider scientifiquement (stats, Bayes, biais, `A/B testing`) et convaincre (`Power BI / DAX`, *decluttering*, pyramide de Minto). Il ne reste qu'à cristalliser le tout dans le **Projet fil rouge** ci-dessous !",
+            "linked_chapters": [
+              "mod-projet-fil-rouge-da-c01",
+              "mod-projet-fil-rouge-da-c02",
+              "mod-projet-fil-rouge-da-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Un {{secret:`README.md` portfolio}} applique Minto : question métier + insights chiffrés + {{secret:captures visuelles}} *avant* l'installation technique.",
+          "Ne jamais exposer de {{secret:données personnelles/confidentielles}} ni `.venv/` sur un dépôt GitHub public.",
+          "En {{secret:soutenance mixte (15 min)}} : recommandation en tête, captures de secours en cas de démo BI, et technique détaillée en **annexe**.",
+          "Chiffrer chaque recommandation en {{secret:fourchette d'impact (avec hypothèses)}} et proposer un {{secret:groupe témoin (*holdout*)}} pour mesurer l'incrémentalité réelle.",
+          "Face à une question sur un chiffre non calculé : {{secret:ne jamais inventer}}, expliquer la requête permettant de le vérifier et proposer un retour."
+        ],
+        "rules_to_remember": [
+          "Toujours rejouer un notebook avec `Restart & Run All` et vérifier la parité `SQL = Python = Power BI = Slides` la veille de la soutenance.",
+          "Rappeler les {{secret:limites des données}} et la prudence causale renforce (ne diminue pas !) votre crédibilité."
+        ],
+        "method_steps": [
+          "1. Finaliser le dépôt Git (`sql/`, `notebooks/`, `bi/`, `docs/`, `assets/`, `README.md`).",
+          "2. Construire le deck COMEX (8–10 slides à titres déclaratifs) + 4 slides d'annexes techniques.",
+          "3. Répéter à voix haute chronométrée (15 min pile) et préparer les 5 questions jury."
+        ],
+        "summary_table": {
+          "headers": [
+            "Bloc de soutenance (15 min)",
+            "Durée",
+            "Objectif"
+          ],
+          "rows": [
+            [
+              "Synthèse exécutive (`SCQA`)",
+              "2 min",
+              "{{secret:Donner la conclusion et les recommandations d'emblée}}"
+            ],
+            [
+              "Données, qualité & réconciliation",
+              "2 min",
+              "{{secret:Établir la confiance dans les chiffres}}"
+            ],
+            [
+              "3 enseignements majeurs (+ démo)",
+              "7 min",
+              "{{secret:Prouver chaque idée par 1 visuel déclaratif}}"
+            ],
+            [
+              "Plan d'action chiffré",
+              "2 min",
+              "{{secret:Fourchette €, coût, holdout group}}"
+            ],
+            [
+              "Limites & V2",
+              "2 min",
+              "{{secret:Recul critique et ouverture}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Taux de retour total après relance (`8 %`) ≠ lift **incrémental** réel (`8 % − 3 % holdout = +5 pts`).",
+          "Reconnaître une limite de donnée (preuve de rigueur) ≠ aveu d'échec."
+        ],
+        "professional_expectations": "Soutenir avec clarté, honnêteté scientifique et sens business un projet Data Analyst complet prêt à être montré en recrutement."
+      },
+      "memo": {
+        "title": "Mémento Portfolio & Soutenance DA",
+        "usage_note": "Checklist ultime avant publication GitHub ou entretien technique.",
+        "formulas_or_rules": [
+          "Impact campagne = Cible × Taux_réactivation_incrémental × Panier × Taux_marge",
+          "Lift incrémental = Taux_traité − Taux_holdout",
+          "Chrono soutenance 15 min : 2 (SCQA) + 2 (Qualité) + 7 (3 preuves) + 2 (Actions €) + 2 (Limites)"
+        ],
+        "procedures_checklists": [
+          "Checklist GitHub public : [1] 0 donnée réelle / PII ? → [2] 0 mot de passe / clé API ? → [3] 2 captures PNG visibles dans `README.md` ? → [4] `Restart & Run All` OK ? → [5] `requirements.txt` présent ? → [6] Titres déclaratifs dans le PDF COMEX ?"
+        ],
+        "thresholds_deadlines": [
+          "Vérifier l'orthographe et les unités (`€`, `k€`, `M€`, `pts` vs `%`) sur 100 % des slides avant d'exporter le PDF."
+        ],
+        "decision_table": {
+          "headers": [
+            "Type de question jury",
+            "Réflexe de réponse"
+          ],
+          "rows": [
+            [
+              "Question métier / ROI",
+              "Répondre en 30 s avec fourchette € et hypothèses"
+            ],
+            [
+              "Question technique SQL/DAX/stats",
+              "Expliquer le principe + afficher la slide Annexe dédiée"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-da9-c04-guided",
+          "title": "Exercice guidé — Calculer le gain net incrémental avec un *holdout group*",
+          "enonce": "Sur `10 000` clients « À risque », `9 000` reçoivent l'e-mail (coût fixe campagne `1 000 €`, `8 %` reviennent) et `1 000` forment le *holdout* (`3 %` reviennent spontanément). Panier = `85 €`, marge = `40 %` (`34 €` de marge/commande). Calculez : (1) le lift incrémental (pts), (2) le nb de commandes *vraiment* incrémentales sur les `9 000` relancés, (3) le gain net après coût fixe de `1 000 €`.",
+          "hints": [
+            "Indice 1 : `Lift = 8 % − 3 % = 5 %` (`0,05`)."
+          ],
+          "expected_method": "Lift → `9 000 × lift` → `× 34 € − 1 000 €`.",
+          "detailed_correction": "(1) **`+5 pts`** (`0,05`). (2) `9 000 × 0,05 =` **`450` commandes incrémentales**. (3) `450 × 34 − 1 000 = 15 300 − 1 000 =` **`+14 300 €` de marge nette** *(remarque : sans holdout, on aurait surestimé à `720 × 34 = 24 480 €` !)*."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-da9-c04-auto",
+          "title": "Exercice autonome — Écrire les 3 lignes d'accroche d'un `README.md`",
+          "enonce": "Rédigez le paragraphe d'ouverture (≤ 70 mots) du `README.md` de votre projet *NovaShop* (CA `18,0 M€`, `+9,1 %`, rétention `M+3` à `24 %`, `20 %` clients = `68 %` du CA, gain estimé `+27 k€` de marge via réactivation `RFM`).",
+          "detailed_correction": "**Audit Rétention, Valeur Client & Marge — NovaShop (SQL · Python · Power BI)**\nMalgré un CA en croissance de **+9,1 % (18,0 M€)**, la rétention `M+3` plafonne à **24 %** et **20 % des clients concentrent 68 % du CA**. Cette étude bout en bout réconcilie les sources, segmente les 180 000 clients en `RFM` et chiffre un plan de réactivation ciblé sur le segment *À risque* (**~+27 k€ de marge potentielle**, à valider par *holdout group*)."
+        },
+        "off_app_tp": {
+          "slug": "tp-da9-c04-projet-fil-rouge-da",
+          "title": "PROJET FIL ROUGE FINAL (Parcours Data Analyst) — Étude complète « Audit Rétention & Marge NovaShop »",
+          "tools_required": [
+            "SQL (PostgreSQL / SQLite) + Python (Pandas, Seaborn, SciPy) + Power BI Desktop (ou Looker Studio) + GitHub"
+          ],
+          "dataset_filename": "brief_fil_rouge_data_analyst_novashop.md",
+          "business_brief": "Épreuve terminale du parcours **Data Analyst**. Vous disposez de 12 mois de données omnicanales NovaShop (**`180 000` clients actifs**, **`CA = 18,0 M€` vs `16,5 M€` N-1 soit `+9,1 %`**, `commandes`, `lignes_commande`, `produits`, `livraisons`, `campagnes_marketing`). Chiffres repères de cadrage : taux de complétude email `97,0 %`, taux de doublons bruts `2,4 %`, rétention cohorte `M+1 = 38 %` / `M+3 = 24 %` / `M+6 = 18 %`, top `20 %` clients = `12,24 M€` (**`68,0 %` du CA**), offre abonnement test `ARPU = 40 €`, marge `50 %`, churn `4 %` (`LTV = 500 €`, `CAC = 125 €` → `4,0×`, *Payback* `6,25 mois`), segment `RFM` « À risque » = `10 000` clients.\n\nLivrez un **dépôt GitHub portfolio complet** couvrant toute la chaîne, prêt pour une soutenance orale de **15 minutes**.",
+          "deliverables": [
+            "1. **Cadrage (`docs/01_brief_cadrage.md`) :** question décisionnelle, arbre `MECE`, 5 hypothèses, dictionnaire KPI et scorecard qualité (6 dimensions DAMA).",
+            "2. **SQL (`sql/`) :** 3 scripts modulaires (`staging`, `mart_sales`, `reconciliation` avec parité `COUNT`, `COUNT DISTINCT`, `SUM`).",
+            "3. **Python (`notebooks/eda_rfm_cohorts_ab.ipynb`) :** nettoyage chaîné + `assert`, EDA (moyenne vs médiane, Tukey `IQR`), matrice triangulaire de cohortes, segmentation `RFM`, courbe Pareto, test statistique (`Chi²` ou `Welch` + dépouillement d'un A/B test avec `SRM`), exécuté via `Restart & Run All`.",
+            "4. **Power BI (`bi/novashop_audit.pbix` + captures PNG) :** modèle en étoile + `dim_date` officielle + mesures DAX (`_Mesures`) + 2 pages épurées (Exécutive 16:9 + Exploration *RFM/Cohortes*).",
+            "5. **Restitution (`docs/02_presentation_comex.pdf` + `README.md`) :** deck de 8–10 slides à titres déclaratifs (Minto/SCQA), 3 recommandations chiffrées (dont réactivation `RFM` ~`+27,2 k€` marge brute potentielle avant coût + protocole *holdout group*) et 4 slides d'annexes techniques."
+          ],
+          "audit_checklist": [
+            "Parité stricte des totaux entre SQL, Python, Power BI et slides (`0` écart inexpliqué).",
+            "Cohérence des calculs clés (`+9,1 %`, `68,0 %`, `LTV = 500 €`, `LTV/CAC = 4,0×`, `Payback = 6,25 mois`, potentiel `RFM = 27 200 €` avec hypothèses explicites).",
+            "Zéro donnée personnelle réelle ni secret dans le dépôt GitHub.",
+            "Tous les graphiques respectent la sémiologie (barres base 0, gris + 1 couleur d'accent, `▲`/`▼` accessibilité, titres déclaratifs)."
+          ],
+          "solution_code": "=== GRILLE D'AUTO-ÉVALUATION FIL ROUGE DATA ANALYST (5 PILIERS) ===\n1. Cadrage & Qualité (20 %)  : Brief MECE, dictionnaire KPI complet, 6 dimensions DAMA + réconciliation\n2. Technique SQL/Py  (25 %)  : CTE/Window, method chaining, validate='m:1', dropna=False, assert, Restart&RunAll\n3. Rigueur Stats/Biz (20 %)  : Cohortes sans censure, RFM (R inversé), LTV sur marge, Chi²/SRM, prudence causale\n4. BI & Dataviz      (20 %)  : Étoile + dim_date, DAX (DIVIDE, VAR, YoY), épuration, règle des 5 s\n5. Storytelling/Oral (15 %)  : README visuel, Minto/SCQA, titres déclaratifs, actions chiffrées + holdout",
+          "storytelling_restitution": "Ce projet fil rouge boucle intégralement le parcours Data Analyst et vous fournit une pièce maîtresse de portfolio GitHub crédible, reproductible et orientée impact business."
+        }
+      }
+    }
+  ]
+}

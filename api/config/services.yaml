@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+parameters:
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+        bind:
+            # Garde-fou de l'import : part maximale d'éléments archivés par type
+            float $maxArchiveRatio: "%env(float:CONTENT_IMPORT_MAX_ARCHIVE_RATIO)%"
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: "../src/"
+        exclude:
+            - "../src/Entity/"
+            - "../src/Enum/"
+            - "../src/Dto/"
+            - "../src/Exception/"
+            - "../src/Mailer/Dto/"
+            - "../src/Kernel.php"
+
+    # Les services de fagathe-dev/core-php (uploader, mailer, logger, commandes) sont déclarés par CorePhpBundle :
+    # ne pas recharger vendor/fagathe-dev/core-php/src ici, cela écraserait leurs arguments.
+    Fagathe\CorePhp\Generator\TokenGenerator: ~
+
+when@test:
+    parameters:
+        # Aucun contrôle DNS des destinataires en test (core-php Mailer)
+        core_php.email.check_deliverability: false

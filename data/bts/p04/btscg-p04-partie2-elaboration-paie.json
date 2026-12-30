@@ -1,0 +1,1549 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P4 (actualisé 2026 : SMIC 12,02 €, PMSS 4 005 €, IJSS 1,4 SMIC, MNS)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 4 — Gestion des relations sociales), Code du travail, CSS, BOSS, URSSAF",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p04-relations-sociales",
+  "ue_code": "P4",
+  "ue_title": "Gestion des relations sociales",
+  "statut": "obligatoire",
+  "pole": "Social",
+  "file_name": "btscg-p04-partie2-elaboration-paie.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, 35 salariés, convention collective Ameublement, clôture au 31/12)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, 14 salariés)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration, 4 salariés)"
+  },
+  "partie": {
+    "slug": "btscg-p04-p02",
+    "order": 2,
+    "title": "Partie 2 — Préparation et élaboration du bulletin de paie",
+    "description": "Architecture du bulletin clarifié, salaire brut (SMIC 2026, HS, primes, AN vs frais pro), absences (maladie, IJSS 1,4 SMIC, subrogation, ICP 1/10e vs maintien), cotisations sociales (PMSS 4 005 €, T1/T2, CSG/CRDS), RGCP, Montant Net Social, Net imposable, PAS et Net à payer.",
+    "chapters": [
+      {
+        "slug": "btscg-p04-p02-c05",
+        "code": "Chapitre 5",
+        "title": "Architecture du bulletin de paie et détermination du salaire brut (salaire de base, primes, avantages en nature, frais pro)",
+        "order": 5,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code du travail (art. R. 3243-1 s.), Décret SMIC 2026, BOSS (Avantages en nature & Frais professionnels)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 5 — Vous préparez les bulletins de paie d'octobre 2026 de la SAS Atelier Nova. Un commercial perçoit un salaire fixe, une prime sur objectifs, dispose d'un véhicule de fonction (avantage en nature) et présente une note de frais de déplacement ainsi que 18 titres-restaurant. Vous devez déterminer son salaire brut soumis à cotisations.",
+          "objectives": [
+            "Identifier les mentions obligatoires et interdites du bulletin de paie clarifié (dont le montant net social).",
+            "Calculer le salaire brut : salaire de base (SMIC 2026), heures supplémentaires/complémentaires, primes et avantages en nature.",
+            "Distinguer les avantages en nature (inclus dans le brut puis déduits en bas de bulletin) des remboursements de frais professionnels (exclus du brut).",
+            "Appliquer les limites d'exonération des titres-restaurant et des chèques-cadeaux CSE en 2026."
+          ],
+          "prerequisites": [
+            "Durée du travail, HS et congés payés (P4 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Cœur technique du Processus 4 à l'épreuve E41 : savoir contrôler et établir un bulletin de paie conforme aux barèmes 2026.",
+          "plan": [
+            "1. Architecture et mentions du bulletin de paie clarifié",
+            "2. Salaire de base (SMIC 2026), heures supplémentaires et primes",
+            "3. Avantages en nature vs Frais professionnels"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "avantage-en-nature-p04",
+            "term": "Avantage en nature",
+            "simple_definition": "Bien ou service fourni gratuitement ou à tarif préférentiel par l'employeur pour l'usage personnel du salarié ; intégré au brut pour cotisations/IR puis déduit en bas de bulletin.",
+            "dcg_definition": "Bien ou service fourni gratuitement ou à tarif préférentiel par l'employeur pour l'usage personnel du salarié ; intégré au brut pour cotisations/IR puis déduit en bas de bulletin.",
+            "example": "Mise à disposition permanente d'un véhicule de fonction.",
+            "confusion_a_eviter": "À ne pas confondre avec un frais professionnel (exclu du brut et ajouté au net à payer)."
+          },
+          {
+            "slug": "frais-professionnels-p04",
+            "term": "Frais professionnels",
+            "simple_definition": "Charges de caractère spécial inhérentes à la fonction ou à l'emploi supportées par le salarié, remboursées en exonération de cotisations et d'IR en bas de bulletin.",
+            "dcg_definition": "Charges de caractère spécial inhérentes à la fonction ou à l'emploi supportées par le salarié, remboursées en exonération de cotisations et d'IR en bas de bulletin.",
+            "example": "Indemnités kilométriques ou note d'hôtel lors d'un salon professionnel.",
+            "confusion_a_eviter": "Ne jamais les inclure dans le salaire brut."
+          },
+          {
+            "slug": "smic-2026-p04",
+            "term": "SMIC 2026",
+            "simple_definition": "Salaire minimum interprofessionnel de croissance fixé au 01/01/2026 à 12,02 € brut/h, soit 1 823,03 € brut/mois pour 151,67 heures.",
+            "dcg_definition": "Salaire minimum interprofessionnel de croissance fixé au 01/01/2026 à 12,02 € brut/h, soit 1 823,03 € brut/mois pour 151,67 heures.",
+            "example": "Plancher impératif d'ordre public pour tout salarié majeur.",
+            "confusion_a_eviter": "Les primes d'ancienneté et remboursements de frais n'entrent pas dans la vérification du SMIC."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Architecture et mentions du bulletin de paie clarifié",
+              "level": "Débutant → Examen",
+              "explanation": "Le bulletin de paie est structuré en **6 blocs** : (1) En-tête employeur/salarié/convention collective, (2) **Salaire brut** (base, HS, primes, absences, avantages en nature), (3) **Cotisations et contributions sociales** (regroupées par risque : Santé, AT/MP, Retraite, Famille, Chômage, CSG/CRDS), (4) **Montant net social** (obligatoire pour les allocataires CAF/MSA), (5) **Net imposable et Prélèvement à la source (PAS)**, (6) **Net à payer** (après frais pro, titres-restaurant, acomptes, déduction des avantages en nature).\n\n**Mentions interdites** : toute référence à l'exercice du droit de grève ou aux fonctions de représentant du personnel (heures de délégation incluses dans le salaire normal, détaillées sur une fiche annexe).",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (1. Architecture et mentions du bulletin de paie clarifié).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Oublier de retrancher l'avantage en nature en bas de bulletin : le salarié recevrait à la fois l'avantage en nature (ex. la voiture) ET sa valeur en argent sur son virement bancaire !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Salaire de base (SMIC 2026), heures supplémentaires et primes",
+              "level": "Débutant → Examen",
+              "explanation": "- **SMIC 2026** (au 01/01/2026) : **{{taux:social.smic_horaire_brut}}** brut/heure, soit **{{taux:social.smic_mensuel_brut}}** brut/mois pour 151,67 h ({{taux:social.duree_legale_hebdo}}).\n- **Heures supplémentaires** : majorées (+25 % / +50 %), elles bénéficient d'une **réduction de cotisations salariales vieillesse** (taux max **11,31 %**) et d'une **exonération d'impôt sur le revenu** dans la limite de **7 500 € net/an** (mais restent soumises à CSG/CRDS non déductible sur la fraction exonérée d'IR).\n- **Primes et gratifications** : les primes obligatoires (convention, contrat, usage : ancienneté, 13e mois, objectifs) et les primes bénévoles font toutes partie du **salaire brut soumis à cotisations sociales et à l'IR** (hors dispositifs spécifiques comme la PPV).",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (2. Salaire de base (SMIC 2026), heures supplémentaires et primes).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Oublier de retrancher l'avantage en nature en bas de bulletin : le salarié recevrait à la fois l'avantage en nature (ex. la voiture) ET sa valeur en argent sur son virement bancaire !"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Avantages en nature vs Frais professionnels",
+              "level": "Débutant → Examen",
+              "explanation": "| Critère | Avantage en nature (AN) | Remboursement de frais professionnels |\n| :--- | :--- | :--- |\n| **Définition** | Fourniture gratuite (ou à prix réduit) d'un bien ou service utilisable à titre **personnel** (repas, logement, véhicule de fonction, téléphone). | Dépense inhérente à l'emploi supportée par le salarié dans l'intérêt exclusif de l'entreprise (déplacements, repas en mission, indemnités kilométriques). |\n| **Traitement paie** | **1) Ajouté au salaire brut** (soumis à cotisations + IR) ; **2) Retranché en bas de bulletin** du net à payer (car déjà fourni en nature). | **Exclu du salaire brut** (exonéré de cotisations et d'IR dans les limites du barème URSSAF/frais réels) et **ajouté directement au net à payer** en bas de bulletin. |\n\n- **Titres-restaurant** : la part patronale est exonérée de cotisations et d'IR si elle est comprise entre **50 % et 60 %** de la valeur faciale du titre et dans la limite du plafond légal annuel (environ **7,32 €** en 2026). La part salariale est retenue en bas de bulletin.\n- **Chèques-cadeaux CSE** : exonérés jusqu'à **{{taux:social.plafond_cheque_cadeau_cse}}** par salarié et par événement URSSAF (Noël, naissance, mariage, rentrée scolaire).",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (3. Avantages en nature vs Frais professionnels).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Oublier de retrancher l'avantage en nature en bas de bulletin : le salarié recevrait à la fois l'avantage en nature (ex. la voiture) ET sa valeur en argent sur son virement bancaire !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "SMIC 2026 : {{taux:social.smic_horaire_brut}} brut/h soit {{taux:social.smic_mensuel_brut}} brut/mois (151,67 h).",
+            "Avantage en nature : AJOUTÉ au brut (soumis à cotisations + IR) puis DÉDUIT en bas de bulletin ; Frais professionnels : EXCLUS du brut et AJOUTÉS en bas de bulletin.",
+            "Mentions interdites sur le bulletin de paie : grève et activité de représentant du personnel.",
+            "Titres-restaurant : part patronale exonérée entre 50 % et 60 % de la valeur du titre (dans la limite du plafond annuel)."
+          ],
+          "common_pitfalls": [
+            "Oublier de retrancher l'avantage en nature en bas de bulletin : le salarié recevrait à la fois l'avantage en nature (ex. la voiture) ET sa valeur en argent sur son virement bancaire !",
+            "Intégrer les remboursements de frais professionnels justifiés dans le salaire brut : ils sont exonérés et figurent uniquement en bas de bulletin (après le net imposable).",
+            "Mentionner explicitement les heures de grève ou de délégation CSE sur le bulletin de paie."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "SMIC 2026 : {{taux:social.smic_horaire_brut}} brut/h soit {{taux:social.smic_mensuel_brut}} brut/mois (151,67 h).",
+            "Avantage en nature : AJOUTÉ au brut (soumis à cotisations + IR) puis DÉDUIT en bas de bulletin ; Frais professionnels : EXCLUS du brut et AJOUTÉS en bas de bulletin.",
+            "Mentions interdites sur le bulletin de paie : grève et activité de représentant du personnel.",
+            "Titres-restaurant : part patronale exonérée entre 50 % et 60 % de la valeur du titre (dans la limite du plafond annuel)."
+          ],
+          "exam_tips": [
+            "Oublier de retrancher l'avantage en nature en bas de bulletin : le salarié recevrait à la fois l'avantage en nature (ex. la voiture) ET sa valeur en argent sur son virement bancaire !",
+            "Intégrer les remboursements de frais professionnels justifiés dans le salaire brut : ils sont exonérés et figurent uniquement en bas de bulletin (après le net imposable).",
+            "Mentionner explicitement les heures de grève ou de délégation CSE sur le bulletin de paie."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p04-p02-c05",
+          "title": "Quiz de validation — Architecture du bulletin de paie et détermination du salaire brut (salaire de base, primes, avantages en nature, frais pro)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p04-p02-c05-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "SMIC mensuel 2026",
+              "prompt": "Quel est le montant du SMIC mensuel brut 2026 pour 35 heures hebdomadaires (151,67 h) ?",
+              "choices": [
+                "A. 1 766,92 €",
+                "B. 1 801,80 €",
+                "C. 1 823,03 €",
+                "D. 1 910,00 €"
+              ],
+              "answer": "C",
+              "explanation_correct": "Au 1er janvier 2026, le SMIC horaire est de 12,02 € et le SMIC mensuel brut (151,67 h) est de 1 823,03 €.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "B": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Traitement avantage en nature",
+              "prompt": "Comment un avantage en nature (ex. véhicule de fonction) est-il traité sur le bulletin de paie ?",
+              "choices": [
+                "A. Uniquement ajouté en bas de bulletin.",
+                "B. Ajouté au salaire brut (soumis à cotisations et IR), puis déduit en bas de bulletin du net à payer.",
+                "C. Déduit du salaire brut.",
+                "D. Exonéré de cotisations mais soumis à l'IR."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'avantage en nature est intégré au brut pour être soumis aux cotisations et à l'IR, puis retranché en bas de bulletin.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Fourchette titres-restaurant",
+              "prompt": "Dans quelle fourchette doit se situer la contribution patronale aux titres-restaurant pour bénéficier de l'exonération sociale ?",
+              "choices": [
+                "A. Entre 30 % et 50 % de la valeur du titre.",
+                "B. Entre 50 % et 60 % de la valeur du titre.",
+                "C. Entre 60 % et 80 % de la valeur du titre.",
+                "D. Exactement 100 % de la valeur du titre."
+              ],
+              "answer": "B",
+              "explanation_correct": "La participation employeur doit être comprise entre 50 % et 60 % de la valeur faciale (et ne pas excéder le plafond légal annuel).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-04",
+              "order": 4,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Mentions interdites bulletin",
+              "prompt": "Laquelle de ces mentions est STRICTEMENT INTERDITE sur le bulletin de paie ?",
+              "choices": [
+                "A. Le montant net social.",
+                "B. Le taux de prélèvement à la source.",
+                "C. L'exercice du droit de grève ou les heures de délégation CSE.",
+                "D. La convention collective applicable."
+              ],
+              "answer": "C",
+              "explanation_correct": "L'article R. 3243-4 C. trav. interdit toute mention relative à la grève ou à l'activité de représentation des salariés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "B": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Frais pro hors brut",
+              "prompt": "Les remboursements de frais professionnels justifiés (ex. indemnités kilométriques dans le barème URSSAF) sont exclus du salaire brut.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, ils sont exonérés de cotisations sociales et d'IR et versés directement en bas de bulletin.",
+              "distractor_explanations": {
+                "Faux": "Oui, ils sont exonérés de cotisations sociales et d'IR et versés directement en bas de bulletin."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Prime d'ancienneté et SMIC",
+              "prompt": "Une prime d'ancienneté peut être incluse pour vérifier que le salarié atteint bien le SMIC mensuel.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "La prime d'ancienneté est exclue de l'assiette de comparaison avec le SMIC.",
+              "distractor_explanations": {
+                "Vrai": "La prime d'ancienneté est exclue de l'assiette de comparaison avec le SMIC."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Plafond exonération fiscale HS",
+              "prompt": "Les heures supplémentaires sont exonérées d'impôt sur le revenu dans la limite annuelle de 7 500 € net.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui (art. 81 quater CGI) : exonération d'IR jusqu'à 7 500 € net par an.",
+              "distractor_explanations": {
+                "Faux": "Oui (art. 81 quater CGI) : exonération d'IR jusqu'à 7 500 € net par an."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul salaire brut avec AN",
+              "prompt": "Un salarié perçoit un salaire de base de 2 400 €, une prime d'objectifs de 350 €, un avantage en nature repas de 110 € et un remboursement de frais de train de 95 €. Calculez son salaire brut (en €).",
+              "formula_config": {
+                "formula": "base + prime + an",
+                "variables": {
+                  "base": 2400,
+                  "prime": 350,
+                  "an": 110
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 2860.0,
+              "explanation_correct": "Brut = 2 400 + 350 + 110 = 2 860 € (le remboursement de frais de 95 € est hors brut)."
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Retenue salariale titres-restaurant",
+              "prompt": "Un salarié reçoit 18 titres-restaurant de 10 € financés à 55 % par l'employeur. Quel est le montant retenu au salarié en bas de bulletin (en €) ?",
+              "formula_config": {
+                "formula": "nb * val * 0.45",
+                "variables": {
+                  "nb": 18,
+                  "val": 10
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 81.0,
+              "explanation_correct": "Part salariale = 45 % -> 18 × 10 × 45 % = 81 €."
+            },
+            {
+              "slug": "q-btscg-p04-p02-c05-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Ventilation brut vs bas de bulletin",
+              "prompt": "Un salarié a : salaire de base 2 200 €, prime 200 €, AN véhicule 180 €, frais pro 140 €. Complétez le salaire brut et l'impact net cumulé de l'AN et des frais pro en bas de bulletin.",
+              "table_config": {
+                "title": "Salaire brut et ajustements de bas de bulletin",
+                "columns": [
+                  "Ligne",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Salaire brut soumis à cotisations",
+                    "editable": true,
+                    "expected": 2580
+                  },
+                  {
+                    "label": "Impact net en bas de bulletin (-AN + Frais pro)",
+                    "editable": true,
+                    "expected": -40
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 2580,
+                "row_1": -40
+              },
+              "explanation_correct": "Brut = 2 200 + 200 + 180 = 2 580 € ; Bas de bulletin = -180 (AN) + 140 (Frais pro) = -40 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p04-p02-c05-g",
+            "title": "Exercice 5.1 — Détermination du salaire brut (Commercial Atelier Nova)",
+            "enonce": "Un commercial de SAS Atelier Nova perçoit en octobre 2026 : salaire de base 2 600 €, prime d'ancienneté 130 €, commission sur ventes 420 €, avantage en nature véhicule 250 €, remboursement de frais kilométriques (barème URSSAF) 180 €. Calculez son salaire brut et indiquez les lignes de bas de bulletin.",
+            "expected_method": "Décomposer le calcul ligne par ligne comme sur un bulletin de paie.",
+            "detailed_correction": "- **Salaire brut soumis à cotisations** = `2 600 + 130 + 420 + 250` = **3 400 €**.\n- **En bas de bulletin** (impact sur le net à payer) : `-250 €` (reprise avantage en nature) et `+180 €` (remboursement frais kilométriques exonérés)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p04-p02-c05-e",
+            "title": "Exercice 5.2 — Vérification du respect du SMIC 2026",
+            "enonce": "Un salarié à temps plein (151,67 h) perçoit un salaire de base de 1 780 € et une prime d'ancienneté de 90 €. Respecte-t-on le SMIC 2026 ({{taux:social.smic_mensuel_brut}}) ?",
+            "expected_method": "Vérifier les plafonds 2026 et comparer les méthodes légales.",
+            "detailed_correction": "**Non** : la prime d'ancienneté est **exclue** de l'assiette de vérification du SMIC (elle récompense la fidélité, non le travail effectif). Le salaire de base (1 780 €) est inférieur au SMIC mensuel 2026 (1 823,03 €) : il faut verser une indemnité différentielle de `1 823,03 - 1 780` = **43,03 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p04-p02-c05-t",
+            "title": "Exercice 5.3 — Part patronale de titres-restaurant",
+            "enonce": "SAS Atelier Nova remet 20 titres-restaurant de 11,00 € de valeur faciale, financés à 60 % par l'employeur et 40 % par le salarié. Vérifiez l'exonération (plafond part patronale 2026 : 7,32 €) et calculez la retenue salariale en bas de bulletin.",
+            "questions": [
+              "Établir le chiffrage détaillé et justifier chaque ligne de paie."
+            ],
+            "detailed_correction": "- **Part patronale unitaire** = `11,00 × 60 %` = **6,60 €** -> respecte la fourchette 50 %–60 % et est <= 7,32 € -> **totalement exonérée**.\n- **Part salariale retenue en bas de bulletin** = `20 × (11,00 × 40 %)` = `20 × 4,40` = **-88,00 €**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p04-p02-c06",
+        "code": "Chapitre 6",
+        "title": "Traitement des absences (maladie, maternité, AT/MP, congés payés) et maintien de salaire / IJSS",
+        "order": 6,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code du travail (art. L. 1226-1, L. 3141-24), CSS (IJSS maladie plafonnées à 1,4 SMIC depuis 2025, LFSS 2026)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 6 — En novembre 2026, un technicien de SAS Atelier Nova (salaire brut mensuel 2 800 €, 3 ans d'ancienneté) est en arrêt maladie non professionnelle pendant 10 jours calendaires (représentant 56 heures de travail sur un mois comptant 147 heures réelles). Par ailleurs, une comptable prend 2 semaines de congés payés. Vous devez valoriser la retenue d'absence, les IJSS, le maintien de salaire et l'indemnité de congés payés.",
+          "objectives": [
+            "Calculer une retenue pour absence selon la méthode des heures réelles du mois (jurisprudence Cour de cassation).",
+            "Déterminer les IJSS maladie (plafond 1,4 SMIC depuis 2025, délai de carence de 3 jours) et le maintien de salaire légal (loi de mensualisation) avec ou sans subrogation.",
+            "Comparer obligatoirement la méthode du 1/10e et la méthode du maintien de salaire pour calculer l'indemnité de congés payés."
+          ],
+          "prerequisites": [
+            "Durée du travail, HS et congés payés (P4 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Cœur technique du Processus 4 à l'épreuve E41 : savoir contrôler et établir un bulletin de paie conforme aux barèmes 2026.",
+          "plan": [
+            "1. Calcul de la retenue pour absence",
+            "2. Arrêt maladie, IJSS 2026 et maintien de salaire",
+            "3. Calcul de l'indemnité de congés payés (ICP)"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "ijss-securite-sociale-p04",
+            "term": "IJSS (Indemnités Journalières de Sécurité Sociale)",
+            "simple_definition": "Indemnités versées par la CPAM en cas d'arrêt de travail (maladie : 50 % du SJB plafonné à 1,4 SMIC après 3 jours de carence ; soumises à 6,70 % de CSG/CRDS).",
+            "dcg_definition": "Indemnités versées par la CPAM en cas d'arrêt de travail (maladie : 50 % du SJB plafonné à 1,4 SMIC après 3 jours de carence ; soumises à 6,70 % de CSG/CRDS).",
+            "example": "39,45 € brut/jour pour un salarié payé 2 400 €/mois.",
+            "confusion_a_eviter": "Aucun délai de carence en cas d'accident du travail / maladie professionnelle (AT/MP) ou de congé maternité."
+          },
+          {
+            "slug": "subrogation-paie-p04",
+            "term": "Subrogation employeur",
+            "simple_definition": "Mécanisme par lequel l'employeur maintient le salaire pendant un arrêt maladie et perçoit directement les IJSS versées par la CPAM à la place du salarié.",
+            "dcg_definition": "Mécanisme par lequel l'employeur maintient le salaire pendant un arrêt maladie et perçoit directement les IJSS versées par la CPAM à la place du salarié.",
+            "example": "Déduction des IJSS brutes du brut et restitution des IJSS nettes en bas de bulletin.",
+            "confusion_a_eviter": "Ne pas confondre IJSS brutes (en haut du bulletin) et IJSS nettes (en bas du bulletin)."
+          },
+          {
+            "slug": "indemnite-conges-payes-p04",
+            "term": "Indemnité de congés payés (1/10e vs maintien)",
+            "simple_definition": "Rémunération due pendant les congés payés, obligatoirement égale au montant le plus élevé entre 1/10e du brut de la période de référence et le maintien du salaire.",
+            "dcg_definition": "Rémunération due pendant les congés payés, obligatoirement égale au montant le plus élevé entre 1/10e du brut de la période de référence et le maintien du salaire.",
+            "example": "1 380 € au 1/10e contre 1 200 € en maintien -> versement de 1 380 €.",
+            "confusion_a_eviter": "La comparaison doit être effectuée même si le salarié a un salaire fixe (s'il a perçu des primes ou HS en N-1)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Calcul de la retenue pour absence",
+              "level": "Débutant → Examen",
+              "explanation": "Selon la jurisprudence constante de la Cour de cassation, la seule méthode légalement incontestable pour valoriser une absence non rémunérée est la **méthode des heures réelles du mois** :\n\n> **Formule** : `Retenue absence = Salaire mensuel brut × (Heures d'absence / Heures réelles travaillables du mois)`\n\n*Remarque* : les méthodes forfaitaires (heures moyennes 151,67 h, jours ouvrés réels ou 21,67 j, jours ouvrables réels ou 26 j) peuvent être utilisées en pratique pour les congés payés si elles ne défavorisent pas le salarié.",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (1. Calcul de la retenue pour absence).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Utiliser l'ancien plafond d'IJSS à 1,8 SMIC : depuis avril 2025 (applicable en 2026), le plafond du SJB maladie a été abaissé à 1,4 SMIC mensuel !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Arrêt maladie, IJSS 2026 et maintien de salaire",
+              "level": "Débutant → Examen",
+              "explanation": "- **Indemnités Journalières de Sécurité Sociale (IJSS maladie ordinaire)** :\n  - **Délai de carence** : **3 jours** (indemnisation CPAM à compter du 4e jour d'arrêt ; **0 jour** en AT/MP et maternité).\n  - **Salaire Journalier de Base (SJB)** : somme des 3 derniers salaires bruts (chacun **plafonné à 1,4 SMIC mensuel** depuis avril 2025, soit `1,4 × 1 823,03 = 2 552,24 €` en 2026) divisée par **91,25**.\n  - **IJSS brute** = **50 % du SJB** (plafond 2026 : `50 % × (3 × 2 552,24) / 91,25` ≈ **41,95 €/jour**). Soumise à CSG/CRDS de **6,70 %** (6,20 % CSG + 0,50 % CRDS) -> `IJSS nette = IJSS brute × 93,30 %`.\n- **Maintien de salaire légal (art. L. 1226-1 C. trav., ancienneté >= 1 an)** : après un délai de carence légal de **7 jours** (souvent réduit à 0 ou 3 jours par convention collective), l'employeur complète les IJSS à hauteur de **90 %** du brut pendant 30 jours, puis **66,66 %** pendant 30 jours (durées augmentées de 10 j par tranche de 5 ans d'ancienneté).\n- **Subrogation** : l'employeur maintient le salaire et perçoit directement les IJSS de la CPAM. Sur le bulletin, les **IJSS brutes** sont déduites du brut (pour éviter de cotiser deux fois), puis les **IJSS nettes** sont réintégrées en bas de bulletin.",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (2. Arrêt maladie, IJSS 2026 et maintien de salaire).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Utiliser l'ancien plafond d'IJSS à 1,8 SMIC : depuis avril 2025 (applicable en 2026), le plafond du SJB maladie a été abaissé à 1,4 SMIC mensuel !"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Calcul de l'indemnité de congés payés (ICP)",
+              "level": "Débutant → Examen",
+              "explanation": "Lors de la prise de congés payés, le bulletin comporte **deux lignes** : (1) une **retenue pour absence CP** (négative) et (2) une **indemnité de congés payés** (positive). L'employeur doit obligatoirement appliquer la méthode la **plus favorable au salarié** (art. L. 3141-24 C. trav.) :\n1. **Règle du 1/10e** : `10 % × Rémunération brute totale de la période de référence (01/06/N-1 au 31/05/N) × (Jours pris / Jours acquis)`.\n2. **Règle du maintien de salaire** : salaire que le salarié aurait perçu s'il avait continué à travailler (identique à la retenue d'absence CP).\n\n*Règle pratique* : si le salarié a eu des augmentations récentes, le **maintien** est souvent plus favorable ; s'il a effectué beaucoup d'heures supplémentaires ou de primes variables en N-1, le **1/10e** est plus favorable.",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (3. Calcul de l'indemnité de congés payés (ICP)).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Utiliser l'ancien plafond d'IJSS à 1,8 SMIC : depuis avril 2025 (applicable en 2026), le plafond du SJB maladie a été abaissé à 1,4 SMIC mensuel !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Retenue pour absence (Cour de cassation) : `Salaire brut × (Heures d'absence / Heures réelles du mois)`.",
+            "IJSS maladie 2026 : carence 3 jours, SJB plafonné à 1,4 SMIC mensuel (2 552,24 €/mois), IJSS brute = 50 % SJB (max ≈ 41,95 €/j), IJSS nette = IJSS brute × 93,30 %.",
+            "Subrogation : on déduit les IJSS brutes du salaire brut, puis on rajoute les IJSS nettes en bas de bulletin.",
+            "Indemnité de congés payés : comparaison obligatoire entre la règle du 1/10e (sur le brut de la période de référence) et le maintien de salaire ; on retient le montant le plus élevé."
+          ],
+          "common_pitfalls": [
+            "Utiliser l'ancien plafond d'IJSS à 1,8 SMIC : depuis avril 2025 (applicable en 2026), le plafond du SJB maladie a été abaissé à 1,4 SMIC mensuel !",
+            "Oublier de comparer le 1/10e et le maintien de salaire pour les congés payés : la comparaison est d'ordre public.",
+            "Déduire les IJSS nettes du salaire brut en cas de subrogation : on déduit toujours les IJSS BRUTES du brut, et on ajoute les IJSS NETTES en bas de bulletin."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Retenue pour absence (Cour de cassation) : `Salaire brut × (Heures d'absence / Heures réelles du mois)`.",
+            "IJSS maladie 2026 : carence 3 jours, SJB plafonné à 1,4 SMIC mensuel (2 552,24 €/mois), IJSS brute = 50 % SJB (max ≈ 41,95 €/j), IJSS nette = IJSS brute × 93,30 %.",
+            "Subrogation : on déduit les IJSS brutes du salaire brut, puis on rajoute les IJSS nettes en bas de bulletin.",
+            "Indemnité de congés payés : comparaison obligatoire entre la règle du 1/10e (sur le brut de la période de référence) et le maintien de salaire ; on retient le montant le plus élevé."
+          ],
+          "exam_tips": [
+            "Utiliser l'ancien plafond d'IJSS à 1,8 SMIC : depuis avril 2025 (applicable en 2026), le plafond du SJB maladie a été abaissé à 1,4 SMIC mensuel !",
+            "Oublier de comparer le 1/10e et le maintien de salaire pour les congés payés : la comparaison est d'ordre public.",
+            "Déduire les IJSS nettes du salaire brut en cas de subrogation : on déduit toujours les IJSS BRUTES du brut, et on ajoute les IJSS NETTES en bas de bulletin."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p04-p02-c06",
+          "title": "Quiz de validation — Traitement des absences (maladie, maternité, AT/MP, congés payés) et maintien de salaire / IJSS",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p04-p02-c06-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Méthode Cour de cassation absence",
+              "prompt": "Quelle méthode de calcul de la retenue pour absence est retenue comme référence par la Cour de cassation ?",
+              "choices": [
+                "A. La méthode forfaitaire en 1/30e calendaire.",
+                "B. La méthode des heures réelles travaillables du mois.",
+                "C. La méthode des 151,67 heures moyennes.",
+                "D. La méthode des 21,67 jours ouvrés moyens."
+              ],
+              "answer": "B",
+              "explanation_correct": "La Cour de cassation impose la méthode de l'horaire réel du mois (Salaire × Heures d'absence / Heures réelles du mois).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-02",
+              "order": 2,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Plafond IJSS maladie 2026",
+              "prompt": "À quel multiple du SMIC mensuel le salaire servant de base au calcul des IJSS maladie est-il plafonné depuis 2025 (en vigueur en 2026) ?",
+              "choices": [
+                "A. 1,0 SMIC",
+                "B. 1,4 SMIC",
+                "C. 1,8 SMIC",
+                "D. 2,0 SMIC"
+              ],
+              "answer": "B",
+              "explanation_correct": "Depuis le 1er avril 2025, le plafond de revenus pris en compte pour les IJSS maladie est passé de 1,8 SMIC à 1,4 SMIC.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-03",
+              "order": 3,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Carence IJSS maladie",
+              "prompt": "Combien de jours de carence la CPAM applique-t-elle avant d'indemniser un arrêt maladie non professionnelle ?",
+              "choices": [
+                "A. 0 jour",
+                "B. 1 jour",
+                "C. 3 jours",
+                "D. 7 jours"
+              ],
+              "answer": "C",
+              "explanation_correct": "La CPAM applique un délai de carence de 3 jours en maladie ordinaire (indemnisation dès le 4e jour ; 0 jour en AT/MP et maternité).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "B": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-04",
+              "order": 4,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Règle calcul indemnité CP",
+              "prompt": "Comment l'employeur doit-il calculer l'indemnité de congés payés ?",
+              "choices": [
+                "A. Toujours par la règle du maintien de salaire.",
+                "B. Toujours par la règle du 1/10e.",
+                "C. En retenant obligatoirement le montant le plus élevé entre le 1/10e et le maintien de salaire.",
+                "D. Au choix libre de l'employeur."
+              ],
+              "answer": "C",
+              "explanation_correct": "Art. L. 3141-24 C. trav. : l'employeur doit obligatoirement appliquer le mode de calcul le plus favorable au salarié.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "B": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Carence AT/MP",
+              "prompt": "En cas d'accident du travail (AT), la CPAM applique un délai de carence de 3 jours avant de verser les IJSS.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Il n'y a aucun délai de carence CPAM en cas d'AT/MP : les IJSS sont versées dès le lendemain de l'accident (le jour de l'accident étant payé par l'employeur).",
+              "distractor_explanations": {
+                "Vrai": "Il n'y a aucun délai de carence CPAM en cas d'AT/MP : les IJSS sont versées dès le lendemain de l'accident (le jour de l'accident étant payé par l'employeur)."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "CSG/CRDS sur IJSS",
+              "prompt": "Les IJSS maladie sont soumises à un prélèvement de 6,70 % (6,20 % de CSG + 0,50 % de CRDS).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : IJSS nette = IJSS brute × (1 - 0,067) = IJSS brute × 93,30 %.",
+              "distractor_explanations": {
+                "Faux": "Oui : IJSS nette = IJSS brute × (1 - 0,067) = IJSS brute × 93,30 %."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Subrogation haut/bas bulletin",
+              "prompt": "En cas de subrogation, les IJSS brutes sont déduites du salaire brut et les IJSS nettes sont ajoutées en bas de bulletin.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, afin d'éviter une double soumission aux cotisations sociales tout en restituant au salarié le montant net des IJSS.",
+              "distractor_explanations": {
+                "Faux": "Oui, afin d'éviter une double soumission aux cotisations sociales tout en restituant au salarié le montant net des IJSS."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul retenue absence heures réelles",
+              "prompt": "Un salarié payé 3 080 € brut/mois est absent 28 heures au cours d'un mois comportant 154 heures réelles. Calculez la retenue d'absence (en €).",
+              "formula_config": {
+                "formula": "sal * h_abs / h_mois",
+                "variables": {
+                  "sal": 3080,
+                  "h_abs": 28,
+                  "h_mois": 154
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 560.0,
+              "explanation_correct": "Retenue = 3 080 × (28 / 154) = 560 €."
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul ICP règle du 1/10e",
+              "prompt": "Un salarié a perçu 36 000 € brut sur la période de référence (30 jours ouvrables acquis) et prend 6 jours ouvrables de congés payés. Calculez l'ICP selon la règle du 1/10e (en €).",
+              "formula_config": {
+                "formula": "(brut_ref * 0.10) * (j_pris / 30)",
+                "variables": {
+                  "brut_ref": 36000,
+                  "j_pris": 6
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 720.0,
+              "explanation_correct": "ICP 1/10e = (36 000 × 10 %) × (6 / 30) = 3 600 × 0,20 = 720 €."
+            },
+            {
+              "slug": "q-btscg-p04-p02-c06-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Comparaison ICP 1/10e vs maintien",
+              "prompt": "Un salarié (brut actuel 2 500 € pour 25 jours ouvrés ; brut période de référence 32 500 € pour 25 jours ouvrés acquis) prend 10 jours ouvrés de CP. Complétez les deux calculs et le montant retenu.",
+              "table_config": {
+                "title": "Comparaison des méthodes d'indemnité de CP (en €)",
+                "columns": [
+                  "Méthode",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Méthode du maintien de salaire",
+                    "editable": true,
+                    "expected": 1000
+                  },
+                  {
+                    "label": "Méthode du 1/10e",
+                    "editable": true,
+                    "expected": 1300
+                  },
+                  {
+                    "label": "Indemnité de CP retenue",
+                    "editable": true,
+                    "expected": 1300
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 1000,
+                "row_1": 1300,
+                "row_2": 1300
+              },
+              "explanation_correct": "Maintien = 2 500 × 10/25 = 1 000 € ; 1/10e = (32 500 × 10 %) × 10/25 = 1 300 € -> on retient 1 300 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p04-p02-c06-g",
+            "title": "Exercice 6.1 — Retenue pour absence maladie (heures réelles)",
+            "enonce": "Un technicien (salaire brut 2 940 €) est absent 56 heures pour maladie au cours d'un mois comptant 147 heures réelles de travail. Calculez sa retenue pour absence.",
+            "expected_method": "Décomposer le calcul ligne par ligne comme sur un bulletin de paie.",
+            "detailed_correction": "Retenue absence = `2 940 × (56 / 147)` = `2 940 × (8 / 21)` = **1 120,00 €**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p04-p02-c06-e",
+            "title": "Exercice 6.2 — Calcul des IJSS maladie (plafond 1,4 SMIC 2026)",
+            "enonce": "Un salarié payé 2 400 € brut/mois (inférieur à 1,4 SMIC = 2 552,24 €) est en arrêt maladie ordinaire pendant 10 jours calendaires. Calculez le SJB, l'IJSS brute journalière, le total des IJSS brutes (7 jours indemnisés après 3 jours de carence) et les IJSS nettes.",
+            "expected_method": "Vérifier les plafonds 2026 et comparer les méthodes légales.",
+            "detailed_correction": "- **SJB** = `(3 × 2 400) / 91,25` = `7 200 / 91,25` = **78,90 €**.\n- **IJSS brute journalière** = `78,90 × 50 %` = **39,45 €**.\n- **Total IJSS brutes (7 jours)** = `7 × 39,45` = **276,15 €**.\n- **Total IJSS nettes (après 6,70 % CSG/CRDS)** = `276,15 × 93,30 %` = **257,65 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p04-p02-c06-t",
+            "title": "Exercice 6.3 — Indemnité de congés payés : 1/10e vs maintien",
+            "enonce": "Une salariée prend 12 jours ouvrables de CP (sur 30 jours acquis). Son salaire mensuel actuel est de 2 600 € (mois comptant 26 jours ouvrables). Sa rémunération brute totale de la période de référence (N-1) était de 34 500 € (avec des HS). Quelle indemnité de CP lui verser ?",
+            "questions": [
+              "Établir le chiffrage détaillé et justifier chaque ligne de paie."
+            ],
+            "detailed_correction": "- **Méthode du maintien de salaire** : `2 600 × (12 / 26)` = **1 200,00 €**.\n- **Méthode du 1/10e** : `(34 500 × 10 %) × (12 / 30)` = `3 450 × 0,40` = **1 380,00 €**.\n- **Montant retenu** : **1 380,00 €** (règle du 1/10e plus favorable de 180 €)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p04-p02-c07",
+        "code": "Chapitre 7",
+        "title": "Cotisations sociales salariales et patronales, assiettes, plafonds (PMSS) et CSG/CRDS",
+        "order": 7,
+        "duration_minutes": 90,
+        "updated_at": "2026-12-05",
+        "source_reference": "Arrêté PASS 2026 (PMSS 4 005 €, PASS 48 060 €), CSS, Accord national interprofessionnel AGIRC-ARRCO",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 7 — Vous contrôlez les assiettes de cotisations de mars 2026 chez SAS Atelier Nova pour deux salariés : un technicien non-cadre (brut 2 800 €) et le directeur de production cadre (brut 5 200 €, mutuelle patronale 70 €, prévoyance cadre 1,50 % T1). Vous devez calculer leurs tranches T1/T2, leur assiette CSG/CRDS et les principales cotisations.",
+          "objectives": [
+            "Découper une rémunération brute en tranches (T1, T2) à l'aide du PMSS 2026 (4 005 €) et appliquer la régularisation progressive des plafonds.",
+            "Calculer l'assiette exacte de la CSG/CRDS (98,25 % du brut dans la limite de 4 PASS + 100 % prévoyance/mutuelle patronale).",
+            "Distinguer les cotisations URSSAF (maladie, vieillesse, allocations familiales, AT/MP, FNAL, chômage) et les cotisations de retraite complémentaire AGIRC-ARRCO (T1/T2, CEG, CET, APEC)."
+          ],
+          "prerequisites": [
+            "Durée du travail, HS et congés payés (P4 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Cœur technique du Processus 4 à l'épreuve E41 : savoir contrôler et établir un bulletin de paie conforme aux barèmes 2026.",
+          "plan": [
+            "1. Plafond de la Sécurité sociale 2026 et découpage en tranches",
+            "2. Assiette et taux de la CSG / CRDS",
+            "3. Cotisations spécifiques cadres et taux réduits URSSAF"
+          ],
+          "duree_indicative": "1h30"
+        },
+        "glossary": [
+          {
+            "slug": "pmss-pass-2026-p04",
+            "term": "PMSS / PASS 2026",
+            "simple_definition": "Plafond Mensuel (4 005 €) et Plafond Annuel (48 060 €) de la Sécurité sociale en 2026 servant de référence au découpage des tranches de cotisations (T1, T2).",
+            "dcg_definition": "Plafond Mensuel (4 005 €) et Plafond Annuel (48 060 €) de la Sécurité sociale en 2026 servant de référence au découpage des tranches de cotisations (T1, T2).",
+            "example": "Pour un brut de 5 005 €, T1 = 4 005 € et T2 = 1 000 €.",
+            "confusion_a_eviter": "Ne pas utiliser l'ancien PMSS 2025 (3 925 €) pour une paie 2026."
+          },
+          {
+            "slug": "assiette-csg-crds-p04",
+            "term": "Assiette CSG / CRDS",
+            "simple_definition": "Base spécifique égale à 98,25 % du brut (jusqu'à 4 PMSS) majorée de 100 % des contributions patronales de prévoyance et de mutuelle santé.",
+            "dcg_definition": "Base spécifique égale à 98,25 % du brut (jusqu'à 4 PMSS) majorée de 100 % des contributions patronales de prévoyance et de mutuelle santé.",
+            "example": "Brut 3 000 € + mutuelle patronale 60 € -> assiette = 2 947,50 + 60 = 3 007,50 €.",
+            "confusion_a_eviter": "La mutuelle patronale ne subit jamais l'abattement de 1,75 %."
+          },
+          {
+            "slug": "regularisation-progressive-plafond-p04",
+            "term": "Régularisation progressive des plafonds",
+            "simple_definition": "Méthode consistant à comparer chaque mois le salaire brut cumulé depuis le 1er janvier au plafond cumulé afin d'ajuster T1 et T2 sans attendre décembre.",
+            "dcg_definition": "Méthode consistant à comparer chaque mois le salaire brut cumulé depuis le 1er janvier au plafond cumulé afin d'ajuster T1 et T2 sans attendre décembre.",
+            "example": "Un salarié sous le PMSS en janvier récupère la marge de T1 inutilisée lors d'une prime en février.",
+            "confusion_a_eviter": "Permet d'éviter de payer indûment des cotisations T2 plus coûteuses."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Plafond de la Sécurité sociale 2026 et découpage en tranches",
+              "level": "Débutant → Examen",
+              "explanation": "En 2026, le **PASS** est fixé à **{{taux:social.pass_annuel}}** et le **PMSS** à **{{taux:social.pmss_mensuel}}** (+2 % par rapport à 2025).\n\n| Tranche | Limites mensuelles 2026 | Cotisations concernées |\n| :--- | :--- | :--- |\n| **Totalité du salaire** | Du 1er euro à l'infini | Maladie, Vieillesse déplafonnée, Allocations familiales, AT/MP, FNAL (si >= 50 sal.), Solidarité autonomie, CET (si brut > 1 PMSS). |\n| **Tranche 1 (T1 / TA)** | De 0 à **{{taux:social.pmss_mensuel}}** (1 PMSS) | Vieillesse plafonnée (6,90 % sal. / 8,55 % pat.), Retraite AGIRC-ARRCO T1 (3,15 % sal. / 4,72 % pat.), CEG T1 (0,86 % / 1,29 %), Prévoyance cadre obligatoire (1,50 % pat.), FNAL (< 50 sal. : 0,10 %). |\n| **Tranche 2 (T2)** | De **4 005,01 €** à **32 040 €** (1 à 8 PMSS) | Retraite AGIRC-ARRCO T2 (8,64 % sal. / 12,95 % pat.), CEG T2 (1,08 % / 1,62 %). |\n| **Plafond 4 PMSS** | Jusqu'à **16 020 €** (4 PMSS) | Assurance chômage (4,00 % pat.) + AGS (0,25 % pat.), APEC cadres (0,024 % sal. / 0,036 % pat.), abattement 1,75 % CSG/CRDS. |\n\n**Régularisation progressive des plafonds** : lorsque le salaire varie d'un mois à l'autre (primes, commissions), on cumule les salaires bruts depuis janvier et on les compare au cumul des PMSS pour ajuster T1 et T2 chaque mois.",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (1. Plafond de la Sécurité sociale 2026 et découpage en tranches).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Appliquer l'abattement de 1,75 % (98,25 %) aux cotisations patronales de mutuelle et prévoyance dans l'assiette CSG/CRDS : elles sont toujours intégrées à 100 % sans abattement !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Assiette et taux de la CSG / CRDS",
+              "level": "Débutant → Examen",
+              "explanation": "L'assiette de la CSG et de la CRDS obéit à une règle spécifique (art. L. 136-2 CSS) :\n\n> **Formule** : `Assiette CSG/CRDS = (98,25 % × Salaire brut dans la limite de 4 PMSS) + (100 % × Fraction du brut > 4 PMSS) + (100 % × Cotisations patronales de prévoyance et mutuelle)`\n\n- **Abattement pour frais professionnels** : **1,75 %** (d'où `98,25 %`), plafonné à 4 PASS (192 240 €/an, soit 16 020 €/mois).\n- **Taux salariaux (9,70 % au total)** :\n  - **CSG déductible de l'IR** : **6,80 %** ;\n  - **CSG non déductible de l'IR** : **2,40 %** ;\n  - **CRDS (non déductible de l'IR)** : **0,50 %**.",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (2. Assiette et taux de la CSG / CRDS).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Appliquer l'abattement de 1,75 % (98,25 %) aux cotisations patronales de mutuelle et prévoyance dans l'assiette CSG/CRDS : elles sont toujours intégrées à 100 % sans abattement !"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Cotisations spécifiques cadres et taux réduits URSSAF",
+              "level": "Débutant → Examen",
+              "explanation": "- **Statut cadre** : cotisation patronale obligatoire de prévoyance décès d'au moins **1,50 % sur T1** ; cotisation **APEC** (0,024 % sal. / 0,036 % pat. dans la limite de 4 PMSS).\n- **CET (Contribution d'Équilibre Technique)** : due par tous les salariés (cadres et non-cadres) dont le brut **dépasse 1 PMSS (4 005 €)**, assise sur **T1 + T2** dès le 1er euro (0,14 % sal. / 0,21 % pat.).\n- **Taux réduits patronaux URSSAF** : Maladie à **7 %** (au lieu de 13 %) si salaire annuel <= 2,5 SMIC (seuil 2025/2026) ; Allocations familiales à **3,45 %** (au lieu de 5,25 %) si salaire annuel <= 3,5 SMIC.",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (3. Cotisations spécifiques cadres et taux réduits URSSAF).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Appliquer l'abattement de 1,75 % (98,25 %) aux cotisations patronales de mutuelle et prévoyance dans l'assiette CSG/CRDS : elles sont toujours intégrées à 100 % sans abattement !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Plafonds 2026 : PMSS = {{taux:social.pmss_mensuel}}, PASS = {{taux:social.pass_annuel}}.",
+            "Assiette CSG/CRDS = `98,25 % × Brut (<= 4 PMSS) + 100 % × Mutuelle/Prévoyance patronale` ; taux = 6,80 % (CSG déductible) + 2,40 % (CSG non déductible) + 0,50 % (CRDS) = 9,70 %.",
+            "Retraite complémentaire AGIRC-ARRCO : T1 (0 à 1 PMSS) = 3,15 % sal. / 4,72 % pat. ; T2 (1 à 8 PMSS) = 8,64 % sal. / 12,95 % pat. ; CET due dès que brut > 1 PMSS (sur T1 + T2).",
+            "Prévoyance décès cadre obligatoire : 1,50 % patronal sur T1 ; Assurance chômage : 4,00 % patronal (0 % salarial) jusqu'à 4 PMSS."
+          ],
+          "common_pitfalls": [
+            "Appliquer l'abattement de 1,75 % (98,25 %) aux cotisations patronales de mutuelle et prévoyance dans l'assiette CSG/CRDS : elles sont toujours intégrées à 100 % sans abattement !",
+            "Calculer la CET uniquement sur T2 : la CET se déclenche si brut > 1 PMSS, mais s'applique ensuite sur T1 + T2 dès le 1er euro !",
+            "Oublier de retenir une cotisation salariale d'assurance chômage = 0 % : la part salariale chômage a été supprimée depuis 2018 (seule reste la part patronale)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Plafonds 2026 : PMSS = {{taux:social.pmss_mensuel}}, PASS = {{taux:social.pass_annuel}}.",
+            "Assiette CSG/CRDS = `98,25 % × Brut (<= 4 PMSS) + 100 % × Mutuelle/Prévoyance patronale` ; taux = 6,80 % (CSG déductible) + 2,40 % (CSG non déductible) + 0,50 % (CRDS) = 9,70 %.",
+            "Retraite complémentaire AGIRC-ARRCO : T1 (0 à 1 PMSS) = 3,15 % sal. / 4,72 % pat. ; T2 (1 à 8 PMSS) = 8,64 % sal. / 12,95 % pat. ; CET due dès que brut > 1 PMSS (sur T1 + T2).",
+            "Prévoyance décès cadre obligatoire : 1,50 % patronal sur T1 ; Assurance chômage : 4,00 % patronal (0 % salarial) jusqu'à 4 PMSS."
+          ],
+          "exam_tips": [
+            "Appliquer l'abattement de 1,75 % (98,25 %) aux cotisations patronales de mutuelle et prévoyance dans l'assiette CSG/CRDS : elles sont toujours intégrées à 100 % sans abattement !",
+            "Calculer la CET uniquement sur T2 : la CET se déclenche si brut > 1 PMSS, mais s'applique ensuite sur T1 + T2 dès le 1er euro !",
+            "Oublier de retenir une cotisation salariale d'assurance chômage = 0 % : la part salariale chômage a été supprimée depuis 2018 (seule reste la part patronale)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p04-p02-c07",
+          "title": "Quiz de validation — Cotisations sociales salariales et patronales, assiettes, plafonds (PMSS) et CSG/CRDS",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p04-p02-c07-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Montant PMSS 2026",
+              "prompt": "Quel est le montant du Plafond Mensuel de la Sécurité Sociale (PMSS) en 2026 ?",
+              "choices": [
+                "A. 3 864 €",
+                "B. 3 925 €",
+                "C. 4 005 €",
+                "D. 4 120 €"
+              ],
+              "answer": "C",
+              "explanation_correct": "Le PMSS 2026 est fixé à 4 005 € (soit un PASS de 48 060 €).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "B": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Taux CSG déductible",
+              "prompt": "Quel est le taux de la CSG déductible de l'impôt sur le revenu sur les salaires ?",
+              "choices": [
+                "A. 2,40 %",
+                "B. 6,80 %",
+                "C. 9,20 %",
+                "D. 9,70 %"
+              ],
+              "answer": "B",
+              "explanation_correct": "La CSG sur salaires se décompose en 6,80 % déductible et 2,40 % non déductible (+ 0,50 % de CRDS non déductible = 9,70 % au total).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Abattement CSG/CRDS",
+              "prompt": "Quel pourcentage du salaire brut (dans la limite de 4 PMSS) est retenu dans l'assiette CSG/CRDS ?",
+              "choices": [
+                "A. 95,00 %",
+                "B. 97,00 %",
+                "C. 98,25 %",
+                "D. 100,00 %"
+              ],
+              "answer": "C",
+              "explanation_correct": "Après abattement forfaitaire de 1,75 % pour frais professionnels, l'assiette retient 98,25 % du brut (dans la limite de 4 PMSS).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "B": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Prévoyance cadre T1",
+              "prompt": "Quel est le taux minimal obligatoire de la cotisation patronale de prévoyance décès pour les cadres (sur T1) ?",
+              "choices": [
+                "A. 0,50 %",
+                "B. 1,00 %",
+                "C. 1,50 %",
+                "D. 2,50 %"
+              ],
+              "answer": "C",
+              "explanation_correct": "L'employeur doit obligatoirement cotiser au moins 1,50 % sur la Tranche 1 (T1) au titre de la prévoyance décès des cadres.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "B": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-05",
+              "order": 5,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Mutuelle patronale dans CSG",
+              "prompt": "La contribution patronale de mutuelle santé bénéficie de l'abattement de 1,75 % dans l'assiette CSG/CRDS.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Les contributions patronales de prévoyance et mutuelle sont intégrées à 100 % dans l'assiette CSG/CRDS, sans abattement.",
+              "distractor_explanations": {
+                "Vrai": "Les contributions patronales de prévoyance et mutuelle sont intégrées à 100 % dans l'assiette CSG/CRDS, sans abattement."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Part salariale chômage",
+              "prompt": "En 2026, les salariés du secteur privé ne paient plus de cotisation salariale d'assurance chômage.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, la cotisation salariale d'assurance chômage a été supprimée (seule subsiste la part patronale de 4,00 % + AGS 0,25 %).",
+              "distractor_explanations": {
+                "Faux": "Oui, la cotisation salariale d'assurance chômage a été supprimée (seule subsiste la part patronale de 4,00 % + AGS 0,25 %)."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Assiette CET",
+              "prompt": "La Contribution d'Équilibre Technique (CET) s'applique uniquement sur la Tranche 2 (T2).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "La CET se déclenche dès que le salaire brut dépasse 1 PMSS, mais son assiette est T1 + T2 (dès le 1er euro).",
+              "distractor_explanations": {
+                "Vrai": "La CET se déclenche dès que le salaire brut dépasse 1 PMSS, mais son assiette est T1 + T2 (dès le 1er euro)."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul T2 2026",
+              "prompt": "Un cadre perçoit un salaire brut de 5 405 € en mars 2026 (PMSS = 4 005 €). Quel est le montant de sa Tranche 2 (T2, en €) ?",
+              "formula_config": {
+                "formula": "brut - pmss",
+                "variables": {
+                  "brut": 5405,
+                  "pmss": 4005
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 1400.0,
+              "explanation_correct": "T2 = 5 405 - 4 005 = 1 400 €."
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul assiette CSG/CRDS",
+              "prompt": "Un salarié non-cadre perçoit un brut de 2 000 € et une part patronale de mutuelle de 55 €. Calculez son assiette CSG/CRDS (en €).",
+              "formula_config": {
+                "formula": "brut * 0.9825 + mut",
+                "variables": {
+                  "brut": 2000,
+                  "mut": 55
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 2020.0,
+              "explanation_correct": "Assiette CSG/CRDS = (2 000 × 98,25 %) + 55 = 1 965 + 55 = 2 020 €."
+            },
+            {
+              "slug": "q-btscg-p04-p02-c07-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Découpage T1/T2 et CSG",
+              "prompt": "Pour un salaire brut de 4 805 € (PMSS 2026 = 4 005 €, sans mutuelle), complétez T1, T2 et l'assiette CSG/CRDS (arrondie à 2 décimales).",
+              "table_config": {
+                "title": "Tranches 2026 et assiette CSG/CRDS (en €)",
+                "columns": [
+                  "Assiette",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Tranche 1 (T1)",
+                    "editable": true,
+                    "expected": 4005
+                  },
+                  {
+                    "label": "Tranche 2 (T2)",
+                    "editable": true,
+                    "expected": 800
+                  },
+                  {
+                    "label": "Assiette CSG/CRDS (98,25 %)",
+                    "editable": true,
+                    "expected": 4720.91
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 4005,
+                "row_1": 800,
+                "row_2": 4720.91
+              },
+              "explanation_correct": "T1 = 4 005 € ; T2 = 4 805 - 4 005 = 800 € ; CSG/CRDS = 4 805 × 98,25 % = 4 720,91 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p04-p02-c07-g",
+            "title": "Exercice 7.1 — Tranches T1/T2 et assiette CSG/CRDS (Directeur cadre)",
+            "enonce": "En mars 2026, le directeur de production (cadre) de SAS Atelier Nova perçoit un brut de 5 200 €. La part patronale de mutuelle est de 70 € et la prévoyance cadre (1,50 % T1) est à la charge de l'employeur. Calculez T1, T2, la prévoyance cadre et l'assiette CSG/CRDS.",
+            "expected_method": "Décomposer le calcul ligne par ligne comme sur un bulletin de paie.",
+            "detailed_correction": "- **T1** = 1 PMSS 2026 = **4 005,00 €**.\n- **T2** = `5 200 - 4 005` = **1 195,00 €**.\n- **Prévoyance cadre patronale** = `4 005 × 1,50 %` = **60,08 €**.\n- **Assiette CSG/CRDS** = `(5 200 × 98,25 %) + 70 + 60,08` = `5 109,00 + 130,08` = **5 239,08 €**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p04-p02-c07-e",
+            "title": "Exercice 7.2 — Calcul des cotisations CSG/CRDS",
+            "enonce": "Pour un technicien dont l'assiette CSG/CRDS est de 2 800,00 €, calculez la CSG déductible (6,80 %), la CSG non déductible (2,40 %) et la CRDS (0,50 %).",
+            "expected_method": "Vérifier les plafonds 2026 et comparer les méthodes légales.",
+            "detailed_correction": "- **CSG déductible (6,80 %)** = `2 800 × 6,80 %` = **190,40 €**.\n- **CSG non déductible (2,40 %)** = `2 800 × 2,40 %` = **67,20 €**.\n- **CRDS (0,50 %)** = `2 800 × 0,50 %` = **14,00 €**.\n- **Total CSG/CRDS (9,70 %)** = **271,60 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p04-p02-c07-t",
+            "title": "Exercice 7.3 — Régularisation progressive des plafonds",
+            "enonce": "Un salarié perçoit 3 600 € brut en janvier 2026 et 4 800 € brut en février 2026 (PMSS = 4 005 €). Calculez T1 et T2 du mois de février par régularisation progressive.",
+            "questions": [
+              "Établir le chiffrage détaillé et justifier chaque ligne de paie."
+            ],
+            "detailed_correction": "- **Janvier** : Brut = 3 600 € <= 4 005 € -> `T1 = 3 600 €`, `T2 = 0 €`.\n- **Cumul fin février** : Brut cumulé = `3 600 + 4 800 = 8 400 €` ; PMSS cumulé = `2 × 4 005 = 8 010 €`.\n  - `T1 cumulée = 8 010 €` -> **T1 de février** = `8 010 - 3 600` = **4 410 €**.\n  - `T2 cumulée = 8 400 - 8 010 = 390 €` -> **T2 de février** = **390 €** (et non `4 800 - 4 005 = 795 €` !)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p04-p02-c08",
+        "code": "Chapitre 8",
+        "title": "Allègements de cotisations (réduction générale dégressive), exonérations et net à payer (dont PAS et net social)",
+        "order": 8,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code de la sécurité sociale (art. L. 241-13 RGCP), BOSS (Montant net social), CGI (PAS)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 8 — Vous finalisez la paie de novembre 2026 de deux salariés de SAS Atelier Nova (35 salariés) : un opérateur rémunéré 2 100 € brut (éligible à la réduction générale des cotisations patronales) et une comptable (brut 2 800 €, cotisations salariales totales 615 €, CSG/CRDS non déductible 79 €, mutuelle patronale 50 €, taux PAS 5,5 %, titres-restaurant salarié 72 €). Vous devez calculer la RGCP, le net social, le net imposable et le net à payer.",
+          "objectives": [
+            "Calculer la Réduction Générale des Cotisations Patronales (RGCP / ex-Fillon) pour les salaires inférieurs à 1,6 SMIC.",
+            "Appliquer la déduction forfaitaire patronale sur les heures supplémentaires (1,50 €/h ou 0,50 €/h selon l'effectif).",
+            "Déterminer avec précision les trois « nets » du bulletin de paie : Montant Net Social, Net à payer avant impôt, Net imposable (base PAS) et Net à payer après PAS."
+          ],
+          "prerequisites": [
+            "Durée du travail, HS et congés payés (P4 Partie 1)."
+          ],
+          "utilite_pratique_et_examen": "Cœur technique du Processus 4 à l'épreuve E41 : savoir contrôler et établir un bulletin de paie conforme aux barèmes 2026.",
+          "plan": [
+            "1. Réduction Générale des Cotisations Patronales (RGCP)",
+            "2. Les trois « nets » du bulletin : Net social, Net imposable et Net à payer"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "rgcp-reduction-generale-p04",
+            "term": "RGCP (Réduction Générale des Cotisations Patronales)",
+            "simple_definition": "Allègement dégressif de cotisations patronales (ex-Fillon) applicable aux rémunérations inférieures à 1,6 SMIC, maximal au niveau du SMIC et nul à 1,6 SMIC.",
+            "dcg_definition": "Allègement dégressif de cotisations patronales (ex-Fillon) applicable aux rémunérations inférieures à 1,6 SMIC, maximal au niveau du SMIC et nul à 1,6 SMIC.",
+            "example": "434,91 € d'allègement sur un salaire de 2 100 € brut.",
+            "confusion_a_eviter": "Ne bénéficie pas aux mandataires sociaux sans contrat de travail ni aux salaires >= 1,6 SMIC."
+          },
+          {
+            "slug": "montant-net-social-p04",
+            "term": "Montant Net Social (MNS)",
+            "simple_definition": "Ligne obligatoire du bulletin de paie et de la DSN représentant le revenu net après déduction de l'ensemble des prélèvements sociaux obligatoires, utilisé par la CAF/MSA (RSA, Prime d'activité).",
+            "dcg_definition": "Ligne obligatoire du bulletin de paie et de la DSN représentant le revenu net après déduction de l'ensemble des prélèvements sociaux obligatoires, utilisé par la CAF/MSA (RSA, Prime d'activité).",
+            "example": "Affiché distinctement avant le bloc PAS sur chaque bulletin.",
+            "confusion_a_eviter": "Diffère du net imposable (qui réintègre la CSG/CRDS non déductible et la mutuelle patronale) et du net à payer."
+          },
+          {
+            "slug": "net-imposable-p04",
+            "term": "Net imposable (Net fiscal)",
+            "simple_definition": "Base de calcul du Prélèvement à la Source (PAS), égale au net avant impôt augmenté de la CSG/CRDS non déductible (2,90 %) et de la part patronale de mutuelle, diminué des HS exonérées d'IR.",
+            "dcg_definition": "Base de calcul du Prélèvement à la Source (PAS), égale au net avant impôt augmenté de la CSG/CRDS non déductible (2,90 %) et de la part patronale de mutuelle, diminué des HS exonérées d'IR.",
+            "example": "2 314 € pour un net avant impôt de 2 185 € (+ 79 € CSG/CRDS ND + 50 € mutuelle pat.).",
+            "confusion_a_eviter": "Toujours supérieur au net avant impôt en l'absence d'HS exonérées."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Réduction Générale des Cotisations Patronales (RGCP)",
+              "level": "Débutant → Examen",
+              "explanation": "La **RGCP** (art. L. 241-13 CSS) allège les cotisations patronales (URSSAF + AGIRC-ARRCO + chômage) pour les rémunérations annuelles brutes **strictement inférieures à 1,6 SMIC** :\n\n> **Formule du coefficient C** : `C = (T / 0,6) × ((1,6 × SMIC annuel ou mensuel / Rémunération brute) - 1)`\n\n- **Paramètre T** (taux maximal au niveau du SMIC) : environ **0,3194** (entreprises < 50 salariés, FNAL 0,10 %) ou **0,3234** (>= 50 salariés, FNAL 0,50 %), arrondi à 4 décimales ; **plafonné à T** si C > T, et nul si brut >= 1,6 SMIC.\n- **Montant de la réduction** = `Rémunération brute × C` (déduit des cotisations patronales URSSAF et AGIRC-ARRCO).\n- **Déduction forfaitaire patronale HS (TEPA)** : **1,50 € par heure supplémentaire** (entreprises < 20 salariés) ou **0,50 € par HS** (entreprises de 20 à 249 salariés, comme SAS Atelier Nova).",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (1. Réduction Générale des Cotisations Patronales (RGCP)).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Oublier de réintégrer la part patronale de mutuelle santé dans le net imposable : la mutuelle employeur est exonérée de cotisations URSSAF, mais elle est IMPOSABLE à l'IR (et donc soumise au PAS) !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Les trois « nets » du bulletin : Net social, Net imposable et Net à payer",
+              "level": "Débutant → Examen",
+              "explanation": "Savoir passer du salaire brut aux différents nets est un incontournable de l'examen :\n\n| Agrégat | Formule de calcul | Utilité |\n| :--- | :--- | :--- |\n| **1. Net à payer avant impôt** | `Salaire brut - Total cotisations salariales` | Base intermédiaire avant PAS et éléments de bas de bulletin. |\n| **2. Net imposable (Net fiscal)** | `Net à payer avant impôt + CSG/CRDS non déductible (2,90 %) + Part patronale mutuelle santé - HS exonérées d'IR (<= 7 500 €)` | **Assiette du Prélèvement à la Source (PAS)** et montant pré-rempli sur la déclaration 2042. |\n| **3. Montant Net Social (MNS)** | `Revenus bruts (salaires, primes, AN, IJSS brutes subrogées) - Cotisations et contributions sociales obligatoires d'origine légale ou conventionnelle (dont mutuelle salariale)` | Montant unique à déclarer à la **CAF / MSA** pour le RSA et la Prime d'activité (transmis en DSN). |\n| **4. Net à payer (virement)** | `Net à payer avant impôt - Retenue PAS (Net imposable × Taux PAS) - Avantage en nature - Part salariale titres-restaurant - Acomptes + Frais professionnels + IJSS nettes` | Somme effectivement virée sur le compte bancaire du salarié. |",
+              "method_steps": [
+                "Étape 1 : Poser la règle de paie applicable (2. Les trois « nets » du bulletin : Net social, Net imposable et Net à payer).",
+                "Étape 2 : Vérifier les plafonds 2026 (SMIC, PMSS) et effectuer le calcul exact."
+              ],
+              "pitfalls": [
+                "Oublier de réintégrer la part patronale de mutuelle santé dans le net imposable : la mutuelle employeur est exonérée de cotisations URSSAF, mais elle est IMPOSABLE à l'IR (et donc soumise au PAS) !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "RGCP (ex-Fillon) : applicable si brut < 1,6 SMIC ; `C = (T / 0,6) × (1,6 × SMIC / Brut - 1)`, `Réduction = Brut × C`.",
+            "Déduction forfaitaire patronale HS : 1,50 €/h (< 20 salariés) ; 0,50 €/h (20 à 249 salariés).",
+            "Net imposable = `Net avant impôt + CSG/CRDS non déductible (2,90 %) + Part patronale mutuelle - HS exonérées d'IR`.",
+            "Net à payer = `Net avant impôt - PAS - AN - Titres-restaurant sal. - Acomptes + Frais pro` ; le Montant Net Social sert aux prestations CAF/MSA."
+          ],
+          "common_pitfalls": [
+            "Oublier de réintégrer la part patronale de mutuelle santé dans le net imposable : la mutuelle employeur est exonérée de cotisations URSSAF, mais elle est IMPOSABLE à l'IR (et donc soumise au PAS) !",
+            "Calculer le PAS sur le net à payer au lieu du net imposable : le taux PAS s'applique toujours au Net imposable.",
+            "Appliquer la RGCP à un salarié rémunéré au-delà de 1,6 SMIC (soit > 2 916,85 € brut/mois en 2026) : le coefficient devient négatif donc la réduction est égale à 0 €."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "RGCP (ex-Fillon) : applicable si brut < 1,6 SMIC ; `C = (T / 0,6) × (1,6 × SMIC / Brut - 1)`, `Réduction = Brut × C`.",
+            "Déduction forfaitaire patronale HS : 1,50 €/h (< 20 salariés) ; 0,50 €/h (20 à 249 salariés).",
+            "Net imposable = `Net avant impôt + CSG/CRDS non déductible (2,90 %) + Part patronale mutuelle - HS exonérées d'IR`.",
+            "Net à payer = `Net avant impôt - PAS - AN - Titres-restaurant sal. - Acomptes + Frais pro` ; le Montant Net Social sert aux prestations CAF/MSA."
+          ],
+          "exam_tips": [
+            "Oublier de réintégrer la part patronale de mutuelle santé dans le net imposable : la mutuelle employeur est exonérée de cotisations URSSAF, mais elle est IMPOSABLE à l'IR (et donc soumise au PAS) !",
+            "Calculer le PAS sur le net à payer au lieu du net imposable : le taux PAS s'applique toujours au Net imposable.",
+            "Appliquer la RGCP à un salarié rémunéré au-delà de 1,6 SMIC (soit > 2 916,85 € brut/mois en 2026) : le coefficient devient négatif donc la réduction est égale à 0 €."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p04-p02-c08",
+          "title": "Quiz de validation — Allègements de cotisations (réduction générale dégressive), exonérations et net à payer (dont PAS et net social)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p04-p02-c08-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Seuil RGCP",
+              "prompt": "Jusqu'à quel niveau de rémunération brute la Réduction Générale des Cotisations Patronales (RGCP) s'applique-t-elle ?",
+              "choices": [
+                "A. 1,2 SMIC",
+                "B. 1,6 SMIC",
+                "C. 2,5 SMIC",
+                "D. 3,5 SMIC"
+              ],
+              "answer": "B",
+              "explanation_correct": "La RGCP est dégressive et s'annule dès que la rémunération atteint 1,6 SMIC.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Déduction patronale HS 20–249 sal.",
+              "prompt": "Quel est le montant de la déduction forfaitaire patronale par heure supplémentaire dans une entreprise de 35 salariés ?",
+              "choices": [
+                "A. 0,00 €",
+                "B. 0,50 €",
+                "C. 1,50 €",
+                "D. 2,50 €"
+              ],
+              "answer": "B",
+              "explanation_correct": "La déduction forfaitaire patronale est de 1,50 €/HS pour les entreprises < 20 salariés et de 0,50 €/HS pour celles de 20 à 249 salariés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Calcul du net imposable",
+              "prompt": "Pour passer du « Net à payer avant impôt » au « Net imposable », quels éléments faut-il AJOUTER ?",
+              "choices": [
+                "A. Les frais professionnels et les titres-restaurant.",
+                "B. La CSG/CRDS non déductible (2,90 %) et la part patronale de mutuelle santé.",
+                "C. La CSG déductible (6,80 %) et les cotisations retraite.",
+                "D. Le prélèvement à la source (PAS)."
+              ],
+              "answer": "B",
+              "explanation_correct": "La CSG non déductible (2,40 %), la CRDS (0,50 %) et la part patronale de mutuelle santé sont réintégrées dans le net imposable.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-04",
+              "order": 4,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Utilité Montant Net Social",
+              "prompt": "À quels organismes le « Montant Net Social » figurant sur le bulletin de paie est-il principalement destiné ?",
+              "choices": [
+                "A. À la DGFiP pour le calcul de l'IS.",
+                "B. À la CAF et à la MSA pour le calcul du RSA et de la Prime d'activité.",
+                "C. À l'inspection du travail.",
+                "D. À la Banque de France."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le Montant Net Social harmonise le revenu déclaré par les allocataires auprès de la CAF et de la MSA.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "C": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026.",
+                "D": "Proposition inexacte au regard du Code du travail, du CSS et du BOSS 2026."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-05",
+              "order": 5,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Assiette du PAS",
+              "prompt": "Le taux de prélèvement à la source (PAS) s'applique sur le Net imposable et non sur le salaire brut.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : Retenue PAS = Net imposable × Taux PAS.",
+              "distractor_explanations": {
+                "Faux": "Oui : Retenue PAS = Net imposable × Taux PAS."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Part patronale mutuelle imposable",
+              "prompt": "La contribution patronale à la mutuelle santé obligatoire est exonérée d'impôt sur le revenu pour le salarié.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Elle est exonérée de cotisations sociales (dans les limites), mais elle est réintégrée dans le revenu net imposable à l'IR.",
+              "distractor_explanations": {
+                "Vrai": "Elle est exonérée de cotisations sociales (dans les limites), mais elle est réintégrée dans le revenu net imposable à l'IR."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "RGCP sur salaire 3 500 €",
+              "prompt": "En 2026, un salarié temps plein rémunéré 3 500 € brut/mois ouvre droit à la RGCP.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "3 500 € > 1,6 SMIC 2026 (2 916,85 €) : la RGCP est nulle.",
+              "distractor_explanations": {
+                "Vrai": "3 500 € > 1,6 SMIC 2026 (2 916,85 €) : la RGCP est nulle."
+              }
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul du net imposable",
+              "prompt": "Un salarié a un net avant impôt de 2 050 €, une CSG/CRDS non déductible de 75 € et une part patronale de mutuelle de 45 € (pas d'HS). Calculez son net imposable (en €).",
+              "formula_config": {
+                "formula": "net_av + csg_nd + mut_pat",
+                "variables": {
+                  "net_av": 2050,
+                  "csg_nd": 75,
+                  "mut_pat": 45
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 2170.0,
+              "explanation_correct": "Net imposable = 2 050 + 75 + 45 = 2 170 €."
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul du net à payer",
+              "prompt": "Un salarié a un net avant impôt de 2 200 €, un net imposable de 2 320 € (taux PAS = 5 %), une retenue titres-restaurant de 80 € et un remboursement de frais pro de 120 €. Calculez son net à payer (en €).",
+              "formula_config": {
+                "formula": "net_av - (net_imp * 0.05) - tr + frais",
+                "variables": {
+                  "net_av": 2200,
+                  "net_imp": 2320,
+                  "tr": 80,
+                  "frais": 120
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 2124.0,
+              "explanation_correct": "PAS = 2 320 × 5 % = 116 € ; Net à payer = 2 200 - 116 - 80 + 120 = 2 124 €."
+            },
+            {
+              "slug": "q-btscg-p04-p02-c08-10",
+              "order": 10,
+              "difficulty": "difficile",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Chaîne complète du bas de bulletin",
+              "prompt": "Un salarié a : Brut = 2 500 €, Cotisations salariales = 550 € (dont CSG/CRDS non déductible = 70 €), Mutuelle patronale = 40 €, Taux PAS = 4 %, Acompte versé = 300 €. Complétez le bas de bulletin.",
+              "table_config": {
+                "title": "Du brut au net à payer (en €)",
+                "columns": [
+                  "Agrégat",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Net à payer avant impôt",
+                    "editable": true,
+                    "expected": 1950
+                  },
+                  {
+                    "label": "Net imposable (base PAS)",
+                    "editable": true,
+                    "expected": 2060
+                  },
+                  {
+                    "label": "Retenue PAS (4 %)",
+                    "editable": true,
+                    "expected": 82.4
+                  },
+                  {
+                    "label": "Net à payer final (après acompte 300 €)",
+                    "editable": true,
+                    "expected": 1567.6
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 1950,
+                "row_1": 2060,
+                "row_2": 82.4,
+                "row_3": 1567.6
+              },
+              "explanation_correct": "Net avant impôt = 2 500 - 550 = 1 950 € ; Net imposable = 1 950 + 70 + 40 = 2 060 € ; PAS = 2 060 × 4 % = 82,40 € ; Net à payer = 1 950 - 82,40 - 300 = 1 567,60 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p04-p02-c08-g",
+            "title": "Exercice 8.1 — Calcul de la RGCP (Opérateur Atelier Nova)",
+            "enonce": "Un opérateur de SAS Atelier Nova (35 salariés -> T = 0,3194) perçoit 2 100 € brut en novembre 2026 (SMIC mensuel = 1 823,03 €, pas d'HS). Calculez le coefficient C (arrondi à 4 décimales) et le montant de la RGCP.",
+            "expected_method": "Décomposer le calcul ligne par ligne comme sur un bulletin de paie.",
+            "detailed_correction": "- Seuil 1,6 SMIC = `1,6 × 1 823,03` = **2 916,85 €** -> éligible (2 100 < 2 916,85).\n- `C = (0,3194 / 0,6) × ((2 916,85 / 2 100) - 1)` = `0,532333 × (1,388976 - 1)` = `0,532333 × 0,388976` = **0,2071**.\n- **Montant RGCP** = `2 100 × 0,2071` = **434,91 €** d'allègement patronal."
+          },
+          "exam_exercise": {
+            "slug": "prac-p04-p02-c08-e",
+            "title": "Exercice 8.2 — Du brut au net imposable, PAS et net à payer",
+            "enonce": "Une comptable perçoit un brut de 2 800 €, supporte 615 € de cotisations salariales totales (dont 79 € de CSG/CRDS non déductible), bénéficie d'une part patronale de mutuelle de 50 €, a un taux PAS de 5,5 % et 72 € de part salariale de titres-restaurant. Calculez le net avant impôt, le net imposable, le PAS et le net à payer.",
+            "expected_method": "Vérifier les plafonds 2026 et comparer les méthodes légales.",
+            "detailed_correction": "- **Net avant impôt** = `2 800 - 615` = **2 185,00 €**.\n- **Net imposable** = `2 185 + 79 + 50` = **2 314,00 €**.\n- **Retenue PAS (5,5 %)** = `2 314 × 5,5 %` = **127,27 €**.\n- **Net à payer** = `2 185 - 127,27 - 72` = **1 985,73 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p04-p02-c08-t",
+            "title": "Exercice 8.3 — Déduction forfaitaire patronale sur HS",
+            "enonce": "Au cours du mois, les salariés de SAS Atelier Nova (35 salariés) ont effectué 64 heures supplémentaires, et ceux de Maison Lemaire (4 salariés) en ont effectué 12. Calculez la déduction forfaitaire patronale pour chaque entreprise.",
+            "questions": [
+              "Établir le chiffrage détaillé et justifier chaque ligne de paie."
+            ],
+            "detailed_correction": "- **SAS Atelier Nova** (35 salariés -> tranche 20 à 249 salariés -> 0,50 €/h) : `64 × 0,50` = **32,00 €**.\n- **Maison Lemaire** (4 salariés -> < 20 salariés -> 1,50 €/h) : `12 × 1,50` = **18,00 €**."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p04-p02",
+      "title": "Cas de synthèse Partie 2 — Établissement complet du bulletin de paie de novembre 2026 (SAS Atelier Nova)",
+      "duree_indicative": "50 min",
+      "contexte": "Vous établissez le bulletin de paie de novembre 2026 (mois comptant **147 heures réelles** de travail) de **Julien Morel**, technicien non-cadre chez SAS Atelier Nova (35 salariés) :\n- Salaire de base mensuel (151,67 h) : **2 940,00 €** ; prime d'ancienneté : **150,00 €** ;\n- Absence pour convenance personnelle (non rémunérée) : **7 heures** ;\n- Avantage en nature téléphone/tablette : **30,00 €** ;\n- Remboursement de frais de déplacement justifiés : **95,00 €** ;\n- Part patronale mutuelle santé : **60,00 €** (part salariale mutuelle : 40,00 €, déjà incluse dans le total des cotisations salariales de **685,00 €**, dont **86,40 €** de CSG/CRDS non déductible) ;\n- 18 titres-restaurant de 10 € (part salariale 40 %) ; taux PAS personnalisé : **6,0 %**.",
+      "annexes": [],
+      "questions": [
+        "1. Calculez la retenue pour absence (méthode des heures réelles) et le salaire brut de novembre 2026.",
+        "2. Calculez la Tranche 1 (T1), la Tranche 2 (T2) et l'assiette CSG/CRDS (PMSS 2026 = 4 005 €).",
+        "3. Vérifiez si Julien Morel ouvre droit à la RGCP (seuil 1,6 SMIC 2026).",
+        "4. Calculez le net avant impôt, le net imposable, la retenue PAS et le net à payer final."
+      ],
+      "detailed_correction": "1. **Retenue d'absence et salaire brut** :\n   - Retenue absence = `2 940 × (7 / 147)` = **-140,00 €**.\n   - **Salaire brut** = `2 940 + 150 - 140 + 30` = **2 980,00 €** (les frais pro de 95 € sont hors brut).\n2. **Tranches et assiette CSG/CRDS** :\n   - Brut (2 980 €) <= PMSS 2026 (4 005 €) -> **T1 = 2 980,00 €**, **T2 = 0,00 €**.\n   - **Assiette CSG/CRDS** = `(2 980 × 98,25 %) + 60` = `2 927,85 + 60` = **2 987,85 €**.\n3. **Éligibilité RGCP** : 1,6 SMIC mensuel 2026 = `1,6 × 1 823,03` = 2 916,85 € (proratisé en cas d'absence, encore inférieur à 2 980 €) -> **RGCP = 0 €**.\n4. **Bas de bulletin** :\n   - **Net à payer avant impôt** = `2 980 - 685` = **2 295,00 €**.\n   - **Net imposable** = `2 295 + 86,40 (CSG/CRDS ND) + 60 (mutuelle pat.)` = **2 441,40 €**.\n   - **Retenue PAS (6 %)** = `2 441,40 × 6 %` = **146,48 €**.\n   - Part salariale titres-restaurant = `18 × 10 × 40 %` = **-72,00 €**.\n   - **Net à payer final** = `2 295 - 146,48 (PAS) - 30 (reprise AN) - 72 (TR) + 95 (frais pro)` = **2 141,52 €**."
+    }
+  }
+}

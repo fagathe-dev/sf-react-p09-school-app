@@ -1,0 +1,1102 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P7 (Fiabilisation de l'information et SIC, actualisé 2026)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 7 — Fiabilisation de l'information et SIC), CGI art. 289 VII (PAF), RGPD (UE 2016/679), ANSSI",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p07-fiabilisation-sic",
+  "ue_code": "P7",
+  "ue_title": "Fiabilisation de l'information et système d'information comptable",
+  "statut": "obligatoire",
+  "pole": "SIC",
+  "file_name": "btscg-p07-partie4-securite-controle-interne.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, 35 salariés, PGI intégré, projet d'automatisation tableur & audit sécurité RGPD)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, 14 salariés)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration)"
+  },
+  "partie": {
+    "slug": "btscg-p07-p04",
+    "order": 4,
+    "title": "Partie 4 — Contrôle interne, sécurité et évolution du SIC",
+    "description": "Contrôle interne comptable (séparation des tâches incompatibles, 3-way matching, Piste d'Audit Fiable PAF art. 289 VII CGI), sécurité du SIC (DICT, droits d'accès/MFA, sauvegarde 3-2-1, RGPD/CNIL 72 h) et pilotage de l'évolution du SIC (MOA/MOE, cahier des charges, TCO, recette, conduite du changement).",
+    "chapters": [
+      {
+        "slug": "btscg-p07-p04-c10",
+        "code": "Chapitre 10",
+        "title": "Principes du contrôle interne comptable, séparation des tâches et piste d'audit fiable (PAF)",
+        "order": 10,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel COSO, CGI art. 289 VII (Piste d'Audit Fiable), PCG 2025",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 10 — Lors de la révision annuelle de SAS Atelier Nova, l'expert-comptable relève que la même personne crée les fiches fournisseurs dans le PGI, saisit les factures d'achat et valide les virements bancaires. De plus, l'entreprise n'a pas formalisé sa Piste d'Audit Fiable (PAF). Vous devez évaluer les risques et proposer un dispositif de contrôle interne conforme.",
+          "objectives": [
+            "Définir les objectifs du contrôle interne comptable et financier (fiabilité, conformité, protection du patrimoine, efficience).",
+            "Appliquer le principe fondamental de séparation des fonctions incompatibles (autorisation, détention, enregistrement, contrôle).",
+            "Mettre en œuvre et documenter la Piste d'Audit Fiable (PAF — art. 289 VII CGI) garantissant l'authenticité, l'intégrité et la lisibilité des factures."
+          ],
+          "prerequisites": [
+            "Architecture SIC, processus et données structurées (P7 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "Compétences directement mobilisées à l'épreuve pratique E42 (tableur, automatisation) et à l'écrit (contrôle interne, PAF, RGPD, cahier des charges).",
+          "plan": [
+            "1. Contrôle interne et séparation des tâches incompatibles",
+            "2. La Piste d'Audit Fiable (PAF — art. 289 VII CGI)"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "separation-des-taches-p07",
+            "term": "Séparation des tâches incompatibles",
+            "simple_definition": "Principe fondamental du contrôle interne interdisant à une même personne de cumuler les fonctions d'autorisation, de détention, d'enregistrement et de contrôle sur un même cycle.",
+            "dcg_definition": "Principe fondamental du contrôle interne interdisant à une même personne de cumuler les fonctions d'autorisation, de détention, d'enregistrement et de contrôle sur un même cycle.",
+            "example": "Dissocier la création d'un IBAN fournisseur, la saisie comptable et la validation du virement.",
+            "confusion_a_eviter": "Dans les très petites entreprises où la séparation totale est difficile, elle doit être compensée par un contrôle renforcé du dirigeant."
+          },
+          {
+            "slug": "piste-audit-fiable-paf-p07",
+            "term": "Piste d'Audit Fiable (PAF)",
+            "simple_definition": "Ensemble documenté de contrôles internes (art. 289 VII CGI) reliant de manière traçable commande, livraison, facture, écriture comptable et paiement afin d'assurer authenticité, intégrité et lisibilité.",
+            "dcg_definition": "Ensemble documenté de contrôles internes (art. 289 VII CGI) reliant de manière traçable commande, livraison, facture, écriture comptable et paiement afin d'assurer authenticité, intégrité et lisibilité.",
+            "example": "Chaîne complète BC -> BL -> Facture -> FEC -> Relevé bancaire.",
+            "confusion_a_eviter": "L'absence de PAF expose au rejet de la TVA déductible lors d'un contrôle fiscal."
+          },
+          {
+            "slug": "three-way-matching-p07",
+            "term": "Rapprochement à trois voies (Three-way matching)",
+            "simple_definition": "Contrôle clé du cycle achats vérifiant la concordance entre le bon de commande (prix/quantité commandée), le bon de livraison (quantité réellement reçue) et la facture fournisseur.",
+            "dcg_definition": "Contrôle clé du cycle achats vérifiant la concordance entre le bon de commande (prix/quantité commandée), le bon de livraison (quantité réellement reçue) et la facture fournisseur.",
+            "example": "Blocage automatique du paiement si la quantité facturée dépasse la quantité livrée.",
+            "confusion_a_eviter": "Doit impérativement précéder le « bon à payer »."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Contrôle interne et séparation des tâches incompatibles",
+              "level": "Débutant → Examen",
+              "explanation": "Le **contrôle interne** est l'ensemble des procédures et contrôles mis en place par la direction pour maîtriser les risques d'erreurs et de fraudes, protéger le patrimoine et assurer la fiabilité des comptes.\n\nSon pilier absolu est la **séparation des quatre fonctions incompatibles** (aucune personne ne doit cumuler deux fonctions critiques sur un même cycle) :\n1. **Fonction d'autorisation / décision** (ex. passer une commande, approuver un bon à payer, valider un virement) ;\n2. **Fonction de détention physique** (ex. réceptionner les marchandises au magasin, détenir les chéquiers ou la caisse) ;\n3. **Fonction d'enregistrement comptable** (ex. saisir la facture et les écritures dans le PGI) ;\n4. **Fonction de contrôle** (ex. rapprocher le bon de commande, le bon de livraison et la facture — *three-way matching* — et effectuer le rapprochement bancaire).",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (1. Contrôle interne et séparation des tâches incompatibles).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Laisser la même personne créer un nouveau fournisseur (IBAN) et déclencher les virements bancaires : c'est la faille n° 1 de la fraude au faux fournisseur / fraude au président !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. La Piste d'Audit Fiable (PAF — art. 289 VII CGI)",
+              "level": "Débutant → Examen",
+              "explanation": "Pour garantir la validité fiscale d'une facture (notamment la **déductibilité de la TVA**), toute entreprise doit assurer **trois garanties** de son émission jusqu'à la fin de sa période de conservation :\n1. **Authenticité de l'origine** (identité certaine de l'émetteur) ;\n2. **Intégrité du contenu** (aucune modification non détectée) ;\n3. **Lisibilité** de la facture.\n\nLa **Piste d'Audit Fiable (PAF)** consiste à documenter les contrôles permanents reliant de manière chronologique et traçable **la facture, la commande, le bon de livraison, l'écriture comptable (FEC) et le justificatif de paiement bancaire**. Elle reste utile en 2026–2027 en complément de la facturation électronique structurée.",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (2. La Piste d'Audit Fiable (PAF — art. 289 VII CGI)).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Laisser la même personne créer un nouveau fournisseur (IBAN) et déclencher les virements bancaires : c'est la faille n° 1 de la fraude au faux fournisseur / fraude au président !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Séparation des 4 fonctions incompatibles : Autorisation, Détention, Enregistrement, Contrôle.",
+            "Contrôle clé du cycle achats : le rapprochement à 3 voies (*three-way matching* = Commande + Bon de livraison signé + Facture) avant bon à payer.",
+            "Piste d'Audit Fiable (PAF, art. 289 VII CGI) : garantit Authenticité, Intégrité et Lisibilité en reliant pièce commerciale, écriture comptable et paiement.",
+            "En cas d'absence de PAF ou de facture non probante, la DGFiP peut remettre en cause la déduction de la TVA !"
+          ],
+          "common_pitfalls": [
+            "Laisser la même personne créer un nouveau fournisseur (IBAN) et déclencher les virements bancaires : c'est la faille n° 1 de la fraude au faux fournisseur / fraude au président !",
+            "Penser que la PAF n'est qu'un logiciel informatique : c'est avant tout un ensemble de **contrôles documentés** (organigramme, matrice de pouvoirs, rapprochements).",
+            "Confondre contrôle interne (dispositif permanent interne à l'entreprise) et audit externe / commissariat aux comptes (contrôle légal indépendant)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Séparation des 4 fonctions incompatibles : Autorisation, Détention, Enregistrement, Contrôle.",
+            "Contrôle clé du cycle achats : le rapprochement à 3 voies (*three-way matching* = Commande + Bon de livraison signé + Facture) avant bon à payer.",
+            "Piste d'Audit Fiable (PAF, art. 289 VII CGI) : garantit Authenticité, Intégrité et Lisibilité en reliant pièce commerciale, écriture comptable et paiement.",
+            "En cas d'absence de PAF ou de facture non probante, la DGFiP peut remettre en cause la déduction de la TVA !"
+          ],
+          "exam_tips": [
+            "Laisser la même personne créer un nouveau fournisseur (IBAN) et déclencher les virements bancaires : c'est la faille n° 1 de la fraude au faux fournisseur / fraude au président !",
+            "Penser que la PAF n'est qu'un logiciel informatique : c'est avant tout un ensemble de **contrôles documentés** (organigramme, matrice de pouvoirs, rapprochements).",
+            "Confondre contrôle interne (dispositif permanent interne à l'entreprise) et audit externe / commissariat aux comptes (contrôle légal indépendant)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p04-c10",
+          "title": "Quiz de validation — Principes du contrôle interne comptable, séparation des tâches et piste d'audit fiable (PAF)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p04-c10-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quatre fonctions incompatibles",
+              "prompt": "Quelles sont les quatre fonctions qui doivent être séparées dans un dispositif de contrôle interne efficace ?",
+              "choices": [
+                "A. Achat, vente, marketing, RH.",
+                "B. Autorisation, détention, enregistrement, contrôle.",
+                "C. Collecte, stockage, traitement, diffusion.",
+                "D. Saisie, sauvegarde, impression, archivage."
+              ],
+              "answer": "B",
+              "explanation_correct": "La séparation des fonctions d'autorisation, de détention, d'enregistrement et de contrôle prévient les fraudes et erreurs non détectées.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Trois garanties de la PAF",
+              "prompt": "Quelles sont les trois garanties exigées par l'article 289 VII du CGI via la Piste d'Audit Fiable ?",
+              "choices": [
+                "A. Rapidité, gratuité, confidentialité.",
+                "B. Authenticité de l'origine, intégrité du contenu, lisibilité.",
+                "C. Rentabilité, solvabilité, liquidité.",
+                "D. Disponibilité, scalabilité, portabilité."
+              ],
+              "answer": "B",
+              "explanation_correct": "La PAF doit garantir l'authenticité de l'origine, l'intégrité du contenu et la lisibilité des factures.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Sanction fiscale absence de PAF",
+              "prompt": "Quel risque fiscal majeur court une entreprise qui ne peut justifier d'aucune Piste d'Audit Fiable sur ses factures d'achat ?",
+              "choices": [
+                "A. La remise en cause de la déductibilité de la TVA (et des charges).",
+                "B. La suppression de son numéro SIREN.",
+                "C. Le passage obligatoire en micro-entreprise.",
+                "D. Aucun risque fiscal."
+              ],
+              "answer": "A",
+              "explanation_correct": "Sans preuve d'authenticité et d'intégrité des factures, la DGFiP peut rejeter la TVA déductible.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Three-way matching",
+              "prompt": "Quels sont les trois documents comparés lors d'un rapprochement à trois voies sur un achat ?",
+              "choices": [
+                "A. Devis, bilan, compte de résultat.",
+                "B. Bon de commande, bon de livraison signé et facture fournisseur.",
+                "C. Contrat de travail, bulletin de paie et DSN.",
+                "D. FEC, CA3 et 2058-A."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le rapprochement BC + BL + Facture garantit que l'on ne paie que ce qui a été commandé ET effectivement reçu.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Cumul saisie et paiement",
+              "prompt": "Permettre au même salarié de saisir les factures fournisseurs, modifier les IBAN et valider seul les virements bancaires respecte le contrôle interne.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "C'est une violation majeure de la séparation des tâches exposant à la fraude interne.",
+              "distractor_explanations": {
+                "Vrai": "C'est une violation majeure de la séparation des tâches exposant à la fraude interne."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Rapprochement bancaire indépendant",
+              "prompt": "Pour être efficace, le rapprochement bancaire doit idéalement être contrôlé par une personne distincte de celle qui signe les paiements.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, cela permet de détecter rapidement tout décaissement non autorisé.",
+              "distractor_explanations": {
+                "Faux": "Oui, cela permet de détecter rapidement tout décaissement non autorisé."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "PAF et PME",
+              "prompt": "La Piste d'Audit Fiable ne concerne que les grandes entreprises cotées en Bourse.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Elle s'impose à toutes les entreprises assujetties à la TVA, de manière proportionnée à leur taille.",
+              "distractor_explanations": {
+                "Vrai": "Elle s'impose à toutes les entreprises assujetties à la TVA, de manière proportionnée à leur taille."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Taux d'anomalies détectées",
+              "prompt": "Sur un échantillon de 200 factures auditées, 6 ne disposent pas de bon de livraison signé. Quel est le taux d'anomalie (en %) ?",
+              "formula_config": {
+                "formula": "(6 / 200) * 100",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "%"
+              },
+              "answer": 3.0,
+              "explanation_correct": "(6 / 200) × 100 = 3,0 %."
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Risque TVA sur factures non probantes",
+              "prompt": "En l'absence de PAF, 3 factures d'achat de 10 000 € HT chacune (TVA 20 %) sont rejetées lors d'un contrôle fiscal. Quel est le montant de TVA déductible remis en cause (en €) ?",
+              "formula_config": {
+                "formula": "3 * 10000 * 0.20",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 6000.0,
+              "explanation_correct": "30 000 € HT × 20 % = 6 000 € de TVA rappelée (hors pénalités)."
+            },
+            {
+              "slug": "q-btscg-p07-p04-c10-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Audit de contrôle interne",
+              "prompt": "Un audit porte sur 400 factures : 380 sont conformes au 3-way matching, 12 ont un écart de prix et 8 n'ont pas de BL. Calculez le nombre total d'anomalies et le taux de conformité (%).",
+              "table_config": {
+                "title": "Synthèse d'audit du cycle achats",
+                "columns": [
+                  "Indicateur",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "Nombre total de factures en anomalie",
+                    "editable": true,
+                    "expected": 20
+                  },
+                  {
+                    "label": "Taux de conformité (en %)",
+                    "editable": true,
+                    "expected": 95
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 20,
+                "row_1": 95
+              },
+              "explanation_correct": "Anomalies = 12 + 8 = 20 ; Conformité = (380 / 400) × 100 = 95 %."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p04-c10-g",
+            "title": "Exercice 10.1 — Audit de séparation des tâches (SAS Atelier Nova)",
+            "enonce": "Chez Atelier Nova, le comptable fournisseurs crée lui-même les nouveaux IBAN fournisseurs dans le PGI, saisit les factures et signe les virements bancaires. Identifiez le risque majeur et proposez une réorganisation.",
+            "expected_method": "Appliquer la syntaxe exacte ou la grille d'audit étape par étape.",
+            "detailed_correction": "- **Risque** : cumul des fonctions d'enregistrement et d'autorisation/détention -> risque élevé de création d'un fournisseur fictif (ou détournement d'IBAN) suivi d'un virement frauduleux.\n- **Réorganisation** : 1) Validation de tout nouvel IBAN par la DAF après contre-appel téléphonique ; 2) Saisie des factures par la comptabilité (après BL signé du magasin) ; 3) Signature/validation bancaire réservée exclusivement à la direction (double validation au-delà d'un seuil)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p04-c10-e",
+            "title": "Exercice 10.2 — Construire une Piste d'Audit Fiable (PAF)",
+            "enonce": "Listez les 5 pièces/enregistrements que la PAF doit relier chronologiquement pour sécuriser une facture d'achat de 12 000 € HT chez Atelier Nova.",
+            "expected_method": "Vérifier tous les cas limites et justifier la préconisation.",
+            "detailed_correction": "1) Bon de commande validé ; 2) Bon de livraison signé par le magasinier ; 3) Facture fournisseur (PDF/Factur-X archivé en GED/SAE) ; 4) Écriture comptable validée dans le FEC (avec `PieceRef` identique) ; 5) Relevé bancaire prouvant le règlement."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p04-c10-t",
+            "title": "Exercice 10.3 — Contrôle de caisse chez Maison Lemaire",
+            "enonce": "La vendeuse encaisse les espèces, fait la caisse le soir et saisit le journal de caisse sans contrôle. Quel contrôle simple instaurer ?",
+            "questions": [
+              "Résoudre le cas pratique et sécuriser le processus comptable."
+            ],
+            "detailed_correction": "Séparer la détention de l'enregistrement : inventaire physique inopiné de la caisse par le dirigeant chaque semaine rapproché du ticket Z de la caisse certifiée et du journal de caisse."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p07-p04-c11",
+        "code": "Chapitre 11",
+        "title": "Sécurisation du SIC, gestion des droits d'accès, sauvegardes et protection des données personnelles (RGPD)",
+        "order": 11,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Recommandations ANSSI (DICT, règle 3-2-1), Règlement (UE) 2016/679 (RGPD), CNIL",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 11 — Suite à une tentative de phishing ciblant la responsable paie de SAS Atelier Nova, la direction vous charge de renforcer la sécurité du SIC : gestion des profils d'accès au PGI, politique de sauvegarde anti-rançongiciel et mise en conformité RGPD du fichier paie/clients.",
+          "objectives": [
+            "Connaître les quatre critères de la sécurité des systèmes d'information (DICT : Disponibilité, Intégrité, Confidentialité, Traçabilité).",
+            "Mettre en œuvre les mesures techniques de protection : gestion des droits d'accès (moindre privilège / MFA) et règle de sauvegarde 3-2-1.",
+            "Appliquer les principes clés du RGPD aux données comptables et sociales (base légale, minimisation, durées de conservation, droits des personnes, notification CNIL 72 h)."
+          ],
+          "prerequisites": [
+            "Architecture SIC, processus et données structurées (P7 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "Compétences directement mobilisées à l'épreuve pratique E42 (tableur, automatisation) et à l'écrit (contrôle interne, PAF, RGPD, cahier des charges).",
+          "plan": [
+            "1. Critères DICT, droits d'accès et règle de sauvegarde 3-2-1",
+            "2. Protection des données personnelles (RGPD — CNIL)"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "criteres-dict-securite-p07",
+            "term": "Critères DICT (Sécurité SI)",
+            "simple_definition": "Les quatre piliers de la sécurité d'un système d'information : Disponibilité, Intégrité, Confidentialité et Traçabilité.",
+            "dcg_definition": "Les quatre piliers de la sécurité d'un système d'information : Disponibilité, Intégrité, Confidentialité et Traçabilité.",
+            "example": "MFA pour la confidentialité, sauvegardes 3-2-1 pour la disponibilité, logs pour la traçabilité.",
+            "confusion_a_eviter": "Ne pas confondre intégrité (donnée non altérée) et confidentialité (donnée non divulguée)."
+          },
+          {
+            "slug": "sauvegarde-3-2-1-p07",
+            "term": "Règle de sauvegarde 3-2-1",
+            "simple_definition": "Bonne pratique ANSSI imposant 3 copies des données sur 2 supports différents dont au moins 1 copie hors site et déconnectée/immuable, régulièrement testée.",
+            "dcg_definition": "Bonne pratique ANSSI imposant 3 copies des données sur 2 supports différents dont au moins 1 copie hors site et déconnectée/immuable, régulièrement testée.",
+            "example": "Serveur + NAS local + Cloud immuable externe.",
+            "confusion_a_eviter": "Une sauvegarde jamais testée en restauration n'est pas une sauvegarde fiable."
+          },
+          {
+            "slug": "rgpd-notification-72h-p07",
+            "term": "RGPD et notification CNIL (72 h)",
+            "simple_definition": "Règlement européen protégeant les données personnelles (minimisation, registre des traitements, conservation limitée, droits des personnes) et imposant de notifier toute violation à la CNIL sous 72 heures.",
+            "dcg_definition": "Règlement européen protégeant les données personnelles (minimisation, registre des traitements, conservation limitée, droits des personnes) et imposant de notifier toute violation à la CNIL sous 72 heures.",
+            "example": "Vol d'un PC contenant des bulletins de paie -> déclaration CNIL sous 72 h.",
+            "confusion_a_eviter": "L'obligation légale de conservation fiscale/comptable (10 ans) prévaut sur le droit à l'effacement."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Critères DICT, droits d'accès et règle de sauvegarde 3-2-1",
+              "level": "Débutant → Examen",
+              "explanation": "La sécurité du SIC repose sur **quatre critères (DICT)** :\n- **Disponibilité** : le SIC et les données doivent être accessibles quand les utilisateurs en ont besoin (continuité d'activité : PCA/PRA) ;\n- **Intégrité** : les données ne doivent pas être altérées ou falsifiées (ex. inaltérabilité des écritures validées) ;\n- **Confidentialité** : seuls les utilisateurs autorisés accèdent aux données sensibles (salaires, IBAN, données clients) ;\n- **Traçabilité (Preuve)** : journalisation (*logs*) de qui a fait quoi et quand.\n\n**Mesures opérationnelles clés (ANSSI)** :\n- **Gestion des droits (principe du moindre privilège)** : identifiant individuel obligatoire (jamais de compte partagé !), profils par rôle (**RBAC** : un commercial ne voit pas la paie), **authentification multifacteur (MFA)**, révocation immédiate des accès au départ d'un salarié.\n- **Stratégie de sauvegarde 3-2-1** : **3** copies des données, sur **2** supports différents, dont **1** copie **hors site et déconnectée/immuable** (seule parade absolue contre les rançongiciels), avec **tests réguliers de restauration**.",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (1. Critères DICT, droits d'accès et règle de sauvegarde 3-2-1).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Utiliser un compte unique partagé `compta@ateliernova.fr` entre 4 salariés : cela détruit toute **traçabilité** (impossible de savoir qui a saisi ou modifié une écriture)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Protection des données personnelles (RGPD — CNIL)",
+              "level": "Débutant → Examen",
+              "explanation": "Les logiciels de paie, RH et CRM traitent des **données à caractère personnel** (nom, NIR/Sécurité sociale, IBAN, adresse) soumises au **RGPD** :\n- **Principes fondamentaux** : finalité déterminée, **licéité** (base légale : obligation légale pour la paie/DSN, contrat pour les clients, consentement pour la prospection), **minimisation** (ne collecter que le strict nécessaire), **limitation de conservation** (ex. bulletins de paie 5 ans côté employeur / 50 ans coffre-fort salarié, pièces comptables 10 ans, prospects 3 ans).\n- **Obligations clés** : tenir un **registre des activités de traitement**, informer les personnes, respecter leurs **droits** (accès, rectification, effacement, opposition, portabilité) et **notifier toute violation de données à la CNIL dans les 72 heures**.\n- **Sanctions CNIL** : jusqu'à **20 M€ ou 4 % du CA mondial annuel**.",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (2. Protection des données personnelles (RGPD — CNIL)).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Utiliser un compte unique partagé `compta@ateliernova.fr` entre 4 salariés : cela détruit toute **traçabilité** (impossible de savoir qui a saisi ou modifié une écriture)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Sécurité SI = **DICT** (Disponibilité, Intégrité, Confidentialité, Traçabilité).",
+            "Droits d'accès : principe du moindre privilège, comptes nominatifs (jamais partagés), MFA, révocation immédiate lors d'un départ.",
+            "Sauvegarde **3-2-1** : 3 copies, 2 supports distincts, 1 copie hors site déconnectée/immuable + tests de restauration.",
+            "RGPD : registre des traitements, minimisation, durées de conservation limitées, droits des personnes et notification CNIL sous **72 heures** en cas de violation."
+          ],
+          "common_pitfalls": [
+            "Utiliser un compte unique partagé `compta@ateliernova.fr` entre 4 salariés : cela détruit toute **traçabilité** (impossible de savoir qui a saisi ou modifié une écriture).",
+            "Faire une sauvegarde sur un disque dur externe laissé branché en permanence sur le serveur : un rançongiciel chiffrera aussi le disque de sauvegarde (non-respect du « 1 hors site/déconnecté ») !",
+            "Croire que le droit à l'effacement RGPD oblige à supprimer immédiatement les factures ou bulletins de paie : l'obligation légale de conservation (10 ans comptable / 5 ans paie) prime sur le droit à l'effacement !"
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Sécurité SI = **DICT** (Disponibilité, Intégrité, Confidentialité, Traçabilité).",
+            "Droits d'accès : principe du moindre privilège, comptes nominatifs (jamais partagés), MFA, révocation immédiate lors d'un départ.",
+            "Sauvegarde **3-2-1** : 3 copies, 2 supports distincts, 1 copie hors site déconnectée/immuable + tests de restauration.",
+            "RGPD : registre des traitements, minimisation, durées de conservation limitées, droits des personnes et notification CNIL sous **72 heures** en cas de violation."
+          ],
+          "exam_tips": [
+            "Utiliser un compte unique partagé `compta@ateliernova.fr` entre 4 salariés : cela détruit toute **traçabilité** (impossible de savoir qui a saisi ou modifié une écriture).",
+            "Faire une sauvegarde sur un disque dur externe laissé branché en permanence sur le serveur : un rançongiciel chiffrera aussi le disque de sauvegarde (non-respect du « 1 hors site/déconnecté ») !",
+            "Croire que le droit à l'effacement RGPD oblige à supprimer immédiatement les factures ou bulletins de paie : l'obligation légale de conservation (10 ans comptable / 5 ans paie) prime sur le droit à l'effacement !"
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p04-c11",
+          "title": "Quiz de validation — Sécurisation du SIC, gestion des droits d'accès, sauvegardes et protection des données personnelles (RGPD)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p04-c11-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Acronyme DICT",
+              "prompt": "Que signifie l'acronyme DICT en sécurité des systèmes d'information ?",
+              "choices": [
+                "A. Données, Internet, Cloud, Tableur.",
+                "B. Disponibilité, Intégrité, Confidentialité, Traçabilité.",
+                "C. Dématérialisation, Import, Contrôle, Transfert.",
+                "D. Droit, Impôt, Comptabilité, Trésorerie."
+              ],
+              "answer": "B",
+              "explanation_correct": "DICT désigne les quatre critères fondamentaux : Disponibilité, Intégrité, Confidentialité et Traçabilité.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Délai notification CNIL",
+              "prompt": "Dans quel délai maximal le responsable de traitement doit-il notifier à la CNIL une violation de données personnelles à risque ?",
+              "choices": [
+                "A. 24 heures",
+                "B. 72 heures",
+                "C. 15 jours",
+                "D. 1 mois"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'article 33 du RGPD fixe un délai maximal de 72 heures après prise de connaissance de la violation.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Règle sauvegarde 3-2-1",
+              "prompt": "Que signifie le « 1 » dans la règle de sauvegarde informatique 3-2-1 ?",
+              "choices": [
+                "A. 1 sauvegarde par an.",
+                "B. Au moins 1 copie stockée hors site (et idéalement déconnectée/immuable).",
+                "C. 1 seul mot de passe pour toute l'entreprise.",
+                "D. 1 seul serveur physique."
+              ],
+              "answer": "B",
+              "explanation_correct": "3 copies, 2 supports distincts, 1 copie hors site/déconnectée pour survivre à un incendie ou un rançongiciel.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Principe du moindre privilège",
+              "prompt": "En quoi consiste le principe du « moindre privilège » dans la gestion des droits d'accès au PGI ?",
+              "choices": [
+                "A. Donner les droits administrateur à tous les salariés.",
+                "B. N'accorder à chaque utilisateur que les droits strictement nécessaires à ses missions.",
+                "C. Supprimer les mots de passe pour gagner du temps.",
+                "D. Interdire l'accès au PGI aux comptables."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le moindre privilège limite la surface d'attaque et garantit la confidentialité et la séparation des tâches.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Comptes utilisateurs partagés",
+              "prompt": "Partager un même identifiant et mot de passe PGI entre trois comptables est conforme aux exigences de traçabilité.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Un compte partagé empêche d'identifier l'auteur d'une saisie ou d'une modification (perte de traçabilité).",
+              "distractor_explanations": {
+                "Vrai": "Un compte partagé empêche d'identifier l'auteur d'une saisie ou d'une modification (perte de traçabilité)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "RGPD et conservation légale factures",
+              "prompt": "Une entreprise doit refuser d'effacer des factures clients de moins de 10 ans même si le client invoque son droit à l'effacement RGPD.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : l'obligation légale de conservation comptable (10 ans) prime sur le droit à l'effacement.",
+              "distractor_explanations": {
+                "Faux": "Oui : l'obligation légale de conservation comptable (10 ans) prime sur le droit à l'effacement."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Authentification multifacteur (MFA)",
+              "prompt": "L'authentification multifacteur (MFA) renforce la sécurité en exigeant au moins deux preuves d'identité distinctes (ex. mot de passe + code smartphone).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, la MFA bloque la grande majorité des piratages par vol de mot de passe.",
+              "distractor_explanations": {
+                "Faux": "Oui, la MFA bloque la grande majorité des piratages par vol de mot de passe."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Plafond sanction RGPD en % du CA",
+              "prompt": "Pour un groupe réalisant 50 M€ de CA mondial, quel est le plafond de sanction RGPD calculé au taux maximal de 4 % (en M€) ?",
+              "formula_config": {
+                "formula": "50 * 0.04",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "M€"
+              },
+              "answer": 2.0,
+              "explanation_correct": "4 % de 50 M€ = 2 M€ (le plafond légal étant le plus élevé entre 20 M€ et 4 % du CA mondial)."
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Coût d'indisponibilité SI",
+              "prompt": "Une panne de PGI bloque 10 salariés pendant 6 heures (coût horaire complet moyen = 40 €). Quel est le coût salarial direct de cette indisponibilité (en €) ?",
+              "formula_config": {
+                "formula": "10 * 6 * 40",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 2400.0,
+              "explanation_correct": "10 × 6 × 40 = 2 400 € (sans compter la perte de CA)."
+            },
+            {
+              "slug": "q-btscg-p07-p04-c11-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Repères chiffrés RGPD / Sauvegarde",
+              "prompt": "Indiquez le délai maximal de notification à la CNIL (en heures) et le nombre total de copies recommandé par la règle de sauvegarde 3-2-1.",
+              "table_config": {
+                "title": "Repères sécurité & RGPD",
+                "columns": [
+                  "Règle",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "Délai maximal de notification d'une violation à la CNIL (heures)",
+                    "editable": true,
+                    "expected": 72
+                  },
+                  {
+                    "label": "Nombre de copies des données dans la règle 3-2-1",
+                    "editable": true,
+                    "expected": 3
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 72,
+                "row_1": 3
+              },
+              "explanation_correct": "Notification CNIL sous 72 h ; règle 3-2-1 = 3 copies sur 2 supports dont 1 hors site."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p04-c11-g",
+            "title": "Exercice 11.1 — Associer chaque incident au critère DICT",
+            "enonce": "Identifiez le critère DICT atteint dans chaque cas : a) Un rançongiciel bloque l'accès au PGI pendant 4 jours ; b) Le fichier des salaires est consultable par tous les commerciaux ; c) Un pirate modifie l'IBAN d'un fournisseur ; d) Les logs de connexion ont été désactivés.",
+            "expected_method": "Appliquer la syntaxe exacte ou la grille d'audit étape par étape.",
+            "detailed_correction": "a) **Disponibilité** ; b) **Confidentialité** ; c) **Intégrité** ; d) **Traçabilité**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p04-c11-e",
+            "title": "Exercice 11.2 — Demande d'effacement RGPD d'un ancien client",
+            "enonce": "Un client ayant acheté des meubles en 2025 demande à SAS Atelier Nova d'effacer immédiatement toutes ses données, y compris ses factures. Comment répondre ?",
+            "expected_method": "Vérifier tous les cas limites et justifier la préconisation.",
+            "detailed_correction": "- **Prospection commerciale / newsletter** : effacement immédiat (droit d'opposition/effacement).\n- **Factures comptables de 2025** : **refus motivé d'effacement** car la loi impose une conservation de **10 ans** (Code de commerce) ; les données sont conservées en archivage intermédiaire à accès restreint."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p04-c11-t",
+            "title": "Exercice 11.3 — Réaction face à une fuite de données (72 h)",
+            "enonce": "Un ordinateur portable non chiffré contenant les fiches de paie de 35 salariés est volé. Quelle obligation RGPD s'impose et dans quel délai ?",
+            "questions": [
+              "Résoudre le cas pratique et sécuriser le processus comptable."
+            ],
+            "detailed_correction": "Violation de données personnelles présentant un risque élevé (NIR, IBAN, salaires) : **notification obligatoire à la CNIL dans les 72 heures** et **information directe des 35 salariés concernés** (et à l'avenir : chiffrement intégral des disques portables)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p07-p04-c12",
+        "code": "Chapitre 12",
+        "title": "Participation à l'évolution du SIC : expression des besoins, cahier des charges et conduite du changement",
+        "order": 12,
+        "duration_minutes": 75,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Gestion de projet SI, cahier des charges, recette et conduite du changement)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 12 — SAS Atelier Nova décide de remplacer son ancien module de notes de frais et de connecter son PGI à une Plateforme Agréée (ex-PDP) avant septembre 2026. En tant que comptable référent métier (MOA), vous participez à l'expression des besoins, à la rédaction du cahier des charges fonctionnel, à la recette et à l'accompagnement des utilisateurs.",
+          "objectives": [
+            "Distinguer le rôle de la Maîtrise d'Ouvrage (MOA — métier comptable) et de la Maîtrise d'Œuvre (MOE — informaticiens/éditeur) dans un projet SIC.",
+            "Structurer un cahier des charges fonctionnel (expression des besoins, critères de choix pondérés) et préparer une phase de recette (jeux d'essai).",
+            "Accompagner le déploiement par une démarche de conduite du changement (communication, formation, documentation, bascule)."
+          ],
+          "prerequisites": [
+            "Architecture SIC, processus et données structurées (P7 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "Compétences directement mobilisées à l'épreuve pratique E42 (tableur, automatisation) et à l'écrit (contrôle interne, PAF, RGPD, cahier des charges).",
+          "plan": [
+            "1. Gouvernance d'un projet SIC : MOA, MOE et cahier des charges",
+            "2. Conduite du changement"
+          ],
+          "duree_indicative": "1h15"
+        },
+        "glossary": [
+          {
+            "slug": "moa-moe-projet-si-p07",
+            "term": "MOA et MOE (Projet SI)",
+            "simple_definition": "La Maîtrise d'Ouvrage (MOA) représente les métiers qui définissent les besoins et valident la recette ; la Maîtrise d'Œuvre (MOE) assure la réalisation technique et le déploiement.",
+            "dcg_definition": "La Maîtrise d'Ouvrage (MOA) représente les métiers qui définissent les besoins et valident la recette ; la Maîtrise d'Œuvre (MOE) assure la réalisation technique et le déploiement.",
+            "example": "La DAF/comptabilité (MOA) pilote l'intégrateur PGI (MOE).",
+            "confusion_a_eviter": "La MOA ne code pas, mais elle reste responsable de la validation métier (recette)."
+          },
+          {
+            "slug": "recette-jeu-essai-p07",
+            "term": "Recette fonctionnelle et jeu d'essai",
+            "simple_definition": "Phase de tests menée par les utilisateurs métiers (MOA) à partir de cas réels et limites (jeu d'essai) pour vérifier la conformité du progiciel au cahier des charges avant mise en production.",
+            "dcg_definition": "Phase de tests menée par les utilisateurs métiers (MOA) à partir de cas réels et limites (jeu d'essai) pour vérifier la conformité du progiciel au cahier des charges avant mise en production.",
+            "example": "Test d'un avoir partiel et d'un export FEC avant validation finale.",
+            "confusion_a_eviter": "Ne jamais mettre en production sans PV de recette signé."
+          },
+          {
+            "slug": "conduite-du-changement-p07",
+            "term": "Conduite du changement",
+            "simple_definition": "Ensemble des actions humaines et organisationnelles (communication, implication des utilisateurs clés, formation, support) visant à favoriser l'adoption d'un nouvel outil du SIC.",
+            "dcg_definition": "Ensemble des actions humaines et organisationnelles (communication, implication des utilisateurs clés, formation, support) visant à favoriser l'adoption d'un nouvel outil du SIC.",
+            "example": "Ateliers de formation avant la bascule Factur-X.",
+            "confusion_a_eviter": "Doit démarrer dès le début du projet, pas la veille de la mise en production."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Gouvernance d'un projet SIC : MOA, MOE et cahier des charges",
+              "level": "Débutant → Examen",
+              "explanation": "- **MOA (Maîtrise d'Ouvrage)** : le client interne / service comptable et direction. Elle **exprime les besoins**, rédige le cahier des charges, valide le budget et prononce la **recette** (validation finale).\n- **MOE (Maîtrise d'Œuvre)** : l'équipe informatique interne ou l'éditeur/intégrateur. Elle **conçoit, paramètre et déploie** la solution technique.\n\n### Les grandes étapes d'un projet d'évolution du SIC\n1. **Diagnostic et expression des besoins** (entretiens utilisateurs, modélisation des processus existants/cibles).\n2. **Cahier des charges fonctionnel (CdCF)** : précise les exigences fonctionnelles (ex. export FEC 18 champs, Factur-X, DSN), techniques (SaaS, RGPD, API), financières et de délais ; permet de comparer les offres via une **grille de choix multicritères pondérée**.\n3. **Paramétrage, reprise des données et Recette** : test rigoureux sur un **jeu d'essai** (factures normales, avoirs, TVA intracommunautaire, clôture) pour vérifier que l'outil répond au cahier des charges.\n4. **Mise en production (bascule)** : bascule directe (*big bang*), en **parallèle** (ancien + nouveau système sur 1 mois pour sécuriser la paie/compta) ou **progressive** (pilote sur une filiale).",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (1. Gouvernance d'un projet SIC : MOA, MOE et cahier des charges).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Confondre MOA (Maîtrise d'Ouvrage = le métier qui commande et valide) et MOE (Maîtrise d'Œuvre = les techniciens qui construisent)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Conduite du changement",
+              "level": "Débutant → Examen",
+              "explanation": "La principale cause d'échec d'un projet SI n'est pas technique mais **humaine** (résistance au changement). Une conduite du changement réussie repose sur :\n- **Communication transparente** dès le démarrage (expliquer le « pourquoi » et les bénéfices concrets) ;\n- **Implication d'utilisateurs clés (*key users*)** dès l'expression des besoins et les tests ;\n- **Formation adaptée** aux profils + **guides utilisateurs** (modes opératoires) + **support post-démarrage**.",
+              "method_steps": [
+                "Étape 1 : Poser la règle technique ou organisationnelle (2. Conduite du changement).",
+                "Étape 2 : Tester la fiabilité, la maintenabilité et la sécurité du dispositif."
+              ],
+              "pitfalls": [
+                "Confondre MOA (Maîtrise d'Ouvrage = le métier qui commande et valide) et MOE (Maîtrise d'Œuvre = les techniciens qui construisent)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "MOA (métier / comptable) = exprime les besoins et valide la recette ; MOE (informatique / éditeur) = réalise et déploie la solution.",
+            "Choix d'un progiciel : cahier des charges fonctionnel + grille multicritères pondérée (couverture fonctionnelle, conformité légale, coût TCO, ergonomie, support).",
+            "La **recette** valide la solution sur un **jeu d'essai** réaliste avant la mise en production (souvent en **parallèle** sur 1 mois pour la paie).",
+            "Conduite du changement : communication, implication des utilisateurs clés, formation et assistance au démarrage."
+          ],
+          "common_pitfalls": [
+            "Confondre MOA (Maîtrise d'Ouvrage = le métier qui commande et valide) et MOE (Maîtrise d'Œuvre = les techniciens qui construisent).",
+            "Choisir un logiciel uniquement sur le prix le plus bas sans évaluer le **TCO** (*Total Cost of Ownership* : licences + paramétrage + formation + maintenance sur 3–5 ans) ni la conformité FEC/Factur-X.",
+            "Négliger la conduite du changement et imposer un nouvel outil du jour au lendemain sans formation ni tests en parallèle."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "MOA (métier / comptable) = exprime les besoins et valide la recette ; MOE (informatique / éditeur) = réalise et déploie la solution.",
+            "Choix d'un progiciel : cahier des charges fonctionnel + grille multicritères pondérée (couverture fonctionnelle, conformité légale, coût TCO, ergonomie, support).",
+            "La **recette** valide la solution sur un **jeu d'essai** réaliste avant la mise en production (souvent en **parallèle** sur 1 mois pour la paie).",
+            "Conduite du changement : communication, implication des utilisateurs clés, formation et assistance au démarrage."
+          ],
+          "exam_tips": [
+            "Confondre MOA (Maîtrise d'Ouvrage = le métier qui commande et valide) et MOE (Maîtrise d'Œuvre = les techniciens qui construisent).",
+            "Choisir un logiciel uniquement sur le prix le plus bas sans évaluer le **TCO** (*Total Cost of Ownership* : licences + paramétrage + formation + maintenance sur 3–5 ans) ni la conformité FEC/Factur-X.",
+            "Négliger la conduite du changement et imposer un nouvel outil du jour au lendemain sans formation ni tests en parallèle."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p04-c12",
+          "title": "Quiz de validation — Participation à l'évolution du SIC : expression des besoins, cahier des charges et conduite du changement",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p04-c12-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Rôle de la MOA",
+              "prompt": "Dans un projet d'évolution du SIC, qui assure le rôle de Maîtrise d'Ouvrage (MOA) ?",
+              "choices": [
+                "A. L'éditeur du logiciel.",
+                "B. Les métiers / la direction (ex. service comptable et DAF) qui expriment le besoin et valident la recette.",
+                "C. L'hébergeur Cloud.",
+                "D. L'inspecteur des impôts."
+              ],
+              "answer": "B",
+              "explanation_correct": "La MOA représente le donneur d'ordre métier ; la MOE réalise la solution technique.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Objectif de la phase de recette",
+              "prompt": "À quoi sert la phase de « recette » dans un projet informatique comptable ?",
+              "choices": [
+                "A. À encaisser les factures clients.",
+                "B. À vérifier sur un jeu d'essai que la solution livrée est conforme au cahier des charges avant mise en production.",
+                "C. À payer les fournisseurs.",
+                "D. À rédiger le bilan fiscal."
+              ],
+              "answer": "B",
+              "explanation_correct": "La recette est l'étape de validation métier sanctionnée par un procès-verbal avant bascule.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Bascule en parallèle",
+              "prompt": "Quel avantage présente une mise en production « en parallèle » (*double run*) pour un nouveau logiciel de paie ?",
+              "choices": [
+                "A. Elle ne demande aucun temps supplémentaire.",
+                "B. Elle permet de comparer les bulletins de l'ancien et du nouveau logiciel avant d'abandonner l'ancien (risque minimal).",
+                "C. Elle dispense de toute formation.",
+                "D. Elle est gratuite."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le fonctionnement en parallèle sécurise la fiabilité des paies et de la DSN avant l'arrêt définitif de l'ancien système.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Définition du TCO",
+              "prompt": "Que mesure le TCO (*Total Cost of Ownership*) lors du choix d'un progiciel ?",
+              "choices": [
+                "A. Uniquement le prix d'achat initial de la licence.",
+                "B. Le coût global de possession sur plusieurs années (licences/abonnements, paramétrage, formation, maintenance, support).",
+                "C. Le taux de TVA applicable.",
+                "D. Le temps de sauvegarde."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le TCO évite les coûts cachés en agrégeant tous les coûts directs et indirects sur 3 à 5 ans.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "C": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD.",
+                "D": "Proposition inexacte au regard des bonnes pratiques SIC, tableur, contrôle interne et RGPD."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Rôle du cahier des charges fonctionnel",
+              "prompt": "Le cahier des charges fonctionnel (CdCF) décrit les besoins métiers attendus sans imposer prématurément de solution technique figée.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, il sert de référence contractuelle pour comparer objectivement les offres des prestataires.",
+              "distractor_explanations": {
+                "Faux": "Oui, il sert de référence contractuelle pour comparer objectivement les offres des prestataires."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Conduite du changement tardive",
+              "prompt": "La conduite du changement ne doit commencer qu'une fois le nouveau logiciel installé sur les postes.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Elle doit débuter dès le lancement du projet (communication et implication des utilisateurs clés) pour lever les résistances.",
+              "distractor_explanations": {
+                "Vrai": "Elle doit débuter dès le lancement du projet (communication et implication des utilisateurs clés) pour lever les résistances."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Grille multicritères pondérée",
+              "prompt": "Une grille multicritères pondérée permet de donner plus de poids aux critères stratégiques (ex. conformité FEC/Factur-X) qu'aux critères secondaires.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, chaque note est multipliée par le coefficient de pondération du critère.",
+              "distractor_explanations": {
+                "Faux": "Oui, chaque note est multipliée par le coefficient de pondération du critère."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul TCO sur 3 ans",
+              "prompt": "Un projet SaaS coûte : paramétrage initial 4 000 €, formation 2 000 €, abonnement 500 €/mois pendant 36 mois. Calculez le TCO sur 3 ans (en €).",
+              "formula_config": {
+                "formula": "4000 + 2000 + 500 * 36",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 24000.0,
+              "explanation_correct": "4 000 + 2 000 + 18 000 = 24 000 €."
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Score pondéré de choix progiciel",
+              "prompt": "Une offre obtient les notes (sur 10) : Fonctionnel = 8 (coeff 5), Sécurité = 9 (coeff 3), Prix = 6 (coeff 2). Calculez son score pondéré sur 100.",
+              "formula_config": {
+                "formula": "8 * 5 + 9 * 3 + 6 * 2",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "points"
+              },
+              "answer": 79.0,
+              "explanation_correct": "40 + 27 + 12 = 79 / 100."
+            },
+            {
+              "slug": "q-btscg-p07-p04-c12-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Comparaison de deux offres (grille pondérée)",
+              "prompt": "Critères : Conformité (coeff 5), Ergonomie (coeff 3), Prix (coeff 2). Offre 1 : 9, 6, 7. Offre 2 : 8, 8, 8. Calculez les deux scores pondérés sur 100.",
+              "table_config": {
+                "title": "Scoring multicritères (sur 100)",
+                "columns": [
+                  "Offre",
+                  "Score pondéré (/100)"
+                ],
+                "rows": [
+                  {
+                    "label": "Score Offre 1 (9×5 + 6×3 + 7×2)",
+                    "editable": true,
+                    "expected": 77
+                  },
+                  {
+                    "label": "Score Offre 2 (8×5 + 8×3 + 8×2)",
+                    "editable": true,
+                    "expected": 80
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 77,
+                "row_1": 80
+              },
+              "explanation_correct": "Offre 1 = 45 + 18 + 14 = 77 ; Offre 2 = 40 + 24 + 16 = 80 -> Offre 2 en tête."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p04-c12-g",
+            "title": "Exercice 12.1 — Grille multicritères pondérée de choix de progiciel",
+            "enonce": "Atelier Nova compare deux solutions SaaS (notes sur 10) : Critères pondérés : Conformité Factur-X/FEC (coeff 4), Ergonomie (coeff 3), Coût TCO (coeff 3). Solution A : 9, 7, 6. Solution B : 7, 9, 8. Calculez le score pondéré de chaque solution et concluez.",
+            "expected_method": "Appliquer la syntaxe exacte ou la grille d'audit étape par étape.",
+            "detailed_correction": "- **Solution A** : `(9 × 4) + (7 × 3) + (6 × 3)` = `36 + 21 + 18` = **75 / 100**.\n- **Solution B** : `(7 × 4) + (9 × 3) + (8 × 3)` = `28 + 27 + 24` = **79 / 100** -> **Solution B** retenue (à condition que sa conformité Factur-X/FEC de 7/10 reste au-dessus du seuil éliminatoire)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p04-c12-e",
+            "title": "Exercice 12.2 — Choisir le mode de bascule pour un logiciel de paie",
+            "enonce": "SAS Atelier Nova change de logiciel de paie au 1er janvier 2027. Quel mode de bascule (big bang ou double run / parallèle) recommandez-vous et pourquoi ?",
+            "expected_method": "Vérifier tous les cas limites et justifier la préconisation.",
+            "detailed_correction": "Recommander une **bascule en parallèle (*double run*)** sur 1 ou 2 mois (ex. novembre–décembre 2026) afin de comparer bulletin par bulletin le nouveau logiciel avec l'ancien et sécuriser les salaires nets et la DSN avant d'éteindre l'ancien outil."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p04-c12-t",
+            "title": "Exercice 12.3 — Rôle du comptable en tant que MOA",
+            "enonce": "Citez 3 livrables ou actions relevant du comptable (MOA) lors du déploiement d'une Plateforme Agréée de facturation électronique.",
+            "questions": [
+              "Résoudre le cas pratique et sécuriser le processus comptable."
+            ],
+            "detailed_correction": "1) Rédiger l'expression des besoins (flux B2B/B2C, statuts de validation) ; 2) Constituer le **jeu d'essai** (facture normale, avoir, acompte, autoliquidation) et signer le PV de **recette** ; 3) Rédiger le mode opératoire interne et former les assistants."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p07-p04",
+      "title": "Cas de synthèse Partie 4 — Audit contrôle interne/PAF, sécurité RGPD et projet d'évolution du SIC (SAS Atelier Nova)",
+      "duree_indicative": "50 min",
+      "contexte": "SAS Atelier Nova lance un plan de fiabilisation de son SIC en 2026 :\n1. **Contrôle interne & PAF** : aujourd'hui, un même utilisateur saisit les factures fournisseurs et valide les virements ; 10 factures d'achat (total 50 000 € HT, TVA 20 %) n'ont pas de bon de livraison archivé.\n2. **Sécurité & RGPD** : les 3 comptables partagent un compte unique `compta_nova`, la sauvegarde est faite sur un disque USB laissé branché au serveur, et une clé USB contenant des données paie a été égarée hier.\n3. **Projet Plateforme Agréée (Factur-X)** : 2 offres SaaS sont en lice sur 3 ans : Offre A (paramétrage 3 000 € + 350 €/mois) et Offre B (paramétrage 1 200 € + 420 €/mois).",
+      "annexes": [],
+      "questions": [
+        "1. Qualifiez les failles de contrôle interne/PAF et chiffrez le risque fiscal de TVA sur les 10 factures sans BL.",
+        "2. Identifiez les 3 non-conformités sécurité/RGPD et indiquez les actions immédiates (dont le délai CNIL).",
+        "3. Comparez le TCO sur 3 ans (36 mois) des deux offres et précisez le rôle de la MOA lors de la recette."
+      ],
+      "detailed_correction": "1. **Contrôle interne & PAF** : cumul enregistrement + paiement (violation séparation des tâches -> dissocier saisie comptable et validation bancaire direction) ; rupture de la PAF (absence de BL) exposant à un rappel de **TVA déductible de `50 000 × 20 % = 10 000 €`**.\n2. **Sécurité & RGPD** : (a) compte partagé -> perte de **traçabilité** (créer 3 comptes nominatifs + MFA) ; (b) disque USB branché -> violation règle **3-2-1** (vulnérable aux rançongiciels -> ajouter copie hors site immuable) ; (c) perte de clé USB paie -> **notification CNIL sous 72 heures** + information des salariés.\n3. **Projet & TCO 3 ans** : Offre A = `3 000 + (36 × 350)` = **15 600 €** ; Offre B = `1 200 + (36 × 420)` = **16 320 €** -> Offre A moins chère de 720 € sur 3 ans. La MOA (comptabilité) définit le **jeu d'essai** (factures, avoirs, acomptes), vérifie l'intégration PGI/FEC et signe le PV de **recette**."
+    }
+  }
+}

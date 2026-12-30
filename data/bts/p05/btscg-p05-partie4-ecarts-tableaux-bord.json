@@ -1,0 +1,1137 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P5 (Analyse et prévision de l'activité)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 5 — Analyse et prévision de l'activité)",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p05-analyse-prevision-activite",
+  "ue_code": "P5",
+  "ue_title": "Analyse et prévision de l'activité",
+  "statut": "obligatoire",
+  "pole": "Contrôle de gestion",
+  "file_name": "btscg-p05-partie4-ecarts-tableaux-bord.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu : gammes Tables Chêne et Bureaux Modulaires)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration)"
+  },
+  "partie": {
+    "slug": "btscg-p05-p04",
+    "order": 4,
+    "title": "Partie 4 — Contrôle budgétaire, analyse des écarts et tableaux de bord",
+    "description": "Contrôle budgétaire des ventes (écarts sur CA prix/quantité et sur marges prix/composition/volume), contrôle budgétaire de la production (coûts préétablis, écarts matières/MOD, budget flexible et écarts budget/activité/rendement sur charges indirectes) et tableaux de bord (OVAR, Balanced Scorecard, KPI).",
+    "chapters": [
+      {
+        "slug": "btscg-p05-p04-c11",
+        "code": "Chapitre 11",
+        "title": "Contrôle budgétaire des ventes : calcul et décomposition des écarts sur chiffre d'affaires et sur marges",
+        "order": 11,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Contrôle budgétaire commercial)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 11 — À l'issue du trimestre, la SAS Atelier Nova compare ses ventes réelles de Tables Chêne et de Bureaux Modulaires au budget prévu. Le chiffre d'affaires global est en hausse mais la marge commerciale semble s'effriter. Vous devez calculer et décomposer les écarts sur CA (prix / quantité) et sur marge (prix / composition / volume).",
+          "objectives": [
+            "Calculer l'écart total sur chiffre d'affaires (`CA réel - CA prévu`) et le décomposer en écart sur prix et écart sur quantité.",
+            "Calculer l'écart sur marge unitaire préétablie (`Marge réelle - Marge prévue`) et le décomposer en écart sur prix, écart sur composition (mix) et écart sur volume global.",
+            "Interpréter le sens (Favorable / Défavorable) de chaque écart et formuler des recommandations commerciales."
+          ],
+          "prerequisites": [
+            "Coûts complets et construction des budgets (P5 Parties 1 et 3)."
+          ],
+          "utilite_pratique_et_examen": "L'analyse des écarts (ventes, production) et la conception de tableaux de bord clôturent le cycle de contrôle de gestion à l'épreuve E5.",
+          "plan": [
+            "1. Convention de signe et décomposition de l'écart sur chiffre d'affaires",
+            "2. Écart sur marge (multiproduits : prix, composition et volume)"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "ecart-prix-quantite-ca-p05",
+            "term": "Écart sur prix et écart sur quantité (CA)",
+            "simple_definition": "Décomposition de l'écart sur chiffre d'affaires (`CA_r - CA_p`) en effet prix `(P_r - P_p) × Q_r` et effet quantité `(Q_r - Q_p) × P_p`.",
+            "dcg_definition": "Décomposition de l'écart sur chiffre d'affaires (`CA_r - CA_p`) en effet prix `(P_r - P_p) × Q_r` et effet quantité `(Q_r - Q_p) × P_p`.",
+            "example": "-2 200 € (prix, D) + 6 000 € (quantité, F) = +3 800 € (F).",
+            "confusion_a_eviter": "Toujours pondérer l'écart de prix par la quantité RÉELLE `Q_r`."
+          },
+          {
+            "slug": "ecart-composition-mix-p05",
+            "term": "Écart sur composition des ventes (effet mix)",
+            "simple_definition": "Sous-écart de marge mesurant l'impact d'une modification de la répartition des ventes entre produits à marges différentes, à volume global constant.",
+            "dcg_definition": "Sous-écart de marge mesurant l'impact d'une modification de la répartition des ventes entre produits à marges différentes, à volume global constant.",
+            "example": "-3 000 € lorsque les ventes basculent vers les produits moins margés.",
+            "confusion_a_eviter": "Distingué de l'écart sur volume global."
+          },
+          {
+            "slug": "marge-sur-cout-preetabli-p05",
+            "term": "Marge sur coût préétabli",
+            "simple_definition": "Marge commerciale réelle calculée comme `Prix de vente réel - Coût de production préétabli` afin de neutraliser les écarts de fabrication dans l'évaluation des commerciaux.",
+            "dcg_definition": "Marge commerciale réelle calculée comme `Prix de vente réel - Coût de production préétabli` afin de neutraliser les écarts de fabrication dans l'évaluation des commerciaux.",
+            "example": "290 € (prix réel) - 220 € (coût prévu) = 70 €.",
+            "confusion_a_eviter": "Ne pas utiliser le coût de production réel dans l'écart sur marge commerciale."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Convention de signe et décomposition de l'écart sur chiffre d'affaires",
+              "level": "Débutant → Examen",
+              "explanation": "En contrôle budgétaire, tout écart se calcule par convention : **`Écart = Réel - Prévu`**.\n- Pour un **produit (CA ou Marge)** : `Écart > 0` = **Favorable (F)** ; `Écart < 0` = **Défavorable (D)**.\n- Pour une **charge (Coût)** : `Écart > 0` = **Défavorable (D)** (surcoût) ; `Écart < 0` = **Favorable (F)** (économie).\n\n### Décomposition de l'écart sur Chiffre d'Affaires (`E/CA`)\n> **`E/CA = CA_r - CA_p = (P_r × Q_r) - (P_p × Q_p)`**\n- **Écart sur prix (`E/P`)** = `(P_r - P_p) × Q_r`\n- **Écart sur quantité (`E/Q`)** = `(Q_r - Q_p) × P_p`\n- *Vérification* : `E/P + E/Q = E/CA`.",
+              "method_steps": [
+                "Étape 1 : Poser la convention de signe (Réel - Prévu) et les formules d'écarts (1. Convention de signe et décomposition de l'écart sur chiffre d'affaires).",
+                "Étape 2 : Qualifier chaque écart (Favorable / Défavorable) et proposer des actions correctives."
+              ],
+              "pitfalls": [
+                "Multiplier l'écart sur prix par `Q_p` au lieu de `Q_r` : la décomposition canonique est `E/P = (P_r - P_p) × Q_r` et `E/Q = (Q_r - Q_p) × P_p` (sinon `E/P + E/Q != E/CA`)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Écart sur marge (multiproduits : prix, composition et volume)",
+              "level": "Débutant → Examen",
+              "explanation": "Pour ne pas faire porter aux commerciaux les dérapages de l'usine, on évalue la marge réelle à partir du **coût de production préétabli (`C_p`)** : `M_r = P_r - C_p` et `M_p = P_p - C_p`.\n\n> **`E/Marge = (M_r × Q_r) - (M_p × Q_p)`**\n1. **Écart sur prix (ou sur marge unitaire)** = `(M_r - M_p) × Q_r` = `(P_r - P_p) × Q_r` (identique à `E/P` sur CA !).\n2. **Écart sur quantité de marge** = `(Q_r - Q_p) × M_p`, qui se décompose en entreprise multiproduits en :\n   - **Écart sur composition des ventes (effet mix)** : mesure l'impact d'une modification de la proportion des produits vendus (`Somme(Q_r - Q_m) × M_p`, où `Q_m` est la quantité réelle ventilée selon la composition budgétée) ;\n   - **Écart sur volume global** : `(Q_tot_r - Q_tot_p) × Marge moyenne unitaire budgétée`.",
+              "method_steps": [
+                "Étape 1 : Poser la convention de signe (Réel - Prévu) et les formules d'écarts (2. Écart sur marge (multiproduits : prix, composition et volume)).",
+                "Étape 2 : Qualifier chaque écart (Favorable / Défavorable) et proposer des actions correctives."
+              ],
+              "pitfalls": [
+                "Multiplier l'écart sur prix par `Q_p` au lieu de `Q_r` : la décomposition canonique est `E/P = (P_r - P_p) × Q_r` et `E/Q = (Q_r - Q_p) × P_p` (sinon `E/P + E/Q != E/CA`)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Convention universelle : `Écart = Réel - Prévu` (CA/Marge > 0 = Favorable ; Coût > 0 = Défavorable).",
+            "Écart sur CA : `E/P = (P_r - P_p) × Q_r` et `E/Q = (Q_r - Q_p) × P_p` (`E/P + E/Q = E/CA`).",
+            "En multiproduits, l'écart sur quantité de marge se décompose en **écart sur composition (mix)** et **écart sur volume global**.",
+            "La marge réelle des commerciaux est calculée avec le **coût préétabli** (`P_r - C_p`) pour séparer responsabilité commerciale et responsabilité industrielle."
+          ],
+          "common_pitfalls": [
+            "Multiplier l'écart sur prix par `Q_p` au lieu de `Q_r` : la décomposition canonique est `E/P = (P_r - P_p) × Q_r` et `E/Q = (Q_r - Q_p) × P_p` (sinon `E/P + E/Q != E/CA`).",
+            "Qualifier un écart positif sur CA de défavorable : un CA réel supérieur au budget est FAVORABLE.",
+            "Utiliser le coût de production RÉEL pour évaluer la marge des commerciaux : cela mélangerait les performances de l'atelier et celles de l'équipe de vente."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Convention universelle : `Écart = Réel - Prévu` (CA/Marge > 0 = Favorable ; Coût > 0 = Défavorable).",
+            "Écart sur CA : `E/P = (P_r - P_p) × Q_r` et `E/Q = (Q_r - Q_p) × P_p` (`E/P + E/Q = E/CA`).",
+            "En multiproduits, l'écart sur quantité de marge se décompose en **écart sur composition (mix)** et **écart sur volume global**.",
+            "La marge réelle des commerciaux est calculée avec le **coût préétabli** (`P_r - C_p`) pour séparer responsabilité commerciale et responsabilité industrielle."
+          ],
+          "exam_tips": [
+            "Multiplier l'écart sur prix par `Q_p` au lieu de `Q_r` : la décomposition canonique est `E/P = (P_r - P_p) × Q_r` et `E/Q = (Q_r - Q_p) × P_p` (sinon `E/P + E/Q != E/CA`).",
+            "Qualifier un écart positif sur CA de défavorable : un CA réel supérieur au budget est FAVORABLE.",
+            "Utiliser le coût de production RÉEL pour évaluer la marge des commerciaux : cela mélangerait les performances de l'atelier et celles de l'équipe de vente."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p04-c11",
+          "title": "Quiz de validation — Contrôle budgétaire des ventes : calcul et décomposition des écarts sur chiffre d'affaires et sur marges",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p04-c11-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Formule écart sur prix CA",
+              "prompt": "Quelle est la formule canonique de l'écart sur prix du chiffre d'affaires ?",
+              "choices": [
+                "A. (P_r - P_p) × Q_p",
+                "B. (P_r - P_p) × Q_r",
+                "C. (Q_r - Q_p) × P_r",
+                "D. (P_p - P_r) × Q_r"
+              ],
+              "answer": "B",
+              "explanation_correct": "Écart sur prix = (P_r - P_p) × Q_r, complété par Écart sur quantité = (Q_r - Q_p) × P_p.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Sens d'un écart sur CA",
+              "prompt": "Un écart sur chiffre d'affaires égal à +4 500 € (`CA réel - CA prévu`) est qualifié de :",
+              "choices": [
+                "A. Favorable.",
+                "B. Défavorable.",
+                "C. Neutre.",
+                "D. Indéterminé."
+              ],
+              "answer": "A",
+              "explanation_correct": "Un CA réel supérieur au CA budgété constitue un écart favorable.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Coût retenu dans la marge commerciale",
+              "prompt": "Quel coût de production utilise-t-on pour calculer la marge réelle lors du contrôle budgétaire des ventes ?",
+              "choices": [
+                "A. Le coût de production réel.",
+                "B. Le coût de production préétabli (budgété).",
+                "C. Le coût d'achat des matières seules.",
+                "D. Le coût marginal."
+              ],
+              "answer": "B",
+              "explanation_correct": "On utilise le coût préétabli afin d'isoler la performance purement commerciale de celle de la production.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Écart sur mix",
+              "prompt": "Si le volume total vendu est identique au budget mais que les clients ont acheté davantage de produits à faible marge, quel écart devient défavorable ?",
+              "choices": [
+                "A. L'écart sur volume global.",
+                "B. L'écart sur composition des ventes (effet mix).",
+                "C. L'écart sur charges fixes.",
+                "D. L'écart sur rendement."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'écart sur composition (mix) traduit la dégradation de la marge moyenne liée au glissement vers des produits moins rentables.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-05",
+              "order": 5,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "CA favorable et marge défavorable",
+              "prompt": "Une baisse de prix peut engendrer simultanément un écart sur chiffre d'affaires favorable et un écart sur marge défavorable.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : si la hausse des volumes ne compense pas l'écrasement de la marge unitaire, le CA monte mais la marge baisse.",
+              "distractor_explanations": {
+                "Faux": "Oui : si la hausse des volumes ne compense pas l'écrasement de la marge unitaire, le CA monte mais la marge baisse."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Somme des sous-écarts CA",
+              "prompt": "La somme de l'écart sur prix et de l'écart sur quantité est toujours égale à l'écart total sur chiffre d'affaires.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : (P_r - P_p)Q_r + (Q_r - Q_p)P_p = P_r Q_r - P_p Q_p.",
+              "distractor_explanations": {
+                "Faux": "Oui : (P_r - P_p)Q_r + (Q_r - Q_p)P_p = P_r Q_r - P_p Q_p."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Convention de signe",
+              "prompt": "Par convention en contrôle de gestion, un écart se calcule toujours en faisant `Réel - Prévu`.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, cette convention unique évite les erreurs d'interprétation (puis on qualifie Favorable ou Défavorable selon qu'il s'agit d'un produit ou d'une charge).",
+              "distractor_explanations": {
+                "Faux": "Oui, cette convention unique évite les erreurs d'interprétation (puis on qualifie Favorable ou Défavorable selon qu'il s'agit d'un produit ou d'une charge)."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul écart sur prix CA",
+              "prompt": "Prix prévu = 120 €, prix réel = 125 €, quantité réelle = 300 unités. Calculez l'écart sur prix (en €).",
+              "formula_config": {
+                "formula": "(pr - pp) * qr",
+                "variables": {
+                  "pr": 125,
+                  "pp": 120,
+                  "qr": 300
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 1500.0,
+              "explanation_correct": "(125 - 120) × 300 = +1 500 € (Favorable)."
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul écart sur quantité CA",
+              "prompt": "Prix prévu = 120 €, quantité prévue = 320 unités, quantité réelle = 300 unités. Calculez l'écart sur quantité (en €).",
+              "formula_config": {
+                "formula": "(qr - qp) * pp",
+                "variables": {
+                  "qr": 300,
+                  "qp": 320,
+                  "pp": 120
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": -2400.0,
+              "explanation_correct": "(300 - 320) × 120 = -2 400 € (Défavorable)."
+            },
+            {
+              "slug": "q-btscg-p05-p04-c11-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Décomposition écart sur CA",
+              "prompt": "Budget : 500 unités à 80 € (40 000 €). Réel : 550 unités à 76 € (41 800 €). Complétez l'écart sur prix, l'écart sur quantité et l'écart total.",
+              "table_config": {
+                "title": "Contrôle budgétaire du CA (en €)",
+                "columns": [
+                  "Écart",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Écart sur prix : (76 - 80) × 550",
+                    "editable": true,
+                    "expected": -2200
+                  },
+                  {
+                    "label": "Écart sur quantité : (550 - 500) × 80",
+                    "editable": true,
+                    "expected": 4000
+                  },
+                  {
+                    "label": "Écart total sur CA",
+                    "editable": true,
+                    "expected": 1800
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": -2200,
+                "row_1": 4000,
+                "row_2": 1800
+              },
+              "explanation_correct": "E/P = -2 200 € (D) ; E/Q = +4 000 € (F) ; E/CA = +1 800 € (F)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p04-c11-g",
+            "title": "Exercice 11.1 — Décomposition de l'écart sur CA (Tables Chêne)",
+            "enonce": "Budget Tables Chêne : 200 tables à 300 € HT (CA prévu = 60 000 €). Réel : 220 tables vendues à 290 € HT (CA réel = 63 800 €). Calculez l'écart global, l'écart sur prix et l'écart sur quantité.",
+            "expected_method": "Calculer les écarts en respectant la convention Réel - Prévu et qualifier Favorable/Défavorable.",
+            "detailed_correction": "- **Écart global sur CA** = `63 800 - 60 000` = **+3 800 € (Favorable)**.\n- **Écart sur prix** = `(290 - 300) × 220` = **-2 200 € (Défavorable)** (remise commerciale).\n- **Écart sur quantité** = `(220 - 200) × 300` = **+6 000 € (Favorable)**.\n- Vérification : `-2 200 + 6 000 = +3 800 €`."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p04-c11-e",
+            "title": "Exercice 11.2 — Écart sur marge unitaire préétablie",
+            "enonce": "Reprenez l'exercice 11.1 sachant que le coût de production préétabli d'une table est de 220 € (`M_p = 80 €`, `M_r = 290 - 220 = 70 €`). Calculez l'écart sur marge et ses deux sous-écarts.",
+            "expected_method": "Vérifier que la somme des sous-écarts reconstitue exactement l'écart global.",
+            "detailed_correction": "- Marge prévue = `200 × 80 = 16 000 €` ; Marge réelle = `220 × 70 = 15 400 €`.\n- **Écart total sur marge** = `15 400 - 16 000` = **-600 € (Défavorable)** !\n- **Écart sur prix** = `(70 - 80) × 220` = **-2 200 € (D)** ; **Écart sur quantité** = `(220 - 200) × 80` = **+1 600 € (F)**.\n- *Analyse* : la remise de 10 €/table a dopé le CA (+3 800 €) mais **détruit 600 € de marge** !"
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p04-c11-t",
+            "title": "Exercice 11.3 — Effet mix (composition des ventes)",
+            "enonce": "Budget : 50 % de Tables (M_p = 100 €) et 50 % de Chaises (M_p = 40 €), soit une marge moyenne budgétée de 70 €/unité pour 400 unités vendues. Réel : 400 unités vendues au total, mais 150 Tables et 250 Chaises (aux prix prévus). Calculez l'écart sur volume et l'écart sur composition.",
+            "questions": [
+              "Analyser les causes d'écarts et proposer des indicateurs de pilotage."
+            ],
+            "detailed_correction": "- Volume global inchangé (400 = 400) -> **Écart sur volume = 0 €**.\n- Marge réelle = `(150 × 100) + (250 × 40)` = `15 000 + 10 000` = 25 000 € vs Marge budgétée = `400 × 70 = 28 000 €`.\n- **Écart sur composition (mix)** = `25 000 - 28 000` = **-3 000 € (Défavorable)** (baisse de la part du produit le plus margé)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p05-p04-c12",
+        "code": "Chapitre 12",
+        "title": "Contrôle budgétaire de la production : coûts préétablis et écarts sur charges directes et indirectes",
+        "order": 12,
+        "duration_minutes": 90,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Méthode des coûts standards / préétablis et budget flexible)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 12 — L'atelier Tables Chêne de SAS Atelier Nova avait prévu une fiche de coût standard pour 200 tables (3 m2 de bois à 50 €/m2 et 2 h de MOD à 25 €/h par table ; centre Usinage : 200 h-machine normales avec 4 000 € de CV et 6 000 € de CF). En réel, 220 tables ont été fabriquées. Vous devez calculer l'écart global sur production réelle et décomposer les écarts sur matières, MOD et charges indirectes.",
+          "objectives": [
+            "Établir une fiche de coût préétabli (standard) et ajuster les quantités préétablies à la production réelle.",
+            "Calculer et décomposer l'écart économique sur charges directes (matières et MOD) en écart sur coût (prix/taux horaire) et écart sur quantité (consommation/temps).",
+            "Construire un budget flexible d'un centre d'analyse et décomposer l'écart sur charges indirectes en écart sur budget, écart sur activité et écart sur rendement."
+          ],
+          "prerequisites": [
+            "Coûts complets et construction des budgets (P5 Parties 1 et 3)."
+          ],
+          "utilite_pratique_et_examen": "L'analyse des écarts (ventes, production) et la conception de tableaux de bord clôturent le cycle de contrôle de gestion à l'épreuve E5.",
+          "plan": [
+            "1. Écart global sur charges directes (Matières et MOD)",
+            "2. Budget flexible et écarts sur charges indirectes (3 sous-écarts)"
+          ],
+          "duree_indicative": "1h30"
+        },
+        "glossary": [
+          {
+            "slug": "cout-preetabli-standard-p05",
+            "term": "Coût préétabli (standard)",
+            "simple_definition": "Coût de référence évalué a priori pour une unité produite, multiplié par la production RÉELLE afin de mesurer les écarts d'efficience et de prix.",
+            "dcg_definition": "Coût de référence évalué a priori pour une unité produite, multiplié par la production RÉELLE afin de mesurer les écarts d'efficience et de prix.",
+            "example": "3 m2 × 50 € = 150 € de bois standard par table.",
+            "confusion_a_eviter": "Toujours ajusté à la production réelle avant comparaison au coût réel."
+          },
+          {
+            "slug": "budget-flexible-p05",
+            "term": "Budget flexible",
+            "simple_definition": "Expression du budget d'un centre d'analyse en fonction du niveau d'activité `A` : `BF(A) = cv_p × A + CF_p`, indispensable pour calculer l'écart sur budget et l'écart sur activité.",
+            "dcg_definition": "Expression du budget d'un centre d'analyse en fonction du niveau d'activité `A` : `BF(A) = cv_p × A + CF_p`, indispensable pour calculer l'écart sur budget et l'écart sur activité.",
+            "example": "`BF(230 h) = 20 × 230 + 6 000 = 10 600 €`.",
+            "confusion_a_eviter": "Seules les charges variables varient avec `A` ; les charges fixes restent égales à `CF_p`."
+          },
+          {
+            "slug": "ecart-activite-indirect-p05",
+            "term": "Écart sur activité (charges indirectes)",
+            "simple_definition": "Différence `BF(A_r) - CP(A_r)` traduisant la sur-absorption (Favorable) ou sous-absorption (Défavorable) des charges fixes du centre par rapport à son activité normale.",
+            "dcg_definition": "Différence `BF(A_r) - CP(A_r)` traduisant la sur-absorption (Favorable) ou sous-absorption (Défavorable) des charges fixes du centre par rapport à son activité normale.",
+            "example": "-900 € (Favorable) lorsque l'atelier tourne à 230 h pour une normale de 200 h.",
+            "confusion_a_eviter": "Équivalent exact du mali/boni d'imputation rationnelle."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Écart global sur charges directes (Matières et MOD)",
+              "level": "Débutant → Examen",
+              "explanation": "Pour comparer ce qui est comparable, on compare toujours le **Coût réel de la production réelle** au **Coût préétabli de la production RÉELLE (`Q_p = Standard unitaire × Production réelle`)** :\n\n> **`Écart global (E/G) = Coût réel (Q_r × C_r) - Coût préétabli de la production réelle (Q_p × C_p)`**\n- **Écart sur coût unitaire (ou prix / taux horaire)** = `(C_r - C_p) × Q_r`\n- **Écart sur quantité (ou temps / rendement)** = `(Q_r - Q_p) × C_p`\n- *Rappel signe (charges)* : `Écart > 0` = **Défavorable (surcoût)** ; `Écart < 0` = **Favorable (économie)**.",
+              "method_steps": [
+                "Étape 1 : Poser la convention de signe (Réel - Prévu) et les formules d'écarts (1. Écart global sur charges directes (Matières et MOD)).",
+                "Étape 2 : Qualifier chaque écart (Favorable / Défavorable) et proposer des actions correctives."
+              ],
+              "pitfalls": [
+                "Comparer le coût réel de 220 tables au coût budgété initial de 200 tables : il faut impérativement ramener le coût préétabli à la production RÉELLE de 220 tables (sinon on compare des pommes et des poires !)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Budget flexible et écarts sur charges indirectes (3 sous-écarts)",
+              "level": "Débutant → Examen",
+              "explanation": "Le **budget flexible** d'un centre d'analyse exprime son coût prévisionnel pour n'importe quel niveau d'activité `A` (ex. heures-machine) :\n\n> **`Budget flexible (A) = (cv_p × A) + CF_p`** (où `cv_p` est le coût variable standard par UO et `CF_p` les charges fixes budgétées).\n\nL'écart global sur charges indirectes (`Coût réel - Coût préétabli de la production réelle`) se décompose en **trois sous-écarts** :\n1. **Écart sur budget (`E/B`)** = `Coût réel - Budget flexible pour l'activité réelle (A_r)` -> mesure le respect des dépenses du centre.\n2. **Écart sur activité (`E/A`)** = `Budget flexible(A_r) - Coût préétabli(A_r)` = `CF_p × (1 - A_r / A_n)` -> mesure la **sous-activité (D)** ou **suractivité (F)** (imputation rationnelle !).\n3. **Écart sur rendement (`E/R`)** = `Coût préétabli(A_r) - Coût préétabli(A_p)` = `(A_r - A_p) × CUO_p` -> mesure l'efficience technique (heures consommées vs heures standards pour la production réelle).\n*Vérification* : `E/B + E/A + E/R = Écart global`.",
+              "method_steps": [
+                "Étape 1 : Poser la convention de signe (Réel - Prévu) et les formules d'écarts (2. Budget flexible et écarts sur charges indirectes (3 sous-écarts)).",
+                "Étape 2 : Qualifier chaque écart (Favorable / Défavorable) et proposer des actions correctives."
+              ],
+              "pitfalls": [
+                "Comparer le coût réel de 220 tables au coût budgété initial de 200 tables : il faut impérativement ramener le coût préétabli à la production RÉELLE de 220 tables (sinon on compare des pommes et des poires !)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Toujours ajuster le coût préétabli à la **production RÉELLE** (`Q_p = standard unitaire × Production réelle`) avant de calculer l'écart !",
+            "Charges directes : `E/Coût = (C_r - C_p) × Q_r` et `E/Quantité = (Q_r - Q_p) × C_p` (> 0 = Défavorable ; < 0 = Favorable).",
+            "Budget flexible : `BF(A) = cv_p × A + CF_p`.",
+            "Charges indirectes : `E/Budget` (Réel - BF(Ar)) + `E/Activité` (BF(Ar) - CP(Ar)) + `E/Rendement` (CP(Ar) - CP(Ap)) = Écart global."
+          ],
+          "common_pitfalls": [
+            "Comparer le coût réel de 220 tables au coût budgété initial de 200 tables : il faut impérativement ramener le coût préétabli à la production RÉELLE de 220 tables (sinon on compare des pommes et des poires !).",
+            "Oublier que pour une CHARGE, un écart POSITIF est DÉFAVORABLE (dépense supérieure au prévu) et un écart NÉGATIF est FAVORABLE (économie).",
+            "Variabiliser les charges fixes dans le budget flexible : dans `BF(A_r) = cv_p × A_r + CF_p`, les charges fixes `CF_p` restent constantes !"
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Toujours ajuster le coût préétabli à la **production RÉELLE** (`Q_p = standard unitaire × Production réelle`) avant de calculer l'écart !",
+            "Charges directes : `E/Coût = (C_r - C_p) × Q_r` et `E/Quantité = (Q_r - Q_p) × C_p` (> 0 = Défavorable ; < 0 = Favorable).",
+            "Budget flexible : `BF(A) = cv_p × A + CF_p`.",
+            "Charges indirectes : `E/Budget` (Réel - BF(Ar)) + `E/Activité` (BF(Ar) - CP(Ar)) + `E/Rendement` (CP(Ar) - CP(Ap)) = Écart global."
+          ],
+          "exam_tips": [
+            "Comparer le coût réel de 220 tables au coût budgété initial de 200 tables : il faut impérativement ramener le coût préétabli à la production RÉELLE de 220 tables (sinon on compare des pommes et des poires !).",
+            "Oublier que pour une CHARGE, un écart POSITIF est DÉFAVORABLE (dépense supérieure au prévu) et un écart NÉGATIF est FAVORABLE (économie).",
+            "Variabiliser les charges fixes dans le budget flexible : dans `BF(A_r) = cv_p × A_r + CF_p`, les charges fixes `CF_p` restent constantes !"
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p04-c12",
+          "title": "Quiz de validation — Contrôle budgétaire de la production : coûts préétablis et écarts sur charges directes et indirectes",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p04-c12-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Sens d'un écart sur coût",
+              "prompt": "Pour une charge de production (matières ou MOD), un écart positif (`Coût réel - Coût préétabli > 0`) est :",
+              "choices": [
+                "A. Favorable (économie).",
+                "B. Défavorable (surcoût).",
+                "C. Neutre.",
+                "D. Impossible."
+              ],
+              "answer": "B",
+              "explanation_correct": "Un coût réel supérieur au coût préétabli traduit un dépassement de budget, donc un écart défavorable.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Base de calcul de Q_p",
+              "prompt": "À quel volume de production ajuste-t-on les quantités préétablies (`Q_p`) pour calculer l'écart économique ?",
+              "choices": [
+                "A. La production budgétée initiale.",
+                "B. La production réelle de la période.",
+                "C. Le stock final.",
+                "D. La capacité maximale de l'usine."
+              ],
+              "answer": "B",
+              "explanation_correct": "On compare toujours le coût réel de la production réelle au coût préétabli de la production RÉELLE.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Formule budget flexible",
+              "prompt": "Quelle est l'équation du budget flexible d'un centre d'analyse pour une activité réelle `A_r` ?",
+              "choices": [
+                "A. (cv_p + cf_p) × A_r",
+                "B. cv_p × A_r + CF_p",
+                "C. CF_p × A_r",
+                "D. Coût réel - CF_p"
+              ],
+              "answer": "B",
+              "explanation_correct": "Dans le budget flexible, les charges variables varient proportionnellement à `A_r` et les charges fixes `CF_p` restent constantes.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Trois sous-écarts charges indirectes",
+              "prompt": "Quels sont les trois sous-écarts de décomposition d'un écart sur charges indirectes ?",
+              "choices": [
+                "A. Prix, quantité, mix.",
+                "B. Budget, activité, rendement.",
+                "C. Volume, structure, taux.",
+                "D. Achat, production, distribution."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'écart sur charges indirectes se décompose en Écart sur budget (E/B), Écart sur activité (E/A) et Écart sur rendement (E/R).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-05",
+              "order": 5,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Écart sur activité en suractivité",
+              "prompt": "Lorsque l'activité réelle d'un centre est supérieure à son activité normale, l'écart sur activité est favorable (négatif).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : la suractivité permet de mieux absorber les charges fixes (boni de suractivité -> écart négatif = favorable).",
+              "distractor_explanations": {
+                "Faux": "Oui : la suractivité permet de mieux absorber les charges fixes (boni de suractivité -> écart négatif = favorable)."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Écart sur temps MOD favorable",
+              "prompt": "Si un atelier consomme moins d'heures de MOD que prévu pour sa production réelle, l'écart sur temps est favorable.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : `Q_r < Q_p` entraîne `(Q_r - Q_p) × C_p < 0`, soit une économie de main-d'œuvre (gain de productivité).",
+              "distractor_explanations": {
+                "Faux": "Oui : `Q_r < Q_p` entraîne `(Q_r - Q_p) × C_p < 0`, soit une économie de main-d'œuvre (gain de productivité)."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Somme E/B + E/A + E/R",
+              "prompt": "La somme de l'écart sur budget, de l'écart sur activité et de l'écart sur rendement égale toujours l'écart global sur charges indirectes.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, par télescopage des termes intermédiaires `BF(A_r)` et `CP(A_r)`.",
+              "distractor_explanations": {
+                "Faux": "Oui, par télescopage des termes intermédiaires `BF(A_r)` et `CP(A_r)`."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Écart sur coût matières",
+              "prompt": "Coût standard = 40 €/kg, coût réel = 43 €/kg, quantité réelle consommée = 500 kg. Calculez l'écart sur coût (en €).",
+              "formula_config": {
+                "formula": "(cr - cp) * qr",
+                "variables": {
+                  "cr": 43,
+                  "cp": 40,
+                  "qr": 500
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 1500.0,
+              "explanation_correct": "(43 - 40) × 500 = +1 500 € (Défavorable)."
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Budget flexible d'un centre",
+              "prompt": "Un centre a `cv_p = 15 €/h` et `CF_p = 8 000 €`. Calculez son budget flexible pour une activité réelle `A_r = 400 h` (en €).",
+              "formula_config": {
+                "formula": "cv * ar + cf",
+                "variables": {
+                  "cv": 15,
+                  "ar": 400,
+                  "cf": 8000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 14000.0,
+              "explanation_correct": "BF(400) = (15 × 400) + 8 000 = 6 000 + 8 000 = 14 000 €."
+            },
+            {
+              "slug": "q-btscg-p05-p04-c12-10",
+              "order": 10,
+              "difficulty": "difficile",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Décomposition écart sur MOD",
+              "prompt": "Standard = 2 h/unité à 30 €/h. Production réelle = 100 unités (`Q_p = 200 h`). Réel = 190 h à 32 €/h. Complétez E/Taux, E/Temps et E/Global.",
+              "table_config": {
+                "title": "Contrôle budgétaire de la MOD (en €)",
+                "columns": [
+                  "Écart",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Écart sur taux horaire : (32 - 30) × 190",
+                    "editable": true,
+                    "expected": 380
+                  },
+                  {
+                    "label": "Écart sur temps : (190 - 200) × 30",
+                    "editable": true,
+                    "expected": -300
+                  },
+                  {
+                    "label": "Écart global sur MOD",
+                    "editable": true,
+                    "expected": 80
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 380,
+                "row_1": -300,
+                "row_2": 80
+              },
+              "explanation_correct": "E/Taux = +380 € (D) ; E/Temps = -300 € (F) ; E/Global = +80 € (D)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p04-c12-g",
+            "title": "Exercice 12.1 — Écart sur matières premières (Atelier Nova)",
+            "enonce": "Standard par table : 3 m2 de chêne à 50 €/m2. Production réelle : 220 tables. Consommation réelle : 680 m2 à 52 €/m2. Calculez l'écart global, l'écart sur prix et l'écart sur quantité.",
+            "expected_method": "Calculer les écarts en respectant la convention Réel - Prévu et qualifier Favorable/Défavorable.",
+            "detailed_correction": "- Quantité préétablie pour 220 tables (`Q_p`) = `220 × 3` = **660 m2** (Coût préétabli = `660 × 50 = 33 000 €`).\n- Coût réel = `680 × 52` = **35 360 €**.\n- **Écart global** = `35 360 - 33 000` = **+2 360 € (Défavorable)**.\n- **Écart sur prix** = `(52 - 50) × 680` = **+1 360 € (D)**.\n- **Écart sur quantité** = `(680 - 660) × 50` = **+1 000 € (D)** (surconsommation de 20 m2 -> chutes/rebuts). Somme = +2 360 €."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p04-c12-e",
+            "title": "Exercice 12.2 — Écart sur main-d'œuvre directe (MOD)",
+            "enonce": "Standard par table : 2 h à 25 €/h. Pour 220 tables produites, l'atelier a utilisé 430 h au taux réel de 26 €/h. Calculez l'écart global, l'écart sur taux horaire et l'écart sur temps.",
+            "expected_method": "Vérifier que la somme des sous-écarts reconstitue exactement l'écart global.",
+            "detailed_correction": "- `Q_p = 220 × 2 = 440 h` (`440 × 25 = 11 000 €`) ; Coût réel = `430 × 26 = 11 180 €`.\n- **Écart global** = **+180 € (Défavorable)**.\n- **Écart sur taux horaire** = `(26 - 25) × 430` = **+430 € (D)**.\n- **Écart sur temps** = `(430 - 440) × 25` = **-250 € (Favorable)** (gain de productivité de 10 h)."
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p04-c12-t",
+            "title": "Exercice 12.3 — Décomposition des 3 écarts sur charges indirectes",
+            "enonce": "Centre Usinage (activité normale `A_n = 200 h` : CV = 4 000 € soit `cv_p = 20 €/h`, CF = 6 000 € soit `cf_p = 30 €/h`, donc `CUO_p = 50 €/h`). Pour la production réelle (220 tables -> `A_p = 220 h` standards), l'activité réelle est `A_r = 230 h` et le coût réel est de 10 900 €. Calculez E/B, E/A et E/R.",
+            "questions": [
+              "Analyser les causes d'écarts et proposer des indicateurs de pilotage."
+            ],
+            "detailed_correction": "- `BF(A_r = 230 h)` = `(20 × 230) + 6 000` = **10 600 €** ; `CP(A_r = 230 h)` = `230 × 50` = **11 500 €** ; `CP(A_p = 220 h)` = `220 × 50` = **11 000 €**.\n- **Écart global** = `10 900 - 11 000` = **-100 € (F)**.\n- **Écart sur budget (E/B)** = `10 900 - 10 600` = **+300 € (D)**.\n- **Écart sur activité (E/A)** = `10 600 - 11 500` = **-900 € (F)** (boni de suractivité : 230 h > 200 h).\n- **Écart sur rendement (E/R)** = `11 500 - 11 000` = **+500 € (D)** (10 h de trop par rapport au standard).\n- Vérification : `+300 - 900 + 500 = -100 €`."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p05-p04-c13",
+        "code": "Chapitre 13",
+        "title": "Conception et exploitation des tableaux de bord de gestion et indicateurs de performance",
+        "order": 13,
+        "duration_minutes": 70,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P5 (Tableaux de bord de gestion, KPI, Balanced Scorecard)",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 13 — Pour piloter la performance globale de la SAS Atelier Nova sans attendre les comptes annuels, le dirigeant vous demande de concevoir un tableau de bord mensuel synthétique articulant indicateurs financiers et non financiers (qualité, délais, satisfaction client, RSE) selon la méthode OVAR et le Tableau de Bord Prospectif (Balanced Scorecard).",
+          "objectives": [
+            "Définir le rôle, les qualités (rapidité, pertinence, concision) et les fonctions d'un tableau de bord de gestion.",
+            "Appliquer la démarche de conception OVAR (Objectifs, Variables d'Action, Responsables) pour choisir des indicateurs (KPI) pertinents.",
+            "Structurer un Tableau de Bord Prospectif (Balanced Scorecard de Kaplan et Norton) autour de ses 4 axes et intégrer des indicateurs extra-financiers / RSE."
+          ],
+          "prerequisites": [
+            "Coûts complets et construction des budgets (P5 Parties 1 et 3)."
+          ],
+          "utilite_pratique_et_examen": "L'analyse des écarts (ventes, production) et la conception de tableaux de bord clôturent le cycle de contrôle de gestion à l'épreuve E5.",
+          "plan": [
+            "1. Rôle, qualités et démarche OVAR d'un tableau de bord",
+            "2. Le Tableau de Bord Prospectif (Balanced Scorecard — Kaplan & Norton)"
+          ],
+          "duree_indicative": "1h10"
+        },
+        "glossary": [
+          {
+            "slug": "methode-ovar-p05",
+            "term": "Méthode OVAR",
+            "simple_definition": "Démarche de conception d'un tableau de bord reliant les Objectifs stratégiques aux Variables d'Action concrètes et aux Responsables opérationnels afin de sélectionner des KPI pertinents.",
+            "dcg_definition": "Démarche de conception d'un tableau de bord reliant les Objectifs stratégiques aux Variables d'Action concrètes et aux Responsables opérationnels afin de sélectionner des KPI pertinents.",
+            "example": "Objectif délai -> Variable planification atelier -> Responsable production.",
+            "confusion_a_eviter": "Ne pas choisir des indicateurs sans les rattacher à une variable d'action maîtrisée par le responsable."
+          },
+          {
+            "slug": "balanced-scorecard-bsc-p05",
+            "term": "Balanced Scorecard (Tableau de Bord Prospectif)",
+            "simple_definition": "Modèle de pilotage (Kaplan & Norton) équilibrant la performance selon 4 axes : Financier, Clients, Processus internes et Apprentissage organisationnel.",
+            "dcg_definition": "Modèle de pilotage (Kaplan & Norton) équilibrant la performance selon 4 axes : Financier, Clients, Processus internes et Apprentissage organisationnel.",
+            "example": "Associer taux de MCV, NPS client, taux de rebut et heures de formation.",
+            "confusion_a_eviter": "Ne se limite pas aux seuls indicateurs financiers."
+          },
+          {
+            "slug": "kpi-indicateur-performance-p05",
+            "term": "KPI (Indicateur clé de performance)",
+            "simple_definition": "Mesure chiffrée synthétique, fiable et rapidement disponible permettant de suivre l'atteinte d'un objectif et de déclencher des actions correctives.",
+            "dcg_definition": "Mesure chiffrée synthétique, fiable et rapidement disponible permettant de suivre l'atteinte d'un objectif et de déclencher des actions correctives.",
+            "example": "Taux de livraison à l'heure (OTIF), taux de rebut, DSO client.",
+            "confusion_a_eviter": "Limiter le nombre de KPI par tableau de bord (5 à 10) pour préserver la lisibilité."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Rôle, qualités et démarche OVAR d'un tableau de bord",
+              "level": "Débutant → Examen",
+              "explanation": "Un **tableau de bord de gestion** est un outil d'aide au pilotage à court terme présentant un nombre **limité d'indicateurs clés (KPI)** (généralement 5 à 10 par responsable) pour constater les écarts, déclencher des alertes et guider les actions correctives.\n\n**Démarche OVAR de conception** :\n1. **O — Objectifs** : traduire la stratégie en objectifs opérationnels chiffrés (ex. réduire les retards de livraison).\n2. **VA — Variables d'Action** : identifier les leviers concrets sur lesquels le manager peut agir (ex. taux de panne machine, respect du planning fournisseur).\n3. **R — Responsables** : attribuer chaque variable d'action et chaque indicateur à un responsable identifié.\n\n**Qualités d'un bon KPI (critères SMART)** : Spécifique, Mesurable, Atteignable, Réaliste/Pertinent, Temporellement défini, et **disponible rapidement** (on privilégie la rapidité d'obtention à la précision au centime près).",
+              "method_steps": [
+                "Étape 1 : Poser la convention de signe (Réel - Prévu) et les formules d'écarts (1. Rôle, qualités et démarche OVAR d'un tableau de bord).",
+                "Étape 2 : Qualifier chaque écart (Favorable / Défavorable) et proposer des actions correctives."
+              ],
+              "pitfalls": [
+                "Surcharger un tableau de bord avec 50 indicateurs : trop d'information tue l'information et paralyse la prise de décision !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Le Tableau de Bord Prospectif (Balanced Scorecard — Kaplan & Norton)",
+              "level": "Débutant → Examen",
+              "explanation": "Les indicateurs purement financiers (CA, résultat) sont des **indicateurs retardés** (*lagging indicators*) : ils mesurent le passé. Le **Balanced Scorecard (BSC)** équilibre le pilotage autour de **4 axes complémentaires** :\n\n| Axe du BSC | Question clé | Exemples d'indicateurs (KPI) chez Atelier Nova |\n| :--- | :--- | :--- |\n| **1. Axe Financier** | Quelle valeur créons-nous pour les actionnaires ? | Taux de marge brute, EBE, BFR en jours de CA, cash-flow, ROE. |\n| **2. Axe Clients** | Comment sommes-nous perçus par nos clients ? | Taux de satisfaction (NPS), taux de fidélisation, délai moyen de livraison, part de marché. |\n| **3. Axe Processus internes** | Quels processus devons-nous maîtriser ? | Taux de rebut/qualité, taux de rendement synthétique (TRS), taux de rupture de stock. |\n| **4. Axe Apprentissage organisationnel** | Comment développer nos compétences et innover ? | Heures de formation/salarié, taux de turnover, climat social, nb de nouveaux produits éco-conçus. |\n\n*Évolution contemporaine* : intégration d'un volet **RSE / ESG** (bilan carbone, % de bois certifié FSC/PEFC, taux de valorisation des déchets).",
+              "method_steps": [
+                "Étape 1 : Poser la convention de signe (Réel - Prévu) et les formules d'écarts (2. Le Tableau de Bord Prospectif (Balanced Scorecard — Kaplan & Norton)).",
+                "Étape 2 : Qualifier chaque écart (Favorable / Défavorable) et proposer des actions correctives."
+              ],
+              "pitfalls": [
+                "Surcharger un tableau de bord avec 50 indicateurs : trop d'information tue l'information et paralyse la prise de décision !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Tableau de bord = outil de pilotage rapide, synthétique (5 à 10 KPI ciblés) et orienté vers l'action corrective.",
+            "Méthode **OVAR** : Objectifs -> Variables d'Action -> Responsables -> choix des KPI.",
+            "**Balanced Scorecard (Kaplan & Norton)** : 4 axes équilibrés (Financier, Clients, Processus internes, Apprentissage organisationnel), combinant indicateurs financiers et non financiers.",
+            "Complément indispensable en 2026 : indicateurs RSE/ESG (empreinte carbone, matières éco-certifiées, déchets)."
+          ],
+          "common_pitfalls": [
+            "Surcharger un tableau de bord avec 50 indicateurs : trop d'information tue l'information et paralyse la prise de décision !",
+            "Ne mettre que des indicateurs financiers (CA, résultat) : ce sont des constats a posteriori qui ne permettent pas d'anticiper les problèmes de qualité, de délais ou de climat social.",
+            "Attendre l'arrêté comptable définitif 3 mois plus tard pour publier un tableau de bord opérationnel : un tableau de bord doit être rapide (J+3 à J+5) quitte à utiliser des estimations."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Tableau de bord = outil de pilotage rapide, synthétique (5 à 10 KPI ciblés) et orienté vers l'action corrective.",
+            "Méthode **OVAR** : Objectifs -> Variables d'Action -> Responsables -> choix des KPI.",
+            "**Balanced Scorecard (Kaplan & Norton)** : 4 axes équilibrés (Financier, Clients, Processus internes, Apprentissage organisationnel), combinant indicateurs financiers et non financiers.",
+            "Complément indispensable en 2026 : indicateurs RSE/ESG (empreinte carbone, matières éco-certifiées, déchets)."
+          ],
+          "exam_tips": [
+            "Surcharger un tableau de bord avec 50 indicateurs : trop d'information tue l'information et paralyse la prise de décision !",
+            "Ne mettre que des indicateurs financiers (CA, résultat) : ce sont des constats a posteriori qui ne permettent pas d'anticiper les problèmes de qualité, de délais ou de climat social.",
+            "Attendre l'arrêté comptable définitif 3 mois plus tard pour publier un tableau de bord opérationnel : un tableau de bord doit être rapide (J+3 à J+5) quitte à utiliser des estimations."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p05-p04-c13",
+          "title": "Quiz de validation — Conception et exploitation des tableaux de bord de gestion et indicateurs de performance",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p05-p04-c13-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Axes du Balanced Scorecard",
+              "prompt": "Quels sont les quatre axes du Tableau de Bord Prospectif (Balanced Scorecard) de Kaplan et Norton ?",
+              "choices": [
+                "A. Achats, Production, Ventes, Trésorerie.",
+                "B. Financier, Clients, Processus internes, Apprentissage organisationnel.",
+                "C. Fiscal, Social, Comptable, Juridique.",
+                "D. Court terme, Moyen terme, Long terme, Risque."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le Balanced Scorecard articule les axes Financier, Clients, Processus internes et Apprentissage organisationnel.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Signification acronyme OVAR",
+              "prompt": "Que signifie l'acronyme OVAR dans la conception des tableaux de bord ?",
+              "choices": [
+                "A. Organisation, Valeur, Activité, Rentabilité.",
+                "B. Objectifs, Variables d'Action, Responsables.",
+                "C. Opérations, Ventes, Achats, Résultats.",
+                "D. Optimisation, Veille, Audit, Reporting."
+              ],
+              "answer": "B",
+              "explanation_correct": "La méthode OVAR relie Objectifs, Variables d'Action et Responsables.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Qualité prioritaire d'un tableau de bord",
+              "prompt": "Quelle qualité distingue un tableau de bord de gestion des comptes annuels ?",
+              "choices": [
+                "A. La certification obligatoire par un commissaire aux comptes.",
+                "B. La rapidité d'obtention et l'orientation vers l'action corrective à court terme.",
+                "C. L'exhaustivité de toutes les écritures comptables au centime près.",
+                "D. Le dépôt obligatoire au greffe du tribunal de commerce."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le tableau de bord privilégie la rapidité, la concision et la réactivité opérationnelle.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "D": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Axe d'un indicateur de formation",
+              "prompt": "Dans quel axe du Balanced Scorecard classe-t-on le « nombre d'heures de formation par salarié » ?",
+              "choices": [
+                "A. Axe Financier.",
+                "B. Axe Clients.",
+                "C. Axe Processus internes.",
+                "D. Axe Apprentissage organisationnel."
+              ],
+              "answer": "D",
+              "explanation_correct": "La formation, les compétences et l'innovation relèvent de l'axe Apprentissage organisationnel.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "B": "Proposition inexacte au regard des méthodes de contrôle budgétaire.",
+                "C": "Proposition inexacte au regard des méthodes de contrôle budgétaire."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Concision du tableau de bord",
+              "prompt": "Un bon tableau de bord opérationnel doit contenir un nombre restreint d'indicateurs clés (5 à 10 KPI) pour rester lisible et actionnable.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, la concision est essentielle pour permettre au manager d'identifier immédiatement les alertes.",
+              "distractor_explanations": {
+                "Faux": "Oui, la concision est essentielle pour permettre au manager d'identifier immédiatement les alertes."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Indicateurs uniquement financiers",
+              "prompt": "Un tableau de bord de gestion efficace doit contenir exclusivement des indicateurs financiers issus de la comptabilité générale.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Les indicateurs non financiers (qualité, délais, satisfaction, RSE) sont indispensables pour anticiper la performance future.",
+              "distractor_explanations": {
+                "Vrai": "Les indicateurs non financiers (qualité, délais, satisfaction, RSE) sont indispensables pour anticiper la performance future."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Indicateurs RSE",
+              "prompt": "Intégrer des indicateurs environnementaux (bilan carbone, % de matières recyclées) dans un tableau de bord permet de piloter la performance durable.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, la performance globale intègre désormais les dimensions économiques, sociales et environnementales.",
+              "distractor_explanations": {
+                "Faux": "Oui, la performance globale intègre désormais les dimensions économiques, sociales et environnementales."
+              }
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul taux de rebut",
+              "prompt": "Sur 800 pièces produites, 24 sont défectueuses. Calculez le taux de rebut (en %).",
+              "formula_config": {
+                "formula": "(def / tot) * 100",
+                "variables": {
+                  "def": 24,
+                  "tot": 800
+                },
+                "tolerance": 0.01,
+                "unit": "%"
+              },
+              "answer": 3.0,
+              "explanation_correct": "(24 / 800) × 100 = 3,0 %."
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Taux de service (livraisons à l'heure)",
+              "prompt": "Sur 250 commandes expédiées dans le mois, 235 ont été livrées dans les délais promis. Calculez le taux de service (en %).",
+              "formula_config": {
+                "formula": "(ok / tot) * 100",
+                "variables": {
+                  "ok": 235,
+                  "tot": 250
+                },
+                "tolerance": 0.01,
+                "unit": "%"
+              },
+              "answer": 94.0,
+              "explanation_correct": "(235 / 250) × 100 = 94,0 %."
+            },
+            {
+              "slug": "q-btscg-p05-p04-c13-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Suivi d'écarts sur KPI",
+              "prompt": "Objectif de taux de marge brute = 40 % (Réel = 37,5 %) ; Objectif de taux de rebut = 2,0 % (Réel = 3,5 %). Calculez les deux écarts (Réel - Objectif, en points de %).",
+              "table_config": {
+                "title": "Suivi d'indicateurs clés (en points de %)",
+                "columns": [
+                  "Indicateur",
+                  "Écart (Réel - Objectif, pts)"
+                ],
+                "rows": [
+                  {
+                    "label": "Écart sur taux de marge brute (pts)",
+                    "editable": true,
+                    "expected": -2.5
+                  },
+                  {
+                    "label": "Écart sur taux de rebut (pts)",
+                    "editable": true,
+                    "expected": 1.5
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": -2.5,
+                "row_1": 1.5
+              },
+              "explanation_correct": "Marge brute : 37,5 - 40 = -2,5 pts (D) ; Rebut : 3,5 - 2,0 = +1,5 pt (D)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p05-p04-c13-g",
+            "title": "Exercice 13.1 — Structurer un Balanced Scorecard (SAS Atelier Nova)",
+            "enonce": "Classez les 4 KPI suivants dans les 4 axes du Balanced Scorecard d'Atelier Nova : a) Taux de rebut en atelier Usinage ; b) Score de satisfaction client (NPS) ; c) Taux de MCV par gamme ; d) Nombre d'heures de formation aux nouvelles machines numériques.",
+            "expected_method": "Calculer les écarts en respectant la convention Réel - Prévu et qualifier Favorable/Défavorable.",
+            "detailed_correction": "- a) **Axe Processus internes** ;\n- b) **Axe Clients** ;\n- c) **Axe Financier** ;\n- d) **Axe Apprentissage organisationnel**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p05-p04-c13-e",
+            "title": "Exercice 13.2 — Application de la méthode OVAR",
+            "enonce": "Objectif : « Réduire le taux de retours clients de 4 % à 1,5 % en 6 mois chez Atelier Nova ». Identifiez une variable d'action, un responsable et un KPI opérationnel.",
+            "expected_method": "Vérifier que la somme des sous-écarts reconstitue exactement l'écart global.",
+            "detailed_correction": "- **Variable d'action** : renforcer le contrôle qualité avant expédition et améliorer l'emballage.\n- **Responsable** : Chef d'atelier / Responsable logistique.\n- **KPI** : Taux de colis livrés conformes sans avarie (%) suivi chaque semaine."
+          },
+          "transversal_case": {
+            "slug": "prac-p05-p04-c13-t",
+            "title": "Exercice 13.3 — Calcul d'un indicateur de qualité (taux de rebut)",
+            "enonce": "En octobre, l'atelier a fabriqué 500 tables dont 15 ont été écartées au contrôle qualité pour défaut de vernis (objectif max : 2 %). Calculez le taux de rebut et commentez.",
+            "questions": [
+              "Analyser les causes d'écarts et proposer des indicateurs de pilotage."
+            ],
+            "detailed_correction": "Taux de rebut = `(15 / 500) × 100` = **3,00 %** -> dépassement de l'objectif de 2 % (+1 pt) : alerte déclenchée, audit du poste vernissage requis."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p05-p04",
+      "title": "Cas de synthèse Partie 4 — Contrôle budgétaire complet et tableau de bord mensuel (SAS Atelier Nova)",
+      "duree_indicative": "50 min",
+      "contexte": "En novembre 2026, SAS Atelier Nova contrôle sa gamme Tables Chêne :\n1. **Ventes** : Budget = 300 tables à 320 € HT (coût standard = 240 €) ; Réel = 320 tables à 310 € HT.\n2. **Matière bois** : Standard = 3 m2/table à 50 €/m2. Pour les 320 tables fabriquées, consommation réelle = 980 m2 à 49 €/m2.\n3. **Centre Usinage** : Activité normale = 300 h (`cv_p = 20 €/h`, `CF_p = 9 000 €`, soit `CUO_p = 50 €/h`, standard = 1 h/table). Pour les 320 tables produites, activité réelle = 310 h et coût réel = 15 400 €.\n4. **Tableau de bord** : la direction souhaite 2 KPI non financiers pour sécuriser la qualité et les délais.",
+      "annexes": [],
+      "questions": [
+        "1. Calculez et décomposez l'écart sur CA et l'écart sur marge préétablie.",
+        "2. Calculez et décomposez l'écart sur matière bois (prix et quantité).",
+        "3. Calculez et décomposez l'écart sur charges indirectes du centre Usinage (budget, activité, rendement).",
+        "4. Proposez 2 KPI pertinents (axes Clients et Processus internes du BSC)."
+      ],
+      "detailed_correction": "1. **Ventes (CA et Marge)** :\n   - CA réel = `320 × 310 = 99 200 €` vs CA prévu = `300 × 320 = 96 000 €` -> **E/CA = +3 200 € (F)** (`E/P = (310-320)×320 = -3 200 € D` ; `E/Q = (320-300)×320 = +6 400 € F`).\n   - Marge réelle préétablie = `320 × (310 - 240) = 22 400 €` vs Marge prévue = `300 × 80 = 24 000 €` -> **E/Marge = -1 600 € (D)** (`E/P = -3 200 € D` ; `E/Q = +1 600 € F`).\n2. **Matière bois (320 tables -> Q_p = 960 m2)** :\n   - Coût réel = `980 × 49 = 48 020 €` vs Coût préétabli = `960 × 50 = 48 000 €` -> **E/Global = +20 € (D)**.\n   - `E/Prix = (49 - 50) × 980 = -980 € (F)` ; `E/Quantité = (980 - 960) × 50 = +1 000 € (D)`.\n3. **Centre Usinage (`A_p = 320 h`, `A_r = 310 h`)** :\n   - `BF(310) = 20 × 310 + 9 000 = 15 200 €` ; `CP(310) = 310 × 50 = 15 500 €` ; `CP(320) = 320 × 50 = 16 000 €`.\n   - **E/Global** = `15 400 - 16 000` = **-600 € (F)** :\n     - `E/Budget` = `15 400 - 15 200` = **+200 € (D)** ;\n     - `E/Activité` = `15 200 - 15 500` = **-300 € (F)** (suractivité 310 > 300 h) ;\n     - `E/Rendement` = `15 500 - 16 000` = **-500 € (F)** (10 h économisées).\n4. **KPI proposés** : Axe Clients -> **Taux de livraison à l'heure (OTIF)** ; Axe Processus internes -> **Taux de rebut / chutes de bois (%)**."
+    }
+  }
+}

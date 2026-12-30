@@ -1,0 +1,39 @@
+{# Bienvenue + confirmation du compte. Contexte : dto (App\Mailer\Dto\WelcomeVerificationEmailDto). #}
+{% extends 'emails/base_email.html.twig' %}
+
+{% block preheader %}Confirmez votre adresse e-mail pour finaliser votre inscription.{% endblock %}
+
+{% block body %}
+  {% include '@CorePhp/components/_text.html.twig' with {
+    level: 'h1',
+    content: 'Bienvenue ' ~ (dto.displayName|e) ~ ' !'
+  } only %}
+
+  {% include '@CorePhp/components/_text.html.twig' with {
+    content: 'Votre compte ' ~ (app_name|default('Digital School')|e) ~ ' est créé. Choisissez votre parcours (Business Analyst, Data Analyst, Data Engineer, Chef de projet IT &amp; Data, ou les diplômes comptables BTS CG, DCG et DSCG) et commencez votre premier module dès aujourd\'hui.'
+  } only %}
+
+  {% include '@CorePhp/components/_text.html.twig' with {
+    content: 'Pour sécuriser votre compte, confirmez votre adresse e-mail :'
+  } only %}
+
+  {% include '@CorePhp/components/_button.html.twig' with {
+    url: dto.verificationUrl,
+    label: 'Confirmer mon adresse e-mail',
+    size: 'lg',
+    bg_color: '#1E3A8A',
+    text_color: '#FFFFFF'
+  } only %}
+
+  {% include '@CorePhp/components/_alert.html.twig' with {
+    type: 'info',
+    title: 'Lien valable ' ~ dto.expiresInHours ~ ' heures',
+    content: 'Passé ce délai, demandez un nouveau lien depuis votre profil.'
+  } only %}
+
+  {% include '@CorePhp/components/_text.html.twig' with {
+    level: 'small',
+    tone: 'muted',
+    content: 'Le bouton ne fonctionne pas ? Copiez ce lien dans votre navigateur : ' ~ (dto.verificationUrl|e)
+  } only %}
+{% endblock %}

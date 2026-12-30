@@ -1,0 +1,2357 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "data-engineer"
+  ],
+  "module_slug": "mod-de-genie-logiciel",
+  "module_code": "Module DE4",
+  "module_title": "Génie logiciel Data : Python avancé, Linux, Git & Docker",
+  "statut": "obligatoire",
+  "pole": "Data Engineering & Industrialisation",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, catalogue de 4 200 SKU, API partenaires et base PostgreSQL analytique)",
+    "project_context": "Passage du prototype exploratoire au code de production : conception, test automatisé (`pytest`), exécution Linux/Bash, intégration continue (GitHub Actions) et conteneurisation Docker d'un collecteur Python multi-sources alimentant PostgreSQL.",
+    "stakeholders": [
+      "Thomas Girard (Lead Data Engineer — Revue d'architecture, standards Git/CI et Docker)",
+      "Claire Moreau (Directrice E-commerce — Fraîcheur quotidienne des exports partenaires)",
+      "Sophie Laurent (Directrice Administrative et Financière — Traçabilité et intégrité des collectes)",
+      "Nadia Cherif (Ingénieure DevOps / SRE — Sécurité des images, secrets `.env` et supervision)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-de-genie-logiciel-c01",
+      "code": "Chapitre 1",
+      "title": "Python avancé pour la data : architecture modulaire, `dataclasses`, générateurs & résilience",
+      "order": 1,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Python 3.12+ (`dataclasses`, `logging`, générateurs PEP 255, exceptions), Fluent Python (Luciano Ramalho, O'Reilly), documentation Pydantic v2.",
+      "introduction": {
+        "position_dans_module": "Module Génie logiciel Data / Chapitre 1 — Faire le pont entre un notebook exploratoire `.ipynb` et un programme d'ingestion Python modulaire, sobre en mémoire vive, journalisé et capable de tolérer les micro-pannes réseau.",
+        "objectives": [
+          "Structurer un projet Python data en package modulaire (`src/`, séparation *config / extract / transform / load*).",
+          "Modéliser et valider des enregistrements structurés avec **`dataclasses`** (et situer le rôle de **Pydantic v2** aux frontières API/JSON).",
+          "Traiter des fichiers volumineux à mémoire quasi constante grâce aux **générateurs (`yield`)** et au traitement par lots (*chunking*).",
+          "Remplacer `print()` par le module **`logging`** (niveaux `INFO/WARNING/ERROR`) et sécuriser les appels réseau par gestion fine des exceptions et ***retry* avec *backoff* exponentiel**."
+        ],
+        "prerequisites": [
+          "Bases Python : fonctions, `list`/`dict`/`set`, `pathlib.Path` et environnement virtuel `venv`."
+        ],
+        "utilite_pratique_et_metier": "Un script qui charge un JSON de 4 Go d'un bloc avec `.read()` plante en `MemoryError` (OOMKilled) en conteneur, et un appel HTTP sans timeout ni *retry* échoue à la moindre coupure de 2 secondes à 03h00 du matin.",
+        "plan": [
+          "1. Passer du notebook au package modulaire (`src/`) et valider avec `dataclasses` / Pydantic",
+          "2. Traiter des millions de lignes sans saturer la RAM : générateurs (`yield`) et *chunks*",
+          "3. Observabilité (`logging`) et résilience (exceptions ciblées, `timeout`, *backoff* exponentiel)"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "dataclasses-pydantic",
+          "term": "`dataclasses` & validation de schéma (`Pydantic v2`)",
+          "en": "Dataclasses & Schema Validation (Pydantic)",
+          "simple_definition": "`@dataclass` génère automatiquement une classe Python propre pour transporter un enregistrement typé ; **Pydantic** ajoute en plus la **validation et la conversion à l'exécution** (idéal pour les réponses JSON d'API externes).",
+          "technical_definition": "Les `dataclasses` de la bibliothèque standard (`@dataclass(frozen=True, slots=True)`) vérifient les types uniquement via des outils statiques (`mypy`), sans coût d'exécution notable (`frozen=True` rend l'objet immuable, `slots=True` réduit son empreinte mémoire). **Pydantic v2** (cœur écrit en Rust) lève une `ValidationError` détaillée dès qu'une API externe renvoie un `prix` négatif, une chaîne mal typée ou un champ obligatoire absent.",
+          "example": "`@dataclass(frozen=True) class OrderLine: cmd_id: int; sku: str; qte: int; prix_ht: float` remplace avantageusement un `dict` opaque dont on risque de mal orthographier une clé.",
+          "confusion_a_eviter": "Croire que `@dataclass` empêche Python d'accepter `qte='trois'` à l'exécution : sans validation explicite (`__post_init__`) ou Pydantic, les annotations de type restent informatives en Python."
+        },
+        {
+          "slug": "generateurs-yield-streaming",
+          "term": "Générateurs (`yield`) & traitement par lots (*chunking*)",
+          "en": "Python Generators & Chunked Streaming",
+          "simple_definition": "Contrairement à `return` qui fabrique toute la liste en mémoire d'un coup, **`yield`** produit les éléments **un par un à la demande** (*lazy evaluation*), permettant de lire un fichier de 20 Go avec quelques mégaoctets de RAM.",
+          "technical_definition": "Une fonction contenant `yield` retourne un itérateur conservant son état local entre deux appels `next()`. En ingestion de données, on combine souvent lecture ligne à ligne (NDJSON / CSV) et regroupement en **lots (*batches / chunks*, ex. `25 000` lignes)** afin de concilier faible empreinte mémoire et écriture SQL rapide (*bulk insert*).",
+          "example": "Lire `1 000 000` lignes par lots de `25 000` génère **`40` itérations** successives et ne garde que `25 000` lignes simultanément en RAM.",
+          "confusion_a_eviter": "Un générateur est **à usage unique** (épuisable) : le parcourir une seconde fois dans une boucle `for` renvoie 0 élément sans erreur."
+        },
+        {
+          "slug": "logging-structure-python",
+          "term": "Journalisation structurée (`logging`)",
+          "en": "Structured Logging",
+          "simple_definition": "Remplacer les `print()` sauvages par le module standard `logging`, qui horodate chaque message, indique son niveau de gravité (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`) et facilite la recherche d'incident en production.",
+          "technical_definition": "Hiérarchie des 5 niveaux standard : `DEBUG` (diagnostic fin, désactivé en prod), `INFO` (étapes clés, volumétries traitées), `WARNING` (anomalie contournée, ex. *retry* réseau ou ligne rejetée), `ERROR` (échec d'une opération avec pile d'erreur via `logger.exception(...)`), `CRITICAL` (arrêt imminent). En conteneur Docker/cloud, on écrit les logs sur `stdout`/`stderr` (souvent au format **JSON** clé-valeur : `timestamp`, `level`, `job`, `rows_loaded`).",
+          "example": "`logger.info('Lot chargé | table=%s rows=%d duration_s=%.2f', 'raw_orders', 25000, 1.42)`.",
+          "confusion_a_eviter": "Ne jamais journaliser de mots de passe, tokens API, en-têtes `Authorization` ni données personnelles sensibles (PII) dans les logs."
+        },
+        {
+          "slug": "exceptions-retry-backoff",
+          "term": "Exceptions ciblées, `timeout` & *retry* avec *backoff* exponentiel",
+          "en": "Targeted Exceptions, Timeouts & Exponential Backoff",
+          "simple_definition": "N'attraper que les erreurs attendues (`TimeoutError`, HTTP `429`/`503`), fixer un délai d'attente maximal (`timeout`), et réessayer en **doublant la pause** entre chaque tentative (`2 s → 4 s → 8 s → 16 s`) pour ne pas achever une API surchargée.",
+          "technical_definition": "Délai d'attente typique : $t_k = t_0 \\times 2^k$ (souvent augmenté d'un léger aléa appelé ***jitter*** pour éviter que 50 workers ne relancent tous à la même milliseconde — effet *thundering herd*). On ne **réessaie pas** une erreur client permanente (`HTTP 400 Bad Request`, `401 Unauthorized`, `403 Forbidden`, `404 Not Found`), uniquement les erreurs transitoires (`429 Too Many Requests`, `500/502/503/504`, coupure TCP). Librairie Python courante : `tenacity`.",
+          "example": "Avec `t_0 = 2 s` et facteur `2`, les pauses avant les tentatives 2, 3, 4 et 5 sont `2 s`, `4 s`, `8 s` et **`16 s`** (`2 × 2³`).",
+          "confusion_a_eviter": "Écrire `except Exception: pass` (ou un `except:` nu) avale silencieusement jusqu'aux bugs de syntaxe logique et aux interruptions clavier (`KeyboardInterrupt`)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-genie-logiciel-c01",
+        "title": "Quiz technique — Python avancé & Résilience",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de4-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Découpage d'un flux en lots (chunking)",
+            "prompt": "Votre collecteur lit un fichier CSV de **`1 000 000` lignes** à l'aide d'un générateur produisant des lots (*chunks*) de **`25 000` lignes**. Combien de lots sont traités au total ?",
+            "formula_config": {
+              "formula": "1000000 / 25000",
+              "variables": {},
+              "unit": "lots",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 40,
+            "explanation_correct": "`1 000 000 / 25 000 = 40` lots successifs, maintenant la RAM bornée."
+          },
+          {
+            "slug": "q-de4-c01-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Calcul d'un délai de backoff exponentiel",
+            "prompt": "Une politique de *retry* utilise un **backoff exponentiel** `delai = base * (2 ** essai)` (sans *jitter*) avec `base = 2` secondes (`essai = 0` → `2 s`, `essai = 1` → `4 s`, `essai = 2` → `8 s`). Quelle est la pause (en secondes) pour **`essai = 3`** ?",
+            "formula_config": {
+              "formula": "2 * (2 ** 3)",
+              "variables": {},
+              "unit": "s",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 16,
+            "explanation_correct": "`2 × 2³ = 2 × 8 = 16 secondes`."
+          },
+          {
+            "slug": "q-de4-c01-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Générateur épuisable en Python",
+            "prompt": "Qu'affiche la seconde ligne `print(list(g))` du code ci-dessous ?",
+            "code_snippet": {
+              "language": "python",
+              "code": "g = (x * 2 for x in [1, 2, 3])\nfirst = list(g)\nsecond = list(g)\nassert first == [2, 4, 6]"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`[]` (liste vide)**, car un générateur est consommé une seule fois lors du premier parcours"
+              },
+              {
+                "key": "B",
+                "label": "`[2, 4, 6]` une deuxième fois"
+              },
+              {
+                "key": "C",
+                "label": "`[4, 8, 12]`"
+              },
+              {
+                "key": "D",
+                "label": "Une exception `MemoryError`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si vous devez parcourir les données deux fois, il faut soit recréer le générateur, soit matérialiser une liste (uniquement si la taille tient confortablement en RAM).",
+            "distractor_explanations": {
+              "B": "Un générateur ne rembobine pas automatiquement.",
+              "C": "La fonction n'est pas réappliquée au résultat.",
+              "D": "Un générateur n'alloue pas la séquence complète."
+            }
+          },
+          {
+            "slug": "q-de4-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Codes HTTP à réessayer vs ne pas réessayer",
+            "prompt": "Lors d'une collecte sur une API REST partenaire, quelle paire de codes HTTP justifie un ***retry* automatique avec *backoff*** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`429` (Too Many Requests) et `503` (Service Unavailable)** — erreurs transitoires"
+              },
+              {
+                "key": "B",
+                "label": "`401` (Unauthorized) et `403` (Forbidden)"
+              },
+              {
+                "key": "C",
+                "label": "`400` (Bad Request) et `404` (Not Found)"
+              },
+              {
+                "key": "D",
+                "label": "`200` (OK) et `201` (Created)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Réessayer `401`/`403`/`404` échoue à l'identique (voire fait bloquer l'IP) ; `429` (en respectant idéalement l'en-tête `Retry-After`) et `5xx` sont typiquement temporaires.",
+            "distractor_explanations": {
+              "B": "Problème d'authentification ou de droits : corriger la configuration.",
+              "C": "Requête ou URL invalide : échec permanent.",
+              "D": "Ce sont des succès !"
+            }
+          },
+          {
+            "slug": "q-de4-c01-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Dataclass vs Pydantic à l'exécution",
+            "prompt": "Vous consommez une API externe imprévisible qui renvoie parfois `'prix': 'gratuit'` au lieu d'un `float`. Quel avantage direct apporte **Pydantic** par rapport à une simple `@dataclass` standard ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pydantic **valide (et convertit) les types à l'exécution** et lève une `ValidationError` explicite sur les champs invalides"
+              },
+              {
+                "key": "B",
+                "label": "Pydantic supprime le besoin de requêtes HTTP"
+              },
+              {
+                "key": "C",
+                "label": "Une `@dataclass` refuse nativement les `float`"
+              },
+              {
+                "key": "D",
+                "label": "Pydantic est plus ancien que SQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une `@dataclass` n'impose pas le typage au *runtime* (sauf validation manuelle dans `__post_init__`), alors que Pydantic valide dès l'instanciation aux frontières du système.",
+            "distractor_explanations": {
+              "B": "Pydantic ne fait pas d'appels réseau (rôle de `requests`/`httpx`).",
+              "C": "Faux.",
+              "D": "SQL date des années 1970."
+            }
+          },
+          {
+            "slug": "q-de4-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Danger de except: pass et absence de timeout",
+            "prompt": "Pourquoi `requests.get(url)` **sans paramètre `timeout=`** est-il un anti-pattern en Data Engineering ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Si le serveur distant ne répond plus sans fermer la connexion TCP, le pipeline peut rester **bloqué indéfiniment** et paralyser l'ordonnanceur"
+              },
+              {
+                "key": "B",
+                "label": "Il télécharge le fichier deux fois"
+              },
+              {
+                "key": "C",
+                "label": "Il convertit automatiquement le JSON en XML"
+              },
+              {
+                "key": "D",
+                "label": "Python refuse de démarrer sans `timeout`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toujours fixer `timeout=(5, 30)` (5 s pour établir la connexion, 30 s pour lire la réponse) afin de libérer le worker et déclencher le *retry*.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "`requests` autorise hélas `timeout=None` par défaut."
+            }
+          },
+          {
+            "slug": "q-de4-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle du jitter dans un backoff exponentiel",
+            "prompt": "Pourquoi ajoute-t-on un léger délai aléatoire (**`jitter`**) au *backoff* exponentiel lorsqu'un cluster de 50 workers subit une panne d'API simultanée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour **étaler les tentatives de reconnexion** dans le temps et éviter un second pic synchronisé (*thundering herd*)"
+              },
+              {
+                "key": "B",
+                "label": "Pour chiffrer le corps JSON"
+              },
+              {
+                "key": "C",
+                "label": "Pour réduire la taille des fichiers Parquet"
+              },
+              {
+                "key": "D",
+                "label": "Pour ignorer les erreurs HTTP 500"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sans *jitter*, les 50 workers retentent tous exactement à `t + 2 s`, puis `t + 4 s`, saturant l'API qui tentait de redémarrer.",
+            "distractor_explanations": {
+              "B": "Le chiffrement en transit repose sur TLS/HTTPS.",
+              "C": "Sans rapport.",
+              "D": "Les erreurs restent bien gérées et journalisées."
+            }
+          },
+          {
+            "slug": "q-de4-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Ne pas logger de secrets",
+            "prompt": "Vrai ou Faux : Pour accélérer le débogage en production, il est recommandé de journaliser l'en-tête HTTP complet `Authorization: Bearer ...` en niveau `INFO`.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Les logs sont souvent centralisés et accessibles à de nombreux profils (Ops, BI, prestataires) : les tokens, mots de passe et PII doivent être masqués ou exclus.",
+            "distractor_explanations": {
+              "vrai": "Risque direct de compromission de compte ou de fuite de données."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Architecture modulaire `src/` & contrats **`dataclasses` / Pydantic**",
+            "level": "Industrialisation — Structuration",
+            "explanation": "Un script monolithique de 600 lignes mélangeant requêtes HTTP, nettoyage et `INSERT SQL` est presque impossible à tester. Découpez votre collecteur en modules à **responsabilité unique** (`src/config.py`, `src/extract.py`, `src/transform.py`, `src/load.py`, `src/main.py`) et typez les enregistrements échangés avec **{{terme:dataclasses-pydantic|`dataclasses` (ou Pydantic v2 aux frontières externes)}}** : ainsi chaque couche manipule un contrat explicite plutôt que des dictionnaires anonymes.",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c02",
+              "mod-de-genie-logiciel-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Streaming mémoire constante : générateurs (`yield`) & *chunking*",
+            "level": "Performance — Mémoire",
+            "explanation": "Grâce aux **{{terme:generateurs-yield-streaming|générateurs (`yield`)}}**, un collecteur peut parcourir un export de plusieurs gigaoctets sans exploser la RAM du conteneur Docker. L'idiome `batched` (natif via `itertools.batched` depuis Python 3.12) regroupe les éléments à la volée en paquets de taille fixe prêts pour le chargement en base :",
+            "code_block": {
+              "language": "python",
+              "caption": "Modèle dataclass + générateur par lots + logging propre (Python 3.12+)",
+              "code": "from dataclasses import dataclass\nimport logging\nfrom typing import Iterable, Iterator\n\nlogging.basicConfig(level=logging.INFO, format='%(asctime)s | %(levelname)s | %(message)s')\nlogger = logging.getLogger('novashop.collector')\n\n@dataclass(frozen=True, slots=True)\nclass OrderRecord:\n    cmd_id: int\n    sku: str\n    amount_ht: float\n\ndef chunked(items: Iterable[OrderRecord], size: int) -> Iterator[list[OrderRecord]]:\n    \"\"\"Regroupe un flux potentiellement infini en lots de taille fixe.\"\"\"\n    batch: list[OrderRecord] = []\n    for item in items:\n        batch.append(item)\n        if len(batch) == size:\n            yield batch\n            batch = []\n    if batch:\n        yield batch\n\nstream = (OrderRecord(i, f'SKU-{i % 10}', round(i * 12.5, 2)) for i in range(1, 8))\nlots = list(chunked(stream, size=3))\nassert [len(b) for b in lots] == [3, 3, 1]\nlogger.info('Extraction terminée | lots=%d total=%d', len(lots), sum(len(b) for b in lots))"
+            },
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Observabilité (`logging`) & résilience réseau (*retry* / *backoff*)",
+            "level": "Production — Tolérance aux pannes",
+            "explanation": "Combinez **{{terme:logging-structure-python|journalisation structurée (`logging`)}}** (zéro `print()`, sortie sur `stdout`, aucun secret logué) et **{{terme:exceptions-retry-backoff|gestion fine des exceptions + `timeout` + *backoff* exponentiel avec *jitter*}}** :\n- **Séparer erreurs transitoires et permanentes :** retenter sur `Timeout`, `ConnectionError`, HTTP `429` / `500–504` (ex. max 3 à 5 tentatives) ; échouer *immédiatement* sur `400`, `401`, `403`, `404` ou erreur de schéma.\n- **Toujours poser un `timeout` explicite** sur chaque client réseau et SQL (`timeout=(5, 30)`).\n- **Conserver la *stack trace*** lors d'une erreur inattendue grâce à `logger.exception('Échec chargement lot')` puis propager ou quitter avec un **code de retour non nul** (`sys.exit(1)`) pour que `cron` / Airflow / Docker détectent bien l'échec.",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Séparer un pipeline en modules courts sous `src/` : {{secret:`config`, `extract`, `transform`, `load`, `main`}}.",
+          "Utiliser {{secret:`@dataclass(frozen=True, slots=True)`}} en interne et {{secret:`Pydantic v2`}} pour valider les données externes au *runtime*.",
+          "Privilégier les {{secret:générateurs (`yield`)}} et le *chunking* pour traiter de gros volumes à mémoire bornée (attention : un générateur est **à usage unique**).",
+          "Remplacer `print()` par {{secret:`logging`}} (`DEBUG/INFO/WARNING/ERROR/CRITICAL`) sur `stdout`, sans jamais loguer de secrets ni de PII.",
+          "Poser un {{secret:`timeout` explicite}} et appliquer un *retry* à {{secret:*backoff* exponentiel + *jitter*}} uniquement sur erreurs transitoires (`429`, `5xx`)."
+        ],
+        "rules_to_remember": [
+          "Ne pas attraper `except Exception: pass` : journaliser via `logger.exception()` et retourner un code de sortie non nul si bloquant.",
+          "Ne pas réessayer les erreurs client permanentes ({{secret:`400`, `401`, `403`, `404`}})."
+        ],
+        "method_steps": [
+          "1. Extraire les fonctions pures de transformation hors du notebook vers `src/transform.py`.",
+          "2. Définir le schéma des enregistrements (`dataclass` / Pydantic) et lire en streaming par lots.",
+          "3. Ajouter `logging`, `timeout` et *backoff* exponentiel sur l'extracteur réseau."
+        ],
+        "summary_table": {
+          "headers": [
+            "Outil Python",
+            "Problème résolu",
+            "Point d'attention"
+          ],
+          "rows": [
+            [
+              "`@dataclass`",
+              "{{secret:Objets métier typés légers}}",
+              "Ne valide pas les types à l'exécution seul"
+            ],
+            [
+              "`Pydantic v2`",
+              "{{secret:Validation stricte JSON / API}}",
+              "Utiliser aux frontières externes"
+            ],
+            [
+              "`yield` + *chunks*",
+              "{{secret:Traitement basse mémoire}}",
+              "Itérateur épuisable (1 seul passage)"
+            ],
+            [
+              "*Backoff* + *jitter*",
+              "{{secret:Résilience aux pannes réseau}}",
+              "Uniquement sur `429` / `5xx` / timeouts"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`dataclass` (structure typée statique) ≠ `Pydantic` (validation active à l'exécution).",
+          "Erreur transitoire (`503`, `429` → réessayer) ≠ erreur permanente (`401`, `404` → échouer vite)."
+        ],
+        "professional_expectations": "Écrire des collecteurs Python modulaires, lisibles, économes en RAM et résilients aux coupures réseau temporaires."
+      },
+      "memo": {
+        "title": "Mémento Python DE — Modulaire, Streaming & Retry",
+        "usage_note": "Réflexes de production Python 3.12+.",
+        "formulas_or_rules": [
+          "Nb lots = ceil(Nb_lignes / Taille_lot)",
+          "Backoff exponentiel : delay = base * (2 ** attempt) + random.uniform(0, 1)",
+          "HTTP timeout requests/httpx : timeout=(5, 30)  # (connect_s, read_s)"
+        ],
+        "procedures_checklists": [
+          "Revue collecteur Python : [1] Découpé `extract/transform/load` ? → [2] Streaming `yield` / *chunks* ? → [3] `timeout` posé ? → [4] Retry limité sur `429`/`5xx` ? → [5] Zéro `print()` / zéro secret logué ?"
+        ],
+        "thresholds_deadlines": [
+          "Depuis Python 3.12, `itertools.batched(iterable, n)` remplace la fonction utilitaire `chunked()` maison."
+        ],
+        "decision_table": {
+          "headers": [
+            "Statut HTTP reçu",
+            "Action collecteur"
+          ],
+          "rows": [
+            [
+              "`200` / `201`",
+              "Valider le schéma (Pydantic) et passer à `transform`"
+            ],
+            [
+              "`429` / `502` / `503` / `504`",
+              "Attendre (*backoff* + *jitter* ou `Retry-After`) et réessayer"
+            ],
+            [
+              "`400` / `401` / `403` / `404`",
+              "Logger `ERROR` et stopper (`exit 1`)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de4-c01-guided",
+          "title": "Exercice guidé — Écrire un générateur lisant un fichier CSV filtré",
+          "enonce": "Écrivez `iter_valid_orders(path)` utilisant `csv.DictReader` et `yield` pour retourner uniquement les lignes où `statut == 'validee'`, sans charger le fichier entier en mémoire.",
+          "hints": [
+            "Indice 1 : Ouvrez avec `path.open('r', encoding='utf-8', newline='')` et vérifiez `if row['statut'] == 'validee': yield row`."
+          ],
+          "expected_method": "Context manager `with` + `csv.DictReader` + `yield`.",
+          "detailed_correction": "```python\nimport csv\nfrom pathlib import Path\nfrom typing import Iterator\n\ndef iter_valid_orders(path: Path) -> Iterator[dict[str, str]]:\n    with path.open('r', encoding='utf-8', newline='') as f:\n        for row in csv.DictReader(f, delimiter=';'):\n            if row.get('statut') == 'validee':\n                yield row\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de4-c01-auto",
+          "title": "Exercice autonome — Calculer le temps maximal d'attente de 4 *retries*",
+          "enonce": "Avec `base = 1 s`, facteur `2`, sans *jitter*, et **4 tentatives de reprise** (`essai = 0, 1, 2, 3`), quelle est la durée cumulée d'attente avant abandon définitif ?",
+          "detailed_correction": "`1 + 2 + 4 + 8 =` **15 secondes** cumulées."
+        },
+        "off_app_tp": {
+          "slug": "tp-de4-c01-collecteur-modulaire",
+          "title": "TP Hors-Appli — Refactoriser un script plat en package `src/` résilient",
+          "tools_required": [
+            "Python 3.11+ + `requests` (ou `httpx`) + `pydantic`"
+          ],
+          "dataset_filename": "collector_novashop_skeleton.py",
+          "business_brief": "Découpez un script de collecte d'API paginée en `src/config.py`, `src/models.py` (modèle Pydantic), `src/extract.py` (générateur paginé avec `timeout=(5, 30)` et *backoff* sur `429`/`5xx`) et `src/main.py` (logs horodatés + code retour explicite).",
+          "deliverables": [
+            "1. Un package `src/` exécutable via `python -m src.main`."
+          ],
+          "audit_checklist": [
+            "Aucun `print()`, aucun `except: pass`, et un paramètre `--dry-run` optionnel."
+          ],
+          "solution_code": "# Exécution en tant que module pour des imports relatifs propres\npython -m src.main --dry-run",
+          "storytelling_restitution": "Ce package propre constituera directement l'entrée des chapitres 2 (`pytest`), 4 (CI) et 5 (Docker)."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-genie-logiciel-c02",
+      "code": "Chapitre 2",
+      "title": "Qualité logicielle Python : `pytest`, *mocking*, `ruff` / `mypy` et configuration `.env`",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle pytest, Ruff (Astral), mypy, PEP 621 (`pyproject.toml`), The Twelve-Factor App (III. Config).",
+      "introduction": {
+        "position_dans_module": "Module Génie logiciel Data / Chapitre 2 — Un pipeline sans test automatisé est une bombe à retardement : chaque refactorisation fait craindre de casser la production. Mettre en place des tests rapides et isolés (`pytest`), du linting/typage (`ruff`, `mypy`) et une gestion propre des secrets (`.env`).",
+        "objectives": [
+          "Écrire des tests unitaires expressifs avec **`pytest`** (*Arrange / Act / Assert*, `fixtures`, `@pytest.mark.parametrize`, `pytest.raises`).",
+          "Isoler un test d'une API ou d'une base distante grâce au ***mocking*** (`monkeypatch` / `unittest.mock`).",
+          "Centraliser formatage, linting (`ruff`) et vérification statique des types (`mypy`) dans **`pyproject.toml`**.",
+          "Externaliser configuration et secrets via **variables d'environnement** (`.env` ignoré + `.env.example` commité, principe *12-Factor App*)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Package `src/`, `dataclasses` et exceptions."
+        ],
+        "utilite_pratique_et_metier": "Une suite `pytest` de 30 tests ciblant les règles de transformation et les cas limites (`None`, dates cassées, HTTP `429`) s'exécute en moins d'une seconde à chaque commit et évite la majorité des régressions de schéma.",
+        "plan": [
+          "1. `pytest` en pratique : `AAA`, `fixtures`, `parametrize` et couverture",
+          "2. Isoler les dépendances externes : *mocking* (`monkeypatch` / `tmp_path`)",
+          "3. `pyproject.toml` (`ruff`, `mypy`) et gestion des secrets *12-Factor* (`.env`)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "pytest-fixtures-parametrize",
+          "term": "`pytest` (`fixtures`, `parametrize` & `pytest.raises`)",
+          "en": "pytest Fixtures & Parametrization",
+          "simple_definition": "Framework de test de référence en Python : des fonctions commençant par `test_` contenant de simples `assert`, enrichies de **`fixtures`** (données réutilisables) et de **`@pytest.mark.parametrize`** (tester 10 cas sans copier-coller).",
+          "technical_definition": "Pattern **`AAA`** : *Arrange* (préparer les entrées), *Act* (appeler la fonction), *Assert* (vérifier la sortie). `tmp_path` est une *fixture* intégrée qui crée un dossier temporaire nettoyé automatiquement après le test. `with pytest.raises(ValueError):` vérifie qu'une entrée invalide déclenche bien l'exception attendue. La **couverture de code** (`pytest --cov=src`) mesure le `%` de lignes exécutées pendant les tests (*repère utile, mais une couverture de 90 % avec de faibles assertions ne garantit pas l'absence de bug*).",
+          "example": "`@pytest.mark.parametrize('raw,expected', [('12,50 €', 12.5), ('1 000€', 1000.0), ('N/A', None)])` exécute 3 tests indépendants depuis une seule fonction.",
+          "confusion_a_eviter": "Tester uniquement le « chemin heureux » (*happy path*) : la valeur des tests unitaires vient surtout des cas limites (`0`, négatif, `None`, chaîne vide, encodage UTF-8, liste vide)."
+        },
+        {
+          "slug": "mocking-tests-unitaires",
+          "term": "*Mocking* & isolation (`monkeypatch`, `unittest.mock`)",
+          "en": "Mocking External Dependencies",
+          "simple_definition": "Remplacer temporairement un appel réel à une API payante ou à PostgreSQL par une **fausse réponse contrôlée** pendant un test unitaire — pour qu'il soit instantané, gratuit et fonctionne même hors connexion.",
+          "technical_definition": "Un test unitaire doit respecter **F.I.R.S.T.** (*Fast, Independent, Repeatable, Self-validating, Timely*). Utiliser `monkeypatch.setenv('API_KEY', 'fake')` pour injecter une variable d'environnement, ou `monkeypatch.setattr(...)` / `unittest.mock.patch` pour simuler un timeout ou une réponse HTTP `429` sans dépendre du serveur partenaire.",
+          "example": "Simuler un `HTTP 503` suivi d'un `HTTP 200` via un mock valide en `0,01 s` que votre boucle de *retry* fonctionne vraiment.",
+          "confusion_a_eviter": "Ne pas abuser du *mocking* au point de tester uniquement ses propres mocks : compléter les tests unitaires mockés par quelques **tests d'intégration** sur une vraie base (ex. conteneur PostgreSQL éphémère)."
+        },
+        {
+          "slug": "ruff-mypy-pyproject",
+          "term": "`ruff`, `mypy` & `pyproject.toml`",
+          "en": "Linting (Ruff), Type Checking (mypy) & pyproject.toml",
+          "simple_definition": "**`pyproject.toml`** regroupe toute la configuration du projet Python dans un seul fichier moderne ; **`ruff`** vérifie style et erreurs courantes ultra-rapidement (et formate) ; **`mypy`** vérifie la cohérence des annotations de type avant exécution.",
+          "technical_definition": "**Ruff** (écrit en Rust) remplace couramment `flake8`, `isort` et `black` en quelques millisecondes (`ruff check .` et `ruff format .`). **mypy** effectue une analyse statique détectant par exemple un appel `email.lower()` sur une variable typée `str | None` sans vérification préalable `if email is not None:`. **PEP 621** standardise métadonnées, dépendances et réglages d'outils dans `pyproject.toml`.",
+          "example": "`ruff check --fix src/ tests/` repère les imports inutilisés, variables non définies et conventions PEP 8 cassées avant même la Pull Request.",
+          "confusion_a_eviter": "Mélanger dans la même Pull Request une correction métier de 5 lignes et le reformatage automatique de 40 fichiers anciens (faire un commit de formatage séparé)."
+        },
+        {
+          "slug": "twelve-factor-env-secrets",
+          "term": "Configuration *12-Factor* : `.env` vs `.env.example`",
+          "en": "12-Factor App Config & Secrets Management",
+          "simple_definition": "Le code reste **strictement identique** en dev, staging et prod : seules les **variables d'environnement** changent (URL de base, clé API, niveau de log), chargées en local depuis un `.env` **jamais commité**.",
+          "technical_definition": "Principe III de *The Twelve-Factor App* : séparer strictement code et configuration. On versionne **`.env.example`** (noms des variables + valeurs fictives, servant de documentation), on exclut **`.env`** dans `.gitignore`, on lit via `os.environ['DATABASE_URL']` (fail fast si absente) ou `pydantic-settings`. En production, on injecte les secrets via le gestionnaire dédié (GitHub Secrets, AWS Secrets Manager, Vault, Kubernetes Secrets).",
+          "example": "`DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/novashop` dans `.env.example`, vraie valeur injectée uniquement à l'exécution.",
+          "confusion_a_eviter": "Mettre une valeur par défaut secrète réelle dans `os.getenv('API_KEY', 'sk_live_12345')` : le secret se retrouve aussitôt dans l'historique Git."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-genie-logiciel-c02",
+        "title": "Quiz technique — pytest, Mocking, Ruff & .env",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de4-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Calcul du taux de couverture de code",
+            "prompt": "Un rapport `pytest --cov=src` indique que **`153` lignes exécutables** sur **`180`** ont été traversées par les tests. Quel est le taux de couverture (en %, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "153 / 180 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 85.0,
+            "explanation_correct": "`153 / 180 × 100 = 85,0 %`."
+          },
+          {
+            "slug": "q-de4-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Combinaison de décorateurs @pytest.mark.parametrize",
+            "prompt": "Vous empilez deux décorateurs sur une même fonction de test : `@pytest.mark.parametrize('pays', ['FR','BE','DE','ES'])` (**4** valeurs) et `@pytest.mark.parametrize('tva', [0.055, 0.10, 0.20])` (**3** valeurs). Combien de cas de test `pytest` génère-t-il ?",
+            "formula_config": {
+              "formula": "4 * 3",
+              "variables": {},
+              "unit": "tests",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 12,
+            "explanation_correct": "Empiler deux `@pytest.mark.parametrize` produit le **produit cartésien** : `4 × 3 = 12` exécutions indépendantes."
+          },
+          {
+            "slug": "q-de4-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Tester qu'une exception est bien levée",
+            "prompt": "En `pytest`, comment vérifier que `parse_positive_amount(-10)` lève bien une **`ValueError`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`with pytest.raises(ValueError): parse_positive_amount(-10)`"
+              },
+              {
+                "key": "B",
+                "label": "`assert parse_positive_amount(-10) == ValueError`"
+              },
+              {
+                "key": "C",
+                "label": "`try: parse_positive_amount(-10) except: pass`"
+              },
+              {
+                "key": "D",
+                "label": "`@pytest.skip(ValueError)`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si l'exception attendue n'est *pas* levée, `pytest.raises` fait correctement **échouer** le test (ce que ne ferait pas `try ... except: pass` !).",
+            "distractor_explanations": {
+              "B": "L'exception interrompt l'appel avant même l'évaluation de `==`.",
+              "C": "Passe au vert *même si* aucune exception n'est levée (faux test vert !).",
+              "D": "Syntaxe invalide ; `skip` ignore le test."
+            }
+          },
+          {
+            "slug": "q-de4-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi mocker une API externe en test unitaire",
+            "prompt": "Pourquoi ne fait-on généralement **pas** appel à la vraie API payante Stripe à l'intérieur d'un **test unitaire** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour garder le test **rapide, déterministe, gratuit, hors-ligne** et capable de simuler des erreurs rares (`429`, `503`, timeout)"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `pytest` bloque physiquement toute carte réseau"
+              },
+              {
+                "key": "C",
+                "label": "Parce que les mocks remplacent 100 % des tests d'intégration"
+              },
+              {
+                "key": "D",
+                "label": "Parce que Stripe n'accepte pas Python"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les tests unitaires mockent la frontière réseau ; on garde un jeu réduit de tests d'intégration contre un sandbox ou un conteneur local.",
+            "distractor_explanations": {
+              "B": "Faux (sauf plugin dédié comme `pytest-socket`).",
+              "C": "Les tests d'intégration restent utiles pour vérifier les vrais contrats.",
+              "D": "Stripe dispose d'un SDK Python officiel."
+            }
+          },
+          {
+            "slug": "q-de4-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Fixture intégrée tmp_path",
+            "prompt": "Quelle *fixture* native de `pytest` fournit un **dossier temporaire `pathlib.Path` unique** et nettoyé automatiquement pour tester une fonction qui lit/écrit des fichiers CSV ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`tmp_path`"
+              },
+              {
+                "key": "B",
+                "label": "`c_drive`"
+              },
+              {
+                "key": "C",
+                "label": "`prod_folder`"
+              },
+              {
+                "key": "D",
+                "label": "`csv_auto`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`def test_export(tmp_path): out = tmp_path / 'out.csv' ...` ne laisse aucun fichier résiduel dans votre dépôt.",
+            "distractor_explanations": {
+              "B": "Inexistante.",
+              "C": "Inexistante.",
+              "D": "Inexistante."
+            }
+          },
+          {
+            "slug": "q-de4-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Fichier .env vs .env.example dans Git",
+            "prompt": "Comment gérer `.env` et `.env.example` selon le principe *12-Factor App* ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Ignorer **`.env`** (vraies clés) dans `.gitignore` et commiter **`.env.example`** (noms des variables + valeurs factices)"
+              },
+              {
+                "key": "B",
+                "label": "Commiter `.env` en le renommant `.env_secret`"
+              },
+              {
+                "key": "C",
+                "label": "Écrire les vrais mots de passe en valeur par défaut dans `config.py`"
+              },
+              {
+                "key": "D",
+                "label": "Ignorer les deux et envoyer les mots de passe dans le `README.md`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Tout développeur clone le dépôt, copie `.env.example` en `.env` et renseigne ses propres identifiants locaux.",
+            "distractor_explanations": {
+              "B": "Toute copie commitée expose les secrets dans Git.",
+              "C": "Expose les secrets dans le code source.",
+              "D": "Expose les secrets en clair dans la doc."
+            }
+          },
+          {
+            "slug": "q-de4-c02-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ce que détecte mypy",
+            "prompt": "Quelle anomalie **`mypy`** signale-t-il *avant même d'exécuter* `def domain(email: str | None) -> str: return email.split('@')[1]` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`email` peut valoir **`None`**, qui ne possède pas de méthode `.split()` (il faut traiter `if email is None:`)"
+              },
+              {
+                "key": "B",
+                "label": "Le serveur SMTP est éteint"
+              },
+              {
+                "key": "C",
+                "label": "Le fichier `clients.csv` est vide"
+              },
+              {
+                "key": "D",
+                "label": "L'ordre alphabétique des paramètres est mauvais"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'analyse statique `mypy` élimine de nombreux `AttributeError: 'NoneType' object has no attribute ...` dès l'éditeur ou la CI.",
+            "distractor_explanations": {
+              "B": "`mypy` ne fait pas de vérification réseau.",
+              "C": "Ne lit pas les données d'exécution.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de4-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Limite de la couverture de code à 100 %",
+            "prompt": "Vrai ou Faux : Atteindre `100 %` de couverture de lignes avec `pytest --cov` garantit mathématiquement qu'un pipeline ne contient aucun bug.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "La couverture indique qu'une ligne a été *exécutée*, pas que tous les cas limites, règles métier ou assertions ont été correctement vérifiés.",
+            "distractor_explanations": {
+              "vrai": "Un test sans `assert` peut afficher 100 % de couverture tout en ne détectant aucune régression."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Écrire des tests lisibles et paramétrés avec `pytest`",
+            "level": "Essentiel — Tests unitaires",
+            "explanation": "La règle qui rend un pipeline testable est simple : **isolez la logique métier dans des fonctions pures** (entrée → sortie, sans effet de bord réseau ni BDD). Testez-les ensuite avec **{{terme:pytest-fixtures-parametrize|`pytest` (`AAA`, `fixtures`, `parametrize`, `pytest.raises`)}}** et `tmp_path` pour les fichiers.",
+            "code_block": {
+              "language": "python",
+              "caption": "Fonction pure de parsing + vérification multi-cas (patron AAA / parametrize)",
+              "code": "def parse_price_fr(raw: str | None) -> float | None:\n    if raw is None:\n        return None\n    cleaned = raw.replace('\\xa0', '').replace(' ', '').replace('€', '').replace(',', '.')\n    if not cleaned or cleaned.upper() == 'N/A':\n        return None\n    value = float(cleaned)\n    if value < 0:\n        raise ValueError(f'Prix négatif interdit: {value}')\n    return value\n\n# Équivalent de @pytest.mark.parametrize('raw,expected', cases)\ncases = [\n    ('1 250,50 €', 1250.5),\n    ('89,90€', 89.9),\n    ('N/A', None),\n    ('', None),\n    (None, None),\n]\nfor raw_val, expected in cases:\n    assert parse_price_fr(raw_val) == expected\n\n# Équivalent de with pytest.raises(ValueError):\ntry:\n    parse_price_fr('-10,00 €')\n    raise AssertionError('ValueError attendue')\nexcept ValueError:\n    pass"
+            },
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c01",
+              "mod-de-genie-logiciel-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Isoler les appels externes via le *mocking*",
+            "level": "Pratique — Tests rapides",
+            "explanation": "Pour tester `extract.py` sans appeler Internet, utilisez le **{{terme:mocking-tests-unitaires|*mocking* (`monkeypatch` / `unittest.mock`)}}** : substituez la méthode `requests.get` par une fausse fonction renvoyant un payload JSON minimal (ou une erreur `503` suivie d'un `200` pour tester le *retry*). Sur les tests d'intégration (plus lents, exécutés à part via `pytest -m integration`), branchez-vous en revanche sur un vrai PostgreSQL lancé par Docker Compose.",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c04",
+              "mod-de-genie-logiciel-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. `pyproject.toml`, `ruff` / `mypy` & secrets *12-Factor*",
+            "level": "Standards — Hygiène dépôt",
+            "explanation": "Centralisez la configuration de **{{terme:ruff-mypy-pyproject|`ruff`, `mypy` et `pytest` dans `pyproject.toml`}}** afin que toute l'équipe et la CI exécutent exactement les mêmes règles. Côté secrets, appliquez strictement la règle **{{terme:twelve-factor-env-secrets|*12-Factor* (`.env` ignoré + `.env.example` versionné)}}** :\n- En local : charger `.env` via `python-dotenv` ou `pydantic-settings`.\n- En cas de secret commité **par erreur** sur GitHub : il ne suffit pas de le supprimer dans un second commit (il reste dans l'historique Git !) — **révoquez et régénérez immédiatement la clé** puis nettoyez l'historique.",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c04",
+              "mod-de-genie-logiciel-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Structurer les tests unitaires en {{secret:`Arrange / Act / Assert`}} avec `pytest`, {{secret:`@pytest.mark.parametrize`}} et `tmp_path`.",
+          "Vérifier les cas d'erreur attendus avec {{secret:`with pytest.raises(ValueError):`}} (jamais `try/except: pass`).",
+          "Utiliser le {{secret:*mocking* (`monkeypatch`)}} pour isoler les appels réseau/API en test unitaire, complété par quelques tests d'intégration réels.",
+          "Centraliser {{secret:`ruff`}} (lint + format), {{secret:`mypy`}} (typage statique) et `pytest` dans {{secret:`pyproject.toml`}}.",
+          "Principe *12-Factor* : {{secret:`.env` dans `.gitignore`}} et {{secret:`.env.example` factice commité}} ; en cas de fuite Git, **révoquer la clé immédiatement**."
+        ],
+        "rules_to_remember": [
+          "Une forte {{secret:couverture de code}} ne dispense pas d'assertions solides sur les cas limites (`None`, vide, négatif).",
+          "Privilégier des {{secret:fonctions pures}} pour rendre les transformations trivialement testables sans base de données."
+        ],
+        "method_steps": [
+          "1. Créer `pyproject.toml` (sections `[tool.ruff]`, `[tool.mypy]`, `[tool.pytest.ini_options]`).",
+          "2. Ajouter `tests/test_transform.py` avec cas nominaux, bornes et `pytest.raises`.",
+          "3. Créer `.env.example`, vérifier `.gitignore` et exécuter `ruff check . && mypy src && pytest`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Commande locale / CI",
+            "Ce qu'elle vérifie"
+          ],
+          "rows": [
+            [
+              "`ruff check .`",
+              "{{secret:Erreurs de style, imports inutilisés, bugs évidents}}"
+            ],
+            [
+              "`ruff format --check .`",
+              "{{secret:Respect du formatage uniforme}}"
+            ],
+            [
+              "`mypy src`",
+              "{{secret:Cohérence statique des types (`None`, signatures)}}"
+            ],
+            [
+              "`pytest --cov=src`",
+              "{{secret:Tests unitaires + `%` de lignes couvertes}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Test unitaire (rapide, isolé, mocké) ≠ test d'intégration (vérifie la vraie connexion PostgreSQL / fichier).",
+          "Supprimer une clé dans un nouveau commit (insuffisant : reste dans l'historique !) ≠ révoquer/rotater la clé."
+        ],
+        "professional_expectations": "Garantir que tout script de pipeline livré dispose de tests `pytest` rapides, d'un lint propre et d'aucun secret en dur."
+      },
+      "memo": {
+        "title": "Mémento Qualité Python — pytest, Ruff & .env",
+        "usage_note": "Commandes de vérification avant chaque push Git.",
+        "formulas_or_rules": [
+          "Couverture (%) = Lignes_exécutées / Lignes_totales_exécutables × 100",
+          "Fail fast env : db_url = os.environ['DATABASE_URL']  # lève KeyError si oubliée",
+          "Pytest ciblé : pytest -q -k 'price' --maxfail=1"
+        ],
+        "procedures_checklists": [
+          "Incident secret poussé sur Git : [1] Révoquer/régénérer le secret sur le service cible → [2] Mettre à jour `.env` / CI Secrets → [3] Purger l'historique (`git filter-repo`) → [4] Ajouter le motif à `.gitignore`."
+        ],
+        "thresholds_deadlines": [
+          "Une cible courante de couverture sur `src/transform.py` (logique métier critique) se situe autour de `80 %+` (à adapter au contexte)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Type de test",
+            "Vraie base PostgreSQL ?"
+          ],
+          "rows": [
+            [
+              "Unitaire (`test_transform.py`)",
+              "Non (données en mémoire / `monkeypatch` / `tmp_path`)"
+            ],
+            [
+              "Intégration (`-m integration`)",
+              "Oui (conteneur Docker éphémère)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de4-c02-guided",
+          "title": "Exercice guidé — Écrire un test `monkeypatch` pour la config",
+          "enonce": "Écrivez `test_missing_api_key(monkeypatch)` vérifiant que `get_api_key()` (`return os.environ['NOVASHOP_API_KEY']`) lève `KeyError` lorsque la variable est absente.",
+          "hints": [
+            "Indice 1 : `monkeypatch.delenv('NOVASHOP_API_KEY', raising=False)`."
+          ],
+          "expected_method": "`delenv(..., raising=False)` + `with pytest.raises(KeyError):`.",
+          "detailed_correction": "```python\nimport pytest\nfrom src.config import get_api_key\n\ndef test_missing_api_key(monkeypatch):\n    monkeypatch.delenv('NOVASHOP_API_KEY', raising=False)\n    with pytest.raises(KeyError):\n        get_api_key()\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de4-c02-auto",
+          "title": "Exercice autonome — Corriger un « faux test vert »",
+          "enonce": "Pourquoi ce test passe-t-il au vert même si `divide(10, 0)` renvoie par erreur `999` au lieu de lever `ZeroDivisionError` ? Corrigez-le.\n```python\ndef test_div_zero():\n    try:\n        divide(10, 0)\n    except ZeroDivisionError:\n        assert True\n```",
+          "detailed_correction": "Si `divide(10, 0)` ne lève aucune exception, le bloc `except` est ignoré et la fonction se termine normalement → `pytest` la marque `PASSED` ! **Correction :** `with pytest.raises(ZeroDivisionError): divide(10, 0)`."
+        },
+        "off_app_tp": {
+          "slug": "tp-de4-c02-suite-pytest",
+          "title": "TP Hors-Appli — Ajouter `pyproject.toml` et 10 tests `pytest` au collecteur",
+          "tools_required": [
+            "Python 3.11+ + `pytest`, `pytest-cov`, `ruff`, `mypy`"
+          ],
+          "dataset_filename": "pyproject.toml",
+          "business_brief": "Complétez le dépôt du chapitre 1 avec `pyproject.toml`, un fichier `.env.example`, et `tests/test_collector.py` couvrant le parsing des prix, les cas `None`/négatifs (`pytest.raises`), le `chunked()` et un appel API simulé avec `monkeypatch` (`503` → `200`).",
+          "deliverables": [
+            "1. `pyproject.toml` + `tests/test_collector.py` passant à 100 % sous `ruff`, `mypy` et `pytest`."
+          ],
+          "audit_checklist": [
+            "Aucun appel réseau réel lorsque vous coupez le Wi-Fi et lancez `pytest`."
+          ],
+          "solution_code": "[tool.ruff]\nline-length = 100\ntarget-version = \"py312\"\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]\naddopts = \"-q\"",
+          "storytelling_restitution": "Cette commande unique `ruff check . && mypy src && pytest` sera branchée telle quelle dans GitHub Actions au chapitre 4."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-genie-logiciel-c03",
+      "code": "Chapitre 3",
+      "title": "Linux / Bash & automatisation : permissions, flux/pipes, `grep`/`awk`/`jq`, SSH et `cron`",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation GNU Bash (`set -euo pipefail`), man pages Linux (`chmod`, `grep`, `awk`, `crontab(5)`), manuel officiel `jq`.",
+      "introduction": {
+        "position_dans_module": "Module Génie logiciel Data / Chapitre 3 — En production, la grande majorité des serveurs, workers cloud et conteneurs Docker tournent sous **Linux**. Maîtriser la ligne de commande permet d'inspecter un fichier de 5 Go en 1 seconde, diagnostiquer un incident SSH et écrire des scripts Bash sûrs.",
+        "objectives": [
+          "Lire et appliquer les **permissions Linux** (`r=4, w=2, x=1`, notation octale ex. `chmod 750`, `chmod 600` pour les clés SSH) et naviguer en CLI.",
+          "Chaîner les flux standard (`stdin 0`, `stdout 1`, `stderr 2`) avec **pipes `|`** et redirections (`>`, `>>`, `2>&1`).",
+          "Inspecter rapidement logs, CSV et JSON avec `head`, `tail -f`, `wc -l`, **`grep`**, **`awk`**, `sort | uniq -c` et **`jq`**.",
+          "Écrire un script Bash défensif (**`set -euo pipefail`**), comprendre les **codes de retour (`$?`)** et planifier une tâche avec **`cron`**."
+        ],
+        "prerequisites": [
+          "Notions basiques de terminal (PowerShell, Git Bash ou WSL2 sous Windows)."
+        ],
+        "utilite_pratique_et_metier": "Pas besoin d'ouvrir un CSV de 2 Go dans VS Code (qui figerait l'éditeur) pour compter ses lignes ou trouver une ligne mal formée : `wc -l`, `head -n 5` et `grep -n` répondent quasi instantanément.",
+        "plan": [
+          "1. Système de fichiers, permissions (`chmod` octal) et clés SSH (`600`)",
+          "2. Flux (`stdout`/`stderr`), pipes `|` et quatuor data (`grep`, `awk`, `uniq -c`, `jq`)",
+          "3. Scripts Bash robustes (`set -euo pipefail`, exit codes) et syntaxe `cron`"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "permissions-chmod-linux",
+          "term": "Permissions Linux (`r=4, w=2, x=1` & `chmod`)",
+          "en": "Linux File Permissions & chmod",
+          "simple_definition": "Trois groupes de droits sur chaque fichier/dossier — **Propriétaire (`u`)**, **Groupe (`g`)**, **Autres (`o`)** — calculés en additionnant **`r = 4`** (lire), **`w = 2`** (écrire) et **`x = 1`** (exécuter / entrer dans un dossier).",
+          "technical_definition": "Exemples quotidiens : **`644`** (`rw-r--r--`, fichier standard / CSV), **`755`** (`rwxr-xr-x`, script exécutable public), **`750`** (`rwxr-x---`, script équipe uniquement), **`600`** (`rw-------`, **obligatoire** pour une clé privée SSH `~/.ssh/id_ed25519` ou un `.env` contenant des secrets, sinon OpenSSH refuse la connexion !). Éviter **`777`** (`rwxrwxrwx`), qui donne tous les droits en écriture/exécution à n'importe quel compte du serveur.",
+          "example": "`chmod 750 collect.sh` → Propriétaire `4+2+1=7` (`rwx`), Groupe `4+1=5` (`r-x`), Autres `0` (`---`).",
+          "confusion_a_eviter": "Appliquer `chmod 777` pour « débloquer vite une erreur `Permission denied` » ouvre une faille de sécurité immédiate : corriger le propriétaire (`chown`) ou poser `640` / `750`."
+        },
+        {
+          "slug": "pipes-redirections-bash",
+          "term": "Flux standard (`0/1/2`), pipes (`|`) & redirections",
+          "en": "Standard Streams, Pipes & Redirections",
+          "simple_definition": "Chaque commande Linux lit sur **`stdin` (0)**, affiche ses résultats sur **`stdout` (1)** et ses erreurs sur **`stderr` (2)**. Le **pipe `|`** branche la sortie d'une commande dans l'entrée de la suivante.",
+          "technical_definition": "Redirections essentielles : **`>`** (écrire dans un fichier en **écrasant** son contenu), **`>>`** (ajouter en **fin de fichier** — indispensable pour les logs !), **`2>`** (rediriger les erreurs seules), **`>> job.log 2>&1`** (fusionner `stderr` dans `stdout` à la fin de `job.log`), **`> /dev/null`** (jeter une sortie bavarde). Le pipe `|` permet de composer des traitements en streaming sans fichier temporaire.",
+          "example": "`cut -d';' -f3 ventes.csv | sort | uniq -c | sort -nr | head -n 5` affiche le Top 5 des fréquences de la 3e colonne en 1 ligne (il faut **`sort` avant `uniq -c`** car `uniq` ne regroupe que les lignes *adjacentes* !).",
+          "confusion_a_eviter": "Confondre **`>`** (écrase tout l'historique du fichier log !) et **`>>`** (ajoute à la suite)."
+        },
+        {
+          "slug": "outils-cli-grep-awk-jq",
+          "term": "Outils CLI data : `grep`, `awk` et `jq`",
+          "en": "CLI Data Tools (`grep`, `awk`, `jq`)",
+          "simple_definition": "`grep` filtre les lignes contenant un motif ; `awk` découpe et somme des colonnes CSV ; `jq` explore et filtre des fichiers **JSON** depuis le terminal.",
+          "technical_definition": "**`grep -in 'ERROR' app.log`** (`-i` insensible à la casse, `-n` numéro de ligne, `-c` comptage seul). **`awk -F';' 'NR>1 {sum+=$4} END {print sum}' ventes.csv`** (ignore l'en-tête `NR>1` et somme la 4e colonne). **`jq '.items[] | {id: .id, total: .amount}' payload.json`** (parseur JSON dédié — préférable à `grep`/`sed` sur du JSON). Complétés par `tail -n 100 -f app.log` (suivre un log en temps réel).",
+          "example": "`curl -sS https://api.example.test/health | jq -r '.status'` extrait la valeur brute `ok` sans guillemets.",
+          "confusion_a_eviter": "Oublier que `awk` découpe naïvement sur le délimiteur `;` : si un champ texte CSV contient un `;` entre guillemets (`\"Paris;Lyon\"`), basculer sur Python `csv`/Pandas ou `DuckDB`."
+        },
+        {
+          "slug": "cron-exit-codes-strict",
+          "term": "Mode strict Bash (`set -euo pipefail`), codes retour & `cron`",
+          "en": "Bash Strict Mode, Exit Codes & cron",
+          "simple_definition": "Ajouter **`set -euo pipefail`** en haut d'un script Bash l'empêche de continuer aveuglément après une erreur ; **`cron`** planifie un script selon 5 champs (`minute heure jour mois jour_semaine`).",
+          "technical_definition": "**`-e`** (*errexit*) : stoppe dès qu'une commande renvoie un code retour **`≠ 0`** (`0` = succès, `1–255` = erreur, stocké dans `$?`). **`-u`** (*nounset*) : échoue si une variable non définie est lue (évite le catastrophique `rm -rf \"$DIR/\"*` quand `$DIR` est vide !). **`-o pipefail`** : un pipe échoue si *n'importe quelle* commande de la chaîne échoue (pas seulement la dernière). **Syntaxe `cron` :** `m h dom mon dow commande` (ex. `0 6 * * 1-5` = du lundi au vendredi à 06h00 ; `*/15 * * * *` = toutes les 15 min).",
+          "example": "Sans `pipefail`, `cmd_qui_plante | tee log.txt` renvoie `0` (succès de `tee`) et cache la panne ! Avec `set -euo pipefail`, le script s'arrête en erreur.",
+          "confusion_a_eviter": "Dans `cron`, l'environnement `PATH` est minimal : toujours utiliser des **chemins absolus** (ex. `/app/.venv/bin/python /app/main.py`) et rediriger `>> /var/log/job.log 2>&1` (et pour des dépendances complexes entre tâches, migrer vers **Airflow**)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-genie-logiciel-c03",
+        "title": "Quiz technique — Linux, Bash, jq & cron",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de4-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Conversion rwxr-x--- en notation octale chmod",
+            "prompt": "Avec `r = 4`, `w = 2`, `x = 1`, quel nombre octal à 3 chiffres correspond aux permissions **`rwxr-x---`** (`u=rwx`, `g=r-x`, `o=---`) ?",
+            "formula_config": {
+              "formula": "(4 + 2 + 1) * 100 + (4 + 0 + 1) * 10 + 0",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 750,
+            "explanation_correct": "Propriétaire : `4+2+1 = 7`. Groupe : `4+0+1 = 5`. Autres : `0` → **`750`**."
+          },
+          {
+            "slug": "q-de4-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Fréquence quotidienne d'une expression cron",
+            "prompt": "Combien de fois par jour (24 heures) s'exécute une tâche `cron` planifiée avec **`*/15 * * * *`** ?",
+            "formula_config": {
+              "formula": "24 * (60 / 15)",
+              "variables": {},
+              "unit": "exécutions/jour",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 96,
+            "explanation_correct": "4 fois par heure (minutes `:00, :15, :30, :45`) × 24 heures = **`96` exécutions/jour**."
+          },
+          {
+            "slug": "q-de4-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi sort avant uniq -c",
+            "prompt": "Pour compter la fréquence de chaque pays dans `pays.txt`, pourquoi écrit-on `sort pays.txt | uniq -c` au lieu de `uniq -c pays.txt` seul ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce que `uniq` ne regroupe que les lignes **identiques consécutives (adjacentes)**"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `uniq` supprime les majuscules"
+              },
+              {
+                "key": "C",
+                "label": "Parce que `sort` convertit le fichier en UTF-8"
+              },
+              {
+                "key": "D",
+                "label": "`uniq` refuse de s'exécuter sans `sort`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sans `sort`, `FR / BE / FR` produit 3 groupes séparés (`1 FR, 1 BE, 1 FR`) au lieu de `2 FR, 1 BE`.",
+            "distractor_explanations": {
+              "B": "Faux (utiliser `uniq -i` pour ignorer la casse).",
+              "C": "C'est le rôle d'`iconv`.",
+              "D": "Il s'exécute silencieusement et donne un comptage fragmenté !"
+            }
+          },
+          {
+            "slug": "q-de4-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Redirection > vs >>",
+            "prompt": "Quelle redirection **ajoute** à la fois la sortie standard (`stdout`) et les erreurs (`stderr`) à la **fin** de `job.log` sans écraser les logs de la veille ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`>> job.log 2>&1`"
+              },
+              {
+                "key": "B",
+                "label": "`> job.log`"
+              },
+              {
+                "key": "C",
+                "label": "`< job.log`"
+              },
+              {
+                "key": "D",
+                "label": "`| job.log`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`>>` ouvre en mode ajout (*append*), et `2>&1` redirige le descripteur `2` (`stderr`) vers la même destination que `1` (`stdout`).",
+            "distractor_explanations": {
+              "B": "Écrase tout le contenu précédent et ne capture pas `stderr`.",
+              "C": "Lit `job.log` en entrée (`stdin`).",
+              "D": "Un pipe attend une commande exécutable, pas un fichier texte."
+            }
+          },
+          {
+            "slug": "q-de4-c03-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Signification de set -euo pipefail",
+            "prompt": "Dans `#!/usr/bin/env bash` suivi de **`set -euo pipefail`**, quel rôle précis joue l'option **`-u`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Stopper immédiatement le script si une **variable non définie** est référencée (évite par exemple un `rm -rf \"$DIR/*\"` devenu `rm -rf /*`)"
+              },
+              {
+                "key": "B",
+                "label": "Convertir toutes les sorties en majuscules (*uppercase*)"
+              },
+              {
+                "key": "C",
+                "label": "Décompresser automatiquement les `.zip`"
+              },
+              {
+                "key": "D",
+                "label": "Relancer le script en `root`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`-e` = stoppe sur erreur, `-u` = interdit les variables non définies, `-o pipefail` = propage les erreurs au milieu d'un pipe.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de4-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Permission exigée sur une clé privée SSH",
+            "prompt": "OpenSSH refuse votre connexion avec `WARNING: UNPROTECTED PRIVATE KEY FILE!`. Quelle commande corrige proprement les droits de `~/.ssh/id_ed25519` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`chmod 600 ~/.ssh/id_ed25519` (lecture/écriture pour vous seul)"
+              },
+              {
+                "key": "B",
+                "label": "`chmod 777 ~/.ssh/id_ed25519`"
+              },
+              {
+                "key": "C",
+                "label": "`rm ~/.ssh/id_ed25519`"
+              },
+              {
+                "key": "D",
+                "label": "`cat ~/.ssh/id_ed25519`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une clé privée ne doit jamais être lisible par le groupe ni par les autres utilisateurs (`600` = `rw-------`).",
+            "distractor_explanations": {
+              "B": "Aggrave l'exposition ; OpenSSH la rejette toujours.",
+              "C": "Supprimerait votre clé d'accès.",
+              "D": "Affiche la clé privée à l'écran."
+            }
+          },
+          {
+            "slug": "q-de4-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Lire une expression cron hebdomadaire",
+            "prompt": "Quand s'exécute une tâche configurée avec **`30 6 * * 1-5`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Du **lundi au vendredi à 06h30**"
+              },
+              {
+                "key": "B",
+                "label": "Le 6 de chaque mois de janvier à mai"
+              },
+              {
+                "key": "C",
+                "label": "Toutes les 30 heures"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement le week-end à 06h30"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Minute `30` · Heure `6` · Tous les jours du mois `*` · Tous les mois `*` · Jours de semaine `1-5` (lundi à vendredi).",
+            "distractor_explanations": {
+              "B": "Inverse les 5 champs.",
+              "C": "Toutes les 30 minutes serait `*/30 * * * *`.",
+              "D": "Le week-end est `6,0` (ou `6,7`)."
+            }
+          },
+          {
+            "slug": "q-de4-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Convention du code de sortie Linux",
+            "prompt": "Vrai ou Faux : Sous Linux/POSIX, un code de retour (`$?`) égal à **`0`** signifie **succès**, et toute valeur comprise entre **`1` et `255`** signale une **erreur**.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est sur ce code que s'appuient `&&`, `||`, `set -e`, GitHub Actions, Docker et Airflow.",
+            "distractor_explanations": {
+              "faux": "Ne pas confondre avec le booléen Python où `0` est `False`."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Permissions Linux (`chmod`) & sécurité SSH",
+            "level": "Fondamentaux — Administration",
+            "explanation": "Sous Linux (ou WSL2 sur Windows), chaque fichier porte 9 bits de droits regroupés en 3 chiffres octaux (**{{terme:permissions-chmod-linux|`r=4, w=2, x=1`}}**). Mémorisez 4 valeurs : **`600`** (`.env`, clé privée SSH `~/.ssh/id_ed25519`), **`644`** (données/code), **`750`** (script exécutable équipe), **`755`** (exécutable standard). Pour la connexion distante aux serveurs/GitHub, privilégiez l'authentification par **clé SSH `ed25519`** (`ssh-keygen -t ed25519`) plutôt que par mot de passe.",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c04",
+              "mod-de-genie-logiciel-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Flux (`stdin`/`stdout`/`stderr`), pipes `|` & quatuor CLI data",
+            "level": "Pratique — Exploration rapide",
+            "explanation": "Combinez **{{terme:pipes-redirections-bash|pipes et redirections (`>`, `>>`, `2>&1`)}}** avec **{{terme:outils-cli-grep-awk-jq|`grep`, `awk`, `sort | uniq -c` et `jq`}}** pour auditer un fichier sans charger Python :\n- Compter les lignes : `wc -l data/raw/ventes.csv`\n- Voir l'en-tête + 3 lignes : `head -n 4 data/raw/ventes.csv`\n- Compter les erreurs dans un log : `grep -c 'ERROR' /var/log/collector.log`\n- Suivre un job en direct : `tail -f /var/log/collector.log`\n- Top 5 d'une colonne CSV (séparateur `;`) : `tail -n +2 ventes.csv | cut -d';' -f3 | sort | uniq -c | sort -nr | head -n 5`\n- Filtrer un JSON : `jq '.orders[] | select(.status == \"paid\") | .id' export.json`",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Écrire un wrapper Bash défensif & planifier avec `cron`",
+            "level": "Automatisation — Fiabilité",
+            "explanation": "Démarrez vos scripts par **{{terme:cron-exit-codes-strict|`set -euo pipefail`}}** et planifiez-les en `crontab -e` avec **chemins absolus**, fuseau horaire connu (souvent `UTC` en production) et redirection des logs (`>> ... 2>&1`) :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Wrapper Bash robuste pour lancer le collecteur quotidiennement via cron",
+              "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nAPP_DIR=\"/opt/novashop-collector\"\nLOG_FILE=\"/var/log/novashop/collector_$(date -u +%Y-%m-%d).log\"\n\nmkdir -p \"$(dirname \"$LOG_FILE\")\"\ntrap 'echo \"$(date -u +%FT%TZ) | ERROR | Échec ligne $LINENO\" >> \"$LOG_FILE\"' ERR\n\necho \"$(date -u +%FT%TZ) | INFO | Démarrage collecte\" >> \"$LOG_FILE\"\ncd \"$APP_DIR\"\n\"$APP_DIR/.venv/bin/python\" -m src.main >> \"$LOG_FILE\" 2>&1\necho \"$(date -u +%FT%TZ) | INFO | Collecte terminée (OK)\" >> \"$LOG_FILE\"\n\n# Entrée crontab (lundi-vendredi à 06h30) :\n# 30 6 * * 1-5 /opt/novashop-collector/scripts/run_collect.sh"
+            },
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Permissions octales : {{secret:`r=4, w=2, x=1`}} (`600` pour clé privée SSH / `.env`, `644` fichier, `750`/`755` script ; bannir `777`).",
+          "Flux : `stdin (0)`, `stdout (1)`, `stderr (2)` ; {{secret:`>> log 2>&1`}} ajoute sorties et erreurs sans écraser.",
+          "Toujours exécuter {{secret:`sort` avant `uniq -c`}} ; utiliser {{secret:`jq`}} pour interroger proprement du JSON.",
+          "En-tête Bash défensif : {{secret:`set -euo pipefail`}} (erreur = code retour `≠ 0`, `0` = succès).",
+          "Syntaxe `cron` : {{secret:`min heure jour_mois mois jour_semaine`}} + **chemins absolus**."
+        ],
+        "rules_to_remember": [
+          "Pour un CSV contenant des séparateurs entre guillemets, préférer {{secret:Python `csv`/Pandas ou `DuckDB`}} à `awk`/`cut`.",
+          "Lorsque plusieurs jobs ont des dépendances, reprises et alertes complexes, remplacer `cron` par un {{secret:ordonnanceur (ex. Airflow)}}."
+        ],
+        "method_steps": [
+          "1. Inspecter les fichiers reçus en CLI (`wc -l`, `head`, `grep`, `jq`).",
+          "2. Encapsuler l'appel Python dans un script `chmod 750` avec `set -euo pipefail`.",
+          "3. Planifier en `cron` avec chemins absolus, dates UTC et logs `>> ... 2>&1`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Expression `chmod`",
+            "Symbolique",
+            "Usage typique"
+          ],
+          "rows": [
+            [
+              "`600`",
+              "{{secret:`rw-------`}}",
+              "Clé privée SSH, fichier `.env`"
+            ],
+            [
+              "`644`",
+              "{{secret:`rw-r--r--`}}",
+              "Code source, CSV, YAML"
+            ],
+            [
+              "`750`",
+              "{{secret:`rwxr-x---`}}",
+              "Script exécutable restreint à l'équipe"
+            ],
+            [
+              "`755`",
+              "{{secret:`rwxr-xr-x`}}",
+              "Script/binaire exécutable par tous"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`>` (écrase le fichier) ≠ `>>` (ajoute à la fin).",
+          "Code sortie Linux `0` (succès) ≠ booléen Python `0` (`False`)."
+        ],
+        "professional_expectations": "Diagnostiquer rapidement un fichier ou un log sur un serveur Linux et écrire un script d'automatisation Bash sûr."
+      },
+      "memo": {
+        "title": "Mémento Linux / Bash / cron",
+        "usage_note": "Commandes d'exploitation quotidiennes (Linux / WSL2 / conteneurs).",
+        "formulas_or_rules": [
+          "Permissions : r=4 | w=2 | x=1   (u / g / o)",
+          "cron : ┌─ min (0-59) ┌─ h (0-23) ┌─ dom (1-31) ┌─ mon (1-12) ┌─ dow (0-7, 0 et 7=dim)",
+          "Espace disque : df -h (partitions)  |  du -sh * (taille par dossier)"
+        ],
+        "procedures_checklists": [
+          "Diagnostic express serveur : [1] `df -h` (disque plein ?) → [2] `free -h` (RAM saturée ?) → [3] `tail -n 100 job.log` → [4] `echo $?` (code retour)."
+        ],
+        "thresholds_deadlines": [
+          "Vérifier une expression `cron` avant mise en prod sur un validateur (ex. *crontab.guru*)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin d'ordonnancement",
+            "Outil"
+          ],
+          "rows": [
+            [
+              "1 script autonome sans dépendance critique",
+              "`cron` (ou systemd timer)"
+            ],
+            [
+              "DAG multi-tâches, retries, backfill, alerting",
+              "Apache Airflow / Prefect / Dagster"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de4-c03-guided",
+          "title": "Exercice guidé — Extraire et compter les codes d'erreur d'un log",
+          "enonce": "Écrivez un one-liner Bash qui sélectionne dans `api.log` les lignes contenant `ERROR`, affiche leur nombre total, puis une variante qui suit le fichier en temps réel en filtrant `ERROR`.",
+          "hints": [
+            "Indice 1 : `grep -c` pour compter ; `tail -f ... | grep --line-buffered` pour le suivi direct."
+          ],
+          "expected_method": "`grep -c` et `tail -f | grep`.",
+          "detailed_correction": "1. Comptage : `grep -c 'ERROR' api.log`\n2. Suivi live : `tail -f api.log | grep --line-buffered 'ERROR'`"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de4-c03-auto",
+          "title": "Exercice autonome — Écrire 2 expressions `cron`",
+          "enonce": "Traduisez en `cron` : (a) Tous les jours à `02h15` ; (b) Le 1er de chaque mois à `08h00`.",
+          "detailed_correction": "(a) **`15 2 * * *`** · (b) **`0 8 1 * *`**."
+        },
+        "off_app_tp": {
+          "slug": "tp-de4-c03-audit-cli",
+          "title": "TP Hors-Appli — Auditer un export CSV & JSON uniquement en ligne de commande",
+          "tools_required": [
+            "Linux / macOS / Windows WSL2 ou Git Bash + `jq`"
+          ],
+          "dataset_filename": "run_collect.sh",
+          "business_brief": "Écrivez `scripts/run_collect.sh` (`chmod 750`, `set -euo pipefail`, `trap ERR`, logs horodatés `>> ... 2>&1`) et un mini one-liner `jq` comptant les commandes `paid` dans une réponse JSON d'API.",
+          "deliverables": [
+            "1. Script `scripts/run_collect.sh` testé dans le cas succès (`exit 0`) et dans le cas échec simulé (`exit 1`)."
+          ],
+          "audit_checklist": [
+            "Une variable non définie volontaire provoque bien l'arrêt immédiat grâce à `-u`."
+          ],
+          "solution_code": "jq '[.orders[] | select(.status == \"paid\")] | length' export.json",
+          "storytelling_restitution": "Maîtriser Bash + `jq` divise par 5 le temps de diagnostic lors d'une panne d'ingestion en conteneur ou sur VM Linux."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-genie-logiciel-c04",
+      "code": "Chapitre 4",
+      "title": "Git collaboratif & CI/CD : branches, *merge* vs *rebase*, Pull Requests et GitHub Actions",
+      "order": 4,
+      "duration_minutes": 90,
+      "updated_at": "2026-12-12",
+      "source_reference": "Pro Git (Scott Chacon & Ben Straub), documentation GitHub Actions, Conventional Commits v1.0.0, `pre-commit`.",
+      "introduction": {
+        "position_dans_module": "Module Génie logiciel Data / Chapitre 4 — En équipe Data, on ne pousse pas directement sur `main`. Collaborer proprement avec Git (branches courtes, `merge` vs `rebase`, revue de Pull Request) et automatiser lint, tests et build Docker à chaque push via **GitHub Actions**.",
+        "objectives": [
+          "Appliquer un workflow de branches simple et efficace (*GitHub Flow* / *trunk-based*) avec protection de `main`.",
+          "Distinguer **`git merge`**, **`git rebase`** et **`git squash`**, et respecter la règle d'or du *rebase* (ne jamais réécrire une branche partagée).",
+          "Standardiser l'historique et prévenir les erreurs locales avec **Conventional Commits** et **`pre-commit`**.",
+          "Écrire un pipeline **CI GitHub Actions** (`.github/workflows/ci.yml`) lançant `ruff`, `mypy`, `pytest` (avec cache pip) et `docker build`."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : `ruff`, `mypy` et `pytest`."
+        ],
+        "utilite_pratique_et_metier": "La CI agit comme un filet de sécurité automatique et impartial : impossible de fusionner une Pull Request qui casse un test unitaire ou qui laisse traîner une erreur de syntaxe.",
+        "plan": [
+          "1. Workflows Git (*GitHub Flow*), Pull Requests et *merge* vs *rebase*",
+          "2. Conventional Commits, tags sémantiques (`SemVer`) et hooks `pre-commit`",
+          "3. Intégration continue (CI/CD) avec GitHub Actions et mise en cache"
+        ],
+        "duree_indicative": "1h30"
+      },
+      "glossary": [
+        {
+          "slug": "git-workflow-branches",
+          "term": "*GitHub Flow* & protection de `main`",
+          "en": "GitHub Flow & Branch Protection",
+          "simple_definition": "Une seule règle simple : `main` est **toujours déployable**. Chaque évolution se fait sur une **branche courte** (`feat/...`, `fix/...`), puis revient dans `main` via une **Pull Request (PR)** relue et validée par la CI.",
+          "technical_definition": "Comparer **GitHub Flow** (simple, idéal déploiement continu & projets Data/API/dbt) et **GitFlow** (branches longues `develop` / `release` / `hotfix`, adapté surtout aux logiciels versionnés à cycles longs). Activer sur `main` : *Require a pull request before merging*, *Require status checks to pass* (CI verte) et interdiction du `push --force`.",
+          "example": "`git switch -c feat/add-retry-backoff` → commits atomiques → push → Pull Request relue par Thomas → CI verte → merge → suppression de la branche.",
+          "confusion_a_eviter": "Garder une branche ouverte pendant 3 semaines avec 2 000 lignes modifiées : la revue devient superficielle et les conflits de fusion explosent."
+        },
+        {
+          "slug": "merge-vs-rebase-git",
+          "term": "`git merge` vs `git rebase` (et `revert` vs `reset`)",
+          "en": "git merge vs git rebase & revert vs reset",
+          "simple_definition": "`merge` relie deux branches en gardant tout l'historique exact (avec un commit de fusion) ; `rebase` rejoue vos commits **au bout** de `main` pour un historique linéaire propre — mais modifie les identifiants (SHA) des commits.",
+          "technical_definition": "**Règle d'or du `rebase` :** ne jamais rebaser une branche déjà partagée avec d'autres collègues (`main`), car cela réécrit l'historique et impose un `push --force` risqué *(si nécessaire sur sa **propre** branche de PR, préférer **`git push --force-with-lease`**)*. **Annuler un commit :** sur `main` (public), utiliser **`git revert <sha>`** (crée un *nouveau* commit inverse sûr) plutôt que `git reset --hard` (qui efface l'historique).",
+          "example": "Sur une PR prête à fusionner contenant 8 commits `wip / fix typo`, l'option **Squash and merge** rassemble la PR en **1 seul commit propre** sur `main`.",
+          "confusion_a_eviter": "Utiliser `git push --force` sur `main` : peut écraser définitivement les commits récemment fusionnés par un collègue."
+        },
+        {
+          "slug": "pre-commit-conventional",
+          "term": "Conventional Commits, `SemVer` & hooks `pre-commit`",
+          "en": "Conventional Commits, SemVer & pre-commit Hooks",
+          "simple_definition": "Préfixer chaque message de commit (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`) rend l'historique lisible d'un coup d'œil ; **`pre-commit`** lance automatiquement `ruff` et un détecteur de secrets *avant* même que le commit ne soit créé.",
+          "technical_definition": "**Versionnement sémantique (`SemVer` : `MAJEUR.MINEUR.CORRECTIF`, ex. `v2.4.1`) :** `MAJEUR` = changement cassant (*breaking change*), `MINEUR` = nouvelle fonctionnalité rétrocompatible, `CORRECTIF` = bug fix rétrocompatible. Les hooks `.pre-commit-config.yaml` (`pre-commit install`) exécutent localement formatage, validation YAML/JSON, blocage des gros fichiers (`check-added-large-files`) et scan de secrets (`gitleaks` / `detect-secrets`).",
+          "example": "`fix(extract): add exponential backoff on HTTP 429`.",
+          "confusion_a_eviter": "Se fier *uniquement* à `pre-commit` en local (un développeur peut le contourner avec `--no-verify`) : les mêmes contrôles doivent être **rejoués côté serveur dans la CI**."
+        },
+        {
+          "slug": "ci-cd-github-actions",
+          "term": "CI/CD & GitHub Actions",
+          "en": "CI/CD Pipelines (GitHub Actions)",
+          "simple_definition": "Robot déclenché automatiquement sur `push` ou `pull_request` qui vérifie le code (**CI** — Intégration Continue : lint, typage, tests, build) puis déploie la nouvelle version (**CD** — Livraison/Déploiement Continu).",
+          "technical_definition": "Décrit en YAML dans **`.github/workflows/ci.yml`** : `on` (déclencheurs), `jobs` (tâches parallèles ou dépendantes via `needs:`), `runs-on` (ex. `ubuntu-latest`), `steps` (`actions/checkout`, `actions/setup-python` avec **`cache: 'pip'`** pour accélérer fortement les exécutions). Les secrets sont stockés dans *Settings > Secrets* (jamais en clair dans le YAML).",
+          "example": "Activer le cache `pip` réduit couramment la durée d'un job CI de `240 s` à `72 s` (`−70 %`), accélérant le retour sur chaque Pull Request.",
+          "confusion_a_eviter": "Distinguer **Continuous Delivery** (artefact toujours prêt, clic humain de validation avant la prod) et **Continuous Deployment** (déploiement automatique en prod dès que la CI est verte)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-genie-logiciel-c04",
+        "title": "Quiz technique — Git collaboratif & CI/CD",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de4-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Annuler proprement un commit déjà sur main",
+            "prompt": "Un commit buggé (`abc1234`) a déjà été fusionné et poussé sur la branche partagée **`main`**. Quelle commande l'annule **en toute sécurité** sans réécrire l'historique de vos collègues ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`git revert abc1234` (crée un nouveau commit inverse propre)"
+              },
+              {
+                "key": "B",
+                "label": "`git reset --hard HEAD~1 && git push --force`"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer le dépôt GitHub et le recréer"
+              },
+              {
+                "key": "D",
+                "label": "`git rebase -i --root`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`git revert` conserve la traçabilité complète et ne désynchronise aucune copie locale de l'équipe.",
+            "distractor_explanations": {
+              "B": "Réécrit l'historique d'une branche partagée (d'ailleurs bloqué si `main` est protégée).",
+              "C": "Disproportionné et destructif.",
+              "D": "Réécrit *tous* les SHA depuis le 1er commit du dépôt."
+            }
+          },
+          {
+            "slug": "q-de4-c04-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "force-with-lease vs force",
+            "prompt": "Après avoir rebasé votre **propre** branche de Pull Request sur `main`, pourquoi préfère-t-on **`git push --force-with-lease`** à `git push --force` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce qu'il **refuse** d'écraser la branche distante si quelqu'un d'autre y a poussé un commit que vous n'avez pas encore récupéré localement"
+              },
+              {
+                "key": "B",
+                "label": "Parce qu'il contourne les tests de la CI"
+              },
+              {
+                "key": "C",
+                "label": "Parce qu'il fusionne automatiquement dans `main`"
+              },
+              {
+                "key": "D",
+                "label": "Parce qu'il compresse les fichiers Docker"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`--force-with-lease` est un verrou optimiste évitant de détruire par accident le travail d'un pair intervenu sur la même branche.",
+            "distractor_explanations": {
+              "B": "Ne touche pas aux checks GitHub Actions.",
+              "C": "Ne fait pas de merge.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de4-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Versionnement sémantique (SemVer)",
+            "prompt": "Votre pipeline est en version **`v2.4.1`**. Vous renommez une colonne de sortie SQL, ce qui **casse** les requêtes en aval (*breaking change*). Quelle nouvelle version **`SemVer`** devez-vous publier ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`v3.0.0`** (incrément de version **majeure**)"
+              },
+              {
+                "key": "B",
+                "label": "`v2.4.2`"
+              },
+              {
+                "key": "C",
+                "label": "`v2.5.0`"
+              },
+              {
+                "key": "D",
+                "label": "`v2.4.1-final2`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`MAJEUR` (`3`) = changement non rétrocompatible ; `MINEUR` = ajout rétrocompatible ; `PATCH` = correctif rétrocompatible.",
+            "distractor_explanations": {
+              "B": "Réservé aux correctifs sans changement d'interface.",
+              "C": "Réservé aux ajouts rétrocompatibles.",
+              "D": "Non conforme `SemVer`."
+            }
+          },
+          {
+            "slug": "q-de4-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Gain de durée CI avec mise en cache",
+            "prompt": "Activer le cache `pip` dans GitHub Actions fait passer la durée moyenne du pipeline CI de **`240 secondes`** à **`72 secondes`**. Quel pourcentage de temps est économisé (`(240 − 72) / 240 × 100`) ?",
+            "formula_config": {
+              "formula": "(240 - 72) / 240 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 70.0,
+            "explanation_correct": "`168 / 240 × 100 = 70,0 %` de temps gagné à chaque push / PR."
+          },
+          {
+            "slug": "q-de4-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Emplacement des workflows GitHub Actions",
+            "prompt": "Dans quel répertoire du dépôt GitHub détecte-t-il automatiquement vos fichiers YAML de pipeline CI/CD ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`.github/workflows/`"
+              },
+              {
+                "key": "B",
+                "label": "`src/actions/`"
+              },
+              {
+                "key": "C",
+                "label": "`.venv/ci/`"
+              },
+              {
+                "key": "D",
+                "label": "`docs/pipelines/`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Chaque fichier `.yml` ou `.yaml` placé dans `.github/workflows/` définit un workflow déclenché selon sa section `on:`.",
+            "distractor_explanations": {
+              "B": "Non scanné par GitHub Actions.",
+              "C": "Dossier ignoré de Git.",
+              "D": "Simple dossier documentation."
+            }
+          },
+          {
+            "slug": "q-de4-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi rejouer pre-commit côté CI",
+            "prompt": "L'équipe utilise déjà des hooks `pre-commit` en local. Pourquoi maintient-on **aussi** `ruff` et `pytest` dans GitHub Actions ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce qu'un hook local est optionnel/contournable (`--no-verify`) : la CI constitue le **contrôle serveur systématique** bloquant toute PR non conforme"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `pre-commit` supprime les fichiers Python"
+              },
+              {
+                "key": "C",
+                "label": "Pour doubler la facture cloud"
+              },
+              {
+                "key": "D",
+                "label": "C'est totalement inutile"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le local offre un retour en 1 seconde (confort) ; la CI garantit la règle pour 100 % des contributions (gouvernance).",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Faux : un nouveau collaborateur oublie souvent de lancer `pre-commit install`."
+            }
+          },
+          {
+            "slug": "q-de4-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Différence Squash and merge vs Merge commit",
+            "prompt": "Une branche de PR contient 7 petits commits brouillons (`wip`, `oops`, `fix lint`). Quelle stratégie de fusion GitHub regroupe toute la PR en **1 seul commit net** sur `main` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`Squash and merge`**"
+              },
+              {
+                "key": "B",
+                "label": "`git clone`"
+              },
+              {
+                "key": "C",
+                "label": "`git stash`"
+              },
+              {
+                "key": "D",
+                "label": "`git blame`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`Squash and merge` garde `main` propre (1 commit = 1 PR / 1 fonctionnalité), facile à lire et facile à `revert` d'un coup si besoin.",
+            "distractor_explanations": {
+              "B": "Copie un dépôt distant.",
+              "C": "Met de côté des modifications locales non commitées.",
+              "D": "Affiche l'auteur et le commit de chaque ligne d'un fichier."
+            }
+          },
+          {
+            "slug": "q-de4-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Rebase sur branche partagée",
+            "prompt": "Vrai ou Faux : La règle d'or de `git rebase` est de **ne pas rebaser une branche publique/partagée** (comme `main`) sur laquelle d'autres développeurs travaillent.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Rebaser réécrit les SHA des commits, ce qui crée des divergences et des duplications pénibles chez tous les collaborateurs.",
+            "distractor_explanations": {
+              "faux": "Le `rebase` reste sûr uniquement sur vos commits locaux / branche personnelle."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. *GitHub Flow*, Pull Requests et `merge` vs `rebase`",
+            "level": "Collaboration — Branches",
+            "explanation": "En Data Engineering moderne (collecteurs Python, projets `dbt`, DAGs Airflow), **{{terme:git-workflow-branches|*GitHub Flow*}}** suffit dans la majorité des équipes : une branche `main` protégée, des branches courtes (`feat/add-stripe-cursor`, `fix/null-postal-code`), des Pull Requests courtes (< ~300 lignes de diff, relues en < 24 h) et une fusion via `Squash and merge`. Maîtrisez **{{terme:merge-vs-rebase-git|`merge`, `rebase`, `force-with-lease` et `revert`}}** pour garder un historique fiable sans écraser le travail des collègues.",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Conventional Commits, `SemVer` et garde-fous `pre-commit`",
+            "level": "Discipline — Qualité amont",
+            "explanation": "Standardisez vos messages avec **{{terme:pre-commit-conventional|Conventional Commits}}** (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `ci:`, `chore:`), versionnez vos releases en **`SemVer`** (`git tag -a v1.0.0 -m 'Release initiale'`), et installez `pre-commit` pour attraper localement : formatage `ruff`, JSON/YAML invalides, fichiers > 5 Mo (évite d'uploader par accident un export CSV de 200 Mo !) et clés secrètes accidentelles.",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Pipeline CI complet sous GitHub Actions",
+            "level": "Automatisation — CI/CD",
+            "explanation": "Déposez ce workflow **{{terme:ci-cd-github-actions|GitHub Actions}}** dans `.github/workflows/ci.yml` pour vérifier automatiquement lint, typage, tests unitaires et construction Docker à chaque Pull Request vers `main` :",
+            "code_block": {
+              "language": "yaml",
+              "caption": ".github/workflows/ci.yml — Lint, Typage, Tests & Build Docker",
+              "code": "name: CI Collector\non:\n  push:\n    branches: [main]\n  pull_request:\n    branches: [main]\n\njobs:\n  quality-and-test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-python@v5\n        with:\n          python-version: \"3.12\"\n          cache: \"pip\"\n      - run: pip install -r requirements.txt\n      - run: ruff check .\n      - run: ruff format --check .\n      - run: mypy src\n      - run: pytest --cov=src --cov-fail-under=75\n\n  docker-build:\n    runs-on: ubuntu-latest\n    needs: quality-and-test\n    steps:\n      - uses: actions/checkout@v4\n      - run: docker build -t novashop-collector:ci ."
+            },
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:*GitHub Flow*}} : `main` protégée et déployable, branches courtes (`feat/`, `fix/`), PR courtes relues + CI verte.",
+          "{{secret:`git revert`}} annule proprement un commit sur `main` ; ne pas {{secret:rebaser une branche partagée}} ; préférer `--force-with-lease` sur sa propre PR.",
+          "{{secret:Conventional Commits}} (`feat:`, `fix:`, `test:`…) + {{secret:`SemVer`}} (`MAJEUR.MINEUR.PATCH`) + hooks {{secret:`pre-commit`}}.",
+          "Les workflows {{secret:GitHub Actions}} vivent dans `.github/workflows/*.yml` et doivent rejouer les contrôles côté serveur (`needs:` pour ordonner les jobs, `cache: 'pip'` pour la vitesse).",
+          "{{secret:Continuous Delivery}} (validation humaine avant prod) ≠ {{secret:Continuous Deployment}} (mise en prod auto si CI verte)."
+        ],
+        "rules_to_remember": [
+          "Ajouter un hook `check-added-large-files` et un scan de secrets (`gitleaks`) pour éviter les gros CSV et tokens dans Git.",
+          "Privilégier `Squash and merge` sur des branches contenant de nombreux commits intermédiaires `wip`."
+        ],
+        "method_steps": [
+          "1. Activer la protection de `main` (PR obligatoire + check CI vert).",
+          "2. Configurer `.pre-commit-config.yaml` (ruff, yaml, large files, secrets).",
+          "3. Ajouter `.github/workflows/ci.yml` (`quality-and-test` → `docker-build`)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Préfixe commit",
+            "Effet `SemVer` typique",
+            "Exemple"
+          ],
+          "rows": [
+            [
+              "`fix:`",
+              "{{secret:`PATCH` (`1.0.1`)}}",
+              "`fix(api): handle HTTP 429 retry`"
+            ],
+            [
+              "`feat:`",
+              "{{secret:`MINEUR` (`1.1.0`)}}",
+              "`feat(load): add Parquet export`"
+            ],
+            [
+              "`feat!:` / `BREAKING CHANGE`",
+              "{{secret:`MAJEUR` (`2.0.0`)}}",
+              "`feat!: rename order_id to cmd_id`"
+            ],
+            [
+              "`chore:` / `docs:` / `test:`",
+              "{{secret:Aucun}}",
+              "`test(transform): add null price cases`"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`git revert` (ajoute un commit inverse sûr) ≠ `git reset --hard` (réécrit/supprime en local).",
+          "`git fetch` (télécharge sans modifier votre branche) ≠ `git pull` (`fetch` + `merge`/`rebase`)."
+        ],
+        "professional_expectations": "Collaborer sur un dépôt Git protégé avec des PR propres, atomiques et validées automatiquement par une CI GitHub Actions."
+      },
+      "memo": {
+        "title": "Mémento Git & GitHub Actions",
+        "usage_note": "Commandes modernes (`git switch` / `git restore`).",
+        "formulas_or_rules": [
+          "Nouvelle branche : git switch -c feat/ma-feature",
+          "Rebase sûr (branche perso) : git fetch origin && git rebase origin/main && git push --force-with-lease",
+          "Annuler sur main : git revert <sha>"
+        ],
+        "procedures_checklists": [
+          "Relecture d'une PR (< 15 min) : [1] CI verte ? → [2] Scope limité à 1 sujet ? → [3] Cas limites & tests présents ? → [4] Zéro secret / gros fichier / chemin absolu ? → [5] Rétrocompatibilité du schéma préservée ?"
+        ],
+        "thresholds_deadlines": [
+          "Taille de PR confortable pour une relecture attentive : ~100 à 300 lignes modifiées."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin Git",
+            "Commande"
+          ],
+          "rows": [
+            [
+              "Défaire un commit poussé sur `main`",
+              "`git revert <sha>`"
+            ],
+            [
+              "Mettre de côté ses modifs non finies",
+              "`git stash push -m 'wip'` / `git stash pop`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de4-c04-guided",
+          "title": "Exercice guidé — Choisir la bonne version `SemVer` pour 3 évolutions",
+          "enonce": "En partant à chaque fois de **`v1.3.2`**, donnez la nouvelle version : (1) Correction d'une faute de parsing sur `'€'` ; (2) Ajout d'une colonne optionnelle `currency` en fin de table ; (3) Suppression de la colonne `old_price`.",
+          "hints": [
+            "Indice 1 : Une suppression de colonne casse les consommateurs → version majeure."
+          ],
+          "expected_method": "Patch / Mineur / Majeur selon rétrocompatibilité.",
+          "detailed_correction": "(1) **`v1.3.3`** (`fix:`). (2) **`v1.4.0`** (`feat:`, rétrocompatible). (3) **`v2.0.0`** (`feat!:`, *breaking change*)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de4-c04-auto",
+          "title": "Exercice autonome — Diagnostiquer un job CI qui tourne même si `pytest` échoue",
+          "enonce": "Dans un workflow YAML, `docker-build` n'a pas de ligne `needs: quality-and-test`. Que se passe-t-il quand `pytest` échoue sur une PR ?",
+          "detailed_correction": "Par défaut dans GitHub Actions, tous les `jobs` s'exécutent **en parallèle** : `docker-build` tourne et consomme inutilement des minutes CI alors que `pytest` a déjà échoué. Ajouter **`needs: quality-and-test`** crée la dépendance séquentielle."
+        },
+        "off_app_tp": {
+          "slug": "tp-de4-c04-github-actions",
+          "title": "TP Hors-Appli — Activer `.github/workflows/ci.yml` sur votre dépôt collecteur",
+          "tools_required": [
+            "Git + GitHub (compte gratuit)"
+          ],
+          "dataset_filename": "ci.yml",
+          "business_brief": "Créez une branche `ci/setup-github-actions`, ajoutez `.github/workflows/ci.yml` (`ruff` + `mypy` + `pytest`), ouvrez une PR vers `main`, vérifiez le check vert (puis testez volontairement un `assert False` pour vérifier que la CI bloque bien en rouge !).",
+          "deliverables": [
+            "1. Une PR fusionnée via `Squash and merge` avec l'historique des checks CI."
+          ],
+          "audit_checklist": [
+            "Le cache `pip` est activé et la branche `ci/setup-github-actions` est supprimée après fusion."
+          ],
+          "solution_code": "git switch -c ci/setup-github-actions\ngit add .github/workflows/ci.yml\ngit commit -m \"ci: add ruff, mypy and pytest workflow\"\ngit push -u origin ci/setup-github-actions",
+          "storytelling_restitution": "Un badge CI vert dans le `README.md` de vos projets GitHub est un signal immédiat de maturité ingénierie."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-genie-logiciel-c05",
+      "code": "Chapitre 5",
+      "title": "Conteneurisation Docker : `Dockerfile` multi-stage, cache des couches, volumes, Compose & TP synthèse",
+      "order": 5,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Docker (Dockerfile best practices, Multi-stage builds, Volumes, Docker Compose specification).",
+      "introduction": {
+        "position_dans_module": "Module Génie logiciel Data / Chapitre 5 — Éliminer définitivement les écarts entre votre poste Windows, celui d'un collègue Mac et le serveur Linux : empaqueter votre collecteur Python et sa base PostgreSQL dans des conteneurs **Docker** légers, sécurisés et reproductibles — puis réaliser le TP synthèse du module.",
+        "objectives": [
+          "Distinguer **image** (modèle immuable en couches), **conteneur** (instance éphémère en cours d'exécution) et **registre** (Docker Hub, GHCR).",
+          "Écrire un **`Dockerfile` optimisé** : image `slim`, ordre des couches pour le cache (`requirements.txt` *avant* `COPY src/`), build **multi-stage**, `.dockerignore` et utilisateur **non-root**.",
+          "Gérer la persistance des données avec les **volumes nommés** (PostgreSQL) vs ***bind mounts*** (dev local).",
+          "Orchestrer une stack multi-conteneurs (`collector` + `postgres`) via **`compose.yaml`** avec `healthcheck`, `depends_on: condition: service_healthy` et réseau isolé."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 : Package `src/`, `.env`, Linux (`chmod`) et CI."
+        ],
+        "utilite_pratique_et_metier": "Docker est le socle commun de toute la suite du parcours Data Engineer : vous l'utiliserez pour lancer PostgreSQL, `dbt`, Apache Airflow, Spark ou Kafka en une seule commande `docker compose up`.",
+        "plan": [
+          "1. Images, conteneurs, cache des couches et `.dockerignore`",
+          "2. `Dockerfile` de production : `slim`, *multi-stage* et utilisateur non-root",
+          "3. Persistance (volumes), `compose.yaml` (`healthcheck`) & TP synthèse collecteur"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "image-vs-conteneur-layers",
+          "term": "Image vs Conteneur & cache des couches (*layers*)",
+          "en": "Docker Image, Container & Layer Caching",
+          "simple_definition": "Une **image** est la *recette figée* (comme une classe) ; un **conteneur** est le *plat en cours de cuisson* (une instance isolée et éphémère). Chaque instruction du `Dockerfile` (`FROM`, `COPY`, `RUN`) crée une **couche mise en cache**.",
+          "technical_definition": "Lorsque vous reconstruisez une image, Docker réutilise le cache tant qu'une couche n'a pas changé ; dès qu'une couche change, **toutes les couches suivantes sont invalidées**. D'où l'ordre vital en Python : copier **`requirements.txt` d'abord**, exécuter `pip install`, puis copier **`src/` en dernier** (ainsi modifier 1 ligne de Python ne réinstalle pas Pandas !). Ajouter un **`.dockerignore`** (`.venv`, `.git`, `.env`, `data/raw`, `__pycache__`) accélère le build et empêche d'embarquer des secrets dans l'image.",
+          "example": "Passer de `python:3.12` (~`1 020 Mo`) à `python:3.12-slim` (~`180 Mo`) réduit la taille de base d'environ **`82 %`** *(ordres de grandeur typiques variables selon architecture/version)*.",
+          "confusion_a_eviter": "Ne jamais utiliser le tag mouvant `:latest` en production (ex. `python:3.12.7-slim` ou `postgres:16-alpine`), sinon un build le mois prochain peut tirer une version majeure cassante."
+        },
+        {
+          "slug": "dockerfile-multistage-nonroot",
+          "term": "`Dockerfile` *multi-stage* & utilisateur non-root",
+          "en": "Multi-Stage Build & Non-Root Container Security",
+          "simple_definition": "Le build **multi-stage** compile les dépendances lourdes dans une 1re image (`builder` avec `gcc`), puis ne copie que le strict nécessaire (le `.venv` compilé + `src/`) dans une 2e image finale minimaliste exécutée **sans droits `root`**.",
+          "technical_definition": "Par défaut, un processus dans un conteneur tourne en `root` (UID `0`) : en cas de faille applicative suivie d'une évasion de conteneur, l'impact est maximal. Créer un utilisateur dédié (`useradd --create-home appuser` puis `USER appuser`) réduit drastiquement la surface d'attaque. Le *multi-stage* élimine aussi les compilateurs (`build-essential`, `curl`) inutiles à l'exécution.",
+          "example": "Stage 1 : `FROM python:3.12-slim AS builder` installe les wheels dans `/opt/venv`. Stage 2 : `FROM python:3.12-slim` fait `COPY --from=builder /opt/venv /opt/venv` + `USER appuser`.",
+          "confusion_a_eviter": "Ne jamais mettre `COPY .env .` dans un `Dockerfile` : les secrets seraient gravés définitivement dans une couche de l'image publiée sur le registre (les passer via `docker run --env-file .env`)."
+        },
+        {
+          "slug": "volumes-bind-mounts-docker",
+          "term": "Volumes nommés vs *Bind mounts*",
+          "en": "Docker Named Volumes vs Bind Mounts",
+          "simple_definition": "Le système de fichiers interne d'un conteneur est **éphémère** (détruit avec le conteneur). Pour **garder vos données PostgreSQL**, utilisez un **volume nommé** géré par Docker ; pour éditer du code en direct en dev, utilisez un ***bind mount***.",
+          "technical_definition": "**Volume nommé** (`pg_data:/var/lib/postgresql/data`) : stocké et géré par Docker, portable entre OS, rapide sous Windows/WSL2, survit à `docker compose down` (supprimé uniquement avec **`docker compose down -v`** — attention !). ***Bind mount*** (`./src:/app/src:ro`) : monte un dossier local de votre PC dans le conteneur (pratique en développement ; ajouter `:ro` pour *read-only* si le conteneur ne doit pas écrire).",
+          "example": "Lancer `docker compose down` redémarre proprement les services en gardant toutes les tables PostgreSQL ; `docker compose down -v` **efface** aussi le volume `pg_data` (remise à zéro volontaire en test).",
+          "confusion_a_eviter": "Oublier de monter `/var/lib/postgresql/data` sur un conteneur PostgreSQL : au premier redémarrage/recréation, 100 % des tables chargées disparaissent."
+        },
+        {
+          "slug": "docker-compose-reseaux",
+          "term": "Docker Compose, DNS interne & `healthcheck`",
+          "en": "Docker Compose, Internal DNS & Healthchecks",
+          "simple_definition": "`compose.yaml` décrit et démarre toute votre stack en une commande (`docker compose up`). Sur le réseau interne créé automatiquement, les services se joignent **par leur nom** (`postgres`, jamais `localhost` !).",
+          "technical_definition": "À l'intérieur du conteneur `collector`, `localhost` désigne le conteneur `collector` **lui-même**, pas le conteneur `postgres` ! L'hôte SQL à utiliser est le nom du service (`DATABASE_URL=postgresql://user:pass@postgres:5432/novashop`). De plus, `depends_on: [postgres]` attend seulement que le conteneur soit *démarré*, pas que PostgreSQL soit *prêt à accepter des connexions* : coupler avec un **`healthcheck`** (`pg_isready`) et **`condition: service_healthy`**.",
+          "example": "`docker compose up --build --abort-on-container-exit` construit l'image, attend que `postgres` soit `healthy`, exécute le collecteur jusqu'au bout puis rend la main.",
+          "confusion_a_eviter": "Hardcoder `localhost:5432` dans la variable `DATABASE_URL` du conteneur `collector` → erreur classique `Connection refused`."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-genie-logiciel-c05",
+        "title": "Quiz technique — Docker, Sécurité & Compose",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de4-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ordre optimal des couches Dockerfile pour le cache",
+            "prompt": "Dans un `Dockerfile` Python, pourquoi écrit-on **`COPY requirements.txt .` puis `RUN pip install -r requirements.txt` AVANT `COPY src/ ./src/`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour **profiter du cache Docker** : modifier un fichier dans `src/` ne force pas à retélécharger et réinstaller toutes les dépendances Python"
+              },
+              {
+                "key": "B",
+                "label": "Parce que Docker interdit deux instructions `COPY` dans l'autre sens"
+              },
+              {
+                "key": "C",
+                "label": "Pour rendre l'image exécutable sur Windows XP"
+              },
+              {
+                "key": "D",
+                "label": "Pour chiffrer `requirements.txt`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "On place toujours les éléments qui changent **le moins souvent** (image de base, dépendances) en haut, et ceux qui changent **le plus souvent** (code source) en bas.",
+            "distractor_explanations": {
+              "B": "L'autre ordre compile, mais invalide le cache `pip` à chaque ligne de code modifiée.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de4-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Nom d'hôte dans un réseau Docker Compose",
+            "prompt": "Dans `compose.yaml`, vous avez deux services : `collector` et `db` (PostgreSQL sur le port 5432). Depuis le code Python tournant **dans le conteneur `collector`**, quel hôte indiquer dans `DATABASE_URL` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`db:5432`** (nom du service résolu par le DNS interne Docker Compose)"
+              },
+              {
+                "key": "B",
+                "label": "`localhost:5432`"
+              },
+              {
+                "key": "C",
+                "label": "`127.0.0.1:5432`"
+              },
+              {
+                "key": "D",
+                "label": "`C:\\postgres`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Dans `collector`, `localhost` et `127.0.0.1` pointent vers `collector` lui-même (où aucun PostgreSQL n'écoute).",
+            "distractor_explanations": {
+              "B": "Produit `Connection refused` depuis l'intérieur du conteneur (valable uniquement depuis votre PC hôte si le port est publié).",
+              "C": "Identique à `localhost`.",
+              "D": "Chemin Windows invalide."
+            }
+          },
+          {
+            "slug": "q-de4-c05-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "depends_on avec condition: service_healthy",
+            "prompt": "Votre `collector` a `depends_on: [db]` simple mais plante quand même au premier lancement avec `the database system is starting up`. Comment corriger proprement ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Déclarer un **`healthcheck`** (`pg_isready`) sur `db` et écrire `depends_on: db: condition: service_healthy` sur `collector`"
+              },
+              {
+                "key": "B",
+                "label": "Passer le conteneur en `root`"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer le volume `pg_data`"
+              },
+              {
+                "key": "D",
+                "label": "Remplacer `postgres` par `:latest`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sans `condition: service_healthy`, Compose lance `collector` dès que le processus `db` démarre, quelques secondes avant qu'il n'accepte les requêtes SQL.",
+            "distractor_explanations": {
+              "B": "Aucun rapport et dégrade la sécurité.",
+              "C": "Détruit la persistance.",
+              "D": "Aggrave l'instabilité de version."
+            }
+          },
+          {
+            "slug": "q-de4-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Réduction de taille d'image Docker",
+            "prompt": "Passer d'une image complète (`1 020 Mo`) à une image multi-stage basée sur `python:3.12-slim` (`180 Mo`) réduit la taille de combien de **pourcents** (`(1 020 − 180) / 1 020 × 100`, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(1020 - 180) / 1020 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 82.4,
+            "explanation_correct": "`840 / 1 020 × 100 ≈ 82,4 %` d'espace, de bande passante et de surface d'attaque en moins."
+          },
+          {
+            "slug": "q-de4-c05-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Effet de docker compose down -v",
+            "prompt": "Quelle différence critique existe entre `docker compose down` et **`docker compose down -v`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'option **`-v` supprime aussi les volumes nommés** (donc **efface les données** de la base PostgreSQL !)"
+              },
+              {
+                "key": "B",
+                "label": "`-v` active simplement le mode verbeux"
+              },
+              {
+                "key": "C",
+                "label": "`-v` affiche la version de Docker"
+              },
+              {
+                "key": "D",
+                "label": "Aucune différence"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Très pratique pour repartir d'une base vierge en test local, mais à manipuler avec prudence si des données importantes résident dans le volume.",
+            "distractor_explanations": {
+              "B": "Ici `-v` signifie `--volumes`, pas `--verbose` !",
+              "C": "La version s'obtient via `docker compose version`.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de4-c05-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Ne pas copier .env dans l'image Docker",
+            "prompt": "Pourquoi ne faut-il **pas** écrire `COPY .env /app/.env` dans un `Dockerfile` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les secrets seraient **figés en clair dans une couche de l'image** (et exposés à quiconque peut faire `docker pull` / `docker history`) ; il faut les injecter au lancement (`env_file:` / `-e`)"
+              },
+              {
+                "key": "B",
+                "label": "Docker ne sait pas lire les fichiers commençant par un point"
+              },
+              {
+                "key": "C",
+                "label": "Cela ralenti Python de 50 %"
+              },
+              {
+                "key": "D",
+                "label": "`.env` est automatiquement converti en image PNG"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'image reste générique et sans secret (identique en dev, staging et prod) ; la configuration est fournie uniquement au *runtime*.",
+            "distractor_explanations": {
+              "B": "Docker les copie parfaitement si `.env` n'est pas dans `.dockerignore` !",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de4-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Utilisateur non-root dans un conteneur",
+            "prompt": "Vrai ou Faux : Ajouter un utilisateur dédié sans privilège (`USER appuser`) dans un `Dockerfile` limite l'impact potentiel d'une faille de sécurité applicative (principe du moindre privilège).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est une recommandation standard Docker / CIS Benchmark / OWASP.",
+            "distractor_explanations": {
+              "faux": "Par défaut un conteneur s'exécute en `root`, ce qui est inutile pour un script Python."
+            }
+          },
+          {
+            "slug": "q-de4-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Dimensionnement mémoire de 4 workers conteneurisés",
+            "prompt": "Vous déployez **`4` conteneurs workers** identiques plafonnés chacun à **`512 Mo`** de RAM (`mem_limit: 512m`). Quelle enveloppe RAM totale maximale (en Mo) réservez-vous ?",
+            "formula_config": {
+              "formula": "4 * 512",
+              "variables": {},
+              "unit": "Mo",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 2048,
+            "explanation_correct": "`4 × 512 = 2 048 Mo` (`2 Gio`). Si un worker dépasse `512 Mo`, Linux l'arrête avec le statut `OOMKilled` (code sortie `137`)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Images, conteneurs, cache des couches & `.dockerignore`",
+            "level": "Fondamentaux — Conteneurisation",
+            "explanation": "Avant d'écrire votre premier `Dockerfile`, maîtrisez **{{terme:image-vs-conteneur-layers|image vs conteneur et le cache des couches}}** : épinglez la version (`python:3.12-slim`, pas `:latest`), créez un `.dockerignore` (`.venv`, `.git`, `.env`, `__pycache__`, `data/raw`, `tests`), et copiez toujours **`requirements.txt` avant `src/`**.",
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. `Dockerfile` de production : *multi-stage* et utilisateur non-root",
+            "level": "Sécurité & Poids — Production",
+            "explanation": "Voici un gabarit **{{terme:dockerfile-multistage-nonroot|`Dockerfile` multi-stage non-root}}** prêt à l'emploi pour tout collecteur ou microservice Python :",
+            "code_block": {
+              "language": "dockerfile",
+              "caption": "Dockerfile multi-stage Python 3.12-slim + utilisateur non-root",
+              "code": "# --- Stage 1 : compilation/installation des dépendances ---\nFROM python:3.12-slim AS builder\nWORKDIR /build\nRUN python -m venv /opt/venv\nENV PATH=\"/opt/venv/bin:$PATH\"\nCOPY requirements.txt .\nRUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt\n\n# --- Stage 2 : image finale minimaliste ---\nFROM python:3.12-slim AS runtime\nENV PYTHONDONTWRITEBYTECODE=1 \\\n    PYTHONUNBUFFERED=1 \\\n    PATH=\"/opt/venv/bin:$PATH\"\nRUN useradd --create-home --shell /usr/sbin/nologin appuser\nWORKDIR /app\nCOPY --from=builder /opt/venv /opt/venv\nCOPY --chown=appuser:appuser src/ ./src/\nUSER appuser\nENTRYPOINT [\"python\", \"-m\", \"src.main\"]"
+            },
+            "pitfalls": [
+              "`PYTHONUNBUFFERED=1` garantit que les logs Python apparaissent **instantanément** dans `docker logs` sans rester bloqués dans un tampon mémoire."
+            ],
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Persistance (volumes) & stack `compose.yaml` avec `healthcheck`",
+            "level": "Orchestration locale — Multi-conteneurs",
+            "explanation": "Assemblez le collecteur et PostgreSQL en combinant **{{terme:volumes-bind-mounts-docker|volumes nommés}}** et **{{terme:docker-compose-reseaux|Docker Compose (`healthcheck` + DNS interne `db`)}}** :",
+            "code_block": {
+              "language": "yaml",
+              "caption": "compose.yaml — Collecteur NovaShop + PostgreSQL 16 (avec healthcheck)",
+              "code": "services:\n  db:\n    image: postgres:16-alpine\n    env_file: [.env]\n    volumes:\n      - pg_data:/var/lib/postgresql/data\n    ports:\n      - \"127.0.0.1:5432:5432\"\n    healthcheck:\n      test: [\"CMD-SHELL\", \"pg_isready -U $POSTGRES_USER -d $POSTGRES_DB\"]\n      interval: 5s\n      timeout: 3s\n      retries: 10\n\n  collector:\n    build: .\n    env_file: [.env]\n    environment:\n      DATABASE_URL: \"postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}\"\n    depends_on:\n      db:\n        condition: service_healthy\n    mem_limit: 512m\n\nvolumes:\n  pg_data:"
+            },
+            "linked_chapters": [
+              "mod-de-genie-logiciel-c02",
+              "mod-de-genie-logiciel-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:Image}} = modèle immuable en couches ; {{secret:Conteneur}} = instance éphémère ; copier {{secret:`requirements.txt` avant `src/`}} pour préserver le cache.",
+          "Exclure `.venv`, `.git` et {{secret:`.env`}} via **`.dockerignore`** (ne pas graver de secret dans une image).",
+          "Build {{secret:*multi-stage*}} (`python:3.12-slim`) + {{secret:`USER appuser` (non-root)}} + `PYTHONUNBUFFERED=1`.",
+          "Persister PostgreSQL via un {{secret:volume nommé}} (attention : {{secret:`docker compose down -v`}} supprime les volumes !).",
+          "Dans Compose, joindre la base via son {{secret:nom de service (`db:5432`)}} (pas `localhost`) et attendre `{{secret:condition: service_healthy}}`."
+        ],
+        "rules_to_remember": [
+          "Épingler les versions d'images (`postgres:16-alpine`, `python:3.12-slim`) plutôt que `:latest`.",
+          "Un conteneur tué avec le code de sortie **`137`** a généralement dépassé sa limite RAM (**`OOMKilled`**)."
+        ],
+        "method_steps": [
+          "1. Créer `.dockerignore` et le `Dockerfile` multi-stage non-root.",
+          "2. Écrire `compose.yaml` (volume nommé, `env_file`, `healthcheck`, `mem_limit`).",
+          "3. Lancer `docker compose up --build` et vérifier logs + persistance après redémarrage."
+        ],
+        "summary_table": {
+          "headers": [
+            "Commande Docker",
+            "Action"
+          ],
+          "rows": [
+            [
+              "`docker build -t app:1.0 .`",
+              "{{secret:Construire l'image locale}}"
+            ],
+            [
+              "`docker compose up -d db`",
+              "{{secret:Démarrer PostgreSQL en arrière-plan}}"
+            ],
+            [
+              "`docker compose logs -f collector`",
+              "{{secret:Suivre les logs en direct}}"
+            ],
+            [
+              "`docker compose down` / `down -v`",
+              "{{secret:Arrêter & supprimer (avec `-v` : efface les volumes)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Volume nommé (géré par Docker, persistance BDD) ≠ *bind mount* (dossier local monté en dev).",
+          "`localhost:5432` (depuis votre PC hôte) ≠ `db:5432` (depuis un autre conteneur Compose)."
+        ],
+        "professional_expectations": "Conteneuriser proprement n'importe quel script Data Python (image légère, non-root, sans secret) et fournir un `compose.yaml` démarrable en une commande."
+      },
+      "memo": {
+        "title": "Mémento Docker & Compose (Data Engineer)",
+        "usage_note": "Référence rapide pour dev et CI.",
+        "formulas_or_rules": [
+          "Code sortie 137 = OOMKilled (mémoire saturée -> vérifier chunking ou mem_limit)",
+          "Ouvrir un shell de debug : docker compose exec db psql -U $POSTGRES_USER -d $POSTGRES_DB",
+          "Nettoyer images inutilisées : docker system prune"
+        ],
+        "procedures_checklists": [
+          "Audit sécurité `Dockerfile` : [1] Version taguée (pas `:latest`) ? → [2] `requirements.txt` avant `src/` ? → [3] `.dockerignore` contient `.env` & `.git` ? → [4] `USER` non-root ? → [5] `--no-cache-dir` sur `pip` ?"
+        ],
+        "thresholds_deadlines": [
+          "Publier le port PostgreSQL sur `127.0.0.1:5432:5432` (plutôt que `5432:5432`) évite d'exposer la base sur le réseau Wi-Fi local."
+        ],
+        "decision_table": {
+          "headers": [
+            "Symptôme Compose",
+            "Cause probable"
+          ],
+          "rows": [
+            [
+              "`Connection refused` sur `localhost:5432`",
+              "Utiliser le nom du service (`db:5432`)"
+            ],
+            [
+              "`database system is starting up`",
+              "Ajouter `healthcheck` + `condition: service_healthy`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de4-c05-guided",
+          "title": "Exercice guidé — Auditer 5 défauts dans un `Dockerfile`",
+          "enonce": "Relevez les 5 mauvaises pratiques :\n```dockerfile\nFROM python:latest\nWORKDIR /app\nCOPY . .\nRUN pip install -r requirements.txt\nCMD python src/main.py\n```",
+          "hints": [
+            "Indice 1 : Regardez tag, taille, ordre du cache, secrets (`.env`) et utilisateur (`USER`)."
+          ],
+          "expected_method": "Liste des 5 failles + correction.",
+          "detailed_correction": "1. `python:latest` non épinglé et très lourd (~1 Go) → `python:3.12-slim` (+ multi-stage). 2. `COPY . .` avant `pip install` invalide le cache à chaque modif code. 3. Risque d'embarquer `.env`/`.venv` sans `.dockerignore`. 4. Pas de `--no-cache-dir` (alourdit la couche). 5. Exécution en `root` (manque `USER appuser`) + forme *shell* au lieu de *exec* `[\"python\", \"-m\", \"src.main\"]`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de4-c05-auto",
+          "title": "Exercice autonome — Vérifier la persistance d'un volume PostgreSQL",
+          "enonce": "Quelle séquence de 3 commandes `docker compose` prouve que les tables écrites dans `db` survivent bien à la destruction du conteneur ?",
+          "detailed_correction": "1. `docker compose up --build` (charge les données).\n2. `docker compose down && docker compose up -d db` (**sans `-v`** !).\n3. `docker compose exec db psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\" -c \"SELECT COUNT(*) FROM raw_orders;\"` (doit retrouver le même total)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de4-c05-synthese-conteneurisation-collecteur",
+          "title": "TP Hors-Appli (Synthèse Module DE4) — Conteneuriser et tester le collecteur NovaShop de bout en bout",
+          "tools_required": [
+            "Docker Desktop (ou Engine + WSL2) + Python 3.12 + Git / GitHub Actions"
+          ],
+          "dataset_filename": "tp_de4_novashop_collector_docker.md",
+          "business_brief": "Assemblez les 5 chapitres dans un dépôt Git complet `novashop-collector` : (1) package `src/` (`config`, `models` Pydantic, `extract` générateur + `timeout` + *backoff*, `transform` pur, `load` par *chunks* dans PostgreSQL, `logging`), (2) `pyproject.toml` + `.env.example` + 10 tests `pytest` mockés, (3) wrapper `scripts/run_collect.sh` (`set -euo pipefail`, `chmod 750`), (4) workflow `.github/workflows/ci.yml` (`ruff`, `mypy`, `pytest`, `docker build`), (5) `Dockerfile` multi-stage non-root + `.dockerignore` + `compose.yaml` avec `postgres:16-alpine` (`healthcheck`, volume nommé `pg_data`, `mem_limit: 512m`).",
+          "deliverables": [
+            "1. Un dépôt Git prêt à cloner : `cp .env.example .env && docker compose up --build` suffit à charger `raw_orders` dans PostgreSQL.",
+            "2. Capture des checks CI verts et de `docker images` montrant la taille de l'image finale."
+          ],
+          "audit_checklist": [
+            "`docker compose run --rm collector id` affiche bien `uid=1000(appuser)` (pas `root`).",
+            "Relancer `docker compose up` une seconde fois ne plante pas et les données survivent à `docker compose down`.",
+            "Zéro secret dans l'image ni dans Git."
+          ],
+          "solution_code": "cp .env.example .env\ndocker compose up --build --abort-on-container-exit\ndocker compose up -d db\ndocker compose exec db psql -U novashop -d novashop -c \"SELECT COUNT(*) FROM raw_orders;\"",
+          "storytelling_restitution": "Ce TP valide le socle génie logiciel indispensable à tout Data Engineer : code propre, testé, automatisé en CI et portable dans un conteneur sécurisé."
+        }
+      }
+    }
+  ]
+}

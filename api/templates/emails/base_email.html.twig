@@ -1,0 +1,48 @@
+{#
+  Layout des e-mails Digital School : étend le layout générique de core-php (@CorePhp/layout.html.twig)
+  et lui ajoute le bandeau de marque. Les e-mails enfants remplissent les blocs `preheader` et `body`.
+
+  Charte : Bleu Nuit #0F172A (bandeau, titres), Indigo #1E3A8A (boutons, liens), Émeraude #10B981 (accent).
+  Les composants core-php (@CorePhp/components/_*.html.twig) restent la source du rendu (tables + styles en ligne).
+#}
+{% extends '@CorePhp/layout.html.twig' %}
+
+{% set brand = { night: '#0F172A', indigo: '#1E3A8A', emerald: '#10B981', on_dark: '#FFFFFF', muted_dark: '#94A3B8' } %}
+
+{% block logo %}
+  <tr>
+    <td style="padding: 0 0 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; background-color: {{ brand.night }}; border-radius: 12px;">
+        <tr>
+          <td style="padding: 20px 24px; font-family: {{ email_theme.font_sans }};">
+            <span style="display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 2px; background-color: {{ brand.emerald }};"></span>
+            <span style="font-size: 18px; font-weight: 700; letter-spacing: 0.2px; color: {{ brand.on_dark }};">{{ app_name|default('Digital School') }}</span>
+            <span style="display: block; margin-top: 4px; font-family: {{ email_theme.font_mono }}; font-size: 12px; color: {{ brand.muted_dark }};">Business Analyst · Data Analyst · Data Engineer · Chef de projet IT &amp; Data</span>
+          </td>
+        </tr>
+        {# Filet d'accent indigo → émeraude sous le bandeau #}
+        <tr>
+          <td style="padding: 0; font-size: 0; line-height: 0;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%;">
+              <tr>
+                <td width="70%" style="height: 4px; background-color: {{ brand.indigo }}; border-bottom-left-radius: 12px;"></td>
+                <td width="30%" style="height: 4px; background-color: {{ brand.emerald }}; border-bottom-right-radius: 12px;"></td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+  {% if logo_url|default(null) %}{{ parent() }}{% endif %}
+{% endblock %}
+
+{% block content %}
+  {% block body %}{% endblock %}
+  {% include '@CorePhp/components/_divider.html.twig' with { spacing: '16px' } only %}
+  {% include '@CorePhp/components/_text.html.twig' with {
+    level: 'small',
+    tone: 'muted',
+    content: 'Vous recevez cet e-mail car une action a été effectuée sur votre compte ' ~ (app_name|default('Digital School')|e) ~ '. Si vous n\'en êtes pas à l\'origine, vous pouvez l\'ignorer.'
+  } only %}
+{% endblock %}

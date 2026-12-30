@@ -1,0 +1,294 @@
+{
+  "schema_version": "1.0",
+  "module_slug": "mod-gestion-projet-agile",
+  "code": "CP-01",
+  "title": "Piloter un projet data en agile",
+  "description": "Cadrer un projet data, organiser les sprints Scrum, suivre la vélocité et arbitrer le périmètre.",
+  "domain": "Gestion de projet",
+  "level": "Intermédiaire",
+  "order": 6,
+  "estimated_hours": 12,
+  "tags": [
+    "Agile",
+    "Gestion de projet"
+  ],
+  "tools": [
+    "Excel"
+  ],
+  "updated_at": "2026-12-11",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true
+  },
+  "business_case": {
+    "company": "ShopNova",
+    "sector": "E-commerce mode & maison",
+    "context": "ShopNova, e-commerçant de 120 salariés, centralise ses ventes, son catalogue et son support client dans un entrepôt de données MySQL."
+  },
+  "chapters": [
+    {
+      "slug": "mod-gestion-projet-agile-ch01-scrum-velocite",
+      "code": "CP-01.1",
+      "title": "Scrum, vélocité et prévision",
+      "order": 1,
+      "duration_minutes": 70,
+      "updated_at": "2026-12-11",
+      "introduction": {
+        "objectives": [
+          "Connaître rôles, événements et artefacts Scrum",
+          "Calculer et utiliser une vélocité",
+          "Lire un burndown"
+        ],
+        "prerequisites": [],
+        "utilite_metier": "Donner au sponsor une date crédible et des arbitrages de périmètre argumentés.",
+        "plan": [
+          "Le cadre Scrum",
+          "Vélocité et prévision"
+        ],
+        "duree_indicative": "70 min"
+      },
+      "glossary": [
+        {
+          "slug": "velocite",
+          "term": "Vélocité",
+          "en": "Velocity",
+          "simple_definition": "Quantité de travail qu'une équipe livre en moyenne par sprint.",
+          "technical_definition": "Moyenne glissante des story points « Done » par sprint ; indicateur de capacité propre à une équipe, utilisé pour la prévision de release.",
+          "tags": [
+            "Agile",
+            "Gestion de projet"
+          ]
+        },
+        {
+          "slug": "product-owner",
+          "term": "Product Owner",
+          "en": "Product Owner",
+          "simple_definition": "Personne qui décide de l'ordre du backlog pour maximiser la valeur.",
+          "technical_definition": "Responsabilité Scrum unique et redevable de la valeur du produit : ordonnancement du Product Backlog, objectif produit, acceptation des éléments.",
+          "tags": [
+            "Agile"
+          ]
+        }
+      ],
+      "course": {
+        "sections": [
+          {
+            "id": "scrum",
+            "title": "Le cadre Scrum",
+            "explanation": "Scrum repose sur trois responsabilités (Product Owner, Scrum Master, Developers), cinq événements (Sprint, Planning, Daily, Review, Rétrospective) et trois artefacts (Product Backlog, Sprint Backlog, Incrément). Le {{terme:product-owner|Product Owner}} maximise la valeur en ordonnant le backlog.",
+            "visual_table": {
+              "title": "Événements Scrum",
+              "headers": [
+                "Événement",
+                "Objectif",
+                "Durée max (sprint de 2 semaines)"
+              ],
+              "rows": [
+                [
+                  "Sprint Planning",
+                  "Définir l'objectif et le contenu du sprint",
+                  "4 h"
+                ],
+                [
+                  "Daily Scrum",
+                  "Inspecter l'avancement vers l'objectif",
+                  "15 min"
+                ],
+                [
+                  "Sprint Review",
+                  "Inspecter l'incrément avec les parties prenantes",
+                  "2 h"
+                ],
+                [
+                  "Rétrospective",
+                  "Améliorer la façon de travailler",
+                  "1 h 30"
+                ]
+              ]
+            }
+          },
+          {
+            "id": "velocite",
+            "title": "Vélocité et prévision",
+            "explanation": "La {{terme:velocite|vélocité}} est la moyenne des points livrés par sprint sur les derniers sprints. Elle sert à **prévoir**, jamais à comparer les équipes. Prévision = points restants / vélocité moyenne, arrondie au sprint supérieur. Auto-test : 130 points restants, vélocité 30 → combien de sprints ? {{secret:130 / 30 = 4,33 → 5 sprints.}}"
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "3 responsabilités, 5 événements, 3 artefacts",
+          "Vélocité = moyenne des points livrés",
+          "Prévision arrondie au sprint supérieur"
+        ]
+      },
+      "memo": {
+        "title": "Mémo Scrum",
+        "formulas_or_rules": [
+          "Sprints restants = ⌈ points restants / vélocité ⌉",
+          "Taux d'engagement = points livrés / points engagés"
+        ]
+      },
+      "practice": {
+        "off_app_tp": {
+          "slug": "tp-excel-burndown",
+          "title": "Prévision de release et burndown sous Excel",
+          "tools_required": [
+            "Excel"
+          ],
+          "dataset_filename": "shopnova_backlog.csv",
+          "estimated_minutes": 60,
+          "business_brief": "Le sponsor du projet « Data Platform » demande si la release prévue fin mars est tenable. À partir de l'export du backlog et de l'historique des sprints, calculez la vélocité, projetez la date de fin et proposez un arbitrage de périmètre.",
+          "deliverables": [
+            "Un classeur Excel avec la vélocité moyenne et la prévision",
+            "Un graphique burndown",
+            "Une proposition d'arbitrage (stories « Must » vs « Could »)"
+          ],
+          "audit_checklist": [
+            "La vélocité est calculée sur les 3 derniers sprints",
+            "La prévision est arrondie au sprint supérieur",
+            "Le burndown affiche la ligne idéale et le réel",
+            "L'arbitrage s'appuie sur la priorité MoSCoW"
+          ],
+          "solution_code": {
+            "language": "vba",
+            "code": "' Formules Excel équivalentes (onglet Prévision)\n' B2 : =MOYENNE(DECALER(Sprints!C2;NBVAL(Sprints!C:C)-4;0;3;1))\n' B3 : =SOMME.SI(Backlog!E:E;\"<>Done\";Backlog!D:D)\n' B4 : =ARRONDI.SUP(B3/B2;0)\n' B5 : =AUJOURDHUI()+B4*14",
+            "caption": "Corrigé : formules de prévision"
+          },
+          "storytelling_restitution": "À vélocité constante, il faut encore 5 sprints : la release glisserait de deux semaines après fin mars. En sortant du périmètre les deux stories « Could » (export PDF et thème sombre), on tient la date. Recommandation au sponsor : livrer fin mars sans ces deux éléments, programmés au sprint suivant."
+        }
+      },
+      "quiz": {
+        "slug": "quiz-mod-gestion-projet-agile-ch01-scrum-velocite",
+        "title": "Quiz d'audit — Scrum, vélocité et prévision",
+        "question_count": 5,
+        "questions": [
+          {
+            "slug": "cp-01-1-q1",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Rôles",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Qui ordonne le Product Backlog ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le Scrum Master"
+              },
+              {
+                "key": "B",
+                "label": "Le Product Owner"
+              },
+              {
+                "key": "C",
+                "label": "Le sponsor"
+              },
+              {
+                "key": "D",
+                "label": "Les Developers"
+              }
+            ],
+            "answer": "B",
+            "explanation_correct": "Le PO est redevable de l'ordonnancement du backlog.",
+            "distractor_explanations": {}
+          },
+          {
+            "slug": "cp-01-1-q2",
+            "type": "vrai_faux",
+            "difficulty": "decouverte",
+            "notion_tested": "Vélocité",
+            "timeout_seconds": 45,
+            "points": 1,
+            "prompt": "La vélocité permet de comparer la performance de deux équipes.",
+            "choices": [
+              "Vrai",
+              "Faux"
+            ],
+            "answer": "faux",
+            "explanation_correct": "Les points sont relatifs à chaque équipe : la vélocité sert à prévoir, pas à comparer."
+          },
+          {
+            "slug": "cp-01-1-q3",
+            "type": "calcul",
+            "difficulty": "examen",
+            "notion_tested": "Vélocité",
+            "timeout_seconds": 120,
+            "points": 1,
+            "prompt": "Sur les trois derniers sprints, l'équipe a livré 28, 32 et 30 points. Quelle est sa vélocité moyenne ?",
+            "formula_config": {
+              "formula": "(s1 + s2 + s3) / 3",
+              "variables": {
+                "s1": 28,
+                "s2": 32,
+                "s3": 30
+              },
+              "unit": "points",
+              "tolerance": 0.01,
+              "decimals": 0
+            },
+            "answer": 30,
+            "explanation_correct": "(28 + 32 + 30) / 3 = 30 points."
+          },
+          {
+            "slug": "cp-01-1-q4",
+            "type": "calcul",
+            "difficulty": "examen",
+            "notion_tested": "Prévision",
+            "timeout_seconds": 120,
+            "points": 1,
+            "prompt": "Il reste 130 points au backlog et la vélocité est de 30. Combien de sprints faut-il prévoir ?",
+            "formula_config": {
+              "formula": "ceil(remaining / velocity)",
+              "variables": {
+                "remaining": 130,
+                "velocity": 30
+              },
+              "unit": "sprints",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 5,
+            "explanation_correct": "130 / 30 = 4,33, arrondi au sprint supérieur : 5."
+          },
+          {
+            "slug": "cp-01-1-q5",
+            "type": "qcm",
+            "difficulty": "entrainement",
+            "notion_tested": "Événements",
+            "timeout_seconds": 60,
+            "points": 1,
+            "prompt": "Quel événement sert à améliorer la façon de travailler de l'équipe ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sprint Review"
+              },
+              {
+                "key": "B",
+                "label": "Daily Scrum"
+              },
+              {
+                "key": "C",
+                "label": "Rétrospective"
+              },
+              {
+                "key": "D",
+                "label": "Sprint Planning"
+              }
+            ],
+            "answer": "C",
+            "explanation_correct": "La rétrospective porte sur le « comment », la review sur le « quoi ».",
+            "distractor_explanations": {}
+          }
+        ]
+      }
+    }
+  ]
+}

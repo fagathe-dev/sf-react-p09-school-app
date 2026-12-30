@@ -1,0 +1,2903 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel & PCG modernisé (Règlement ANC n° 2022-06 applicable dès 2025)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 2 — Contrôle et production de l'information financière), PCG 2025/2026 (ANC n° 2022-06), Code de commerce, CGI",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p02-information-financiere",
+  "ue_code": "P2",
+  "ue_title": "Contrôle et production de l'information financière",
+  "statut": "obligatoire",
+  "pole": "Comptabilité & Information financière",
+  "file_name": "btscg-p02-partie3-regularisations-cloture.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, IS, régime réel normal TVA, capital 100 000 € divisé en 1 000 actions de 100 € entièrement libéré, 28 salariés, CA HT 1 850 000 €, clôture au 31/12)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, IS, capital 50 000 €, détenue à 80 % par SAS Atelier Nova depuis 4 ans)",
+    "entreprise_individuelle": "Maison Lemaire (EI BIC à l'IR, boutique de décoration d'intérieur)"
+  },
+  "partie": {
+    "slug": "btscg-p02-p03",
+    "order": 3,
+    "title": "Partie 3 — Régularisations de fin d'exercice, sorties d'actifs et clôture",
+    "description": "Variation et évaluation des stocks, cessions et mises au rebut d'immobilisations et de VMP (PCG 2025 : 657/757, 667/767), cut-off (CCA, PCA, FNP, FAE, RRR), opérations en devises, subventions d'investissement (747), intérêts courus sur emprunts, liquidation de l'IS et clôture/réouverture des comptes.",
+    "chapters": [
+      {
+        "slug": "btscg-p02-p03-c08",
+        "code": "Chapitre 8",
+        "title": "Variation et évaluation des stocks à l'inventaire",
+        "order": 8,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code de commerce art. L. 123-12, PCG art. 213-30 à 213-34 (évaluation des stocks), art. 943/946/947 (comptes 3, 603, 713)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 8 — Premier chapitre des régularisations de fin d'exercice : ajuster les stocks au bilan et calculer la consommation réelle de matières et la production stockée au compte de résultat.",
+          "objectives": [
+            "Expliquer l'obligation d'inventaire physique annuel et distinguer inventaire intermittent et inventaire permanent.",
+            "Valoriser un stock final fongible selon les méthodes autorisées par le PCG (CUMP fin de période, CUMP après chaque entrée, PEPS/FIFO) et rappeler l'interdiction du DEPS/LIFO.",
+            "Comptabiliser l'annulation du stock initial et la constatation du stock final pour les approvisionnements/marchandises ({{pcg:6031}}, {{pcg:6037}}) et les produits finis ({{pcg:7135}}).",
+            "Interpréter le signe de la variation de stock au compte de résultat (stockage vs déstockage)."
+          ],
+          "prerequisites": [
+            "P1 — Enregistrement des achats et ventes courants (comptes 601, 607, 701, 707).",
+            "P2 Chapitre 4 — Principe d'indépendance des exercices et évaluation à l'inventaire."
+          ],
+          "utilite_pratique_et_examen": "Les écritures de variation de stocks sont quasi systématiques dans les dossiers d'inventaire de l'épreuve E41 du BTS CG : une erreur de sens sur le compte 603 ou 713 fausse immédiatement le résultat de l'exercice.",
+          "plan": [
+            "1. Obligation d'inventaire physique et valorisation des stocks (CUMP et PEPS)",
+            "2. Comptabilisation des variations de stocks d'approvisionnements et marchandises (comptes 603)",
+            "3. Comptabilisation de la production stockée (comptes 713) et lecture au compte de résultat"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "inventaire-intermittent-p02",
+            "term": "Inventaire intermittent",
+            "simple_definition": "Méthode comptable consistant à ne mettre à jour les comptes de stocks (classe 3) qu'une fois par an, à la clôture de l'exercice, après comptage physique.",
+            "dcg_definition": "Organisation comptable usuelle en comptabilité générale dans laquelle les mouvements d'entrées/sorties sont suivis en comptes de charges/produits durant l'exercice, les comptes de classe 3 étant ajustés à l'inventaire par les comptes 603 et 713.",
+            "example": "SAS Atelier Nova réalise son comptage physique le 31/12 pour déterminer la valeur exacte de son stock de bois brut et de meubles finis.",
+            "confusion_a_eviter": "Ne pas confondre avec l'inventaire permanent (suivi en temps réel dans la gestion commerciale ou la comptabilité analytique)."
+          },
+          {
+            "slug": "variation-stock-achats-p02",
+            "term": "Variation de stock d'approvisionnements / marchandises (603)",
+            "simple_definition": "Différence entre le stock initial et le stock final (SI - SF) qui corrige les achats de l'année pour obtenir le coût réel des biens consommés ou vendus.",
+            "dcg_definition": "Solde du compte 603 (6031 matières premières, 6032 autres approvisionnements, 6037 marchandises) égal à SI - SF : débiteur en cas de déstockage (charge), créditeur en cas de stockage (diminution de charge).",
+            "example": "Si SAS Atelier Nova avait 30 000 € de bois au 01/01 et 38 000 € au 31/12, le compte 6031 présente un solde créditeur de 8 000 € (stockage).",
+            "confusion_a_eviter": "Ne pas inverser la formule avec celle de la production stockée (713 = SF - SI)."
+          },
+          {
+            "slug": "production-stockee-p02",
+            "term": "Production stockée (713)",
+            "simple_definition": "Variation du stock de produits fabriqués par l'entreprise (en-cours et produits finis) entre le début et la fin de l'exercice (SF - SI).",
+            "dcg_definition": "Solde du compte 713 (7133 en-cours, 7135 produits finis) égal à SF - SI : créditeur en cas de stockage (produit venant neutraliser les charges de fabrication), débiteur en cas de déstockage.",
+            "example": "SAS Atelier Nova fabrique des tables non encore vendues au 31/12 : le stockage augmente le compte 7135 au crédit (produit).",
+            "confusion_a_eviter": "Le compte 713 figure toujours en PRODUITS d'exploitation au compte de résultat (avec un signe « - » s'il est débiteur), jamais en charges."
+          },
+          {
+            "slug": "cump-peps-stocks-p02",
+            "term": "Méthodes CUMP et PEPS (FIFO)",
+            "simple_definition": "Méthodes légales servant à calculer la valeur unitaire d'un stock de biens interchangeables achetés ou fabriqués à des prix différents.",
+            "dcg_definition": "Conformément au PCG art. 213-34, les biens fongibles sont évalués au Coût Unitaire Moyen Pondéré (CUMP) ou selon la méthode Premier Entré, Premier Sorti (PEPS/FIFO) ; la méthode DEPS (LIFO) est interdite.",
+            "example": "SARL Nova Distribution valorise ses lots de luminaires identiques selon la méthode PEPS.",
+            "confusion_a_eviter": "Ne jamais appliquer la méthode DEPS/LIFO en comptabilité française (PCG) ni en IFRS."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Inventaire physique annuel et valorisation des stocks (CUMP et PEPS)",
+              "level": "Débutant → Examen",
+              "explanation": "En vertu de l'article L. 123-12 du Code de commerce, toute entreprise doit contrôler au moins une fois tous les douze mois, par un inventaire physique, l'existence et la valeur des éléments actifs et passifs de son patrimoine. En comptabilité générale, on travaille en {{terme:inventaire-intermittent-p02}} : tout au long de l'année, les comptes de stocks ({{pcg:31}}, {{pcg:355}}, {{pcg:37}}) restent figés au montant du stock initial (SI) du 1er janvier. Ce n'est qu'au 31 décembre qu'on les met à jour.\n\nPour valoriser le stock final (SF), le PCG distingue :\n- **Les biens identifiables** (un meuble sur mesure, un véhicule) : évalués à leur coût réel individuel ;\n- **Les biens fongibles / interchangeables** (planches de chêne, visserie, articles standard) : évalués selon {{terme:cump-peps-stocks-p02}} :\n  * **CUMP fin de période** = (Valeur du SI + Valeur des entrées de la période) / (Quantité SI + Quantité des entrées) ;\n  * **PEPS (Premier Entré, Premier Sorti / FIFO)** : les sorties sont valorisées au coût des lots les plus anciens ; le stock final est donc composé des {{hl:lots les plus récents}}.\n\nRappel essentiel : le coût d'entrée d'un stock acheté comprend le prix d'achat net commercial + les frais accessoires directement attribuables (transport, droits de douane), mais **jamais** la TVA récupérable ni les frais de stockage ultérieurs ou de commercialisation.",
+              "method_steps": [
+                "Étape 1 : Réaliser le comptage physique des quantités en stock au 31/12 (en incluant les marchandises en transit déjà propriété de l'entreprise, et en excluant les biens vendus non encore livrés).",
+                "Étape 2 : Valoriser les quantités au coût d'achat (matières/marchandises) ou au coût de production (produits finis) en utilisant le CUMP ou le PEPS.",
+                "Étape 3 : Vérifier si une dépréciation (comptes 39) est nécessaire si la valeur actuelle (valeur nette de réalisation) est inférieure au coût comptable."
+              ],
+              "examples": {
+                "simple": "Maison Lemaire dispose d'un SI de 20 vases à 30 € (600 €) et achète 80 vases à 35 € (2 800 €). CUMP = (600 + 2 800) / (20 + 80) = 34 €. S'il reste 25 vases au 31/12, le SF vaut 25 × 34 = 850 €.",
+                "examen": "Dans le même exemple en méthode PEPS, les 25 vases restants proviennent du dernier lot acheté à 35 € : SF = 25 × 35 = 875 € (+25 € par rapport au CUMP en période d'inflation)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Méthode",
+                  "Valorisation du stock final (SF)",
+                  "Effet en période d'inflation"
+                ],
+                "rows": [
+                  [
+                    "CUMP fin de période",
+                    "Quantité SF × Coût moyen pondéré de l'exercice",
+                    "Lisse les hausses de prix"
+                  ],
+                  [
+                    "PEPS (FIFO)",
+                    "Lots les plus récents conservés en stock",
+                    "SF plus élevé → Résultat comptable plus élevé"
+                  ],
+                  [
+                    "DEPS (LIFO)",
+                    "INTERDITE en PCG et IFRS",
+                    "Non applicable en France"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Évaluation du stock de panneaux de chêne chez SAS Atelier Nova",
+                "enonce": "Au 01/01/N, SAS Atelier Nova détient 100 panneaux de chêne évalués à 80 €/u (8 000 €). En mars, elle achète 300 panneaux à 90 €/u (27 000 €) et en octobre 200 panneaux à 95 €/u (19 000 €). Au 31/12/N, l'inventaire physique dénombre 150 panneaux. Calculez le SF selon le CUMP fin de période puis selon le PEPS.",
+                "correction_detaillee": "1) CUMP fin de période = (8 000 + 27 000 + 19 000) / (100 + 300 + 200) = 54 000 / 600 = 90 €/panneau. SF (CUMP) = 150 × 90 = 13 500 €.\n2) PEPS : les 150 panneaux restants appartiennent intégralement au dernier lot d'octobre (200 panneaux à 95 €). SF (PEPS) = 150 × 95 = 14 250 €."
+              },
+              "pitfalls": [
+                "Inclure l'escompte de règlement dans le coût d'achat : en PCG, les escomptes obtenus viennent en déduction du coût d'achat des stocks (ou en 765 selon la pratique courante, mais jamais ajoutés au coût).",
+                "Oublier de respecter la permanence des méthodes : on ne change pas de CUMP à PEPS d'une année sur l'autre pour gonfler le résultat."
+              ],
+              "vigilance_exceptions": [
+                "Les stocks détenus en dépôt-vente par l'entreprise (propriété d'un tiers) ne doivent jamais figurer à l'actif du bilan."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p02-c04",
+                "btscg-p02-p02-c06"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Comptabilisation des variations de stocks achetés (comptes 603)",
+              "level": "Débutant → Examen",
+              "explanation": "Pour respecter le principe d'indépendance des exercices, le compte de résultat ne doit pas enregistrer les seuls achats payés dans l'année, mais le {{hl:coût d'achat des matières consommées ou des marchandises vendues}} :\n**Achats consommés = Achats de l'exercice + SI - SF = Achats + Variation de stock (SI - SF)**.\n\nAu 31/12, l'enregistrement de {{terme:variation-stock-achats-p02}} se fait systématiquement en **deux écritures** :\n1. **Annulation du stock initial (SI)** : Débit {{pcg:6031}} (matières premières) ou {{pcg:6037}} (marchandises) / Crédit {{pcg:31}} ou {{pcg:37}} pour le montant du SI ;\n2. **Constatation du stock final (SF)** : Débit {{pcg:31}} ou {{pcg:37}} / Crédit {{pcg:6031}} ou {{pcg:6037}} pour le montant du SF.\n\n**Lecture du solde du compte 603** :\n- Si **SI > SF (déstockage)** : le compte 603 a un **solde débiteur** (+) qui s'ajoute aux achats (on a consommé plus qu'on n'a acheté) → **diminue le résultat** ;\n- Si **SI < SF (stockage)** : le compte 603 a un **solde créditeur** (-) qui se retranche des achats (une partie des achats n'a pas encore été consommée) → **augmente le résultat**.",
+              "method_steps": [
+                "Étape 1 : Relever le solde du compte 31 ou 37 dans la balance avant inventaire (c'est le SI).",
+                "Étape 2 : Passer l'écriture d'annulation du SI : Débit 603x / Crédit 3x.",
+                "Étape 3 : Passer l'écriture de constatation du SF issu de l'inventaire physique : Débit 3x / Crédit 603x.",
+                "Étape 4 : Vérifier que le solde final du compte 3x est bien égal au SF."
+              ],
+              "examples": {
+                "simple": "Chez Maison Lemaire, SI marchandises = 12 000 €, SF = 15 000 €. Variation 6037 = 12 000 - 15 000 = -3 000 € (solde créditeur, stockage). Si les achats (607) sont de 80 000 €, le coût d'achat des marchandises vendues est de 80 000 - 3 000 = 77 000 €.",
+                "examen": "Chez SAS Atelier Nova, SI matières premières (31) = 18 000 €, SF = 13 500 €. Annulation SI : D 6031 / C 31 pour 18 000 €. Constatation SF : D 31 / C 6031 pour 13 500 €. Solde 6031 = +4 500 € (débiteur, déstockage)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Situation",
+                  "Comparaison SI / SF",
+                  "Solde du compte 603",
+                  "Impact sur le résultat"
+                ],
+                "rows": [
+                  [
+                    "Stockage",
+                    "SF > SI",
+                    "Créditeur (signe - en charges)",
+                    "Augmente le résultat"
+                  ],
+                  [
+                    "Déstockage",
+                    "SF < SI",
+                    "Débiteur (signe + en charges)",
+                    "Diminue le résultat"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Écritures de variation de stocks chez SARL Nova Distribution",
+                "enonce": "Au 31/12/N, la balance avant inventaire de SARL Nova Distribution indique : 37 Stocks de marchandises = 42 000 € ; 607 Achats de marchandises = 310 000 €. L'inventaire physique valorise le stock final à 36 500 €. Passez les écritures et calculez le coût d'achat des marchandises vendues (CAMV).",
+                "correction_detaillee": "1) Annulation SI : Débit 6037 (42 000 €) / Crédit 37 (42 000 €).\n2) Constatation SF : Débit 37 (36 500 €) / Crédit 6037 (36 500 €).\n3) Solde 6037 = 42 000 - 36 500 = +5 500 € (débiteur : déstockage).\n4) CAMV = 310 000 + 5 500 = 315 500 €."
+              },
+              "pitfalls": [
+                "Passer une seule écriture pour la différence au lieu de deux écritures distinctes (annulation SI + constatation SF) : le PCG et la pratique d'examen exigent les deux écritures pour conserver la traçabilité du SI et du SF."
+              ],
+              "vigilance_exceptions": [
+                "Les variations de stocks d'approvisionnements (6031, 6032) et de marchandises (6037) restent toujours classées en CHARGES d'exploitation, même lorsque leur solde est créditeur (affiché entre parenthèses ou précédé d'un signe moins)."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c12"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Production stockée (comptes 713) et synthèse au compte de résultat",
+              "level": "Débutant → Examen",
+              "explanation": "Dans une entreprise industrielle comme SAS Atelier Nova, les meubles fabriqués au cours de l'année ne sont pas tous vendus au 31 décembre. Les charges de fabrication (bois, salaires de l'atelier, amortissements des machines) ont déjà été enregistrées en classe 6. Pour ne pas fausser le résultat, la {{terme:production-stockee-p02}} enregistre au compte {{pcg:7135}} (variation des stocks de produits finis) la différence **SF - SI** :\n1. **Annulation du SI produits finis** : Débit {{pcg:7135}} / Crédit {{pcg:355}} pour le montant du SI ;\n2. **Constatation du SF produits finis** : Débit {{pcg:355}} / Crédit {{pcg:7135}} pour le montant du SF.\n\n**Attention au sens de lecture (inverse du 603 !)** :\n- Si **SF > SI (stockage)** : le compte 7135 a un **solde créditeur** (+ en produits) → **augmente le résultat** ;\n- Si **SF < SI (déstockage)** : le compte 7135 a un **solde débiteur** (- en produits) → **diminue le résultat**.\nDans les deux cas (603 comme 713), le résultat économique est parfaitement logique : {{hl:stocker améliore le résultat comptable, déstocker le diminue}}.",
+              "method_steps": [
+                "Étape 1 : Identifier la nature du stock : acheté (classe 31/32/37 → 603) ou fabriqué (classe 33/34/35 → 713).",
+                "Étape 2 : Passer les deux écritures identiques en mécanique : annuler le SI (crédit classe 3), constater le SF (débit classe 3).",
+                "Étape 3 : Reporter 603 en charges (SI - SF) et 713 en produits (SF - SI)."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova a un SI de meubles finis (355) de 24 000 € et un SF de 31 000 €. Production stockée (7135) = 31 000 - 24 000 = +7 000 € (solde créditeur, stockage).",
+                "examen": "Si les ventes de produits finis (701) sont de 1 200 000 € et que le stock de produits finis baisse de 24 000 € à 19 000 €, la production stockée vaut 19 000 - 24 000 = -5 000 € (déstockage). La production de l'exercice est de 1 195 000 €."
+              },
+              "visual_table": {
+                "headers": [
+                  "Type de stock",
+                  "Compte de bilan",
+                  "Compte de variation",
+                  "Formule au compte de résultat"
+                ],
+                "rows": [
+                  [
+                    "Matières premières",
+                    "{{pcg:31}}",
+                    "{{pcg:6031}} (Charges)",
+                    "SI - SF"
+                  ],
+                  [
+                    "Marchandises",
+                    "{{pcg:37}}",
+                    "{{pcg:6037}} (Charges)",
+                    "SI - SF"
+                  ],
+                  [
+                    "Produits finis",
+                    "{{pcg:355}}",
+                    "{{pcg:7135}} (Produits)",
+                    "SF - SI"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Impact combiné des stocks sur le résultat de SAS Atelier Nova",
+                "enonce": "Au 31/12/N, SAS Atelier Nova présente : Matières premières SI = 20 000 €, SF = 25 000 € ; Produits finis SI = 35 000 €, SF = 29 000 €. Calculez le solde de 6031, le solde de 7135 et l'impact net global sur le résultat.",
+                "correction_detaillee": "1) 6031 = SI - SF = 20 000 - 25 000 = -5 000 € (créditeur → +5 000 € sur le résultat).\n2) 7135 = SF - SI = 29 000 - 35 000 = -6 000 € (débiteur → -6 000 € sur le résultat).\n3) Impact net global sur le résultat = +5 000 - 6 000 = -1 000 €."
+              },
+              "pitfalls": [
+                "Placer un solde débiteur de 7135 en charges d'exploitation : il reste toujours dans la colonne Produits d'exploitation avec un signe négatif."
+              ],
+              "vigilance_exceptions": [
+                "Les dépréciations de stocks (391, 395, 397) suivent un traitement séparé en dotations/reprises (68173 / 78173) et ne doivent jamais être compensées dans les comptes 603 ou 713."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p02-c06",
+                "btscg-p02-p03-c12"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "En {{secret:inventaire intermittent}}, les comptes de classe 3 sont ajustés au 31/12 par deux écritures : annulation du {{secret:stock initial (SI)}} puis constatation du {{secret:stock final (SF)}}.",
+            "Pour les stocks achetés (matières/marchandises), la variation {{secret:603 = SI - SF}} figure en charges d'exploitation.",
+            "Pour les produits fabriqués (en-cours/produits finis), la production stockée {{secret:713 = SF - SI}} figure en produits d'exploitation.",
+            "Les deux méthodes légales pour les biens fongibles sont le {{secret:CUMP}} et le {{secret:PEPS (FIFO)}} ; la méthode {{secret:DEPS (LIFO)}} est interdite."
+          ],
+          "rules_to_remember": [
+            "Stockage (SF > SI) → {{secret:augmente}} le résultat ; Déstockage (SF < SI) → {{secret:diminue}} le résultat.",
+            "Coût d'achat des marchandises vendues (CAMV) = Achats (607) + {{secret:Variation de stock (6037 = SI - SF)}}."
+          ],
+          "method_steps": [
+            "1. Annuler SI : Débit 603x ou 713x / Crédit 3x.",
+            "2. Constater SF : Débit 3x / Crédit 603x ou 713x.",
+            "3. Contrôler le sens économique : stockage = effet positif sur le résultat."
+          ],
+          "summary_table": {
+            "headers": [
+              "Stock",
+              "Écriture SI",
+              "Écriture SF",
+              "Sens au CR"
+            ],
+            "rows": [
+              [
+                "Matières (31)",
+                "D 6031 / C 31",
+                "D 31 / C 6031",
+                "Charges : SI - SF"
+              ],
+              [
+                "Marchandises (37)",
+                "D 6037 / C 37",
+                "D 37 / C 6037",
+                "Charges : SI - SF"
+              ],
+              [
+                "Produits finis (355)",
+                "D 7135 / C 355",
+                "D 355 / C 7135",
+                "Produits : SF - SI"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "603 (SI - SF en charges) ≠ 713 (SF - SI en produits).",
+            "Variation de stock (603/713) ≠ Dépréciation de stock (68173 / 39x)."
+          ],
+          "exam_expectations": "Passer sans inversion les deux écritures d'annulation du SI et de constatation du SF, et savoir calculer un CUMP ou un PEPS sans erreur d'arrondi."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Stocks à l'inventaire",
+          "usage_note": "Repères rapides pour les écritures de clôture sur stocks.",
+          "formulas_or_rules": [
+            "CUMP = (Valeur SI + Valeur Entrées) / (Qté SI + Qté Entrées)",
+            "CAMV = Achats (607) + (SI - SF)",
+            "Production de l'exercice = Ventes (701) + Production stockée (SF - SI)"
+          ],
+          "accounts_pcg": [
+            "{{pcg:31}} Matières premières",
+            "{{pcg:355}} Produits finis",
+            "{{pcg:37}} Marchandises",
+            "{{pcg:6031}} Variation stocks MP",
+            "{{pcg:6037}} Variation stocks marchandises",
+            "{{pcg:7135}} Variation stocks produits finis"
+          ],
+          "standard_entries": [
+            "Annulation SI matières : D {{pcg:6031}} / C {{pcg:31}} (SI)",
+            "Constatation SF matières : D {{pcg:31}} / C {{pcg:6031}} (SF)",
+            "Annulation SI produits finis : D {{pcg:7135}} / C {{pcg:355}} (SI)",
+            "Constatation SF produits finis : D {{pcg:355}} / C {{pcg:7135}} (SF)"
+          ],
+          "procedures_checklists": [
+            "Vérifier que le solde final du compte 3x après inventaire égale exactement la valorisation du comptage physique."
+          ],
+          "thresholds_deadlines": [
+            "Inventaire physique obligatoire au moins 1 fois tous les 12 mois (C. com. art. L. 123-12)."
+          ],
+          "decision_tables": [
+            {
+              "question": "Quel compte de variation utiliser ?",
+              "branches": [
+                "Stock acheté (matières, marchandises) → Compte 603 (Charges : SI - SF)",
+                "Stock fabriqué (en-cours, produits finis) → Compte 713 (Produits : SF - SI)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p02-p03-c08",
+          "title": "Quiz de validation — Variation et évaluation des stocks à l'inventaire",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p02-p03-c08-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Inventaire intermittent",
+              "prompt": "En inventaire intermittent, à quel moment les comptes de stocks (classe 3) sont-ils mis à jour en comptabilité générale ?",
+              "choices": [
+                "A. Uniquement lors de la création de la société",
+                "B. Tous les lundis matin automatiquement",
+                "C. Une fois par an, lors des travaux d'inventaire de clôture",
+                "D. À chaque facture de vente émise"
+              ],
+              "answer": "C",
+              "explanation_correct": "En inventaire intermittent, les comptes de classe 3 restent figés au SI durant l'exercice et sont actualisés au SF à la clôture.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c08-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Méthode DEPS/LIFO",
+              "prompt": "Vrai ou Faux : La méthode DEPS (Dernier Entré, Premier Sorti / LIFO) est autorisée par le Plan Comptable Général pour valoriser les stocks de marchandises.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Le PCG (comme les IFRS) n'autorise que le CUMP et le PEPS (FIFO) pour les biens fongibles ; le DEPS (LIFO) est interdit.",
+              "distractor_explanations": {
+                "Vrai": "Le PCG (comme les IFRS) n'autorise que le CUMP et le PEPS (FIFO) pour les biens fongibles ; le DEPS (LIFO) est interdit."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c08-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Écriture d'annulation SI",
+              "prompt": "Quelle écriture comptabilise l'annulation du stock initial de marchandises au 31/12 ?",
+              "choices": [
+                "A. Débit 37 / Crédit 6037",
+                "B. Débit 7135 / Crédit 355",
+                "C. Débit 607 / Crédit 37",
+                "D. Débit 6037 / Crédit 37"
+              ],
+              "answer": "D",
+              "explanation_correct": "Pour solder le stock initial (qui a un solde débiteur au 37), on crédite 37 et on débite 6037.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c08-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Sens du compte 603",
+              "prompt": "Si le stock final de matières premières (28 000 €) est supérieur au stock initial (22 000 €), le compte 6031 présente :",
+              "choices": [
+                "A. Un solde créditeur de 50 000 €",
+                "B. Un solde créditeur de 6 000 € (stockage, diminuant les charges)",
+                "C. Un solde débiteur de 6 000 € (déstockage, augmentant les charges)",
+                "D. Un solde nul"
+              ],
+              "answer": "B",
+              "explanation_correct": "6031 = SI - SF = 22 000 - 28 000 = -6 000 € (solde créditeur de 6 000 € venant en diminution des charges d'achat).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c08-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte 7135",
+              "prompt": "Dans quelle rubrique du compte de résultat figure un compte 7135 (Variation des stocks de produits finis) présentant un solde débiteur de 4 000 € ?",
+              "choices": [
+                "A. En produits d'exploitation, avec un signe négatif (-4 000 €)",
+                "B. En charges d'exploitation (+4 000 €)",
+                "C. En charges exceptionnelles",
+                "D. Au passif du bilan"
+              ],
+              "answer": "A",
+              "explanation_correct": "La production stockée (713) figure toujours en produits d'exploitation, en positif (stockage) ou en négatif (déstockage).",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c08-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul du CUMP fin de période",
+              "prompt": "SI : 100 unités à 80 € (8 000 €). Entrées de l'exercice : 300 unités à 90 € (27 000 €) et 200 unités à 95 € (19 000 €). Stock final : 150 unités. Calculez la valeur du stock final au CUMP fin de période (en €).",
+              "formula_config": {
+                "formula": "round(((8000 + 27000 + 19000) / (100 + 300 + 200)) * 150, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 13500,
+              "explanation_correct": "CUMP = 54 000 / 600 = 90 €/u. Stock final = 150 × 90 = 13 500 €."
+            },
+            {
+              "slug": "q-p02-p03-c08-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Coût d'achat des marchandises vendues",
+              "prompt": "Achats de marchandises (607) = 310 000 €. Stock initial (37) = 42 000 €. Stock final (37) = 36 500 €. Calculez le coût d'achat des marchandises vendues (en €).",
+              "formula_config": {
+                "formula": "310000 + (42000 - 36500)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 315500,
+              "explanation_correct": "CAMV = 310 000 + (42 000 - 36 500) = 310 000 + 5 500 = 315 500 €."
+            },
+            {
+              "slug": "q-p02-p03-c08-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Effet inflation en PEPS",
+              "prompt": "Vrai ou Faux : En période de hausse continue des prix d'achat, la méthode PEPS (FIFO) conduit à un stock final valorisé plus haut et donc à un résultat comptable plus élevé que la méthode CUMP.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "En PEPS, les articles restant en stock sont les plus récents (donc les plus chers en période d'inflation), ce qui augmente SF et améliore le résultat.",
+              "distractor_explanations": {
+                "Faux": "En PEPS, les articles restant en stock sont les plus récents (donc les plus chers en période d'inflation), ce qui augmente SF et améliore le résultat."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c08-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Coût d'entrée des stocks",
+              "prompt": "Parmi ces éléments, lequel est EXCLU du coût d'entrée d'un stock de marchandises ?",
+              "choices": [
+                "A. Les frais de transport sur achat",
+                "B. Les droits de douane non récupérables",
+                "C. Les frais de distribution et de commercialisation",
+                "D. Le prix d'achat net de remises commerciales"
+              ],
+              "answer": "C",
+              "explanation_correct": "Seuls les coûts d'acquisition directement attribuables entrent dans le coût du stock ; les frais de commercialisation en sont exclus.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c08-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Synthèse des variations de stocks",
+              "prompt": "Complétez le tableau des variations de stocks de SAS Atelier Nova au 31/12/N (indiquez le signe négatif si nécessaire).",
+              "table_config": {
+                "title": "Calcul des variations de stocks au 31/12/N",
+                "columns": [
+                  "Poste",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "SI Matières premières (31)",
+                    "editable": false,
+                    "value": 20000
+                  },
+                  {
+                    "label": "SF Matières premières (31)",
+                    "editable": false,
+                    "value": 25000
+                  },
+                  {
+                    "label": "Solde 6031 (SI - SF)",
+                    "editable": true,
+                    "expected": -5000
+                  },
+                  {
+                    "label": "SI Produits finis (355)",
+                    "editable": false,
+                    "value": 35000
+                  },
+                  {
+                    "label": "SF Produits finis (355)",
+                    "editable": false,
+                    "value": 29000
+                  },
+                  {
+                    "label": "Solde 7135 (SF - SI)",
+                    "editable": true,
+                    "expected": -6000
+                  }
+                ]
+              },
+              "answer": {
+                "row_2": -5000,
+                "row_5": -6000
+              },
+              "explanation_correct": "6031 = SI - SF = 20 000 - 25 000 = -5 000 € (stockage) ; 7135 = SF - SI = 29 000 - 35 000 = -6 000 € (déstockage)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p02-p03-c08-g",
+            "title": "Exercice guidé — Valorisation PEPS et variation de stocks",
+            "enonce": "Maison Lemaire vend des lampes design. SI au 01/01 : 40 lampes à 50 € (2 000 €). Achats : 120 lampes à 55 € (6 600 €) puis 80 lampes à 60 € (4 800 €). Au 31/12, il reste 60 lampes en stock. 1) Valorisez le SF en PEPS. 2) Passez les écritures d'inventaire.",
+            "hints": [
+              "Indice 1 : En PEPS, le stock final est constitué des derniers lots achetés.",
+              "Indice 2 : N'oubliez pas d'annuler le SI (2 000 €) avant de constater le SF."
+            ],
+            "expected_method": "Valoriser les 60 lampes au coût du dernier lot (60 €), puis passer D 6037/C 37 et D 37/C 6037.",
+            "detailed_correction": "1) SF (PEPS) = 60 × 60 € = 3 600 €.\n2) Annulation SI : D 6037 / C 37 = 2 000 €.\n3) Constatation SF : D 37 / C 6037 = 3 600 €.\n4) Variation 6037 = 2 000 - 3 600 = -1 600 € (créditeur : stockage)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p02-p03-c08-a",
+            "title": "Exercice autonome — Production stockée et coût consommé",
+            "enonce": "SAS Atelier Nova a acheté 180 000 € de matières premières (601). SI MP = 24 000 €, SF MP = 19 000 €. Ventes de produits finis (701) = 950 000 €. SI PF = 40 000 €, SF PF = 52 000 €. Calculez les achats consommés de MP et la production de l'exercice.",
+            "expected_method": "Appliquer 6031 = SI - SF et 7135 = SF - SI.",
+            "detailed_correction": "1) 6031 = 24 000 - 19 000 = +5 000 € → Achats consommés = 180 000 + 5 000 = 185 000 €.\n2) 7135 = 52 000 - 40 000 = +12 000 € → Production de l'exercice = 950 000 + 12 000 = 962 000 €."
+          },
+          "transversal_case": {
+            "slug": "prac-p02-p03-c08-t",
+            "title": "Cas transversal — Erreur de comptage et cut-off de livraison",
+            "enonce": "Lors de l'inventaire du 31/12 chez SARL Nova Distribution, des marchandises d'un coût de 4 000 € ont été livrées à un client le 30/12 (facture non encore émise) mais comptées par erreur dans le stock final. Quelle est l'incidence de cette erreur sur le bilan et le résultat ?",
+            "questions": [
+              "1. Ce lot appartient-il au stock final de SARL Nova Distribution ?",
+              "2. Quel est l'impact de cette erreur sur le résultat comptable ?"
+            ],
+            "detailed_correction": "1) Non : la livraison ayant eu lieu le 30/12, le transfert de propriété/risques est intervenu en N ; le lot doit être exclu du SF (et une FAE constatée en produit).\n2) Compter à tort 4 000 € dans le SF surévalue l'actif (37) de 4 000 € et réduit à tort les charges (6037) de 4 000 €, ce qui surestime artificiellement le résultat de +4 000 €."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p02-p03-c09",
+        "code": "Chapitre 9",
+        "title": "Cessions et mises au rebut des immobilisations et des VMP",
+        "order": 9,
+        "duration_minutes": 95,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG modernisé (Règlement ANC n° 2022-06 applicable dès 2025) : comptes 657/757, 667/767, 145/78725 ; CGI ann. II art. 207 (TVA)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 9 — Maîtriser la sortie d'actifs immobilisés et de VMP dans le strict respect du PCG modernisé 2025 (fin des comptes 675/775 pour les cessions courantes !).",
+          "objectives": [
+            "Comptabiliser la cession d'une immobilisation corporelle ou incorporelle selon le PCG 2025 : produit en {{pcg:757}}, amortissement complémentaire prorata temporis, sortie VNC en {{pcg:657}}.",
+            "Traiter les spécificités : reprise des amortissements dérogatoires ({{pcg:145}} / {{pcg:78725}}), mise au rebut et régularisation de TVA sur cession.",
+            "Comptabiliser la cession d'immobilisations financières ({{pcg:667}} / {{pcg:767}}) et la cession de VMP (résultat net de cession en {{pcg:767}} ou {{pcg:667}})."
+          ],
+          "prerequisites": [
+            "P2 Chapitre 5 — Amortissements linéaire, dégressif et dérogatoire.",
+            "P2 Chapitre 6 — Dépréciations des immobilisations et des VMP."
+          ],
+          "utilite_pratique_et_examen": "C'est l'une des nouveautés phares du PCG 2025 (ANC n° 2022-06) : les candidats qui utilisent encore les anciens comptes 675/775 pour une cession courante perdent des points !",
+          "plan": [
+            "1. Cession d'une immobilisation corporelle ou incorporelle (PCG 2025 : 657 / 757)",
+            "2. Cas particuliers : amortissements dérogatoires, mise au rebut et TVA",
+            "3. Cession des titres : immobilisations financières et VMP (667 / 767)"
+          ],
+          "duree_indicative": "1h35"
+        },
+        "glossary": [
+          {
+            "slug": "cession-immo-pcg2025-p02",
+            "term": "Cession d'immobilisation (PCG 2025 : 657 / 757)",
+            "simple_definition": "Vente d'un bien durable (machine, véhicule, brevet) enregistrée depuis 2025 en produits et charges de gestion courante (757 et 657) et non plus en résultat exceptionnel.",
+            "dcg_definition": "Selon le règlement ANC n° 2022-06, les cessions courantes d'immobilisations corporelles et incorporelles s'enregistrent en 757 (Produits des cessions d'immobilisations incorporelles et corporelles) et 657 (Valeurs comptables des immobilisations cédées).",
+            "example": "SAS Atelier Nova revend une scie numérique : le prix HT va au crédit du 757 et la VNC au débit du 657.",
+            "confusion_a_eviter": "Ne plus utiliser 675/775 pour les cessions courantes (réservés désormais aux événements majeurs et inhabituels)."
+          },
+          {
+            "slug": "amortissement-complementaire-p02",
+            "term": "Amortissement complémentaire",
+            "simple_definition": "Dotation aux amortissements calculée du début de l'exercice jusqu'à la date exacte de cession afin de connaître la vraie VNC au jour de la vente.",
+            "dcg_definition": "Complément d'amortissement prorata temporis (en jours sur 360) constaté entre le 1er jour de l'exercice et la date de sortie de l'immobilisation amortissable.",
+            "example": "Pour une machine cédée le 30/06/N, SAS Atelier Nova comptabilise 6 mois (180/360) d'amortissement complémentaire avant de solder le compte 2154.",
+            "confusion_a_eviter": "Ne jamais oublier cet amortissement complémentaire avant de calculer la VNC (Coût d'origine - Cumul des amortissements)."
+          },
+          {
+            "slug": "mise-au-rebut-p02",
+            "term": "Mise au rebut",
+            "simple_definition": "Sortie définitive d'une immobilisation hors service sans vente (prix de cession nul).",
+            "dcg_definition": "Opération de sortie d'actif sans contrepartie monétaire : constatation de l'amortissement complémentaire jusqu'à la date de mise hors service, puis sortie pour la VNC résiduelle au débit du 657 (ou 6811 en amortissement exceptionnel si détruit/obsolète).",
+            "example": "Un vieux compresseur totalement amorti (VNC = 0) est mis à la ferraille : D 28154 / C 2154 pour sa valeur brute.",
+            "confusion_a_eviter": "Même si la VNC est nulle, l'écriture de sortie (D 28 / C 21) est obligatoire pour nettoyer le bilan."
+          },
+          {
+            "slug": "cession-vmp-net-p02",
+            "term": "Cession de VMP (résultat net en 767 ou 667)",
+            "simple_definition": "Vente de placements financiers à court terme (actions/obligations de trésorerie) pour laquelle on enregistre directement la plus-value (767) ou la moins-value (667).",
+            "dcg_definition": "Contrairement aux titres immobilisés (sortie en brut : prix en 767 et VNC en 667), la cession de VMP (compte 503) est enregistrée directement pour son résultat net en 767 (plus-value nette) ou 667 (moins-value nette).",
+            "example": "SAS Atelier Nova vend des VMP achetées 10 000 € pour 10 800 € : D 512 (10 800) / C 503 (10 000) et C 767 (800).",
+            "confusion_a_eviter": "Ne pas confondre la cession de VMP (résultat net en une écriture) avec la cession de titres de participation (deux écritures : prix en 767 et coût d'achat en 667)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Les 3 étapes de la cession d'une immobilisation (PCG 2025 : 657 / 757)",
+              "level": "Débutant → Examen",
+              "explanation": "La {{terme:cession-immo-pcg2025-p02}} d'une immobilisation corporelle ou incorporelle suit toujours une méthode rigoureuse en **3 étapes** :\n- **Étape 1 (À la date de cession)** — Constatation du prix de vente : Débit {{pcg:462}} (Créances sur cessions d'immobilisations) ou {{pcg:512}} pour le TTC / Crédit {{pcg:757}} (Produits des cessions d'immobilisations incorporelles et corporelles) pour le HT et Crédit {{pcg:44571}} (TVA collectée à {{taux:tva.taux_normal}} % si le bien avait ouvert droit à déduction) ;\n- **Étape 2 (À l'inventaire)** — Constatation de l'{{terme:amortissement-complementaire-p02}} du 01/01 à la date de cession : Débit {{pcg:68112}} / Crédit {{pcg:28154}} (ou 281x) ;\n- **Étape 3 (À l'inventaire)** — Sortie de l'immobilisation du bilan : Débit {{pcg:28154}} (cumul total des amortissements, y compris le complémentaire), Débit {{pcg:657}} (VNC = Valeur brute - Cumul amortissements) / Crédit {{pcg:2154}} (Valeur brute d'origine).\n\nLe **résultat de cession** apparaît par différence : **Plus-value (ou moins-value) = Prix de vente HT ({{pcg:757}}) - VNC ({{pcg:657}})**.",
+              "method_steps": [
+                "Étape 1 : Enregistrer la facture de cession (D 462 / C 757 + C 44571).",
+                "Étape 2 : Calculer l'amortissement complémentaire prorata temporis (Base × Taux × nb jours / 360) et l'enregistrer (D 68112 / C 281x).",
+                "Étape 3 : Calculer le cumul total d'amortissements puis VNC = Valeur brute - Cumul, et solder le bilan (D 281x + D 657 / C 21x)."
+              ],
+              "examples": {
+                "simple": "Machine achetée 20 000 € HT (amortissable sur 5 ans en linéaire), cumul amortissements au 31/12/N-1 = 8 000 €, cédée le 30/06/N pour 11 500 € HT. Amort. compl. = 20 000 × 20 % × 180/360 = 2 000 €. Cumul total = 10 000 €. VNC = 10 000 €. Plus-value = 11 500 - 10 000 = +1 500 €.",
+                "examen": "Écritures : (1) D 462 = 13 800 / C 757 = 11 500 + C 44571 = 2 300 ; (2) D 68112 / C 28154 = 2 000 ; (3) D 28154 = 10 000 + D 657 = 10 000 / C 2154 = 20 000."
+              },
+              "visual_table": {
+                "headers": [
+                  "Type d'immobilisation cédée",
+                  "Produit de cession (PCG 2025)",
+                  "Sortie VNC (PCG 2025)"
+                ],
+                "rows": [
+                  [
+                    "Incorporelle / Corporelle",
+                    "{{pcg:757}}",
+                    "{{pcg:657}}"
+                  ],
+                  [
+                    "Financière (titres immobilisés)",
+                    "{{pcg:767}}",
+                    "{{pcg:667}}"
+                  ],
+                  [
+                    "VMP (placements CT)",
+                    "{{pcg:767}} (si plus-value nette)",
+                    "{{pcg:667}} (si moins-value nette)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Cession d'une défonceuse CNC chez SAS Atelier Nova",
+                "enonce": "SAS Atelier Nova a acquis une machine (2154) le 01/01/N-2 pour 30 000 € HT (linéaire 5 ans). Elle la cède le 30/09/N pour 15 000 € HT (TVA 20 %). Passez les 3 écritures selon le PCG 2025 et déterminez la plus ou moins-value.",
+                "correction_detaillee": "1) Cession (30/09/N) : D 462 = 18 000 / C 757 = 15 000 ; C 44571 = 3 000.\n2) Amort. compl. N (9 mois = 270/360) : 30 000 × 20 % × 270/360 = 4 500 € → D 68112 / C 28154 = 4 500.\n3) Cumul amort. = 6 000 (N-2) + 6 000 (N-1) + 4 500 (N) = 16 500 €. VNC = 30 000 - 16 500 = 13 500 € → D 28154 = 16 500 + D 657 = 13 500 / C 2154 = 30 000.\n4) Plus-value = 15 000 - 13 500 = +1 500 €."
+              },
+              "pitfalls": [
+                "Utiliser encore 675 et 775 : depuis le règlement ANC n° 2022-06 (applicable dès 2025), les cessions courantes d'immobilisations s'enregistrent obligatoirement en 657/757 (corp./incorp.) et 667/767 (financières)."
+              ],
+              "vigilance_exceptions": [
+                "Si le bien cédé avait fait l'objet d'une dépréciation (compte 29x), celle-ci devient sans objet et doit être reprise intégralement au crédit du 7816."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p02-c05",
+                "btscg-p02-p02-c06"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Amortissements dérogatoires, mise au rebut et régularisations de TVA",
+              "level": "Intermédiaire → Examen",
+              "explanation": "Trois situations particulières reviennent fréquemment à l'examen :\n1. **Amortissements dérogatoires ({{pcg:145}})** : si le bien cédé bénéficiait d'amortissements dérogatoires (amortissement fiscal dégressif > linéaire), le solde créditeur du compte {{pcg:145}} doit être **repris en totalité** à la date de cession : Débit {{pcg:145}} / Crédit {{pcg:78725}} (seule écriture de nature exceptionnelle conservée par le PCG 2025 car d'origine fiscale !).\n2. **{{terme:mise-au-rebut-p02}}** : aucune facture de vente (pas de 757). On enregistre l'amortissement complémentaire jusqu'au jour de la mise hors service, puis on solde le bilan (D 281x + D 657 pour la VNC résiduelle / C 21x).\n3. **TVA sur cession** : la vente d'un bien meuble ayant ouvert droit à déduction (même partielle) est soumise à la TVA collectée ({{pcg:44571}}). À l'inverse, la cession d'un véhicule de tourisme (TVA exclue à l'achat) à un utilisateur final est **exonérée de TVA** (sauf vente à un négociant en biens d'occasion, qui permet un complément de déduction par cinquièmes).",
+              "method_steps": [
+                "Étape 1 : Vérifier si le bien cédé dispose d'un solde au compte 145 (amortissements dérogatoires) → le solder intégralement par le crédit du 78725.",
+                "Étape 2 : Vérifier si le bien disposait d'une dépréciation (29x) → la reprendre intégralement par le crédit du 7816.",
+                "Étape 3 : Vérifier le régime de TVA de la cession (soumise à TVA 20 % par défaut, exonérée pour un véhicule de tourisme vendu à un particulier/entreprise non négociante)."
+              ],
+              "examples": {
+                "simple": "Un utilitaire totalement amorti (valeur brute 24 000 €, cumul 28182 = 24 000 €) est mis au rebut : D 28182 = 24 000 / C 2182 = 24 000 (VNC = 0, aucun impact sur le résultat).",
+                "examen": "Une machine cédée présentait un solde d'amortissements dérogatoires de 1 800 € au 145 : lors de la cession, on passe D 145 / C 78725 = 1 800 €."
+              },
+              "visual_table": {
+                "headers": [
+                  "Cas particulier",
+                  "Traitement comptable à la sortie"
+                ],
+                "rows": [
+                  [
+                    "Solde au compte 145",
+                    "Reprise intégrale : D {{pcg:145}} / C {{pcg:78725}}"
+                  ],
+                  [
+                    "Solde au compte 29x",
+                    "Reprise intégrale : D 29x / C 7816"
+                  ],
+                  [
+                    "Mise au rebut (VNC = 0)",
+                    "D 28x / C 21x pour la valeur brute"
+                  ],
+                  [
+                    "Cession véhicule de tourisme (à non-négociant)",
+                    "Exonérée de TVA (pas de 44571)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Reprise d'amortissements dérogatoires lors d'une cession",
+                "enonce": "SAS Atelier Nova cède un tour numérique (valeur brute 25 000 €, cumul amort. économiques au jour de la cession = 15 000 €, solde du compte 145 = 2 200 €). Passez les écritures de sortie du bilan et de solde du 145.",
+                "correction_detaillee": "1) Sortie bilan : D 28154 = 15 000 + D 657 = 10 000 / C 2154 = 25 000.\n2) Solde amortissements dérogatoires : D 145 = 2 200 / C 78725 = 2 200."
+              },
+              "pitfalls": [
+                "Oublier de solder le compte 145 lors de la cession d'un bien amorti en dégressif : le compte 145 ne doit jamais subsister au bilan pour un bien sorti de l'actif."
+              ],
+              "vigilance_exceptions": [
+                "Si un immeuble neuf cédé avant la fin du délai de 20 ans est vendu sans TVA, une régularisation globale de TVA par vingtièmes s'ajoute à la VNC (657)."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p02-c05"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Cessions de titres : immobilisations financières vs VMP (667 / 767)",
+              "level": "Débutant → Examen",
+              "explanation": "Les cessions de titres (actions, obligations) relèvent du **résultat financier** (comptes {{pcg:667}} et {{pcg:767}}), mais leur mécanisme comptable diffère selon la catégorie de titres :\n- **Titres immobilisés** (titres de participation 261, autres titres immobilisés 271/272) : enregistrement **en brut** (deux écritures) :\n  * Cession : Débit {{pcg:512}} / Crédit {{pcg:767}} (prix de vente) ;\n  * Sortie : Débit {{pcg:667}} / Crédit 261 ou 271 (coût d'achat évalué en PEPS ou CUMP).\n- **Valeurs Mobilières de Placement — {{terme:cession-vmp-net-p02}}** (compte {{pcg:503}}) : enregistrement **en net** (une seule écriture) :\n  * Si **Plus-value** (prix vente > coût achat) : Débit {{pcg:512}} (prix vente) / Crédit {{pcg:503}} (coût d'achat) + Crédit {{pcg:767}} (plus-value nette) ;\n  * Si **Moins-value** (prix vente < coût achat) : Débit {{pcg:512}} (prix vente) + Débit {{pcg:667}} (moins-value nette) / Crédit {{pcg:503}} (coût d'achat).",
+              "method_steps": [
+                "Étape 1 : Identifier la classe du titre : classe 2 (261/271 = brut) ou classe 5 (503 VMP = net).",
+                "Étape 2 : Si plusieurs lots ont été achetés à des prix différents, calculer le coût de sortie en CUMP ou PEPS.",
+                "Étape 3 : Enregistrer la cession (et reprendre l'éventuelle dépréciation 296/590 au crédit du 7866)."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova cède 100 VMP (503) achetées 40 €/u (4 000 €) au prix de 45 €/u (4 500 €) : D 512 = 4 500 / C 503 = 4 000 + C 767 = 500.",
+                "examen": "Si les 100 VMP avaient été vendues 37 €/u (3 700 €) : D 512 = 3 700 + D 667 = 300 / C 503 = 4 000."
+              },
+              "visual_table": {
+                "headers": [
+                  "Catégorie",
+                  "Méthode d'enregistrement",
+                  "Plus-value",
+                  "Moins-value"
+                ],
+                "rows": [
+                  [
+                    "Titres immobilisés (261/271)",
+                    "Brut (2 écritures)",
+                    "767 > 667",
+                    "667 > 767"
+                  ],
+                  [
+                    "VMP (503)",
+                    "Net (1 écriture)",
+                    "Crédit {{pcg:767}} (gain net)",
+                    "Débit {{pcg:667}} (perte nette)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Cession partielle de VMP en PEPS chez SAS Atelier Nova",
+                "enonce": "SAS Atelier Nova détient deux lots de VMP (503) : 50 actions achetées à 100 € en janvier et 50 actions achetées à 120 € en juin. Elle revend 70 actions en novembre à 115 €/u (encaissement 8 050 €). Calculez le coût de sortie en PEPS et passez l'écriture.",
+                "correction_detaillee": "1) Coût de sortie PEPS = (50 × 100) + (20 × 120) = 5 000 + 2 400 = 7 400 €.\n2) Plus-value nette = 8 050 - 7 400 = +650 €.\n3) Écriture : D 512 = 8 050 / C 503 = 7 400 ; C 767 = 650."
+              },
+              "pitfalls": [
+                "Enregistrer une cession de VMP en brut (crédit 767 pour le prix total et débit 667 pour le coût total) : pour les VMP, seul le résultat net est porté en 767 ou 667."
+              ],
+              "vigilance_exceptions": [
+                "Les cessions de titres (valeurs mobilières) ne sont jamais soumises à la TVA."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p02-c06"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Selon le PCG 2025 (ANC n° 2022-06), la cession courante d'une immobilisation corporelle/incorporelle utilise {{secret:757}} (prix HT) et {{secret:657}} (VNC).",
+            "Avant de sortir une immobilisation amortissable, il faut toujours calculer l'{{secret:amortissement complémentaire}} du 01/01 à la date de cession.",
+            "En cas d'amortissements dérogatoires ({{secret:145}}), le solde est repris intégralement par le crédit du {{secret:78725}}.",
+            "La cession de VMP ({{secret:503}}) s'enregistre en {{secret:net}} : plus-value au crédit du {{secret:767}}, moins-value au débit du {{secret:667}}."
+          ],
+          "rules_to_remember": [
+            "Résultat de cession d'une immobilisation = {{secret:Prix de vente HT (757) - VNC (657)}}.",
+            "VNC = Valeur brute d'origine - {{secret:Cumul total des amortissements (dont complémentaire)}}."
+          ],
+          "method_steps": [
+            "1. Enregistrer le produit de cession (462 / 757 + 44571).",
+            "2. Enregistrer l'amortissement complémentaire prorata temporis (68112 / 281x).",
+            "3. Solder l'actif (281x + 657 / 21x) et reprendre les éventuels 145 (→ 78725) et 29x (→ 7816)."
+          ],
+          "summary_table": {
+            "headers": [
+              "Opération",
+              "Débit",
+              "Crédit"
+            ],
+            "rows": [
+              [
+                "Vente immo corp. HT",
+                "462 / 512",
+                "757 + 44571"
+              ],
+              [
+                "Sortie immo corp.",
+                "281x + 657 (VNC)",
+                "21x (Valeur brute)"
+              ],
+              [
+                "Reprise amort. dérog.",
+                "145",
+                "78725"
+              ],
+              [
+                "Cession VMP (gain)",
+                "512",
+                "503 + 767 (gain net)"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "657/757 (PCG 2025, cessions courantes) ≠ 675/775 (anciens comptes, désormais réservés aux événements majeurs/inhabituels).",
+            "Cession titres immobilisés (brut) ≠ Cession VMP (net)."
+          ],
+          "exam_expectations": "Appliquer strictement les comptes PCG 2025 (657/757 et 667/767) et ne jamais oublier l'amortissement complémentaire ni la reprise du 145."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Cessions d'actifs (PCG 2025)",
+          "usage_note": "Comptes et formules actualisés ANC n° 2022-06.",
+          "formulas_or_rules": [
+            "VNC = Valeur brute - Cumul amortissements (incluant complémentaire)",
+            "Plus-value / Moins-value = Prix HT (757) - VNC (657)"
+          ],
+          "accounts_pcg": [
+            "{{pcg:757}} Produits des cessions immo corp./incorp.",
+            "{{pcg:657}} VNC des immo cédées",
+            "{{pcg:767}} Produits nets cessions VMP / immo fin.",
+            "{{pcg:667}} Charges nettes cessions VMP / immo fin.",
+            "{{pcg:462}} Créances sur cessions d'immo",
+            "{{pcg:145}} Amortissements dérogatoires",
+            "{{pcg:78725}} Reprises amortissements dérogatoires"
+          ],
+          "standard_entries": [
+            "Cession immo : D {{pcg:462}} / C {{pcg:757}} + C {{pcg:44571}}",
+            "Sortie immo : D {{pcg:28154}} + D {{pcg:657}} / C {{pcg:2154}}",
+            "Cession VMP (perte) : D {{pcg:512}} + D {{pcg:667}} / C {{pcg:503}}"
+          ],
+          "procedures_checklists": [
+            "Check-list cession : [1] Facture 757, [2] Amort. complémentaire, [3] Sortie VNC 657, [4] Reprise 145 → 78725, [5] Reprise 29x → 7816."
+          ],
+          "thresholds_deadlines": [
+            "Année commerciale pour le prorata temporis linéaire : 360 jours (12 mois de 30 jours)."
+          ],
+          "decision_tables": [
+            {
+              "question": "Quel compte pour la cession de titres ?",
+              "branches": [
+                "Titres immobilisés (261/271) → Enregistrement en BRUT (767 prix vente / 667 coût achat)",
+                "VMP (503) → Enregistrement en NET (767 si gain, 667 si perte)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p02-p03-c09",
+          "title": "Quiz de validation — Cessions et mises au rebut des immobilisations et des VMP",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p02-p03-c09-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Comptes PCG 2025",
+              "prompt": "Selon le PCG modernisé (ANC n° 2022-06 applicable dès 2025), dans quel compte enregistre-t-on le prix de vente HT d'une cession courante de matériel industriel ?",
+              "choices": [
+                "A. 775 — Produits des cessions d'éléments d'actif",
+                "B. 707 — Ventes de marchandises",
+                "C. 747 — Quote-part de subvention",
+                "D. 757 — Produits des cessions d'immobilisations incorporelles et corporelles"
+              ],
+              "answer": "D",
+              "explanation_correct": "Depuis 2025, les cessions courantes d'immo corp./incorp. s'enregistrent en 757 (produit) et 657 (VNC).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c09-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Sortie VNC PCG 2025",
+              "prompt": "Lors de la sortie du bilan d'une machine cédée, dans quel compte enregistre-t-on sa Valeur Nette Comptable (VNC) ?",
+              "choices": [
+                "A. Au crédit du 2154",
+                "B. Au débit du 657",
+                "C. Au crédit du 757",
+                "D. Au débit du 68112"
+              ],
+              "answer": "B",
+              "explanation_correct": "La VNC est une charge de gestion courante portée au débit du 657 (en contrepartie de la sortie de la valeur brute au crédit du 2154).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c09-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Cession de VMP",
+              "prompt": "Vrai ou Faux : La cession de Valeurs Mobilières de Placement (503) s'enregistre en net : seule la plus-value (767) ou la moins-value (667) figure au compte de résultat.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Contrairement aux titres immobilisés (enregistrés en brut), les VMP sont comptabilisées directement pour leur résultat net de cession.",
+              "distractor_explanations": {
+                "Faux": "Contrairement aux titres immobilisés (enregistrés en brut), les VMP sont comptabilisées directement pour leur résultat net de cession."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c09-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Amortissements dérogatoires",
+              "prompt": "Une machine cédée présentait un solde créditeur de 1 800 € au compte 145 (Amortissements dérogatoires). Quelle écriture doit-on passer lors de la cession ?",
+              "choices": [
+                "A. Débit 145 / Crédit 78725 pour 1 800 €",
+                "B. Débit 68725 / Crédit 145 pour 1 800 €",
+                "C. Débit 657 / Crédit 145 pour 1 800 €",
+                "D. Aucune écriture, le compte 145 reste au bilan"
+              ],
+              "answer": "A",
+              "explanation_correct": "Lors de la cession, le compte 145 devient sans objet et doit être soldé intégralement par une reprise exceptionnelle au crédit du 78725.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c09-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Mise au rebut",
+              "prompt": "Un matériel totalement amorti (valeur brute 12 000 €, cumul 28154 = 12 000 €) est mis au rebut. Quelle écriture faut-il passer ?",
+              "choices": [
+                "A. Débit 512 / Crédit 757 pour 12 000 €",
+                "B. Débit 28154 / Crédit 2154 pour 12 000 €",
+                "C. Débit 657 / Crédit 2154 pour 12 000 €",
+                "D. Aucune écriture car la VNC est nulle"
+              ],
+              "answer": "B",
+              "explanation_correct": "Même totalement amorti, un bien mis au rebut doit être sorti de l'actif en soldant le compte 28154 contre le compte 2154.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c09-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Amortissement complémentaire",
+              "prompt": "Une machine acquise 30 000 € HT (linéaire 5 ans) est cédée le 30/09/N (270 jours). Calculez l'amortissement complémentaire de l'exercice N (en €).",
+              "formula_config": {
+                "formula": "round(30000 * 0.20 * (270 / 360), 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 4500,
+              "explanation_correct": "Annuité complète = 30 000 × 20 % = 6 000 €. Prorata 270/360 = 4 500 €."
+            },
+            {
+              "slug": "q-p02-p03-c09-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Plus-value de cession",
+              "prompt": "Une machine acquise 30 000 € HT le 01/01/N-2 (linéaire 5 ans) est cédée le 30/09/N pour 15 000 € HT. Cumul d'amortissements au jour de la cession = 16 500 €. Calculez la plus-value comptable (en €).",
+              "formula_config": {
+                "formula": "15000 - (30000 - 16500)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 1500,
+              "explanation_correct": "VNC = 30 000 - 16 500 = 13 500 €. Plus-value = 15 000 - 13 500 = +1 500 €."
+            },
+            {
+              "slug": "q-p02-p03-c09-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "TVA sur cession véhicule de tourisme",
+              "prompt": "Vrai ou Faux : La revente par SAS Atelier Nova d'un véhicule de tourisme (TVA non déductible à l'achat) à un particulier est soumise à la TVA à 20 %.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Un bien n'ayant pas ouvert droit à déduction lors de son acquisition est exonéré de TVA lors de sa revente à un particulier ou une entreprise non négociante.",
+              "distractor_explanations": {
+                "Vrai": "Un bien n'ayant pas ouvert droit à déduction lors de son acquisition est exonéré de TVA lors de sa revente à un particulier ou une entreprise non négociante."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c09-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Résultat net cession VMP",
+              "prompt": "Lot 1 : 50 VMP achetées 100 €. Lot 2 : 50 VMP achetées 120 €. Vente de 70 VMP à 115 €/u (méthode PEPS). Calculez la plus-value nette portée au crédit du 767 (en €).",
+              "formula_config": {
+                "formula": "(70 * 115) - ((50 * 100) + (20 * 120))",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 650,
+              "explanation_correct": "Prix vente = 8 050 €. Coût sortie PEPS = 5 000 + 2 400 = 7 400 €. Gain net = 650 €."
+            },
+            {
+              "slug": "q-p02-p03-c09-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Synthèse d'une cession d'immobilisation",
+              "prompt": "Complétez le tableau de sortie de la machine acquise 20 000 € HT (linéaire 5 ans, cumul N-1 = 8 000 €) et cédée le 30/06/N pour 11 500 € HT.",
+              "table_config": {
+                "title": "Cession d'une machine au 30/06/N",
+                "columns": [
+                  "Élément",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Valeur brute (2154)",
+                    "editable": false,
+                    "value": 20000
+                  },
+                  {
+                    "label": "Amortissement complémentaire N (180/360)",
+                    "editable": true,
+                    "expected": 2000
+                  },
+                  {
+                    "label": "Cumul total amortissements (28154)",
+                    "editable": true,
+                    "expected": 10000
+                  },
+                  {
+                    "label": "VNC portée au débit du 657",
+                    "editable": true,
+                    "expected": 10000
+                  },
+                  {
+                    "label": "Plus-value de cession (757 - 657)",
+                    "editable": true,
+                    "expected": 1500
+                  }
+                ]
+              },
+              "answer": {
+                "row_1": 2000,
+                "row_2": 10000,
+                "row_3": 10000,
+                "row_4": 1500
+              },
+              "explanation_correct": "Amort. compl. = 20 000 × 20 % × 180/360 = 2 000 € ; Cumul = 8 000 + 2 000 = 10 000 € ; VNC = 10 000 € ; Plus-value = 11 500 - 10 000 = 1 500 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p02-p03-c09-g",
+            "title": "Exercice guidé — Cession complète d'un utilitaire (PCG 2025)",
+            "enonce": "SARL Nova Distribution a acquis un utilitaire le 01/01/N-3 pour 24 000 € HT (linéaire 4 ans). Elle le revend le 31/03/N pour 5 000 € HT (TVA 20 %). Passez les 3 écritures comptables et calculez le résultat de cession.",
+            "hints": [
+              "Indice 1 : Cumul au 31/12/N-1 = 3 années pleines (18 000 €).",
+              "Indice 2 : Amortissement complémentaire N = 3 mois (90/360)."
+            ],
+            "expected_method": "Enregistrer 462/757+44571, puis 68112/28182, puis sortie 28182+657/2182.",
+            "detailed_correction": "1) Cession : D 462 = 6 000 / C 757 = 5 000 + C 44571 = 1 000.\n2) Amort. compl. = 24 000 × 25 % × 90/360 = 1 500 € → D 68112 / C 28182 = 1 500.\n3) Cumul = 18 000 + 1 500 = 19 500 €. VNC = 24 000 - 19 500 = 4 500 € → D 28182 = 19 500 + D 657 = 4 500 / C 2182 = 24 000.\n4) Plus-value = 5 000 - 4 500 = +500 €."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p02-p03-c09-a",
+            "title": "Exercice autonome — Cession de VMP avec moins-value",
+            "enonce": "SAS Atelier Nova cède 200 actions VMP (503) acquises à 48 €/u au prix unitaire de 43 €. Passez l'écriture de cession.",
+            "expected_method": "Enregistrement en net : prix en 512, perte nette en 667, coût d'achat au crédit du 503.",
+            "detailed_correction": "Prix vente = 200 × 43 = 8 600 €. Coût d'achat = 200 × 48 = 9 600 €. Moins-value nette = 1 000 €.\nÉcriture : D 512 = 8 600 + D 667 = 1 000 / C 503 = 9 600."
+          },
+          "transversal_case": {
+            "slug": "prac-p02-p03-c09-t",
+            "title": "Cas transversal — Cession avec dépréciation et amortissements dérogatoires",
+            "enonce": "Une machine acquise 40 000 € HT présente au jour de sa cession (prix 16 000 € HT) un cumul d'amortissements économiques de 22 000 €, une dépréciation (2915) de 3 000 € et un solde d'amortissements dérogatoires (145) de 2 500 €. Indiquez toutes les écritures d'inventaire liées à cette sortie.",
+            "questions": [
+              "1. Passez l'écriture de sortie du bilan (VNC).",
+              "2. Passez les écritures de reprise des comptes 2915 et 145."
+            ],
+            "detailed_correction": "1) Sortie bilan : D 28154 = 22 000 + D 657 = 18 000 / C 2154 = 40 000.\n2) Reprise dépréciation : D 2915 = 3 000 / C 7816 = 3 000.\n3) Reprise amortissements dérogatoires : D 145 = 2 500 / C 78725 = 2 500."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p02-p03-c10",
+        "code": "Chapitre 10",
+        "title": "Ajustement des charges et des produits (CCA, PCA, FNP, FAE, RRR)",
+        "order": 10,
+        "duration_minutes": 90,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code de commerce art. L. 123-21 (indépendance des exercices), PCG comptes 486, 487, 4081, 4181, 4098, 4198, 44586, 44587",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 10 — Mettre en œuvre concrètement le principe d'indépendance des exercices (cut-off) en rattachant chaque charge et chaque produit à l'exercice qui le concerne.",
+          "objectives": [
+            "Distinguer les régularisations de charges/produits déjà comptabilisés à cheval sur deux exercices (CCA {{pcg:486}}, PCA {{pcg:487}} — toujours HT) des opérations non encore facturées (FNP {{pcg:4081}}, FAE {{pcg:4181}} — TTC avec TVA en attente).",
+            "Comptabiliser les rabais, remises et ristournes à obtenir ({{pcg:4098}}) et à accorder ({{pcg:4198}}).",
+            "Maîtriser le mécanisme de contre-passation (extourne) à l'ouverture de l'exercice N+1."
+          ],
+          "prerequisites": [
+            "P1 — Facturation achats/ventes, avoirs et TVA.",
+            "P2 Chapitre 4 — Principe d'indépendance des exercices."
+          ],
+          "utilite_pratique_et_examen": "Le cut-off (CCA, PCA, FNP, FAE) représente systématiquement 20 à 30 % des points d'un dossier d'inventaire au BTS CG E41 et constitue l'un des contrôles clés en révision comptable.",
+          "plan": [
+            "1. Charges et produits constatés d'avance (CCA 486 / PCA 487 — toujours HT)",
+            "2. Factures non parvenues (FNP 4081) et factures à établir (FAE 4181) avec TVA",
+            "3. RRR à obtenir/accorder (4098 / 4198) et contre-passation en N+1"
+          ],
+          "duree_indicative": "1h30"
+        },
+        "glossary": [
+          {
+            "slug": "cca-pca-p02",
+            "term": "CCA (486) et PCA (487)",
+            "simple_definition": "Charges ou produits déjà facturés et enregistrés en N mais qui concernent en tout ou partie l'exercice N+1 (ex. assurance annuelle, loyer trimestriel).",
+            "dcg_definition": "Comptes de régularisation (486 actif / 487 passif) permettant de neutraliser à la clôture la quote-part HT de charge ou de produit afférente à l'exercice suivant (sans jamais toucher à la TVA déjà comptabilisée).",
+            "example": "SAS Atelier Nova paie le 01/10/N son assurance annuelle de 4 800 € couvrant du 01/10/N au 30/09/N+1 : 9 mois (3 600 €) sont en CCA (486).",
+            "confusion_a_eviter": "Ne JAMAIS comptabiliser de TVA sur une écriture de CCA ou de PCA !"
+          },
+          {
+            "slug": "fnp-fae-p02",
+            "term": "FNP (4081) et FAE (4181)",
+            "simple_definition": "Livraisons ou prestations réalisées avant le 31/12 dont la facture fournisseur n'est pas encore reçue (FNP) ou dont la facture client n'est pas encore émise (FAE).",
+            "dcg_definition": "Charges à payer (4081 Fournisseurs — factures non parvenues, TTC avec 44586) et produits à recevoir (4181 Clients — factures à établir, TTC avec 44587) rattachant à l'exercice N des opérations exécutées avant la clôture.",
+            "example": "Marchandises livrées le 29/12/N à un client de SARL Nova Distribution (3 000 € HT), facture émise le 04/01/N+1 → FAE au 31/12/N : D 4181 (3 600) / C 707 (3 000) + C 44587 (600).",
+            "confusion_a_eviter": "Utiliser les comptes de TVA en attente (44586 / 44587) et non 44566 / 44571 car la facture n'existe pas encore au 31/12."
+          },
+          {
+            "slug": "rrr-obtenir-accorder-p02",
+            "term": "RRR à obtenir (4098) et à accorder (4198)",
+            "simple_definition": "Ristournes de fin d'année acquises sur le chiffre d'affaires de l'exercice N mais dont la facture d'avoir ne sera établie qu'en N+1.",
+            "dcg_definition": "Avoirs à recevoir enregistrés au débit du 4098 (crédit 609 + 44586) et avoirs à établir enregistrés au crédit du 4198 (débit 709 + 44587) pour respecter le rattachement des réductions commerciales à l'exercice N.",
+            "example": "SAS Atelier Nova accorde une ristourne annuelle de 2 % sur 100 000 € HT à un distributeur, avoir émis en janvier N+1 : D 709 (2 000) + D 44587 (400) / C 4198 (2 400).",
+            "confusion_a_eviter": "Ne pas inverser 4098 (fournisseurs, actif) et 4198 (clients, passif)."
+          },
+          {
+            "slug": "extourne-contrepassation-p02",
+            "term": "Contre-passation (Extourne)",
+            "simple_definition": "Écriture passée en sens inverse au 01/01/N+1 pour solder les comptes de régularisation de fin d'année (486, 487, 4081, 4181).",
+            "dcg_definition": "Technique comptable d'ouverture consistant à inverser les écritures d'ajustement de clôture afin que les comptes de régularisation soient soldés et que la facture reçue ou émise en N+1 s'enregistre normalement sans doublon.",
+            "example": "Au 01/01/N+1, la CCA d'assurance de 3 600 € est contre-passée : D 616 / C 486 = 3 600 €.",
+            "confusion_a_eviter": "Si l'on oublie l'extourne d'une FNP, la charge sera comptabilisée deux fois (une fois au 31/12/N et une seconde fois lors de la réception de la facture en N+1)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Charges constatées d'avance (CCA 486) et produits constatés d'avance (PCA 487)",
+              "level": "Débutant → Examen",
+              "explanation": "Les {{terme:cca-pca-p02}} interviennent lorsqu'une facture a **déjà été enregistrée en N**, mais que la prestation ou la livraison concerne (en totalité ou en partie) l'exercice N+1 :\n- **CCA ({{pcg:486}} — Actif)** : on annule la fraction HT de charge qui concerne N+1 → **Débit {{pcg:486}} / Crédit compte de classe 6** (ex. 613 loyer, 616 assurance, 606 fournitures non consommées).\n- **PCA ({{pcg:487}} — Passif)** : on annule la fraction HT de produit qui concerne N+1 → **Débit compte de classe 7** (ex. 706 prestations, 707 ventes facturées non livrées) **/ Crédit {{pcg:487}}**.\n\n{{hl:Règle absolue : les CCA et PCA sont TOUJOURS enregistrées pour leur montant HORS TAXES (HT)}}, car la TVA a déjà été régulièrement comptabilisée lors de l'enregistrement de la facture initiale.",
+              "method_steps": [
+                "Étape 1 : Vérifier que la facture a bien été comptabilisée en N.",
+                "Étape 2 : Calculer au prorata temporis (en mois ou jours) la fraction HT qui concerne l'exercice N+1.",
+                "Étape 3 : Créditer le compte de charge (CCA : D 486 / C 6x) ou débiter le compte de produit (PCA : D 7x / C 487) pour ce montant HT."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova a enregistré le 01/11/N un loyer trimestriel de 6 000 € HT couvrant nov. N, déc. N et janv. N+1. Quote-part N+1 = 1 mois = 2 000 € HT → D 486 / C 6132 = 2 000 €.",
+                "examen": "SARL Nova Distribution a facturé le 28/12/N des meubles pour 5 000 € HT qui ne seront livrés que le 05/01/N+1 : produit constaté d'avance → D 707 / C 487 = 5 000 € (sans TVA)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Régularisation",
+                  "Compte bilan",
+                  "Écriture au 31/12/N",
+                  "Montant"
+                ],
+                "rows": [
+                  [
+                    "Charge constatée d'avance (CCA)",
+                    "{{pcg:486}} (Actif)",
+                    "D 486 / C 6x",
+                    "HT uniquement"
+                  ],
+                  [
+                    "Produit constaté d'avance (PCA)",
+                    "{{pcg:487}} (Passif)",
+                    "D 7x / C 487",
+                    "HT uniquement"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Prorata d'assurance et de maintenance chez SAS Atelier Nova",
+                "enonce": "SAS Atelier Nova a comptabilisé en N : (1) Prime d'assurance incendie du 01/04/N au 31/03/N+1 : 3 600 € (non soumise à TVA) ; (2) Contrat de maintenance annuelle encaissé d'un client du 01/09/N au 31/08/N+1 : 2 400 € HT. Passez les écritures au 31/12/N.",
+                "correction_detaillee": "1) Assurance (3 mois en N+1 : janv.-mars) : 3 600 × 3/12 = 900 € → D 486 / C 616 = 900 €.\n2) Maintenance client (8 mois en N+1 : janv.-août) : 2 400 × 8/12 = 1 600 € HT → D 706 / C 487 = 1 600 €."
+              },
+              "pitfalls": [
+                "Calculer la quote-part de l'année N au lieu de la quote-part de l'année N+1 ! C'est toujours la part qui concerne N+1 que l'on transfère en 486 ou 487."
+              ],
+              "vigilance_exceptions": [
+                "Une facture de marchandises enregistrée en N mais non encore reçue au 31/12 fait l'objet d'une CCA (D 486 / C 607) afin de ne pas fausser la marge."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c08"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Factures non parvenues (FNP 4081) et factures à établir (FAE 4181)",
+              "level": "Débutant → Examen",
+              "explanation": "À l'inverse des CCA/PCA, les {{terme:fnp-fae-p02}} concernent des livraisons ou prestations **déjà réalisées en N**, mais dont la facture n'est pas encore parvenue ou pas encore établie au 31/12 :\n- **FNP ({{pcg:4081}} — Passif)** : on rattache la charge à l'exercice N → **Débit compte 6x (HT) + Débit {{pcg:44586}} (TVA sur FNP) / Crédit {{pcg:4081}} (TTC)** ;\n- **FAE ({{pcg:4181}} — Actif)** : on rattache le produit à l'exercice N → **Débit {{pcg:4181}} (TTC) / Crédit compte 7x (HT) + Crédit {{pcg:44587}} (TVA sur FAE)**.\n\nPourquoi utiliser {{pcg:44586}} et {{pcg:44587}} ? Parce que fiscalement, la TVA sur FNP ne peut pas être déduite tant que l'entreprise ne détient pas la facture originale : on la place donc en compte de TVA à régulariser.",
+              "method_steps": [
+                "Étape 1 : Vérifier que la livraison ou la prestation a bien eu lieu avant le 31/12/N.",
+                "Étape 2 : Estimer le montant HT (d'après le bon de livraison ou le devis) et calculer la TVA applicable.",
+                "Étape 3 : Comptabiliser en TTC au 4081 (avec 44586) ou au 4181 (avec 44587)."
+              ],
+              "examples": {
+                "simple": "Consommation d'électricité de décembre N non encore facturée chez Maison Lemaire : 400 € HT (TVA 20 % = 80 €) → D 6061 (400) + D 44586 (80) / C 4081 (480).",
+                "examen": "Livraison effectuée le 30/12/N par SAS Atelier Nova à un client pour 8 000 € HT (TVA 20 %), facture émise le 03/01/N+1 → D 4181 (9 600) / C 701 (8 000) + C 44587 (1 600)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Régularisation",
+                  "Compte tiers",
+                  "Compte TVA",
+                  "Écriture au 31/12/N"
+                ],
+                "rows": [
+                  [
+                    "Facture non parvenue (FNP)",
+                    "{{pcg:4081}} (Passif)",
+                    "{{pcg:44586}}",
+                    "D 6x + D 44586 / C 4081"
+                  ],
+                  [
+                    "Facture à établir (FAE)",
+                    "{{pcg:4181}} (Actif)",
+                    "{{pcg:44587}}",
+                    "D 4181 / C 7x + C 44587"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "FNP d'honoraires comptables et FAE chez SARL Nova Distribution",
+                "enonce": "Au 31/12/N, SARL Nova Distribution n'a pas encore reçu la facture d'honoraires de son expert-comptable pour l'exercice N (2 500 € HT, TVA 20 %) et n'a pas encore facturé une livraison de mobilier effectuée le 29/12/N (4 500 € HT, TVA 20 %). Passez les écritures.",
+                "correction_detaillee": "1) FNP honoraires : D 6226 = 2 500 + D 44586 = 500 / C 4081 = 3 000.\n2) FAE vente : D 4181 = 5 400 / C 707 = 4 500 + C 44587 = 900."
+              },
+              "pitfalls": [
+                "Enregistrer une FNP en 401 ou une FAE en 411 : les comptes de régularisation (4081 / 4181) sont obligatoires pour distinguer les dettes/créances non encore facturées."
+              ],
+              "vigilance_exceptions": [
+                "Si la dépense n'est pas soumise à TVA (ex. timbre fiscal, assurance) ou si la TVA est exclue (ex. hôtel), on n'utilise pas le compte 44586."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c12"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. RRR à obtenir/accorder (4098 / 4198) et contre-passation en N+1",
+              "level": "Intermédiaire → Examen",
+              "explanation": "Les {{terme:rrr-obtenir-accorder-p02}} suivent exactement la logique des FNP/FAE mais en sens inverse (ce sont des avoirs en attente) :\n- **RRR à obtenir d'un fournisseur** : Débit {{pcg:4098}} (TTC) / Crédit 609 (HT) + Crédit {{pcg:44586}} (TVA) ;\n- **RRR à accorder à un client** : Débit 709 (HT) + Débit {{pcg:44587}} (TVA) / Crédit {{pcg:4198}} (TTC).\n\nÀ l'ouverture de l'exercice N+1 (le 01/01/N+1), toutes les écritures de CCA, PCA, FNP, FAE et RRR à obtenir/accorder font l'objet d'une {{terme:extourne-contrepassation-p02}} : on passe exactement l'écriture inverse afin de solder les comptes 486, 487, 4081, 4181, 4098, 4198, 44586 et 44587. Ainsi, lorsque la vraie facture arrive en janvier N+1, son enregistrement normal dans le journal d'achats ou de ventes se compense automatiquement avec l'extourne !",
+              "method_steps": [
+                "Étape 1 : Enregistrer la ristourne acquise en N (4098 ou 4198) en TTC avec 44586/44587.",
+                "Étape 2 : Au 01/01/N+1, contre-passer l'ensemble des écritures de cut-off.",
+                "Étape 3 : Vérifier que le solde net en classe 6/7 sur N+1 ne conserve que l'éventuel écart d'estimation."
+              ],
+              "examples": {
+                "simple": "FNP d'électricité de 400 € HT passée au 31/12/N. Au 01/01/N+1 : extourne D 4081 (480) / C 6061 (400) + C 44586 (80). Le 15/01/N+1, la facture réelle de 410 € HT arrive : solde net en 6061 sur N+1 = +10 € (simple ajustement d'estimation).",
+                "examen": "Un fournisseur de bois doit une ristourne de 1 500 € HT (TVA 20 %) à SAS Atelier Nova sur les achats N, avoir reçu en février N+1 → au 31/12/N : D 4098 (1 800) / C 6091 (1 500) + C 44586 (300)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Avoir en attente",
+                  "Écriture au 31/12/N",
+                  "Extourne au 01/01/N+1"
+                ],
+                "rows": [
+                  [
+                    "RRR à obtenir",
+                    "D {{pcg:4098}} / C 609 + C {{pcg:44586}}",
+                    "D 609 + D 44586 / C 4098"
+                  ],
+                  [
+                    "RRR à accorder",
+                    "D 709 + D {{pcg:44587}} / C {{pcg:4198}}",
+                    "D 4198 / C 709 + C 44587"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Ristourne client et extourne chez SAS Atelier Nova",
+                "enonce": "SAS Atelier Nova accorde à son client principal une ristourne annuelle de 3 % sur le CA HT N (80 000 € HT, TVA 20 %). L'avoir sera émis le 12/01/N+1. Passez l'écriture au 31/12/N puis l'extourne au 01/01/N+1.",
+                "correction_detaillee": "Montant HT = 80 000 × 3 % = 2 400 € ; TVA 20 % = 480 € ; TTC = 2 880 €.\n1) Au 31/12/N : D 709 = 2 400 + D 44587 = 480 / C 4198 = 2 880.\n2) Au 01/01/N+1 (extourne) : D 4198 = 2 880 / C 709 = 2 400 + C 44587 = 480."
+              },
+              "pitfalls": [
+                "Contre-passer les écritures d'amortissements ou de dépréciations : seules les régularisations de charges/produits (CCA, PCA, FNP, FAE, RRR, intérêts courus) sont contre-passées en N+1."
+              ],
+              "vigilance_exceptions": [
+                "Si la facture réelle reçue en N+1 diffère légèrement de l'estimation FNP, l'écart est automatiquement absorbé en charge/produit courant de N+1 sans avoir à rouvrir l'exercice N."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c11",
+                "btscg-p02-p03-c12"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Les {{secret:CCA (486)}} et {{secret:PCA (487)}} neutralisent la part de N+1 déjà facturée en N et s'enregistrent toujours {{secret:Hors Taxes (HT)}}.",
+            "Les {{secret:FNP (4081)}} et {{secret:FAE (4181)}} rattachent à N une opération non encore facturée et s'enregistrent {{secret:TTC}} avec la TVA en attente ({{secret:44586 / 44587}}).",
+            "Les RRR à obtenir s'enregistrent au débit du {{secret:4098}} ; les RRR à accorder au crédit du {{secret:4198}}.",
+            "Toutes ces écritures de cut-off sont {{secret:contre-passées (extournées)}} au 01/01/N+1."
+          ],
+          "rules_to_remember": [
+            "CCA / PCA = {{secret:jamais de TVA}} ; FNP / FAE / RRR = {{secret:avec TVA en attente (44586 / 44587)}}.",
+            "CCA = Actif (486) ; PCA = Passif (487) ; FAE = Actif (4181) ; FNP = Passif (4081)."
+          ],
+          "method_steps": [
+            "1. La facture est-elle déjà enregistrée en N ? Oui → CCA/PCA (HT). Non → FNP/FAE (TTC).",
+            "2. S'agit-il d'une charge ou d'un produit ? Charge → 486/4081. Produit → 487/4181.",
+            "3. Penser à l'extourne systématique au 01/01/N+1."
+          ],
+          "summary_table": {
+            "headers": [
+              "Situation",
+              "Compte",
+              "TVA ?",
+              "Bilan"
+            ],
+            "rows": [
+              [
+                "Charge facturée en N pour N+1",
+                "486 (CCA)",
+                "Non (HT)",
+                "Actif"
+              ],
+              [
+                "Produit facturé en N pour N+1",
+                "487 (PCA)",
+                "Non (HT)",
+                "Passif"
+              ],
+              [
+                "Charge de N non facturée",
+                "4081 (FNP)",
+                "Oui (44586)",
+                "Passif"
+              ],
+              [
+                "Produit de N non facturé",
+                "4181 (FAE)",
+                "Oui (44587)",
+                "Actif"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Mettre de la TVA dans une CCA/PCA (faux !).",
+            "Utiliser 44566/44571 au lieu de 44586/44587 sur une FNP/FAE."
+          ],
+          "exam_expectations": "Maîtriser sans hésitation la matrice CCA/PCA/FNP/FAE/RRR, le calcul prorata temporis de la part N+1 et la présence ou non de TVA."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Cut-off (CCA, PCA, FNP, FAE, RRR)",
+          "usage_note": "Tableau réflexe pour toutes les régularisations de charges et produits.",
+          "formulas_or_rules": [
+            "CCA / PCA = Montant HT × (Durée sur N+1 / Durée totale)",
+            "FNP / FAE / RRR = Montant TTC avec TVA en 44586 (achats) ou 44587 (ventes)"
+          ],
+          "accounts_pcg": [
+            "{{pcg:486}} CCA",
+            "{{pcg:487}} PCA",
+            "{{pcg:4081}} FNP",
+            "{{pcg:4181}} FAE",
+            "{{pcg:4098}} RRR à obtenir",
+            "{{pcg:4198}} RRR à accorder",
+            "{{pcg:44586}} TVA sur FNP",
+            "{{pcg:44587}} TVA sur FAE"
+          ],
+          "standard_entries": [
+            "CCA : D {{pcg:486}} / C 6x (HT)",
+            "PCA : D 7x / C {{pcg:487}} (HT)",
+            "FNP : D 6x + D {{pcg:44586}} / C {{pcg:4081}} (TTC)",
+            "FAE : D {{pcg:4181}} / C 7x + C {{pcg:44587}} (TTC)"
+          ],
+          "procedures_checklists": [
+            "Vérifier tous les bons de livraison des 10 derniers jours de décembre (FNP/FAE) et tous les contrats annuels/trimestriels (CCA/PCA)."
+          ],
+          "thresholds_deadlines": [
+            "Extourne de toutes les régularisations de cut-off au 01/01/N+1."
+          ],
+          "decision_tables": [
+            {
+              "question": "Faut-il comptabiliser la TVA dans l'écriture de régularisation ?",
+              "branches": [
+                "Facture déjà enregistrée en N (CCA / PCA) → NON, toujours HT",
+                "Facture non encore reçue/émise (FNP / FAE / RRR) → OUI, en 44586 / 44587"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p02-p03-c10",
+          "title": "Quiz de validation — Ajustement des charges et des produits (CCA, PCA, FNP, FAE, RRR)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p02-p03-c10-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "TVA sur CCA",
+              "prompt": "Une charge constatée d'avance (CCA — compte 486) s'enregistre-t-elle HT ou TTC ?",
+              "choices": [
+                "A. Au choix de l'entreprise",
+                "B. Toujours Hors Taxes (HT), sans mouvement de TVA",
+                "C. Toujours TTC avec le compte 44586",
+                "D. Toujours TTC avec le compte 44566"
+              ],
+              "answer": "B",
+              "explanation_correct": "La TVA a déjà été comptabilisée sur la facture d'origine ; la CCA ne neutralise que la fraction HT de la charge.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c10-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte FNP",
+              "prompt": "Quel compte de tiers utilise-t-on au 31/12 pour enregistrer une livraison fournisseur reçue le 29/12 dont la facture n'est pas encore parvenue ?",
+              "choices": [
+                "A. 4081 — Fournisseurs - Factures non parvenues",
+                "B. 4181 — Clients - Factures à établir",
+                "C. 486 — Charges constatées d'avance",
+                "D. 4098 — RRR à obtenir"
+              ],
+              "answer": "A",
+              "explanation_correct": "Le compte 4081 enregistre la dette TTC envers le fournisseur en attente de facture.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c10-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Compte PCA au bilan",
+              "prompt": "Vrai ou Faux : Les Produits Constatés d'Avance (487) figurent au passif du bilan.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Le compte 487 représente une obligation de livrer ou prester sur l'exercice suivant : il figure au passif du bilan.",
+              "distractor_explanations": {
+                "Faux": "Le compte 487 représente une obligation de livrer ou prester sur l'exercice suivant : il figure au passif du bilan."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c10-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte TVA sur FAE",
+              "prompt": "Lors de l'enregistrement d'une Facture à Établir (4181), quel compte de TVA crédite-t-on ?",
+              "choices": [
+                "A. 44587 — TVA sur factures à établir",
+                "B. 44586 — TVA sur factures non parvenues",
+                "C. 44566 — TVA déductible sur ABS",
+                "D. Aucun compte de TVA"
+              ],
+              "answer": "A",
+              "explanation_correct": "On utilise 44587 pour la TVA en attente sur FAE (et 44586 pour la TVA en attente sur FNP).",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c10-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "RRR à accorder",
+              "prompt": "Quelle écriture enregistre au 31/12 une ristourne de 2 000 € HT (TVA 20 %) promise à un client dont l'avoir sera émis en janvier N+1 ?",
+              "choices": [
+                "A. D 4198 (2 000) / C 709 (2 000)",
+                "B. D 709 (2 000) / C 487 (2 000)",
+                "C. D 709 (2 000) + D 44587 (400) / C 4198 (2 400)",
+                "D. D 4098 (2 400) / C 609 (2 000) + C 44586 (400)"
+              ],
+              "answer": "C",
+              "explanation_correct": "La ristourne accordée diminue le chiffre d'affaires (D 709) et constate une dette envers le client au 4198 TTC avec 44587.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c10-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul prorata CCA",
+              "prompt": "Prime d'assurance annuelle de 4 800 € enregistrée le 01/10/N couvrant la période du 01/10/N au 30/09/N+1. Calculez le montant de la CCA (486) au 31/12/N (en €).",
+              "formula_config": {
+                "formula": "round(4800 * (9 / 12), 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 3600,
+              "explanation_correct": "9 mois concernent N+1 (janvier à septembre N+1) : 4 800 × 9/12 = 3 600 €."
+            },
+            {
+              "slug": "q-p02-p03-c10-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul montant TTC FAE",
+              "prompt": "Une livraison de 4 500 € HT (TVA 20 %) est effectuée le 29/12/N mais facturée le 04/01/N+1. Quel montant TTC porte-t-on au débit du compte 4181 ?",
+              "formula_config": {
+                "formula": "round(4500 * 1.20, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 5400,
+              "explanation_correct": "4 500 × 1,20 = 5 400 € TTC (4 500 € en 707 et 900 € en 44587)."
+            },
+            {
+              "slug": "q-p02-p03-c10-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Extourne au 01/01/N+1",
+              "prompt": "Vrai ou Faux : Si l'on oublie de contre-passer une FNP au 01/01/N+1, la charge risque d'être comptabilisée deux fois (en N puis à réception de la facture en N+1).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "L'extourne au 01/01/N+1 crédite le compte de charge 6x pour compenser le débit de la facture réelle reçue en N+1.",
+              "distractor_explanations": {
+                "Faux": "L'extourne au 01/01/N+1 crédite le compte de charge 6x pour compenser le débit de la facture réelle reçue en N+1."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c10-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Facture enregistrée mais non livrée",
+              "prompt": "SARL Nova Distribution a facturé et comptabilisé le 28/12/N une vente de 5 000 € HT, mais les meubles ne seront livrés au client que le 05/01/N+1. Quelle écriture faut-il passer au 31/12/N ?",
+              "choices": [
+                "A. Aucune écriture",
+                "B. D 707 / C 487 pour 5 000 € (PCA)",
+                "C. D 4181 / C 707 pour 5 000 € (FAE)",
+                "D. D 486 / C 607 pour 5 000 € (CCA)"
+              ],
+              "answer": "B",
+              "explanation_correct": "La vente n'étant pas livrée en N, le produit appartient à N+1 : on neutralise le produit HT via un PCA (487).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c10-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Calcul des régularisations au 31/12/N",
+              "prompt": "Complétez le tableau des montants à enregistrer en bilan au 31/12/N chez SAS Atelier Nova.",
+              "table_config": {
+                "title": "Régularisations cut-off au 31/12/N",
+                "columns": [
+                  "Opération",
+                  "Montant à inscrire (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Loyer trimestriel 6 000 € HT du 01/11/N au 31/01/N+1 → CCA (486)",
+                    "editable": true,
+                    "expected": 2000
+                  },
+                  {
+                    "label": "Maintenance client 2 400 € HT du 01/09/N au 31/08/N+1 → PCA (487)",
+                    "editable": true,
+                    "expected": 1600
+                  },
+                  {
+                    "label": "Honoraires N non facturés 2 500 € HT (TVA 20 %) → FNP (4081 TTC)",
+                    "editable": true,
+                    "expected": 3000
+                  },
+                  {
+                    "label": "Ristourne fournisseur acquise 1 500 € HT (TVA 20 %) → RRR à obtenir (4098 TTC)",
+                    "editable": true,
+                    "expected": 1800
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 2000,
+                "row_1": 1600,
+                "row_2": 3000,
+                "row_3": 1800
+              },
+              "explanation_correct": "CCA = 6 000 × 1/3 = 2 000 € HT ; PCA = 2 400 × 8/12 = 1 600 € HT ; FNP = 2 500 × 1,20 = 3 000 € TTC ; RRR = 1 500 × 1,20 = 1 800 € TTC."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p02-p03-c10-g",
+            "title": "Exercice guidé — Identifier et comptabiliser 4 situations de cut-off",
+            "enonce": "Au 31/12/N chez Maison Lemaire : (1) Abonnement logiciel annuel payé le 01/07/N : 1 200 € HT ; (2) Facture d'électricité de décembre estimée à 300 € HT (TVA 20 %) non reçue ; (3) Livraison client du 30/12 pour 1 500 € HT (TVA 20 %) non facturée ; (4) Acompte reçu d'un client le 20/12 (déjà enregistré en 4191). Passez les écritures nécessaires au 31/12/N.",
+            "hints": [
+              "Indice 1 : Un acompte enregistré en 4191 n'affecte pas le compte de résultat : aucune écriture de PCA n'est nécessaire !"
+            ],
+            "expected_method": "Qualifier chaque opération (CCA, FNP, FAE, rien) et vérifier HT vs TTC.",
+            "detailed_correction": "1) CCA (6 mois sur N+1) : D 486 / C 615 = 600 €.\n2) FNP : D 6061 (300) + D 44586 (60) / C 4081 (360).\n3) FAE : D 4181 (1 800) / C 707 (1 500) + C 44587 (300).\n4) Acompte déjà en 4191 : aucune écriture d'inventaire (le produit n'a pas été comptabilisé)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p02-p03-c10-a",
+            "title": "Exercice autonome — Ristourne à obtenir et extourne",
+            "enonce": "SAS Atelier Nova atteint le palier de 150 000 € HT d'achats auprès de son fournisseur de bois et obtient une ristourne de 2 % (TVA 20 %), avoir à recevoir en janvier N+1. Passez l'écriture au 31/12/N et son extourne au 01/01/N+1.",
+            "expected_method": "Calculer HT = 3 000 €, TVA = 600 €, TTC = 3 600 € ; passer 4098 / 6091 + 44586 puis inverser au 01/01/N+1.",
+            "detailed_correction": "1) 31/12/N : D 4098 (3 600) / C 6091 (3 000) + C 44586 (600).\n2) 01/01/N+1 : D 6091 (3 000) + D 44586 (600) / C 4098 (3 600)."
+          },
+          "transversal_case": {
+            "slug": "prac-p02-p03-c10-t",
+            "title": "Cas transversal — Incidence sur le résultat d'un oubli de cut-off",
+            "enonce": "Un stagiaire oublie au 31/12/N d'enregistrer une CCA de 2 400 € HT et une FNP de 1 500 € HT (TVA 20 %). Quel est l'impact global de ces deux oublis sur le résultat comptable de N ?",
+            "questions": [
+              "1. Quel est l'impact de l'oubli de la CCA ?",
+              "2. Quel est l'impact de l'oubli de la FNP et le bilan net ?"
+            ],
+            "detailed_correction": "1) Oubli de la CCA (2 400 €) : les charges de N sont trop élevées de 2 400 € → résultat sous-évalué de -2 400 €.\n2) Oubli de la FNP (1 500 € HT) : les charges de N sont trop faibles de 1 500 € → résultat surévalué de +1 500 €. Bilan net : résultat sous-évalué de 900 € (-2 400 + 1 500)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p02-p03-c11",
+        "code": "Chapitre 11",
+        "title": "Opérations en devises à la clôture, subventions d'investissement et intérêts courus",
+        "order": 11,
+        "duration_minutes": 95,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG art. 420-5 (écarts de conversion 476/477, provision 1515), PCG 2025 (subventions 131/139/747), intérêts courus 16884/6611",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 11 — Maîtriser trois opérations techniques de clôture très appréciées à l'examen BTS CG : les créances/dettes en devises, l'étalement des subventions d'investissement (compte 747 en PCG 2025 !) et les intérêts courus sur emprunts.",
+          "objectives": [
+            "Actualiser au cours du 31/12 les créances et dettes en devises, comptabiliser les écarts de conversion ({{pcg:476}} / {{pcg:477}}) et doter la provision pour perte de change ({{pcg:1515}}) par prudence.",
+            "Comptabiliser l'étalement d'une subvention d'investissement ({{pcg:131}}, {{pcg:139}}) en virant chaque année la quote-part au compte {{pcg:747}} (nouveau compte PCG 2025 remplaçant l'ancien 777).",
+            "Calculer et comptabiliser les intérêts courus non échus sur emprunts ({{pcg:6611}} / {{pcg:16884}}) au 31/12 et leur extourne en N+1."
+          ],
+          "prerequisites": [
+            "P1 — Achats/ventes en devises et emprunts bancaires.",
+            "P2 Chapitre 5 et 7 — Amortissements et provisions pour risques."
+          ],
+          "utilite_pratique_et_examen": "Attention PCG 2025 : la quote-part de subvention d'investissement virée au résultat passe désormais en produit d'exploitation au compte 747 (et non plus en 777 exceptionnel) !",
+          "plan": [
+            "1. Créances et dettes en devises à la clôture (476, 477 et provision 1515)",
+            "2. Subventions d'investissement et reprise au résultat (PCG 2025 : 139 / 747)",
+            "3. Intérêts courus non échus sur emprunts (6611 / 16884)"
+          ],
+          "duree_indicative": "1h35"
+        },
+        "glossary": [
+          {
+            "slug": "ecart-conversion-p02",
+            "term": "Écarts de conversion Actif (476) et Passif (477)",
+            "simple_definition": "Différences latentes constatées au 31/12 lorsque le taux de change a évolué depuis la facturation d'une créance ou d'une dette en devises.",
+            "dcg_definition": "Comptes transitoires d'ajustement des créances/dettes en devises au cours de clôture : 476 (Actif) constate une perte latente de change, 477 (Passif) constate un gain latent de change.",
+            "example": "Une créance client en livres sterling baisse de 500 € en valeur au 31/12 : D 476 / C 411 = 500 € (perte latente).",
+            "confusion_a_eviter": "Les écarts 476/477 ne sont PAS des charges/produits de change définitifs (656/756 ou 666/766), qui n'apparaissent qu'au règlement."
+          },
+          {
+            "slug": "provision-perte-change-p02",
+            "term": "Provision pour perte de change (1515)",
+            "simple_definition": "Provision obligatoire créée au 31/12 pour couvrir une perte latente de change constatée au compte 476, par application du principe de prudence.",
+            "dcg_definition": "En vertu du principe de prudence, toute perte latente de change (476) entraîne la constitution d'une provision pour risque au crédit du 1515 (par le débit du 6865), alors qu'un gain latent (477) n'est jamais enregistré en résultat.",
+            "example": "Suite à l'écart 476 de 500 €, SAS Atelier Nova dote une provision : D 6865 / C 1515 = 500 €.",
+            "confusion_a_eviter": "Ne jamais constater de produit comptable pour un gain latent (477) : asymétrie stricte du principe de prudence."
+          },
+          {
+            "slug": "subvention-investissement-747-p02",
+            "term": "Subvention d'investissement et compte 747 (PCG 2025)",
+            "simple_definition": "Aide publique reçue pour financer l'achat d'une immobilisation, inscrite en capitaux propres (131) puis étalée en résultat au même rythme que l'amortissement du bien.",
+            "dcg_definition": "Selon le PCG modernisé (ANC n° 2022-06), la quote-part annuelle de subvention d'investissement rapportée au résultat est enregistrée au débit du 139 par le crédit du 747 (et non plus 777), en résultat d'exploitation.",
+            "example": "Une subvention régionale de 10 000 € finance une machine amortie sur 5 ans : chaque année, D 139 / C 747 = 2 000 €.",
+            "confusion_a_eviter": "Ne plus utiliser l'ancien compte 777 (remplacé par 747 depuis le 01/01/2025)."
+          },
+          {
+            "slug": "interets-courus-emprunt-p02",
+            "term": "Intérêts courus non échus sur emprunts (16884)",
+            "simple_definition": "Part des intérêts d'un emprunt bancaire qui correspond à la fin de l'exercice N mais qui ne sera prélevée par la banque qu'à l'échéance en N+1.",
+            "dcg_definition": "Charge financière à payer rattachée à l'exercice N par le débit du 6611 (Intérêts des emprunts) et le crédit du 16884 (Intérêts courus sur emprunts auprès des établissements de crédit), contre-passée au 01/01/N+1.",
+            "example": "Emprunt de 60 000 € à 4 % contracté le 01/10/N (échéance annuelle au 01/10) : 3 mois d'intérêts courus au 31/12/N = 60 000 × 4 % × 3/12 = 600 €.",
+            "confusion_a_eviter": "Calculer les intérêts courus sur le capital RESTANT DÛ (et non sur le capital initial si des remboursements ont déjà eu lieu)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Créances et dettes en devises à la clôture (476, 477 et 1515)",
+              "level": "Intermédiaire → Examen",
+              "explanation": "À la clôture de l'exercice (31/12), toutes les créances clients et dettes fournisseurs libellées en devises étrangères (USD, GBP, CHF…) non encore réglées doivent être converties au **dernier cours de change du 31/12**.\nLa différence entre la valeur d'origine et la valeur au 31/12 est inscrite en {{terme:ecart-conversion-p02}} :\n- **Perte latente (Actif {{pcg:476}})** : créance qui diminue (D 476 / C 411) ou dette qui augmente (D 476 / C 401) ;\n- **Gain latent (Passif {{pcg:477}})** : créance qui augmente (D 411 / C 477) ou dette qui diminue (D 401 / C 477).\n\nPar application stricte du **principe de prudence** :\n- Un **gain latent (477)** n'est **jamais** comptabilisé en résultat (il reste figé au passif) ;\n- Une **perte latente (476)** impose la constitution d'une {{terme:provision-perte-change-p02}} : **Débit {{pcg:6865}} / Crédit {{pcg:1515}}** pour le montant de la perte latente.\nAu 01/01/N+1, les écritures de 476 et 477 sont **extournées** ; la provision 1515 sera reprise au crédit du {{pcg:7865}} lors du règlement.",
+              "method_steps": [
+                "Étape 1 : Convertir la créance ou dette au cours du 31/12 et comparer au montant comptabilisé à l'origine.",
+                "Étape 2 : Qualifier : perte latente → 476 (débit) ; gain latent → 477 (crédit).",
+                "Étape 3 : Si perte latente (476), passer obligatoirement la dotation D 6865 / C 1515."
+              ],
+              "examples": {
+                "simple": "Créance client britannique de 10 000 GBP comptabilisée à 11 800 €. Au 31/12, elle vaut 11 300 €. Perte latente = 500 € → (1) D 476 / C 411 = 500 € ; (2) D 6865 / C 1515 = 500 €.",
+                "examen": "Dette fournisseur américain de 20 000 USD comptabilisée à 19 000 €. Au 31/12, elle vaut 18 400 €. Gain latent = 600 € → D 401 / C 477 = 600 € (et AUCUNE écriture en résultat !)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Évolution au 31/12",
+                  "Qualification",
+                  "Écriture d'écart",
+                  "Impact résultat"
+                ],
+                "rows": [
+                  [
+                    "Créance baisse / Dette hausse",
+                    "Perte latente",
+                    "D {{pcg:476}} / C 411 ou 401",
+                    "Provision D {{pcg:6865}} / C {{pcg:1515}}"
+                  ],
+                  [
+                    "Créance hausse / Dette baisse",
+                    "Gain latent",
+                    "D 411 ou 401 / C {{pcg:477}}",
+                    "AUCUN (principe de prudence)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Position de change au 31/12 chez SAS Atelier Nova",
+                "enonce": "Au 31/12/N, SAS Atelier Nova détient une dette envers un fournisseur suisse de 10 000 CHF comptabilisée en novembre pour 10 400 €. Au 31/12/N, 1 CHF = 1,07 €. Passez les écritures d'inventaire.",
+                "correction_detaillee": "Valeur au 31/12 = 10 000 × 1,07 = 10 700 €. La dette augmente de 300 € → perte latente de change.\n1) Écart de conversion : D 476 / C 401 = 300 €.\n2) Provision pour perte de change : D 6865 / C 1515 = 300 €."
+              },
+              "pitfalls": [
+                "Confondre créance et dette : une hausse de la devise étrangère génère un gain latent sur une créance mais une PERTE latente sur une dette !"
+              ],
+              "vigilance_exceptions": [
+                "Les pertes et gains de change définitifs constatés lors du règlement (ou sur disponibilités en devises) s'enregistrent en 656/756 (opérations commerciales) ou 666/766 (opérations financières)."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p02-c07"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Subventions d'investissement et étalement au résultat (PCG 2025 : 139 / 747)",
+              "level": "Intermédiaire → Examen",
+              "explanation": "Lorsqu'une entreprise reçoit une {{terme:subvention-investissement-747-p02}} (ex. aide régionale ADEME pour acheter une machine éco-performante), elle a le choix entre l'enregistrer immédiatement en produit ou **l'étaler** (option quasi systématique en pratique) :\n- **À la notification / encaissement** : Débit 4411 (puis {{pcg:512}}) / Crédit {{pcg:131}} (Subventions d'équipement — capitaux propres) ;\n- **À chaque clôture d'exercice** : on rapporte au résultat une quote-part de la subvention **au même rythme que l'amortissement du bien financé** (avec le même prorata temporis !). Si le bien est financé en partie par la subvention, la quote-part annuelle = **Dotation aux amortissements × (Subvention / Coût du bien)**.\n- **Écriture PCG 2025 (ANC n° 2022-06)** : **Débit {{pcg:139}}** (Subventions d'investissement inscrites au compte de résultat) **/ Crédit {{pcg:747}}** (Quote-part des subventions d'investissement virée au résultat de l'exercice — résultat d'exploitation).\nLorsque la subvention est intégralement reprise (139 = 131), on solde les deux comptes : Débit {{pcg:131}} / Crédit {{pcg:139}}.",
+              "method_steps": [
+                "Étape 1 : Calculer le taux de financement = Subvention / Valeur d'entrée du bien (ou reprendre la subvention au même taux d'amortissement que le bien).",
+                "Étape 2 : Calculer la quote-part annuelle = Subvention × Taux d'amortissement (avec prorata temporis la 1re année).",
+                "Étape 3 : Enregistrer D 139 / C 747 (compte PCG 2025 !)."
+              ],
+              "examples": {
+                "simple": "Subvention de 12 000 € financée sur une machine de 40 000 € amortie en linéaire sur 5 ans (mise en service le 01/01/N). Reprise annuelle = 12 000 × 20 % = 2 400 € → D 139 / C 747 = 2 400 €.",
+                "examen": "Si la machine est mise en service le 01/07/N (6 mois = 180/360), la reprise de N est de 12 000 × 20 % × 180/360 = 1 200 € → D 139 / C 747 = 1 200 €."
+              },
+              "visual_table": {
+                "headers": [
+                  "Bien financé par la subvention",
+                  "Rythme de reprise (D 139 / C 747)"
+                ],
+                "rows": [
+                  [
+                    "Immobilisation amortissable",
+                    "Au même rythme que l'amortissement fiscal (linéaire ou dégressif, prorata inclus)"
+                  ],
+                  [
+                    "Immobilisation non amortissable (ex. terrain) avec clause d'inaliénabilité",
+                    "Sur la durée d'inaliénabilité"
+                  ],
+                  [
+                    "Immobilisation non amortissable sans clause",
+                    "Par fractions égales sur 10 ans (à partir de N+1 fiscalement)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Subvention ADEME sur une presse écologique chez SAS Atelier Nova",
+                "enonce": "Le 01/04/N, SAS Atelier Nova met en service une presse de 50 000 € HT (linéaire 5 ans) financée à hauteur de 15 000 € par une subvention régionale (131). Calculez la quote-part virée au résultat au 31/12/N et passez l'écriture PCG 2025.",
+                "correction_detaillee": "Taux annuel = 20 %. Prorata N (01/04 au 31/12 = 270/360) : 15 000 × 20 % × 270/360 = 2 250 €.\nÉcriture au 31/12/N : D 139 = 2 250 / C 747 = 2 250."
+              },
+              "pitfalls": [
+                "Créditer encore l'ancien compte 777 : depuis le 01/01/2025 (PCG modernisé), la quote-part de subvention virée au résultat se crédite obligatoirement au 747."
+              ],
+              "vigilance_exceptions": [
+                "En cas de cession anticipée du bien subventionné, le solde non encore repris de la subvention (131 - 139) doit être intégralement viré au résultat (D 139 / C 747), puis 131 soldé contre 139."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c09"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Intérêts courus non échus sur emprunts (6611 / 16884)",
+              "level": "Débutant → Examen",
+              "explanation": "Lorsqu'un emprunt bancaire a une date d'échéance annuelle différente du 31 décembre (ex. échéance au 01/05 ou au 01/10), une partie des intérêts de l'année N a déjà couru au 31/12 mais ne sera payée qu'à l'échéance suivante en N+1. Par application du principe d'indépendance des exercices, il faut enregistrer ces {{terme:interets-courus-emprunt-p02}} :\n- **Formule** : `Capital restant dû × Taux d'intérêt annuel × (Nombre de mois ou jours courus en N / 12 ou 360)` ;\n- **Écriture au 31/12/N** : **Débit {{pcg:6611}}** (Intérêts des emprunts) **/ Crédit {{pcg:16884}}** (Intérêts courus sur emprunts auprès des établissements de crédit) ;\n- **Au 01/01/N+1** : **extourne** (D 16884 / C 6611), afin que lors du prélèvement de l'annuité en N+1, seule la part d'intérêts propre à N+1 reste en charge de N+1.",
+              "method_steps": [
+                "Étape 1 : Relever le capital restant dû (CRD) après la dernière échéance payée en N.",
+                "Étape 2 : Compter le nombre de mois (ou jours) écoulés entre la dernière échéance (ou la date d'emprunt) et le 31/12/N.",
+                "Étape 3 : Calculer CRD × Taux × durée et passer D 6611 / C 16884 (sans TVA : les intérêts bancaires sont exonérés de TVA)."
+              ],
+              "examples": {
+                "simple": "Emprunt de 80 000 € contracté le 01/07/N au taux de 3 % (remboursement annuel le 01/07). Au 31/12/N, 6 mois ont couru : 80 000 × 3 % × 6/12 = 1 200 € → D 6611 / C 16884 = 1 200 €.",
+                "examen": "Emprunt initial de 100 000 € à 4 % (échéance au 01/04). Après le remboursement du 01/04/N (20 000 €), le CRD est de 80 000 €. Intérêts courus du 01/04 au 31/12/N (9 mois) = 80 000 × 4 % × 9/12 = 2 400 €."
+              },
+              "visual_table": {
+                "headers": [
+                  "Date",
+                  "Écriture",
+                  "Effet"
+                ],
+                "rows": [
+                  [
+                    "31/12/N",
+                    "D {{pcg:6611}} / C {{pcg:16884}}",
+                    "Rattache les intérêts courus à N"
+                  ],
+                  [
+                    "01/01/N+1",
+                    "D {{pcg:16884}} / C {{pcg:6611}}",
+                    "Solde 16884 (extourne)"
+                  ],
+                  [
+                    "Échéance N+1",
+                    "D 164 + D {{pcg:6611}} / C {{pcg:512}}",
+                    "Seule la part N+1 reste en 6611"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Intérêts courus sur l'emprunt showroom de SARL Nova Distribution",
+                "enonce": "SARL Nova Distribution a emprunté 60 000 € le 01/10/N à 4 % l'an, remboursable en 5 annuités constantes à terme échu le 01/10. Passez l'écriture d'intérêts courus au 31/12/N et son extourne au 01/01/N+1.",
+                "correction_detaillee": "Durée courue du 01/10/N au 31/12/N = 3 mois. Intérêts courus = 60 000 × 4 % × 3/12 = 600 €.\n1) 31/12/N : D 6611 / C 16884 = 600 €.\n2) 01/01/N+1 : D 16884 / C 6611 = 600 €."
+              },
+              "pitfalls": [
+                "Appliquer de la TVA sur des intérêts d'emprunt : les opérations de crédit bancaire sont exonérées de TVA.",
+                "Calculer les intérêts courus sur le capital d'origine alors que des amortissements de capital ont déjà réduit le capital restant dû."
+              ],
+              "vigilance_exceptions": [
+                "Au bilan, le compte 16884 est rattaché à la ligne « Emprunts et dettes auprès des établissements de crédit » (passif)."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c10",
+                "btscg-p02-p03-c12"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "En devises au 31/12, une perte latente va au débit du {{secret:476}} et entraîne une provision {{secret:D 6865 / C 1515}} ; un gain latent va au crédit du {{secret:477}} sans impact sur le résultat.",
+            "Selon le PCG 2025, la quote-part annuelle de subvention d'investissement virée au résultat s'enregistre : {{secret:D 139 / C 747}} (résultat d'exploitation).",
+            "Les intérêts courus non échus sur emprunts s'enregistrent au 31/12 : {{secret:D 6611 / C 16884}} (calculés sur le {{secret:capital restant dû}}, sans TVA) et sont extournés au 01/01/N+1."
+          ],
+          "rules_to_remember": [
+            "Asymétrie de prudence en devises : perte latente = {{secret:provision obligatoire (1515)}} ; gain latent = {{secret:aucun produit}}.",
+            "PCG 2025 : le compte {{secret:747}} remplace définitivement l'ancien 777 pour les subventions d'investissement."
+          ],
+          "method_steps": [
+            "1. Devises : comparer valeur 31/12 vs origine → 476 (+ 1515) ou 477.",
+            "2. Subvention : calculer quote-part au rythme de l'amortissement → D 139 / C 747.",
+            "3. Emprunt : CRD × taux × durée courue en N → D 6611 / C 16884."
+          ],
+          "summary_table": {
+            "headers": [
+              "Opération de clôture",
+              "Écriture au 31/12/N",
+              "Extourne N+1 ?"
+            ],
+            "rows": [
+              [
+                "Perte latente de change",
+                "D 476 / C 411(401) + D 6865 / C 1515",
+                "Oui pour 476 (non pour 1515)"
+              ],
+              [
+                "Gain latent de change",
+                "D 411(401) / C 477",
+                "Oui"
+              ],
+              [
+                "Reprise subvention (PCG 2025)",
+                "D 139 / C 747",
+                "Non"
+              ],
+              [
+                "Intérêts courus emprunt",
+                "D 6611 / C 16884",
+                "Oui"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "747 (PCG 2025, subventions d'investissement) ≠ 777 (ancien compte obsolète).",
+            "Extourner 476/477 au 01/01/N+1 ≠ Extourner la provision 1515 (qui est reprise en 7865 au règlement)."
+          ],
+          "exam_expectations": "Maîtriser le principe de prudence sur les devises, l'usage obligatoire du 747 (PCG 2025) et le calcul sur capital restant dû pour le 16884."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Devises, Subventions & Emprunts",
+          "usage_note": "Comptes et règles clés actualisés PCG 2025.",
+          "formulas_or_rules": [
+            "Intérêts courus = Capital restant dû × Taux annuel × (Mois courus / 12)",
+            "Quote-part subvention = Subvention × Taux amortissement × Prorata temporis"
+          ],
+          "accounts_pcg": [
+            "{{pcg:476}} Écart de conversion Actif",
+            "{{pcg:477}} Écart de conversion Passif",
+            "{{pcg:1515}} Provisions pour pertes de change",
+            "{{pcg:6865}} Dotations provisions financières",
+            "{{pcg:131}} Subventions d'équipement",
+            "{{pcg:139}} Subventions inscrites au CR",
+            "{{pcg:747}} Quote-part subvention virée au résultat (PCG 2025)",
+            "{{pcg:6611}} Intérêts des emprunts",
+            "{{pcg:16884}} Intérêts courus sur emprunts"
+          ],
+          "standard_entries": [
+            "Perte latente devise : D {{pcg:476}} / C 411(401) puis D {{pcg:6865}} / C {{pcg:1515}}",
+            "Reprise subvention : D {{pcg:139}} / C {{pcg:747}}",
+            "Intérêts courus : D {{pcg:6611}} / C {{pcg:16884}}"
+          ],
+          "procedures_checklists": [
+            "Vérifier le tableau d'amortissement de chaque emprunt pour lire le capital restant dû exact."
+          ],
+          "thresholds_deadlines": [
+            "Reprise de subvention sur bien non amortissable sans clause : par 1/10e sur 10 ans."
+          ],
+          "decision_tables": [
+            {
+              "question": "Quel compte pour un écart de conversion en devises au 31/12 ?",
+              "branches": [
+                "Perte latente (créance baisse ou dette augmente) → 476 + Provision 1515",
+                "Gain latent (créance augmente ou dette baisse) → 477 seul (pas de produit)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p02-p03-c11",
+          "title": "Quiz de validation — Opérations en devises à la clôture, subventions d'investissement et intérêts courus",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p02-p03-c11-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte subvention PCG 2025",
+              "prompt": "Selon le PCG modernisé 2025 (ANC n° 2022-06), quel compte crédite-t-on pour virer la quote-part annuelle de subvention d'investissement au résultat ?",
+              "choices": [
+                "A. 131 — Subventions d'équipement",
+                "B. 747 — Quote-part des subventions d'investissement virée au résultat de l'exercice",
+                "C. 777 — Produits exceptionnels",
+                "D. 757 — Produits des cessions d'immobilisations"
+              ],
+              "answer": "B",
+              "explanation_correct": "Depuis 2025, la reprise de subvention d'investissement passe en 747 (résultat d'exploitation) par le débit du 139.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c11-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Écart de conversion Actif",
+              "prompt": "Une perte latente de change constatée au 31/12 sur une dette fournisseur en USD s'enregistre :",
+              "choices": [
+                "A. Au crédit du 766",
+                "B. Au débit du 476 (puis dotation 6865 / 1515)",
+                "C. Au crédit du 477 sans provision",
+                "D. Au débit du 666 directement"
+              ],
+              "answer": "B",
+              "explanation_correct": "La perte latente s'inscrit au 476 et déclenche obligatoirement une provision pour perte de change (1515).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c11-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Gain latent de change",
+              "prompt": "Vrai ou Faux : Un gain latent de change constaté au 31/12 (compte 477) doit être enregistré en produit financier au compte 766.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Par prudence, un gain latent de change reste au passif (477) et n'impacte jamais le résultat comptable.",
+              "distractor_explanations": {
+                "Vrai": "Par prudence, un gain latent de change reste au passif (477) et n'impacte jamais le résultat comptable."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c11-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Intérêts courus sur emprunts",
+              "prompt": "Quelle écriture comptabilise les intérêts courus non échus sur un emprunt bancaire au 31/12 ?",
+              "choices": [
+                "A. Débit 486 / Crédit 6611",
+                "B. Débit 6611 / Crédit 16884 (sans TVA)",
+                "C. Débit 6611 + 44586 / Crédit 4081",
+                "D. Débit 164 / Crédit 512"
+              ],
+              "answer": "B",
+              "explanation_correct": "Les intérêts bancaires sont exonérés de TVA et rattachés à N via 6611 / 16884.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c11-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Solde de subvention",
+              "prompt": "Lorsque la subvention d'investissement a été intégralement virée au résultat (solde 139 = solde 131), quelle écriture passe-t-on ?",
+              "choices": [
+                "A. Débit 747 / Crédit 131",
+                "B. Aucune écriture",
+                "C. Débit 131 / Crédit 139",
+                "D. Débit 139 / Crédit 747"
+              ],
+              "answer": "C",
+              "explanation_correct": "On solde les comptes 131 et 139 l'un par l'autre afin de les faire disparaître du bilan.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c11-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Quote-part subvention prorata",
+              "prompt": "Une subvention de 15 000 € finance une presse mise en service le 01/04/N (amortissable sur 5 ans en linéaire, prorata 270/360). Calculez la quote-part virée au 747 au 31/12/N (en €).",
+              "formula_config": {
+                "formula": "round(15000 * 0.20 * (270 / 360), 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 2250,
+              "explanation_correct": "15 000 × 20 % × 270/360 = 2 250 €."
+            },
+            {
+              "slug": "q-p02-p03-c11-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul intérêts courus",
+              "prompt": "Emprunt de 60 000 € à 4 % contracté le 01/10/N (échéance annuelle le 01/10). Calculez les intérêts courus au 31/12/N (en €).",
+              "formula_config": {
+                "formula": "round(60000 * 0.04 * (3 / 12), 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 600,
+              "explanation_correct": "60 000 × 4 % × 3/12 = 600 €."
+            },
+            {
+              "slug": "q-p02-p03-c11-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Intérêts courus sur CRD",
+              "prompt": "Emprunt initial 100 000 € à 4 % (échéance 01/04). Après le remboursement du 01/04/N (20 000 €), le capital restant dû est de 80 000 €. Calculez les intérêts courus au 31/12/N (en €).",
+              "formula_config": {
+                "formula": "round(80000 * 0.04 * (9 / 12), 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 2400,
+              "explanation_correct": "Du 01/04 au 31/12 = 9 mois sur le CRD de 80 000 € : 80 000 × 4 % × 9/12 = 2 400 €."
+            },
+            {
+              "slug": "q-p02-p03-c11-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Hausse devise sur dette",
+              "prompt": "Vrai ou Faux : Si le franc suisse s'apprécie entre la facturation et le 31/12, une dette fournisseur libellée en CHF génère un gain latent de change.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Si la devise étrangère s'apprécie, il faudra débourser plus d'euros pour payer la dette : c'est une PERTE latente (476 + provision 1515).",
+              "distractor_explanations": {
+                "Vrai": "Si la devise étrangère s'apprécie, il faudra débourser plus d'euros pour payer la dette : c'est une PERTE latente (476 + provision 1515)."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c11-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Synthèse devises, subvention et emprunt",
+              "prompt": "Complétez les montants d'inventaire au 31/12/N chez SAS Atelier Nova.",
+              "table_config": {
+                "title": "Régularisations financières et subventions au 31/12/N",
+                "columns": [
+                  "Poste",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Dette 10 000 CHF (10 400 € à l'origine, 10 700 € au 31/12) → Provision 1515",
+                    "editable": true,
+                    "expected": 300
+                  },
+                  {
+                    "label": "Subvention 12 000 € (machine 5 ans linéaire, année pleine) → Crédit 747",
+                    "editable": true,
+                    "expected": 2400
+                  },
+                  {
+                    "label": "Emprunt 80 000 € à 3 % contracté le 01/07/N → Intérêts courus 16884",
+                    "editable": true,
+                    "expected": 1200
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 300,
+                "row_1": 2400,
+                "row_2": 1200
+              },
+              "explanation_correct": "Perte latente CHF = 10 700 - 10 400 = 300 € ; Subvention = 12 000 × 20 % = 2 400 € ; Intérêts courus = 80 000 × 3 % × 6/12 = 1 200 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p02-p03-c11-g",
+            "title": "Exercice guidé — Créance et dette en USD au 31/12",
+            "enonce": "SAS Atelier Nova présente au 31/12/N : (1) Créance client de 10 000 USD enregistrée à 9 400 €, valant 9 100 € au 31/12 ; (2) Dette fournisseur de 5 000 USD enregistrée à 4 700 €, valant 4 550 € au 31/12. Passez les écritures nécessaires.",
+            "hints": [
+              "Indice 1 : Identifiez pour chaque ligne s'il s'agit d'une perte latente (476 + 1515) ou d'un gain latent (477 seul)."
+            ],
+            "expected_method": "Traiter séparément la créance (perte latente 300 €) et la dette (gain latent 150 €).",
+            "detailed_correction": "1) Créance baisse de 300 € (perte latente) : D 476 / C 411 = 300 € puis D 6865 / C 1515 = 300 €.\n2) Dette baisse de 150 € (gain latent) : D 401 / C 477 = 150 € (aucune écriture de résultat)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p02-p03-c11-a",
+            "title": "Exercice autonome — Étapes d'une subvention d'équipement",
+            "enonce": "SARL Nova Distribution reçoit une subvention de 20 000 € pour une installation mise en service le 01/01/N et amortie sur 4 ans en linéaire. Passez l'écriture de reprise au 31/12/N et l'écriture finale de solde au 31/12/N+3.",
+            "expected_method": "Reprise annuelle = 20 000 / 4 = 5 000 € en D 139 / C 747 ; solde final D 131 / C 139 = 20 000 €.",
+            "detailed_correction": "1) 31/12/N : D 139 / C 747 = 5 000 €.\n2) 31/12/N+3 (après la 4e reprise de 5 000 €) : D 131 / C 139 = 20 000 €."
+          },
+          "transversal_case": {
+            "slug": "prac-p02-p03-c11-t",
+            "title": "Cas transversal — Intérêts courus et annuité d'emprunt",
+            "enonce": "Un emprunt de 50 000 € à 3,6 % est contracté le 01/09/N (échéance annuelle le 01/09). Calculez les intérêts courus au 31/12/N, passez l'écriture, puis expliquez l'effet de l'extourne lors du paiement de la 1re annuité (intérêts totaux 1 800 €) le 01/09/N+1.",
+            "questions": [
+              "1. Calculez et comptabilisez les intérêts courus au 31/12/N.",
+              "2. Quel montant d'intérêts figurera finalement en charge sur l'exercice N+1 ?"
+            ],
+            "detailed_correction": "1) 4 mois courus en N (sept.-déc.) : 50 000 × 3,6 % × 4/12 = 600 € → D 6611 / C 16884 = 600 €.\n2) Extourne au 01/01/N+1 : C 6611 = 600 €. Paiement au 01/09/N+1 : D 6611 = 1 800 €. Charge nette en N+1 = 1 800 - 600 = 1 200 € (8 mois : janv.-août N+1)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p02-p03-c12",
+        "code": "Chapitre 12",
+        "title": "Détermination du résultat comptable, écritures d'IS et clôture / réouverture des comptes",
+        "order": 12,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Code de commerce art. L. 123-12, PCG comptes 695, 444, 120, 129 ; CGI art. 219 (taux IS 2026 : 15 % PME jusqu'à 42 500 € puis 25 %)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 12 — Ultime étape des travaux d'inventaire : calculer et comptabiliser l'impôt sur les sociétés (IS), déterminer le résultat net (120 ou 129), clôturer l'exercice N et rouvrir les comptes en N+1.",
+          "objectives": [
+            "Comptabiliser les acomptes et la liquidation de l'Impôt sur les Sociétés ({{pcg:695}} / {{pcg:444}}) en appliquant les taux 2026 (15 % PME jusqu'à 42 500 € puis 25 %).",
+            "Passer les écritures de regroupement des comptes de gestion (classes 6 et 7) pour faire apparaître le bénéfice ({{pcg:120}}) ou la perte ({{pcg:129}}).",
+            "Distinguer clôture des comptes de gestion (remis à zéro) et clôture/réouverture des comptes de bilan (à-nouveaux de classes 1 à 5) et expliquer l'intangibilité du bilan d'ouverture."
+          ],
+          "prerequisites": [
+            "P2 Chapitres 4 à 11 — Ensemble des écritures d'inventaire.",
+            "Notions de base sur l'IS (taux réduit PME et taux normal)."
+          ],
+          "utilite_pratique_et_examen": "Savoir boucler un exercice comptable (IS, solde des classes 6 et 7 en 120/129, balance après inventaire, à-nouveaux) est le cœur opérationnel du métier de comptable unique ou de collaborateur en cabinet.",
+          "plan": [
+            "1. Liquidation et comptabilisation de l'Impôt sur les Sociétés (695 / 444)",
+            "2. Détermination du résultat net (120 / 129) et balance après inventaire",
+            "3. Clôture de l'exercice N, réouverture des à-nouveaux et intangibilité du bilan d'ouverture"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "impot-societes-695-p02",
+            "term": "Impôt sur les bénéfices (695 / 444)",
+            "simple_definition": "Charge d'impôt due par les sociétés soumises à l'IS (SA, SAS, SARL) calculée sur le résultat fiscal de l'exercice et comptabilisée au 31/12.",
+            "dcg_definition": "Impôt comptabilisé au débit du 695 par le crédit du 444 (État — Impôts sur les bénéfices), liquidé au taux réduit PME de 15 % jusqu'à 42 500 € de bénéfice fiscal puis au taux normal de 25 % au-delà.",
+            "example": "Pour un résultat fiscal de 62 500 €, SAS Atelier Nova paie : (42 500 × 15 %) + (20 000 × 25 %) = 6 375 + 5 000 = 11 375 € d'IS.",
+            "confusion_a_eviter": "Dans une entreprise individuelle à l'IR (Maison Lemaire), il n'y a jamais de compte 695 (l'IR est payé par l'exploitant)."
+          },
+          {
+            "slug": "resultat-exercice-120-129-p02",
+            "term": "Résultat de l'exercice : Bénéfice (120) ou Perte (129)",
+            "simple_definition": "Différence entre le total des produits (classe 7) et le total des charges (classe 6) après IS, inscrite dans les capitaux propres du bilan.",
+            "dcg_definition": "Solde des comptes de gestion regroupés à la clôture : crédit du 120 en cas de bénéfice (Produits > Charges) ou débit du 129 en cas de perte (Charges > Produits).",
+            "example": "Total produits = 1 920 000 €, Total charges (IS inclus) = 1 865 000 € → Bénéfice de 55 000 € au crédit du 120.",
+            "confusion_a_eviter": "Une perte (129) figure toujours au PASSIF du bilan dans les capitaux propres, avec un signe négatif (jamais à l'actif)."
+          },
+          {
+            "slug": "a-nouveaux-cloture-p02",
+            "term": "À-nouveaux et intangibilité du bilan d'ouverture",
+            "simple_definition": "Reprise au 01/01/N+1 de tous les soldes de bilan (classes 1 à 5) strictement identiques à ceux du bilan de clôture du 31/12/N.",
+            "dcg_definition": "Principe fondamental (C. com. art. L. 123-19) selon lequel le bilan d'ouverture d'un exercice doit correspondre exactement au bilan de clôture de l'exercice précédent (journal des à-nouveaux / AN), tandis que les classes 6 et 7 repartent à zéro.",
+            "example": "Au 01/01/N+1, le PGI génère automatiquement le journal AN reprenant le capital (101), les immobilisations (21), les clients (411), la banque (512) et le résultat N (120).",
+            "confusion_a_eviter": "Les comptes de charges (6) et produits (7) ne sont JAMAIS repris en à-nouveaux."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Comptabilisation des acomptes et de la liquidation de l'IS (695 / 444)",
+              "level": "Débutant → Examen",
+              "explanation": "Les sociétés soumises à l'IS (SAS Atelier Nova, SARL Nova Distribution) versent 4 acomptes trimestriels au cours de l'année (15 mars, 15 juin, 15 septembre, 15 décembre) enregistrés comme des créances sur l'État : **Débit {{pcg:444}} / Crédit {{pcg:512}}**.\n\nAu 31/12/N, après détermination du résultat fiscal (P3), on calcule l'{{terme:impot-societes-695-p02}} définitif selon les taux en vigueur (2026) :\n- **Taux réduit PME : {{taux:is.taux_reduit}} %** sur les premiers **42 500 €** de bénéfice fiscal (si CA HT < 10 M €, capital entièrement libéré et détenu à ≥ 75 % par des personnes physiques) ;\n- **Taux normal : {{taux:is.taux_normal}} %** sur la fraction supérieure à 42 500 €.\n\nOn enregistre alors la charge totale d'IS au 31/12/N : **Débit {{pcg:695}} / Crédit {{pcg:444}}**.\nLe solde du compte {{pcg:444}} indique immédiatement le **solde d'IS à payer** (si crédit > débit, exigible le 15 mai N+1 pour une clôture au 31/12) ou l'**excédent d'IS à se faire rembourser** (si acomptes > IS dû).",
+              "method_steps": [
+                "Étape 1 : Vérifier les 3 conditions du taux réduit PME (CA HT < 10 M €, capital libéré, détention ≥ 75 % par des personnes physiques).",
+                "Étape 2 : Calculer l'IS total = (42 500 × 15 %) + ((Résultat fiscal - 42 500) × 25 %).",
+                "Étape 3 : Enregistrer D 695 / C 444 pour l'IS total, puis déduire les acomptes déjà débités au 444 pour connaître le solde à payer en mai N+1."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova (éligible PME) réalise un résultat fiscal de 62 500 € et a versé 9 000 € d'acomptes. IS = (42 500 × 15 %) + (20 000 × 25 %) = 6 375 + 5 000 = 11 375 € → D 695 / C 444 = 11 375 €. Solde à payer le 15/05/N+1 = 11 375 - 9 000 = 2 375 €.",
+                "examen": "SARL Nova Distribution (détenue à 80 % par SAS Atelier Nova, personne morale) n'est PAS éligible au taux réduit PME : tout son bénéfice fiscal (ex. 30 000 €) est taxé à 25 % → IS = 7 500 €."
+              },
+              "visual_table": {
+                "headers": [
+                  "Étape IS",
+                  "Date",
+                  "Écriture comptable"
+                ],
+                "rows": [
+                  [
+                    "Paiement des 4 acomptes",
+                    "15/03, 15/06, 15/09, 15/12",
+                    "D {{pcg:444}} / C {{pcg:512}}"
+                  ],
+                  [
+                    "Constatation de l'IS dû de N",
+                    "31/12/N",
+                    "D {{pcg:695}} / C {{pcg:444}}"
+                  ],
+                  [
+                    "Paiement du solde d'IS",
+                    "15/05/N+1",
+                    "D {{pcg:444}} / C {{pcg:512}}"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Liquidation de l'IS chez SAS Atelier Nova et SARL Nova Distribution",
+                "enonce": "Au 31/12/N : SAS Atelier Nova (éligible PME) a un résultat fiscal de 82 500 € et a payé 14 000 € d'acomptes. SARL Nova Distribution (filiale à 80 %) a un résultat fiscal de 40 000 € et a payé 11 000 € d'acomptes. Calculez l'IS et le solde de chaque société.",
+                "correction_detaillee": "1) SAS Atelier Nova : IS = (42 500 × 15 %) + (40 000 × 25 %) = 6 375 + 10 000 = 16 375 € → D 695 / C 444 = 16 375 €. Solde à payer = 16 375 - 14 000 = 2 375 €.\n2) SARL Nova Distribution (non éligible au 15 % car détenue à 80 % par une personne morale) : IS = 40 000 × 25 % = 10 000 € → D 695 / C 444 = 10 000 €. Excédent d'acomptes = 11 000 - 10 000 = 1 000 € (créance sur l'État)."
+              },
+              "pitfalls": [
+                "Appliquer le taux réduit de 15 % à une filiale détenue à 80 % par une société (personne morale) : la condition de détention ≥ 75 % par des personnes physiques n'est pas remplie !"
+              ],
+              "vigilance_exceptions": [
+                "En cas de déficit fiscal, l'IS est nul (0 €) : aucune écriture en 695 n'est passée (les acomptes éventuellement versés sont remboursés)."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p01-c03"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Détermination du résultat net (120 / 129) et balance après inventaire",
+              "level": "Débutant → Examen",
+              "explanation": "Une fois toutes les écritures d'inventaire enregistrées (y compris l'IS au 695), on édite la **balance après inventaire** (qui vérifie l'égalité Total Débits = Total Crédits et Total Soldes Débiteurs = Total Soldes Créditeurs).\n\nOn passe ensuite les écritures de **détermination du {{terme:resultat-exercice-120-129-p02}}** :\n- On **solde tous les comptes de produits (classe 7)** en les débitant par le crédit du compte 12 ;\n- On **solde tous les comptes de charges (classe 6)** en les créditant par le débit du compte 12.\nLe solde du compte 12 détermine automatiquement le résultat net :\n- **Crédit > Débit** → **Bénéfice** inscrit au compte {{pcg:120}} ;\n- **Débit > Crédit** → **Perte** inscrite au compte {{pcg:129}}.\n\nOn vérifie toujours l'égalité fondamentale : **Résultat (Classe 7 - Classe 6) = Résultat au Bilan (Actif - Passif hors résultat)**.",
+              "method_steps": [
+                "Étape 1 : Éditer la balance après inventaire et contrôler l'apurement des comptes d'attente (471, 580).",
+                "Étape 2 : Calculer Résultat = Somme des soldes créditeurs de classe 7 - Somme des soldes débiteurs de classe 6.",
+                "Étape 3 : Reporter le bénéfice (120) ou la perte (129) dans les capitaux propres du bilan."
+              ],
+              "examples": {
+                "simple": "Total classe 7 = 640 000 €, Total classe 6 (dont 695) = 595 000 € → Résultat net = +45 000 € (bénéfice au crédit du 120).",
+                "examen": "Si Total classe 7 = 510 000 € et Total classe 6 = 528 000 € → Perte de -18 000 € portée au débit du 129 (affichée en négatif dans les capitaux propres au passif)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Résultat",
+                  "Compte PCG",
+                  "Sens du solde",
+                  "Présentation au bilan"
+                ],
+                "rows": [
+                  [
+                    "Bénéfice (7 > 6)",
+                    "{{pcg:120}}",
+                    "Créditeur",
+                    "Passif — Capitaux propres (+)"
+                  ],
+                  [
+                    "Perte (6 > 7)",
+                    "{{pcg:129}}",
+                    "Débiteur",
+                    "Passif — Capitaux propres (-)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Contrôle de concordance Bilan / Compte de résultat chez Maison Lemaire",
+                "enonce": "Après inventaire chez Maison Lemaire : Total Actif = 145 000 €, Total Passif avant résultat = 123 000 €. Total Produits = 280 000 €, Total Charges = 258 000 €. Vérifiez la cohérence.",
+                "correction_detaillee": "1) Par le compte de résultat : 280 000 - 258 000 = +22 000 € (bénéfice au 120).\n2) Par le bilan : Actif (145 000) - Passif avant résultat (123 000) = +22 000 €. Les deux approches concordent parfaitement."
+              },
+              "pitfalls": [
+                "Oublier que certains comptes de classe 6 peuvent avoir un solde créditeur (603 stockage, 609 RRR obtenus) et certains comptes de classe 7 un solde débiteur (709 RRR accordés, 713 déstockage) lors du regroupement."
+              ],
+              "vigilance_exceptions": [
+                "Dans un PGI, la clôture génère automatiquement le solde des classes 6 et 7 et l'inscription en 120 ou 129, mais le comptable doit contrôler la balance avant validation définitive."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c08",
+                "btscg-p02-p03-c10"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Clôture de l'exercice, réouverture (à-nouveaux) et intangibilité",
+              "level": "Débutant → Examen",
+              "explanation": "La clôture comptable fige définitivement les écritures de l'exercice N (exigence d'irréversibilité du PCG et du Fichier des Écritures Comptables — FEC) : aucune écriture ne peut plus être ajoutée ou modifiée sur N.\n\nAu 01/01/N+1, le PGI ouvre l'exercice suivant grâce au journal des {{terme:a-nouveaux-cloture-p02}} :\n- **Comptes de bilan (classes 1 à 5)** : tous les soldes débiteurs (actifs) et créditeurs (passifs, capitaux propres dont 120/129) sont repris à l'identique (principe d'**intangibilité du bilan d'ouverture**) ;\n- **Comptes de gestion (classes 6 et 7)** : ils ont été soldés lors de la détermination du résultat et repartent donc à **zéro** au 01/01/N+1 ;\n- **Extournes au 01/01/N+1** : juste après les à-nouveaux, on contre-passe les écritures de cut-off (CCA 486, PCA 487, FNP 4081, FAE 4181, RRR 4098/4198, intérêts courus 16884, écarts 476/477).",
+              "method_steps": [
+                "Étape 1 : Contrôler et valider définitivement toutes les écritures de N, puis lancer la clôture dans le PGI.",
+                "Étape 2 : Vérifier le journal des à-nouveaux (AN) au 01/01/N+1 : égalité stricte avec le bilan de clôture N.",
+                "Étape 3 : Exécuter les écritures d'extourne au 01/01/N+1."
+              ],
+              "examples": {
+                "simple": "Le 01/01/N+1, le compte 512 Banque de SAS Atelier Nova reprend exactement le solde de 48 200 € du 31/12/N, tandis que le compte 701 Ventes repart à 0 €.",
+                "examen": "Si une erreur de 1 000 € de l'exercice N est découverte en février N+1 après clôture, on ne rouvre pas l'exercice N : on passe une écriture de correction sur N+1 (intangibilité du bilan d'ouverture)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Classes de comptes",
+                  "Sort à la clôture N",
+                  "Situation au 01/01/N+1"
+                ],
+                "rows": [
+                  [
+                    "Classes 1 à 5 (Bilan)",
+                    "Arrêtés pour établir le bilan",
+                    "Repris intégralement en à-nouveaux (AN)"
+                  ],
+                  [
+                    "Classes 6 et 7 (Gestion)",
+                    "Soldés par le compte 120/129",
+                    "Repartent à 0 €"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Séquence d'ouverture N+1 chez SAS Atelier Nova",
+                "enonce": "Au 31/12/N, SAS Atelier Nova clôture avec : Capital 101 = 100 000 €, Bénéfice 120 = 48 000 €, CCA 486 = 3 600 €, FNP 4081 = 3 000 € (dont TVA 44586 = 500 €). Quels comptes figurent dans le journal des à-nouveaux au 01/01/N+1 et lesquels sont extournés immédiatement après ?",
+                "correction_detaillee": "1) Journal des à-nouveaux (AN) : TOUS les comptes de bilan sont repris (101 au crédit, 120 au crédit, 486 au débit, 44586 au débit, 4081 au crédit).\n2) Extournes au 01/01/N+1 : seuls 486 (CCA) et 4081/44586 (FNP) sont contre-passés ; 101 et 120 restent au bilan (120 sera soldé lors de l'AG d'affectation du résultat en N+1)."
+              },
+              "pitfalls": [
+                "Croire qu'on peut modifier une écriture sur l'exercice N après la clôture définitive : cela viole le principe d'intangibilité et rend le FEC irrégulier."
+              ],
+              "vigilance_exceptions": [
+                "Le bénéfice 120 repris en à-nouveaux au 01/01/N+1 reste au bilan jusqu'à la décision d'affectation par l'assemblée générale (au plus tard le 30 juin N+1)."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c10"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "L'Impôt sur les Sociétés (IS) s'enregistre au 31/12 : {{secret:D 695 / C 444}} ; le taux réduit PME est de {{secret:15 % jusqu'à 42 500 €}} puis {{secret:25 %}} au-delà.",
+            "Le résultat net est inscrit au crédit du {{secret:120 (bénéfice)}} ou au débit du {{secret:129 (perte)}} par solde des classes 6 et 7.",
+            "À l'ouverture de N+1, seuls les comptes de bilan ({{secret:classes 1 à 5}}) sont repris en {{secret:à-nouveaux}} ; les classes 6 et 7 repartent à zéro.",
+            "Le principe d'{{secret:intangibilité du bilan d'ouverture}} impose que le bilan au 01/01/N+1 soit rigoureusement identique au bilan de clôture au 31/12/N."
+          ],
+          "rules_to_remember": [
+            "Une filiale détenue à ≥ 25,01 % par une personne morale ne bénéficie {{secret:pas}} du taux réduit PME à 15 %.",
+            "Une perte (129) figure au {{secret:passif du bilan}} (capitaux propres, signe négatif)."
+          ],
+          "method_steps": [
+            "1. Calculer l'IS et passer D 695 / C 444.",
+            "2. Solder les classes 6 et 7 pour dégager 120 (bénéfice) ou 129 (perte).",
+            "3. Clôturer N, reprendre classes 1 à 5 en AN au 01/01/N+1 et extourner le cut-off."
+          ],
+          "summary_table": {
+            "headers": [
+              "Opération",
+              "Débit",
+              "Crédit"
+            ],
+            "rows": [
+              [
+                "Acompte d'IS versé",
+                "444",
+                "512"
+              ],
+              [
+                "Charge d'IS au 31/12",
+                "695",
+                "444"
+              ],
+              [
+                "Solde d'IS à payer",
+                "444",
+                "512"
+              ],
+              [
+                "Bénéfice / Perte",
+                "Solde 7 / 129",
+                "120 / Solde 6"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Acompte d'IS (D 444 / C 512, bilan) ≠ Charge d'IS de fin d'année (D 695 / C 444, résultat).",
+            "Résultat comptable avant IS ≠ Résultat fiscal (base de calcul de l'IS)."
+          ],
+          "exam_expectations": "Savoir calculer l'IS avec le plafond de 42 500 €, vérifier l'éligibilité PME, passer les écritures 695/444 et contrôler l'équilibre bilan / compte de résultat."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — IS, Résultat & Clôture",
+          "usage_note": "Repères de bouclage annuel et taux IS 2026.",
+          "formulas_or_rules": [
+            "IS PME = (42 500 × 15 %) + ((RF - 42 500) × 25 %)",
+            "Résultat net = Total Classe 7 - Total Classe 6 = Actif - Passif (hors résultat)"
+          ],
+          "accounts_pcg": [
+            "{{pcg:695}} Impôts sur les bénéfices",
+            "{{pcg:444}} État — Impôts sur les bénéfices",
+            "{{pcg:120}} Résultat (bénéfice)",
+            "{{pcg:129}} Résultat (perte)"
+          ],
+          "standard_entries": [
+            "IS au 31/12 : D {{pcg:695}} / C {{pcg:444}}",
+            "Acompte / solde IS : D {{pcg:444}} / C {{pcg:512}}"
+          ],
+          "procedures_checklists": [
+            "Check-list clôture : [1] Inventaire complet, [2] IS 695/444, [3] Balance après inventaire, [4] Résultat 120/129, [5] Clôture PGI + AN + Extournes."
+          ],
+          "thresholds_deadlines": [
+            "Plafond taux réduit IS PME (15 %) : 42 500 € de bénéfice fiscal ; CA HT < 10 M € ; solde IS dû le 15 mai N+1."
+          ],
+          "decision_tables": [
+            {
+              "question": "La société bénéficie-t-elle du taux réduit d'IS à 15 % ?",
+              "branches": [
+                "CA HT < 10 M € ET capital entièrement libéré ET détenu ≥ 75 % par des personnes physiques → OUI (15 % jusqu'à 42 500 €, 25 % au-delà)",
+                "Une seule condition manquante (ex. filiale détenue à 80 % par une SAS) → NON (25 % dès le 1er euro)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p02-p03-c12",
+          "title": "Quiz de validation — Détermination du résultat comptable, écritures d'IS et clôture / réouverture des comptes",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p02-p03-c12-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Écriture d'IS au 31/12",
+              "prompt": "Quelle écriture comptabilise la charge d'impôt sur les sociétés (IS) à la clôture de l'exercice ?",
+              "choices": [
+                "A. Débit 635 / Crédit 447",
+                "B. Débit 120 / Crédit 444",
+                "C. Débit 695 / Crédit 444",
+                "D. Débit 444 / Crédit 512"
+              ],
+              "answer": "C",
+              "explanation_correct": "L'IS dû au titre de l'exercice est une charge enregistrée au débit du 695 par le crédit du 444.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c12-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte de perte",
+              "prompt": "Dans quel compte enregistre-t-on une perte comptable en fin d'exercice et où apparaît-elle au bilan ?",
+              "choices": [
+                "A. Compte 129, à l'actif immobilisé",
+                "B. Compte 120, au passif",
+                "C. Compte 695, en charges",
+                "D. Compte 129, au passif (capitaux propres avec un signe négatif)"
+              ],
+              "answer": "D",
+              "explanation_correct": "Le compte 129 (solde débiteur) vient en diminution des capitaux propres au passif du bilan.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c12-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "À-nouveaux classes 6 et 7",
+              "prompt": "Vrai ou Faux : Lors de la réouverture des comptes au 01/01/N+1, les soldes des comptes de charges (classe 6) et de produits (classe 7) sont repris dans le journal des à-nouveaux.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Seuls les comptes de bilan (classes 1 à 5) sont repris en à-nouveaux ; les classes 6 et 7 repartent à zéro.",
+              "distractor_explanations": {
+                "Vrai": "Seuls les comptes de bilan (classes 1 à 5) sont repris en à-nouveaux ; les classes 6 et 7 repartent à zéro."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c12-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Conditions taux réduit PME",
+              "prompt": "SARL Nova Distribution (CA 600 000 €, capital libéré) est détenue à 80 % par la SAS Atelier Nova. Quel taux d'IS s'applique sur son bénéfice fiscal de 30 000 € ?",
+              "choices": [
+                "A. 25 % dès le premier euro",
+                "B. 15 % sur la totalité",
+                "C. 15 % jusqu'à 42 500 € puis 25 %",
+                "D. 0 % car c'est une filiale"
+              ],
+              "answer": "A",
+              "explanation_correct": "Le capital n'étant pas détenu à au moins 75 % par des personnes physiques, le taux réduit de 15 % ne s'applique pas.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "D": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c12-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Intangibilité du bilan d'ouverture",
+              "prompt": "Que signifie le principe d'intangibilité du bilan d'ouverture ?",
+              "choices": [
+                "A. Les immobilisations ne peuvent jamais être revendues",
+                "B. Le capital social ne peut jamais être augmenté",
+                "C. Les stocks ne peuvent pas varier",
+                "D. Le bilan d'ouverture de N+1 doit être strictement identique au bilan de clôture de N"
+              ],
+              "answer": "D",
+              "explanation_correct": "Article L. 123-19 du Code de commerce : continuité absolue entre clôture N et ouverture N+1.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "B": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire.",
+                "C": "Proposition inexacte au regard du PCG modernisé (ANC n° 2022-06) et des règles d'inventaire."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c12-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul IS PME",
+              "prompt": "SAS Atelier Nova (éligible PME) réalise un bénéfice fiscal de 62 500 €. Calculez son IS total (15 % jusqu'à 42 500 € puis 25 % au-delà, en €).",
+              "formula_config": {
+                "formula": "round((42500 * 0.15) + ((62500 - 42500) * 0.25), 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 11375,
+              "explanation_correct": "42 500 × 15 % = 6 375 € ; 20 000 × 25 % = 5 000 € ; Total = 11 375 €."
+            },
+            {
+              "slug": "q-p02-p03-c12-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Solde d'IS à payer",
+              "prompt": "L'IS total de SAS Atelier Nova est de 16 375 € et 14 000 € d'acomptes ont déjà été versés en N. Calculez le solde d'IS à payer le 15/05/N+1 (en €).",
+              "formula_config": {
+                "formula": "16375 - 14000",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 2375,
+              "explanation_correct": "Solde créditeur du compte 444 = 16 375 - 14 000 = 2 375 €."
+            },
+            {
+              "slug": "q-p02-p03-c12-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "IS dans une EI à l'IR",
+              "prompt": "Vrai ou Faux : Dans une entreprise individuelle soumise à l'impôt sur le revenu (comme Maison Lemaire), on enregistre l'impôt sur le revenu de l'exploitant au compte 695.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "L'IR est un impôt personnel de l'exploitant individuel (jamais une charge 695 de l'entreprise, sauf option à l'IS).",
+              "distractor_explanations": {
+                "Vrai": "L'IR est un impôt personnel de l'exploitant individuel (jamais une charge 695 de l'entreprise, sauf option à l'IS)."
+              }
+            },
+            {
+              "slug": "q-p02-p03-c12-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "IS filiale taux normal",
+              "prompt": "SARL Nova Distribution (non éligible PME) dégage un bénéfice fiscal de 40 000 €. Calculez son IS total (en €).",
+              "formula_config": {
+                "formula": "round(40000 * 0.25, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 10000,
+              "explanation_correct": "40 000 × 25 % = 10 000 € (taux normal 25 % dès le 1er euro)."
+            },
+            {
+              "slug": "q-p02-p03-c12-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Liquidation de l'IS PME",
+              "prompt": "Complétez le tableau de liquidation de l'IS de SAS Atelier Nova (bénéfice fiscal = 82 500 €, acomptes versés = 14 000 €).",
+              "table_config": {
+                "title": "Liquidation IS — SAS Atelier Nova",
+                "columns": [
+                  "Poste",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "IS au taux réduit (15 % sur 42 500 €)",
+                    "editable": true,
+                    "expected": 6375
+                  },
+                  {
+                    "label": "IS au taux normal (25 % sur 40 000 €)",
+                    "editable": true,
+                    "expected": 10000
+                  },
+                  {
+                    "label": "IS total comptabilisé au 695",
+                    "editable": true,
+                    "expected": 16375
+                  },
+                  {
+                    "label": "Acomptes déjà versés (débit 444)",
+                    "editable": false,
+                    "value": 14000
+                  },
+                  {
+                    "label": "Solde d'IS à payer le 15/05/N+1",
+                    "editable": true,
+                    "expected": 2375
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 6375,
+                "row_1": 10000,
+                "row_2": 16375,
+                "row_4": 2375
+              },
+              "explanation_correct": "42 500 × 15 % = 6 375 € ; 40 000 × 25 % = 10 000 € ; Total IS = 16 375 € ; Solde = 16 375 - 14 000 = 2 375 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p02-p03-c12-g",
+            "title": "Exercice guidé — Liquidation IS et écritures",
+            "enonce": "SAS Atelier Nova (éligible PME) réalise un résultat comptable avant IS de 68 000 € et un résultat fiscal de 72 500 €. Acomptes versés en N : 12 000 €. 1) Calculez l'IS dû. 2) Passez l'écriture au 31/12/N. 3) Déterminez le résultat net comptable (120) et le solde d'IS à payer.",
+            "hints": [
+              "Indice 1 : L'IS est calculé sur le résultat FISCAL (72 500 €), mais retranché du résultat COMPTABLE (68 000 €) pour obtenir le résultat net !"
+            ],
+            "expected_method": "Calculer IS sur 72 500 €, passer D 695/C 444, puis Résultat net = 68 000 - IS.",
+            "detailed_correction": "1) IS = (42 500 × 15 %) + (30 000 × 25 %) = 6 375 + 7 500 = 13 875 €.\n2) Au 31/12/N : D 695 / C 444 = 13 875 €.\n3) Résultat net comptable (120) = 68 000 - 13 875 = 54 125 €. Solde d'IS à payer le 15/05/N+1 = 13 875 - 12 000 = 1 875 €."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p02-p03-c12-a",
+            "title": "Exercice autonome — Excédent d'acomptes d'IS",
+            "enonce": "SARL Nova Distribution (non éligible PME) a versé 12 500 € d'acomptes d'IS en N. Son bénéfice fiscal N est de 36 000 €. Calculez l'IS dû, passez l'écriture au 31/12/N et qualifiez le solde du compte 444.",
+            "expected_method": "IS = 36 000 × 25 % = 9 000 € ; comparer aux 12 500 € d'acomptes.",
+            "detailed_correction": "1) IS = 36 000 × 25 % = 9 000 € → D 695 / C 444 = 9 000 €.\n2) Solde 444 = 12 500 (D) - 9 000 (C) = 3 500 € débiteur : c'est une créance sur l'État (excédent d'IS remboursable en N+1)."
+          },
+          "transversal_case": {
+            "slug": "prac-p02-p03-c12-t",
+            "title": "Cas transversal — Clôture et ouverture N+1",
+            "enonce": "Expliquez à un dirigeant de PME pourquoi son compte 701 (Ventes) repart à 0 € au 01/01/N+1 alors que son compte 411 (Clients) conserve son solde de fin d'année, et pourquoi il est interdit de modifier une facture de décembre N en mars N+1 après clôture.",
+            "questions": [
+              "1. Distinguez comptes de gestion et comptes de bilan à l'ouverture.",
+              "2. Citez le principe légal qui interdit la modification post-clôture."
+            ],
+            "detailed_correction": "1) Les comptes de gestion (classes 6 et 7) mesurent un flux annuel (remis à zéro chaque 1er janvier après transfert du résultat en 120/129) ; les comptes de bilan (classes 1 à 5) mesurent un patrimoine cumulé repris en à-nouveaux.\n2) Le principe d'intangibilité du bilan d'ouverture (C. com. art. L. 123-19) et l'irréversibilité des écritures (FEC) interdisent toute modification sur un exercice clos."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p02-p03",
+      "title": "Cas de synthèse Partie 3 — Travaux de clôture complets chez SAS Atelier Nova",
+      "duree_indicative": "1h00",
+      "contexte": "Vous assistez la responsable comptable de SAS Atelier Nova pour finaliser les travaux de régularisation au 31/12/N avant l'établissement du bilan et du compte de résultat (PCG 2025).",
+      "annexes": [
+        "Annexe 1 — Stocks : Matières premières SI = 20 000 €, SF = 25 000 € ; Produits finis SI = 35 000 €, SF = 29 000 €.",
+        "Annexe 2 — Cession & Subvention : (a) Machine acquise 30 000 € HT le 01/01/N-2 (linéaire 5 ans), cédée le 30/09/N pour 15 000 € HT (TVA 20 %, cession déjà enregistrée en 462/757/44571) ; (b) Subvention régionale de 15 000 € finançant une presse mise en service le 01/04/N (linéaire 5 ans).",
+        "Annexe 3 — Cut-off, Devises & Emprunt : (a) Prime d'assurance annuelle 3 600 € du 01/04/N au 31/03/N+1 ; (b) FNP honoraires 2 500 € HT (TVA 20 %) ; (c) Dette fournisseur suisse de 10 000 CHF comptabilisée 10 400 € (cours 31/12 : 1,07 €) ; (d) Emprunt 60 000 € à 4 % contracté le 01/10/N.",
+        "Annexe 4 — IS : Résultat fiscal définitif N = 82 500 € (SAS Atelier Nova éligible PME), acomptes versés = 14 000 €."
+      ],
+      "questions": [
+        "1. Passez les écritures de variation de stocks (Annexe 1).",
+        "2. Régularisez la cession de la machine et la reprise de subvention selon le PCG 2025 (Annexe 2).",
+        "3. Passez les écritures de CCA, FNP, devises et intérêts courus (Annexe 3).",
+        "4. Calculez l'IS dû, comptabilisez la liquidation au 31/12/N et indiquez le solde à payer le 15/05/N+1 (Annexe 4)."
+      ],
+      "detailed_correction": "1. Stocks : D 6031 / C 31 = 20 000 € ; D 31 / C 6031 = 25 000 € (stockage 5 000 €). D 7135 / C 355 = 35 000 € ; D 355 / C 7135 = 29 000 € (déstockage 6 000 €).\n2. Cession & Subvention (PCG 2025) : Amort. compl. machine = 30 000 × 20 % × 270/360 = 4 500 € (D 68112 / C 28154). Cumul = 16 500 €, VNC = 13 500 € → D 28154 (16 500) + D 657 (13 500) / C 2154 (30 000). Reprise subvention = 15 000 × 20 % × 270/360 = 2 250 € → D 139 / C 747 = 2 250 €.\n3. Cut-off, Devises & Emprunt : CCA assurance (3 mois N+1) = 3 600 × 3/12 = 900 € (D 486 / C 616). FNP honoraires = D 6226 (2 500) + D 44586 (500) / C 4081 (3 000). Dette CHF = 10 700 € vs 10 400 € (perte latente 300 €) → D 476 / C 401 = 300 € puis D 6865 / C 1515 = 300 €. Intérêts courus (3 mois) = 60 000 × 4 % × 3/12 = 600 € → D 6611 / C 16884 = 600 €.\n4. IS : (42 500 × 15 %) + (40 000 × 25 %) = 6 375 + 10 000 = 16 375 € → D 695 / C 444 = 16 375 €. Solde à payer le 15/05/N+1 = 16 375 - 14 000 = 2 375 €."
+    }
+  }
+}

@@ -1,0 +1,2373 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "data-engineer"
+  ],
+  "module_slug": "mod-de-pipelines-etl-dbt",
+  "module_code": "Module DE6",
+  "module_title": "Pipelines ETL/ELT, Ingestion d'APIs & Transformations modulaires avec dbt",
+  "statut": "obligatoire",
+  "pole": "Data Engineering & Industrialisation",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 4 200 SKU, API REST paiements/logistique et entrepôt PostgreSQL 16)",
+    "project_context": "Construction d'une chaîne ELT complète : ingestion batch résiliente et idempotente des APIs partenaires (pagination curseur, lookback window, quarantaine DLQ, `COPY` / `dlt`), suivie des transformations SQL testées, versionnées et documentées dans **dbt Core** (`staging → intermediate → marts`, modèles incrémentaux et `snapshots` SCD Type 2).",
+    "stakeholders": [
+      "Thomas Girard (Lead Data Engineer — Conventions dbt, revue de PR et Slim CI)",
+      "Claire Moreau (Directrice E-commerce — Fraîcheur quotidienne des commandes et statuts livraisons)",
+      "Sophie Laurent (Directrice Administrative et Financière — Traçabilité des montants et contrats de schéma)",
+      "Nadia Cherif (Ingénieure DevOps / SRE — Alerting source freshness et gestion des coûts de refresh)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-de-pipelines-etl-dbt-c01",
+      "code": "Chapitre 1",
+      "title": "ETL vs ELT, ingestion d'APIs REST (pagination, *rate limits*), modes d'extraction & `dlt` / Airbyte",
+      "order": 1,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-12",
+      "source_reference": "Fundamentals of Data Engineering (Joe Reis & Matt Housley, O'Reilly, 2022), documentation officielle dltHub (`dlt`) et Airbyte, documentation Debezium (CDC).",
+      "introduction": {
+        "position_dans_module": "Module Pipelines ETL/ELT & dbt / Chapitre 1 — Comprendre la bascule historique de l'**ETL** vers l'**ELT**, concevoir une ingestion batch propre depuis une API REST paginée et choisir pragmatiquement entre chargement complet, incrémental, CDC ou connecteur managé (`dlt` / Airbyte).",
+        "objectives": [
+          "Comparer **ETL** et **ELT** (ordre des étapes, coût, souplesse de rejeu et cas où l'ETL reste pertinent, ex. anonymisation PII avant envoi cloud).",
+          "Implémenter une extraction **API REST paginée** en distinguant pagination par *offset* et par **curseur (*cursor/keyset*)**, tout en respectant les *rate limits*.",
+          "Arbitrer entre **Full Load**, **Incrémental par *watermark*** (`updated_at`) et **CDC (*Change Data Capture*)** basé sur les logs (`WAL`).",
+          "Situer l'arbitrage *Build vs Buy* sur l'ingestion : script Python custom, bibliothèque légère (**`dlt`**) ou plateforme à connecteurs (**Airbyte / Fivetran**)."
+        ],
+        "prerequisites": [
+          "Module Génie logiciel Data (`DE4`) : Python avancé (générateurs, `timeout`, *backoff* exponentiel) et Docker."
+        ],
+        "utilite_pratique_et_metier": "Avec l'ELT, charger d'abord les données brutes intactes dans la couche `raw` permet de rejouer et corriger une règle métier SQL autant de fois que nécessaire sans jamais re-solliciter les APIs partenaires ni épuiser leurs quotas.",
+        "plan": [
+          "1. ETL vs ELT : principes, avantages et exceptions (RGPD / PII)",
+          "2. Ingestion d'APIs REST : pagination (*offset* vs *cursor*) et *rate limits*",
+          "3. Stratégies d'extraction (Full, Incrémental, CDC) & outillage (`dlt`, Airbyte, Fivetran)"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "etl-vs-elt-modern-stack",
+          "term": "ETL vs ELT (et *Reverse ETL*)",
+          "en": "ETL vs ELT & Reverse ETL",
+          "simple_definition": "En **ETL**, on transforme les données *avant* de les charger dans l'entrepôt (serveur intermédiaire) ; en **ELT**, on charge d'abord les données **brutes** telles quelles dans l'entrepôt, puis on les transforme en **SQL / dbt** grâce à sa puissance de calcul.",
+          "technical_definition": "L'**ELT** (*Extract, Load, Transform*) s'est imposé avec la baisse du coût de stockage et l'élasticité des entrepôts modernes : la couche `raw` reste immuable et rejouable. L'**ETL** (*Extract, Transform, Load*) garde néanmoins tout son sens lorsque l'on doit **masquer/supprimer des PII** ou des données sensibles (RGPD, santé, PCI-DSS) *avant* qu'elles n'entrent dans un DWH cloud, ou filtrer un flux volumineux pour limiter la bande passante. Le ***Reverse ETL*** renvoie des données enrichies du DWH (ex. score `RFM`) vers les outils opérationnels (CRM, emailing).",
+          "example": "NovaShop ingère le JSON brut de Stripe dans `raw.stripe_charges` (**E + L**), puis le nettoie et le joint aux commandes dans `dbt` (**T**). En fin de chaîne, le segment `RFM` « À risque » repart vers le CRM (**Reverse ETL**).",
+          "confusion_a_eviter": "Croire que l'ELT signifie « vrac sans gouvernance » : la zone `raw` est strictement réservée aux pipelines, jamais exposée directement aux utilisateurs BI."
+        },
+        {
+          "slug": "pagination-api-rest",
+          "term": "Pagination API : *Offset* vs *Curseur* (*Cursor / Keyset*)",
+          "en": "Offset vs Cursor-Based Pagination",
+          "simple_definition": "Les APIs découpent leurs réponses en pages (ex. 250 lignes). Avec **`offset` (`?page=2`)**, si une nouvelle commande arrive pendant l'extraction, une ligne peut être **lue deux fois ou sautée** ; avec un **curseur (`?cursor=xyz`)**, on ancre la position exacte pour un parcours stable.",
+          "technical_definition": "**Pagination *Offset/Limit* :** simple, mais fragile aux insertions/suppressions concurrentes (*drift*) et de plus en plus lente en base sur les pages lointaines (`OFFSET 100000` force le moteur à lire puis jeter 100 000 lignes). **Pagination *Cursor / Keyset*** (utilisée par Stripe `starting_after`, Slack, GitHub GraphQL) : pointe sur l'identifiant ou le timestamp du dernier élément lu (`O(1)` via index), stable et rapide. Toujours poser un garde-fou `max_pages` (éviter une boucle `while True` infinie) et respecter le *rate limit* (`X-RateLimit-Remaining`, en-tête `Retry-After` sur HTTP `429`).",
+          "example": "Extraire `45 000` commandes par pages de `250` exige **`180` requêtes**. À un quota maximal de `6 req/s`, le temps minimal incompressible est **`180 / 6 = 30 secondes`**.",
+          "confusion_a_eviter": "Supposer qu'une page contenant moins d'éléments que `limit` garantit toujours la fin sur toutes les APIs : vérifier en priorité le drapeau explicite (`has_more: false` ou `next_cursor is None`)."
+        },
+        {
+          "slug": "cdc-vs-full-incremental",
+          "term": "Extraction *Full*, *Incrémentale* (*watermark*) & *CDC*",
+          "en": "Full Load, Incremental Watermark & CDC",
+          "simple_definition": "**Full** = tout recharger à chaque fois (simple pour petites tables) ; **Incrémental** = ne prendre que ce qui a changé depuis le dernier run (`WHERE updated_at > last_ts`) ; **CDC** = lire en continu le journal technique (`WAL` / `binlog`) de la base source.",
+          "technical_definition": "1. **Full Load (Snapshot complet) :** simple et capture naturellement les suppressions (`DELETE`), adapté jusqu'à quelques centaines de milliers de lignes (ex. référentiel `4 200` SKU). 2. **Incrémental par *watermark* :** très léger sur les grosses tables (ex. `150 k` lignes modifiées/jour sur `10 M` = **`98,5 %`** de volume évité), mais **rate les `DELETE` physiques** (*hard deletes* — préférer des *soft deletes* `deleted_at` côté applicatif !). 3. **CDC (*Change Data Capture* log-based, ex. Debezium) :** lit le journal des transactions (`WAL` PostgreSQL, `binlog` MySQL) à quasi zéro impact CPU sur la prod, capture `INSERT`, `UPDATE` **et `DELETE`** en quasi temps réel.",
+          "example": "Chez NovaShop : `dim_produits` (4 200 SKU) en **Full** quotidien ; `commandes` (10 M lignes) en **Incrémental** sur `updated_at` (ou **CDC** Debezium si latence < 1 min requise).",
+          "confusion_a_eviter": "Faire un incrémental sur `created_at` (au lieu de `updated_at`) pour des commandes : si une commande créée hier est annulée aujourd'hui, son changement de statut ne sera **jamais** remonté !"
+        },
+        {
+          "slug": "outils-ingestion-dlt-airbyte",
+          "term": "Outillage d'ingestion : Python custom vs `dlt` vs Airbyte / Fivetran",
+          "en": "Ingestion Tooling (Custom, dlt, Airbyte, Fivetran)",
+          "simple_definition": "Avant de recoder un connecteur Stripe ou HubSpot à la main, évaluez **`dlt`** (bibliothèque Python légère gérant normalisation JSON, curseurs et évolution de schéma) ou **Airbyte / Fivetran** (catalogues de connecteurs prêts à l'emploi).",
+          "technical_definition": "**Scripts Python custom :** contrôle total, zéro licence, pertinents pour des APIs internes atypiques, mais coûteux à maintenir dès qu'on dépasse 5–10 sources externes. **`dlt` (*data load tool*, open-source) :** s'exécute directement dans votre Python/Airflow/CI, aplati les JSON imbriqués, gère l'état incrémental et les chargements idempotents (`merge`). **Airbyte** (open-source auto-hébergeable ou cloud) & **Fivetran** (SaaS managé, facturé au volume de lignes actives mensuelles `MAR`) : accélèrent fortement l'intégration des SaaS standards.",
+          "example": "Pour une PME : utiliser `dlt` ou Airbyte sur Stripe/HubSpot/Google Ads, et réserver le temps d'ingénierie aux règles métier dans `dbt` et aux APIs internes.",
+          "confusion_a_eviter": "Réinventer pendant 3 semaines un connecteur Google Ads complet alors qu'un connecteur maintenu par la communauté suit déjà les changements trimestriels de l'API."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-pipelines-etl-dbt-c01",
+        "title": "Quiz technique — ELT, APIs REST & CDC",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de6-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre d'appels API paginés",
+            "prompt": "Vous devez extraire **`45 000` commandes** depuis une API REST renvoyant au maximum **`250` commandes par page**. Combien de requêtes HTTP au minimum sont nécessaires ?",
+            "formula_config": {
+              "formula": "45000 / 250",
+              "variables": {},
+              "unit": "requêtes",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 180,
+            "explanation_correct": "`45 000 / 250 = 180` requêtes."
+          },
+          {
+            "slug": "q-de6-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Durée minimale sous rate limit",
+            "prompt": "L'API limite votre clé à **`6` requêtes par seconde**. Quelle est la **durée minimale** (en secondes) pour exécuter ces **`180` requêtes** sans dépasser le quota ?",
+            "formula_config": {
+              "formula": "180 / 6",
+              "variables": {},
+              "unit": "s",
+              "tolerance": 0.1,
+              "decimals": 0
+            },
+            "answer": 30,
+            "explanation_correct": "`180 / 6 = 30 secondes` (en pratique légèrement plus avec la latence réseau et une petite marge de sécurité)."
+          },
+          {
+            "slug": "q-de6-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Réduction de volume : incrémental vs full load",
+            "prompt": "Une table source compte **`10 000 000` de lignes**. En extraction incrémentale quotidienne, seules **`150 000` lignes** sont créées ou modifiées. Quel **pourcentage** du volume est évité chaque nuit (`(10 M − 150 k) / 10 M × 100`, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(10000000 - 150000) / 10000000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 98.5,
+            "explanation_correct": "`9 850 000 / 10 000 000 × 100 = 98,5 %` de trafic réseau et d'écriture évités."
+          },
+          {
+            "slug": "q-de6-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Avantage de la pagination par curseur vs offset",
+            "prompt": "Pourquoi préfère-t-on la **pagination par curseur (*cursor / keyset*)** à `?page=N&offset=...` lors de l'extraction d'une table vivante recevant de nouvelles commandes chaque seconde ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Elle **évite les doublons et sauts de lignes** dus aux insertions concurrentes (*drift*) et reste rapide même loin dans l'historique"
+              },
+              {
+                "key": "B",
+                "label": "Elle permet d'ignorer le *rate limit* de l'API"
+              },
+              {
+                "key": "C",
+                "label": "Elle supprime le besoin d'authentification HTTPS"
+              },
+              {
+                "key": "D",
+                "label": "Elle compresse automatiquement en Parquet"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un curseur ancre la lecture après un élément précis au lieu de compter un rang décalé à chaque nouvelle insertion.",
+            "distractor_explanations": {
+              "B": "Les quotas s'appliquent pareillement.",
+              "C": "Aucun lien avec la sécurité.",
+              "D": "L'API renvoie toujours du JSON."
+            }
+          },
+          {
+            "slug": "q-de6-c01-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Limite de l'extraction incrémentale sur updated_at",
+            "prompt": "Quelle opération côté base applicative **passe inaperçue** lors d'une extraction incrémentale classique `SELECT * FROM orders WHERE updated_at > :last_watermark` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une **suppression physique (`DELETE FROM orders WHERE id = 42`)**, car la ligne n'existe plus au moment de la lecture"
+              },
+              {
+                "key": "B",
+                "label": "Une nouvelle commande (`INSERT`)"
+              },
+              {
+                "key": "C",
+                "label": "Une mise à jour de statut accompagnée de la mise à jour de `updated_at`"
+              },
+              {
+                "key": "D",
+                "label": "Un changement de montant avec `updated_at = NOW()`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Pour capturer les suppressions : passer en **soft delete** (`deleted_at` + mise à jour `updated_at`), en **CDC log-based** (Debezium), ou réaliser un rapprochement périodique des IDs.",
+            "distractor_explanations": {
+              "B": "Capturée car `updated_at > :last_watermark`.",
+              "C": "Capturée.",
+              "D": "Capturée."
+            }
+          },
+          {
+            "slug": "q-de6-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Incrémental sur created_at vs updated_at",
+            "prompt": "Une équipe extrait `commandes` chaque nuit avec `WHERE created_at >= CURRENT_DATE - 1`. Un client annule aujourd'hui une commande créée il y a 5 jours. Que se passe-t-il dans le DWH ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La commande reste **faussement `'validee'`** dans le DWH (l'annulation n'est jamais extraite — utiliser `updated_at` !)"
+              },
+              {
+                "key": "B",
+                "label": "Le DWH détecte automatiquement l'annulation"
+              },
+              {
+                "key": "C",
+                "label": "La commande est supprimée du DWH"
+              },
+              {
+                "key": "D",
+                "label": "PostgreSQL envoie un e-mail au client"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`created_at` convient uniquement aux tables strictement **immuables (*append-only*)** (logs, clics, événements de paiement distincts).",
+            "distractor_explanations": {
+              "B": "Impossible sans lire la ligne modifiée.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cas où l'ETL reste préférable à l'ELT",
+            "prompt": "Bien que l'ELT domine en analytics moderne, dans quelle situation une étape de transformation **avant** chargement (**ETL**) reste-t-elle particulièrement recommandée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Lorsqu'il faut **masquer, hacher ou retirer des données très sensibles (PII / santé / carte bancaire)** avant qu'elles n'entrent dans un DWH cloud mutualisé"
+              },
+              {
+                "key": "B",
+                "label": "Dès qu'on utilise PostgreSQL"
+              },
+              {
+                "key": "C",
+                "label": "Uniquement pour des fichiers de moins de 10 lignes"
+              },
+              {
+                "key": "D",
+                "label": "L'ETL est désormais légalement interdit"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Minimisation RGPD dès la collecte : ce qui n'entre jamais en clair dans le DWH ne peut pas y fuiter.",
+            "distractor_explanations": {
+              "B": "PostgreSQL supporte très bien l'ELT (notamment avec dbt).",
+              "C": "La sensibilité des données prime sur leur taille.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Fonctionnement du CDC log-based",
+            "prompt": "Vrai ou Faux : Le **CDC basé sur les logs (*log-based CDC*, ex. Debezium)** capture les `INSERT`, `UPDATE` et `DELETE` en lisant le journal des transactions de la base source (`WAL` / `binlog`), avec un impact bien plus faible que des `SELECT` répétés sur les tables applicatives.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Contrepartie : il demande une configuration infra plus avancée (réplication logique activée, monitoring de la rétention `WAL` pour ne pas remplir le disque si le consommateur tombe).",
+            "distractor_explanations": {
+              "faux": "C'est précisément le principe fondateur du CDC log-based."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. ETL vs ELT (et *Reverse ETL*)",
+            "level": "Architecture — Paradigme",
+            "explanation": "La bascule **{{terme:etl-vs-elt-modern-stack|ETL → ELT}}** consiste à séparer strictement le transport fiable des données brutes (`E + L` vers `raw.*`) de la logique métier versionnée en SQL (`T` via `dbt` vers `staging` / `marts`). Gardez toutefois un réflexe **EtLT** (petite transformation *avant* chargement) pour exclure ou pseudonymiser les champs réglementés (ex. NIR, tokens, données de paiement) avant stockage analytique.",
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c03"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Extraire une API REST proprement (curseur & garde-fou)",
+            "level": "Pratique — Python",
+            "explanation": "Lorsqu'une API propose une **{{terme:pagination-api-rest|pagination par curseur (*cursor*)}}**, utilisez un générateur Python borné par `max_pages` afin d'éviter toute boucle infinie si l'API renvoie deux fois le même jeton :",
+            "code_block": {
+              "language": "python",
+              "caption": "Générateur de pagination par curseur avec garde-fou anti-boucle (exécutable)",
+              "code": "from typing import Callable, Iterator\n\ndef fetch_all_cursor(\n    fetch_page: Callable[[str | None], dict],\n    max_pages: int = 1000,\n) -> Iterator[dict]:\n    cursor: str | None = None\n    seen_cursors: set[str] = set()\n\n    for _ in range(max_pages):\n        payload = fetch_page(cursor)\n        for item in payload.get('data', []):\n            yield item\n        next_cursor = payload.get('next_cursor')\n        if not payload.get('has_more') or not next_cursor:\n            return\n        if next_cursor in seen_cursors:\n            raise RuntimeError(f'Curseur API répété (boucle infinie évitée): {next_cursor}')\n        seen_cursors.add(next_cursor)\n        cursor = next_cursor\n    raise RuntimeError(f'Limite max_pages ({max_pages}) atteinte')\n\n# Simulation 3 pages\npages = {\n    None: {'data': [{'id': 1}, {'id': 2}], 'has_more': True, 'next_cursor': 'c2'},\n    'c2': {'data': [{'id': 3}, {'id': 4}], 'has_more': True, 'next_cursor': 'c3'},\n    'c3': {'data': [{'id': 5}],            'has_more': False, 'next_cursor': None},\n}\nassert [r['id'] for r in fetch_all_cursor(lambda c: pages[c])] == [1, 2, 3, 4, 5]"
+            },
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Modes d'extraction (Full / Incrémental / CDC) & outillage",
+            "level": "Décision — Build vs Buy",
+            "explanation": "Choisissez la stratégie **{{terme:cdc-vs-full-incremental|d'extraction}}** par table (et non uniformément pour tout le SI) puis arbitrez **{{terme:outils-ingestion-dlt-airbyte|Python custom vs `dlt` vs Airbyte / Fivetran}}** :",
+            "table": {
+              "title": "Matrice de choix du mode d'extraction",
+              "headers": [
+                "Mode",
+                "Volume idéal",
+                "Capte `UPDATE` ?",
+                "Capte `DELETE` ?",
+                "Complexité"
+              ],
+              "rows": [
+                [
+                  "**Full Load**",
+                  "Petit / moyen (< ~500 k lignes)",
+                  "Oui",
+                  "Oui",
+                  "Très faible"
+                ],
+                [
+                  "**Incrémental (`updated_at`)**",
+                  "Moyen / grand",
+                  "Oui",
+                  "Non *(sauf soft delete)*",
+                  "Faible / moyenne"
+                ],
+                [
+                  "**CDC (`WAL` / Debezium)**",
+                  "Grand / faible latence",
+                  "Oui",
+                  "Oui",
+                  "Élevée (infra + slot WAL)"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:ELT}} charge d'abord la donnée **brute** dans `raw` (rejouable) puis transforme dans le DWH (SQL/`dbt`) ; garder un filtrage **avant** chargement pour les données très sensibles (PII/PCI).",
+          "Préférer la pagination API par {{secret:curseur (*cursor/keyset*)}} à `offset` pour éviter les doublons/sauts (*drift*) et poser un garde-fou {{secret:`max_pages` + `seen_cursors`}}.",
+          "En extraction incrémentale de données modifiables, filtrer sur {{secret:`updated_at`}} (pas `created_at`) — et garder en tête qu'elle ne voit pas les {{secret:`DELETE` physiques}}.",
+          "Le {{secret:CDC *log-based*}} (ex. Debezium) lit le journal des transactions (`WAL`/`binlog`) et capture `INSERT`, `UPDATE` et `DELETE` à faible impact source.",
+          "Éviter de recoder des connecteurs SaaS standards : évaluer {{secret:`dlt`}} (Python léger) ou {{secret:Airbyte / Fivetran}}."
+        ],
+        "rules_to_remember": [
+          "Respecter l'en-tête `Retry-After` en cas de réponse HTTP `429 Too Many Requests`.",
+          "Avec le CDC PostgreSQL, **monitorer la taille du replication slot `WAL`** : si le connecteur reste arrêté plusieurs jours, le disque primaire peut se remplir."
+        ],
+        "method_steps": [
+          "1. Classer chaque source : SaaS standard (`dlt`/Airbyte) vs API interne (Python).",
+          "2. Choisir par table : `Full` (référentiels), `Incrémental` (`updated_at`) ou `CDC`.",
+          "3. Écrire les payloads bruts + métadonnées (`_loaded_at`, `_source`) dans `raw.*`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Besoin",
+            "Recommandation type"
+          ],
+          "rows": [
+            [
+              "API Stripe / HubSpot standard",
+              "{{secret:`dlt` / Airbyte / Fivetran}}"
+            ],
+            [
+              "Table `produits` de 4 200 lignes",
+              "{{secret:Full Load quotidien}}"
+            ],
+            [
+              "Table `commandes` de 10 M lignes",
+              "{{secret:Incrémental `updated_at` (+ soft delete)}}"
+            ],
+            [
+              "Sync sous la minute avec `DELETE`",
+              "{{secret:CDC log-based (Debezium)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Incrémental sur `created_at` (rate les annulations/mises à jour) ≠ `updated_at`.",
+          "ELT (brut vers DWH puis `dbt`) ≠ *Reverse ETL* (DWH enrichi vers CRM/SaaS)."
+        ],
+        "professional_expectations": "Concevoir une ingestion API paginée sans boucle infinie ni perte de ligne, et justifier le choix Full / Incrémental / CDC."
+      },
+      "memo": {
+        "title": "Mémento Ingestion — ELT, APIs & CDC",
+        "usage_note": "Repères d'extraction batch.",
+        "formulas_or_rules": [
+          "Nb pages API = ceil(Nb_enregistrements / Page_size)",
+          "Durée min rate limit (s) = Nb_pages / Req_par_seconde",
+          "Métadonnées techniques à ajouter en raw : _ingested_at (UTC), _source_system, _batch_id"
+        ],
+        "procedures_checklists": [
+          "Checklist extracteur API : [1] Pagination curseur ? → [2] `max_pages` + `seen_cursors` ? → [3] `timeout=(5, 30)` ? → [4] Gestion `429` (`Retry-After`) + `5xx` ? → [5] PII sensibles filtrées ?"
+        ],
+        "thresholds_deadlines": [
+          "Toujours stocker les horodatages techniques d'ingestion en **UTC** (`TIMESTAMPTZ`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Symptôme d'ingestion",
+            "Cause probable"
+          ],
+          "rows": [
+            [
+              "Quelques commandes sautées/doublées entre pages",
+              "Pagination `offset` sur source active → passer en `cursor`"
+            ],
+            [
+              "Anciennes commandes annulées restant `'validee'`",
+              "Watermark posé sur `created_at` → passer sur `updated_at`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de6-c01-guided",
+          "title": "Exercice guidé — Arrondir correctement le nombre de pages API",
+          "enonce": "Une API retourne `100` éléments max par page. Vous devez extraire `1 240` lignes. Combien de pages faut-il appeler (attention à la dernière page partielle) ?",
+          "hints": [
+            "Indice 1 : `math.ceil(1240 / 100)`."
+          ],
+          "expected_method": "Division entière par excès.",
+          "detailed_correction": "`12` pages pleines (`1 200` lignes) + `1` dernière page de `40` lignes = **`13` pages** (`math.ceil(1240 / 100) = 13`)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de6-c01-auto",
+          "title": "Exercice autonome — Gérer les suppressions sans CDC",
+          "enonce": "Vous n'avez pas l'autorisation d'activer le CDC (`WAL`) sur la base fournisseur, mais des produits sont parfois supprimés physiquement (`DELETE`). Proposez une solution simple et réaliste pour détecter ces suppressions chaque nuit.",
+          "detailed_correction": "Pour une table de taille raisonnable (`produits`), passer simplement en **Full Load** quotidien. Pour une table plus volumineuse, ajouter un léger job nocturne qui extrait **uniquement la colonne `id`** (très compacte), puis compare via anti-join SQL (`LEFT JOIN ... WHERE src.id IS NULL`) pour marquer `is_deleted = TRUE` dans le DWH."
+        },
+        "off_app_tp": {
+          "slug": "tp-de6-c01-ingestion-dlt",
+          "title": "TP Hors-Appli — Tester un premier pipeline `dlt` vers PostgreSQL (ou DuckDB)",
+          "tools_required": [
+            "Python 3.12 + `pip install dlt[postgres]` (ou `dlt[duckdb]`)"
+          ],
+          "dataset_filename": "ingest_novashop_dlt.py",
+          "business_brief": "Écrivez un script `dlt` de ~25 lignes chargeant une liste paginée d'objets JSON (avec sous-objet imbriqué `customer` et liste `items`) en mode `write_disposition='merge'` sur `primary_key='order_id'` vers le schéma `raw`.",
+          "deliverables": [
+            "1. Script `ingest_novashop_dlt.py` + observation des tables enfants créées automatiquement par `dlt`."
+          ],
+          "audit_checklist": [
+            "Exécuter le script 2 fois de suite ne crée aucun doublon."
+          ],
+          "solution_code": "import dlt\npipeline = dlt.pipeline(pipeline_name='novashop', destination='duckdb', dataset_name='raw')\ninfo = pipeline.run([{'order_id': 1, 'total_ht': 120.0}], table_name='orders', write_disposition='merge', primary_key='order_id')\nprint(info)",
+          "storytelling_restitution": "Comparer 25 lignes de `dlt` à 200 lignes de code maison illustre immédiatement la valeur des bibliothèques modernes d'ingestion."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-pipelines-etl-dbt-c02",
+      "code": "Chapitre 2",
+      "title": "Fiabiliser l'ingestion : idempotence, *lookback window*, *schema drift*, *DLQ* & chargement massif (`COPY`)",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Fundamentals of Data Engineering (Reis & Housley), documentation PostgreSQL 16 (`COPY` & Populating a Database), Data Contracts (Andrew Jones, O'Reilly).",
+      "introduction": {
+        "position_dans_module": "Module Pipelines ETL/ELT & dbt / Chapitre 2 — En production, les données arrivent **en retard**, **en double**, **avec une colonne renommée** ou **avec 3 lignes corrompues sur 100 000**. Construire une couche d'ingestion capable d'encaisser ces incidents sans perdre un seul événement ni planter toute la nuit.",
+        "objectives": [
+          "Garantir l'**idempotence** stricte de toute ingestion lors d'un rejeu ou d'un *backfill* historique.",
+          "Dimensionner une **fenêtre de rattrapage (*lookback window*)** pour capter les données arrivant en retard (*late-arriving data*).",
+          "Gérer le ***schema drift*** (ajout, suppression ou changement de type de colonne) et isoler les lignes corrompues en **table de quarantaine / *Dead Letter Queue* (`DLQ`)**.",
+          "Accélérer fortement les chargements SQL en remplaçant les `INSERT` unitaires par **`COPY`** (ou chargement par fichiers Parquet/stage cloud)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Modes d'extraction (*Full*, incrémental *watermark*)."
+        ],
+        "utilite_pratique_et_metier": "Si 1 commande sur 100 000 a une devise inconnue `'XXX'`, deux extrêmes sont mauvais : tout bloquer à 03h00 pour 1 ligne, ou la jeter silencieusement. La **quarantaine (`DLQ`) + alerte sur seuil** (ex. bloquer seulement si `> 1 %` rejeté) offre le bon équilibre.",
+        "plan": [
+          "1. Idempotence, *watermarks* & *lookback window* pour les données tardives",
+          "2. *Schema drift* (*schema-on-write* vs *schema-on-read*) et quarantaine (`DLQ`)",
+          "3. Chargement massif rapide (`COPY` PostgreSQL vs `INSERT` ligne à ligne)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "idempotence-pipelines-ingestion",
+          "term": "Idempotence & *backfill* rejouable",
+          "en": "Pipeline Idempotency & Safe Backfills",
+          "simple_definition": "Un pipeline est **idempotent** si le relancer sur la même date (`2026-12-10`) produit **exactement le même résultat** sans doubler les lignes — ce qui rend les reprises sur erreur (*retries*) et rattrapages historiques (*backfills*) sans stress.",
+          "technical_definition": "En mathématiques : $f(f(x)) = f(x)$. Éviter d'utiliser `NOW()` / `CURRENT_DATE` codé en dur dans la logique d'extraction : paramétrer explicitement la fenêtre **`--start-date` / `--end-date`** (reçue de l'ordonnanceur). Côté écriture, charger d'abord dans une **table de staging temporaire**, puis appliquer une bascule atomique (`BEGIN; DELETE WHERE dt = ...; INSERT ...; COMMIT;` ou `MERGE INTO`).",
+          "example": "Un `INSERT INTO raw_orders SELECT ...` brut (sans `DELETE` ni `ON CONFLICT`) n'est **pas** idempotent : un simple *retry* automatique après timeout réseau double le CA du jour.",
+          "confusion_a_eviter": "Confondre « mon script a déjà tourné sans erreur » et « mon script est idempotent » : seul un **test de double exécution consécutive** prouve l'idempotence."
+        },
+        {
+          "slug": "watermark-late-arriving-data",
+          "term": "*Watermark* & fenêtre de *lookback* (*late-arriving data*)",
+          "en": "High-Watermark & Lookback Window",
+          "simple_definition": "Un événement du lundi peut n'arriver dans l'API que le mercredi (ex. caisse magasin hors-ligne, retry webhook). Reculer volontairement le curseur de **2 à 3 jours (*lookback window*)** à chaque run + dédoublonner via `MERGE` rattrape ces retards automatiquement.",
+          "technical_definition": "Stockez le **haut-niveau d'eau (*high-watermark*, `max(updated_at)` réellement chargé — pas l'heure de fin du job !)** dans une table d'état, et relisez `[watermark − lookback ; fin_fenêtre[` (ex. `lookback = 3 jours`). Le léger chevauchement est neutralisé par le `MERGE` idempotent en aval. **Ne mettez à jour le `watermark` qu'APRÈS le `COMMIT` réussi** du chargement.",
+          "example": "Pour rattraper un mois de `30` jours avec une marge de `lookback` de `3` jours en amont, la fenêtre extraite couvre **`33` jours**.",
+          "confusion_a_eviter": "Utiliser `datetime.now()` comme nouveau *watermark* au lieu de `MAX(updated_at)` des lignes chargées : toute transaction en cours non encore commitée côté source avec un timestamp légèrement antérieur serait définitivement manquée !"
+        },
+        {
+          "slug": "schema-evolution-drift",
+          "term": "*Schema drift* (*schema-on-write* vs *schema-on-read*)",
+          "en": "Schema Drift & Schema Evolution",
+          "simple_definition": "Le ***schema drift*** survient quand l'équipe applicative ou un fournisseur ajoute, renomme ou change le type d'une colonne sans prévenir — l'une des causes n°1 de panne de pipelines data.",
+          "technical_definition": "**`Schema-on-write`** (DWH relationnel, contrats stricts) : la structure est vérifiée *à l'écriture* (qualité haute, mais bloque si une colonne change). **`Schema-on-read`** (stockage objet JSON/Parquet, colonne `JSONB` / `VARIANT`) : on stocke le payload brut tel quel sans casser, et on interprète le schéma *à la lecture* (souple, mais reporte le risque en aval). **Compromis courant :** charger en `raw` avec `JSONB` (ou ajout automatique de nouvelles colonnes non cassantes), et imposer des **contrats stricts** dès la couche `staging`/`marts`.",
+          "example": "Un changement **non cassant** (ajout d'une colonne optionnelle `gift_message`) peut être accepté + notifié ; un changement **cassant** (suppression de `amount_ht` ou `INT → TEXT`) doit déclencher une alerte bloquante.",
+          "confusion_a_eviter": "Laisser silencieusement un type `INT` être converti en `TEXT` ou `NULL` partout en production sans prévenir les équipes BI."
+        },
+        {
+          "slug": "bulk-load-copy-staging",
+          "term": "Chargement massif (`COPY`) & quarantaine (`DLQ`)",
+          "en": "Bulk Loading (`COPY`) & Dead Letter Queue (DLQ)",
+          "simple_definition": "Envoyer 100 000 requêtes `INSERT` une par une est extrêmement lent (100 000 allers-retours réseau). **`COPY`** (PostgreSQL / Snowflake / Redshift) pousse tout le flux d'un coup, couramment **20 à 50× plus vite**. Les quelques lignes invalides vont en **table de quarantaine (`DLQ`)**.",
+          "technical_definition": "Le patron **staging + `COPY` + `MERGE`** charge le flux CSV/NDJSON dans une table `UNLOGGED` ou `TEMP` via `COPY ... FROM STDIN`, valide les règles métier, déroute les lignes cassées vers `raw.quarantine_orders(batch_id, raw_payload, error_reason, ingested_at)` (**DLQ batch**), contrôle un **seuil de circuit-breaker** (ex. échouer le job si le taux de rejet dépasse `1 %`), puis exécute le `MERGE` des lignes saines dans la cible.",
+          "example": "Passer de `180,0 s` (`INSERT` unitaires) à `4,5 s` (`COPY FROM STDIN`) accélère le chargement d'un facteur **`40×`**. Si `24` lignes sur `12 000` sont rejetées (**`0,20 %` ≤ `1 %`**), les `11 976` lignes valides sont chargées et les `24` partent en quarantaine avec alerte `WARNING`.",
+          "confusion_a_eviter": "Mettre en quarantaine `100 %` des lignes suite à un bug de schéma et laisser le pipeline renvoyer `SUCCESS` sans *circuit-breaker* !"
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-pipelines-etl-dbt-c02",
+        "title": "Quiz technique — Idempotence, Lookback, DLQ & COPY",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de6-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Accélération COPY vs INSERT unitaire",
+            "prompt": "Charger un export journalier prend **`180,0 secondes`** avec des `INSERT` unitaires contre **`4,5 secondes`** avec PostgreSQL **`COPY FROM STDIN`**. Par quel facteur le chargement est-il accéléré (`180,0 / 4,5`) ?",
+            "formula_config": {
+              "formula": "180.0 / 4.5",
+              "variables": {},
+              "unit": "x",
+              "tolerance": 0.1,
+              "decimals": 0
+            },
+            "answer": 40,
+            "explanation_correct": "`180,0 / 4,5 = 40×` plus rapide (moins d'allers-retours réseau, parsing SQL évité, écriture `WAL` regroupée)."
+          },
+          {
+            "slug": "q-de6-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de rejet en quarantaine (DLQ) vs seuil",
+            "prompt": "Sur un lot de **`12 000` lignes**, **`24` lignes** invalides sont routées vers la table de quarantaine (`DLQ`). Quel est le **taux de rejet** en % (`24 / 12 000 × 100`, arrondi à 0,01 % près) ?",
+            "formula_config": {
+              "formula": "24 / 12000 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.01,
+              "decimals": 2
+            },
+            "answer": 0.2,
+            "explanation_correct": "`24 / 12 000 × 100 = 0,20 %` (sous un *circuit-breaker* typique de `1,0 %` : le lot valide passe et les 24 lignes sont investiguées)."
+          },
+          {
+            "slug": "q-de6-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Fenêtre totale avec lookback window",
+            "prompt": "Vous lancez un *backfill* couvrant **`30` jours** métier et votre extracteur ajoute systématiquement **`3` jours de *lookback window*** en amont pour absorber les événements tardifs. Combien de **jours** au total sont interrogés à la source ?",
+            "formula_config": {
+              "formula": "30 + 3",
+              "variables": {},
+              "unit": "jours",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 33,
+            "explanation_correct": "`30 + 3 = 33 jours` (les 3 jours de recouvrement sont dédoublonnés par le `MERGE` idempotent)."
+          },
+          {
+            "slug": "q-de6-c02-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Valeur à enregistrer comme nouveau high-watermark",
+            "prompt": "À la fin d'un chargement incrémental réussi, quelle valeur est la plus sûre à sauvegarder comme nouveau **`high-watermark`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **`MAX(updated_at)` des lignes effectivement commitées** (enregistré *après* le `COMMIT`), plutôt que l'horloge locale `datetime.now()`"
+              },
+              {
+                "key": "B",
+                "label": "L'heure `datetime.now()` du poste *avant* même le début du chargement"
+              },
+              {
+                "key": "C",
+                "label": "La valeur `MIN(created_at)` de la table"
+              },
+              {
+                "key": "D",
+                "label": "Un nombre aléatoire"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Enregistrer `MAX(updated_at)` après `COMMIT` évite les trous liés au décalage d'horloge (*clock skew*) ou aux transactions longues non encore visibles lors de la lecture.",
+            "distractor_explanations": {
+              "B": "Si le chargement échoue à mi-chemin, le watermark aurait déjà avancé.",
+              "C": "Rechargerait tout l'historique indéfiniment.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle du circuit-breaker sur une quarantaine (DLQ)",
+            "prompt": "Votre pipeline isole les lignes invalides dans `raw.quarantine_orders`. Pourquoi ajoute-t-on **en plus** un seuil d'arrêt (*circuit-breaker*, ex. `max_reject_rate = 1 %`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour faire **échouer bruyamment le job** si un bug massif (ex. changement de format date) rejette 80 % du fichier, au lieu d'afficher un faux succès avec une table vide"
+              },
+              {
+                "key": "B",
+                "label": "Pour supprimer automatiquement les lignes rejetées sans les tracer"
+              },
+              {
+                "key": "C",
+                "label": "Pour accélérer la requête `COPY`"
+              },
+              {
+                "key": "D",
+                "label": "Pour désactiver les clés étrangères"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Quarantaine = absorbe le bruit isolé (0,1 %). *Circuit-breaker* = bloque les pannes systémiques (20–100 %).",
+            "distractor_explanations": {
+              "B": "Elles restent conservées avec `error_reason` pour rejeu après correctif.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de6-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Changement de schéma cassant vs non cassant",
+            "prompt": "L'API partenaire évolue cette nuit. Laquelle de ces modifications est un **changement de schéma cassant (*breaking change*)** pour votre pipeline en aval ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Renommer** `amount_ht` en `net_amount` ou changer son type de `float` en `'120 EUR'` (texte)"
+              },
+              {
+                "key": "B",
+                "label": "Ajouter une nouvelle colonne optionnelle `promo_label` en fin de payload JSON"
+              },
+              {
+                "key": "C",
+                "label": "Améliorer le temps de réponse de l'API de 200 ms à 80 ms"
+              },
+              {
+                "key": "D",
+                "label": "Ajouter un commentaire dans la documentation OpenAPI"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Suppression, renommage et changement de type incompatible cassent immédiatement les transformations en aval.",
+            "distractor_explanations": {
+              "B": "Ajout rétrocompatible (*additive change*).",
+              "C": "Pure amélioration de performance.",
+              "D": "N'affecte pas le contrat technique."
+            }
+          },
+          {
+            "slug": "q-de6-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rendre un script d'ingestion compatible backfill",
+            "prompt": "Pourquoi évite-t-on de coder `date_cible = date.today() - timedelta(days=1)` en dur (sans paramètre CLI) dans un script d'ingestion ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour pouvoir **rejouer ou rattraper n'importe quelle date passée** (*backfill*, ex. `--run-date 2026-11-15`) sans modifier le code source"
+              },
+              {
+                "key": "B",
+                "label": "Parce que le module `datetime` est supprimé en Python 3.12"
+              },
+              {
+                "key": "C",
+                "label": "Parce que `date.today()` renvoie toujours `1970-01-01`"
+              },
+              {
+                "key": "D",
+                "label": "Pour empêcher Airflow de l'exécuter"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La date logique d'exécution doit être **injectée en entrée** (`--start-date` / `--end-date`, avec éventuellement hier comme simple valeur par défaut).",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Au contraire, Airflow passe justement la date logique `ds` en paramètre !"
+            }
+          },
+          {
+            "slug": "q-de6-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Schema-on-read vs schema-on-write",
+            "prompt": "Vrai ou Faux : Stocker temporairement les réponses JSON brutes d'une API dans une colonne `JSONB` (approche *schema-on-read* en zone `raw`), puis extraire et typer strictement chaque colonne en `staging` évite de perdre des données en cas d'ajout de champ inattendu.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Patron ELT très répandu (PostgreSQL `JSONB`, Snowflake `VARIANT`, BigQuery `JSON`) combinant souplesse à la collecte et rigueur dans les couches analytiques.",
+            "distractor_explanations": {
+              "faux": "Le payload brut reste archivé et ré-exploitable dès qu'on décide d'exposer le nouveau champ dans `dbt`."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Idempotence, *high-watermark* & fenêtre de *lookback*",
+            "level": "Fiabilité — Reprise & Backfill",
+            "explanation": "En production, partez du principe que votre job **sera relancé deux fois** et que certaines données arriveront avec **48 h de retard**. Appliquez ensemble **{{terme:idempotence-pipelines-ingestion|l'idempotence paramétrée (`--start-date` / `--end-date`)}}** et **{{terme:watermark-late-arriving-data|le *high-watermark* avec *lookback window* (ex. 2–3 jours)}}** : rechargez la fenêtre élargie dans une table tampon, exécutez le `MERGE` (ou `DELETE + INSERT`) dans une transaction `BEGIN ... COMMIT`, puis seulement mettez à jour `last_watermark = MAX(updated_at)`.",
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. *Schema drift*, quarantaine (`DLQ`) & *circuit-breaker*",
+            "level": "Résilience — Qualité à l'entrée",
+            "explanation": "Encadrez le **{{terme:schema-evolution-drift|*schema drift*}}** (brut tolérant en `JSONB`/Parquet, typage strict en `staging`) et séparez les lignes valides des lignes invalides vers une **{{terme:bulk-load-copy-staging|quarantaine (`DLQ`) protégée par un *circuit-breaker*}}** :",
+            "code_block": {
+              "language": "python",
+              "caption": "Routage Valides / Quarantaine (DLQ) + circuit-breaker sur seuil (exécutable)",
+              "code": "def split_valid_and_dlq(\n    rows: list[dict],\n    max_reject_rate: float = 0.05,\n) -> tuple[list[dict], list[dict]]:\n    valid, dlq = [], []\n    for r in rows:\n        if not r.get('order_id') or not isinstance(r.get('amount_ht'), (int, float)) or r['amount_ht'] < 0:\n            dlq.append({'raw_payload': r, 'error_reason': 'invalid_id_or_amount'})\n        else:\n            valid.append(r)\n    reject_rate = len(dlq) / len(rows) if rows else 0.0\n    if reject_rate > max_reject_rate:\n        raise RuntimeError(f'Circuit-breaker déclenché: {reject_rate:.1%} rejeté (> {max_reject_rate:.1%})')\n    return valid, dlq\n\nsample = [{'order_id': i, 'amount_ht': 50.0} for i in range(1, 26)] + [{'order_id': 26, 'amount_ht': -5.0}]\nok, ko = split_valid_and_dlq(sample, max_reject_rate=0.05)\nassert len(ok) == 25 and len(ko) == 1  # 1/26 = 3.8 % <= 5 %"
+            },
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Chargement massif rapide (`COPY` + staging temporaire)",
+            "level": "Performance — Écriture SQL",
+            "explanation": "Évitez les boucles `cursor.execute('INSERT INTO ...')` ligne à ligne dès que vous dépassez quelques milliers de lignes :\n- **PostgreSQL (`psycopg` v3) :** utiliser `with cur.copy('COPY stg_tmp (order_id, amount_ht) FROM STDIN') as copy:` puis `MERGE INTO raw.orders`.\n- **DWH cloud (BigQuery / Snowflake / Redshift) :** écrire d'abord des fichiers **Parquet compressés** sur stockage objet (`S3` / `GCS`), puis exécuter une commande native de chargement massif (`COPY INTO` Snowflake, `bq load`).\n- **Contrôle post-chargement :** comparer `rows_extracted == rows_loaded + rows_quarantined` et loguer la durée.",
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c03"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Rendre chaque pipeline {{secret:idempotent}} (`DELETE+INSERT` fenêtré ou `MERGE` dans `BEGIN...COMMIT`) et {{secret:paramétré par date}} (jamais `date.today()` figé).",
+          "Absorber les données tardives avec une {{secret:*lookback window*}} (ex. `J − 3`) et ne sauvegarder `high-watermark = MAX(updated_at)` qu'**après le `COMMIT`**.",
+          "Gérer le {{secret:*schema drift*}} : `raw` souple (*schema-on-read* / `JSONB`), `staging`/`marts` stricts (*schema-on-write*).",
+          "Dérouter les lignes isolées cassées en {{secret:quarantaine (`DLQ`)}} avec `error_reason` + {{secret:*circuit-breaker*}} si le `%` de rejet dépasse le seuil.",
+          "Privilégier le chargement massif ({{secret:`COPY FROM STDIN`}} ou Parquet sur `S3`/`GCS` + `COPY INTO`) aux `INSERT` unitaires."
+        ],
+        "rules_to_remember": [
+          "Conservation stricte : {{secret:`extraites = valides + quarantaine`}} (aucune ligne disparue en silence).",
+          "Tester l'idempotence en **rejouant le même lot deux fois de suite** et en comparant `COUNT(*)` et `SUM(montant)`."
+        ],
+        "method_steps": [
+          "1. Paramétrer `--start-date` / `--end-date` avec recul `lookback`.",
+          "2. Séparer valides / `DLQ`, vérifier le *circuit-breaker*.",
+          "3. Charger via `COPY` dans une table tampon puis `MERGE` atomique + mise à jour du `watermark`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Mécanisme",
+            "Incident absorbé"
+          ],
+          "rows": [
+            [
+              "`MERGE` / `DELETE+INSERT`",
+              "{{secret:Rejeu après panne (*retry*) ou *backfill*}}"
+            ],
+            [
+              "*Lookback window* (2–3 j)",
+              "{{secret:Données tardives (*late-arriving data*)}}"
+            ],
+            [
+              "Colonne `JSONB` en `raw`",
+              "{{secret:Ajout imprévu de champ (*schema drift*)}}"
+            ],
+            [
+              "`DLQ` + *circuit-breaker*",
+              "{{secret:Lignes corrompues isolées vs panne massive}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Quarantaine seule (risque de rejeter 100 % en silence) ≠ quarantaine + *circuit-breaker*.",
+          "`datetime.now()` (heure du client) ≠ `MAX(updated_at)` (horodatage réel des données commitées)."
+        ],
+        "professional_expectations": "Garantir qu'un chargement de production peut être rejoué librement, absorbe les retards et trace 100 % des rejets."
+      },
+      "memo": {
+        "title": "Mémento Ingestion Fiable — COPY, DLQ & Watermark",
+        "usage_note": "Patron de chargement batch recommandé.",
+        "formulas_or_rules": [
+          "Fenêtre extraite = [watermark − lookback_days ; end_date[",
+          "Invariant : n_extracted == n_valid + n_dlq",
+          "Circuit-breaker : if n_dlq / n_extracted > max_rate: raise RuntimeError(...)"
+        ],
+        "procedures_checklists": [
+          "Ordre exact d'une transaction incrémentale : [1] Lire watermark → [2] Extraire `watermark − lookback` → [3] Split valides / `DLQ` → [4] Vérifier seuil → [5] `BEGIN` → `COPY` vers `stg_tmp` → `MERGE` → sauver `MAX(updated_at)` → `COMMIT`."
+        ],
+        "thresholds_deadlines": [
+          "Un `max_reject_rate` de `0,5 %` à `1 %` est courant sur des flux e-commerce (à descendre à `0 %` sur des écritures comptables strictes)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Taux de rejet constaté",
+            "Comportement attendu"
+          ],
+          "rows": [
+            [
+              "`0,2 %` (≤ `1 %`)",
+              "Charger les `99,8 %`, stocker `0,2 %` en `DLQ`, alerter `WARNING`"
+            ],
+            [
+              "`18 %` (> `1 %`)",
+              "`ROLLBACK`, alerter `ERROR`, bloquer les jobs aval"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de6-c02-guided",
+          "title": "Exercice guidé — Diagnostiquer une perte de lignes sur `watermark`",
+          "enonce": "Une commande `C99` démarre sa transaction PostgreSQL à `23:59:50` (`updated_at = 23:59:50`), mais ne fait `COMMIT` qu'à `00:00:08`. Votre job nocturne tourne à `00:00:01` et enregistre `watermark = 00:00:01`. Pourquoi `C99` est-elle perdue, et comment corriger ?",
+          "hints": [
+            "Indice 1 : À `00:00:01`, `C99` n'est pas encore visible (`MVCC`)."
+          ],
+          "expected_method": "Isolation `MVCC` → *lookback window* + `MAX(updated_at)`.",
+          "detailed_correction": "À `00:00:01`, `MVCC` masque `C99` car elle n'est pas commitée. La nuit suivante, le job demande `updated_at > 00:00:01` et saute définitivement `C99` (`23:59:50`). **Correction :** reculer la lecture d'une ***lookback window*** (ex. `−15 min` ou `−1 jour`) et dédoublonner via `MERGE`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de6-c02-auto",
+          "title": "Exercice autonome — Choisir la tolérance `DLQ` selon le domaine",
+          "enonce": "Comparez le `max_reject_rate` que vous fixeriez pour (a) des logs de clics marketing et (b) des écritures de virements bancaires.",
+          "detailed_correction": "(a) **Clics marketing :** `1 %` à `2 %` acceptable (bruit navigateur/bots sans blocage du reporting). (b) **Virements bancaires :** **`0 %`** (*fail fast* strict : la moindre écriture invalide doit stopper le rapprochement avant publication financière)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de6-c02-copy-dlq-pg",
+          "title": "TP Hors-Appli — Implémenter le chargement `COPY` + `DLQ` + `watermark`",
+          "tools_required": [
+            "PostgreSQL 16 (Docker) + Python (`psycopg` v3)"
+          ],
+          "dataset_filename": "load_copy_dlq.py",
+          "business_brief": "Chargez un CSV de `50 000` lignes (incluant `50` lignes volontairement cassées) via `psycopg` `COPY FROM STDIN` dans une table `TEMP`, envoyez les `50` rejets dans `raw.quarantine_orders`, appliquez `MERGE INTO raw.orders`, puis mettez à jour `meta.watermarks` dans la même transaction.",
+          "deliverables": [
+            "1. Script `src/load_copy_dlq.py` + preuve de double exécution idempotente et test du *circuit-breaker* (en injectant `2 000` lignes cassées)."
+          ],
+          "audit_checklist": [
+            "Le watermark reste inchangé lorsque le *circuit-breaker* échoue (`ROLLBACK`)."
+          ],
+          "solution_code": "with cur.copy('COPY stg_tmp (order_id, amount_ht) FROM STDIN') as copy:\n    for row in valid_rows:\n        copy.write_row((row['order_id'], row['amount_ht']))",
+          "storytelling_restitution": "Ce patron `COPY → TEMP → MERGE + DLQ + watermark` est la brique de référence pour toute ingestion batch robuste en PostgreSQL."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-pipelines-etl-dbt-c03",
+      "code": "Chapitre 3",
+      "title": "Fondamentaux de **dbt Core** : architecture (`staging` / `intermediate` / `marts`), `source()`, `ref()` & DAG",
+      "order": 3,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle dbt Labs (How we structure our dbt projects, `ref`, `source`, Materializations).",
+      "introduction": {
+        "position_dans_module": "Module Pipelines ETL/ELT & dbt / Chapitre 3 — **dbt (*data build tool*)** applique les meilleures pratiques du génie logiciel (Git, modularité, tests, documentation, CI) au **`T` de l'ELT**. Vous n'écrivez plus de `CREATE TABLE` ni de `DROP TABLE` ni d'ordre d'exécution manuel : vous écrivez uniquement des **`SELECT`**, et dbt construit tout le DAG SQL.",
+        "objectives": [
+          "Expliquer le rôle d'**Analytics Engineering** et comment **dbt Core** compile et exécute du SQL directement dans le DWH (sans moteur de calcul propre).",
+          "Relier les modèles proprement avec **`source()`** et **`ref()`** afin que dbt déduise automatiquement l'ordre d'exécution (**DAG**) et le ***lineage***.",
+          "Structurer un dépôt dbt selon les conventions officielles : **`staging` (`stg_*`)**, **`intermediate` (`int_*`)** et **`marts` (`fct_*`, `dim_*`)**.",
+          "Choisir parmi les 3 matérialisations de base : **`view`**, **`table`** et **`ephemeral`**."
+        ],
+        "prerequisites": [
+          "Module Data Warehouse (`DE5`) : Schéma en étoile Kimball et couches `raw → staging → marts`."
+        ],
+        "utilite_pratique_et_metier": "dbt est devenu l'outil standard de transformation SQL sur presque tous les entrepôts modernes (PostgreSQL, DuckDB, BigQuery, Snowflake, Redshift, Databricks). *(Note de syntaxe : dans les extraits ci-dessous, les doubles accolades Jinja sont espacées `{ { ... } }` pour rester compatibles avec le format de cours — resserrez-les en `{ { ... } }` sans espace dans votre projet dbt réel.)*",
+        "plan": [
+          "1. Fonctionnement de dbt Core (`dbt_project.yml`, `profiles.yml`, `source()` & `ref()`)",
+          "2. Conventions de structuration : `staging`, `intermediate` et `marts`",
+          "3. Matérialisations de base : `view`, `table` et `ephemeral`"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "dbt-core-analytics-engineering",
+          "term": "dbt Core & *Analytics Engineering*",
+          "en": "dbt Core & Analytics Engineering",
+          "simple_definition": "Outil open-source CLI qui **compile** des fichiers `.sql` enrichis de Jinja et **les pousse vers votre Data Warehouse** (PostgreSQL, DuckDB, BigQuery, Snowflake) : dbt **ne stocke pas et ne calcule pas** les données lui-même.",
+          "technical_definition": "Un projet dbt s'appuie sur **`dbt_project.yml`** (nom, chemins, matérialisations par défaut — commité dans Git) et **`profiles.yml`** (identifiants/cibles `dev` et `prod` — **hors Git**, typiquement dans `~/.dbt/profiles.yml` avec mots de passe lus via `env_var()`). Chaque fichier `models/.../mon_modele.sql` contient un **`SELECT`** que dbt enveloppe dans le DDL adéquat (`CREATE VIEW`, `CREATE TABLE AS SELECT`, `MERGE`…).",
+          "example": "En `dev`, Thomas exécute `dbt run --target dev` qui écrit dans son schéma personnel `dbt_tgirard.*` sans jamais toucher au schéma `prod.*` vu par Power BI.",
+          "confusion_a_eviter": "Penser que dbt fait de l'extraction d'API (`E` / `L`) ou de l'ordonnancement complexe : dbt gère exclusivement le **`T` (Transformation SQL/Python)** ; il est généralement appelé par **Airflow** (ou dbt Cloud / CI)."
+        },
+        {
+          "slug": "dbt-sources-ref-dag",
+          "term": "Fonctions `source()`, `ref()` & DAG automatique",
+          "en": "dbt `source()`, `ref()` & Automatic DAG / Lineage",
+          "simple_definition": "Ne jamais écrire le nom en dur `FROM raw.orders` ou `FROM dwh.stg_orders` : écrire **`source('novashop', 'orders')`** (pour une table brute) et **`ref('stg_novashop__orders')`** (pour un autre modèle dbt). dbt calcule automatiquement l'ordre d'exécution et le graphe de lignage.",
+          "technical_definition": "`source()` pointe vers une table déclarée dans un fichier YAML `_sources.yml` (ce qui active le suivi de fraîcheur et l'affichage vert dans le graphe de *lineage*). `ref()` résout dynamiquement le schéma de l'environnement (`dev` vs `prod`) et déclare une **arête dirigée** dans le **DAG** (*Directed Acyclic Graph*). Si un modèle A référence B qui référence A, dbt bloque aussitôt avec une erreur de **cycle**.",
+          "example": "Un projet comptant `4` sources + `4` modèles `staging` + `2` `intermediate` + `3` `marts` forme un DAG de **`13` nœuds** exécutés parallèlement par niveau (`threads: 4`).",
+          "confusion_a_eviter": "Coder `FROM prod_staging.stg_orders` en dur dans un modèle : dbt ne connaît plus la dépendance (risque de lancer le mart *avant* le staging !) et votre `dev` lit les tables de `prod`."
+        },
+        {
+          "slug": "couches-dbt-staging-marts",
+          "term": "Couches officielles dbt : `staging`, `intermediate` & `marts`",
+          "en": "dbt Layers: Staging, Intermediate & Marts",
+          "simple_definition": "**`staging` (`stg_`)** = 1 modèle propre par table source (renommage, types, aucune jointure) ; **`intermediate` (`int_`)** = briques logiques réutilisables (jointures/pivots) ; **`marts` (`fct_`, `dim_`)** = tables métier finales exposées à la BI.",
+          "technical_definition": "Convention officielle dbt Labs : **`stg_<source>__<entity>.sql`** (rapport **1:1** avec la table `raw`, renommage `snake_case`, cast des types, conversion centimes → euros, `UTC → Europe/Paris`, **pas d'agrégation ni de jointure inter-sources**). **`int_<entity>_<verbe>.sql`** (regroupe la logique complexe partagée, ex. `int_orders_pivoted_to_payments`). **`fct_<process>.sql` / `dim_<entity>.sql`** (étoile Kimball par domaine métier, ex. `marts/finance/`, `marts/marketing/`).",
+          "example": "`raw.orders` → `stg_novashop__orders` → `int_orders_enriched` → `fct_orders`.",
+          "confusion_a_eviter": "Faire des jointures de 6 sources et 3 `GROUP BY` dès `stg_novashop__orders.sql` : chaque autre modèle qui aura besoin des commandes propres devra contourner ou recopier le staging."
+        },
+        {
+          "slug": "dbt-materializations-base",
+          "term": "Matérialisations dbt : `view`, `table` & `ephemeral`",
+          "en": "dbt Materializations (`view`, `table`, `ephemeral`)",
+          "simple_definition": "**`view`** (défaut) = rapide à builder, toujours fraîche, idéale pour `staging` ; **`table`** = stockée sur disque, rapide à lire, idéale pour `marts` BI ; **`ephemeral`** = injectée comme une **CTE** sans créer d'objet en base.",
+          "technical_definition": "**`view` :** exécution quasi instantanée lors de `dbt run`, zéro stockage additionnel, mais lent si empilé sur 5–6 niveaux. **`table` :** temps de `dbt run` plus long et consommation disque, mais requêtes Power BI ultra-rapides. **`ephemeral` :** compilée en CTE `WITH __dbt__cte__... AS (...)` dans les modèles enfants (allège les schémas, mais **plus difficile à déboguer** car impossible de faire `SELECT *` dessus dans `psql`/`DBeaver`). *(La 4e matérialisation, `incremental`, est vue au chapitre 4.)*",
+          "example": "Réglage courant dans `dbt_project.yml` : `staging: +materialized: view`, `intermediate: +materialized: ephemeral` (ou `view`), `marts: +materialized: table`.",
+          "confusion_a_eviter": "Empiler 8 `view` l'une sur l'autre sous un dashboard Power BI en mode *DirectQuery* : chaque clic rejoue toute la chaîne depuis `raw`."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-pipelines-etl-dbt-c03",
+        "title": "Quiz technique — dbt Core, ref(), source() & DAG",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de6-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Où s'exécutent les calculs dbt Core",
+            "prompt": "Lorsque vous lancez `dbt run` depuis votre PC connecté à PostgreSQL (ou BigQuery / Snowflake), **où** sont réellement stockées et calculées les données ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Directement **dans le Data Warehouse cible** (PostgreSQL / BigQuery / Snowflake) : dbt compile uniquement le SQL et lui envoie les requêtes"
+              },
+              {
+                "key": "B",
+                "label": "Dans la mémoire RAM Pandas de votre PC portable"
+              },
+              {
+                "key": "C",
+                "label": "Dans un cluster Hadoop caché dans `.venv/`"
+              },
+              {
+                "key": "D",
+                "label": "Dans les serveurs GitHub"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est le principe même du *pushdown* SQL de l'ELT : la puissance vient de l'entrepôt cible.",
+            "distractor_explanations": {
+              "B": "dbt Core est écrit en Python mais ne télécharge pas les tables dans Pandas pour les modèles SQL.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi utiliser ref() au lieu d'un nom de table en dur",
+            "prompt": "Que risquez-vous si vous écrivez `FROM analytics.stg_novashop__orders` en dur au lieu de `FROM { { ref('stg_novashop__orders') } }` dans un modèle `fct_orders.sql` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "dbt **ignore la dépendance dans le DAG** (peut lancer `fct_orders` *avant* `stg_novashop__orders`), casse le *lineage* et court-circuite l'isolation `dev` / `prod`"
+              },
+              {
+                "key": "B",
+                "label": "PostgreSQL supprime la table `stg_novashop__orders`"
+              },
+              {
+                "key": "C",
+                "label": "Le résultat est automatiquement trié à l'envers"
+              },
+              {
+                "key": "D",
+                "label": "Aucun impact, c'est strictement équivalent"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`ref()` et `source()` sont le cœur mécanique du graphe de dépendances et de la séparation multi-environnements de dbt.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Quel fichier dbt ne doit PAS être commité dans Git",
+            "prompt": "Entre **`dbt_project.yml`** et un **`profiles.yml`** contenant vos mots de passe de connexion `dev`/`prod`, lequel **ne doit pas** contenir de secrets dans Git ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`profiles.yml`** (gardé hors Git dans `~/.dbt/profiles.yml`, ou templatisé avec `env_var()` sans aucun secret en dur) ; `dbt_project.yml` est bien commité"
+              },
+              {
+                "key": "B",
+                "label": "Ignorer `dbt_project.yml` et commiter `profiles.yml` en clair"
+              },
+              {
+                "key": "C",
+                "label": "Ignorer le dossier `models/`"
+              },
+              {
+                "key": "D",
+                "label": "Commiter le dossier `target/` compilé avec les mots de passe"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "On ajoute aussi `target/`, `dbt_packages/` et `logs/` dans `.gitignore`.",
+            "distractor_explanations": {
+              "B": "L'exact inverse.",
+              "C": "`models/` contient tout le code métier du projet.",
+              "D": "`target/` est un artefact de build généré."
+            }
+          },
+          {
+            "slug": "q-de6-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre de nœuds d'un DAG dbt",
+            "prompt": "Un projet dbt déclare **`4` sources**, **`4` modèles `staging`**, **`2` modèles `intermediate`** et **`3` modèles `marts`**. Combien de **nœuds** (hors tests) composent son graphe de *lineage* ?",
+            "formula_config": {
+              "formula": "4 + 4 + 2 + 3",
+              "variables": {},
+              "unit": "nœuds",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 13,
+            "explanation_correct": "`4 + 4 + 2 + 3 = 13` nœuds."
+          },
+          {
+            "slug": "q-de6-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Inconvénient de la matérialisation ephemeral",
+            "prompt": "Quel est le principal inconvénient d'un modèle dbt matérialisé en **`ephemeral`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il ne crée aucun objet physique en base (compilé en CTE), donc on **ne peut pas faire `SELECT *` dessus directement** pour déboguer"
+              },
+              {
+                "key": "B",
+                "label": "Il double l'espace disque consommé"
+              },
+              {
+                "key": "C",
+                "label": "Il interdit l'utilisation de `ref()`"
+              },
+              {
+                "key": "D",
+                "label": "Il ne fonctionne que sur MySQL"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Pour inspecter la requête compilée d'un modèle `ephemeral`, on regarde le SQL généré dans `target/compiled/` (ou on le passe temporairement en `view`).",
+            "distractor_explanations": {
+              "B": "Il consomme `0` octet de stockage.",
+              "C": "Il est justement appelé via `ref()` comme n'importe quel modèle.",
+              "D": "Supporté par tous les adaptateurs dbt."
+            }
+          },
+          {
+            "slug": "q-de6-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle exact de la couche staging dans dbt",
+            "prompt": "Selon les conventions officielles dbt Labs, quelle opération a **toute sa place** dans `stg_novashop__orders.sql` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Renommer les colonnes en `snake_case`, typer (`CAST`), convertir `amount_cents / 100.0` et normaliser la casse — **en restant 1:1 avec la source**"
+              },
+              {
+                "key": "B",
+                "label": "Joindre 5 sources différentes (`orders`, `stripe`, `crm`, `ads`, `sav`)"
+              },
+              {
+                "key": "C",
+                "label": "Agréger définitivement par année (`GROUP BY year`)"
+              },
+              {
+                "key": "D",
+                "label": "Exporter un fichier PowerPoint"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un staging pur 1:1 constitue une brique universelle réutilisable par tous les `intermediate` et `marts`.",
+            "distractor_explanations": {
+              "B": "Relève de `intermediate` ou `marts`.",
+              "C": "Relève de `marts` (un staging garde le grain atomique).",
+              "D": "Hors rôle de dbt."
+            }
+          },
+          {
+            "slug": "q-de6-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Défaut de cycle dans un DAG dbt",
+            "prompt": "Par erreur, `model_a.sql` référence `model_b`, et `model_b.sql` référence `model_a`. Que fait dbt au lancement ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il **refuse immédiatement de tourner** en signalant une **dépendance cyclique** (un DAG est *acyclique* par définition)"
+              },
+              {
+                "key": "B",
+                "label": "Il exécute les deux indéfiniment jusqu'à facturer 10 000 €"
+              },
+              {
+                "key": "C",
+                "label": "Il supprime `model_b.sql`"
+              },
+              {
+                "key": "D",
+                "label": "Il choisit un ordre au hasard et ignore l'erreur"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "dbt résout l'intégralité du graphe *avant* d'envoyer la première requête SQL au DWH.",
+            "distractor_explanations": {
+              "B": "Le validateur de graphe stoppe avant exécution.",
+              "C": "dbt ne modifie jamais vos fichiers source.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Rôle des dbt seeds",
+            "prompt": "Vrai ou Faux : Le dossier **`seeds/`** de dbt permet de charger de **petits fichiers CSV statiques versionnés dans Git** (ex. table de correspondance des 20 codes pays), mais **ne doit pas** servir à charger des exports massifs ou contenant des PII.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "`dbt seed` charge ces petits référentiels en table (`ref('country_codes')`) ; pour les gros volumes/PII, passer par le pipeline d'ingestion vers `raw`.",
+            "distractor_explanations": {
+              "faux": "Un `seed` est commité dans Git et inséré lentement sur de gros fichiers."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Comment fonctionne dbt Core (`source()`, `ref()` & DAG)",
+            "level": "Fondamentaux — Analytics Engineering",
+            "explanation": "Avec **{{terme:dbt-core-analytics-engineering|dbt Core}}**, chaque table ou vue analytique est un simple fichier `.sql` versionné sous Git contenant un `SELECT`. En déclarant vos entrées brutes avec **`source()`** et vos dépendances internes avec **`ref()`** (**{{terme:dbt-sources-ref-dag|DAG automatique}}**), dbt résout l'ordre d'exécution topologique, isole votre schéma `dev` de la `prod` et parallélise automatiquement les branches indépendantes (`threads: 4`).",
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Structurer un dépôt dbt (`staging` / `intermediate` / `marts`)",
+            "level": "Conventions — Maintenabilité",
+            "explanation": "Adoptez la structuration officielle **{{terme:couches-dbt-staging-marts|`staging → intermediate → marts`}}** *(rappel : resserrer `{ {` en `{ {` et `} }` en `} }` dans vos fichiers `.sql` réels)* :",
+            "code_block": {
+              "language": "sql",
+              "caption": "models/staging/novashop/stg_novashop__orders.sql (1:1 propre avec la source)",
+              "code": "WITH source AS (\n    SELECT * FROM { { source('novashop', 'orders') } }\n),\n\nrenamed AS (\n    SELECT\n        CAST(id AS BIGINT)                    AS order_id,\n        CAST(customer_id AS BIGINT)           AS client_id,\n        UPPER(TRIM(segment))                  AS segment,\n        LOWER(TRIM(status))                   AS status,\n        ROUND(amount_cents / 100.0, 2)        AS ca_ht,\n        (created_at AT TIME ZONE 'UTC')       AS created_at_utc,\n        (updated_at AT TIME ZONE 'UTC')       AS updated_at_utc\n    FROM source\n    WHERE id IS NOT NULL\n)\n\nSELECT * FROM renamed"
+            },
+            "pitfalls": [
+              "Notez le patron « *import CTE* en haut + *logical CTE* + `SELECT * FROM final` » recommandé par dbt : toutes les dépendances (`source()` / `ref()`) sont lisibles dès les 5 premières lignes du fichier."
+            ],
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c04",
+              "mod-de-pipelines-etl-dbt-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Choisir la bonne matérialisation de base (`view`, `table`, `ephemeral`)",
+            "level": "Performance — Compromis",
+            "explanation": "Configurez les **{{terme:dbt-materializations-base|matérialisations}}** globalement par dossier dans `dbt_project.yml` (surchargeables fichier par fichier) :",
+            "table": {
+              "title": "Comparatif des matérialisations de base dbt",
+              "headers": [
+                "Matérialisation",
+                "Objet en base",
+                "Vitesse `dbt run`",
+                "Vitesse lecture BI",
+                "Couche typique"
+              ],
+              "rows": [
+                [
+                  "**`view`** *(défaut)*",
+                  "Vue SQL",
+                  "Très rapide",
+                  "Moyenne / lente si empilée",
+                  "`staging` (`stg_*`)"
+                ],
+                [
+                  "**`table`**",
+                  "Table physique",
+                  "Moyenne / longue",
+                  "**Très rapide**",
+                  "`marts` (`dim_*`, `fct_*`)"
+                ],
+                [
+                  "**`ephemeral`**",
+                  "Aucun *(CTE)*",
+                  "N/A (compilée)",
+                  "Dépend du parent",
+                  "Petits `intermediate` (`int_*`)"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:dbt Core}} compile des `SELECT` SQL (+ Jinja) et les **exécute directement dans le DWH** (pas de moteur de calcul interne).",
+          "Toujours utiliser {{secret:`source()`}} (tables `raw`) et {{secret:`ref()`}} (modèles dbt) : construit automatiquement le {{secret:DAG}}, le *lineage* et l'isolation `dev`/`prod`.",
+          "Committer `dbt_project.yml`, `models/`, `tests/`, `seeds/` (petits CSV statiques) ; ignorer {{secret:`profiles.yml`}} (secrets), `target/` et `dbt_packages/`.",
+          "3 couches : {{secret:`staging` (`stg_*`, 1:1 propre)}} → {{secret:`intermediate` (`int_*`)}} → {{secret:`marts` (`fct_*`, `dim_*`)}}.",
+          "Matérialisations : {{secret:`view`}} (`staging`), {{secret:`table`}} (`marts`), {{secret:`ephemeral`}} (CTE inline, non requêtable directement)."
+        ],
+        "rules_to_remember": [
+          "Regrouper tous les `source()` et `ref()` dans des *import CTEs* en haut de chaque fichier `.sql`.",
+          "Un modèle `staging` garde le **grain atomique** de sa table source (pas de jointure multi-sources ni d'agrégation)."
+        ],
+        "method_steps": [
+          "1. Initialiser `dbt_project.yml`, `.gitignore` et `~/.dbt/profiles.yml` (avec `env_var()`).",
+          "2. Déclarer les tables brutes dans `_sources.yml` et créer un `stg_<source>__<entity>.sql` par source.",
+          "3. Construire `int_*` et `marts` en reliant uniquement via `ref()`, puis vérifier `dbt debug && dbt run`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Dossier dbt",
+            "Rôle",
+            "Dans Git ?"
+          ],
+          "rows": [
+            [
+              "`models/`",
+              "{{secret:Fichiers `.sql` (`stg`, `int`, `marts`) + YAML}}",
+              "Oui"
+            ],
+            [
+              "`seeds/`",
+              "{{secret:Petits CSV statiques de référence (sans PII)}}",
+              "Oui"
+            ],
+            [
+              "`target/`",
+              "{{secret:SQL compilé et manifestes générés}}",
+              "{{secret:Non}}"
+            ],
+            [
+              "`dbt_packages/`",
+              "{{secret:Packages téléchargés (`dbt deps`)}}",
+              "{{secret:Non}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`source('src', 'tbl')` (table externe chargée en `raw`) ≠ `ref('model')` (modèle géré par dbt).",
+          "dbt (transformation `T` SQL) ≠ Airflow (ordonnanceur global) ≠ `dlt`/Airbyte (ingestion `E+L`)."
+        ],
+        "professional_expectations": "Organiser proprement un dépôt dbt modulaire respectant la séparation `staging → intermediate → marts` et l'isolation `dev`/`prod`."
+      },
+      "memo": {
+        "title": "Mémento dbt Core — Structure & Commandes",
+        "usage_note": "Resserrez `{ {` en `{ {` dans vos vrais projets dbt.",
+        "formulas_or_rules": [
+          "Vérifier connexion/config : dbt debug",
+          "Compiler sans exécuter : dbt compile   (résultat dans target/compiled/)",
+          "Installer packages : dbt deps   |   Charger petits CSV : dbt seed"
+        ],
+        "procedures_checklists": [
+          "`.gitignore` dbt : `target/`, `dbt_packages/`, `logs/`, `.user.yml`, `profiles.yml`."
+        ],
+        "thresholds_deadlines": [
+          "Un double underscore (`stg_novashop__orders`) sépare conventionnellement le nom de la source (`novashop`) du nom de la table (`orders`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Couche",
+            "Matérialisation de départ"
+          ],
+          "rows": [
+            [
+              "`models/staging/`",
+              "`view`"
+            ],
+            [
+              "`models/marts/`",
+              "`table` (ou `incremental` si volumineux)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de6-c03-guided",
+          "title": "Exercice guidé — Tracer le DAG dbt d'un projet e-commerce",
+          "enonce": "`fct_orders` appelle `ref('stg_orders')` et `ref('int_payments_agg')`. `int_payments_agg` appelle `ref('stg_payments')`. `stg_orders` et `stg_payments` appellent `source(...)`. Dans quel ordre minimal (vagues parallèles) dbt les exécute-t-il ?",
+          "hints": [
+            "Indice 1 : Les deux `staging` n'ont aucune dépendance entre eux."
+          ],
+          "expected_method": "Tri topologique par niveau.",
+          "detailed_correction": "- **Vague 1 (en parallèle) :** `stg_orders` et `stg_payments`.\n- **Vague 2 :** `int_payments_agg` (dès que `stg_payments` finit).\n- **Vague 3 :** `fct_orders` (dès que `stg_orders` ET `int_payments_agg` finissent)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de6-c03-auto",
+          "title": "Exercice autonome — Corriger une violation de convention `staging`",
+          "enonce": "Dans `stg_novashop__orders.sql`, un collègue a écrit `FROM raw.orders` en dur et ajouté `LEFT JOIN raw.clients` + `GROUP BY 1`. Quelles 3 règles dbt sont violées ?",
+          "detailed_correction": "1. Nom en dur `raw.orders` au lieu de `{ { source('novashop', 'orders') } }`. 2. Jointure multi-sources dans `staging` (à déplacer en `intermediate`/`marts`). 3. Agrégation `GROUP BY` dans `staging` (un `staging` conserve le grain atomique)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de6-c03-init-dbt",
+          "title": "TP Hors-Appli — Initialiser `dbt_novashop` sur PostgreSQL (ou DuckDB)",
+          "tools_required": [
+            "Python 3.12 + `dbt-postgres` (ou `dbt-duckdb`)"
+          ],
+          "dataset_filename": "dbt_project.yml",
+          "business_brief": "Lancez `dbt init dbt_novashop`, déclarez `orders` et `clients` dans `models/staging/novashop/_sources.yml`, écrivez `stg_novashop__orders.sql` et `stg_novashop__clients.sql` (`view`), puis vérifiez avec `dbt debug && dbt run`.",
+          "deliverables": [
+            "1. Projet `dbt_novashop` compilant et créant les 2 vues dans votre schéma `dev`."
+          ],
+          "audit_checklist": [
+            "Aucun mot de passe en dur dans le dépôt Git (`env_var('POSTGRES_PASSWORD')` dans `profiles.yml`)."
+          ],
+          "solution_code": "dbt debug\ndbt run --select staging",
+          "storytelling_restitution": "Ce projet sert directement de base aux modèles incrémentaux, snapshots et tests des chapitres 4 et 5."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-pipelines-etl-dbt-c04",
+      "code": "Chapitre 4",
+      "title": "dbt avancé : modèles incrémentaux (`is_incremental`), *snapshots* (`SCD Type 2`), macros Jinja & packages",
+      "order": 4,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle dbt Labs (Incremental models, `on_schema_change`, Snapshots, Jinja and macros, dbt Hub `dbt-utils`).",
+      "introduction": {
+        "position_dans_module": "Module Pipelines ETL/ELT & dbt / Chapitre 4 — Reconstruire entièrement (`table`) une table de 500 millions de lignes chaque nuit est lent et coûteux. Débloquer toute la puissance industrielle de dbt : modèles **incrémentaux** avec *lookback*, historisation automatique **`SCD Type 2`** via **`snapshots`**, et factorisation SQL via **macros Jinja** et `dbt_utils`.",
+        "objectives": [
+          "Écrire un **modèle incrémental dbt** (`materialized='incremental'`, `is_incremental()`, `unique_key`, stratégies `merge` / `delete+insert` / `append`, option `--full-refresh`).",
+          "Configurer **`on_schema_change`** (`ignore`, `fail`, `append_new_columns`, `sync_all_columns`) pour maîtriser l'évolution des colonnes.",
+          "Automatiser le `SCD Type 2` en quelques lignes avec **`dbt snapshot`** (stratégie `timestamp` vs `check`).",
+          "Éliminer le copier-coller SQL (principe DRY) grâce aux **macros Jinja** et aux packages communautaires (`dbt-labs/dbt_utils`)."
+        ],
+        "prerequisites": [
+          "Chapitre 3 : `dbt Core`, `ref()`, `source()` et matérialisations.",
+          "Module DWH (`DE5`) : `SCD Type 2` et `MERGE` idempotent."
+        ],
+        "utilite_pratique_et_metier": "Là où un `SCD Type 2` manuel en SQL demande 40 lignes délicates à maintenir par dimension, un **`dbt snapshot`** le déclare proprement en une dizaine de lignes standardisées et testables.",
+        "plan": [
+          "1. Modèles incrémentaux (`is_incremental()`, stratégies & `--full-refresh`)",
+          "2. Gérer le *schema drift* avec `on_schema_change` et automatiser `SCD2` (`dbt snapshot`)",
+          "3. Macros Jinja réutilisables & packages `dbt Hub` (`dbt_utils`)"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "dbt-incremental-models",
+          "term": "Modèle incrémental dbt (`is_incremental()` & `--full-refresh`)",
+          "en": "dbt Incremental Models",
+          "simple_definition": "Au lieu de détruire et recalculer les 3 ans d'historique à chaque run, un modèle **incrémental** ne traite que les **lignes récentes** (ex. les 3 derniers jours) et les fusionne dans la table existante.",
+          "technical_definition": "Le bloc `{ % if is_incremental() % } WHERE updated_at_utc >= (SELECT MAX(updated_at_utc) - INTERVAL '3 days' FROM { { this } }) { % endif % }` ne s'active que si (1) le modèle est `incremental`, (2) la table cible `{ { this } }` existe déjà, et (3) le flag **`--full-refresh`** n'est pas passé. Stratégies principales : **`append`** (rapide, aucun dédoublonnage — tables immuables), **`merge`** (upsert via `unique_key`), **`delete+insert`** (très efficace sur PostgreSQL / Redshift avec clé ou date).",
+          "example": "Sur `1 095` jours (3 ans) d'historique, ne retraiter chaque nuit que **`3` jours** (*lookback*) évite **`1 092 / 1 095 = 99,7 %`** des jours scannés.",
+          "confusion_a_eviter": "Après avoir modifié une formule métier historique dans un modèle incrémental (ex. nouveau calcul de `marge_ht`), un simple `dbt run` ne corrige que les 3 derniers jours : il faut lancer **`dbt run --select fct_orders --full-refresh`** !"
+        },
+        {
+          "slug": "dbt-on-schema-change",
+          "term": "Paramètre `on_schema_change` (modèles incrémentaux)",
+          "en": "dbt Incremental `on_schema_change`",
+          "simple_definition": "Indique à dbt comment réagir quand vous ajoutez ou supprimez une colonne dans un modèle **incrémental** déjà existant en base (sans faire de `--full-refresh`).",
+          "technical_definition": "Quatre valeurs officielles : **`ignore`** *(défaut — les nouvelles colonnes sont silencieusement ignorées jusqu'au prochain `--full-refresh` !)*, **`fail`** (stoppe bruyamment le run pour exiger une action humaine), **`append_new_columns`** (ajoute les nouvelles colonnes avec `NULL` sur l'historique existant, sans supprimer les anciennes), **`sync_all_columns`** (ajoute *et* supprime/retype selon les cas).",
+          "example": "En production, **`on_schema_change='append_new_columns'`** (ou `'fail'` sur les tables financières critiques) évite la mauvaise surprise du défaut `'ignore'`.",
+          "confusion_a_eviter": "S'étonner qu'une colonne fraîchement ajoutée dans `fct_orders.sql` n'apparaisse pas en base après `dbt run` : sans `on_schema_change`, dbt applique `'ignore'`."
+        },
+        {
+          "slug": "dbt-snapshots-scd2",
+          "term": "`dbt snapshot` (`SCD Type 2` automatique)",
+          "en": "dbt Snapshots (Automated SCD Type 2)",
+          "simple_definition": "Fonctionnalité native de dbt (`snapshots/`) qui photographie une source évolutive à chaque exécution (`dbt snapshot`) et gère toute seule les dates de validité **`SCD Type 2`**.",
+          "technical_definition": "Deux stratégies : **`timestamp` *(recommandée)*** — s'appuie sur une colonne `updated_at` fiable de la source (rapide et claire) ; **`check`** — compare une liste de colonnes (`check_cols=['ville', 'segment']` ou `'all'`) quand la source n'a pas d'`updated_at`. dbt maintient automatiquement 4 colonnes : `dbt_scd_id`, `dbt_updated_at`, `dbt_valid_from` et `dbt_valid_to` (`NULL` pour la ligne courante, sauf configuration `dbt_valid_to_current`).",
+          "example": "Filtrer la version active d'un snapshot dbt : `WHERE dbt_valid_to IS NULL`.",
+          "confusion_a_eviter": "Ne jamais lancer `snapshot` sur un modèle heavily transformé qui change de formule souvent : **toujours snapshotez la source brute (`source(...)`)** pour préserver l'historique fidèle (et ne pas faire de `--full-refresh` destructif sur un snapshot : vous perdriez tout l'historique capturé !)."
+        },
+        {
+          "slug": "dbt-macros-jinja-packages",
+          "term": "Macros Jinja & packages (`dbt_utils`)",
+          "en": "Jinja Macros & dbt Packages",
+          "simple_definition": "Une **macro** (`macros/*.sql`) est une mini-fonction qui génère du SQL réutilisable (ex. convertir centimes → euros avec arrondi). Les **packages** (`packages.yml` + `dbt deps`) sont l'équivalent de `pip` pour dbt.",
+          "technical_definition": "Syntaxe Jinja : **`{ { ... } }`** (affiche une expression/valeur), **`{ % ... % }`** (logique : `if`, `for`, `macro`, `set`), **`{ # ... # }`** (commentaire non compilé dans le SQL final). Le package incontournable **`dbt-labs/dbt_utils`** fournit `generate_surrogate_key(['col1', 'col2'])`, `date_spine`, `pivot`, `deduplicate` et des tests génériques avancés (`expression_is_true`, `unique_combination_of_columns`).",
+          "example": "`{ { cents_to_euros('amount_cents') } }` se compile en `ROUND(CAST(amount_cents AS NUMERIC) / 100.0, 2)` partout où il est appelé.",
+          "confusion_a_eviter": "Écrire des macros Jinja hyper-abstraites de 150 lignes qui rendent le SQL illisible pour les analystes : la clarté du SQL prime sur l'obsession DRY."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-pipelines-etl-dbt-c04",
+        "title": "Quiz technique — dbt Incrémental, Snapshots & Jinja",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de6-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Réduction de jours scannés en modèle incrémental",
+            "prompt": "Une table contient **3 ans (`1 095` jours)** de commandes. Un modèle incrémental ne retraite chaque nuit que les **`3` derniers jours** (*lookback*). Quel **pourcentage** de jours est évité (`(1 095 − 3) / 1 095 × 100`, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "(1095 - 3) / 1095 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 99.7,
+            "explanation_correct": "`1 092 / 1 095 × 100 ≈ 99,7 %` de jours évités chaque nuit."
+          },
+          {
+            "slug": "q-de6-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Économie mensuelle illustrative (full vs incrémental)",
+            "prompt": "Un recalcul complet coûte **`12,0 €`/run** (hypothèse illustrative cloud) contre **`0,3 €`/run** en mode incrémental. Quelle économie mensuelle (en €) obtenez-vous sur **`30` runs/mois** ?",
+            "formula_config": {
+              "formula": "30 * (12.0 - 0.3)",
+              "variables": {},
+              "unit": "€/mois",
+              "tolerance": 0.5,
+              "decimals": 0
+            },
+            "answer": 351,
+            "explanation_correct": "`30 × 11,7 € = 351 €/mois` sur un seul modèle."
+          },
+          {
+            "slug": "q-de6-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Quand lancer dbt run --full-refresh",
+            "prompt": "Vous venez de corriger la formule de calcul de **`marge_ht`** dans le modèle incrémental `fct_orders.sql` (qui ne relit que les 3 derniers jours). Comment appliquer la correction à **tout l'historique de 3 ans** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Exécuter **`dbt run --select fct_orders --full-refresh`** (reconstruit la table entière depuis zéro)"
+              },
+              {
+                "key": "B",
+                "label": "Relancer `dbt run` 3 fois de suite"
+              },
+              {
+                "key": "C",
+                "label": "Lancer `dbt compile`"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer `dbt_project.yml`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`--full-refresh` force `is_incremental()` à renvoyer `False`, reconstruisant proprement tout l'historique.",
+            "distractor_explanations": {
+              "B": "Ne retraiterait que les 3 derniers jours à chaque fois.",
+              "C": "Compile le SQL sans l'exécuter en base.",
+              "D": "Casserait le projet."
+            }
+          },
+          {
+            "slug": "q-de6-c04-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Comportement par défaut de on_schema_change",
+            "prompt": "Par défaut (sans préciser `on_schema_change`), vous ajoutez une nouvelle colonne `coupon_code` dans un modèle **incrémental** existant puis lancez `dbt run` (sans `--full-refresh`). Que se passe-t-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le défaut est **`'ignore'`** : la nouvelle colonne n'est **pas ajoutée** à la table cible tant qu'on ne configure pas `on_schema_change` (ou `--full-refresh`)"
+              },
+              {
+                "key": "B",
+                "label": "dbt supprime et recrée automatiquement toute la table de 5 To"
+              },
+              {
+                "key": "C",
+                "label": "dbt convertit la table en CSV"
+              },
+              {
+                "key": "D",
+                "label": "dbt crée une nouvelle base de données"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Définir explicitement `on_schema_change='append_new_columns'` (ou `'fail'`) rend le comportement prévisible.",
+            "distractor_explanations": {
+              "B": "Non, cela pourrait exploser la facture cloud sans accord.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Identifier les lignes actives d'un dbt snapshot",
+            "prompt": "Par défaut dans une table générée par **`dbt snapshot`** (`SCD Type 2`), quelle clause `WHERE` sélectionne uniquement la **version actuelle** de chaque client ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`WHERE dbt_valid_to IS NULL`"
+              },
+              {
+                "key": "B",
+                "label": "`WHERE dbt_valid_from IS NULL`"
+              },
+              {
+                "key": "C",
+                "label": "`WHERE dbt_scd_id = 1`"
+              },
+              {
+                "key": "D",
+                "label": "`WHERE updated_at = NULL`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Lorsqu'une ligne évolue, dbt renseigne son `dbt_valid_to` et insère la nouvelle version avec `dbt_valid_to = NULL` (personnalisable via `dbt_valid_to_current`).",
+            "distractor_explanations": {
+              "B": "`dbt_valid_from` est toujours renseigné.",
+              "C": "`dbt_scd_id` est un hash unique par version.",
+              "D": "`= NULL` renvoie toujours `UNKNOWN` (jamais vrai) en SQL !"
+            }
+          },
+          {
+            "slug": "q-de6-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Stratégie dbt snapshot sans colonne updated_at",
+            "prompt": "Une table source `raw.tarifs_livraison` ne possède **aucune colonne `updated_at`**. Quelle stratégie **`dbt snapshot`** choisissez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`strategy='check'`** en listant explicitement les colonnes à surveiller (`check_cols=['prix_ht', 'delai_j']`)"
+              },
+              {
+                "key": "B",
+                "label": "`strategy='timestamp'` sur `prix_ht`"
+              },
+              {
+                "key": "C",
+                "label": "Impossible, dbt ne sait pas historiser sans `updated_at`"
+              },
+              {
+                "key": "D",
+                "label": "`materialized='ephemeral'`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`timestamp` est préférée lorsqu'un `updated_at` fiable existe ; `check` compare directement les valeurs des colonnes suivies lorsqu'il n'y en a pas.",
+            "distractor_explanations": {
+              "B": "`timestamp` attend une colonne date/horodatage.",
+              "C": "Faux : `strategy='check'` existe précisément pour cela.",
+              "D": "Ne stocke rien."
+            }
+          },
+          {
+            "slug": "q-de6-c04-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Stratégie incrémentale sans doublon",
+            "prompt": "Dans un modèle incrémental qui relit une fenêtre de *lookback* de **3 jours** (lignes déjà présentes + mises à jour), que se passe-t-il si vous configurez **`incremental_strategy='append'`** (sans `unique_key` ni `DELETE`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les commandes des 3 derniers jours sont **dupliquées chaque nuit** (utiliser `merge` ou `delete+insert` avec `unique_key` !)"
+              },
+              {
+                "key": "B",
+                "label": "dbt dédoublonne automatiquement par ordre alphabétique"
+              },
+              {
+                "key": "C",
+                "label": "La table reste vide"
+              },
+              {
+                "key": "D",
+                "label": "PostgreSQL ignore les lignes de plus de 24 h"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`append` n'effectue qu'un simple `INSERT` : il exige des événements strictement disjoints et immuables.",
+            "distractor_explanations": {
+              "B": "Aucun dédoublonnage automatique en mode `append`.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Ne pas recréer un snapshot en perdant l'historique",
+            "prompt": "Vrai ou Faux : Contrairement aux modèles `marts` (que l'on peut toujours recalculer depuis `raw`), une table **`dbt snapshot`** capture un historique qui n'existe souvent plus dans la source : il ne faut donc pas la `DROP` sans sauvegarde.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Un snapshot est un actif historique précieux (traité comme une source `raw` côté sauvegardes et droits d'accès).",
+            "distractor_explanations": {
+              "faux": "Si l'ERP écrase les adresses clients en place, supprimer le snapshot détruit définitivement les anciennes adresses."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Modèle incrémental (`is_incremental`) & `on_schema_change`",
+            "level": "Scalabilité — dbt avancé",
+            "explanation": "Dès qu'une table de faits devient trop lourde à reconstruire chaque nuit, passez en **{{terme:dbt-incremental-models|modèle incrémental}}** avec une *lookback window*, une `unique_key` et une politique **{{terme:dbt-on-schema-change|`on_schema_change`}}** explicite *(resserrez `{ {` en `{ {` et `{ %` en `{%` dans dbt)* :",
+            "code_block": {
+              "language": "sql",
+              "caption": "models/marts/sales/fct_orders.sql — Incrémental idempotent (merge + lookback 3 j)",
+              "code": "{ { config(\n    materialized='incremental',\n    unique_key='order_id',\n    incremental_strategy='merge',\n    on_schema_change='append_new_columns'\n) } }\n\nWITH orders AS (\n    SELECT * FROM { { ref('stg_novashop__orders') } }\n    { % if is_incremental() % }\n        -- Fenêtre lookback 3 jours pour absorber les mises à jour tardives\n        WHERE updated_at_utc >= (\n            SELECT COALESCE(MAX(updated_at_utc), TIMESTAMP '1900-01-01') - INTERVAL '3 days'\n            FROM { { this } }\n        )\n    { % endif % }\n),\n\ndeduped AS (\n    SELECT\n        order_id,\n        client_id,\n        segment,\n        status,\n        ca_ht,\n        created_at_utc,\n        updated_at_utc,\n        ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at_utc DESC) AS rn\n    FROM orders\n)\n\nSELECT order_id, client_id, segment, status, ca_ht, created_at_utc, updated_at_utc\nFROM deduped\nWHERE rn = 1"
+            },
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c02",
+              "mod-de-pipelines-etl-dbt-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Historiser automatiquement en `SCD Type 2` avec `dbt snapshot`",
+            "level": "Historisation — Clé en main",
+            "explanation": "Un fichier placé dans `snapshots/` (format SQL ou YAML depuis dbt 1.9+) remplace toute la plomberie `UPDATE + INSERT` vue dans le module DWH (**{{terme:dbt-snapshots-scd2|`dbt snapshot`}}**). Choisissez `strategy: timestamp` (avec `updated_at` fiable) ou `strategy: check` (liste `check_cols`), lancez `dbt snapshot` chaque nuit **avant** `dbt run`, puis exposez les versions via `ref('snap_novashop__clients')` (version active = `WHERE dbt_valid_to IS NULL`).",
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Factoriser avec des macros Jinja & `dbt_utils`",
+            "level": "Maintenabilité — DRY",
+            "explanation": "Réutilisez vos conversions récurrentes avec des **{{terme:dbt-macros-jinja-packages|macros Jinja et `dbt-labs/dbt_utils`}}** (déclaré dans `packages.yml` avec version bornée ex. `version: [\">=1.1.0\", \"<2.0.0\"]`, installé via `dbt deps`).\n- **Clé de substitution cross-DWH :** `{ { dbt_utils.generate_surrogate_key(['client_id', 'dbt_valid_from']) } }` (gère automatiquement `COALESCE` sur `NULL` et le séparateur entre colonnes !).\n- **Test de combinaison unique :** `dbt_utils.unique_combination_of_columns` pour les clés primaires composites `(order_id, line_number)`.",
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c03",
+              "mod-de-pipelines-etl-dbt-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Modèle {{secret:incrémental dbt}} : filtre via `is_incremental()` et `{ { this } }` + ***lookback window*** + `unique_key` (`merge` ou `delete+insert`).",
+          "Après modification d'une règle métier historique, reconstruire avec {{secret:`dbt run --select <modele> --full-refresh`}}.",
+          "Configurer explicitement {{secret:`on_schema_change`}} (`'append_new_columns'` ou `'fail'`, car le défaut `'ignore'` masque les nouvelles colonnes).",
+          "{{secret:`dbt snapshot`}} automatise le **`SCD Type 2`** (`timestamp` recommandé, sinon `check`) ; version active = {{secret:`dbt_valid_to IS NULL`}}.",
+          "Déclarer {{secret:`dbt_utils`}} dans `packages.yml` (`dbt deps`) pour `generate_surrogate_key` et tests composites ; rester sobre sur Jinja."
+        ],
+        "rules_to_remember": [
+          "Toujours **snapshotez la source brute** (ne jamais `DROP` un snapshot sans backup).",
+          "Dédoublonner (`ROW_NUMBER() = 1`) la source d'un modèle incrémental `merge` avant écriture."
+        ],
+        "method_steps": [
+          "1. Commencer en `table` simple ; ne passer en `incremental` que lorsque temps ou coût le justifie.",
+          "2. Ajouter `unique_key`, `lookback` et `on_schema_change='append_new_columns'`.",
+          "3. Mettre les `snapshots` sur les dimensions évolutives (`clients`, `produits`) et les exécuter avant les `marts`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Stratégie incrémentale",
+            "Clé unique ?",
+            "Usage idéal"
+          ],
+          "rows": [
+            [
+              "`append`",
+              "Non",
+              "{{secret:Logs / événements immuables sans recouvrement}}"
+            ],
+            [
+              "`merge`",
+              "Oui",
+              "{{secret:Upsert classique (PG 15+, BigQuery, Snowflake)}}"
+            ],
+            [
+              "`delete+insert`",
+              "Oui / date",
+              "{{secret:Rechargement propre de partitions/journées}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`append` avec *lookback window* (crée des doublons !) ≠ `merge` / `delete+insert`.",
+          "Syntaxe Jinja `{ { expr } }` (affiche) ≠ `{ % stmt % }` (contrôle de flux `if`/`for`) ≠ `{ # note # }` (commentaire)."
+        ],
+        "professional_expectations": "Concevoir des modèles incrémentaux idempotents et gérer l'historique `SCD Type 2` avec `dbt snapshot` sans perte de données."
+      },
+      "memo": {
+        "title": "Mémento dbt Avancé — Incrémental & Snapshots",
+        "usage_note": "Resserrez les espaces dans les délimiteurs Jinja en projet réel.",
+        "formulas_or_rules": [
+          "Reconstruire un incrémental : dbt run --select fct_orders --full-refresh",
+          "Exécuter les snapshots SCD2 : dbt snapshot",
+          "Clé surrogate dbt_utils : { { dbt_utils.generate_surrogate_key(['col_a', 'col_b']) } }"
+        ],
+        "procedures_checklists": [
+          "Revue modèle incrémental : [1] `unique_key` présente si `merge` ? → [2] *Lookback window* prévue ? → [3] `ROW_NUMBER() = 1` anti-doublon ? → [4] `on_schema_change` explicite ?"
+        ],
+        "thresholds_deadlines": [
+          "Sous PostgreSQL < 15 (sans `MERGE`), `dbt-postgres` utilise `delete+insert` comme stratégie incrémentale par défaut."
+        ],
+        "decision_table": {
+          "headers": [
+            "La source a un `updated_at` fiable ?",
+            "Stratégie snapshot"
+          ],
+          "rows": [
+            [
+              "Oui",
+              "`strategy='timestamp'` + `updated_at='updated_at_utc'`"
+            ],
+            [
+              "Non",
+              "`strategy='check'` + `check_cols=[...]`"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de6-c04-guided",
+          "title": "Exercice guidé — Identifier la différence `on_schema_change`",
+          "enonce": "Vous ajoutez la colonne `device_type` et supprimez la colonne `legacy_flag` dans `fct_orders.sql` (incrémental). Comparez l'effet de `ignore`, `append_new_columns`, `sync_all_columns` et `fail` lors du prochain `dbt run`.",
+          "hints": [
+            "Indice 1 : `append_new_columns` est purement additif (il ne supprime jamais)."
+          ],
+          "expected_method": "Résumer le sort de chaque colonne dans les 4 modes.",
+          "detailed_correction": "- `ignore` : `device_type` ignorée, `legacy_flag` conservée (avec `NULL` sur les nouvelles lignes).\n- `append_new_columns` : `device_type` ajoutée (`NULL` sur l'ancien historique), `legacy_flag` conservée.\n- `sync_all_columns` : `device_type` ajoutée **et** `legacy_flag` supprimée.\n- `fail` : le run échoue volontairement pour forcer une revue/migration."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de6-c04-auto",
+          "title": "Exercice autonome — Pourquoi ajouter `invalidate_hard_deletes=True` sur un `dbt snapshot` ?",
+          "enonce": "Sur un snapshot de `raw.clients` (alimenté en Full Load), un client `C42` disparaît de la source suite à une suppression. Que fait l'option `invalidate_hard_deletes=True` ?",
+          "detailed_correction": "dbt détecte que `C42` était actif (`dbt_valid_to IS NULL`) mais n'est plus dans la source, et **clôture automatiquement** sa ligne en remplissant `dbt_valid_to = NOW()`."
+        },
+        "off_app_tp": {
+          "slug": "tp-de6-c04-incremental-snapshot",
+          "title": "TP Hors-Appli — Ajouter `fct_orders` (incrémental) et `snap_novashop__clients`",
+          "tools_required": [
+            "`dbt-postgres` + PostgreSQL 16 (ou `dbt-duckdb`)"
+          ],
+          "dataset_filename": "snap_novashop__clients.sql",
+          "business_brief": "Ajoutez le modèle incrémental `fct_orders.sql` (`merge`, `unique_key='order_id'`, lookback 3 j, `on_schema_change='append_new_columns'`) et le snapshot `snap_novashop__clients.sql` (`strategy='timestamp'`). Modifiez la ville d'un client en `raw`, relancez `dbt snapshot` et vérifiez les 2 lignes générées.",
+          "deliverables": [
+            "1. `fct_orders.sql`, `snap_novashop__clients.sql` et une macro `macros/cents_to_euros.sql`."
+          ],
+          "audit_checklist": [
+            "Inspecter `target/run/.../fct_orders.sql` pour observer le `MERGE` (ou `DELETE+INSERT`) généré par dbt."
+          ],
+          "solution_code": "dbt snapshot\ndbt run --select fct_orders\ndbt run --select fct_orders --full-refresh",
+          "storytelling_restitution": "Lire le SQL généré dans `target/run/` permet de comprendre exactement ce que dbt envoie à PostgreSQL et d'en vérifier le plan d'exécution."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-pipelines-etl-dbt-c05",
+      "code": "Chapitre 5",
+      "title": "Qualité, tests, *freshness*, contrats, `Slim CI` avec dbt & TP synthèse",
+      "order": 5,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle dbt Labs (Data tests, Unit tests, Source freshness, Model contracts, Node selection syntax, State & Slim CI).",
+      "introduction": {
+        "position_dans_module": "Module Pipelines ETL/ELT & dbt / Chapitre 5 — Transformer les données sans les tester, c'est livrer des bugs à grande vitesse. Verrouiller votre entrepôt avec les **tests de données dbt**, la surveillance de fraîcheur des sources, les **contrats de modèle**, la documentation interactive et la **Slim CI** — puis livrer le TP synthèse complet `dbt_novashop`.",
+        "objectives": [
+          "Combiner les **4 tests génériques natifs** (`unique`, `not_null`, `accepted_values`, `relationships`), les **tests singuliers SQL** et les sévérités (`warn` vs `error`, `--store-failures`).",
+          "Surveiller la ponctualité des extractions amont avec **`dbt source freshness`** (`warn_after`, `error_after`).",
+          "Distinguer **data tests** (valident les *données* en prod), **unit tests dbt** (valident la *logique SQL* sur entrées fictives) et **model contracts** (verrouillent colonnes et `data_type`).",
+          "Maîtriser **`dbt build`**, la **syntaxe de sélection** (`+model`, `model+`, `tag:`) et le principe de **Slim CI** (`state:modified+`)."
+        ],
+        "prerequisites": [
+          "Chapitres 3 et 4 : Structure dbt, incrémental et snapshots."
+        ],
+        "utilite_pratique_et_metier": "Avec **`dbt build`**, dbt teste *immédiatement* `stg_orders` avant même d'exécuter `fct_orders` : si `stg_orders` contient un doublon `order_id`, la propagation vers le dashboard COMEX est stoppée net.",
+        "plan": [
+          "1. Data tests (génériques & singuliers), sévérité & `dbt source freshness`",
+          "2. Model contracts, unit tests dbt & documentation vivante (`dbt docs`)",
+          "3. `dbt build`, sélecteurs, **Slim CI** (`state:modified+`) & TP synthèse `dbt_novashop`"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "dbt-tests-generiques-singuliers",
+          "term": "Tests dbt : génériques, singuliers & sévérités",
+          "en": "dbt Generic & Singular Data Tests",
+          "simple_definition": "Dans dbt, un test est une requête `SELECT` qui cherche les **lignes en erreur** : **0 ligne retournée = `PASS`**, **≥ 1 ligne = `FAIL`** (ou `WARN` selon la sévérité).",
+          "technical_definition": "**4 tests génériques natifs** (déclarés en YAML sous `data_tests:`) : `not_null`, `unique`, `accepted_values` (ex. `['validee', 'annulee', 'remboursee']`) et `relationships` (intégrité référentielle FK → PK). **Test singulier :** fichier `.sql` dans `tests/` (ex. `tests/assert_positive_order_total.sql` : `SELECT order_id FROM { { ref('fct_orders') } } WHERE ca_ht < 0`). Sévérité configurable (`severity: warn` vs `error`, seuils `error_if: \">10\"`). L'option **`dbt test --store-failures`** sauvegarde les lignes fautives dans une table dédiée pour audit rapide.",
+          "example": "Sur `48` tests exécutés, `46` passent et `2` échouent → taux de réussite **`46 / 48 = 95,8 %`**. Si un test en `severity: error` échoue pendant `dbt build`, les modèles enfants sont **ignorés (`SKIP`)**.",
+          "confusion_a_eviter": "Écrire un test singulier qui renvoie `SELECT COUNT(*) ...` : comme `COUNT(*)` retourne toujours **1 ligne** (même quand le compteur vaut `0` !), le test **échoue systématiquement** ! Toujours retourner les *lignes* fautives (ou ajouter `HAVING COUNT(*) > 0`)."
+        },
+        {
+          "slug": "dbt-source-freshness",
+          "term": "`dbt source freshness` (surveillance de fraîcheur)",
+          "en": "dbt Source Freshness",
+          "simple_definition": "Vérifie automatiquement que vos tables brutes `raw.*` ont bien été alimentées récemment (via `MAX(loaded_at_field)`) — avant de lancer inutilement tout le `dbt build` sur les données d'hier.",
+          "technical_definition": "Configuré dans `_sources.yml` : `loaded_at_field: _ingested_at`, `warn_after: {count: 12, period: hour}`, `error_after: {count: 24, period: hour}`. Exécuté via `dbt source freshness`, qui compare `MAX(loaded_at_field)` à l'horloge UTC courante et génère `target/sources.json` exploitable pour l'alerting (Slack / Airflow).",
+          "example": "Si le connecteur Stripe est bloqué depuis 26 h, `dbt source freshness` alerte aussitôt `ERROR STALE` en ciblant la cause exacte (l'ingestion amont, pas un bug SQL dans dbt).",
+          "confusion_a_eviter": "Pointer `loaded_at_field` sur `created_at` d'une petite table B2B qui peut légitimement passer un week-end sans nouvelle commande (faux positifs chaque lundi !) → préférer `_ingested_at` (horodatage du dernier chargement réussi)."
+        },
+        {
+          "slug": "dbt-model-contracts-unit-tests",
+          "term": "*Model Contracts* & *Unit Tests* dbt",
+          "en": "dbt Model Contracts & SQL Unit Tests",
+          "simple_definition": "Un **data test** vérifie les vraies lignes *après* exécution ; un ***model contract*** verrouille strictement les noms/types de colonnes *avant* de publier la table ; un ***unit test*** (dbt 1.8+) vérifie la logique SQL sur 2–3 lignes fictives (comme `pytest`).",
+          "technical_definition": "**Model Contract (`contract: {enforced: true}`) :** idéal sur les `marts` publics consommés par Power BI ou d'autres équipes. Si une PR supprime ou renomme une colonne ou change `numeric` en `text`, `dbt run` échoue *avant* d'écraser la table. **Unit Tests (introduits en dbt 1.8) :** définis en YAML (`given` = mini-tables fictives mockées, `expect` = lignes attendues), parfaits pour tester une règle fiscale complexe ou une fenêtre `ROW_NUMBER()` sur des cas limites rares.",
+          "example": "Un *unit test* vérifie en 0,2 s qu'une commande avec `amount_cents = 1999` et `status = 'REFUNDED'` sort bien en `ca_ht = 19.99, status = 'refunded'` sans lire la table de 10 M de lignes.",
+          "confusion_a_eviter": "Activer `contract: {enforced: true}` sur 100 % des modèles `staging` et `intermediate` : cela rigidifie inutilement le développement interne ; réserver les contrats aux **interfaces publiques (`marts`)**."
+        },
+        {
+          "slug": "dbt-selectors-slim-ci",
+          "term": "`dbt build`, sélecteurs de graphe & **Slim CI**",
+          "en": "dbt build, Node Selection & Slim CI",
+          "simple_definition": "`dbt build` enchaîne dans l'ordre topologique `seed + run + snapshot + test`. En **Slim CI**, au lieu de rebuilder les 120 modèles du projet sur chaque Pull Request, dbt ne rebuilde que les modèles **modifiés et leurs enfants (`state:modified+`)**.",
+          "technical_definition": "Opérateurs de sélection : **`--select +fct_orders`** (`fct_orders` + tous ses **ancêtres**), **`--select stg_orders+`** (`stg_orders` + tous ses **descendants**), **`--select +int_x+`** (les deux), **`--select tag:finance`**, **`--select result:error+`** (reprendre uniquement depuis les nœuds en échec du run précédent !). **Slim CI** compare l'état courant à l'artefact **`manifest.json`** de production (`--defer --state ./prod_artifacts`) : les parents non modifiés sont lus directement en `prod` sans être recréés.",
+          "example": "Sur un projet de `120` modèles, si une PR ne touche que `15` modèles + descendants (`state:modified+`), la Slim CI évite **`105 / 120 = 87,5 %`** des reconstructions.",
+          "confusion_a_eviter": "Lancer `dbt run` puis `dbt test` séparément en prod : si `stg_orders` échoue son test `unique`, `dbt run` aura déjà propagé les doublons jusque dans `fct_orders` ! Préférer **`dbt build`**."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-pipelines-etl-dbt-c05",
+        "title": "Quiz technique — Tests dbt, Freshness & Slim CI",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de6-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Piège du SELECT COUNT(*) dans un test singulier dbt",
+            "prompt": "Vous écrivez le test singulier `tests/no_negative_ca.sql` : **`SELECT COUNT(*) FROM { { ref('fct_orders') } } WHERE ca_ht < 0;`**. Même lorsqu'il n'y a **aucun** montant négatif (`COUNT(*) = 0`), dbt affiche **`FAIL 1`**. Pourquoi ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce qu'un test dbt échoue dès que la requête renvoie **≥ 1 ligne** (et `SELECT COUNT(*)` renvoie toujours **1 ligne** contenant `0`) — écrire **`SELECT order_id FROM ... WHERE ca_ht < 0`**"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `WHERE ca_ht < 0` est interdit dans dbt"
+              },
+              {
+                "key": "C",
+                "label": "Parce que `COUNT(*)` compte les colonnes"
+              },
+              {
+                "key": "D",
+                "label": "Parce que le test doit commencer par `DELETE`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Retourner les *lignes en anomalie* (`order_id, ca_ht`) satisfait la convention dbt (`0 ligne = PASS`) **et** permet de les stocker facilement avec `--store-failures`.",
+            "distractor_explanations": {
+              "B": "Tout `SELECT` valide est accepté.",
+              "C": "Faux.",
+              "D": "Un test dbt est toujours une requête `SELECT` en lecture."
+            }
+          },
+          {
+            "slug": "q-de6-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Avantage de dbt build vs dbt run && dbt test",
+            "prompt": "Pourquoi préfère-t-on **`dbt build`** à `dbt run && dbt test` en production ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`dbt build` **exécute et teste chaque nœud dans l'ordre du DAG** : si `stg_orders` échoue son test `unique`, `fct_orders` est **bloqué (`SKIP`)** avant d'être pollué"
+              },
+              {
+                "key": "B",
+                "label": "`dbt build` ignore volontairement les tests `relationships`"
+              },
+              {
+                "key": "C",
+                "label": "`dbt build` supprime les snapshots"
+              },
+              {
+                "key": "D",
+                "label": "`dbt build` remplace Git"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`dbt build` combine *circuit-breaker* qualité et exécution unifiée (`seed`, `snapshot`, `run`, `test`).",
+            "distractor_explanations": {
+              "B": "Il exécute bien tous les tests sélectionnés.",
+              "C": "Il les *exécute*, il ne les supprime pas.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Syntaxe des sélecteurs dbt (+model vs model+)",
+            "prompt": "Vous modifiez `stg_novashop__orders` et voulez reconstruire et tester ce modèle **ainsi que tous ses descendants en aval** (`intermediate` et `marts`). Quelle commande lancez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`dbt build --select stg_novashop__orders+` (le `+` à **droite** = descendants)"
+              },
+              {
+                "key": "B",
+                "label": "`dbt build --select +stg_novashop__orders`"
+              },
+              {
+                "key": "C",
+                "label": "`dbt build --select stg_novashop__orders`"
+              },
+              {
+                "key": "D",
+                "label": "`dbt debug --select *`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`+model` = amont (parents/ancêtres) · `model+` = aval (enfants/descendants) · `+model+` = amont + aval.",
+            "distractor_explanations": {
+              "B": "Sélectionne les *ancêtres* (en amont), pas les modèles qui dépendent de `stg_novashop__orders`.",
+              "C": "Ne rebuilde que `stg_novashop__orders` seul.",
+              "D": "Syntaxe invalide."
+            }
+          },
+          {
+            "slug": "q-de6-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de réussite dbt test",
+            "prompt": "Votre exécution `dbt build` lance **`48` tests** : **`46`** réussissent (`PASS`) et **`2`** échouent (`FAIL`). Quel est le taux de réussite (en %, arrondi à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "46 / 48 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 95.8,
+            "explanation_correct": "`46 / 48 × 100 ≈ 95,8 %`."
+          },
+          {
+            "slug": "q-de6-c05-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Gain de la Slim CI (state:modified+)",
+            "prompt": "Sur un projet dbt de **`120` modèles**, une Pull Request active la **Slim CI** (`state:modified+ --defer`) et ne rebuilde que **`15` modèles** impactés. Quel **pourcentage** de modèles évite-t-on de reconstruire (`(120 − 15) / 120 × 100`) ?",
+            "formula_config": {
+              "formula": "(120 - 15) / 120 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 87.5,
+            "explanation_correct": "`105 / 120 × 100 = 87,5 %` de temps et de coût CI économisés."
+          },
+          {
+            "slug": "q-de6-c05-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle de l'artefact manifest.json en Slim CI",
+            "prompt": "De quel fichier artefact issu de la production dbt a-t-il besoin pour évaluer **`--select state:modified+ --defer`** lors d'une CI sur Pull Request ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Du **`manifest.json`** de la dernière exécution de production (généré dans `target/manifest.json`)"
+              },
+              {
+                "key": "B",
+                "label": "Du fichier `.gitignore`"
+              },
+              {
+                "key": "C",
+                "label": "Du dossier `.venv/`"
+              },
+              {
+                "key": "D",
+                "label": "D'une capture PNG de Power BI"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`manifest.json` décrit l'ensemble des nœuds, définitions SQL, hashes et schémas de production, permettant de calculer exactement le *diff* et de déférer (`--defer`) les parents inchangés vers `prod`.",
+            "distractor_explanations": {
+              "B": "Ne contient aucune métadonnée dbt.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de6-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choisir loaded_at_field pour source freshness",
+            "prompt": "Pour surveiller que le job nocturne d'alimentation d'une petite table B2B `raw.contracts` a bien tourné (même le dimanche où aucun contrat n'est signé), quelle colonne placer dans **`loaded_at_field`** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La colonne technique **`_ingested_at`** (horodatage UTC du chargement) pour éviter les faux positifs les week-ends sans vente"
+              },
+              {
+                "key": "B",
+                "label": "La colonne métier `signature_date`"
+              },
+              {
+                "key": "C",
+                "label": "La colonne `client_name`"
+              },
+              {
+                "key": "D",
+                "label": "La colonne `amount_ht`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`_ingested_at` mesure la santé du pipeline d'extraction ; si vous voulez *aussi* alerter sur une chute anormale d'activité métier en semaine, utilisez un test dédié.",
+            "distractor_explanations": {
+              "B": "Déclencherait une fausse alerte chaque dimanche/jour férié.",
+              "C": "Pas un horodatage.",
+              "D": "Pas un horodatage."
+            }
+          },
+          {
+            "slug": "q-de6-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Les 4 tests génériques natifs de dbt",
+            "prompt": "Vrai ou Faux : Les 4 tests génériques intégrés nativement à dbt (sans installer de package externe) sont `unique`, `not_null`, `accepted_values` et `relationships`.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Ils couvrent déjà unicité de PK, complétude, domaines fermés et intégrité référentielle (FK → PK) ; on les enrichit avec `dbt_utils` ou `dbt_expectations` si besoin.",
+            "distractor_explanations": {
+              "faux": "Ce sont bien les 4 tests natifs historiques de dbt."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Tests de données, sévérités & `source freshness`",
+            "level": "Qualité — YAML & SQL",
+            "explanation": "Déclarez vos **{{terme:dbt-source-freshness|règles de fraîcheur (`warn_after` / `error_after`)}}** sur chaque source et posez au minimum **`unique` + `not_null`** sur la clé primaire de **100 %** de vos modèles (**{{terme:dbt-tests-generiques-singuliers|tests génériques & singuliers}}**). Complétez avec **{{terme:dbt-model-contracts-unit-tests|*model contracts* et *unit tests*}} (`contract: enforced: true`)** sur vos `marts` publics :",
+            "code_block": {
+              "language": "yaml",
+              "caption": "Extrait YAML — Sources + Freshness + Tests + Contrat de modèle (dbt 1.8+)",
+              "code": "version: 2\n\nsources:\n  - name: novashop\n    schema: raw\n    loaded_at_field: _ingested_at\n    freshness:\n      warn_after: {count: 12, period: hour}\n      error_after: {count: 26, period: hour}\n    tables:\n      - name: orders\n\nmodels:\n  - name: fct_orders\n    description: \"1 ligne par commande validée/suivie (grain atomique commande).\"\n    config:\n      contract:\n        enforced: true\n    columns:\n      - name: order_id\n        data_type: bigint\n        data_tests: [unique, not_null]\n      - name: client_id\n        data_type: bigint\n        data_tests:\n          - not_null\n          - relationships:\n              to: ref('dim_clients')\n              field: client_id\n              config:\n                severity: warn\n      - name: status\n        data_type: text\n        data_tests:\n          - accepted_values:\n              values: ['validee', 'annulee', 'remboursee']\n      - name: ca_ht\n        data_type: numeric"
+            },
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c03",
+              "mod-de-pipelines-etl-dbt-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Documentation interactive & lignage (`dbt docs`)",
+            "level": "Gouvernance — Transparence",
+            "explanation": "Les descriptions rédigées dans les mêmes fichiers YAML que vos tests ne restent jamais obsolètes dans un wiki oublié : **`dbt docs generate && dbt docs serve`** compile un site statique hébergeable (GitHub Pages, S3 interne) affichant pour chaque table : description métier, types, tests actifs, code SQL brut/compilé et **graphe de lignage (*lineage*) interactif** de la source jusqu'au mart BI.",
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. `dbt build`, sélecteurs de graphe & **Slim CI**",
+            "level": "CI/CD — Industrialisation",
+            "explanation": "Pilotez vos exécutions avec **{{terme:dbt-selectors-slim-ci|`dbt build`, sélecteurs et Slim CI}}** :\n- **Production quotidienne :** `dbt source freshness && dbt build` (bloque la propagation en cas d'échec d'un test `error`).\n- **Reprise après incident :** `dbt retry` (ou `dbt build --select result:error+ --state target/`).\n- **Pull Request (Slim CI) :** `dbt build --select state:modified+ --defer --state ./prod_artifacts` — rapide, peu coûteux, et teste uniquement ce que la PR touche réellement.",
+            "linked_chapters": [
+              "mod-de-pipelines-etl-dbt-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "4 tests génériques natifs : {{secret:`unique`, `not_null`, `accepted_values`, `relationships`}} ; dans un test singulier SQL, {{secret:`0 ligne = PASS`}} (ne pas faire `SELECT COUNT(*)`).",
+          "{{secret:`dbt source freshness`}} contrôle `MAX(_ingested_at)` (`warn_after` / `error_after`) avant les transformations.",
+          "{{secret:*Model contracts*}} (`enforced: true`) verrouillent noms/types sur les `marts` publics ; {{secret:*unit tests*}} (dbt 1.8+) vérifient la logique SQL sur données mockées.",
+          "Privilégier {{secret:`dbt build`}} à `dbt run && dbt test` pour stopper (`SKIP`) les descendants dès qu'un test amont échoue.",
+          "Sélecteurs : `+model` (ancêtres), {{secret:`model+` (descendants)}} ; {{secret:Slim CI}} = `state:modified+ --defer` basé sur le `manifest.json` de prod."
+        ],
+        "rules_to_remember": [
+          "Poser `unique` + `not_null` sur la clé primaire de **chaque** modèle dbt.",
+          "Utiliser `--store-failures` en investigation pour sauvegarder les lignes fautives directement en table SQL."
+        ],
+        "method_steps": [
+          "1. Configurer `freshness` (`_ingested_at`) dans `_sources.yml`.",
+          "2. Ajouter `data_tests` YAML + 1–2 tests singuliers métier + contrat sur les `marts`.",
+          "3. Brancher `dbt build --select state:modified+ --defer` en CI et générer `dbt docs`."
+        ],
+        "summary_table": {
+          "headers": [
+            "Type de garde-fou dbt",
+            "Vérifie quoi ?",
+            "Exécuté quand ?"
+          ],
+          "rows": [
+            [
+              "`source freshness`",
+              "{{secret:Ponctualité des données brutes}}",
+              "Avant `dbt build`"
+            ],
+            [
+              "*Unit test* (v1.8+)",
+              "{{secret:Logique SQL sur lignes fictives}}",
+              "Avant matérialisation / en CI"
+            ],
+            [
+              "*Model contract*",
+              "{{secret:Noms et types exacts des colonnes}}",
+              "À la création du `mart`"
+            ],
+            [
+              "*Data test*",
+              "{{secret:Qualité des vraies lignes produites}}",
+              "Juste après chaque modèle (`dbt build`)"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`+model` (amont / parents) ≠ `model+` (aval / enfants).",
+          "`SELECT COUNT(*) ...` dans un test singulier (échoue toujours car renvoie 1 ligne) ≠ `SELECT id ...` (0 ligne si OK)."
+        ],
+        "professional_expectations": "Livrer un projet dbt entièrement testé, documenté, protégé par contrats sur les marts et intégré en Slim CI."
+      },
+      "memo": {
+        "title": "Mémento Qualité & CI dbt",
+        "usage_note": "Commandes essentielles de développement et production.",
+        "formulas_or_rules": [
+          "Run + test ordonné : dbt build",
+          "Reprise après erreur : dbt retry",
+          "Slim CI PR : dbt build --select state:modified+ --defer --state ./prod_artifacts",
+          "Doc locale : dbt docs generate && dbt docs serve"
+        ],
+        "procedures_checklists": [
+          "Checklist qualité PR dbt : [1] `unique` + `not_null` sur PK ? → [2] `description` renseignée sur les marts ? → [3] `dbt build --select state:modified+` vert ? → [4] `contract: enforced: true` préservé ?"
+        ],
+        "thresholds_deadlines": [
+          "Depuis dbt 1.8+, la clé YAML recommandée est `data_tests:` (remplaçant progressivement l'ancien nom `tests:`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Criticité d'une anomalie test",
+            "Sévérité YAML"
+          ],
+          "rows": [
+            [
+              "Doublon de `order_id` ou montant `NULL`",
+              "`severity: error` (bloque les marts aval)"
+            ],
+            [
+              "2 commandes avec `client_id` retardataire",
+              "`severity: warn` (alerte sans bloquer la livraison)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de6-c05-guided",
+          "title": "Exercice guidé — Écrire un test singulier de cohérence financière",
+          "enonce": "Écrivez `tests/assert_mart_matches_staging_ca.sql` vérifiant que l'écart absolu entre `SUM(ca_ht)` de `fct_orders` et `SUM(ca_ht)` de `stg_novashop__orders` (non annulées) ne dépasse pas `0,01 €`.",
+          "hints": [
+            "Indice 1 : Retourner 1 ligne *uniquement* `WHERE ABS(ca_fct - ca_stg) > 0.01`."
+          ],
+          "expected_method": "2 CTE agrégées + filtre `ABS(...) > 0.01`.",
+          "detailed_correction": "```sql\nWITH stg AS (\n    SELECT COALESCE(SUM(ca_ht), 0) AS total_stg\n    FROM { { ref('stg_novashop__orders') } }\n    WHERE status <> 'annulee'\n),\nfct AS (\n    SELECT COALESCE(SUM(ca_ht), 0) AS total_fct\n    FROM { { ref('fct_orders') } }\n    WHERE status <> 'annulee'\n)\nSELECT stg.total_stg, fct.total_fct, (fct.total_fct - stg.total_stg) AS diff\nFROM stg CROSS JOIN fct\nWHERE ABS(fct.total_fct - stg.total_stg) > 0.01\n```"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de6-c05-auto",
+          "title": "Exercice autonome — Traduire 3 commandes de sélection dbt",
+          "enonce": "Expliquez précisément ce que sélectionne : (a) `--select tag:daily` ; (b) `--select +dim_clients` ; (c) `--select marts.* --exclude marts.legacy.*`.",
+          "detailed_correction": "(a) Tous les modèles/tests/snapshots étiquetés `daily`. (b) `dim_clients` et tous ses ancêtres en amont (ex. `snap_novashop__clients`, `stg_novashop__clients`). (c) Tous les modèles sous `marts/` **sauf** ceux du sous-dossier `marts/legacy/`."
+        },
+        "off_app_tp": {
+          "slug": "tp-de6-c05-synthese-dbt-novashop",
+          "title": "TP Hors-Appli (Synthèse Module DE6) — Projet ELT complet `dbt_novashop` (ingestion + dbt + tests + docs)",
+          "tools_required": [
+            "PostgreSQL 16 (Docker) + Python 3.12 (`dlt` ou `psycopg`) + `dbt-postgres`"
+          ],
+          "dataset_filename": "tp_de6_dbt_novashop.md",
+          "business_brief": "Reliez l'ingestion batch du chapitre 2 au projet `dbt_novashop` complet :\n1. **Ingestion (`raw`) :** `orders` (avec `_ingested_at`, `updated_at`, `amount_cents`, `status`), `clients` (avec `ville`, `segment`, `updated_at`) et `payments`.\n2. **Couche `staging` (`view`) :** `stg_novashop__orders`, `stg_novashop__clients`, `stg_novashop__payments` + `_sources.yml` avec `freshness`.\n3. **Snapshot (`SCD Type 2`) :** `snap_novashop__clients` (`strategy='timestamp'`).\n4. **Couche `marts` :** `dim_clients` (`table`, exposant `is_current`), `fct_orders` (**`incremental`**, `unique_key='order_id'`, lookback `3` jours, `on_schema_change='append_new_columns'`, **`contract: enforced: true`**).\n5. **Qualité & docs :** `unique`/`not_null` sur toutes les PK, `accepted_values` sur `status`, 1 test singulier de réconciliation CA, `dbt docs generate`.",
+          "deliverables": [
+            "1. Un dépôt `dbt_novashop/` passant `dbt source freshness && dbt build` à 100 % vert.",
+            "2. Capture du graphe de *lineage* généré par `dbt docs serve`."
+          ],
+          "audit_checklist": [
+            "Zéro nom de table en dur (uniquement `source()` et `ref()`).",
+            "`profiles.yml`, `target/` et `dbt_packages/` absents de Git.",
+            "Relancer `dbt build` une 2e fois est 100 % idempotent (mêmes totaux dans `fct_orders`)."
+          ],
+          "solution_code": "dbt deps\ndbt source freshness\ndbt build --store-failures\ndbt docs generate && dbt docs serve --port 8085",
+          "storytelling_restitution": "Ce projet `dbt_novashop` est maintenant prêt à être orchestré, planifié et supervisé automatiquement chaque nuit dans le module suivant (**Apache Airflow**)."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,2601 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "chef-de-projet",
+    "business-analyst",
+    "data-engineer"
+  ],
+  "module_slug": "mod-pilotage-agile",
+  "module_code": "Module 3",
+  "module_title": "Pilotage Agile : Scrum, Kanban, Métriques & Passage à l'échelle",
+  "statut": "obligatoire",
+  "pole": "Gestion de Projet IT & Data",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, 12 magasins physiques + site web + app mobile, 4 équipes produit/data en mode agile)",
+    "project_context": "Développement itératif du nouveau parcours client B2B, optimisation du flux de livraison de la squad Checkout & Data (Sprints de 2 semaines / 10 jours ouvrés) et synchronisation avec les 3 autres équipes sur un horizon trimestriel.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Sponsor produit)",
+      "Karim Benali (Product Owner — Squad Portail B2B)",
+      "Sophie Laurent (Directrice Administrative et Financière — Gouvernance budgétaire trimestrielle)",
+      "Thomas Girard (Lead Data Engineer & Référent technique inter-squads)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-pilotage-agile-c01",
+      "code": "Chapitre 3.1",
+      "title": "Manifeste Agile, les 3 piliers de l'empirisme et cadre de décision Cynefin / Stacey",
+      "order": 1,
+      "duration_minutes": 85,
+      "updated_at": "2026-12-11",
+      "source_reference": "Manifeste pour le développement Agile de logiciels (Beck et al., 2001), Scrum Guide (Schwaber & Sutherland, 2020 — Théorie de Scrum), framework Cynefin (Dave Snowden).",
+      "introduction": {
+        "position_dans_module": "Module 3 / Chapitre 3.1 — Avant de manipuler les rituels Scrum ou les tableaux Kanban, comprendre pourquoi l'Agilité existe : c'est une culture empirique conçue pour livrer de la valeur en environnement incertain, et non une simple liste de réunions.",
+        "objectives": [
+          "Restituer et interpréter sans caricature les 4 valeurs et les principaux leviers des 12 principes du Manifeste Agile.",
+          "Expliquer l'articulation entre les trois piliers de l'empirisme : transparence, inspection et adaptation.",
+          "Distinguer développement itératif, développement incrémental et approche agile combinée.",
+          "Utiliser le framework Cynefin (en complément de Stacey) pour adapter son mode de pilotage à la nature du problème."
+        ],
+        "prerequisites": [
+          "Module 2 (Chapitre 2.1) : Approches prédictive (Cycle en V) vs hybride et matrice de Stacey (souhaitable mais non bloquant)."
+        ],
+        "utilite_pratique_et_metier": "Beaucoup d'entreprises pratiquent le « faux Agile » (faire des Daily debout et utiliser Jira tout en figeant un cahier des charges sur 12 mois). Revenir aux fondamentaux empiriques permet d'identifier et de corriger ces dérives.",
+        "plan": [
+          "1. Les 4 valeurs et les 12 principes du Manifeste Agile (sans idées reçues)",
+          "2. L'empirisme : transparence, inspection, adaptation et boucles de feedback",
+          "3. Itératif vs incrémental et cadre de décision Cynefin"
+        ],
+        "duree_indicative": "1h25"
+      },
+      "glossary": [
+        {
+          "slug": "manifeste-agile-valeurs",
+          "term": "Manifeste Agile (4 valeurs, 12 principes)",
+          "en": "Agile Manifesto",
+          "simple_definition": "Texte fondateur de 2001 qui résume la philosophie agile en 4 préférences (ex. privilégier l'humain et un logiciel qui fonctionne plutôt que la bureaucratie) et 12 principes pratiques.",
+          "technical_definition": "Déclaration formulée en février 2001 (Snowbird, Utah) par 17 praticiens du logiciel énonçant 4 valeurs comparatives (« plus que ») : (1) Individus et interactions > processus et outils ; (2) Logiciel opérationnel > documentation exhaustive ; (3) Collaboration clients > négociation contractuelle ; (4) Adaptation au changement > suivi d'un plan.",
+          "example": "Plutôt que d'écrire 120 pages de spécifications figées pour le configurateur de devis NovaShop, Karim Benali valide avec les clients un prototype fonctionnel au bout de 2 semaines et maintient une documentation ciblée utile à la maintenance.",
+          "confusion_a_eviter": "« Plus que » ne signifie jamais « à la place de » : l'Agilité reconnaît la valeur des éléments de droite (documentation, contrats, plans, outils), mais refuse qu'ils passent avant la valeur livrée."
+        },
+        {
+          "slug": "empirisme-trois-piliers",
+          "term": "Empirisme (Transparence, Inspection, Adaptation)",
+          "en": "Empiricism (Three Pillars)",
+          "simple_definition": "Façon de piloter basée sur l'observation de faits réels et mesurables plutôt que sur des prédictions lointaines : on rend visible, on examine, puis on ajuste.",
+          "technical_definition": "Théorie selon laquelle la connaissance provient de l'expérience et la prise de décision de ce qui est observé. Elle repose sur trois piliers indissociables : la **transparence** (un langage et une réalité visibles de tous), l'**inspection** (vérification fréquente des artefacts et de l'avancement) et l'**adaptation** (ajustement immédiat dès qu'un écart est constaté).",
+          "example": "Si une équipe cache ses blocages techniques (défaut de transparence), la revue de Sprint (inspection) donne une fausse image verte et aucun ajustement (adaptation) n'est décidé à temps.",
+          "confusion_a_eviter": "Une inspection sans transparence est trompeuse ; une inspection sans adaptation est une perte de temps bureaucratique."
+        },
+        {
+          "slug": "iteratif-vs-incremental",
+          "term": "Itératif vs Incrémental",
+          "en": "Iterative vs Incremental Delivery",
+          "simple_definition": "Incrémental signifie livrer le produit morceau par morceau utilisable ; itératif signifie raffiner et améliorer une solution en plusieurs passes successives.",
+          "technical_definition": "L'approche **incrémentale** découpe le produit en sous-ensembles complets et déployables apportant de la valeur tôt (ex. livraison de l'authentification, puis du catalogue, puis du paiement). L'approche **itérative** converge vers la bonne solution par prototypes et améliorations successives guidées par le feedback. L'Agilité combine les deux en cycles courts.",
+          "example": "Pour NovaShop, livrer d'abord un export CSV standard utilisable (incrément 1), recueillir les retours des comptables et enrichir le format avec filtres avancés et PDF (itération + incrément 2).",
+          "confusion_a_eviter": "Livrer la base de données au mois 1, le backend au mois 2 et le frontend au mois 3 n'est pas véritablement incrémental côté métier, car l'utilisateur ne peut rien utiliser avant la fin du mois 3."
+        },
+        {
+          "slug": "framework-cynefin",
+          "term": "Framework Cynefin (Dave Snowden)",
+          "en": "Cynefin Sense-Making Framework",
+          "simple_definition": "Boussole d'aide à la décision qui classe les situations en 4 domaines (Clair, Compliqué, Complexe, Chaotique) plus la Confusion, pour réagir de façon adaptée.",
+          "technical_definition": "Modèle de *sense-making* distinguant les relations de cause à effet : **Clair** (*évident* — détecter, catégoriser, répondre via meilleures pratiques), **Compliqué** (détecter, analyser, répondre via expertise et bonnes pratiques), **Complexe** (cause à effet visible *a posteriori* — sonder/expérimenter, détecter, répondre via pratiques émergentes → terrain de l'Agilité) et **Chaotique** (agir, détecter, répondre pour stabiliser).",
+          "example": "Comprendre pourquoi les acheteurs B2B abandonnent un configurateur de tarifs relève du domaine **Complexe** : on lance une expérience (Sonder), on mesure le comportement (Détecter) et on ajuste l'écran (Répondre).",
+          "confusion_a_eviter": "Ne pas confondre **Compliqué** (un expert peut calculer la bonne réponse avant d'agir, ex. une migration SQL standard) et **Complexe** (imprévisible par nature, ex. réaction d'un marché ou adoption utilisateur)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-pilotage-agile-c01",
+        "title": "Quiz de validation — Chapitre 3.1",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m3-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Les 4 valeurs du Manifeste Agile",
+            "prompt": "Selon le Manifeste Agile, comment faut-il interpréter la valeur « Des logiciels opérationnels plus qu'une documentation exhaustive » ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La documentation utile reste nécessaire, mais la priorité et la mesure principale d'avancement demeurent un produit qui fonctionne"
+              },
+              {
+                "key": "B",
+                "label": "Il est strictement interdit d'écrire la moindre documentation technique ou fonctionnelle en Agile"
+              },
+              {
+                "key": "C",
+                "label": "Il faut supprimer tous les contrats commerciaux et plans de livraison"
+              },
+              {
+                "key": "D",
+                "label": "Le code n'a pas besoin d'être testé tant qu'il compile"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le Manifeste précise explicitement que même si les éléments de droite (documentation, plans, contrats, outils) ont de la valeur, les éléments de gauche sont privilégiés.",
+            "distractor_explanations": {
+              "B": "C'est le mythe le plus fréquent sur l'Agilité : on rédige une documentation légère, pertinente et à jour (« juste suffisante »).",
+              "C": "L'Agilité privilégie la collaboration, pas l'absence de cadre contractuel.",
+              "D": "Un logiciel « opérationnel » implique justement qualité et tests."
+            }
+          },
+          {
+            "slug": "q-m3-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Les 3 piliers de l'empirisme",
+            "prompt": "Quels sont les trois piliers officiels de l'empirisme sur lesquels repose Scrum ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Transparence, Inspection, Adaptation"
+              },
+              {
+                "key": "B",
+                "label": "Périmètre, Coût, Délai"
+              },
+              {
+                "key": "C",
+                "label": "Planifier, Contrôler, Sanctionner"
+              },
+              {
+                "key": "D",
+                "label": "Spécifier, Coder, Recetter"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'empirisme articule transparence (visibilité partagée), inspection (vérification régulière) et adaptation (ajustement rapide).",
+            "distractor_explanations": {
+              "B": "Ce sont les sommets du Triangle d'Or.",
+              "C": "C'est une logique de commandement et contrôle, opposée à l'empirisme agile.",
+              "D": "Ce sont des phases techniques séquentielles."
+            }
+          },
+          {
+            "slug": "q-m3-c01-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Anti-pattern d'empirisme",
+            "prompt": "Chaque fin de Sprint, la squad organise une réunion de démonstration avec des diapositives PowerPoint promettant que le module est « fini à 95 % », sans jamais montrer l'application réelle. Quel pilier de l'empirisme est d'abord rompu ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La transparence (qui rend aussitôt l'inspection et l'adaptation invalides)"
+              },
+              {
+                "key": "B",
+                "label": "La vélocité relative"
+              },
+              {
+                "key": "C",
+                "label": "Le principe du flux tiré"
+              },
+              {
+                "key": "D",
+                "label": "La loi de Little"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Des diapositives optimistes masquent l'état réel du logiciel. Sans transparence sur un incrément réellement utilisable, les décisions prises en revue sont biaisées.",
+            "distractor_explanations": {
+              "B": "La vélocité est une métrique de capacité, pas un pilier empirique.",
+              "C": "Le flux tiré est un principe Kanban.",
+              "D": "La loi de Little relie WIP, Throughput et Cycle Time."
+            }
+          },
+          {
+            "slug": "q-m3-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Livraison de valeur en Agile",
+            "prompt": "Vrai ou Faux : Dans les 12 principes du Manifeste Agile, un logiciel opérationnel constitue la principale mesure d'avancement.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est le 7e principe du Manifeste Agile : on mesure l'avancement par la valeur réellement livrée et fonctionnelle, pas par le nombre de pages rédigées ou d'heures dépensées.",
+            "distractor_explanations": {
+              "faux": "Un projet dont 80 % du budget est consommé sans aucune fonctionnalité démontrable n'est pas avancé à 80 %."
+            }
+          },
+          {
+            "slug": "q-m3-c01-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Domaine Cynefin — Complexe",
+            "prompt": "Dans le framework Cynefin, quelle séquence de décision correspond au domaine **Complexe** (terrain privilégié de l'Agilité) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Sonder (expérimenter) → Détecter → Répondre (pratiques émergentes)"
+              },
+              {
+                "key": "B",
+                "label": "Détecter → Catégoriser → Répondre (meilleures pratiques standards)"
+              },
+              {
+                "key": "C",
+                "label": "Détecter → Analyser longuement → Répondre (bonnes pratiques d'experts)"
+              },
+              {
+                "key": "D",
+                "label": "Ignorer → Attendre → Documenter"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Dans un système complexe, les liens de cause à effet ne se révèlent qu'a posteriori : il faut mener de petites expériences sûres (sonder) pour observer et adapter.",
+            "distractor_explanations": {
+              "B": "C'est la séquence du domaine Clair (évident).",
+              "C": "C'est la séquence du domaine Compliqué.",
+              "D": "Aucune posture Cynefin ne recommande l'inaction passive."
+            }
+          },
+          {
+            "slug": "q-m3-c01-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Découpage vertical vs horizontal",
+            "prompt": "Pour livrer un véritable incrément utilisable dès la fin du Sprint 1 sur la fonctionnalité « Recherche produit », quel découpage est adapté ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Découpage vertical : une recherche simple par nom (BDD + API + interface + test) déjà utilisable par un client"
+              },
+              {
+                "key": "B",
+                "label": "Découpage horizontal : uniquement les tables SQL au Sprint 1, l'API au Sprint 2 et le champ de recherche au Sprint 3"
+              },
+              {
+                "key": "C",
+                "label": "Découpage documentaire : écrire 100 % des tests manuels au Sprint 1 sans rien coder"
+              },
+              {
+                "key": "D",
+                "label": "Tout développer en une seule fois sur un Sprint de 10 semaines"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Une tranche verticale traverse toutes les couches techniques (données, logique, UI) pour délivrer de la valeur observable et testable dès la fin de l'itération.",
+            "distractor_explanations": {
+              "B": "Un découpage horizontal par couche technique repousse le feedback utilisateur et l'intégration à la toute fin.",
+              "C": "Ne produit aucun logiciel opérationnel.",
+              "D": "Un Sprint Scrum dure au maximum un mois."
+            }
+          },
+          {
+            "slug": "q-m3-c01-007",
+            "order": 7,
+            "difficulty": "avance",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Agilité et absence de planification",
+            "prompt": "Vrai ou Faux : Travailler en Agile dispense d'avoir une vision produit, une roadmap ou des exercices de planification.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "L'Agilité planifie en réalité PLUS fréquemment qu'un cycle prédictif (à l'horizon produit, trimestriel, Sprint et quotidien), mais considère le plan comme vivant et révisable face aux faits.",
+            "distractor_explanations": {
+              "vrai": "Comme le résumait Eisenhower, « les plans ne sont rien, la planification est tout » : en Agile on ajuste le plan régulièrement."
+            }
+          },
+          {
+            "slug": "q-m3-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Fréquence des boucles de feedback",
+            "prompt": "Sur un projet de 24 semaines, une équipe passe d'un cycle prédictif offrant 1 seule revue métier finale (à la semaine 24) à des itérations de 2 semaines avec une revue à la fin de chaque itération. Combien de boucles de feedback métier SUPPLÉMENTAIRES obtient-elle ?",
+            "formula_config": {
+              "formula": "(semaines / duree_sprint) - revues_init",
+              "variables": {
+                "semaines": 24,
+                "duree_sprint": 2,
+                "revues_init": 1
+              },
+              "unit": "revues",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 11,
+            "explanation_correct": "24 / 2 = 12 revues de Sprint au lieu d'une seule revue finale, soit 12 − 1 = 11 opportunités supplémentaires de corriger le cap tôt."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Les 4 valeurs et les 12 principes du Manifeste Agile",
+            "level": "Fondamentaux — Culture Agile",
+            "explanation": "Né en 2001 face au taux d'échec élevé des grands projets informatiques pilotés par d'épais cahiers des charges figés, le **{{terme:manifeste-agile-valeurs|Manifeste Agile}}** repose sur une nuance grammaticale décisive : il affirme préférer les éléments de gauche **plus que** ceux de droite (et jamais *à la place de*).\n\n1. **Les individus et leurs interactions** *plus que* les processus et les outils.\n2. **Des logiciels opérationnels** *plus qu'*une documentation exhaustive.\n3. **La collaboration avec les clients** *plus que* la négociation contractuelle.\n4. **L'adaptation au changement** *plus que* le suivi d'un plan.\n\nLes **12 principes** déclinent ces valeurs au quotidien autour de quelques idées fortes : satisfaire le client par des livraisons rapides et régulières de valeur, accueillir positivement les changements tardifs qui créent un avantage concurrentiel, collaborer quotidiennement entre métier et développeurs, maintenir un **rythme soutenable** (éviter les heures supplémentaires chroniques), rechercher l'excellence technique et la **simplicité** (l'art de maximiser la quantité de travail qu'on ne fait *pas*), et réfléchir régulièrement en équipe à comment devenir plus efficace.",
+            "table": {
+              "title": "Démonter les 4 idées reçues les plus fréquentes sur l'Agilité",
+              "headers": [
+                "Idée reçue (« Faux Agile »)",
+                "Réalité Agile"
+              ],
+              "rows": [
+                [
+                  "« Pas de documentation »",
+                  "Documentation juste suffisante, maintenue vivante et orientée usage"
+                ],
+                [
+                  "« Pas de plan ni de date »",
+                  "Planification continue à plusieurs horizons (Vision → Roadmap → Sprint → Jour)"
+                ],
+                [
+                  "« Chacun fait ce qu'il veut »",
+                  "Forte discipline sur les rituels, les tests automatisés et la Definition of Done"
+                ],
+                [
+                  "« L'Agile fait coder plus vite »",
+                  "L'Agile réduit surtout le risque de construire la mauvaise chose et accélère le feedback"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Croire qu'installer Jira et renommer « Chef de projet » en « Scrum Master » rend une organisation agile (*Cargo Cult Agile* : copier les formes sans adopter les principes)."
+            ],
+            "linked_chapters": [
+              "mod-pilotage-agile-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. L'empirisme : transparence, inspection, adaptation",
+            "level": "Théorie — Pilotage par les faits",
+            "explanation": "Dans un projet où le besoin évolue vite, le contrôle prédictif (tout planifier à l'avance et punir tout écart au plan) échoue. L'Agilité lui substitue le contrôle de processus **{{terme:empirisme-trois-piliers|empirique}}**, fondé sur trois piliers qui forment une boucle continue :\n\n- **Transparence :** toutes les parties prenantes partagent une même compréhension fiable de ce qui est fait, en cours ou bloqué (tableau visuel à jour, définition commune du « terminé », incrément démontrable).\n- **Inspection :** l'équipe et les parties prenantes examinent fréquemment les résultats concrets et les processus pour repérer rapidement les écarts indésirables (sans tomber dans le contrôle intrusif permanent).\n- **Adaptation :** dès qu'un écart est détecté hors tolérance, on ajuste le produit ou la façon de travailler le plus tôt possible.\n\nCes trois piliers sont indissociables. Supprimez la sécurité psychologique (si annoncer un retard est sanctionné), l'équipe masque les problèmes : la **transparence** s'effondre, et avec elle toute l'Agilité.",
+            "code_block": {
+              "language": "bash",
+              "caption": "Boucle empirique continue vs pilotage aveugle",
+              "code": "  +----------------+        +----------------+        +----------------+\n  |  TRANSPARENCE  | -----> |   INSPECTION   | -----> |   ADAPTATION   |\n  | (faits réels)  |        | (écarts tôt)   |        | (ajustement)   |\n  +----------------+        +----------------+        +----------------+\n          ^                                                   |\n          +---------------------------------------------------+"
+            },
+            "linked_chapters": [
+              "mod-pilotage-agile-c02",
+              "mod-pilotage-agile-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Itératif vs incrémental et cadre de décision Cynefin",
+            "level": "Méthodologie — Sense-Making",
+            "explanation": "L'Agilité marie le développement **{{terme:iteratif-vs-incremental|incrémental et itératif}}** via le **découpage vertical** (chaque livraison traverse base de données, API, interface et tests pour être immédiatement exploitable par l'utilisateur) — à l'opposé du découpage horizontal par couche technique.\n\nPour savoir quand appliquer cet empirisme, le **{{terme:framework-cynefin|framework Cynefin}}** (Dave Snowden) complète utilement la matrice de Stacey en classant chaque situation selon la lisibilité de ses causes et effets :",
+            "table": {
+              "title": "Les domaines du framework Cynefin et la posture du chef de projet",
+              "headers": [
+                "Domaine Cynefin",
+                "Cause → Effet",
+                "Mode d'action",
+                "Exemple NovaShop"
+              ],
+              "rows": [
+                [
+                  "Clair (Évident)",
+                  "Évidente pour tous",
+                  "Détecter → Catégoriser → Répondre *(meilleures pratiques)*",
+                  "Réinitialiser un mot de passe, exporter un relevé standard"
+                ],
+                [
+                  "Compliqué",
+                  "Analysable par un expert",
+                  "Détecter → Analyser → Répondre *(bonnes pratiques)*",
+                  "Optimiser un index PostgreSQL lent, migration de schéma connue"
+                ],
+                [
+                  "Complexe",
+                  "Visible a posteriori",
+                  "Sonder → Détecter → Répondre *(pratiques émergentes)*",
+                  "Concevoir le nouveau parcours devis B2B, améliorer la rétention"
+                ],
+                [
+                  "Chaotique",
+                  "Aucune relation stable",
+                  "Agir → Détecter → Répondre *(pratiques nouvelles)*",
+                  "Panne paiement en plein Black Friday, fuite de données"
+                ],
+                [
+                  "Confusion",
+                  "Domaine inconnu",
+                  "Décomposer le problème pour classer chaque morceau",
+                  "Brief stratégique très flou avant cadrage"
+                ]
+              ]
+            },
+            "case_study": {
+              "title": "Application guidée — Diagnostiquer un « faux Agile » chez NovaShop",
+              "enonce": "Une nouvelle équipe produit affirme travailler en Agile car elle utilise Jira, tient un point quotidien de 40 minutes où chacun rend compte au manager, mais : (1) le périmètre des 6 prochains mois est figé sans droit de modification ; (2) les deux premiers Sprints ne livrent que la base de données et des APIs non connectées ; (3) aucune démo n'est faite aux clients avant le mois 6.\nIdentifiez les 3 ruptures avec les fondamentaux du chapitre et proposez une action corrective pour chacune.",
+              "correction_detaillee": "1. **Périmètre figé 6 mois :** viole la 4e valeur (*adaptation au changement > suivi d'un plan*) → *Action :* conserver un objectif trimestriel clair mais ouvrir la repriorisation du backlog à chaque fin de Sprint.\n2. **Découpage horizontal (BDD puis API) :** pas d'incrément opérationnel mesurable (7e principe) → *Action :* découper en tranches verticales utilisables dès la fin du Sprint 1.\n3. **Aucune démo avant M+6 + point de 40 min descendant :** brise la boucle inspection/adaptation et la 1re valeur (*interactions*) → *Action :* instaurer une vraie revue interactive sur produit réel toutes les 2 semaines et recentrer le Daily sur la synchronisation entre pairs."
+            },
+            "linked_chapters": [
+              "mod-pilotage-agile-c02",
+              "mod-pilotage-agile-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:Manifeste Agile (2001)}} énonce 4 valeurs comparatives (« plus que », jamais « à la place de ») et 12 principes.",
+          "Les 3 piliers indissociables de l'empirisme sont {{secret:Transparence, Inspection et Adaptation}}.",
+          "En Agile, la principale mesure d'avancement est un {{secret:logiciel opérationnel}} livré par tranches {{secret:verticales}}.",
+          "L'approche agile combine livraison {{secret:incrémentale}} (morceaux utilisables) et démarche {{secret:itérative}} (raffinement par feedback).",
+          "Dans le framework {{secret:Cynefin}}, l'Agilité excelle dans le domaine {{secret:Complexe}} (Sonder → Détecter → Répondre)."
+        ],
+        "rules_to_remember": [
+          "Sans {{secret:sécurité psychologique}} et {{secret:transparence}}, les rituels d'inspection deviennent du théâtre bureaucratique.",
+          "L'Agilité implique généralement {{secret:plus de planification}} (en boucles courtes), jamais l'absence de plan."
+        ],
+        "method_steps": [
+          "1. Qualifier la situation avec Cynefin (ne pas forcer l'Agile sur une crise chaotique ou une procédure évidente).",
+          "2. Garantir la transparence des faits réels (incrément démontrable, blocages visibles).",
+          "3. Découper verticalement pour activer des boucles courtes inspection → adaptation."
+        ],
+        "summary_table": {
+          "headers": [
+            "Valeur Agile (gauche)",
+            "Élément secondaire (droite)",
+            "Conséquence concrète"
+          ],
+          "rows": [
+            [
+              "Individus & interactions",
+              "{{secret:Processus & outils}}",
+              "Résoudre un blocage en 5 min à l'oral plutôt qu'en 15 tickets"
+            ],
+            [
+              "Logiciel opérationnel",
+              "{{secret:Documentation exhaustive}}",
+              "Démontrer le produit réel plutôt que des slides"
+            ],
+            [
+              "Collaboration clients",
+              "{{secret:Négociation contractuelle}}",
+              "Impliquer les utilisateurs dans les revues régulières"
+            ],
+            [
+              "Adaptation au changement",
+              "{{secret:Suivi d'un plan}}",
+              "Reprioriser le backlog selon les apprentissages terrain"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Compliqué (un expert peut planifier la solution à l'avance) ≠ Complexe (la solution émerge par expérimentation).",
+          "Découpage horizontal (BDD / Back / Front séparés) ≠ découpage vertical (fonctionnalité complète bout en bout)."
+        ],
+        "professional_expectations": "Savoir défendre l'esprit de l'Agilité face aux dérives bureaucratiques et adapter sa posture selon Cynefin."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Manifeste Agile, Empirisme & Cynefin",
+        "usage_note": "Repères de diagnostic rapide en lancement ou audit d'équipe agile.",
+        "formulas_or_rules": [
+          "Empirisme = Transparence + Inspection + Adaptation",
+          "Cynefin Complexe = Sonder (expérimenter) → Détecter → Répondre",
+          "Mesure n°1 d'avancement = Incrément fonctionnel réellement terminé"
+        ],
+        "procedures_checklists": [
+          "Test anti-Cargo Cult Agile : [1] Montre-t-on du code réel à chaque fin d'itération ? → [2] Le backlog a-t-il évolué après la dernière revue ? → [3] L'équipe ose-t-elle exposer un problème sans crainte ? → [4] Le rythme est-il soutenable ?"
+        ],
+        "thresholds_deadlines": [
+          "Manifeste Agile publié en 2001 : 4 valeurs, 12 principes ; cycles de livraison visés de quelques semaines à quelques mois (de préférence les plus courts)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Symptôme observé dans l'équipe",
+            "Diagnostic fondamental"
+          ],
+          "rows": [
+            [
+              "Avancement annoncé « 90 % » pendant 4 semaines",
+              "Défaut de transparence et découpage non vertical"
+            ],
+            [
+              "On recense les mêmes problèmes sans jamais changer de pratique",
+              "Inspection sans adaptation"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m3-c01-guided",
+          "title": "Exercice guidé — Classer 4 situations Data/IT dans Cynefin",
+          "enonce": "Classez chaque situation dans le domaine Cynefin adapté (Clair, Compliqué, Complexe, Chaotique) et précisez la séquence d'action :\n1. Un pipeline dbt plante à 8h00 en supprimant la table des commandes en production.\n2. Ajouter un utilisateur en lecture seule sur Power BI selon la procédure interne.\n3. Lancer un nouveau modèle de recommandation produits pour augmenter le panier moyen.\n4. Migrer un serveur MySQL 8.0 vers MySQL 8.4 avec guide officiel et DBA senior.",
+          "hints": [
+            "Indice 1 : Où le résultat dépend-il du comportement imprévisible des clients ?",
+            "Indice 2 : Quelle situation exige d'agir *avant* d'analyser longuement ?"
+          ],
+          "expected_method": "Relation cause/effet → Domaine Cynefin → Séquence d'action.",
+          "detailed_correction": "1. **Chaotique** (*Agir → Détecter → Répondre*) : restaurer immédiatement la sauvegarde / rollback avant de mener le post-mortem.\n2. **Clair** (*Détecter → Catégoriser → Répondre*) : appliquer la checklist standard d'attribution de droits.\n3. **Complexe** (*Sonder → Détecter → Répondre*) : déployer un MVP sur un échantillon (A/B test) et mesurer l'impact réel sur le panier.\n4. **Compliqué** (*Détecter → Analyser → Répondre*) : analyser les breaking changes avec le DBA et exécuter le plan de migration."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m3-c01-auto",
+          "title": "Exercice autonome — Découpage horizontal vs vertical",
+          "enonce": "Karim Benali veut ajouter la fonctionnalité « Historique et téléchargement des factures B2B » avec filtres par date, statut, recherche par numéro et export ZIP mensuel. Proposez un découpage en **3 tranches verticales** (incréments utilisables) permettant de livrer de la valeur dès la fin du Sprint 1.",
+          "detailed_correction": "- **Incrément 1 (Sprint 1 — MVP utilisable) :** Liste simple des 12 dernières factures (BDD + API + écran) et téléchargement PDF unitaire.\n- **Incrément 2 (Sprint 2 — Recherche & filtres) :** Pagination complète, filtre par statut (payée / en attente) et recherche par numéro de facture.\n- **Incrément 3 (Sprint 3 — Productivité comptable) :** Sélection multiple et export ZIP mensuel + récapitulatif CSV."
+        },
+        "off_app_tp": {
+          "slug": "tp-m3-c01-audit-maturite-agile",
+          "title": "TP Hors-Appli — Réaliser un mini-diagnostic empirique d'équipe",
+          "tools_required": [
+            "Éditeur Markdown / Notion / Excel (graphique radar optionnel)"
+          ],
+          "dataset_filename": "scenario_audit_squad_novashop.txt",
+          "business_brief": "À partir d'une observation réelle (ou du scénario NovaShop), évaluez une équipe sur les 3 piliers (Transparence, Inspection, Adaptation) et les 4 valeurs du Manifeste Agile afin de proposer 3 actions pragmatiques à lancer dès le mois prochain.",
+          "deliverables": [
+            "1. Une grille d'évaluation simple (Fort / À améliorer / Fragile) sur 7 critères avec faits observés.",
+            "2. Un radar visuel (optionnel) et le classement des 3 écarts prioritaires.",
+            "3. Un plan de 3 actions concrètes avec indicateur de vérification à 30 jours."
+          ],
+          "audit_checklist": [
+            "Chaque constat s'appuie sur un fait observable et non sur un jugement de personne.",
+            "Les actions évitent les caricatures (ex. supprimer toute documentation)."
+          ],
+          "solution_code": "| Critère | Niveau | Fait observé | Action à 30 jours |\n|---|---|---|---|\n| Transparence | Fragile | Tickets Jira mis à jour 1x/semaine | Mise à jour quotidienne avant le Daily |\n| Inspection | À améliorer | Démo sur slides uniquement | Règle : démo uniquement sur env. de recette |\n| Adaptation | Fragile | Aucune action de rétro suivie | Limiter à 2 actions/Sprint assignées dans le backlog |",
+          "storytelling_restitution": "Plutôt que d'imposer une « grande transformation agile », corriger 3 freins concrets à la transparence et au feedback produit des gains visibles dès deux itérations."
+        }
+      }
+    },
+    {
+      "slug": "mod-pilotage-agile-c02",
+      "code": "Chapitre 3.2",
+      "title": "Le cadre Scrum en profondeur : responsabilités, 5 événements, artefacts, DoR et DoD",
+      "order": 2,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-11",
+      "source_reference": "The Scrum Guide (Ken Schwaber & Jeff Sutherland, novembre 2020 — version officielle 3-5-3), valeurs Scrum (Engagement, Focus, Ouverture, Respect, Courage).",
+      "introduction": {
+        "position_dans_module": "Module 3 / Chapitre 3.2 — Maîtriser la mécanique exacte du cadre Scrum (le modèle agile le plus répandu en IT et Data) et repérer immédiatement les anti-patterns les plus courants en entreprise.",
+        "objectives": [
+          "Distinguer précisément les 3 responsabilités de la Scrum Team : Product Owner, Scrum Master et Developers.",
+          "Connaître l'objectif, les participants et la timebox officielle des 5 événements Scrum.",
+          "Relier les 3 artefacts Scrum à leurs engagements respectifs (Product Goal, Sprint Goal, Definition of Done).",
+          "Distinguer Definition of Ready (DoR) et Definition of Done (DoD) et diagnostiquer les anti-patterns Scrum."
+        ],
+        "prerequisites": [
+          "Chapitre 3.1 : Empirisme (transparence, inspection, adaptation)."
+        ],
+        "utilite_pratique_et_metier": "Mémoriser le modèle « 3-5-3 » du Scrum Guide 2020 évite les conflits de territoire (ex. un Scrum Master qui distribue des tâches ou un manager qui impose des tickets en plein Sprint) et sécurise la qualité des livraisons.",
+        "plan": [
+          "1. La Scrum Team et les 3 responsabilités (PO, Scrum Master, Developers)",
+          "2. Les 5 événements Scrum, leurs timeboxes et les anti-patterns à éviter",
+          "3. Les 3 artefacts, leurs engagements et la distinction DoR vs DoD"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "responsabilites-scrum-team",
+          "term": "Les 3 responsabilités Scrum (PO, Scrum Master, Developers)",
+          "en": "Scrum Accountabilities",
+          "simple_definition": "Une petite équipe pluridisciplinaire (généralement 10 personnes ou moins), sans chef hiérarchique interne, composée de celui qui maximise la valeur (PO), du garant du cadre (SM) et de ceux qui réalisent l'incrément (Developers).",
+          "technical_definition": "Dans le Scrum Guide 2020, le terme « responsabilités » (*accountabilities*) remplace « rôles » : le **Product Owner** (une personne unique, pas un comité) maximise la valeur du produit et gère le Product Backlog ; le **Scrum Master** veille à l'efficacité de Scrum, facilite et lève les obstacles ; les **Developers** (tous les métiers qui construisent : dev, QA, UX, data) s'autogèrent pour livrer l'incrément.",
+          "example": "Dans la squad Portail B2B NovaShop : Karim Benali est PO (priorise le *Quoi/Pourquoi*), un Scrum Master facilite les rituels et débloque les dépendances SI, et 5 Developers (3 dev full-stack, 1 QA, 1 data analyst) décident du *Comment*.",
+          "confusion_a_eviter": "Le Scrum Master n'est ni un chef de projet hiérarchique qui assigne les tickets, ni le secrétaire chargé de réserver les salles et rédiger tous les comptes rendus."
+        },
+        {
+          "slug": "timebox-evenements-scrum",
+          "term": "Timebox et les 5 événements Scrum",
+          "en": "Timeboxing & Scrum Events",
+          "simple_definition": "Durée maximale stricte fixée à l'avance pour chaque réunion afin d'éviter qu'elle ne s'éternise ; Scrum en compte 5 (le Sprint contenant les 4 autres).",
+          "technical_definition": "Le **Sprint** (conteneur de 1 mois maximum) englobe 4 événements formels d'inspection/adaptation : **Sprint Planning** (max 8 h pour un Sprint d'1 mois), **Daily Scrum** (**15 min max**, quelle que soit la durée du Sprint), **Sprint Review** (max 4 h) et **Sprint Retrospective** (max 3 h). Pour des Sprints plus courts (ex. 2 semaines), ces plafonds sont généralement réduits proportionnellement (sauf le Daily).",
+          "example": "Pour un Sprint de 2 semaines chez NovaShop : Sprint Planning ~4 h max, Daily Scrum 15 min/jour, Sprint Review ~2 h max, Rétrospective ~1h30 max.",
+          "confusion_a_eviter": "Une *timebox* est une durée **maximale**, pas obligatoire : si l'objectif du Sprint Planning est atteint en 2 heures, la réunion s'arrête en 2 heures."
+        },
+        {
+          "slug": "artefacts-et-engagements-scrum",
+          "term": "Les 3 artefacts Scrum et leurs engagements",
+          "en": "Scrum Artifacts & Commitments",
+          "simple_definition": "Les trois supports transparents du travail en Scrum, chacun étant relié à une boussole précise qui permet de mesurer le progrès.",
+          "technical_definition": "Le Scrum Guide 2020 associe un engagement (*commitment*) unique à chaque artefact : (1) **Product Backlog** → **Product Goal** (objectif long terme du produit) ; (2) **Sprint Backlog** → **Sprint Goal** (objectif unique de l'itération en cours) ; (3) **Increment** → **Definition of Done** (critères qualité garantissant que l'incrément est utilisable).",
+          "example": "Sprint Goal du Sprint 4 NovaShop : « Permettre à un client B2B de télécharger ses factures PDF en autonomie ». Même si un ticket mineur de tri échoue, le Sprint Goal peut rester atteint.",
+          "confusion_a_eviter": "Le Sprint Backlog n'est pas figé à la ligne près : ce qui est protégé pendant le Sprint, c'est le **Sprint Goal** (négociation possible du détail avec le PO)."
+        },
+        {
+          "slug": "definition-of-ready-vs-done",
+          "term": "Definition of Ready (DoR) vs Definition of Done (DoD)",
+          "en": "DoR vs DoD",
+          "simple_definition": "La DoR est la checklist d'entrée (un ticket est-il assez clair pour être démarré ?) ; la DoD est la checklist de sortie (un ticket est-il vraiment terminé, testé et livrable ?).",
+          "technical_definition": "La **Definition of Done (DoD)** est l'engagement officiel de l'Increment dans le Scrum Guide : liste partagée des critères qualité requis (code revu, tests passés, sécurité/RGPD vérifiés, documentation mise à jour, déployé en pré-prod). La **Definition of Ready (DoR)** est une pratique complémentaire (hors Scrum Guide officiel) vérifiant qu'une User Story est suffisamment claire et estimée avant le Sprint Planning.",
+          "example": "Un ticket dont le code fonctionne sur le PC du développeur mais qui n'a ni revue de code ni test QA n'est **pas Done** : il ne peut pas être présenté comme terminé ni compté dans la vélocité.",
+          "confusion_a_eviter": "Ne jamais confondre la DoD (commune à *tout* le produit) et les critères d'acceptation (spécifiques à *une* User Story), ni transformer la DoR en barrière bureaucratique rigide bloquant la collaboration."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-pilotage-agile-c02",
+        "title": "Quiz d'audit — Cadre Scrum & Anti-patterns",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m3-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Timebox du Daily Scrum",
+            "prompt": "Une équipe passe de Sprints de 2 semaines à des Sprints de 4 semaines. Quelle devient la durée maximale (timebox) du Daily Scrum selon le Scrum Guide 2020 ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Toujours 15 minutes maximum, quelle que soit la durée du Sprint"
+              },
+              {
+                "key": "B",
+                "label": "30 minutes maximum (proportionnel à la durée du Sprint)"
+              },
+              {
+                "key": "C",
+                "label": "45 minutes maximum"
+              },
+              {
+                "key": "D",
+                "label": "1 heure une fois par semaine"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Contrairement au Planning, à la Review et à la Rétrospective, la timebox du Daily Scrum reste fixée à 15 minutes quelle que soit la longueur du Sprint.",
+            "distractor_explanations": {
+              "B": "Le Daily n'est pas doublé lorsqu'un Sprint passe de 2 à 4 semaines.",
+              "C": "Un point de 45 min dérive généralement en résolution technique détaillée.",
+              "D": "Le Daily est quotidien (« tous les jours ouvrés du Sprint »)."
+            }
+          },
+          {
+            "slug": "q-m3-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Anti-pattern Daily Scrum",
+            "prompt": "Pendant le Daily Scrum, chaque développeur attend son tour pour se justifier devant le Product Owner en expliquant tout ce qu'il a fait la veille. Quel est le problème ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le Daily est un événement des Developers pour inspecter leur progression vers le Sprint Goal et synchroniser leur plan des prochaines 24 h, pas un reporting au PO"
+              },
+              {
+                "key": "B",
+                "label": "Le Daily doit être annulé dès que tout le monde travaille sur Jira"
+              },
+              {
+                "key": "C",
+                "label": "C'est le Scrum Master qui doit parler pendant les 15 minutes"
+              },
+              {
+                "key": "D",
+                "label": "Aucun problème, c'est le but officiel du Daily Scrum"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le Daily appartient aux Developers pour s'auto-organiser et repérer vite les blocages ou opportunités d'entraide. Les discussions techniques longues se poursuivent après (« parking lot »).",
+            "distractor_explanations": {
+              "B": "Un outil ne remplace pas l'alignement synchrone rapide entre pairs.",
+              "C": "La présence active du Scrum Master n'est même pas obligatoire si les Developers le tiennent efficacement.",
+              "D": "Le reporting vertical réduit l'écoute mutuelle entre équipiers."
+            }
+          },
+          {
+            "slug": "q-m3-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Sprint Review vs Sprint Retrospective",
+            "prompt": "Quelle est la différence fondamentale entre la **Sprint Review** et la **Sprint Retrospective** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La Review inspecte le PRODUIT (le Quoi) avec les parties prenantes ; la Rétrospective inspecte les PRATIQUES d'équipe (le Comment) en interne"
+              },
+              {
+                "key": "B",
+                "label": "La Rétrospective se tient avec les clients pour valider la facture"
+              },
+              {
+                "key": "C",
+                "label": "La Review sert uniquement à évaluer individuellement les développeurs"
+              },
+              {
+                "key": "D",
+                "label": "Ce sont deux noms différents pour la même réunion"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Review = inspection/adaptation du produit et du Product Backlog avec les stakeholders. Rétrospective = inspection/adaptation des interactions, processus, outils et DoD au sein de la Scrum Team.",
+            "distractor_explanations": {
+              "B": "La Rétrospective est réservée à la Scrum Team pour préserver la sécurité psychologique.",
+              "C": "Scrum ne pratique pas l'évaluation individuelle en Review.",
+              "D": "Ce sont deux événements distincts avec des objectifs et publics différents."
+            }
+          },
+          {
+            "slug": "q-m3-c02-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Engagements des artefacts (Scrum Guide 2020)",
+            "prompt": "Dans le Scrum Guide 2020, quel est l'engagement (*commitment*) directement associé à l'artefact **Increment** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La Definition of Done (DoD)"
+              },
+              {
+                "key": "B",
+                "label": "La Definition of Ready (DoR)"
+              },
+              {
+                "key": "C",
+                "label": "Le Product Goal"
+              },
+              {
+                "key": "D",
+                "label": "Le diagramme de Gantt"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un élément du backlog ne devient un Increment que lorsqu'il satisfait la Definition of Done (DoD). Product Backlog → Product Goal ; Sprint Backlog → Sprint Goal.",
+            "distractor_explanations": {
+              "B": "La DoR est une bonne pratique complémentaire, mais ne figure pas comme engagement officiel du Scrum Guide.",
+              "C": "Le Product Goal est l'engagement du Product Backlog.",
+              "D": "Le Gantt ne fait pas partie des artefacts Scrum."
+            }
+          },
+          {
+            "slug": "q-m3-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Unicité du Product Owner",
+            "prompt": "Vrai ou Faux : Dans Scrum, le Product Owner doit être une personne unique (et non un comité), même s'il représente les besoins de nombreuses parties prenantes.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Une personne unique garantit une priorisation claire et tranchée dans le Product Backlog, évitant les injonctions contradictoires.",
+            "distractor_explanations": {
+              "faux": "Un comité produit des priorités floues (« tout est prioritaire n°1 »)."
+            }
+          },
+          {
+            "slug": "q-m3-c02-006",
+            "order": 6,
+            "difficulty": "avance",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Anti-pattern — Interruption en cours de Sprint",
+            "prompt": "Au jour 5 d'un Sprint de 10 jours, la directrice marketing demande directement à un développeur d'ajouter une bannière promotionnelle urgente non prévue. Quelle est la réaction conforme à Scrum ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Rediriger la demande vers le Product Owner, qui évalue la priorité et négocie avec les Developers sans compromettre le Sprint Goal ni la qualité"
+              },
+              {
+                "key": "B",
+                "label": "Le développeur arrête immédiatement sa tâche en cours sans prévenir personne"
+              },
+              {
+                "key": "C",
+                "label": "Le Scrum Master code lui-même la bannière pendant le week-end"
+              },
+              {
+                "key": "D",
+                "label": "Allonger le Sprint de 3 jours pour absorber la demande"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toute nouvelle demande passe par le Product Owner (point d'entrée unique du Product Backlog). S'il faut vraiment l'intégrer, on retire généralement un travail équivalent sans briser le Sprint Goal (seul le PO peut annuler un Sprint si le Sprint Goal devient obsolète).",
+            "distractor_explanations": {
+              "B": "Le court-circuitage direct casse le focus et la transparence du Sprint.",
+              "C": "Ce n'est ni le rôle du Scrum Master ni un rythme soutenable.",
+              "D": "On ne rallonge pas un Sprint en cours : la cadence (timebox) reste fixe."
+            }
+          },
+          {
+            "slug": "q-m3-c02-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Qui décide de l'annulation d'un Sprint",
+            "prompt": "Vrai ou Faux : Seul le Product Owner a l'autorité d'annuler un Sprint en cours, uniquement si le Sprint Goal devient obsolète.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Selon le Scrum Guide 2020, c'est une prérogative exclusive du PO (événement rare en pratique car les Sprints sont déjà courts).",
+            "distractor_explanations": {
+              "faux": "Ni le Scrum Master ni un stakeholder externe ne peut annuler unilatéralement un Sprint."
+            }
+          },
+          {
+            "slug": "q-m3-c02-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Part maximale des événements Scrum sur un Sprint",
+            "prompt": "Sur un Sprint de 2 semaines (10 jours ouvrés de 7 h = 70 h par personne), on applique les timeboxes proportionnelles suivantes : Sprint Planning = 4 h, 10 Daily Scrums de 0,25 h chacun (2,5 h), Sprint Review = 2 h, Rétrospective = 1,5 h. Quelle part maximale (en %, arrondie à 0,1 % près) du temps total du Sprint représentent ces événements ?",
+            "formula_config": {
+              "formula": "(planning + dailies * 0.25 + review + retro) / total_heures * 100",
+              "variables": {
+                "planning": 4,
+                "dailies": 10,
+                "review": 2,
+                "retro": 1.5,
+                "total_heures": 70
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 14.3,
+            "explanation_correct": "Total événements = 4 + 2,5 + 2 + 1,5 = 10 h max. Ratio = 10 / 70 × 100 ≈ 14,3 % (plafond haut ; en pratique souvent autour de 10 % hors affinage du backlog)."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Le modèle 3-5-3 : la Scrum Team et les 3 responsabilités",
+            "level": "Fondamentaux — Cadre Scrum",
+            "explanation": "Scrum est un cadre de travail (*framework*) volontairement léger — pas une méthodologie exhaustive — qui se résume par la formule **3–5–3** : **3 responsabilités, 5 événements, 3 artefacts**.\n\nLa **Scrum Team** est une unité pluridisciplinaire et autogérée, typiquement composée de **10 personnes ou moins** (pour garder une communication fluide), sans sous-équipes ni hiérarchie interne. Elle réunit **{{terme:responsabilites-scrum-team|3 responsabilités}}** :\n- **Product Owner (PO) :** personne *unique* responsable de maximiser la valeur du produit. Il élabore et communique le *Product Goal*, crée/clarifie et ordonne le *Product Backlog*. Il porte le **Quoi** et le **Pourquoi**.\n- **Scrum Master (SM) :** garant de l'application efficace de Scrum (tel que défini dans le Scrum Guide). Il coache l'équipe sur l'autogestion, aide à lever les obstacles (*impediments*), facilite les événements si besoin et accompagne l'organisation dans son adoption de l'empirisme. Il porte le **Cadre**.\n- **Developers :** terme générique désignant *toutes* les personnes qui créent l'incrément (développeurs front/back, QA, UX designers, Data Analysts, Data Engineers). Ils élaborent le Sprint Backlog, garantissent la qualité via la DoD et s'adaptent chaque jour. Ils portent le **Comment**.\n\n*Les 5 valeurs Scrum :* **Engagement, Focus, Ouverture, Respect et Courage** — elles donnent vie aux trois piliers empiriques.",
+            "pitfalls": [
+              "Cumuler les casquettes de Product Owner et de Scrum Master sur la même personne : cela crée un conflit d'intérêts direct entre la pression de livraison métier et la protection du cadre/rythme soutenable."
+            ],
+            "linked_chapters": [
+              "mod-pilotage-agile-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Les 5 événements Scrum et leurs timeboxes officielles",
+            "level": "Pratique — Cadence & Rituels",
+            "explanation": "Chaque événement Scrum est conçu pour créer de la régularité et remplacer les réunions improvisées. Tous sont bornés par une **{{terme:timebox-evenements-scrum|timebox}}** (durée maximale). Le **Backlog Refinement** (affinage du backlog : découper, clarifier, estimer les prochains items) est une activité continue essentielle, mais pas un des 5 événements formels.\n\n*Note :* les durées pour un Sprint de 2 semaines sont des repères usuels proportionnels au plafond officiel d'un Sprint d'1 mois (Scrum Guide 2020).",
+            "table": {
+              "title": "Récapitulatif officiel des 5 événements Scrum (Scrum Guide 2020)",
+              "headers": [
+                "Événement",
+                "Timebox (Sprint 1 mois)",
+                "Repère (Sprint 2 sem.)",
+                "Participants",
+                "Objectif clé"
+              ],
+              "rows": [
+                [
+                  "1. Sprint",
+                  "1 mois max",
+                  "2 semaines (10 j)",
+                  "Toute la Scrum Team",
+                  "Conteneur fixe où les idées deviennent valeur (incrément)"
+                ],
+                [
+                  "2. Sprint Planning",
+                  "8 h max",
+                  "~4 h max",
+                  "Scrum Team (+ invités)",
+                  "Définir Pourquoi (Sprint Goal), Quoi (items) et Comment (plan)"
+                ],
+                [
+                  "3. Daily Scrum",
+                  "15 min max",
+                  "15 min max",
+                  "Developers",
+                  "Inspecter le progrès vers le Sprint Goal et ajuster le plan 24 h"
+                ],
+                [
+                  "4. Sprint Review",
+                  "4 h max",
+                  "~2 h max",
+                  "Scrum Team + Stakeholders",
+                  "Inspecter l'incrément réel et adapter le Product Backlog"
+                ],
+                [
+                  "5. Sprint Retrospective",
+                  "3 h max",
+                  "~1h30 max",
+                  "Scrum Team uniquement",
+                  "Améliorer qualité et efficacité (processus, outils, DoD)"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Transformer la Sprint Review en démonstration passive à sens unique : c'est une session de travail collaborative pour récolter du feedback et ajuster la suite.",
+              "Oublier la Rétrospective « par manque de temps » : c'est précisément le moteur d'amélioration continue de l'équipe."
+            ],
+            "linked_chapters": [
+              "mod-pilotage-agile-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Les 3 artefacts, leurs engagements et DoR vs DoD",
+            "level": "Qualité — Transparence",
+            "explanation": "Les **{{terme:artefacts-et-engagements-scrum|3 artefacts Scrum}}** matérialisent le travail et la valeur, chacun ancré par un engagement mesurable :\n1. **Product Backlog** → *Engagement :* **Product Goal** (état futur visé du produit). Liste unique, émergente et ordonnée.\n2. **Sprint Backlog** → *Engagement :* **Sprint Goal** (pourquoi ce Sprint compte). Plan créé *par et pour* les Developers.\n3. **Increment** → *Engagement :* **Definition of Done (DoD)**. Un tremplin concret et utilisable vers le Product Goal (plusieurs incréments peuvent être créés et même déployés *pendant* un même Sprint).\n\n**Bien distinguer {{terme:definition-of-ready-vs-done|DoR et DoD}} :**",
+            "code_block": {
+              "language": "bash",
+              "caption": "Exemple concret de DoR (entrée) et DoD (sortie) — Squad NovaShop",
+              "code": "=== Definition of Ready (DoR — pratique complémentaire d'entrée) ===\n[x] User Story claire (Qui / Quoi / Pourquoi) et valeur comprise\n[x] Critères d'acceptation rédigés (ex. scénarios Gherkin)\n[x] Dépendances externes identifiées et maquettes jointes si UI\n[x] Estimée collectivement et réalisable en 1 Sprint\n\n=== Definition of Done (DoD — engagement officiel de sortie) ===\n[x] Code revu par au moins 1 pair (Pull Request approuvée)\n[x] Tests unitaires et d'intégration verts (sans régression)\n[x] Critères d'acceptation validés en environnement de recette (QA)\n[x] Aucune faille critique de sécurité / conformité RGPD vérifiée\n[x] Déployable en production et documentation technique mise à jour"
+            },
+            "case_study": {
+              "title": "Application guidée — Arbitrer une fin de Sprint « presque Done »",
+              "enonce": "À la veille de la Sprint Review, une User Story de 8 Story Points (« Export PDF factures ») est codée et testée par le développeur en local, mais la revue de code et le test QA n'ont pas encore été réalisés (critères figurant dans la DoD). Le manager demande de la passer à « Done » et de compter 6 points sur 8 pour « refléter l'effort fourni ». Que faites-vous ?",
+              "correction_detaillee": "1. **Statut :** En Scrum, le statut Done est **binaire** (conforme à la DoD ou non). Cette Story n'est **pas Done** et ne fait pas partie de l'Increment.\n2. **Vélocité :** On compte **0 point** sur ce Sprint (jamais de crédit partiel de 6/8), car la valeur n'est pas encore livrable. Elle retourne dans le Product Backlog pour être réévaluée par le PO (souvent re-planifiée au Sprint suivant).\n3. **En Rétrospective :** L'équipe analyse *pourquoi* le ticket est arrivé trop tard en revue/QA (Story trop grosse ? goulot en Code Review ? démarrage simultané de trop de tickets ?)."
+            },
+            "linked_chapters": [
+              "mod-pilotage-agile-c03",
+              "mod-pilotage-agile-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Scrum suit le modèle 3-5-3 : 3 responsabilités ({{secret:PO, Scrum Master, Developers}}), 5 événements, 3 artefacts.",
+          "La Scrum Team est pluridisciplinaire, autogérée et compte généralement {{secret:10 personnes ou moins}}.",
+          "La timebox du {{secret:Daily Scrum}} est toujours de {{secret:15 minutes max}}, quelle que soit la durée du Sprint.",
+          "Engagements officiels (2020) : Product Backlog → {{secret:Product Goal}}, Sprint Backlog → {{secret:Sprint Goal}}, Increment → {{secret:Definition of Done}}.",
+          "La {{secret:DoR}} vérifie la clarté en entrée (pratique complémentaire) ; la {{secret:DoD}} garantit la qualité livrable en sortie (binaire : 0 ou 100 %)."
+        ],
+        "rules_to_remember": [
+          "Le statut Done est {{secret:binaire}} : pas de points partiels pour une Story « codée mais non testée ».",
+          "On ne {{secret:rallonge jamais un Sprint}} en cours pour absorber un retard ou une demande imprévue."
+        ],
+        "method_steps": [
+          "1. Clarifier les frontières Quoi (PO), Comment (Developers) et Cadre (Scrum Master).",
+          "2. Formaliser une DoD réaliste et l'enrichir progressivement au fil des Rétrospectives.",
+          "3. Protéger le Sprint Goal en canalisant toute nouvelle demande par le Product Owner."
+        ],
+        "summary_table": {
+          "headers": [
+            "Artefact",
+            "Engagement (Scrum 2020)",
+            "Responsable principal"
+          ],
+          "rows": [
+            [
+              "Product Backlog",
+              "{{secret:Product Goal}}",
+              "Product Owner"
+            ],
+            [
+              "Sprint Backlog",
+              "{{secret:Sprint Goal}}",
+              "Developers"
+            ],
+            [
+              "Increment",
+              "{{secret:Definition of Done (DoD)}}",
+              "Scrum Team (qualité tenue par Developers)"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Sprint Review (inspecter le produit avec les stakeholders) ≠ Sprint Retrospective (inspecter les pratiques en équipe).",
+          "Definition of Done (règle qualité globale du produit) ≠ Critères d'acceptation (règles métier propres à une User Story)."
+        ],
+        "professional_expectations": "Animer ou participer efficacement aux rituels Scrum et détecter immédiatement les anti-patterns (reporting au Daily, court-circuitage du PO, crédit partiel)."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Scrum 3-5-3 & Anti-patterns",
+        "usage_note": "Antisèche calée sur le Scrum Guide 2020.",
+        "formulas_or_rules": [
+          "3 responsabilités : PO (valeur) | Scrum Master (cadre) | Developers (incrément)",
+          "5 valeurs : Engagement, Focus, Ouverture, Respect, Courage",
+          "Timeboxes (Sprint 1 mois / repère 2 sem.) : Planning 8h/4h | Daily 15 min/15 min | Review 4h/2h | Retro 3h/1h30"
+        ],
+        "procedures_checklists": [
+          "Check anti-patterns Scrum : [1] Un seul PO (pas un comité) ? → [2] Daily ≤ 15 min entre Developers ? → [3] Sprint Goal clair formulé en 1 phrase ? → [4] DoD affichée et appliquée sans exception ? → [5] Rétro conclue par 1 à 2 actions concrètes ?"
+        ],
+        "thresholds_deadlines": [
+          "Taille recommandée d'une Scrum Team : ≤ 10 personnes ; durée d'un Sprint : ≤ 1 mois."
+        ],
+        "decision_table": {
+          "headers": [
+            "Situation pendant le Sprint",
+            "Bonne réponse Scrum"
+          ],
+          "rows": [
+            [
+              "Demande urgente métier hors Sprint",
+              "Passer par le PO pour arbitrage / échange équivalent sans casser le Sprint Goal"
+            ],
+            [
+              "Ticket inachevé à la fin du Sprint",
+              "Retour au Product Backlog (0 point compté) + analyse en Rétrospective"
+            ],
+            [
+              "Sprint Goal devenu totalement obsolète",
+              "Seul le PO peut décider d'annuler le Sprint"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m3-c02-guided",
+          "title": "Exercice guidé — Chasser 4 anti-patterns Scrum",
+          "enonce": "Identifiez l'anti-pattern et proposez un correctif pour chacun de ces 4 cas observés :\n1. Un manager invite 15 directeurs à la Sprint Retrospective pour « booster la motivation ».\n2. L'équipe prévoit un « Sprint de stabilisation / test » (Sprint 5) après 4 Sprints de code sans QA.\n3. Le PO assigne nominalement chaque tâche technique aux développeurs pendant le Sprint Planning.\n4. Une équipe garde 25 tickets « En attente de validation » hors DoD d'un Sprint à l'autre.",
+          "hints": [
+            "Indice 1 : Qui participe à la Rétrospective ? Qui décide du *Comment* ?",
+            "Indice 2 : Que devient la transparence de l'Increment s'il faut un Sprint entier pour tester ?"
+          ],
+          "expected_method": "Anti-pattern → Règle Scrum violée → Correctif concret.",
+          "detailed_correction": "1. **Présence hiérarchique en Rétro :** brise la sécurité psychologique → réserver la Rétro à la Scrum Team.\n2. **Sprint de durcissement / Mini-Waterfall :** accumule une dette de qualité cachée → intégrer la QA dans chaque Sprint et renforcer la DoD.\n3. **Micro-management du PO :** le PO priorise le *Quoi*, les Developers s'autogèrent sur le *Comment* → laisser les Developers s'approprier les tâches.\n4. **Travail non-Done accumulé (« undone work ») :** fausse l'avancement réel → traiter la validation dans le flux du Sprint avant d'ouvrir de nouveaux tickets."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m3-c02-auto",
+          "title": "Exercice autonome — Rédiger une DoD adaptée à une équipe Data/BI",
+          "enonce": "Vous accompagnez une squad Data Analyst / Data Engineer travaillant sur Power BI et dbt en Sprints de 2 semaines. Rédigez une **Definition of Done (DoD)** concrète de 6 critères vérifiables (incluant qualité des données, code, RGPD et storytelling).",
+          "detailed_correction": "1. **Tests automatisés :** modèles dbt / requêtes SQL testés (`unique`, `not_null`, réconciliation des totaux vs source sans écart).\n2. **Revue par les pairs :** code SQL/Python/DAX relu et validé via Pull Request.\n3. **Documentation :** nouveaux KPI et exclusions ajoutés au dictionnaire de données.\n4. **Conformité RGPD :** aucune donnée personnelle inutile extraite (minimisation vérifiée).\n5. **Qualité visuelle / BI :** titres déclaratifs, lisibilité vérifiée (règle des 5 secondes) et temps de chargement acceptable.\n6. **Validation & publication :** déployé sur l'espace cible et validé fonctionnellement par le PO / référent métier."
+        },
+        "off_app_tp": {
+          "slug": "tp-m3-c02-kit-scrum",
+          "title": "TP Hors-Appli — Préparer le kit de lancement Scrum d'une squad",
+          "tools_required": [
+            "Notion / Confluence / Miro / Markdown"
+          ],
+          "dataset_filename": "contexte_squad_portail_b2b.txt",
+          "business_brief": "Vous lancez la nouvelle squad Portail B2B NovaShop (1 PO, 1 SM, 4 Developers, 1 QA) en Sprints de 2 semaines. Préparez la page « Charte & Cadence Scrum » de référence de l'équipe.",
+          "deliverables": [
+            "1. Un agenda type des 2 semaines (10 jours ouvrés) plaçant les 4 événements avec leurs créneaux et timeboxes.",
+            "2. Un tableau clarifiant les responsabilités PO / SM / Developers / Stakeholders.",
+            "3. Une DoR (4–5 points) et une DoD (5–7 points) directement applicables."
+          ],
+          "audit_checklist": [
+            "Daily Scrum fixé à 15 min max à heure et lieu constants.",
+            "Total des événements cohérent (≤ ~10 h sur 2 semaines)."
+          ],
+          "solution_code": "S1 Lun 09h30-13h00 : Sprint Planning (3h30 max)\nTous les jours 09h30-09h45 : Daily Scrum (15 min)\nS2 Mer 14h00-15h00 : Backlog Refinement (1h, activité continue)\nS2 Ven 10h00-11h45 : Sprint Review (1h45 max)\nS2 Ven 14h00-15h30 : Sprint Retrospective (1h30 max)",
+          "storytelling_restitution": "Un calendrier ritualisé et une DoD explicite dès le Sprint 1 suppriment la majorité des réunions parasites et alignent immédiatement l'équipe sur un standard de qualité partagé."
+        }
+      }
+    },
+    {
+      "slug": "mod-pilotage-agile-c03",
+      "code": "Chapitre 3.3",
+      "title": "Méthode Kanban & flux tiré (Just-In-Time) : WIP Limits, Lead Time, Cycle Time, loi de Little et CFD",
+      "order": 3,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "Kanban: Successful Evolutionary Change for Your Technology Business (David J. Anderson, 2010), Toyota Production System (Taiichi Ohno — Just-In-Time / flux tiré), The Kanban Guide (2020), loi de Little (1961).",
+      "introduction": {
+        "position_dans_module": "Module 3 / Chapitre 3.3 — Découvrir Kanban : une méthode issue du Lean et du Just-In-Time (Toyota) qui optimise le flux continu sans imposer de Sprints fixes — idéale pour le support, la maintenance, les équipes Data ad-hoc ou en complément de Scrum (Scrumban).",
+        "objectives": [
+          "Appliquer les pratiques clés de Kanban : visualiser le flux, rendre les règles explicites et limiter le travail en cours (WIP Limits).",
+          "Expliquer la logique du flux tiré (Just-In-Time) face au flux poussé et le coût caché du multitâche.",
+          "Calculer et distinguer Lead Time, Cycle Time, Throughput (débit), efficacité de flux et appliquer la loi de Little.",
+          "Lire un diagramme de flux cumulé (CFD) pour repérer visuellement un goulot d'étranglement ou une dérive de WIP."
+        ],
+        "prerequisites": [
+          "Chapitre 3.1 : Empirisme et transparence."
+        ],
+        "utilite_pratique_et_metier": "Un tableau Trello avec 3 colonnes (`À faire / En cours / Fait`) et 27 tickets dans `En cours` n'est PAS du Kanban. Savoir poser des limites WIP réduit généralement le délai de livraison sans recruter une seule personne.",
+        "plan": [
+          "1. Origines Lean / Just-In-Time, flux tiré et visualisation explicite",
+          "2. Limiter le travail en cours (WIP Limits) et chasse aux goulots",
+          "3. Métriques de flux : Lead Time, Cycle Time, Throughput, loi de Little et CFD"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "flux-tire-just-in-time",
+          "term": "Flux tiré (Just-In-Time / Pull System)",
+          "en": "Pull System / Just-In-Time",
+          "simple_definition": "Principe consistant à ne démarrer une nouvelle tâche que lorsqu'une place se libère à l'étape en cours, au lieu d'empiler sans cesse du travail sur les équipes.",
+          "technical_definition": "Concept hérité du *Toyota Production System* (Taiichi Ohno) dans lequel la demande en aval déclenche l'activité en amont via un signal visuel (*kanban* = étiquette/carte). À l'inverse d'un **flux poussé** (*push*) qui sature les postes et gonfle les files d'attente, le flux tiré (*pull*) adapte l'entrée à la capacité réelle de sortie.",
+          "example": "Au lieu de pousser 10 nouvelles demandes de reporting lundi matin au Data Analyst déjà occupé, la colonne `En analyse (WIP max = 2)` reste bloquée jusqu'à ce qu'une étude passe en validation.",
+          "confusion_a_eviter": "Le flux tiré ne fait pas travailler l'équipe « moins » : il la fait **terminer plus vite** en éliminant le temps perdu à jongler entre dix dossiers ouverts."
+        },
+        {
+          "slug": "wip-limit-travail-en-cours",
+          "term": "Limite de WIP (Work In Progress Limit)",
+          "en": "WIP Limit",
+          "simple_definition": "Plafond chiffré indiquant le nombre maximal de tickets autorisés simultanément dans une colonne du tableau Kanban.",
+          "technical_definition": "Contrainte explicite matérialisant le système tiré : « Arrêtez de commencer, commencez à finir » (*Stop starting, start finishing*). Lorsqu'une colonne atteint sa limite WIP, l'équipe ne peut plus y tirer de nouveau ticket et doit collaborer pour débloquer l'aval (pratique du *swarming*).",
+          "example": "Fixer `Code Review (max 2)` chez NovaShop oblige un développeur qui finit son code à relire d'abord les Pull Requests en attente plutôt que d'en ouvrir une 8e.",
+          "confusion_a_eviter": "Un tableau visuel sans limite WIP n'est qu'un outil de suivi passif, pas un véritable système Kanban."
+        },
+        {
+          "slug": "lead-time-vs-cycle-time",
+          "term": "Lead Time vs Cycle Time (et Throughput)",
+          "en": "Lead Time, Cycle Time & Throughput",
+          "simple_definition": "Le Lead Time est le temps total attendu par le client (de la demande à la livraison) ; le Cycle Time est le temps de traversée active par l'équipe (du démarrage réel à la livraison).",
+          "technical_definition": "**Lead Time** = `Date livraison − Date création de la demande`. **Cycle Time** = `Date livraison − Date démarrage effectif (engagement)`. **Throughput (débit)** = nombre d'éléments terminés par unité de temps (ex. tickets/semaine). **Efficacité de flux** = `Temps de travail actif / Lead Time × 100`.",
+          "example": "Une demande d'extraction créée le 1er du mois, prise en charge le 5 et livrée le 8 a un **Lead Time** de 7 jours et un **Cycle Time** de 3 jours.",
+          "confusion_a_eviter": "Le client ressent le **Lead Time**, pas le Cycle Time : un Cycle Time de 2 jours avec 30 jours d'attente dans le backlog reste perçu comme très lent."
+        },
+        {
+          "slug": "loi-de-little-cfd",
+          "term": "Loi de Little et Diagramme de Flux Cumulé (CFD)",
+          "en": "Little's Law & Cumulative Flow Diagram",
+          "simple_definition": "Formule mathématique montrant que plus on mène de tâches en même temps (WIP), plus chaque tâche met de temps à sortir (Cycle Time) ; le CFD permet de voir cette dynamique en un coup d'œil.",
+          "technical_definition": "Dans un système stable à l'équilibre (taux d'entrée ≈ taux de sortie), la **loi de Little** établit : `Cycle Time moyen = WIP moyen / Throughput moyen`. Le **CFD** (*Cumulative Flow Diagram*) empile dans le temps le nombre cumulé de tickets par état : la **hauteur verticale** d'une bande mesure le **WIP**, la **largeur horizontale** approche le **Cycle Time**, et la **pente** de la courbe *Done* mesure le **Throughput**.",
+          "example": "Si une équipe traite en moyenne 3 tickets/jour (Throughput) et a 12 tickets ouverts (WIP), chaque ticket met en moyenne `12 / 3 = 4 jours` (Cycle Time). Réduire le WIP à 6 divise le Cycle Time moyen par 2 (2 jours).",
+          "confusion_a_eviter": "La loi de Little suppose un système *stable* sur la période observée (pas de stock qui explose sans cesse ni de changement brutal d'équipe) : on l'utilise sur des moyennes historiques, et non pour promettre la date exacte d'un ticket isolé."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-pilotage-agile-c03",
+        "title": "Quiz de validation — Kanban, Flux & Loi de Little",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m3-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Loi de Little (Cycle Time moyen)",
+            "prompt": "Dans un flux Kanban stable, une squad Data maintient en moyenne un WIP de 12 tickets en cours et termine en moyenne 3 tickets par jour (Throughput). Selon la loi de Little, quel est le Cycle Time moyen d'un ticket (en jours) ?",
+            "formula_config": {
+              "formula": "wip / throughput",
+              "variables": {
+                "wip": 12,
+                "throughput": 3
+              },
+              "unit": "jours",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 4.0,
+            "explanation_correct": "Loi de Little : Cycle Time = WIP / Throughput = 12 / 3 = 4,0 jours."
+          },
+          {
+            "slug": "q-m3-c03-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Impact d'une limite WIP (Loi de Little)",
+            "prompt": "La même équipe (Throughput stable à 3 tickets/jour) impose des limites WIP et ramène son WIP moyen de 12 à 6 tickets. Quel devient son nouveau Cycle Time moyen (en jours) ?",
+            "formula_config": {
+              "formula": "wip_new / throughput",
+              "variables": {
+                "wip_new": 6,
+                "throughput": 3
+              },
+              "unit": "jours",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 2.0,
+            "explanation_correct": "Cycle Time = 6 / 3 = 2,0 jours. Diviser le WIP par 2 divise le délai moyen de traversée par 2, sans augmenter le débit ni l'effectif."
+          },
+          {
+            "slug": "q-m3-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Lead Time vs Cycle Time",
+            "prompt": "Un ticket d'anomalie est créé dans Jira le jour 2, pris en charge par un développeur le jour 6, et déployé en production le jour 11. Quel est son **Cycle Time** (en jours) ?",
+            "formula_config": {
+              "formula": "done_day - start_day",
+              "variables": {
+                "done_day": 11,
+                "start_day": 6
+              },
+              "unit": "jours",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 5,
+            "explanation_correct": "Cycle Time = 11 − 6 = 5 jours (le Lead Time vaut quant à lui 11 − 2 = 9 jours)."
+          },
+          {
+            "slug": "q-m3-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Efficacité de flux (Flow Efficiency)",
+            "prompt": "Un ticket a un Lead Time total de 12 jours (de la création à la mise en prod). En additionnant les temps réels de travail (analyse, code, revue, test), on obtient 3 jours actifs ; les 9 autres jours sont de l'attente entre colonnes. Quelle est l'efficacité de flux (en %) ?",
+            "formula_config": {
+              "formula": "actif / lead_time * 100",
+              "variables": {
+                "actif": 3,
+                "lead_time": 12
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 25.0,
+            "explanation_correct": "Efficacité de flux = 3 / 12 × 100 = 25,0 %. Optimiser les temps d'attente (9 j) a un levier bien supérieur à presser les développeurs sur le temps actif (3 j)."
+          },
+          {
+            "slug": "q-m3-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pratique du swarming face à une limite WIP atteinte",
+            "prompt": "Un développeur vient de terminer son ticket `En dev`, mais la colonne suivante `Code Review (WIP max = 2)` contient déjà 2 tickets. Que doit-il faire selon Kanban ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Aider à débloquer l'aval en effectuant une revue de code sur l'un des 2 tickets en attente"
+              },
+              {
+                "key": "B",
+                "label": "Augmenter discrètement la limite WIP à 3 pour pousser son ticket"
+              },
+              {
+                "key": "C",
+                "label": "Ouvrir immédiatement un nouveau ticket dans `En dev` en ignorant la file"
+              },
+              {
+                "key": "D",
+                "label": "Supprimer la colonne `Code Review` pour aller plus vite"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La limite WIP sert de signal d'alerte : on aide d'abord à finir ce qui est proche de la sortie (*swarming* : « arrêtez de commencer, commencez à finir »).",
+            "distractor_explanations": {
+              "B": "Monter la limite WIP dès qu'elle bloque annule tout l'intérêt de Kanban.",
+              "C": "Accumule davantage de stock intermédiaire et allonge le Cycle Time global.",
+              "D": "Sacrifie la qualité du code."
+            }
+          },
+          {
+            "slug": "q-m3-c03-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Lecture d'un diagramme de flux cumulé (CFD)",
+            "prompt": "Sur le diagramme de flux cumulé (CFD) d'une équipe, vous observez que la bande colorée correspondant à la colonne `En test QA` s'épaissit fortement semaine après semaine (sa bordure supérieure monte vite, sa bordure inférieure reste presque plate). Qu'indique ce motif ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un goulot d'étranglement en QA : le WIP s'accumule plus vite que la QA ne termine les tests"
+              },
+              {
+                "key": "B",
+                "label": "L'équipe n'a plus assez de tickets à développer"
+              },
+              {
+                "key": "C",
+                "label": "Le Cycle Time est en train de baisser rapidement"
+              },
+              {
+                "key": "D",
+                "label": "Le projet est terminé"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'épaisseur verticale d'une bande représente le WIP de cette étape : un élargissement continu indique que les arrivées dépassent la capacité de sortie (goulot).",
+            "distractor_explanations": {
+              "B": "Au contraire, la bordure supérieure monte vite : beaucoup de tickets arrivent en QA.",
+              "C": "La largeur horizontale (Cycle Time) augmente au contraire fortement.",
+              "D": "En fin de projet, les bandes se referment sur la courbe *Done*."
+            }
+          },
+          {
+            "slug": "q-m3-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Quand préférer Kanban à Scrum",
+            "prompt": "Pour quelle équipe le flux continu **Kanban** est-il généralement plus naturel que Scrum (avec Sprints figés de 2 semaines) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une équipe Run / Support N3 ou Data ad-hoc traitant un flux imprévisible d'incidents et de demandes urgentes"
+              },
+              {
+                "key": "B",
+                "label": "Une équipe concevant un produit inédit autour d'objectifs fonctionnels cohérents sur 2 semaines"
+              },
+              {
+                "key": "C",
+                "label": "Un projet souhaitant impérativement interdire toute modification de priorité avant 1 mois"
+              },
+              {
+                "key": "D",
+                "label": "Un chantier de construction soumis à un réseau PERT rigide"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Lorsque les urgences quotidiennes rendraient un Sprint Goal obsolète tous les deux jours, Kanban offre la souplesse du flux tiré tout en protégeant l'équipe via les limites WIP.",
+            "distractor_explanations": {
+              "B": "C'est un excellent cas d'usage pour Scrum.",
+              "C": "Kanban permet au contraire de reprioriser la colonne « Prêt » en continu.",
+              "D": "Relève plutôt du pilotage prédictif (Gantt/CPM)."
+            }
+          },
+          {
+            "slug": "q-m3-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Différence Scrum vs Kanban (rôles et Sprints)",
+            "prompt": "Vrai ou Faux : Contrairement à Scrum, Kanban n'impose ni Sprints à durée fixe, ni rôles prescrits comme Product Owner ou Scrum Master.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Kanban est une méthode évolutive qui part des processus et rôles existants et les améliore progressivement par la visualisation et le pilotage du flux (rien n'empêche d'y combiner Scrum : *Scrumban*).",
+            "distractor_explanations": {
+              "faux": "Kanban est moins prescriptif que Scrum sur les rôles et les itérations."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Origines Lean / Just-In-Time, flux tiré et visualisation explicite",
+            "level": "Fondamentaux — Lean & Kanban",
+            "explanation": "Né dans les usines Toyota dans les années 1940–1950 (Taiichi Ohno) pour piloter la production **Juste-à-Temps (*Just-In-Time*)**, Kanban signifie littéralement « panneau visuel » ou « carte ». Adapté aux métiers du savoir (IT, Data, support) par David J. Anderson, il repose sur le passage d'un **flux poussé** à un **{{terme:flux-tire-just-in-time|flux tiré (pull system)}}**.\n\n**Les 4 pratiques fondatrices à mettre en place immédiatement :**\n1. **Visualiser le flux réel :** modéliser les vraies étapes (y compris les files d'attente ! Ex. `Prêt | En dev | En attente review | En review | En test QA | Déployé`).\n2. **Rendre les règles explicites :** écrire en haut de chaque colonne le critère de sortie (« *Pull policy* » : quand un ticket a-t-il le droit de passer à droite ?).\n3. **Limiter le travail en cours (WIP Limits)**.\n4. **Gérer et mesurer le flux** de façon continue (et non les personnes occupées individuellement).",
+            "code_block": {
+              "language": "bash",
+              "caption": "Tableau Kanban minimal avec limites WIP et politique explicite",
+              "code": " Backlog |  Prêt (3)  |  En Dev (3)  | Review (2) |  Test QA (2) |  Déployé\n---------+------------+--------------+------------+--------------+----------\n [NS-21] |  [NS-18]   |   [NS-14]    |  [NS-11]   |   [NS-09]    |  [NS-07]\n [NS-22] |  [NS-19]   |   [NS-15]    |  [NS-12]*  |              |  [NS-08]\n [NS-23] |            |   [NS-16]    |  (PLEIN!)  |              |\n\n* NS-16 fini ? Impossible de le pousser en Review (2/2 plein) :\n  le développeur aide d'abord à terminer NS-11 ou NS-12 (swarming)."
+            },
+            "linked_chapters": [
+              "mod-pilotage-agile-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Limiter le travail en cours (WIP Limits) et coût du multitâche",
+            "level": "Pratique — Déblocage du flux",
+            "explanation": "Le réflexe classique face à une forte demande consiste à démarrer 5 sujets en parallèle pour « faire plaisir à tout le monde ». En réalité, le changement de contexte (*context switching*) entraîne une **perte cognitive importante** (souvent estimée entre 20 % et 40 % du temps utile dès 3 ou 4 tâches simultanées) et retarde la livraison de *tous* les sujets.\n\nPoser une **{{terme:wip-limit-travail-en-cours|limite de WIP}}** agit comme un régulateur : comme sur une autoroute, un trafic fluide à 75–80 % de capacité fait passer bien plus de voitures à l'heure qu'une autoroute saturée à 100 % à l'arrêt. Comme règle de départ courante (à ajuster empiriquement), beaucoup d'équipes fixent le WIP global actif autour de **`N` ou `N − 1`** (ou `1,5 × N` max) pour une équipe de `N` personnes.\n\n**Classes de service :** en flux continu, on peut matérialiser des couloirs horizontaux (*swimlanes*) : *Standard* (premier entré, premier sorti), *Date fixe* (échéance légale), *Urgent / Expedite* (strictement limité à 1 ticket max à la fois pour éviter que tout devienne « urgent ») et *Intangible* (dette technique).",
+            "table": {
+              "title": "Scrum vs Kanban vs Scrumban",
+              "headers": [
+                "Dimension",
+                "Scrum",
+                "Kanban",
+                "Scrumban (hybride)"
+              ],
+              "rows": [
+                [
+                  "Cadence",
+                  "Sprints fixes (1–4 sem.)",
+                  "Flux continu (livraison au fil de l'eau)",
+                  "Itérations courtes + flux tiré"
+                ],
+                [
+                  "Limite de travail",
+                  "Par Sprint (capacité / vélocité)",
+                  "Par colonne (WIP Limits)",
+                  "WIP Limits à l'intérieur du Sprint"
+                ],
+                [
+                  "Rôles prescrits",
+                  "PO, Scrum Master, Developers",
+                  "Aucun rôle imposé au départ",
+                  "Souvent PO + SM conservés"
+                ],
+                [
+                  "Métrique phare",
+                  "Vélocité, Burndown",
+                  "Cycle Time, Lead Time, CFD",
+                  "Vélocité + Cycle Time"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-pilotage-agile-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Métriques de flux : Lead Time, Cycle Time, loi de Little et CFD",
+            "level": "Analytique — Pilotage chiffré",
+            "explanation": "Kanban remplace les estimations subjectives lourdes par l'observation statistique de 4 indicateurs clés (**{{terme:lead-time-vs-cycle-time|Lead Time, Cycle Time, Throughput}}** et **{{terme:loi-de-little-cfd|efficacité de flux / loi de Little}}**) :\n\n- **Lead Time** = `Fin − Demande` *(vécu client)*.\n- **Cycle Time** = `Fin − Démarrage` *(performance de l'équipe — privilégier la **médiane** et le **85e percentile**, plus robustes que la moyenne face aux tickets bloqués)*.\n- **Throughput (débit)** = tickets livrés par semaine/jour.\n- **Efficacité de flux** = `Temps actif / Lead Time × 100`. Dans beaucoup d'organisations IT traditionnelles, elle ne dépasse pas 10 à 25 % : les tickets passent l'essentiel de leur vie *à attendre* une validation, une revue ou un environnement.\n- **Loi de Little** *(système stable à l'équilibre)* : **`Cycle Time moyen = WIP moyen / Throughput moyen`**.\n\n**Lire un diagramme de flux cumulé (CFD) :**\n- Courbes parallèles et espacement constant → **flux sain et prévisible**.\n- Une bande qui s'élargit → **goulot d'étranglement** à la sortie de cette colonne.\n- Courbe *Done* en escalier plat puis vertical → livraison par gros lots (mini-batch) plutôt qu'en flux continu.",
+            "case_study": {
+              "title": "Application guidée — Diagnostiquer le goulot de la squad Data NovaShop",
+              "enonce": "Thomas Girard suit 10 tickets livrés par la squad Data : le **Lead Time moyen** est de 14 jours, le **Cycle Time moyen** est de 8 jours (décomposé en : 2 j de dev SQL/dbt, 4 j d'attente en Code Review, 1 j de revue/test, 1 j d'attente avant déploiement). Le Throughput est de 2 tickets/jour.\n1. Quel est le WIP moyen estimé par la loi de Little ?\n2. Calculez l'efficacité de flux (temps actif = dev + revue/test).\n3. Quelle est l'action au meilleur retour sur investissement ?",
+              "correction_detaillee": "1. **WIP moyen :** `WIP = Throughput × Cycle Time = 2 × 8 = 16 tickets ouverts simultanément`.\n2. **Efficacité de flux :** Temps actif = `2 + 1 = 3 jours`. Efficacité = `3 / 14 × 100 ≈ 21,4 %` (78,6 % du temps est de l'attente pure !).\n3. **Action prioritaire :** Le goulot est l'attente en **Code Review** (4 j = la moitié du Cycle Time). Poser une **limite WIP = 2** sur `Code Review` et instaurer un créneau quotidien de relecture de 30 min peut ramener l'attente à ~1 j et réduire le Cycle Time de 8 à ~5 j (−37 %)."
+            },
+            "linked_chapters": [
+              "mod-pilotage-agile-c04",
+              "mod-pilotage-agile-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Kanban repose sur le {{secret:flux tiré (Just-In-Time)}} : on ne démarre une tâche que lorsqu'une capacité se libère en aval.",
+          "La {{secret:limite WIP}} matérialise le flux tiré ; lorsqu'elle est atteinte, l'équipe collabore pour débloquer l'aval ({{secret:swarming}}).",
+          "{{secret:Lead Time}} = demande → livraison (vécu client) ; {{secret:Cycle Time}} = démarrage → livraison (traversée équipe).",
+          "Loi de Little (système stable) : {{secret:Cycle Time moyen = WIP moyen / Throughput moyen}}.",
+          "Sur un {{secret:CFD}}, une bande qui s'épaissit verticalement signale un {{secret:goulot d'étranglement}}."
+        ],
+        "rules_to_remember": [
+          "Pour réduire les délais, agir en priorité sur les {{secret:temps d'attente et le WIP}} plutôt que de pousser plus de travail.",
+          "Pour s'engager sur un délai client en Kanban, utiliser la {{secret:médiane et le 85e percentile}} du Cycle Time plutôt que la seule moyenne."
+        ],
+        "method_steps": [
+          "1. Cartographier le flux réel (y compris les colonnes d'attente) et afficher les règles de sortie.",
+          "2. Fixer des limites WIP initiales et instaurer le réflexe *swarming*.",
+          "3. Suivre Cycle Time, Throughput et CFD pour ajuster les limites WIP itérativement."
+        ],
+        "summary_table": {
+          "headers": [
+            "Métrique Kanban",
+            "Formule / Lecture CFD",
+            "Utilité"
+          ],
+          "rows": [
+            [
+              "WIP",
+              "{{secret:Hauteur verticale sur le CFD}}",
+              "Mesurer la saturation / multitâche"
+            ],
+            [
+              "Cycle Time",
+              "{{secret:Largeur horizontale (Fin − Début)}}",
+              "Mesurer la rapidité de traversée équipe"
+            ],
+            [
+              "Lead Time",
+              "{{secret:Fin − Date de création}}",
+              "Mesurer l'attente perçue par le client"
+            ],
+            [
+              "Throughput",
+              "{{secret:Pente de la courbe Done}}",
+              "Mesurer le débit réel de livraison"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Lead Time (inclut l'attente en backlog) ≠ Cycle Time (démarre à la prise en charge active).",
+          "Tableau visuel sans limite WIP ≠ méthode Kanban."
+        ],
+        "professional_expectations": "Savoir diagnostiquer un goulot d'étranglement par les métriques de flux et utiliser la loi de Little pour justifier la limitation du multitâche."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Kanban, Loi de Little & CFD",
+        "usage_note": "Formules clés de pilotage par le flux (Kanban / Scrumban).",
+        "formulas_or_rules": [
+          "Loi de Little (flux stable) : WIP = Throughput × Cycle Time  ⇔  CT = WIP / TH",
+          "Lead Time = Date_fin − Date_demande  |  Cycle Time = Date_fin − Date_début",
+          "Efficacité de flux (%) = (Temps actif / Lead Time) × 100"
+        ],
+        "procedures_checklists": [
+          "Limiter le multitâche : [1] Rendre visibles les colonnes d'attente → [2] Poser une WIP Limit par étape active → [3] Limiter la swimlane Urgent à 1 ticket max → [4] Revoir les tickets les plus anciens chaque matin au Daily (âge du WIP)."
+        ],
+        "thresholds_deadlines": [
+          "Heuristique de départ WIP global actif : entre N − 1 et 1,5 × N pour une équipe de N personnes (à affiner par observation)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Forme observée sur le CFD",
+            "Action de pilotage"
+          ],
+          "rows": [
+            [
+              "Bandes parallèles stables",
+              "Maintenir les limites WIP ; débit prévisible"
+            ],
+            [
+              "Bande intermédiaire qui gonfle",
+              "Réduire le WIP en amont et renforcer la capacité sur le goulot (swarming)"
+            ],
+            [
+              "Courbe Done en marches d'escalier",
+              "Découper plus petit et automatiser les mises en production"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m3-c03-guided",
+          "title": "Exercice guidé — Comparer flux poussé et flux tiré (multitâche)",
+          "enonce": "Vous devez livrer 3 mini-études A, B et C demandant chacune **2 jours** de travail (sans dépendance). Comparez les dates de livraison de A, B et C dans deux scénarios :\n- **Scénario 1 (Séquentiel / WIP = 1) :** finir A, puis B, puis C.\n- **Scénario 2 (Multitâche / WIP = 3) :** alterner 1 jour sur A, 1 jour sur B, 1 jour sur C, puis le 2e jour sur chacun *(hors coût de changement de contexte !)*.\nCalculez le Cycle Time moyen dans chaque scénario.",
+          "hints": [
+            "Indice 1 : Notez le jour exact où chaque étude est terminée (A=2, B=4, C=6 vs A=4, B=5, C=6).",
+            "Indice 2 : Faites la moyenne des trois dates de fin."
+          ],
+          "expected_method": "Chronogramme des 6 jours → Dates de fin → Comparaison des moyennes.",
+          "detailed_correction": "- **Scénario 1 (WIP = 1) :** A finit j=2, B finit j=4, C finit j=6 → Cycle Time moyen = `(2 + 4 + 6) / 3` = **4,0 jours** (et le client A profite de la valeur 2 jours plus tôt !).\n- **Scénario 2 (WIP = 3) :** A finit j=4, B finit j=5, C finit j=6 → Cycle Time moyen = `(4 + 5 + 6) / 3` = **5,0 jours** (+25 % de délai moyen, et encore bien pire en ajoutant le coût réel du *context switching* !)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m3-c03-auto",
+          "title": "Exercice autonome — Prévoir un délai avec la loi de Little et un percentile",
+          "enonce": "Les Cycle Times (en jours) des 10 derniers tickets livrés par le support Data sont : `2, 2, 3, 3, 4, 4, 5, 6, 8, 23`.\n1. Calculez la moyenne et la médiane.\n2. Pourquoi annoncer la moyenne au métier est-il risqué ou trompeur ?\n3. Si vous voulez donner un SLA prudent respecté dans ~80 % des cas, quelle valeur retenez-vous ?",
+          "detailed_correction": "1. **Moyenne :** `60 / 10 = 6,0 jours`. **Médiane :** moyenne des 5e et 6e valeurs = `(4 + 4) / 2 = 4,0 jours`.\n2. **Biais :** un seul ticket exceptionnellement bloqué (23 j) tire la moyenne de 4 à 6 jours.\n3. **Percentile 80 % :** 8 tickets sur 10 ont été livrés en **6 jours ou moins** → on peut communiquer une prévision du type « 80 % des demandes similaires sont traitées en 6 jours ouvrés ou moins » tout en analysant la cause du ticket à 23 jours."
+        },
+        "off_app_tp": {
+          "slug": "tp-m3-c03-kanban-cfd-excel",
+          "title": "TP Hors-Appli — Tracer un diagramme de flux cumulé (CFD) sous Excel",
+          "tools_required": [
+            "Excel ou LibreOffice Calc (graphique en aires empilées)"
+          ],
+          "dataset_filename": "suivi_quotidien_colonnes_kanban.csv",
+          "business_brief": "À partir d'un relevé quotidien sur 15 jours du nombre de tickets présents dans `Prêt`, `En Dev`, `Code Review`, `Test QA` et `Déployé` (cumulé), construisez un CFD visuel et identifiez à quel jour exact le goulot d'étranglement apparaît.",
+          "deliverables": [
+            "1. Un graphique en **aires empilées** ordonné de bas en haut : `Déployé`, `Test QA`, `Code Review`, `En Dev`, `Prêt`.",
+            "2. Une colonne calculant le WIP actif quotidien (`En Dev + Code Review + Test QA`).",
+            "3. Une annotation directe pointant la colonne qui s'élargit et la limite WIP recommandée."
+          ],
+          "audit_checklist": [
+            "La série `Déployé` est bien placée tout en bas du graphique en aires empilées et ne diminue jamais.",
+            "Le titre du graphique est déclaratif (ex. « Le stock en Code Review a triplé entre J6 et J12 »)."
+          ],
+          "solution_code": "WIP actif (col. G) : =SOMME(C2:E2)   ' (En Dev + Review + QA)\nDébit moyen/jour   : =(F16 - F2) / 14\nCycle Time Little  : =MOYENNE(G2:G16) / ((F16 - F2) / 14)",
+          "storytelling_restitution": "Le CFD rend immédiatement tangible pour un manager pourquoi « pousser plus de tickets en entrée » ne fait pas monter la courbe *Déployé*, mais ne fait qu'épaissir les files d'attente."
+        }
+      }
+    },
+    {
+      "slug": "mod-pilotage-agile-c04",
+      "code": "Chapitre 3.4",
+      "title": "Estimation relative (Planning Poker, Fibonacci), vélocité et graphiques Burndown / Burnup",
+      "order": 4,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "Agile Estimating and Planning (Mike Cohn, 2005), suite de Fibonacci modifiée, pratiques d'atterrissage empirique Scrum/PSPO.",
+      "introduction": {
+        "position_dans_module": "Module 3 / Chapitre 3.4 — Comment prévoir une date de release en Agile sans retomber dans les chiffrages illusoires au quart d'heure près ? Grâce à l'estimation relative en Story Points, à la vélocité et aux courbes d'avancement (Burndown / Burnup).",
+        "objectives": [
+          "Expliquer pourquoi l'estimation relative (complexité, effort, incertitude) complète ou remplace l'estimation absolue en heures.",
+          "Animer un atelier de Planning Poker (Fibonacci modifiée) et pratiquer le T-Shirt Sizing en macro-estimation.",
+          "Calculer la vélocité d'une équipe, l'ajuster aux congés/capacité et établir une fourchette d'atterrissage (en Sprints).",
+          "Lire un Sprint Burndown Chart et un Release Burnup Chart pour diagnostiquer une dérive ou un ajout de périmètre."
+        ],
+        "prerequisites": [
+          "Chapitre 3.2 : Sprint, Product Backlog et Definition of Done."
+        ],
+        "utilite_pratique_et_metier": "La direction financière demande presque toujours « Quand aura-t-on fini le lot V1 ? ». La vélocité (exprimée en fourchette) et le Burnup Chart permettent d'apporter une réponse factuelle et transparente sans détourner les Story Points en outil de flicage.",
+        "plan": [
+          "1. Estimation relative : Story Points, Fibonacci, Planning Poker et T-Shirt Sizing",
+          "2. Vélocité, ajustement de capacité et prévision d'atterrissage (fourchette)",
+          "3. Piloter avec le Burndown Chart et le Burnup Chart (et gérer la dette technique)"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "story-point-estimation-relative",
+          "term": "Story Point & Estimation relative",
+          "en": "Story Point & Relative Estimation",
+          "simple_definition": "Unité abstraite servant à comparer la taille d'une tâche par rapport à une tâche de référence déjà connue, plutôt que de deviner un nombre exact d'heures.",
+          "technical_definition": "Mesure composite et **propre à une équipe donnée** combinant trois dimensions : (1) la **complexité** technique/métier, (2) le **volume d'effort** et (3) le degré d'**incertitude / risque**. L'échelle de Fibonacci modifiée (`1, 2, 3, 5, 8, 13, 20, 40, 100`) reflète le fait que plus un élément est gros, plus l'incertitude augmente (et pousse à redécouper tout item ≥ 13).",
+          "example": "Si une User Story étalon (« Ajouter un filtre de date simple ») vaut **2 SP**, une intégration API tierce mal documentée pourra être estimée **8 SP** (environ 4× plus grosse/risquée).",
+          "confusion_a_eviter": "Ne jamais convertir mécaniquement les Story Points en jours-homme (« 1 SP = 0,5 jour ») ni comparer les Story Points entre deux équipes différentes."
+        },
+        {
+          "slug": "planning-poker-tshirt",
+          "term": "Planning Poker et T-Shirt Sizing",
+          "en": "Planning Poker & T-Shirt Sizing",
+          "simple_definition": "Jeux collaboratifs permettant à toute l'équipe d'estimer collectivement sans se laisser influencer par le premier qui parle.",
+          "technical_definition": "En **Planning Poker**, le PO lit la Story, l'équipe pose ses questions, puis chaque Developer retourne simultanément une carte (Fibonacci) pour neutraliser le **biais d'ancrage**. Les estimations extrêmes (la plus basse et la plus haute) expliquent leurs hypothèses, puis on revote brièvement jusqu'à convergence. Le **T-Shirt Sizing** (`XS, S, M, L, XL`) sert en amont pour calibrer rapidement des *Epics* sur une roadmap.",
+          "example": "Un junior vote **3** et un senior vote **13** : la discussion révèle une migration de base de données critique que le junior n'avait pas vue. La vraie valeur du Planning Poker est la *conversation*, pas le chiffre.",
+          "confusion_a_eviter": "Faire la moyenne arithmétique entre 3 et 13 (= 8) sans débattre fait perdre tout l'intérêt de l'atelier."
+        },
+        {
+          "slug": "velocite-agile-prevision",
+          "term": "Vélocité",
+          "en": "Team Velocity",
+          "simple_definition": "Nombre total de Story Points réellement terminés (conformes à la DoD) par une équipe au cours d'un Sprint, utilisé comme moyenne glissante pour prévoir les prochains Sprints.",
+          "technical_definition": "Indicateur empirique de capacité mesuré sur les éléments **100 % Done** à la fin de chaque Sprint (aucun point partiel pour le travail en cours). Stabilisée après 3 à 4 Sprints sur une équipe constante, elle sert à projeter une **fourchette d'atterrissage** (`Backlog restant / Vélocité`) — jamais à juger la productivité individuelle.",
+          "example": "Sur les 4 derniers Sprints, NovaShop a livré 28, 34, 31 et 35 SP (moyenne = **32 SP/Sprint**). Un backlog restant de 160 SP nécessitera typiquement **5 à 6 Sprints** (`160/35 ≈ 4,6` à `160/28 ≈ 5,7`).",
+          "confusion_a_eviter": "Selon la **loi de Goodhart** (« lorsqu'une mesure devient un objectif, elle cesse d'être une bonne mesure »), demander à une équipe d'augmenter sa vélocité de +20 % provoque simplement une inflation artificielle des estimations."
+        },
+        {
+          "slug": "burndown-vs-burnup-chart",
+          "term": "Burndown Chart vs Burnup Chart",
+          "en": "Burndown vs Burnup Chart",
+          "simple_definition": "Le Burndown montre le travail qu'il RESTE à faire (courbe qui descend vers 0) ; le Burnup montre à la fois le travail FAIT (qui monte) et la ligne du périmètre total (qui peut bouger).",
+          "technical_definition": "Le **Sprint Burndown Chart** trace quotidiennement le reste à faire face à une droite guide idéale. Le **Release Burnup Chart** sépare visuellement deux courbes : le travail cumulé livré (*Done*) et le **périmètre total** du backlog (*Scope*). Cette séparation est précieuse en COPIL car elle montre immédiatement si un retard vient d'une baisse de débit ou d'ajouts de périmètre (*scope creep*).",
+          "example": "Sur un Burndown, une ligne plate peut signifier soit que l'équipe n'avance pas, soit que le PO a ajouté autant de points que l'équipe en a terminé ; le **Burnup** distingue immédiatement les deux phénomènes.",
+          "confusion_a_eviter": "Sur un Sprint Burndown, un tracé légèrement en escalier est normal (les Stories passent à Done les jours 3, 5, 8) ; seule une ligne restant totalement plate jusqu'au jour 8 signale des Stories trop grosses ou un blocage."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-pilotage-agile-c04",
+        "title": "Quiz de validation — Estimation, Vélocité & Courbes",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m3-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Calcul de la vélocité moyenne",
+            "prompt": "Une squad stable a livré (100 % Done) : S1 = 28 SP, S2 = 34 SP, S3 = 31 SP, S4 = 35 SP. Quelle est sa vélocité moyenne sur ces 4 Sprints (en SP/Sprint) ?",
+            "formula_config": {
+              "formula": "(s1 + s2 + s3 + s4) / 4",
+              "variables": {
+                "s1": 28,
+                "s2": 34,
+                "s3": 31,
+                "s4": 35
+              },
+              "unit": "SP/Sprint",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 32.0,
+            "explanation_correct": "(28 + 34 + 31 + 35) / 4 = 128 / 4 = 32,0 SP/Sprint."
+          },
+          {
+            "slug": "q-m3-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Projection d'atterrissage en Sprints",
+            "prompt": "Il reste 160 Story Points priorisés pour livrer la V1 du portail B2B. Avec une vélocité moyenne de 32 SP/Sprint, combien de Sprints complets sont prévus (scénario moyen, hors ajout de périmètre) ?",
+            "formula_config": {
+              "formula": "backlog / velocite",
+              "variables": {
+                "backlog": 160,
+                "velocite": 32
+              },
+              "unit": "Sprints",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 5.0,
+            "explanation_correct": "160 / 32 = 5,0 Sprints (soit 10 semaines en Sprints de 2 semaines). En pratique, on communique aussi une fourchette basée sur le min/max (ici 5 à 6 Sprints)."
+          },
+          {
+            "slug": "q-m3-c04-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Ajustement de capacité pour congés",
+            "prompt": "Habituellement, une équipe de 5 Developers dispose de 50 jours-homme par Sprint (5 × 10 j) et atteint une vélocité de 35 SP. Au prochain Sprint, 10 jours-homme de congés sont posés (capacité ramenée à 40 j.h). Quelle prévision de capacité ajustée (en SP) est la plus cohérente ?",
+            "formula_config": {
+              "formula": "vel * (cap_reelle / cap_normale)",
+              "variables": {
+                "vel": 35,
+                "cap_reelle": 40,
+                "cap_normale": 50
+              },
+              "unit": "SP",
+              "tolerance": 0.5,
+              "decimals": 0
+            },
+            "answer": 28,
+            "explanation_correct": "Ratio de disponibilité = 40 / 50 = 0,80 (80 %). Capacité prévisionnelle ajustée = 35 × 0,80 = 28 SP."
+          },
+          {
+            "slug": "q-m3-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Lecture de la ligne idéale d'un Burndown",
+            "prompt": "Une équipe démarre un Sprint de 10 jours ouvrés avec 50 SP engagés. Sur la droite idéale linéaire d'un Sprint Burndown Chart, combien de Story Points devraient rester à faire à la fin du jour 6 ?",
+            "formula_config": {
+              "formula": "total - (total / duree) * jour",
+              "variables": {
+                "total": 50,
+                "duree": 10,
+                "jour": 6
+              },
+              "unit": "SP",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 20,
+            "explanation_correct": "Rythme idéal = 50 / 10 = 5 SP/jour. Après 6 jours : 50 − (6 × 5) = 20 SP restants."
+          },
+          {
+            "slug": "q-m3-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Pourquoi voter simultanément au Planning Poker",
+            "prompt": "Lors d'un Planning Poker, pourquoi demande-t-on à tous les participants de retourner leur carte au même moment ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Pour éviter le biais d'ancrage (que le senior ou le premier qui parle influence les autres votes)"
+              },
+              {
+                "key": "B",
+                "label": "Pour faire un concours de rapidité entre développeurs"
+              },
+              {
+                "key": "C",
+                "label": "Pour calculer un écart-type sans jamais discuter"
+              },
+              {
+                "key": "D",
+                "label": "Parce que le Scrum Master choisit ensuite la carte la plus petite"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le vote simultané fait émerger les écarts d'interprétation (biais d'ancrage neutralisé) et déclenche les discussions techniques utiles entre les extrêmes.",
+            "distractor_explanations": {
+              "B": "Le Planning Poker vise la compréhension partagée, pas la vitesse.",
+              "C": "C'est au contraire la discussion entre le vote min et le vote max qui crée la valeur.",
+              "D": "C'est l'équipe entière qui converge sur une estimation consensuelle."
+            }
+          },
+          {
+            "slug": "q-m3-c04-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Anti-pattern — Comparer la vélocité de deux équipes",
+            "prompt": "Un directeur félicite la Squad A (vélocité = 60 SP/Sprint) et réprimande la Squad B (vélocité = 30 SP/Sprint). Quel biais d'analyse commet-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les Story Points sont relatifs à chaque équipe : la Squad A a simplement un étalon deux fois plus grand, elle n'est pas forcément plus productive"
+              },
+              {
+                "key": "B",
+                "label": "Il aurait dû diviser la vélocité par le nombre de réunions"
+              },
+              {
+                "key": "C",
+                "label": "La vélocité ne se mesure qu'en fin d'année"
+              },
+              {
+                "key": "D",
+                "label": "Il a raison, 60 SP représentent toujours le double de valeur métier que 30 SP"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Comparer les vélocités entre équipes est un anti-pattern majeur qui détruit la confiance et provoque une inflation artificielle des points (loi de Goodhart).",
+            "distractor_explanations": {
+              "B": "Ne corrige pas le fait que l'échelle est propre à chaque équipe.",
+              "C": "La vélocité se mesure à chaque fin de Sprint.",
+              "D": "Un Story Point mesure une taille/complexité relative, pas une valeur économique universelle."
+            }
+          },
+          {
+            "slug": "q-m3-c04-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Avantage clé du Burnup Chart",
+            "prompt": "Pourquoi le **Release Burnup Chart** est-il souvent préféré au Burndown Chart lors d'une présentation en comité de pilotage (COPIL) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Il affiche séparément la courbe du travail livré et la ligne du périmètre total, rendant immédiatement visibles les ajouts de périmètre (scope creep)"
+              },
+              {
+                "key": "B",
+                "label": "Il cache les retards de l'équipe en montant toujours vers le haut"
+              },
+              {
+                "key": "C",
+                "label": "Il ne nécessite pas de suivre la Definition of Done"
+              },
+              {
+                "key": "D",
+                "label": "Il calcule automatiquement les salaires de l'équipe"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si l'équipe maintient une pente régulière mais que la date recule parce que la ligne haute (Scope) monte sans cesse, le Burnup rend cet arbitrage évident pour le COPIL.",
+            "distractor_explanations": {
+              "B": "Il rend au contraire l'écart (distance entre Done et Scope) plus lisible.",
+              "C": "La courbe Done ne compte que les éléments conformes à la DoD.",
+              "D": "Aucun rapport avec la paie."
+            }
+          },
+          {
+            "slug": "q-m3-c04-008",
+            "order": 8,
+            "difficulty": "avance",
+            "type": "vrai_faux",
+            "timeout_seconds": 45,
+            "notion_tested": "Gestion de la dette technique",
+            "prompt": "Vrai ou Faux : Négliger durablement la dette technique (absence de refactoring et de tests) permet généralement de maintenir une vélocité constante et élevée sur le long terme.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "À court terme on gagne parfois quelques jours, mais les « intérêts » de la dette technique (bugs récurrents, peur de toucher au code, régressions) ralentissent progressivement la livraison réelle.",
+            "distractor_explanations": {
+              "vrai": "C'est l'inverse : les équipes performantes consacrent couramment un quota continu (ex. 15 à 20 %) ou le principe du scoutisme à rembourser la dette technique."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Estimation relative : Story Points, Fibonacci et Planning Poker",
+            "level": "Fondamentaux — Estimation Agile",
+            "explanation": "L'être humain est mauvais pour estimer une durée absolue (*« Combien de temps exact pour repeindre ce bâtiment ? »*), mais très fiable pour **comparer relativement** (*« Ce mur est environ deux fois plus grand que celui d'hier »*). C'est le principe du **{{terme:story-point-estimation-relative|Story Point (SP)}}**, qui agrège trois facteurs : **complexité**, **volume d'effort** et **incertitude**.\n\n- **Suite de Fibonacci modifiée (`1, 2, 3, 5, 8, 13, 20, 40, 100`) :** l'espacement croissant évite les débats stériles (ex. 17 vs 18). Dès qu'une Story atteint **13 ou plus**, c'est un signal qu'elle est trop grosse ou trop floue et qu'il faut la **redécouper** avant de la planifier en Sprint.\n- **{{terme:planning-poker-tshirt|Planning Poker}} :** le PO présente la Story → questions de clarification → vote **simultané** (anti-biais d'ancrage) → parole donnée uniquement au vote le plus bas et au plus haut → 2e vote rapide (max 2–3 minutes par Story).\n- **T-Shirt Sizing (`XS, S, M, L, XL`) :** utilisé en amont pour dimensionner grossièrement les *Epics* d'une roadmap trimestrielle sans donner une illusion de précision.\n- **Qui estime ?** Uniquement les **Developers** (ceux qui réalisent le travail) — jamais le PO ni un manager externe.",
+            "pitfalls": [
+              "Traduire les Story Points en table de conversion horaire (« 1 SP = 1 jour ») : on perd aussitôt l'estimation relative et la prise en compte de l'incertitude."
+            ],
+            "linked_chapters": [
+              "mod-pilotage-agile-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Vélocité, capacité ajustée et prévision en fourchette",
+            "level": "Pilotage — Prévisibilité",
+            "explanation": "La **{{terme:velocite-agile-prevision|vélocité}}** est la somme des Story Points des éléments **100 % Done** (conformes à la DoD) à la fin d'un Sprint. Elle sert à **deux choses uniquement** :\n1. **Aider au Sprint Planning :** éviter de s'engager sur 55 SP quand l'équipe en livre habituellement 32.\n2. **Projeter un atterrissage de release :** utiliser les 3 à 6 derniers Sprints représentatifs pour donner une **fourchette probabiliste** (`optimiste` = max, `moyenne`, `prudente` = min).\n\n**Ajustement selon les congés / jours fériés :** si la capacité en jours-homme baisse ponctuellement (ex. ponts de mai, formations), on ajuste le plafond indicatif : `Capacité_SP = Vélocité_moyenne × (Jours_dispo_Sprint / Jours_dispo_habituels)`.\n\n**Dette technique :** pour éviter l'effondrement progressif du rythme réel, la dette technique (code fragile, dépendances obsolètes, tests absents) doit être rendue *transparente* dans le Product Backlog et traitée continuellement (par exemple via une enveloppe indicative de 15 à 20 % par Sprint ou intégrée à la DoD).",
+            "pitfalls": [
+              "Céder à la **loi de Goodhart** en fixant un bonus sur la hausse de la vélocité : les équipes passeront simplement leurs Stories de 3 à 5 SP sans livrer une seule fonctionnalité supplémentaire."
+            ],
+            "linked_chapters": [
+              "mod-pilotage-agile-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Lire et interpréter un Burndown Chart et un Burnup Chart",
+            "level": "Visualisation — Diagnostic",
+            "explanation": "Deux graphiques complémentaires permettent d'inspecter la trajectoire (**{{terme:burndown-vs-burnup-chart|Burndown vs Burnup}}**) :\n- **Sprint Burndown Chart :** suivi quotidien à l'échelle d'un Sprint (axe Y = SP restants, axe X = jours du Sprint).\n- **Release Burnup Chart :** suivi multi-Sprints à l'échelle d'une version / trimestre (courbe 1 = SP *Done* cumulés ; courbe 2 = *Scope* total du backlog). Le croisement projeté des deux lignes donne la date d'atterrissage.",
+            "code_block": {
+              "language": "bash",
+              "caption": "Release Burnup Chart ASCII — Visualiser immédiatement le scope creep",
+              "code": "SP\n200 |                                          . . . . Scope (+40 SP en S4!)\n160 | - - - - - - - - - - - - - - - / . . . .          /\n120 |                                            *----/\n 80 |                               *----*\n 40 |                 *----*\n  0 +----*------------S1----S2----S3----S4----S5----S6----S7 (Sprints)\n         ^--- Done cumulé (*)"
+            },
+            "table": {
+              "title": "Motifs classiques d'un Sprint Burndown Chart et leur interprétation",
+              "headers": [
+                "Forme du Burndown",
+                "Diagnostic probable",
+                "Action corrective"
+              ],
+              "rows": [
+                [
+                  "Descente en escalier proche de la droite idéale",
+                  "Flux sain, Stories bien découpées",
+                  "Continuer"
+                ],
+                [
+                  "Plateau haut jusqu'à J8 puis chute brutale à J10 (« falaise »)",
+                  "Stories trop grosses ou validation/QA repoussée à la fin",
+                  "Découper plus finement, limiter le WIP"
+                ],
+                [
+                  "Courbe qui REMONTE en milieu de Sprint",
+                  "Ajout de périmètre imprévu ou redécouverte de charge",
+                  "Clarifier en Daily avec le PO et protéger le Sprint Goal"
+                ],
+                [
+                  "Termine à 0 SP dès J6 régulièrement",
+                  "Sous-engagement chronique",
+                  "Tirer un item supplémentaire du haut du backlog et réajuster"
+                ]
+              ]
+            },
+            "case_study": {
+              "title": "Application guidée — Répondre au COPIL sur une date de release",
+              "enonce": "Sophie Laurent (DAF) vous demande : « La V1 du portail B2B sera-t-elle prête dans 5 Sprints ? » Le backlog V1 compte **160 SP**. Les 4 derniers Sprints ont produit : S1 = 28, S2 = 34, S3 = 31, S4 = 35 SP (moyenne = 32 SP). Cependant, 20 SP de nouvelles demandes réglementaires pourraient s'ajouter en cours de route.\nConstruisez une réponse exécutive chiffrée en fourchette.",
+              "correction_detaillee": "- **À périmètre constant (160 SP) :** scénario optimiste `160 / 35 = 4,6` → **5 Sprints** ; moyen `160 / 32 =` **5 Sprints** ; prudent `160 / 28 = 5,7` → **6 Sprints**.\n- **Si les +20 SP s'ajoutent (180 SP) :** moyen `180 / 32 = 5,6` → **6 Sprints** ; prudent `180 / 28 = 6,4` → **7 Sprints**.\n- **Message COPIL :** « À périmètre constant (160 SP), l'atterrissage se situe entre **5 et 6 Sprints**. Si l'ajout des 20 SP réglementaires est confirmé, il faudra soit prévoir **6 à 7 Sprints**, soit retirer 20 SP de fonctionnalités secondaires pour tenir l'objectif de 5 Sprints. »"
+            },
+            "linked_chapters": [
+              "mod-pilotage-agile-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:Story Point}} est une estimation relative (propre à une équipe) combinant {{secret:complexité, effort et incertitude}}.",
+          "Le vote simultané au {{secret:Planning Poker}} (suite de Fibonacci) neutralise le {{secret:biais d'ancrage}} et provoque la discussion entre extrêmes.",
+          "La {{secret:vélocité}} additionne uniquement les SP {{secret:100 % Done}} et sert à prévoir en {{secret:fourchette}} (jamais à comparer deux équipes).",
+          "Le {{secret:Release Burnup Chart}} sépare la courbe *Done* de la courbe *Scope*, rendant le *scope creep* immédiatement visible.",
+          "Un Burndown « en falaise » (chute à J10) signale souvent des {{secret:Stories trop grosses}} ou un goulot en validation/QA."
+        ],
+        "rules_to_remember": [
+          "Loi de Goodhart : transformer la {{secret:vélocité}} en objectif managérial provoque une inflation artificielle des estimations.",
+          "Tout item estimé {{secret:≥ 13 SP}} en Planning Poker gagne généralement à être redécoupé avant d'entrer en Sprint."
+        ],
+        "method_steps": [
+          "1. Choisir une Story étalon (ex. 2 ou 3 SP) propre à l'équipe.",
+          "2. Estimer en Planning Poker (vote simultané + débat min/max).",
+          "3. Après 3–4 Sprints, projeter l'atterrissage en fourchette sur un Burnup Chart (en ajustant les congés)."
+        ],
+        "summary_table": {
+          "headers": [
+            "Outil",
+            "Échelle / Unité",
+            "Bon usage principal"
+          ],
+          "rows": [
+            [
+              "T-Shirt Sizing",
+              "{{secret:XS, S, M, L, XL}}",
+              "Macro-calibrage d'Epics / roadmap"
+            ],
+            [
+              "Planning Poker",
+              "{{secret:1, 2, 3, 5, 8, 13...}}",
+              "Estimation collective avant Sprint"
+            ],
+            [
+              "Sprint Burndown",
+              "{{secret:SP restants / jour}}",
+              "Inspection quotidienne dans le Sprint"
+            ],
+            [
+              "Release Burnup",
+              "{{secret:SP Done + Scope / Sprint}}",
+              "Atterrissage et visibilité scope creep en COPIL"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Story Point (taille relative propre à l'équipe) ≠ jour-homme universel.",
+          "Vélocité (outil empirique de prévision) ≠ KPI de productivité individuelle."
+        ],
+        "professional_expectations": "Communiquer des prévisions de release honnêtes en fourchette via Burnup Chart et protéger l'équipe des détournements de la vélocité."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Estimation relative, Vélocité & Courbes",
+        "usage_note": "Repères rapides pour le Backlog Refinement, le Sprint Planning et les COPIL.",
+        "formulas_or_rules": [
+          "Vélocité moyenne = Somme(SP 100 % Done des N derniers Sprints) / N",
+          "Capacité ajustée = Vélocité_moy × (j.h disponibles / j.h habituels)",
+          "Atterrissage (Sprints) = [Backlog / V_max ; Backlog / V_min]"
+        ],
+        "procedures_checklists": [
+          "Déroulé Planning Poker (2–3 min/Story) : [1] Le PO lit la Story et les critères d'acceptation → [2] Questions rapides → [3] Vote simultané des Developers → [4] Débat uniquement entre Min et Max → [5] Revote et enregistrement."
+        ],
+        "thresholds_deadlines": [
+          "Attendre 3 à 4 Sprints sur une équipe stable avant d'utiliser la vélocité pour une projection trimestrielle."
+        ],
+        "decision_table": {
+          "headers": [
+            "Question de la direction",
+            "Meilleur support de réponse"
+          ],
+          "rows": [
+            [
+              "« Va-t-on tenir le Sprint Goal vendredi ? »",
+              "Sprint Burndown Chart + état des tickets bloqués"
+            ],
+            [
+              "« Pourquoi la release recule-t-elle alors que l'équipe livre bien ? »",
+              "Release Burnup Chart (hausse de la ligne Scope)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m3-c04-guided",
+          "title": "Exercice guidé — Calculer une fourchette d'atterrissage réaliste",
+          "enonce": "Voici l'historique d'une équipe (Sprints de 2 semaines) : S1 = 18 SP, S2 = 24 SP, S3 = 20 SP, S4 = 26 SP, plus 10 SP en cours non terminés en S4. Il reste **110 SP** dans le backlog prioritaire (incluant ces 10 SP non terminés).\n1. Quelle est la vélocité moyenne sur S1–S4 ?\n2. Donnez la fourchette du nombre de Sprints nécessaires (basée sur V_max = 26 et V_min = 18, arrondie à l'entier supérieur).",
+          "hints": [
+            "Indice 1 : Ne jamais inclure les 10 SP non terminés dans la vélocité de S4.",
+            "Indice 2 : Arrondir au Sprint supérieur pour un engagement calendaire complet."
+          ],
+          "expected_method": "Moyenne Done uniquement → Division par V_max et V_min → Arrondi supérieur.",
+          "detailed_correction": "1. **Vélocité moyenne :** `(18 + 24 + 20 + 26) / 4 = 88 / 4` = **22,0 SP/Sprint** (les 10 SP non Done valent 0 en S4).\n2. **Fourchette :** Optimiste = `110 / 26 = 4,23` → **5 Sprints** ; Moyen = `110 / 22 =` **5 Sprints** ; Prudent = `110 / 18 = 6,11` → **7 Sprints**. Communiquer **5 à 7 Sprints** (10 à 14 semaines)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m3-c04-auto",
+          "title": "Exercice autonome — Diagnostiquer un Sprint Burndown",
+          "enonce": "Sur un Sprint de 10 jours engagé à 40 SP, voici les SP restants en fin de journée : J1=40, J2=40, J3=40, J4=40, J5=48, J6=48, J7=45, J8=40, J9=20, J10=12. Identifiez les **3 anomalies majeures** visibles sur cette série et proposez une question à poser en Rétrospective.",
+          "detailed_correction": "1. **Plateau J1–J4 (40 SP) :** aucune Story fermée pendant presque la moitié du Sprint (tickets probablement trop gros ou démarrés tous en parallèle).\n2. **Pic à J5 (+8 SP : 40 → 48) :** ajout de périmètre en milieu de Sprint sans retrait compensatoire.\n3. **Chute brutale J8–J10 (40 → 12, effet falaise) + 12 SP non livrés :** validation/QA concentrée sur les 48 dernières heures.\n4. **Question de Rétro :** « Comment découper nos Stories en items de 2–3 SP maximum et déclencher la revue/QA dès J2 ? »"
+        },
+        "off_app_tp": {
+          "slug": "tp-m3-c04-burnup-excel",
+          "title": "TP Hors-Appli — Construire un Release Burnup Chart prédictif sous Excel",
+          "tools_required": [
+            "Excel ou LibreOffice Calc (graphique en courbes)"
+          ],
+          "dataset_filename": "historique_release_v1_novashop.csv",
+          "business_brief": "Claire Moreau vous demande un graphique trimestriel clair pour le prochain COPIL montrant le cumul des SP livrés sur S1–S6, l'évolution du Scope (passé de 180 à 215 SP) et deux droites de projection (vélocité moyenne et vélocité prudente).",
+          "deliverables": [
+            "1. Un tableau de calcul de la vélocité moyenne et prudente (min des 3 derniers Sprints) + cumul projeté jusqu'à S10.",
+            "2. Un graphique Burnup combinant 4 courbes : *Scope*, *Done cumulé*, *Projection moyenne*, *Projection prudente*.",
+            "3. Un encadré de synthèse (3 lignes) précisant la date d'atterrissage avec et sans les +35 SP ajoutés."
+          ],
+          "audit_checklist": [
+            "La courbe *Done cumulé* s'arrête au Sprint actuel (S6) et les projections démarrent exactement du point S6.",
+            "Les +35 SP d'ajout de périmètre sont annotés directement sur la courbe *Scope*."
+          ],
+          "solution_code": "Done cumulé S_n       : =B2 + C3\nVélocité moyenne (4S) : =MOYENNE(C4:C7)\nProjection moy. S_n+1 : =D7 + $G$2\nProjection prud. S_n+1: =D7 + MIN(C4:C7)",
+          "storytelling_restitution": "Le Burnup transforme une discussion tendue (« Pourquoi êtes-vous en retard ? ») en arbitrage factuel (« Voici l'impact exact des +35 SP ajoutés : 1,5 Sprint supplémentaire »)."
+        }
+      }
+    },
+    {
+      "slug": "mod-pilotage-agile-c05",
+      "code": "Chapitre 3.5",
+      "title": "Agilité à l'échelle (SAFe, LeSS, Scrum of Scrums), modèles hybrides et TP synthèse Jira",
+      "order": 5,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-11",
+      "source_reference": "Scaled Agile Framework (SAFe 6.0 — ART, Planning Interval), Large-Scale Scrum (LeSS — Craig Larman & Bas Vodde), Scrum@Scale / Scrum of Scrums, PMBOK Guide (modèles hybrides).",
+      "introduction": {
+        "position_dans_module": "Module 3 / Chapitre 3.5 — Que faire quand un produit mobilise 4, 8 ou 15 équipes qui dépendent les unes des autres ? Découvrir les grands cadres de passage à l'échelle, gérer pragmatiquement l'hybride Water-Scrum-Fall, puis réaliser le TP synthèse complet sur export Jira.",
+        "objectives": [
+          "Identifier quand passer à l'échelle (et quand il vaut mieux d'abord simplifier les dépendances).",
+          "Synchroniser plusieurs squads via le Scrum of Scrums et connaître les bases de LeSS.",
+          "Expliquer l'architecture essentielle de SAFe (ART, Planning Interval / PI Planning, itération IP, tableaux de dépendances).",
+          "Piloter un modèle hybride réaliste en entreprise sans cumuler les pires défauts du Water-Scrum-Fall."
+        ],
+        "prerequisites": [
+          "Chapitres 3.2, 3.3 et 3.4 : Scrum, Kanban, vélocité et Burndown."
+        ],
+        "utilite_pratique_et_metier": "Dans les ETI et grands groupes (banque, assurance, retail, industrie), un chef de projet ou Product Owner travaille rarement avec une seule équipe isolée : comprendre le vocabulaire SAFe (PI Planning, ART, ROAM) et les réalités hybrides est indispensable en poste et en entretien.",
+        "plan": [
+          "1. Passer à l'échelle : Scrum of Scrums et Large-Scale Scrum (LeSS)",
+          "2. Panorama de SAFe (ART, PI Planning, itération IP et gestion des risques ROAM)",
+          "3. Modèles hybrides et piège du Water-Scrum-Fall (+ TP synthèse 4 Sprints)"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "scrum-of-scrums",
+          "term": "Scrum of Scrums (SoS)",
+          "en": "Scrum of Scrums",
+          "simple_definition": "Réunion courte de synchronisation réunissant un représentant de chaque équipe agile pour lever les blocages et dépendances inter-équipes.",
+          "technical_definition": "Mécanisme léger de coordination multi-équipes (généralement 2 à 3 fois par semaine, 15 à 30 min) où des ambassadeurs techniques/Scrum de chaque squad partagent ce qui a été livré d'impactant, ce qui arrive, les dépendances critiques et les obstacles communs à escalader.",
+          "example": "Les 4 squads de NovaShop (Catalogue, Checkout, Portail B2B, Data) se retrouvent mardi et jeudi pendant 20 min pour synchroniser une évolution commune du schéma de la table `commandes`.",
+          "confusion_a_eviter": "Le Scrum of Scrums n'est pas un comité de reporting managérial : ce sont des membres opérationnels qui coordonnent activement leurs interfaces."
+        },
+        {
+          "slug": "safe-art-pi-planning",
+          "term": "SAFe, ART et PI Planning",
+          "en": "Scaled Agile Framework, Agile Release Train & PI Planning",
+          "simple_definition": "Grand cadre d'agilité d'entreprise qui synchronise 5 à 12 équipes (un « train » / ART) sur une même cadence trimestrielle lors d'un atelier collectif de 2 jours (le PI Planning).",
+          "technical_definition": "**SAFe** (*Scaled Agile Framework*, v6.0) structure l'agilité à grande échelle autour de l'**ART** (*Agile Release Train*, généralement 50 à 125 personnes organisées autour d'un flux de valeur, facilité par un *Release Train Engineer* — RTE). L'ART opère par **PI** (*Planning Interval*, anciennement *Program Increment*), typiquement de **8 à 12 semaines** (souvent 4 itérations de delivery + 1 itération **IP** d'innovation et planification), lancé par un **PI Planning** collectif de 2 jours produisant des *PI Objectives* et un *ART Planning Board* des dépendances.",
+          "example": "Durant le PI Planning Q1, les squads Checkout et Portail B2B matérialisent par un fil rouge la dépendance entre la livraison de l'API paiement (Itération 2) et son intégration écran (Itération 3).",
+          "confusion_a_eviter": "Déployer SAFe pour 2 ou 3 petites équipes crée une lourdeur administrative inutile : règle d'or du *« Don't scale before you descale »* (réduire d'abord les dépendances)."
+        },
+        {
+          "slug": "less-large-scale-scrum",
+          "term": "LeSS (Large-Scale Scrum)",
+          "en": "Large-Scale Scrum",
+          "simple_definition": "Approche minimaliste du passage à l'échelle qui garde **un seul Product Owner** et **un seul Product Backlog** partagés par plusieurs équipes (jusqu'à ~8 équipes).",
+          "technical_definition": "Cadre conçu par Craig Larman et Bas Vodde appliquant le principe « *More with LeSS* » : ajouter le minimum de rôles et d'artefacts supplémentaires par rapport à Scrum. LeSS classique couvre 2 à 8 équipes travaillant sur un même produit, un seul *Product Backlog*, des Sprints synchronisés et un seul *Increment* intégré à la fin de chaque Sprint.",
+          "example": "Pour refondre le cœur e-commerce NovaShop avec 4 squads pluridisciplinaires autonomes, LeSS évite de multiplier les couches hiérarchiques en conservant un unique Product Backlog priorisé globalement.",
+          "confusion_a_eviter": "Confondre LeSS (très léger, peu de rôles ajoutés) et SAFe (très complet et prescriptif, intégrant gouvernance portefeuille, architecture et finance)."
+        },
+        {
+          "slug": "water-scrum-fall-hybride",
+          "term": "Water-Scrum-Fall (anti-pattern hybride)",
+          "en": "Water-Scrum-Fall",
+          "simple_definition": "Dérive fréquente où seule l'équipe de développement travaille en Sprints Scrum, coincée entre des mois de spécifications rigides en amont (« Water ») et des mois de recette/déploiement bloqués en aval (« Fall »).",
+          "technical_definition": "Configuration organisationnelle où l'agilité reste confinée à la phase de codage, tandis que le financement/cadrage amont et la validation/mise en production aval demeurent strictement séquentiels. Cela annule une grande partie des bénéfices du feedback rapide. À distinguer d'un **hybride maîtrisé** où les jalons macro n'empêchent pas des revues métier et déploiements réguliers.",
+          "example": "Chez un client traditionnel : 4 mois d'étude préalable → 4 Sprints de code → 3 mois d'attente avant le comité de mise en production semestriel.",
+          "confusion_a_eviter": "L'hybride n'est pas mauvais en soi (chapitre 2.1), mais il devient contre-productif s'il bloque les déploiements et prive l'équipe de retours utilisateurs pendant des mois."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-pilotage-agile-c05",
+        "title": "Quiz de validation — Agilité à l'échelle & Hybride",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-m3-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Taille typique d'un ART en SAFe",
+            "prompt": "Dans SAFe, que désigne un **ART (Agile Release Train)** et quelle est sa taille typique ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une équipe d'équipes agiles (généralement 5 à 12 équipes, soit 50 à 125 personnes) synchronisées autour d'un même flux de valeur"
+              },
+              {
+                "key": "B",
+                "label": "Un serveur automatisé de déploiement CI/CD"
+              },
+              {
+                "key": "C",
+                "label": "Une petite squad isolée de 3 développeurs"
+              },
+              {
+                "key": "D",
+                "label": "Un contrat forfaitaire annuel"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'ART (calibré autour du nombre de Dunbar, ~50 à 125 personnes) aligne durablement plusieurs équipes sur une même cadence (Planning Interval).",
+            "distractor_explanations": {
+              "B": "C'est le pipeline CI/CD (Continuous Delivery Pipeline dans SAFe).",
+              "C": "Trop petit : SAFe ne se justifie pas pour une seule squad.",
+              "D": "C'est un véhicule juridique, pas un ART."
+            }
+          },
+          {
+            "slug": "q-m3-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle du PI Planning en SAFe",
+            "prompt": "Quel est l'objectif principal du **PI Planning** (événement collectif généralement organisé sur 2 jours en SAFe) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Aligner toutes les équipes de l'ART sur la vision, planifier les objectifs du prochain Planning Interval (8–12 sem.), visualiser les dépendances et traiter les risques"
+              },
+              {
+                "key": "B",
+                "label": "Remplacer définitivement tous les Daily Scrums du trimestre"
+              },
+              {
+                "key": "C",
+                "label": "Rédiger le code complet du trimestre en 48 heures (hackathon)"
+              },
+              {
+                "key": "D",
+                "label": "Évaluer individuellement les salaires des développeurs"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le PI Planning est le pouls de l'ART : il produit des *PI Objectives* votés (vote de confiance) et un *ART Planning Board* exposant les dépendances inter-équipes.",
+            "distractor_explanations": {
+              "B": "Chaque équipe continue ses propres rituels pendant les itérations.",
+              "C": "L'innovation/hackathon a plutôt lieu durant l'itération IP.",
+              "D": "Aucun rapport avec les entretiens salariaux."
+            }
+          },
+          {
+            "slug": "q-m3-c05-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Gestion des risques ROAM en SAFe",
+            "prompt": "Lors d'un PI Planning SAFe, les risques identifiés sont classés selon l'acronyme **ROAM**. Que signifient ces 4 lettres ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Resolved (Résolu), Owned (Pris en charge), Accepted (Accepté), Mitigated (Atténué)"
+              },
+              {
+                "key": "B",
+                "label": "Responsible, Organized, Accountable, Managed"
+              },
+              {
+                "key": "C",
+                "label": "Risk, Output, Action, Metric"
+              },
+              {
+                "key": "D",
+                "label": "Ready, Open, Active, Merged"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "ROAM assure qu'aucun risque majeur ne quitte le PI Planning sans décision claire (résolu sur place, assigné à un propriétaire, accepté tel quel ou atténué par un plan).",
+            "distractor_explanations": {
+              "B": "Confusion avec la matrice RACI.",
+              "C": "Acronyme inventé.",
+              "D": "Statuts proches d'un outil de tickets/Git."
+            }
+          },
+          {
+            "slug": "q-m3-c05-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Différence clé LeSS vs SAFe",
+            "prompt": "Quelle caractéristique distingue fortement **LeSS (Large-Scale Scrum, 2 à 8 équipes)** de **SAFe** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "LeSS reste minimaliste en conservant un seul Product Owner et un seul Product Backlog pour toutes les équipes du produit"
+              },
+              {
+                "key": "B",
+                "label": "LeSS ajoute trois couches hiérarchiques supplémentaires au-dessus du Scrum Master"
+              },
+              {
+                "key": "C",
+                "label": "LeSS interdit aux équipes d'intégrer leur code à chaque Sprint"
+              },
+              {
+                "key": "D",
+                "label": "SAFe ne convient qu'à 2 équipes maximum"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "LeSS (« More with LeSS ») minimise la structure ajoutée autour d'un unique produit, tandis que SAFe propose un référentiel complet incluant rôles et niveaux d'entreprise.",
+            "distractor_explanations": {
+              "B": "C'est précisément ce que LeSS cherche à éviter.",
+              "C": "LeSS exige au contraire un seul Increment intégré commun à chaque fin de Sprint.",
+              "D": "SAFe vise typiquement des trains de 5 à 12 équipes (voire plusieurs trains)."
+            }
+          },
+          {
+            "slug": "q-m3-c05-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Anti-pattern Water-Scrum-Fall",
+            "prompt": "Que critique l'expression **Water-Scrum-Fall** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le fait de confiner Scrum à la seule phase de développement, coincée entre un cadrage séquentiel long en amont et des mises en production très espacées en aval"
+              },
+              {
+                "key": "B",
+                "label": "L'utilisation conjointe d'un tableau Kanban et de tests automatisés"
+              },
+              {
+                "key": "C",
+                "label": "Le découpage d'un produit en tranches verticales"
+              },
+              {
+                "key": "D",
+                "label": "La tenue d'un Scrum of Scrums deux fois par semaine"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si l'amont met 5 mois à valider et l'aval 4 mois à déployer, accélérer la boucle de codage en Sprints de 2 semaines n'apporte pas de véritable agilité métier.",
+            "distractor_explanations": {
+              "B": "Ce sont au contraire des pratiques vertueuses.",
+              "C": "C'est un pilier de l'agilité.",
+              "D": "C'est une pratique légère de synchronisation."
+            }
+          },
+          {
+            "slug": "q-m3-c05-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Principe avant de passer à l'échelle",
+            "prompt": "Vrai ou Faux : Avant d'adopter un framework lourd d'agilité à l'échelle comme SAFe pour 2 ou 3 équipes, il est préférable de réduire les dépendances techniques/organisationnelles et d'utiliser une coordination légère (type Scrum of Scrums).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Ajouter un cadre complexe sur une petite organisation crée de la bureaucratie sans bénéfice. On simplifie (« descale ») avant de passer à l'échelle.",
+            "distractor_explanations": {
+              "faux": "Le sur-outillage méthodologique alourdit les délais de décision."
+            }
+          },
+          {
+            "slug": "q-m3-c05-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Capacité de delivery d'un Planning Interval (SAFe)",
+            "prompt": "Un Planning Interval (PI) de 10 semaines comprend **4 itérations de développement** de 2 semaines + 1 itération IP (Innovation & Planning, non chargée en features). Si 4 équipes participent avec une vélocité moyenne de 30 SP chacune par itération, quelle est la capacité indicative totale du PI en Story Points *(à titre de somme budgétaire interne, en supposant ici un étalon SP harmonisé pour le PI)* ?",
+            "formula_config": {
+              "formula": "nb_iters_dev * nb_equipes * vel",
+              "variables": {
+                "nb_iters_dev": 4,
+                "nb_equipes": 4,
+                "vel": 30
+              },
+              "unit": "SP",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 480,
+            "explanation_correct": "4 itérations de dev × 4 équipes × 30 SP = 480 SP. L'itération IP sert de tampon de capacité, de temps d'innovation/hackathon et de préparation du prochain PI Planning."
+          },
+          {
+            "slug": "q-m3-c05-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Gain de vélocité suite à une action Kanban (TP Jira)",
+            "prompt": "Dans le TP synthèse Jira NovaShop, la vélocité passe de 16 SP au Sprint 3 (goulot en Code Review sans limite WIP) à 26 SP au Sprint 4 (après mise en place d'une limite WIP = 2). Quel est le taux de progression relatif (en %, arrondi à 0,1 % près) entre S3 et S4 ?",
+            "formula_config": {
+              "formula": "(s4 - s3) / s3 * 100",
+              "variables": {
+                "s3": 16,
+                "s4": 26
+              },
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 62.5,
+            "explanation_correct": "(26 − 16) / 16 × 100 = 10 / 16 × 100 = +62,5 % *(à confirmer sur les Sprints suivants pour vérifier la stabilité du gain)*."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Synchroniser plusieurs équipes : Scrum of Scrums et LeSS",
+            "level": "Passage à l'échelle — Approches légères",
+            "explanation": "Scrum est conçu pour une équipe de ≤ 10 personnes. Quand un produit grandit (20, 50 ou 150 personnes), le principal problème n'est pas de coder plus vite, mais de **gérer les dépendances** entre équipes. Première règle : **réduire les dépendances avant de passer à l'échelle** (équipes pluridisciplinaires orientées produit/*feature teams* plutôt qu'équipes en silos par technologie).\n\n- **{{terme:scrum-of-scrums|Scrum of Scrums (SoS)}} (2 à 5 équipes) :** synchronisation opérationnelle légère (2–3×/semaine, 15–30 min) réunissant un représentant par équipe autour des interfaces, blocages communs et jalons d'intégration.\n- **{{terme:less-large-scale-scrum|LeSS (*Large-Scale Scrum*)}} (2 à 8 équipes) :** *« More with LeSS »*. On conserve un **seul Product Owner**, un **seul Product Backlog**, des Sprints synchronisés, un Sprint Planning en deux temps (partie 1 commune pour répartir, partie 2 par équipe) et un **seul Increment intégré** à la fin de chaque Sprint.",
+            "linked_chapters": [
+              "mod-pilotage-agile-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Panorama de SAFe : ART, PI Planning, itération IP et ROAM",
+            "level": "Passage à l'échelle — Entreprise",
+            "explanation": "Très présent dans les grands comptes français, **{{terme:safe-art-pi-planning|SAFe (*Scaled Agile Framework*, v6.0)}}** propose une architecture structurée pour aligner de nombreuses équipes avec la stratégie financière de l'entreprise.\n\n**Les 5 concepts SAFe à connaître impérativement :**\n1. **ART (*Agile Release Train*) :** organisation stable de **5 à 12 équipes (~50 à 125 personnes)** partageant une même mission et une même cadence.\n2. **Rôles clés au niveau ART :** *Product Management* (vision & priorisation des *Features*, souvent via WSJF), *Release Train Engineer* (**RTE**, « chef de train » / Scrum Master de l'ART), *System Architect* (cohérence technique).\n3. **PI (*Planning Interval*, anciennement *Program Increment*) :** horizon fixe typiquement de **8 à 12 semaines**, très souvent composé de **4 itérations de développement** de 2 semaines + **1 itération IP** (*Innovation and Planning* : hackathons, formation, buffer d'aléas, démo système et préparation du PI suivant).\n4. **PI Planning (2 jours collectifs) :** toutes les équipes planifient ensemble, matérialisent leurs dépendances sur l'*ART Planning Board* (les célèbres « fils rouges »), formulent leurs *PI Objectives* et expriment un **vote de confiance** (de 1 à 5 doigts).\n5. **Traitement des risques ROAM :** **R**esolved (résolu), **O**wned (assigné à un responsable), **A**ccepted (accepté) ou **M**itigated (atténué par un plan d'action).",
+            "table": {
+              "title": "Comparer les 3 niveaux de passage à l'échelle",
+              "headers": [
+                "Approche",
+                "Taille typique",
+                "Degré de prescription",
+                "Point de vigilance"
+              ],
+              "rows": [
+                [
+                  "Scrum of Scrums",
+                  "2 à 5 équipes",
+                  "Très léger",
+                  "Insuffisant seul si la gouvernance/finance reste en silos"
+                ],
+                [
+                  "LeSS",
+                  "2 à 8 équipes (1 produit)",
+                  "Léger à modéré",
+                  "Exige des feature teams très matures et autonomes"
+                ],
+                [
+                  "SAFe",
+                  "5 à 12+ équipes (50–125+ pers.)",
+                  "Élevé (complet)",
+                  "Risque de rigidité si appliqué de façon purement mécanique"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Remplir l'itération IP de SAFe avec des fonctionnalités commerciales dès le début du PI : elle perd aussitôt son rôle vital de tampon, d'innovation et de préparation."
+            ],
+            "linked_chapters": [
+              "mod-pilotage-agile-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Piloter un modèle hybride sain (éviter le Water-Scrum-Fall)",
+            "level": "Réalité entreprise — Gouvernance",
+            "explanation": "En pratique, un chef de projet évolue rarement dans un Scrum de manuel pur : la direction attend un budget annuel, des dates de lancement marketing ou des jalons légaux. Le danger est de glisser dans le **{{terme:water-scrum-fall-hybride|Water-Scrum-Fall}}** (agilité piégée uniquement dans la phase de code).\n\n**Comment réussir un hybride sain ?**\n- **En amont :** remplacer le cahier des charges de 150 pages par un cadrage léger (objectif, budget plafonné, grandes *Epics* priorisées, jalons macro) et affiner juste-à-temps.\n- **Pendant la réalisation :** Sprints de 2 semaines (ou flux Kanban avec limites WIP) produisant des tranches verticales démontrées aux vrais métiers.\n- **En aval :** investir dans l'automatisation des tests et du déploiement (CI/CD) pour livrer fréquemment plutôt que de stocker 6 mois de code avant une bascule risquée.\n- **Côté gouvernance COPIL :** traduire les métriques d'équipe en langage de direction grâce au **Release Burnup Chart** (fourchette d'atterrissage), à la **roadmap par jalons** et au **registre de risques ROAM**.",
+            "case_study": {
+              "title": "Application guidée — Débloquer un déploiement Water-Scrum-Fall",
+              "enonce": "Chez un assureur, une équipe livre un incrément prêt en recette tous les 15 jours, mais la mise en production n'est autorisée qu'une fois par trimestre après 3 semaines de recette manuelle gelée. Quels sont les 2 impacts négatifs majeurs et quelle amélioration progressive proposer ?",
+              "correction_detaillee": "1. **Impacts négatifs :** (a) le **Lead Time** client atteint au minimum 3 mois malgré des Sprints de 2 semaines (retour sur investissement retardé) ; (b) empiler 6 Sprints dans une seule bascule augmente fortement le **risque d'incident** en production et la complexité du diagnostic.\n2. **Amélioration progressive :** automatiser en priorité les tests de non-régression critiques (smoke tests), passer d'abord d'une mise en production trimestrielle à **mensuelle** (réduction de la taille des lots), puis impliquer la QA et les opérations dès le Sprint."
+            },
+            "linked_chapters": [
+              "mod-pilotage-agile-c03",
+              "mod-pilotage-agile-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Avant de passer à l'échelle, toujours chercher à {{secret:réduire les dépendances}} inter-équipes (*feature teams*).",
+          "Le {{secret:Scrum of Scrums}} (2–5 équipes) synchronise les dépendances et blocages via une réunion courte de représentants.",
+          "{{secret:LeSS}} reste minimaliste (1 seul {{secret:Product Owner}} et 1 seul {{secret:Product Backlog}} pour 2 à 8 équipes).",
+          "{{secret:SAFe}} organise 5 à 12 équipes en {{secret:ART}} cadencés par des {{secret:Planning Intervals (PI, 8–12 sem.)}} lancés par un {{secret:PI Planning}} de 2 jours (risques classés en {{secret:ROAM}}).",
+          "Le {{secret:Water-Scrum-Fall}} confine Scrum au seul codage entre un amont et un aval rigides ; un hybride sain maintient des livraisons et feedbacks réguliers."
+        ],
+        "rules_to_remember": [
+          "Ne jamais charger l'{{secret:itération IP}} de SAFe en nouvelles features lors du PI Planning.",
+          "En COPIL hybride, traduire l'avancement agile par un {{secret:Burnup Chart}}, une fourchette de jalons et les risques {{secret:ROAM}}."
+        ],
+        "method_steps": [
+          "1. Évaluer le nombre d'équipes et cartographier les dépendances réelles.",
+          "2. Choisir le niveau de coordination le plus léger suffisant (SoS → LeSS → SAFe).",
+          "3. Supprimer les goulots amont (spécifications géantes) et aval (recette/MEP rares) pour éviter le Water-Scrum-Fall."
+        ],
+        "summary_table": {
+          "headers": [
+            "Terme SAFe",
+            "Rôle / Définition",
+            "Équivalent ou repère"
+          ],
+          "rows": [
+            [
+              "ART",
+              "{{secret:Train de 5 à 12 équipes (50–125 pers.)}}",
+              "Équipe d'équipes sur 1 flux de valeur"
+            ],
+            [
+              "RTE",
+              "{{secret:Release Train Engineer}}",
+              "Scrum Master / facilitateur de l'ART"
+            ],
+            [
+              "PI",
+              "{{secret:Planning Interval (8–12 semaines)}}",
+              "Souvent 4 itérations dev + 1 itération IP"
+            ],
+            [
+              "ROAM",
+              "{{secret:Resolved, Owned, Accepted, Mitigated}}",
+              "Qualification des risques au PI Planning"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Hybride maîtrisé (gouvernance macro + incréments fréquents) ≠ Water-Scrum-Fall (codage en Sprints bloqué par un amont/aval lents).",
+          "SAFe (cadre complet de portefeuille/train) ≠ LeSS (extension minimaliste de Scrum sur 1 produit)."
+        ],
+        "professional_expectations": "Maîtriser le vocabulaire d'agilité à l'échelle en contexte entreprise et savoir arbitrer la coordination sans sur-bureaucratiser."
+      },
+      "memo": {
+        "title": "Mémento opérationnel — Agilité à l'échelle (SAFe, LeSS, SoS)",
+        "usage_note": "Synthèse rapide des termes et repères de coordination multi-équipes.",
+        "formulas_or_rules": [
+          "ART SAFe : ~5 à 12 équipes (~50 à 125 personnes)",
+          "PI SAFe : ~8 à 12 semaines (souvent 4 Sprints dev + 1 itération IP)",
+          "ROAM : Resolved | Owned | Accepted | Mitigated",
+          "LeSS : 1 PO + 1 Product Backlog + 1 Increment intégré (2–8 équipes)"
+        ],
+        "procedures_checklists": [
+          "Check PI Planning réussi : [1] Vision business partagée → [2] PI Objectives rédigés et votés (confiance ≥ 3/5) → [3] Dépendances visibles sur le board → [4] Tous les risques traités en ROAM → [5] Itération IP préservée."
+        ],
+        "thresholds_deadlines": [
+          "Durée standard d'un PI Planning : 2 jours ; Scrum of Scrums : 15 à 30 min, 2 à 3 fois par semaine."
+        ],
+        "decision_table": {
+          "headers": [
+            "Contexte multi-équipes",
+            "Option recommandée"
+          ],
+          "rows": [
+            [
+              "2 à 4 équipes partageant quelques APIs",
+              "Scrum of Scrums léger"
+            ],
+            [
+              "4 à 8 équipes sur un produit unique très intégré",
+              "LeSS (ou SoS renforcé)"
+            ],
+            [
+              "8+ équipes dans un grand groupe multi-flux",
+              "SAFe adapté pragmatiquement"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-m3-c05-guided",
+          "title": "Exercice guidé — Classer 4 risques de PI Planning en ROAM",
+          "enonce": "Au jour 2 du PI Planning NovaShop, 4 risques remontent : classez chacun en **Resolved, Owned, Accepted** ou **Mitigated** :\n1. Un serveur de recette manquait, Thomas Girard vient de le provisionner pendant la pause.\n2. Une nouvelle taxe régionale pourrait être votée dans 3 mois ; probabilité très faible et aucun levier d'action interne.\n3. Le prestataire paiement n'a pas encore confirmé la date de livraison de sa sandbox ; Karim Benali prend l'action d'obtenir une réponse formelle d'ici vendredi.\n4. La montée en charge du portail B2B pourrait ralentir l'API ; l'équipe ajoute un test de charge dès l'Itération 2 et prévoit un cache Redis de secours.",
+          "hints": [
+            "Indice 1 : Un risque déjà éliminé sur place est *Resolved* ; un risque muni d'un plan préventif est *Mitigated*."
+          ],
+          "expected_method": "État du risque → Catégorie ROAM justifiée.",
+          "detailed_correction": "1. **Resolved (R)** : le problème est déjà réglé, plus de risque.\n2. **Accepted (A)** : hors de contrôle interne et impact/probabilité jugés tolérables.\n3. **Owned (O)** : non encore résolu ni atténué, mais assigné à un propriétaire précis (Karim) pour suivi.\n4. **Mitigated (M)** : des actions concrètes réduisent la probabilité/l'impact (test de charge tôt + cache Redis)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-m3-c05-auto",
+          "title": "Exercice autonome — Choisir un cadre pour NovaShop",
+          "enonce": "NovaShop compte désormais **4 squads** (~28 personnes au total) : Catalogue, Checkout, Portail B2B et Data. Un consultant externe propose de déployer l'intégralité de SAFe (avec 3 nouveaux postes managériaux et des ateliers de 2 jours tous les trimestres). Rédigez un avis argumenté de 6 lignes pour Claire Moreau.",
+          "detailed_correction": "Avec seulement 4 squads (~28 personnes, en dessous de la taille typique d'un ART de 50–125 personnes), déployer SAFe complet créerait une **surcharge organisationnelle disproportionnée**. Il est préférable de : (1) synchroniser les 4 squads sur la même cadence de Sprints de 2 semaines ; (2) mettre en place un **Scrum of Scrums** bi-hebdomadaire de 20 min pour gérer les dépendances (ex. schémas de données) ; (3) organiser une **session trimestrielle légère de demi-journée** (inspirée du PI Planning et du ROAM) pour aligner la roadmap et la vision. On réévaluera SAFe ou LeSS uniquement si l'organisation dépasse 6 à 8 équipes."
+        },
+        "off_app_tp": {
+          "slug": "tp-m3-c05-tp-jira-4-sprints",
+          "title": "TP Hors-Appli (Synthèse Module 3) — Diagnostic complet d'un export Jira sur 4 Sprints",
+          "tools_required": [
+            "Excel (TCD / formules) ou Python (Pandas)"
+          ],
+          "dataset_filename": "tp_jira_4_sprints_novashop.csv",
+          "business_brief": "Vous auditez la squad Portail B2B NovaShop sur **4 Sprints de 10 jours ouvrés** (S1: j1–10, S2: j11–20, S3: j21–30, S4: j31–40). En début de S4, une **limite WIP = 2** a été ajoutée sur `Code Review`. Voici les 16 tickets (`id;sprint;sp;created;started;dev;review;qa;done;status`) :\n- `S1` : NS-101 (5;j1;j2;2;1;1;j6;Done) | NS-102 (8;j1;j2;3;2;2;j9;Done) | NS-103 (3;j2;j5;1;1;1;j8;Done) | NS-104 (8;j2;j4;4;2;1;j11;Carry-over)\n- `S2` : NS-105 (8;j10;j11;2;2;1;j16;Done) | NS-106 (5;j10;j11;2;3;1;j17;Done) | NS-107 (5;j11;j13;1;3;1;j18;Done) | NS-108 (3;j12;j15;1;2;1;j19;Done)\n- `S3` : NS-109 (8;j19;j21;3;4;1;j29;Done) | NS-110 (5;j20;j21;2;4;1;j28;Done) | NS-111 (3;j20;j23;1;3;1;j28;Done) | NS-112 (8;j22;j24;3;4;1;j32;Carry-over, ajouté en cours de Sprint)\n- `S4` : NS-113 (8;j28;j31;2;1;1;j35;Done) | NS-114 (5;j29;j31;2;1;1;j35;Done) | NS-115 (8;j30;j33;3;1;2;j39;Done) | NS-116 (5;j31;j35;1;1;1;j38;Done).\nCalculez les métriques Scrum & Kanban, repérez le goulot d'étranglement et préparez l'ordre du jour d'une Rétrospective de 60 min.",
+          "deliverables": [
+            "1. La vélocité par Sprint (tickets `Done` uniquement) et la vélocité moyenne sur S1–S4.",
+            "2. Le Cycle Time (`done − started`) et le Lead Time (`done − created`) médians et moyens sur les 14 tickets `Done`.",
+            "3. Le temps moyen passé par étape (`dev`, `review`, `qa`) sur les 16 tickets, et la comparaison `review` en S3 vs S4.",
+            "4. Un diagnostic court de l'anomalie S3 (ajout `NS-112` + carry-over) et l'ordre du jour structuré d'une Rétrospective ciblée (5 temps)."
+          ],
+          "audit_checklist": [
+            "Les tickets `Carry-over` (NS-104 et NS-112) sont exclus de la vélocité de leur Sprint d'origine.",
+            "La vélocité moyenne obtenue vaut exactement 19,75 SP (S1=16, S2=21, S3=16, S4=26).",
+            "Les médianes sur les 14 tickets Done valent exactement : Cycle Time = 5,0 j et Lead Time = 7,0 j."
+          ],
+          "solution_code": "=== RÉSULTATS ATTENDUS (TP JIRA 4 SPRINTS) ===\n1. Vélocité (Done uniquement) :\n   - S1 = 16 SP (NS-104 Carry-over exclu)\n   - S2 = 21 SP\n   - S3 = 16 SP (NS-112 Carry-over exclu — ajouté à j22 en plein Sprint!)\n   - S4 = 26 SP (+62,5 % vs S3 après limite WIP = 2 sur Code Review)\n   - Moyenne S1-S4 = 79 / 4 = 19,75 SP/Sprint\n\n2. Délais (14 tickets Done) :\n   - Cycle Times triés : [3, 3, 4, 4, 4, 4, 5, 5, 5, 6, 6, 7, 7, 8]\n     -> Médiane = 5,0 j | Moyenne = 5,07 j\n   - Lead Times triés  : [5, 6, 6, 6, 7, 7, 7, 7, 7, 8, 8, 8, 9, 10]\n     -> Médiane = 7,0 j | Moyenne = 7,21 j\n\n3. Goulot d'étranglement (temps moyen par étape, 16 tickets) :\n   - Dev = 2,06 j | Code Review = 2,19 j (GOULOT) | QA = 1,12 j\n   - Focus Code Review : 3,75 j en moyenne en S3 -> 1,00 j en S4 (-73 %) !\n\n4. Trame Rétrospective (60 min — modèle Derby & Larsen) :\n   - [5 min]  Ouverture (météo rapide en 1 mot)\n   - [15 min] Collecte des faits (partage des courbes S1-S4, S3 vs S4)\n   - [20 min] Génération d'idées (pourquoi NS-112 a été ajouté en S3 ? pourquoi les 8 SP glissent-ils ?)\n   - [15 min] Décisions (2 actions max : pérenniser WIP=2 en Review + règle d'échange équivalent si ajout PO)\n   - [5 min]  Clôture (ROTI — Return On Time Invested /5)",
+          "storytelling_restitution": "Constat : en S3, le cumul d'un goulot en Code Review (3,75 j/ticket) et d'un ajout de 8 SP en plein Sprint a plafonné la vélocité à 16 SP. En S4, la simple mise en place d'une limite WIP = 2 sur la Review a ramené l'attente à 1,0 jour et porté la vélocité à 26 SP (+62,5 %, à confirmer sur S5–S6). Recommandation : pérenniser la limite WIP, découper les Stories de 8 SP dès que possible et protéger le Sprint Goal contre les ajouts non compensés."
+        }
+      }
+    }
+  ]
+}

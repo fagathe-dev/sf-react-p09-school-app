@@ -1,0 +1,1101 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P7 (Fiabilisation de l'information et SIC, actualisé 2026)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 7 — Fiabilisation de l'information et SIC), LPF art. L. 47 A-I (FEC), Normes BPMN / SQL / Factur-X",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p07-fiabilisation-sic",
+  "ue_code": "P7",
+  "ue_title": "Fiabilisation de l'information et système d'information comptable",
+  "statut": "obligatoire",
+  "pole": "SIC",
+  "file_name": "btscg-p07-partie1-sic-processus.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, 35 salariés, PGI intégré modules Gestion commerciale / Comptabilité / Paie, migration Factur-X 2026)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, 14 salariés)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration, logiciel SaaS collaboratif)"
+  },
+  "partie": {
+    "slug": "btscg-p07-p01",
+    "order": 1,
+    "title": "Partie 1 — Analyse du SIC, recherche d'information et modélisation des processus",
+    "description": "Architecture du SIC, PGI/ERP, SaaS et GED/SAE, veille informationnelle (sources officielles, mode Pull/Push, traçabilité) et modélisation des processus comptables (diagramme de flux, événements-résultats, BPMN 2.0).",
+    "chapters": [
+      {
+        "slug": "btscg-p07-p01-c01",
+        "code": "Chapitre 1",
+        "title": "Architecture du système d'information comptable (SIC), PGI et travail collaboratif",
+        "order": 1,
+        "duration_minutes": 75,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Architecture SI, PGI/ERP, Cloud SaaS, GED)",
+        "introduction": {
+          "position_dans_ue": "Partie 1 / Chapitre 1 — Vous intégrez le service comptable de SAS Atelier Nova, équipée d'un PGI (ERP) intégrant la gestion commerciale, la comptabilité, les immobilisations et la paie, tandis que sa filiale Nova Distribution utilise une solution comptable en mode SaaS connectée à une GED collaborative. Vous devez cartographier l'architecture du SIC et ses apports.",
+          "objectives": [
+            "Définir le Système d'Information Comptable (SIC) et ses quatre fonctions fondamentales (collecter, stocker, traiter, diffuser).",
+            "Expliquer les caractéristiques et avantages d'un PGI (ERP) par rapport à des logiciels métiers cloisonnés.",
+            "Distinguer hébergement sur site (On-Premise) et Cloud/SaaS, et situer le rôle des outils collaboratifs (GED, portails clients/cabinets)."
+          ],
+          "prerequisites": [
+            "Notions de base sur l'organisation comptable et les flux de l'entreprise (P1)."
+          ],
+          "utilite_pratique_et_examen": "Le Processus 7 est transversal : il est évalué à l'écrit (E41/E5) et en pratique sur poste informatique (E42).",
+          "plan": [
+            "1. Rôle du SIC et architecture d'un PGI (ERP)",
+            "2. Cloud (SaaS), GED et travail collaboratif"
+          ],
+          "duree_indicative": "1h15"
+        },
+        "glossary": [
+          {
+            "slug": "pgi-erp-p07",
+            "term": "PGI / ERP (Progiciel de Gestion Intégré)",
+            "simple_definition": "Progiciel modulaire reposant sur une base de données unique partagée (ventes, achats, stocks, comptabilité, paie), garantissant l'unicité de la saisie et la mise à jour en temps réel.",
+            "dcg_definition": "Progiciel modulaire reposant sur une base de données unique partagée (ventes, achats, stocks, comptabilité, paie), garantissant l'unicité de la saisie et la mise à jour en temps réel.",
+            "example": "Sage 100 / Cegid / Odoo déployé chez SAS Atelier Nova.",
+            "confusion_a_eviter": "Ne pas confondre avec des logiciels cloisonnés nécessitant des ressaisies."
+          },
+          {
+            "slug": "saas-cloud-p07",
+            "term": "SaaS (Software as a Service)",
+            "simple_definition": "Modèle de mise à disposition d'un logiciel hébergé dans le Cloud accessible via navigateur web contre un abonnement, incluant hébergement, sauvegardes et mises à jour automatiques.",
+            "dcg_definition": "Modèle de mise à disposition d'un logiciel hébergé dans le Cloud accessible via navigateur web contre un abonnement, incluant hébergement, sauvegardes et mises à jour automatiques.",
+            "example": "Pennylane, Silae ou Sage Active utilisés en cabinet.",
+            "confusion_a_eviter": "L'entreprise reste responsable de la conformité fiscale/RGPD et de la clause de réversibilité des données."
+          },
+          {
+            "slug": "ged-ocr-sae-p07",
+            "term": "GED, OCR et SAE",
+            "simple_definition": "La GED gère le cycle de vie des documents numériques, l'OCR en extrait automatiquement les données (montants, TVA, tiers) et le SAE en assure l'archivage légal intègre à valeur probante.",
+            "dcg_definition": "La GED gère le cycle de vie des documents numériques, l'OCR en extrait automatiquement les données (montants, TVA, tiers) et le SAE en assure l'archivage légal intègre à valeur probante.",
+            "example": "Scan d'une facture fournisseur -> pré-imputation OCR -> archivage SAE 10 ans.",
+            "confusion_a_eviter": "Une GED simple ne garantit pas à elle seule la valeur probante sans fonctions d'archivage intègre (SAE)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Rôle du SIC et architecture d'un PGI (ERP)",
+              "level": "Débutant → Examen",
+              "explanation": "Le **Système d'Information Comptable (SIC)** est un sous-système du SI global qui assure quatre fonctions : **collecter** les pièces justificatives, **stocker** les données en sécurité, **traiter** les opérations (imputation, lettrage, TVA, paie) et **diffuser** l'information financière aux parties prenantes.\n\nUn **PGI (Progiciel de Gestion Intégré / ERP)** se caractérise par :\n- Une **base de données unique** partagée par tous les modules (Achats, Ventes, Stocks, Comptabilité, Paie) -> **unicité de la saisie** (suppression des ressaisies et des doublons) ;\n- La **mise à jour en temps réel** entre modules (la validation d'une facture de vente en gestion commerciale génère automatiquement l'écriture en comptabilité et met à jour le stock) ;\n- Une **piste d'audit intégrée** (traçabilité de l'utilisateur, de la date et de la pièce d'origine).",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (1. Rôle du SIC et architecture d'un PGI (ERP)).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Confondre un PGI (base unique et modules nativement intégrés) avec une suite de logiciels indépendants reliés uniquement par des exports/imports CSV manuels."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Cloud (SaaS), GED et travail collaboratif",
+              "level": "Débutant → Examen",
+              "explanation": "| Critère | On-Premise (serveur interne) | Mode SaaS (Cloud) |\n| :--- | :--- | :--- |\n| **Modèle économique** | Achat de licences + matériel (investissement CAPEX). | Abonnement mensuel par utilisateur (charge OPEX). |\n| **Maintenance & mises à jour** | À la charge de l'entreprise (mises à jour légales/paie manuelles). | Automatiques par l'éditeur (taux 2026, PCG 2025, DSN). |\n| **Accès & collaboration** | Réseau local (ou VPN). | Accès web sécurisé 24/7 (télétravail, partage temps réel cabinet/client). |\n\nLa **GED (Gestion Électronique de Documents)** couplée à l'**OCR** (reconnaissance optique de caractères) capture les factures, pré-remplit les écritures comptables et relie chaque écriture à l'image PDF probante de la pièce justificative.",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (2. Cloud (SaaS), GED et travail collaboratif).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Confondre un PGI (base unique et modules nativement intégrés) avec une suite de logiciels indépendants reliés uniquement par des exports/imports CSV manuels."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "4 fonctions du SIC : Collecter, Stocker, Traiter, Diffuser.",
+            "PGI (ERP) = base de données unique, unicité de la saisie, intégration temps réel entre modules, traçabilité complète.",
+            "Mode SaaS : abonnement mensuel, mises à jour réglementaires automatiques et accès collaboratif à distance.",
+            "GED + OCR : dématérialisation des justificatifs, pré-comptabilisation et archivage probant lié aux écritures."
+          ],
+          "common_pitfalls": [
+            "Confondre un PGI (base unique et modules nativement intégrés) avec une suite de logiciels indépendants reliés uniquement par des exports/imports CSV manuels.",
+            "Penser que le Cloud/SaaS dispense l'entreprise de contrôler la sécurité et la réversibilité de ses données (l'entreprise reste responsable légalement de son FEC et du RGPD).",
+            "Confondre GED (outil de classement/indexation courant) et SAE (Système d'Archivage Électronique à valeur probante, intègre et horodaté)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "4 fonctions du SIC : Collecter, Stocker, Traiter, Diffuser.",
+            "PGI (ERP) = base de données unique, unicité de la saisie, intégration temps réel entre modules, traçabilité complète.",
+            "Mode SaaS : abonnement mensuel, mises à jour réglementaires automatiques et accès collaboratif à distance.",
+            "GED + OCR : dématérialisation des justificatifs, pré-comptabilisation et archivage probant lié aux écritures."
+          ],
+          "exam_tips": [
+            "Confondre un PGI (base unique et modules nativement intégrés) avec une suite de logiciels indépendants reliés uniquement par des exports/imports CSV manuels.",
+            "Penser que le Cloud/SaaS dispense l'entreprise de contrôler la sécurité et la réversibilité de ses données (l'entreprise reste responsable légalement de son FEC et du RGPD).",
+            "Confondre GED (outil de classement/indexation courant) et SAE (Système d'Archivage Électronique à valeur probante, intègre et horodaté)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p01-c01",
+          "title": "Quiz de validation — Architecture du système d'information comptable (SIC), PGI et travail collaboratif",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p01-c01-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Caractéristique centrale du PGI",
+              "prompt": "Quelle caractéristique technique définit fondamentalement un PGI (ERP) ?",
+              "choices": [
+                "A. Chaque service dispose de sa propre base de données isolée.",
+                "B. Tous les modules partagent une base de données unique avec unicité de la saisie.",
+                "C. Il fonctionne exclusivement sur tableur.",
+                "D. Il supprime l'obligation de tenir un grand livre."
+              ],
+              "answer": "B",
+              "explanation_correct": "La base de données unique partagée garantit l'unicité de la saisie et la cohérence en temps réel entre modules.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Quatre fonctions du SIC",
+              "prompt": "Quelles sont les quatre fonctions fondamentales d'un Système d'Information Comptable ?",
+              "choices": [
+                "A. Acheter, produire, vendre, encaisser.",
+                "B. Collecter, stocker, traiter, diffuser.",
+                "C. Planifier, recruter, licencier, former.",
+                "D. Emprunter, investir, amortir, clôturer."
+              ],
+              "answer": "B",
+              "explanation_correct": "Un SIC collecte, stocke, traite et diffuse l'information financière et de gestion.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Rôle de l'OCR",
+              "prompt": "À quoi sert la technologie OCR (Reconnaissance Optique de Caractères) associée à une GED comptable ?",
+              "choices": [
+                "A. À calculer les amortissements dérogatoires.",
+                "B. À lire automatiquement les informations d'une facture (date, fournisseur, HT, TVA) pour pré-remplir l'écriture.",
+                "C. À chiffrer le réseau Wi-Fi.",
+                "D. À remplacer le commissaire aux comptes."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'OCR extrait automatiquement les champs d'un document numérisé pour accélérer la saisie comptable.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Avantage du mode SaaS",
+              "prompt": "Quel est un avantage majeur d'un logiciel de paie ou de comptabilité en mode SaaS ?",
+              "choices": [
+                "A. Aucun accès Internet requis.",
+                "B. Mises à jour légales et barèmes (SMIC, PMSS, PCG) déployés automatiquement par l'éditeur.",
+                "C. Propriété physique des serveurs dans les locaux de la PME.",
+                "D. Gratuité totale."
+              ],
+              "answer": "B",
+              "explanation_correct": "En SaaS, l'éditeur maintient l'infrastructure et déploie automatiquement les évolutions réglementaires.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Unicité de la saisie PGI",
+              "prompt": "Dans un PGI, la validation d'une facture de vente dans le module Gestion commerciale peut générer automatiquement l'écriture comptable correspondante.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, c'est le principe de l'intégration native des modules autour d'une base unique.",
+              "distractor_explanations": {
+                "Faux": "Oui, c'est le principe de l'intégration native des modules autour d'une base unique."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Responsabilité RGPD en SaaS",
+              "prompt": "Lorsqu'une entreprise utilise un logiciel comptable en mode SaaS, elle n'a plus aucune responsabilité légale en cas de perte de ses données fiscales.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "L'entreprise reste juridiquement responsable de la conservation de ses documents comptables et de la conformité RGPD (d'où l'importance des clauses contractuelles et de réversibilité).",
+              "distractor_explanations": {
+                "Vrai": "L'entreprise reste juridiquement responsable de la conservation de ses documents comptables et de la conformité RGPD (d'où l'importance des clauses contractuelles et de réversibilité)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Distinction GED / SAE",
+              "prompt": "Un Système d'Archivage Électronique (SAE) garantit l'intégrité et l'horodatage des pièces justificatives sur la durée légale de conservation.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, il assure la valeur probante face à l'administration fiscale.",
+              "distractor_explanations": {
+                "Faux": "Oui, il assure la valeur probante face à l'administration fiscale."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Coût annuel SaaS",
+              "prompt": "Une PME souscrit un PGI SaaS à 65 € HT par mois et par utilisateur pour 6 utilisateurs. Quel est le coût annuel HT (en €) ?",
+              "formula_config": {
+                "formula": "p * u * 12",
+                "variables": {
+                  "p": 65,
+                  "u": 6
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 4680.0,
+              "explanation_correct": "65 × 6 × 12 = 4 680 € HT/an."
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Gain de temps OCR",
+              "prompt": "Avant OCR, la saisie de 400 factures/mois prenait 4 minutes par facture. Avec l'OCR, le contrôle ne prend plus que 1 minute par facture. Combien d'heures par mois sont économisées ?",
+              "formula_config": {
+                "formula": "(400 * (4 - 1)) / 60",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "heures"
+              },
+              "answer": 20.0,
+              "explanation_correct": "400 × 3 minutes = 1 200 minutes = 20 heures économisées par mois."
+            },
+            {
+              "slug": "q-btscg-p07-p01-c01-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Comparaison financière On-Premise vs SaaS sur 4 ans",
+              "prompt": "On-Premise : achat 20 000 € + maintenance 2 500 €/an. SaaS : 500 €/mois sur 48 mois. Calculez le coût total de chaque solution sur 4 ans.",
+              "table_config": {
+                "title": "Coût total sur 4 ans (en €)",
+                "columns": [
+                  "Solution",
+                  "Coût total 4 ans (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Solution On-Premise (20 000 + 4 × 2 500)",
+                    "editable": true,
+                    "expected": 30000
+                  },
+                  {
+                    "label": "Solution SaaS (48 × 500)",
+                    "editable": true,
+                    "expected": 24000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 30000,
+                "row_1": 24000
+              },
+              "explanation_correct": "On-Premise = 30 000 € ; SaaS = 24 000 € (économie de 6 000 € sur 4 ans)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p01-c01-g",
+            "title": "Exercice 1.1 — Apports du PGI chez SAS Atelier Nova",
+            "enonce": "Auparavant, Atelier Nova saisissait les factures clients dans un logiciel de facturation, puis les ressaisissait manuellement dans le logiciel comptable. Citez 3 avantages concrets apportés par son passage au PGI.",
+            "expected_method": "Appliquer la méthodologie SIC/SQL/BPMN étape par étape.",
+            "detailed_correction": "1) **Unicité de la saisie** (fin des doubles saisies et des erreurs de recopie) ; 2) **Cohérence et mise à jour en temps réel** des comptes clients et des stocks ; 3) **Traçabilité** (lien direct entre la commande, le bon de livraison, la facture et l'écriture comptable)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p01-c01-e",
+            "title": "Exercice 1.2 — Comparaison coût On-Premise vs SaaS sur 3 ans",
+            "enonce": "Solution On-Premise : achat serveur + licences 18 000 € + maintenance 3 000 €/an. Solution SaaS : 450 €/mois tout compris (5 utilisateurs). Comparez le coût total sur 3 ans (36 mois).",
+            "expected_method": "Vérifier l'exactitude syntaxique et fonctionnelle de la solution.",
+            "detailed_correction": "- **On-Premise (3 ans)** = `18 000 + (3 × 3 000)` = **27 000 €**.\n- **SaaS (3 ans)** = `36 × 450` = **16 200 €** (économie de 10 800 € + mises à jour automatiques et souplesse)."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p01-c01-t",
+            "title": "Exercice 1.3 — GED vs SAE",
+            "enonce": "Un dirigeant pense que déposer ses factures PDF dans un dossier partagé Windows suffit pour l'archivage fiscal de 10 ans. Expliquez la différence avec une GED couplée à un SAE.",
+            "questions": [
+              "Analyser la situation et formuler une solution technique fiable."
+            ],
+            "detailed_correction": "Un dossier partagé n'offre ni indexation normée, ni garantie d'intégrité (un fichier peut être écrasé/supprimé sans trace). Un **SAE** garantit l'intangibilité (empreinte numérique / horodatage), la traçabilité et la conservation probante sur 10 ans."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p07-p01-c02",
+        "code": "Chapitre 2",
+        "title": "Veille informationnelle, recherche documentaire fiable et traçabilité de l'information",
+        "order": 2,
+        "duration_minutes": 70,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Veille comptable, fiscale et sociale ; sources officielles)",
+        "introduction": {
+          "position_dans_ue": "Partie 1 / Chapitre 2 — Pour éviter toute erreur sur les nouveaux taux 2026 (PCG 2025, PFU 31,4 %, PMSS 4 005 €, facturation électronique), vous devez structurer le dispositif de veille réglementaire de SAS Atelier Nova : sélectionner les sources officielles primaires, automatiser la collecte (flux RSS, alertes) et assurer la traçabilité documentaire.",
+          "objectives": [
+            "Organiser un cycle complet de veille réglementaire (ciblage, collecte pull/push, validation, diffusion, archivage).",
+            "Identifier les sources officielles primaires faisant foi en comptabilité, fiscalité et droit social.",
+            "Évaluer la fiabilité d'une source documentaire et assurer la traçabilité de l'information produite."
+          ],
+          "prerequisites": [
+            "Notions de base sur l'organisation comptable et les flux de l'entreprise (P1)."
+          ],
+          "utilite_pratique_et_examen": "Le Processus 7 est transversal : il est évalué à l'écrit (E41/E5) et en pratique sur poste informatique (E42).",
+          "plan": [
+            "1. Les sources officielles primaires de la veille comptable, fiscale et sociale",
+            "2. Méthodes de veille (Pull vs Push) et traçabilité"
+          ],
+          "duree_indicative": "1h10"
+        },
+        "glossary": [
+          {
+            "slug": "veille-pull-push-p07",
+            "term": "Veille mode Pull vs mode Push",
+            "simple_definition": "Le mode Pull désigne la recherche active ponctuelle d'information (moteurs, bases juridiques), tandis que le mode Push automatise la réception des mises à jour (flux RSS, alertes, newsletters).",
+            "dcg_definition": "Le mode Pull désigne la recherche active ponctuelle d'information (moteurs, bases juridiques), tandis que le mode Push automatise la réception des mises à jour (flux RSS, alertes, newsletters).",
+            "example": "Flux RSS du BOSS dans un agrégateur (Push).",
+            "confusion_a_eviter": "Les deux modes sont complémentaires : Push pour la surveillance continue, Pull pour résoudre un cas précis."
+          },
+          {
+            "slug": "source-primaire-officielle-p07",
+            "term": "Source primaire officielle",
+            "simple_definition": "Document émanant directement de l'autorité normative ou administrative compétente (Légifrance, ANC, BOFiP, BOSS), seul opposable en cas de contrôle ou de contentieux.",
+            "dcg_definition": "Document émanant directement de l'autorité normative ou administrative compétente (Légifrance, ANC, BOFiP, BOSS), seul opposable en cas de contrôle ou de contentieux.",
+            "example": "Règlement ANC n° 2022-06 ou commentaire BOFiP.",
+            "confusion_a_eviter": "Toujours distinguer une source primaire d'une source secondaire (article de presse ou blog)."
+          },
+          {
+            "slug": "flux-rss-agregateur-p07",
+            "term": "Flux RSS et agrégateur",
+            "simple_definition": "Format XML normalisé diffusant automatiquement les nouveaux articles d'un site web vers un lecteur centralisé (agrégateur) sans avoir à visiter chaque site manuellement.",
+            "dcg_definition": "Format XML normalisé diffusant automatiquement les nouveaux articles d'un site web vers un lecteur centralisé (agrégateur) sans avoir à visiter chaque site manuellement.",
+            "example": "Suivi simultané des actualités ANC, BOFiP et URSSAF dans Feedly.",
+            "confusion_a_eviter": "Un flux RSS ne remplace pas la lecture critique et l'archivage de la source."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Les sources officielles primaires de la veille comptable, fiscale et sociale",
+              "level": "Débutant → Examen",
+              "explanation": "En gestion comptable, on distingue les **sources primaires officielles** (opposables / faisant foi) des sources secondaires (blogs, forums, presse spécialisée utiles en alerte mais à toujours recouper) :\n\n| Domaine | Sources officielles primaires à consulter en priorité |\n| :--- | :--- |\n| **Droit & Législation** | **Légifrance** (Journal Officiel, CGI, Code du travail, Code de commerce, Conventions collectives). |\n| **Comptabilité** | **ANC** (Autorité des Normes Comptables — règlements dont PCG 2025 ANC n° 2022-06), CNCC, OEC. |\n| **Fiscalité** | **BOFiP-Impôts** (`bofip.impots.gouv.fr`, opposable art. L. 80 A LPF) et `impots.gouv.fr`. |\n| **Social & Paie** | **BOSS** (`boss.gouv.fr`, opposable aux URSSAF), `urssaf.fr`, `net-entreprises.fr` (DSN), `service-public.fr`. |",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (1. Les sources officielles primaires de la veille comptable, fiscale et sociale).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Fonder une décision fiscale ou sociale uniquement sur un article de forum non daté ou sur une réponse d'IA générative sans vérifier le texte officiel (BOFiP, BOSS ou Légifrance)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Méthodes de veille (Pull vs Push) et traçabilité",
+              "level": "Débutant → Examen",
+              "explanation": "- **Veille active (mode Pull)** : recherche ponctuelle ciblée sur un moteur de recherche avec opérateurs booléens (`\"expression exacte\"`, `site:bofip.impots.gouv.fr`, `-terme_exclu`).\n- **Veille automatisée (mode Push)** : réception automatique des nouveautés via **flux RSS** (agrégateurs type Feedly), **newsletters officielles** (ANC, URSSAF, DGFiP) et **alertes** (Google Alerts, Légifrance).\n- **Critères de fiabilité** : auteur/institution officielle, **date de publication et date d'entrée en vigueur** (crucial en fiscalité/paie !), recoupement avec le texte officiel.\n- **Traçabilité** : archiver les notes de veille avec la référence exacte du texte (article, n° BOFiP/BOSS, date de consultation) afin de justifier les choix comptables ou fiscaux en cas de contrôle.",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (2. Méthodes de veille (Pull vs Push) et traçabilité).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Fonder une décision fiscale ou sociale uniquement sur un article de forum non daté ou sur une réponse d'IA générative sans vérifier le texte officiel (BOFiP, BOSS ou Légifrance)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Sources primaires officielles : Légifrance (lois), ANC (PCG), BOFiP (fiscalité), BOSS & URSSAF (social/paie).",
+            "Mode Pull = recherche active ponctuelle ; Mode Push = veille automatisée (flux RSS, alertes, newsletters).",
+            "Toujours vérifier l'auteur officiel, la date d'entrée en vigueur et archiver la référence exacte (traçabilité en cas de contrôle)."
+          ],
+          "common_pitfalls": [
+            "Fonder une décision fiscale ou sociale uniquement sur un article de forum non daté ou sur une réponse d'IA générative sans vérifier le texte officiel (BOFiP, BOSS ou Légifrance).",
+            "Confondre la date de publication d'une loi au JO et sa date d'entrée en vigueur effective (ex. PCG ANC 2022-06 publié en 2023 mais applicable aux exercices ouverts à compter du 01/01/2025).",
+            "Confondre mode Pull (aller chercher l'info) et mode Push (recevoir l'info automatiquement)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Sources primaires officielles : Légifrance (lois), ANC (PCG), BOFiP (fiscalité), BOSS & URSSAF (social/paie).",
+            "Mode Pull = recherche active ponctuelle ; Mode Push = veille automatisée (flux RSS, alertes, newsletters).",
+            "Toujours vérifier l'auteur officiel, la date d'entrée en vigueur et archiver la référence exacte (traçabilité en cas de contrôle)."
+          ],
+          "exam_tips": [
+            "Fonder une décision fiscale ou sociale uniquement sur un article de forum non daté ou sur une réponse d'IA générative sans vérifier le texte officiel (BOFiP, BOSS ou Légifrance).",
+            "Confondre la date de publication d'une loi au JO et sa date d'entrée en vigueur effective (ex. PCG ANC 2022-06 publié en 2023 mais applicable aux exercices ouverts à compter du 01/01/2025).",
+            "Confondre mode Pull (aller chercher l'info) et mode Push (recevoir l'info automatiquement)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p01-c02",
+          "title": "Quiz de validation — Veille informationnelle, recherche documentaire fiable et traçabilité de l'information",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p01-c02-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Source primaire comptable",
+              "prompt": "Quelle institution publie officiellement les règlements du Plan Comptable Général (ex. ANC n° 2022-06) ?",
+              "choices": [
+                "A. L'URSSAF.",
+                "B. L'ANC (Autorité des Normes Comptables).",
+                "C. La CNIL.",
+                "D. France Travail."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'Autorité des Normes Comptables (ANC) édicte les règlements comptables français.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Mode Push",
+              "prompt": "Quel outil relève de la veille automatisée en mode « Push » ?",
+              "choices": [
+                "A. Une recherche ponctuelle sur Google.",
+                "B. Un abonnement à un flux RSS ou une newsletter officielle.",
+                "C. La consultation manuelle d'un livre papier.",
+                "D. Un appel téléphonique à un confrère."
+              ],
+              "answer": "B",
+              "explanation_correct": "En mode Push, l'information est poussée automatiquement vers le veilleur (RSS, alertes, newsletters).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Opérateur site:",
+              "prompt": "Que permet l'opérateur `site:boss.gouv.fr` dans un moteur de recherche ?",
+              "choices": [
+                "A. D'exclure le site boss.gouv.fr des résultats.",
+                "B. De restreindre la recherche exclusivement aux pages publiées sur boss.gouv.fr.",
+                "C. De traduire le site en anglais.",
+                "D. De télécharger toute la base SQL du site."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'opérateur `site:` cible uniquement le domaine officiel indiqué, garantissant la fiabilité des résultats.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Traçabilité d'une veille",
+              "prompt": "Pourquoi est-il indispensable d'archiver la date et la référence BOFiP/BOSS d'une note de veille ?",
+              "choices": [
+                "A. Pour décorer le classeur.",
+                "B. Pour prouver la bonne foi de l'entreprise et l'opposabilité de la doctrine en vigueur au moment des faits en cas de contrôle.",
+                "C. Pour éviter de payer la TVA.",
+                "D. C'est uniquement utile pour les grandes entreprises cotées."
+              ],
+              "answer": "B",
+              "explanation_correct": "La doctrine administrative (BOFiP/BOSS) n'est opposable que dans sa version applicable à la date du fait générateur.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Opposabilité du BOFiP",
+              "prompt": "Les commentaires publiés au BOFiP-Impôts constituent une source primaire opposable à l'administration fiscale.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, en vertu de l'article L. 80 A du Livre des procédures fiscales.",
+              "distractor_explanations": {
+                "Faux": "Oui, en vertu de l'article L. 80 A du Livre des procédures fiscales."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Guillemets recherche exacte",
+              "prompt": "Placer une expression entre guillemets dans un moteur de recherche permet de rechercher la suite exacte des mots.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : `\"piste d'audit fiable\"` impose de trouver exactement cette expression.",
+              "distractor_explanations": {
+                "Faux": "Oui : `\"piste d'audit fiable\"` impose de trouver exactement cette expression."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Fiabilité IA générative seule",
+              "prompt": "Une réponse fournie par un chatbot grand public sur un barème fiscal 2026 peut être appliquée en comptabilité sans vérification sur une source officielle.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Toute information issue d'une source secondaire ou d'une IA doit impérativement être vérifiée sur une source primaire officielle (Légifrance, BOFiP, BOSS, ANC).",
+              "distractor_explanations": {
+                "Vrai": "Toute information issue d'une source secondaire ou d'une IA doit impérativement être vérifiée sur une source primaire officielle (Légifrance, BOFiP, BOSS, ANC)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Temps de veille hebdomadaire",
+              "prompt": "Un collaborateur consacre 45 minutes par semaine à sa veille réglementaire sur 46 semaines travaillées par an. Combien d'heures par an cela représente-t-il ?",
+              "formula_config": {
+                "formula": "(45 * 46) / 60",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "heures"
+              },
+              "answer": 34.5,
+              "explanation_correct": "(45 × 46) / 60 = 2 070 / 60 = 34,5 heures/an."
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Taux de sources officielles",
+              "prompt": "Sur 20 sources enregistrées dans le portail de veille du cabinet, 16 sont des sources primaires officielles. Quel est le pourcentage de sources primaires (en %) ?",
+              "formula_config": {
+                "formula": "(16 / 20) * 100",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "%"
+              },
+              "answer": 80.0,
+              "explanation_correct": "(16 / 20) × 100 = 80 %."
+            },
+            {
+              "slug": "q-btscg-p07-p01-c02-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Suivi des alertes de veille",
+              "prompt": "En 2026, la veille a détecté 18 évolutions fiscales et 14 évolutions sociales, dont 8 n'impactaient pas l'entreprise. Calculez le total des évolutions détectées et le nombre d'évolutions applicables.",
+              "table_config": {
+                "title": "Bilan annuel de la veille réglementaire",
+                "columns": [
+                  "Indicateur",
+                  "Nombre"
+                ],
+                "rows": [
+                  {
+                    "label": "Total des évolutions détectées",
+                    "editable": true,
+                    "expected": 32
+                  },
+                  {
+                    "label": "Nombre d'évolutions réellement applicables",
+                    "editable": true,
+                    "expected": 24
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 32,
+                "row_1": 24
+              },
+              "explanation_correct": "Total = 18 + 14 = 32 ; Applicables = 32 - 8 = 24."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p01-c02-g",
+            "title": "Exercice 2.1 — Associer chaque question à sa source officielle primaire",
+            "enonce": "Quelle source officielle primaire consulter pour : a) Vérifier le taux du PMSS 2026 et l'exonération des chèques-cadeaux CSE ; b) Vérifier le plafond d'amortissement d'un véhicule électrique ; c) Vérifier la suppression du compte 791 au PCG 2025 ?",
+            "expected_method": "Appliquer la méthodologie SIC/SQL/BPMN étape par étape.",
+            "detailed_correction": "a) **BOSS** (`boss.gouv.fr`) / `urssaf.fr` ; b) **BOFiP-Impôts** / **Légifrance** (art. 39-4 CGI) ; c) **ANC** (`anc.gouv.fr`, règlement ANC n° 2022-06)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p01-c02-e",
+            "title": "Exercice 2.2 — Rédiger une requête booléenne ciblée",
+            "enonce": "Formulez une requête de recherche avancée permettant de trouver uniquement sur le site officiel du BOFiP les règles relatives à la « piste d'audit fiable » en excluant les résultats antérieurs ou non pertinents liés aux associations.",
+            "expected_method": "Vérifier l'exactitude syntaxique et fonctionnelle de la solution.",
+            "detailed_correction": "Requête : `site:bofip.impots.gouv.fr \"piste d'audit fiable\" -association`."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p01-c02-t",
+            "title": "Exercice 2.3 — Mettre en place une veille Push",
+            "enonce": "Proposez 3 actions simples pour automatiser (mode Push) la veille sociale et fiscale d'un cabinet comptable.",
+            "questions": [
+              "Analyser la situation et formuler une solution technique fiable."
+            ],
+            "detailed_correction": "1) S'abonner aux **flux RSS** de l'ANC, du BOFiP et du BOSS dans un agrégateur ; 2) Activer les **newsletters mensuelles** URSSAF et net-entreprises.fr ; 3) Créer un **tableau partagé** recensant chaque nouveauté avec sa date d'effet et les dossiers clients impactés."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p07-p01-c03",
+        "code": "Chapitre 3",
+        "title": "Schématisation et analyse des processus comptables (diagrammes événements-résultats, BPMN)",
+        "order": 3,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Modélisation des processus : diagramme de flux, événements-résultats, BPMN 2.0)",
+        "introduction": {
+          "position_dans_ue": "Partie 1 / Chapitre 3 — Avant de déployer la facturation électronique sur la plateforme agréée d'Atelier Nova, vous devez modéliser le processus « Traitement et règlement d'une facture fournisseur » afin de repérer les goulots d'étranglement, les doublons de saisie et les points de contrôle interne manquants.",
+          "objectives": [
+            "Définir un processus métier (événements déclencheurs, activités, acteurs, règles de gestion, résultats).",
+            "Lire et construire un diagramme événements-résultats (modèle de traitement) et un diagramme de flux entre acteurs.",
+            "Maîtriser les symboles essentiels de la norme internationale BPMN 2.0 (couloirs, événements, tâches, passerelles XOR/AND) pour optimiser un processus comptable."
+          ],
+          "prerequisites": [
+            "Notions de base sur l'organisation comptable et les flux de l'entreprise (P1)."
+          ],
+          "utilite_pratique_et_examen": "Le Processus 7 est transversal : il est évalué à l'écrit (E41/E5) et en pratique sur poste informatique (E42).",
+          "plan": [
+            "1. Qu'est-ce qu'un processus et comment le modéliser ?",
+            "2. Les symboles essentiels de la norme BPMN 2.0"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "bpmn-notation-processus-p07",
+            "term": "BPMN 2.0 (Business Process Model and Notation)",
+            "simple_definition": "Norme graphique internationale de modélisation des processus métier utilisant des couloirs (acteurs), événements (cercles), tâches (rectangles arrondis) et passerelles logiques (losanges XOR/AND).",
+            "dcg_definition": "Norme graphique internationale de modélisation des processus métier utilisant des couloirs (acteurs), événements (cercles), tâches (rectangles arrondis) et passerelles logiques (losanges XOR/AND).",
+            "example": "Modélisation du circuit de validation des factures fournisseurs chez Atelier Nova.",
+            "confusion_a_eviter": "Ne pas confondre flux de séquence (interne, trait plein) et flux de message (externe, pointillés)."
+          },
+          {
+            "slug": "passerelle-xor-and-p07",
+            "term": "Passerelles XOR et AND (BPMN)",
+            "simple_definition": "Losanges de routage : `XOR` (X) ouvre un choix exclusif (un seul chemin suivi), tandis que `AND` (+) lance ou synchronise plusieurs branches en parallèle.",
+            "dcg_definition": "Losanges de routage : `XOR` (X) ouvre un choix exclusif (un seul chemin suivi), tandis que `AND` (+) lance ou synchronise plusieurs branches en parallèle.",
+            "example": "`XOR` pour Facture conforme / Litige ; `AND` pour attendre BL ET Facture.",
+            "confusion_a_eviter": "Ne jamais utiliser `AND` pour une condition `Si... Sinon`."
+          },
+          {
+            "slug": "diagramme-de-flux-p07",
+            "term": "Diagramme de flux",
+            "simple_definition": "Représentation graphique simplifiée montrant les acteurs internes et externes d'un domaine et les échanges (documents, données, règlements) qui circulent entre eux.",
+            "dcg_definition": "Représentation graphique simplifiée montrant les acteurs internes et externes d'un domaine et les échanges (documents, données, règlements) qui circulent entre eux.",
+            "example": "Flux entre Client, Service Commercial, Comptabilité et Banque.",
+            "confusion_a_eviter": "Ne détaille pas les tâches internes ni les règles logiques (contrairement au BPMN)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Qu'est-ce qu'un processus et comment le modéliser ?",
+              "level": "Débutant → Examen",
+              "explanation": "Un **processus** est un ensemble d'activités coordonnées et séquentielles qui transforment des **éléments entrants (événements déclencheurs)** en **éléments sortants (résultats)** créant de la valeur pour un client interne ou externe (ex. processus Achat-Fournisseur, Vente-Client, Paie).\n\nTrois représentations complémentaires sont utilisées en BTS CG :\n1. **Diagramme de flux** : représente les **acteurs** (internes et externes) et les **flux d'information ou physiques** échangés entre eux (numérotés chronologiquement).\n2. **Diagramme événements-résultats (schéma de processus)** : découpe les opérations en colonnes par acteur, reliant chaque **événement déclencheur** à une **opération** (avec condition de synchronisation `ET`/`OU`), qui produit des **résultats** selon des règles d'émission (`OK`/`KO`).\n3. **Norme BPMN 2.0 (Business Process Model and Notation)** : standard international incontournable.",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (1. Qu'est-ce qu'un processus et comment le modéliser ?).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Confondre passerelle exclusive `XOR` (un seul chemin : conforme OU non conforme) et passerelle parallèle `AND` (les deux tâches en même temps)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Les symboles essentiels de la norme BPMN 2.0",
+              "level": "Débutant → Examen",
+              "explanation": "| Symbole BPMN 2.0 | Forme graphique | Signification |\n| :--- | :--- | :--- |\n| **Piscine et Couloirs (*Pool / Lanes*)** | Grands rectangles horizontaux | Délimitent l'organisation (piscine) et chaque acteur/service (couloir : Achats, Comptabilité, Direction). |\n| **Événement de début / intermédiaire / fin** | Cercle fin / double cercle / cercle épais | Déclencheur (ex. réception facture), attente/message, ou fin du processus (ex. facture payée). |\n| **Tâche / Activité** | Rectangle aux coins arrondis | Action réalisée par un acteur (ex. « Contrôler la facture par rapport au bon de livraison »). |\n| **Passerelle exclusive (`XOR`, losange avec `X`)** | Losange | **Alternative exclusive** : un seul chemin est suivi (ex. Facture conforme `OU` non conforme). |\n| **Passerelle parallèle (`AND`, losange avec `+`)** | Losange | **Parallélisme** : tous les chemins sont exécutés simultanément (ou attendus ensemble pour synchronisation). |\n| **Flux de séquence / Flux de message** | Flèche pleine / Flèche en pointillés | Enchaînement interne dans la piscine (pleine) vs échange avec un acteur externe comme le fournisseur (pointillés). |",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (2. Les symboles essentiels de la norme BPMN 2.0).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Confondre passerelle exclusive `XOR` (un seul chemin : conforme OU non conforme) et passerelle parallèle `AND` (les deux tâches en même temps)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Modéliser un processus permet d'identifier les ressaisies, les délais excessifs et les failles de contrôle interne.",
+            "BPMN 2.0 : Couloirs (acteurs), Cercles (événements), Rectangles arrondis (tâches), Losanges (passerelles `XOR` = choix exclusif, `AND` = simultanéité).",
+            "Flux de séquence = flèche pleine au sein d'une organisation ; Flux de message = flèche pointillée entre deux organisations (ex. entreprise <-> fournisseur)."
+          ],
+          "common_pitfalls": [
+            "Confondre passerelle exclusive `XOR` (un seul chemin : conforme OU non conforme) et passerelle parallèle `AND` (les deux tâches en même temps).",
+            "Utiliser une flèche pleine (flux de séquence) pour un échange avec un acteur EXTERNE (fournisseur, banque, DGFiP) : en BPMN, un échange entre deux piscines utilise toujours un flux de message en pointillés !",
+            "Oublier de faire figurer les contrôles clés (ex. rapprochement commande / bon de livraison / facture) dans le schéma du processus achats."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Modéliser un processus permet d'identifier les ressaisies, les délais excessifs et les failles de contrôle interne.",
+            "BPMN 2.0 : Couloirs (acteurs), Cercles (événements), Rectangles arrondis (tâches), Losanges (passerelles `XOR` = choix exclusif, `AND` = simultanéité).",
+            "Flux de séquence = flèche pleine au sein d'une organisation ; Flux de message = flèche pointillée entre deux organisations (ex. entreprise <-> fournisseur)."
+          ],
+          "exam_tips": [
+            "Confondre passerelle exclusive `XOR` (un seul chemin : conforme OU non conforme) et passerelle parallèle `AND` (les deux tâches en même temps).",
+            "Utiliser une flèche pleine (flux de séquence) pour un échange avec un acteur EXTERNE (fournisseur, banque, DGFiP) : en BPMN, un échange entre deux piscines utilise toujours un flux de message en pointillés !",
+            "Oublier de faire figurer les contrôles clés (ex. rapprochement commande / bon de livraison / facture) dans le schéma du processus achats."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p01-c03",
+          "title": "Quiz de validation — Schématisation et analyse des processus comptables (diagrammes événements-résultats, BPMN)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p01-c03-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Symbole tâche BPMN",
+              "prompt": "En BPMN 2.0, quelle forme géométrique représente une tâche (activité) ?",
+              "choices": [
+                "A. Un cercle.",
+                "B. Un rectangle aux coins arrondis.",
+                "C. Un losange.",
+                "D. Un triangle."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les tâches/activités sont représentées par des rectangles aux coins arrondis (cercles = événements, losanges = passerelles).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Passerelle exclusive XOR",
+              "prompt": "Quel symbole BPMN représente un choix exclusif (soit le chemin A, soit le chemin B, jamais les deux) ?",
+              "choices": [
+                "A. Un losange avec un `+` (AND).",
+                "B. Un losange avec un `X` (XOR).",
+                "C. Un cercle épais.",
+                "D. Une flèche en pointillés."
+              ],
+              "answer": "B",
+              "explanation_correct": "La passerelle exclusive `XOR` (losange marqué d'un X) aiguille le flux vers une seule branche selon une condition.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Rôle des couloirs (Lanes)",
+              "prompt": "À quoi servent les couloirs (*lanes*) dans une piscine BPMN ?",
+              "choices": [
+                "A. À indiquer les coûts de chaque tâche.",
+                "B. À identifier clairement quel acteur ou service exécute chaque tâche.",
+                "C. À stocker les sauvegardes informatiques.",
+                "D. À calculer le seuil de rentabilité."
+              ],
+              "answer": "B",
+              "explanation_correct": "Chaque couloir représente un acteur ou un service (ex. Achats, Comptabilité, Direction), facilitant la vérification de la séparation des tâches.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Flux de message externe",
+              "prompt": "Comment représente-t-on en BPMN un échange de document entre l'entreprise et un acteur externe (ex. un fournisseur) ?",
+              "choices": [
+                "A. Par un flux de séquence (flèche pleine).",
+                "B. Par un flux de message (flèche en pointillés).",
+                "C. Par un losange AND.",
+                "D. On ne représente jamais les acteurs externes."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les échanges entre deux piscines distinctes (entreprise et partenaire externe) utilisent des flux de message en pointillés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Événement de fin BPMN",
+              "prompt": "En BPMN 2.0, un événement de fin est représenté par un cercle au contour épais.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : trait fin = début, double trait = intermédiaire, trait épais = fin.",
+              "distractor_explanations": {
+                "Faux": "Oui : trait fin = début, double trait = intermédiaire, trait épais = fin."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Passerelle AND synchronisation",
+              "prompt": "Une passerelle parallèle `AND` convergente attend que tous ses flux entrants soient arrivés avant de poursuivre le processus.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, elle sert de point de synchronisation (ex. attendre le BL signé ET la facture).",
+              "distractor_explanations": {
+                "Faux": "Oui, elle sert de point de synchronisation (ex. attendre le BL signé ET la facture)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Utilité modélisation",
+              "prompt": "La modélisation d'un processus permet de détecter des tâches redondantes, des délais d'attente inutiles et des failles de contrôle interne.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, c'est l'outil de diagnostic organisationnel préalable à toute informatisation.",
+              "distractor_explanations": {
+                "Faux": "Oui, c'est l'outil de diagnostic organisationnel préalable à toute informatisation."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Réduction délai de traitement",
+              "prompt": "Le traitement d'une facture fournisseur prenait 12 jours (dont 7 jours d'attente papier). Après dématérialisation du processus, le délai total tombe à 3 jours. Quel est le pourcentage de réduction du délai (en %) ?",
+              "formula_config": {
+                "formula": "((12 - 3) / 12) * 100",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "%"
+              },
+              "answer": 75.0,
+              "explanation_correct": "((12 - 3) / 12) × 100 = 75 % de réduction de délai."
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Coût complet de traitement facture",
+              "prompt": "Le traitement manuel d'une facture coûte 14 € contre 4 € en processus dématérialisé. Pour 1 500 factures par an, quelle économie annuelle est réalisée (en €) ?",
+              "formula_config": {
+                "formula": "1500 * (14 - 4)",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 15000.0,
+              "explanation_correct": "1 500 × 10 € = 15 000 €/an d'économie."
+            },
+            {
+              "slug": "q-btscg-p07-p01-c03-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Analyse d'un processus achats",
+              "prompt": "Un processus compte 4 tâches manuelles (5 min chacune) et 2 tâches automatisées (0,5 min chacune). Calculez le temps manuel total et le temps global du processus (en minutes).",
+              "table_config": {
+                "title": "Chronométrage du processus (en minutes)",
+                "columns": [
+                  "Poste",
+                  "Durée (min)"
+                ],
+                "rows": [
+                  {
+                    "label": "Temps des tâches manuelles (4 × 5 min)",
+                    "editable": true,
+                    "expected": 20
+                  },
+                  {
+                    "label": "Temps total du processus",
+                    "editable": true,
+                    "expected": 21
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 20,
+                "row_1": 21
+              },
+              "explanation_correct": "Tâches manuelles = 20 min ; Tâches auto = 1 min ; Total = 21 min."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p01-c03-g",
+            "title": "Exercice 3.1 — Modélisation BPMN du contrôle facture fournisseur",
+            "enonce": "Décrivez les symboles BPMN 2.0 à utiliser pour : a) Réception d'une facture fournisseur ; b) Vérification de la conformité (montant et quantités) ; c) Choix entre « Conforme -> Comptabiliser » et « Litige -> Demander un avoir » ; d) Fin du processus.",
+            "expected_method": "Appliquer la méthodologie SIC/SQL/BPMN étape par étape.",
+            "detailed_correction": "a) **Événement de début** (cercle fin avec enveloppe/message) relié par flux de message pointillé au fournisseur ; b) **Tâche** (rectangle arrondi) ; c) **Passerelle exclusive `XOR`** (losange `X`) ; d) **Événement de fin** (cercle épais)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p01-c03-e",
+            "title": "Exercice 3.2 — Synchronisation (Passerelle AND)",
+            "enonce": "Chez Atelier Nova, le comptable ne peut enregistrer et mettre en paiement une facture fournisseur que lorsqu'il dispose À LA FOIS du bon de livraison signé par le magasinier ET de la facture transmise par le fournisseur. Quelle passerelle BPMN utiliser ?",
+            "expected_method": "Vérifier l'exactitude syntaxique et fonctionnelle de la solution.",
+            "detailed_correction": "Une **passerelle parallèle convergente `AND` (losange `+`)** qui synchronise les deux flux entrants (BL signé ET facture reçue) avant de déclencher la tâche de contrôle."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p01-c03-t",
+            "title": "Exercice 3.3 — Diagnostic d'un dysfonctionnement de processus",
+            "enonce": "L'analyse du schéma du processus achats montre que l'acheteur qui passe la commande valide aussi lui-même le bon à payer et déclenche le virement bancaire. Quelle anomalie repérez-vous ?",
+            "questions": [
+              "Analyser la situation et formuler une solution technique fiable."
+            ],
+            "detailed_correction": "Violation grave du principe de **séparation des tâches** (contrôle interne) : risque élevé de fraude (facture fictive ou fournisseur complice). Il faut séparer dans des couloirs distincts : Achats (commande), Magasin (réception), Comptabilité (contrôle/saisie) et Direction (paiement)."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p07-p01",
+      "title": "Cas de synthèse Partie 1 — Diagnostic du SIC, veille réglementaire et modélisation BPMN (SAS Atelier Nova)",
+      "duree_indicative": "45 min",
+      "contexte": "SAS Atelier Nova souhaite moderniser son processus achats-fournisseurs (2 000 factures/an, coût unitaire actuel 13 € en saisie manuelle) en déployant une GED avec OCR connectée à son PGI (coût SaaS : 350 €/mois, ramenant le coût unitaire à 4 €). Le circuit prévoit : réception facture + contrôle simultané avec le bon de livraison signé ; si conforme -> comptabilisation et mise en paiement par la direction ; si litige -> réclamation fournisseur.",
+      "annexes": [],
+      "questions": [
+        "1. Calculez l'économie annuelle nette du projet GED/OCR.",
+        "2. Identifiez les couloirs, passerelles (`AND` / `XOR`) et flux (séquence / message) du diagramme BPMN cible.",
+        "3. Indiquez les 3 sources officielles primaires à intégrer en mode Push pour sécuriser la veille facturation électronique 2026–2027."
+      ],
+      "detailed_correction": "1. **Économie annuelle nette** : gain brut = `2 000 × (13 - 4) = 18 000 €` ; coût SaaS annuel = `350 × 12 = 4 200 €` -> **économie nette = 13 800 €/an**.\n2. **BPMN 2.0** : Piscine « SAS Atelier Nova » avec 4 couloirs (Achats, Magasin, Comptabilité, Direction) + piscine externe « Fournisseur » (reliée par flux de message pointillés). Passerelle `AND` pour synchroniser BL signé ET facture ; passerelle `XOR` pour le choix Conforme / Litige.\n3. **Veille Push** : flux RSS et newsletters **BOFiP-Impôts** (`impots.gouv.fr`), **Légifrance** (CGI/LPF) et **ANC** (`anc.gouv.fr`)."
+    }
+  }
+}

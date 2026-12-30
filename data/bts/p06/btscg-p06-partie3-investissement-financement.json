@@ -1,0 +1,1480 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P6 (Analyse de la situation financière)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 6 — Analyse de la situation financière)",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p06-analyse-situation-financiere",
+  "ue_code": "P6",
+  "ue_title": "Analyse de la situation financière",
+  "statut": "obligatoire",
+  "pole": "Finance",
+  "file_name": "btscg-p06-partie3-investissement-financement.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, projet d'acquisition d'une ligne numérique de 200 000 € HT)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration)"
+  },
+  "partie": {
+    "slug": "btscg-p06-p03",
+    "order": 3,
+    "title": "Partie 3 — Décisions d'investissement et de financement",
+    "description": "Mathématiques financières (capitalisation, actualisation, emprunts), évaluation des projets d'investissement (FNT, VAN, TRI, IP, DRCI), choix des modes de financement (autofinancement, capital, emprunt, crédit-bail, coût net d'IS) et construction/équilibrage du plan de financement pluriannuel.",
+    "chapters": [
+      {
+        "slug": "btscg-p06-p03-c07",
+        "code": "Chapitre 7",
+        "title": "Mathématiques financières appliquées : capitalisation, actualisation et tableaux d'amortissement d'emprunt",
+        "order": 7,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P6 (Mathématiques financières et emprunts indivis)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 7 — Pour financer sa nouvelle ligne numérique, SAS Atelier Nova étudie un emprunt bancaire de 150 000 € sur 5 ans au taux annuel de 4 %. Vous devez maîtriser les formules de capitalisation et d'actualisation, puis comparer les trois modalités de remboursement d'emprunt (annuités constantes, amortissements constants, in fine).",
+          "objectives": [
+            "Calculer une valeur acquise (capitalisation) et une valeur actuelle (actualisation) à intérêts composés.",
+            "Calculer la valeur actuelle d'une suite d'annuités constantes et l'annuité constante d'un emprunt indivis.",
+            "Construire et comparer les tableaux d'amortissement d'emprunt selon les trois modes de remboursement."
+          ],
+          "prerequisites": [
+            "CAF, bilan fonctionnel et tableaux de flux (P6 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "L'évaluation des investissements (VAN/TRI/DRCI), le choix du financement et le plan de financement pluriannuel sont au cœur de l'épreuve E5.",
+          "plan": [
+            "1. Capitalisation et actualisation à intérêts composés",
+            "2. Les trois modalités de remboursement d'un emprunt indivis"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "actualisation-financiere-p06",
+            "term": "Actualisation",
+            "simple_definition": "Opération consistant à calculer la valeur aujourd'hui (`t = 0`) d'un flux financier futur en le divisant par `(1 + i)^n` afin de rendre comparables des flux intervenant à des dates différentes.",
+            "dcg_definition": "Opération consistant à calculer la valeur aujourd'hui (`t = 0`) d'un flux financier futur en le divisant par `(1 + i)^n` afin de rendre comparables des flux intervenant à des dates différentes.",
+            "example": "100 000 € dans 3 ans à 8 % valent 79 383 € aujourd'hui.",
+            "confusion_a_eviter": "Opération inverse de la capitalisation."
+          },
+          {
+            "slug": "annuite-constante-emprunt-p06",
+            "term": "Annuité constante d'emprunt",
+            "simple_definition": "Versement périodique fixe comprenant une part décroissante d'intérêts et une part croissante de remboursement de capital : `a = C_0 × i / (1 - (1 + i)^(-n))`.",
+            "dcg_definition": "Versement périodique fixe comprenant une part décroissante d'intérêts et une part croissante de remboursement de capital : `a = C_0 × i / (1 - (1 + i)^(-n))`.",
+            "example": "33 694,07 €/an pour 150 000 € sur 5 ans à 4 %.",
+            "confusion_a_eviter": "Seule la part d'intérêts est une charge déductible en compte de résultat (661)."
+          },
+          {
+            "slug": "emprunt-in-fine-p06",
+            "term": "Emprunt in fine",
+            "simple_definition": "Emprunt dont le capital est remboursé en une seule fois à la dernière échéance, l'emprunteur ne payant que des intérêts constants durant toute la durée du contrat.",
+            "dcg_definition": "Emprunt dont le capital est remboursé en une seule fois à la dernière échéance, l'emprunteur ne payant que des intérêts constants durant toute la durée du contrat.",
+            "example": "6 000 € d'intérêts par an pendant 5 ans puis 150 000 € de capital à la fin de l'année 5.",
+            "confusion_a_eviter": "Génère le coût total d'intérêts le plus élevé des trois modes."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Capitalisation et actualisation à intérêts composés",
+              "level": "Débutant → Examen",
+              "explanation": "La valeur de l'argent dépend du temps : 1 € aujourd'hui vaut plus que 1 € dans un an.\n- **Capitalisation** (projeter un capital `C_0` dans le futur au taux `i` pendant `n` périodes) :\n\n> **`V_n = C_0 × (1 + i)^n`**\n\n- **Actualisation** (ramener un flux futur `F_n` à sa valeur d'aujourd'hui `t = 0`) :\n\n> **`V_0 = F_n × (1 + i)^(-n)`**\n\n- **Valeur actuelle d'une suite de `n` annuités constantes `a`** :\n\n> **`V_0 = a × [1 - (1 + i)^(-n)] / i`**\n\nD'où l'**annuité constante `a`** d'un emprunt de capital `C_0` : **`a = C_0 × i / [1 - (1 + i)^(-n)]`**.",
+              "method_steps": [
+                "Étape 1 : Poser l'échéancier des flux et les formules actuarielles (1. Capitalisation et actualisation à intérêts composés).",
+                "Étape 2 : Calculer les critères de choix (VAN, TRI, IP, coût net) et conclure pour la direction."
+              ],
+              "pitfalls": [
+                "Calculer les intérêts de l'année 2 sur le capital initial `C_0` au lieu du Capital Restant Dû (CRD) au début de l'année 2 (sauf en remboursement *in fine* !)."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Les trois modalités de remboursement d'un emprunt indivis",
+              "level": "Débutant → Examen",
+              "explanation": "| Modalité | Amortissement (capital) | Intérêts (`CRD × i`) | Annuité (`Amort. + Intérêts`) | Coût total des intérêts |\n| :--- | :--- | :--- | :--- | :--- |\n| **1. Annuités constantes** | **Croissant** en progression géométrique de raison `(1 + i)`. | Décroissants. | **Constante** (`a`). | Intermédiaire. |\n| **2. Amortissements constants** | **Constant** (`C_0 / n`). | Décroissants (linéairement). | **Décroissante**. | **Le plus faible** (capital remboursé plus vite). |\n| **3. Remboursement *in fine*** | **0 €** pendant `n - 1` ans, puis **`C_0`** la dernière année. | **Constantes** (`C_0 × i`). | Faible puis très élevée en fin de contrat. | **Le plus élevé** (capital dû inchangé jusqu'au bout). |",
+              "method_steps": [
+                "Étape 1 : Poser l'échéancier des flux et les formules actuarielles (2. Les trois modalités de remboursement d'un emprunt indivis).",
+                "Étape 2 : Calculer les critères de choix (VAN, TRI, IP, coût net) et conclure pour la direction."
+              ],
+              "pitfalls": [
+                "Calculer les intérêts de l'année 2 sur le capital initial `C_0` au lieu du Capital Restant Dû (CRD) au début de l'année 2 (sauf en remboursement *in fine* !)."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Capitalisation : `V_n = C_0 (1 + i)^n` ; Actualisation : `V_0 = F_n (1 + i)^(-n)`.",
+            "Annuité constante d'emprunt : `a = C_0 × i / (1 - (1 + i)^(-n))` ; Intérêts de l'année `k` = `Capital restant dû début k × i`.",
+            "Amortissements constants -> coût total d'intérêts le plus faible ; In fine -> coût total d'intérêts le plus élevé."
+          ],
+          "common_pitfalls": [
+            "Calculer les intérêts de l'année 2 sur le capital initial `C_0` au lieu du Capital Restant Dû (CRD) au début de l'année 2 (sauf en remboursement *in fine* !).",
+            "Utiliser un taux annuel `i` avec une durée `n` en mois : le taux et le nombre de périodes doivent toujours être exprimés dans la même unité (ex. taux mensuel proportionnel `i/12` ou équivalent `(1+i)^(1/12) - 1`).",
+            "Confondre l'amortissement financier d'un emprunt (remboursement du capital, sans impact en compte de résultat) et l'amortissement comptable d'une immobilisation (charge en 681)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Capitalisation : `V_n = C_0 (1 + i)^n` ; Actualisation : `V_0 = F_n (1 + i)^(-n)`.",
+            "Annuité constante d'emprunt : `a = C_0 × i / (1 - (1 + i)^(-n))` ; Intérêts de l'année `k` = `Capital restant dû début k × i`.",
+            "Amortissements constants -> coût total d'intérêts le plus faible ; In fine -> coût total d'intérêts le plus élevé."
+          ],
+          "exam_tips": [
+            "Calculer les intérêts de l'année 2 sur le capital initial `C_0` au lieu du Capital Restant Dû (CRD) au début de l'année 2 (sauf en remboursement *in fine* !).",
+            "Utiliser un taux annuel `i` avec une durée `n` en mois : le taux et le nombre de périodes doivent toujours être exprimés dans la même unité (ex. taux mensuel proportionnel `i/12` ou équivalent `(1+i)^(1/12) - 1`).",
+            "Confondre l'amortissement financier d'un emprunt (remboursement du capital, sans impact en compte de résultat) et l'amortissement comptable d'une immobilisation (charge en 681)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p03-c07",
+          "title": "Quiz de validation — Mathématiques financières appliquées : capitalisation, actualisation et tableaux d'amortissement d'emprunt",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p03-c07-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Coût total des intérêts",
+              "prompt": "Parmi les trois modes de remboursement d'un emprunt (à capital, durée et taux identiques), lequel génère le coût total d'intérêts le PLUS FAIBLE ?",
+              "choices": [
+                "A. Remboursement par annuités constantes.",
+                "B. Remboursement par amortissements constants.",
+                "C. Remboursement in fine.",
+                "D. Les trois coûtent exactement la même somme."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les amortissements constants remboursent le capital plus rapidement au début, ce qui réduit le capital restant dû et donc les intérêts cumulés.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Formule actualisation",
+              "prompt": "Comment calcule-t-on la valeur actuelle `V_0` d'un flux `F_n` perçu dans `n` années au taux `i` ?",
+              "choices": [
+                "A. F_n × (1 + i)^n",
+                "B. F_n × (1 + i)^(-n)",
+                "C. F_n × (1 - i × n)",
+                "D. F_n / (i × n)"
+              ],
+              "answer": "B",
+              "explanation_correct": "Actualiser consiste à multiplier par `(1 + i)^(-n)` (ou diviser par `(1 + i)^n`).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Progression des amortissements",
+              "prompt": "Dans un emprunt à annuités constantes au taux `i`, comment évoluent les amortissements du capital d'une année sur l'autre ?",
+              "choices": [
+                "A. Ils sont constants.",
+                "B. Ils croissent en progression géométrique de raison (1 + i).",
+                "C. Ils décroissent chaque année.",
+                "D. Ils sont nuls jusqu'à la dernière année."
+              ],
+              "answer": "B",
+              "explanation_correct": "À annuité constante, comme les intérêts baissent, l'amortissement augmente selon la relation `A_{k+1} = A_k × (1 + i)`.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Impact comptable de l'annuité",
+              "prompt": "Quelle fraction de l'annuité d'emprunt constitue une charge au compte de résultat ?",
+              "choices": [
+                "A. La totalité de l'annuité.",
+                "B. Uniquement l'amortissement du capital.",
+                "C. Uniquement les intérêts (compte 661).",
+                "D. Aucune fraction."
+              ],
+              "answer": "C",
+              "explanation_correct": "Le remboursement du capital réduit la dette au bilan (débit 164) ; seuls les intérêts sont une charge financière (661).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "B": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Capital restant dû in fine",
+              "prompt": "Dans un emprunt remboursé in fine, les intérêts payés chaque année sont constants.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : le capital restant dû reste égal au capital emprunté `C_0` pendant toute la durée, donc les intérêts valent `C_0 × i` chaque année.",
+              "distractor_explanations": {
+                "Faux": "Oui : le capital restant dû reste égal au capital emprunté `C_0` pendant toute la durée, donc les intérêts valent `C_0 × i` chaque année."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Effet d'un taux d'actualisation plus élevé",
+              "prompt": "Plus le taux d'actualisation `i` est élevé, plus la valeur actuelle d'un flux futur est faible.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : `(1 + i)^n` étant au dénominateur, une hausse de `i` réduit la valeur présente du flux futur.",
+              "distractor_explanations": {
+                "Faux": "Oui : `(1 + i)^n` étant au dénominateur, une hausse de `i` réduit la valeur présente du flux futur."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Somme des amortissements d'emprunt",
+              "prompt": "Quel que soit le mode de remboursement, la somme de tous les amortissements d'un emprunt est toujours égale au capital emprunté `C_0`.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, l'emprunt est intégralement remboursé à son terme.",
+              "distractor_explanations": {
+                "Faux": "Oui, l'emprunt est intégralement remboursé à son terme."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Capitalisation 2 ans",
+              "prompt": "On place 10 000 € pendant 2 ans au taux composé annuel de 5 %. Quelle est la valeur acquise au bout de 2 ans (en €) ?",
+              "formula_config": {
+                "formula": "c * ((1 + i) ** 2)",
+                "variables": {
+                  "c": 10000,
+                  "i": 0.05
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 11025.0,
+              "explanation_correct": "10 000 × (1,05)^2 = 10 000 × 1,1025 = 11 025 €."
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Intérêts année 2 amortissements constants",
+              "prompt": "Emprunt de 100 000 € sur 5 ans à 6 %, remboursé par amortissements constants (20 000 €/an). Quel est le montant des intérêts de l'année 2 (en €) ?",
+              "formula_config": {
+                "formula": "(100000 - 20000) * 0.06",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 4800.0,
+              "explanation_correct": "CRD début année 2 = 80 000 € ; Intérêts = 80 000 × 6 % = 4 800 €."
+            },
+            {
+              "slug": "q-btscg-p06-p03-c07-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Ligne 1 et 2 amortissements constants",
+              "prompt": "Emprunt = 80 000 € sur 4 ans au taux de 5 %, amortissements constants. Complétez l'amortissement annuel et les annuités des années 1 et 2.",
+              "table_config": {
+                "title": "Emprunt par amortissements constants (en €)",
+                "columns": [
+                  "Élément",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Amortissement constant annuel",
+                    "editable": true,
+                    "expected": 20000
+                  },
+                  {
+                    "label": "Annuité année 1 (Intérêts 4 000 + Amort.)",
+                    "editable": true,
+                    "expected": 24000
+                  },
+                  {
+                    "label": "Annuité année 2 (Intérêts sur 60 000 + Amort.)",
+                    "editable": true,
+                    "expected": 23000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 20000,
+                "row_1": 24000,
+                "row_2": 23000
+              },
+              "explanation_correct": "Amort. = 80 000 / 4 = 20 000 € ; Annuité 1 = 4 000 + 20 000 = 24 000 € ; Annuité 2 = 3 000 + 20 000 = 23 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p03-c07-g",
+            "title": "Exercice 7.1 — Capitalisation et actualisation",
+            "enonce": "1) SAS Atelier Nova place 50 000 € pendant 4 ans au taux composé annuel de 5 %. Quelle valeur acquise obtiendra-t-elle ? 2) Quelle est la valeur actuelle au taux de 8 % d'un encaissement de 100 000 € attendu dans 3 ans ?",
+            "expected_method": "Poser les formules financières et vérifier les arrondis.",
+            "detailed_correction": "1) `V_4 = 50 000 × (1,05)^4` = `50 000 × 1,215506` = **60 775,31 €**.\n2) `V_0 = 100 000 × (1,08)^(-3)` = `100 000 / 1,259712` = **79 383,22 €**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p03-c07-e",
+            "title": "Exercice 7.2 — Tableau d'emprunt par amortissements constants (150 000 €, 5 ans, 4 %)",
+            "enonce": "Calculez les deux premières lignes du tableau d'amortissement de l'emprunt d'Atelier Nova (150 000 €, 5 ans, 4 %) par amortissements constants.",
+            "expected_method": "Construire le tableau des flux année par année et conclure.",
+            "detailed_correction": "- Amortissement constant = `150 000 / 5` = **30 000 €/an**.\n- **Année 1** : CRD début = 150 000 € ; Intérêts = `150 000 × 4 %` = **6 000 €** ; Amort. = 30 000 € ; Annuité = **36 000 €** ; CRD fin = 120 000 €.\n- **Année 2** : CRD début = 120 000 € ; Intérêts = `120 000 × 4 %` = **4 800 €** ; Amort. = 30 000 € ; Annuité = **34 800 €** ; CRD fin = 90 000 €."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p03-c07-t",
+            "title": "Exercice 7.3 — Emprunt par annuités constantes",
+            "enonce": "Pour le même emprunt (150 000 €, 5 ans, 4 %), calculez l'annuité constante `a` et l'amortissement de l'année 1.",
+            "questions": [
+              "Analyser la rentabilité et l'équilibre financier du projet."
+            ],
+            "detailed_correction": "- `a = 150 000 × 0,04 / (1 - 1,04^(-5))` = `6 000 / (1 - 0,821927)` = `6 000 / 0,178073` = **33 694,07 €**.\n- Année 1 : Intérêts = 6 000 € -> Amortissement année 1 = `33 694,07 - 6 000` = **27 694,07 €**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p06-p03-c08",
+        "code": "Chapitre 8",
+        "title": "Évaluation et choix des projets d'investissement (flux nets de trésorerie, VAN, TRI, DRCI, IP)",
+        "order": 8,
+        "duration_minutes": 90,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P6 (Choix d'investissement en avenir certain)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 8 — SAS Atelier Nova étudie l'acquisition d'une ligne de découpe numérique coûtant 200 000 € HT (amortie linéairement sur 4 ans, valeur résiduelle nulle), nécessitant une augmentation initiale de BFR de 20 000 € (récupérée fin année 4) et générant un EBE annuel de 90 000 € (IS = 25 %, taux d'actualisation = 8 %). Vous devez calculer les FNT, la VAN, l'IP, le TRI et le DRCI.",
+          "objectives": [
+            "Calculer les Flux Nets de Trésorerie (FNT) d'un projet d'investissement (dépense initiale, CAF d'exploitation, variation et récupération du BFR, valeur résiduelle nette d'IS).",
+            "Calculer et interpréter les 4 critères de rentabilité : VAN, TRI, Indice de Profitabilité (IP) et Délai de Récupération (DRCI).",
+            "Arbitrer entre deux projets mutuellement exclusifs."
+          ],
+          "prerequisites": [
+            "CAF, bilan fonctionnel et tableaux de flux (P6 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "L'évaluation des investissements (VAN/TRI/DRCI), le choix du financement et le plan de financement pluriannuel sont au cœur de l'épreuve E5.",
+          "plan": [
+            "1. Détermination des Flux Nets de Trésorerie (FNT)",
+            "2. Les quatre critères de décision"
+          ],
+          "duree_indicative": "1h30"
+        },
+        "glossary": [
+          {
+            "slug": "van-valeur-actuelle-nette-p06",
+            "term": "VAN (Valeur Actuelle Nette)",
+            "simple_definition": "Différence entre la somme des flux nets de trésorerie actualisés et le capital investi `I_0` ; mesure la création de valeur absolue du projet (`VAN > 0` = rentable).",
+            "dcg_definition": "Différence entre la somme des flux nets de trésorerie actualisés et le capital investi `I_0` ; mesure la création de valeur absolue du projet (`VAN > 0` = rentable).",
+            "example": "+59 671 € sur le projet Atelier Nova.",
+            "confusion_a_eviter": "Ne pas oublier d'inclure la variation initiale de BFR dans `I_0` et sa récupération en année `n`."
+          },
+          {
+            "slug": "tri-taux-rentabilite-interne-p06",
+            "term": "TRI (Taux de Rentabilité Interne)",
+            "simple_definition": "Taux d'actualisation `t*` qui annule la VAN d'un projet ; le projet est accepté dès lors que son TRI dépasse le taux de rentabilité exigé.",
+            "dcg_definition": "Taux d'actualisation `t*` qui annule la VAN d'un projet ; le projet est accepté dès lors que son TRI dépasse le taux de rentabilité exigé.",
+            "example": "TRI = 11 % > coût du capital 9 %.",
+            "confusion_a_eviter": "Ne donne pas la taille de la création de valeur (deux projets de tailles différentes peuvent avoir un classement VAN != TRI)."
+          },
+          {
+            "slug": "indice-profitabilite-ip-p06",
+            "term": "Indice de Profitabilité (IP)",
+            "simple_definition": "Rapport `Somme des FNT actualisés / Investissement initial` (`= 1 + VAN / I_0`), indiquant la valeur créée par euro investi (`IP > 1` = rentable).",
+            "dcg_definition": "Rapport `Somme des FNT actualisés / Investissement initial` (`= 1 + VAN / I_0`), indiquant la valeur créée par euro investi (`IP > 1` = rentable).",
+            "example": "IP = 1,27 signifie que 1 € investi rapporte 1,27 € actualisé (soit 0,27 € de VAN).",
+            "confusion_a_eviter": "Indispensable pour arbitrer sous contrainte de budget entre projets de montants différents."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Détermination des Flux Nets de Trésorerie (FNT)",
+              "level": "Débutant → Examen",
+              "explanation": "L'évaluation économique d'un investissement s'effectue **hors financement** (on n'inclut pas les intérêts d'emprunt dans les FNT, car le coût du financement est déjà pris en compte dans le taux d'actualisation) :\n- **En `t = 0` (Investissement initial `I_0`)** : `- Prix d'acquisition HT - Frais d'installation - Augmentation initiale du BFR`.\n- **Chaque année `t = 1` à `n` (CAF d'exploitation)** :\n\n> **`CAF_t = EBE_t - IS sur (EBE_t - Dotation amortissement)`** = **`(EBE_t - Dotation) × (1 - t_IS) + Dotation`**\n\n- **En fin de projet (`t = n`)** : on ajoute `+ Récupération du BFR` et `+ Valeur résiduelle nette d'IS`.",
+              "method_steps": [
+                "Étape 1 : Poser l'échéancier des flux et les formules actuarielles (1. Détermination des Flux Nets de Trésorerie (FNT)).",
+                "Étape 2 : Calculer les critères de choix (VAN, TRI, IP, coût net) et conclure pour la direction."
+              ],
+              "pitfalls": [
+                "Inclure les intérêts de l'emprunt dans le calcul des FNT d'un projet d'investissement : c'est une double comptabilisation, car le coût du capital figure déjà dans le taux d'actualisation !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Les quatre critères de décision",
+              "level": "Débutant → Examen",
+              "explanation": "| Critère | Formule | Règle d'acceptation |\n| :--- | :--- | :--- |\n| **VAN (Valeur Actuelle Nette)** | `Somme[FNT_t × (1 + i)^(-t)] - I_0` | **VAN > 0** (le projet crée de la valeur au-delà du taux exigé `i`). |\n| **TRI (Taux de Rentabilité Interne)** | Taux `t*` qui annule la VAN (`VAN(t*) = 0`). | **TRI > Taux d'actualisation exigé** (marge de sécurité sur le coût du capital). |\n| **IP (Indice de Profitabilité)** | `Somme[FNT actualisés] / I_0` = `1 + (VAN / I_0)` | **IP > 1** (utile pour comparer des projets de tailles différentes). |\n| **DRCI (Délai de Récupération)** | Durée nécessaire pour que le cumul des FNT (actualisés ou non) rembourse `I_0`. | **Le plus court possible** (critère de liquidité/risque). |",
+              "method_steps": [
+                "Étape 1 : Poser l'échéancier des flux et les formules actuarielles (2. Les quatre critères de décision).",
+                "Étape 2 : Calculer les critères de choix (VAN, TRI, IP, coût net) et conclure pour la direction."
+              ],
+              "pitfalls": [
+                "Inclure les intérêts de l'emprunt dans le calcul des FNT d'un projet d'investissement : c'est une double comptabilisation, car le coût du capital figure déjà dans le taux d'actualisation !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Flux d'investissement calculés HORS frais financiers : `CAF_t = (EBE - Dotation) × (1 - t_IS) + Dotation`.",
+            "Ne jamais oublier la récupération du BFR (`+ BFR`) et la valeur résiduelle nette d'IS la dernière année (`t = n`).",
+            "Projet rentable si `VAN > 0` <=> `IP > 1` <=> `TRI > taux d'actualisation`.",
+            "Le DRCI privilégie la rapidité de récupération du cash (risque), tandis que la VAN mesure la création de valeur absolue."
+          ],
+          "common_pitfalls": [
+            "Inclure les intérêts de l'emprunt dans le calcul des FNT d'un projet d'investissement : c'est une double comptabilisation, car le coût du capital figure déjà dans le taux d'actualisation !",
+            "Oublier de récupérer le BFR à la fin du projet (année `n`) : l'investissement en BFR est temporaire et se dénoue intégralement à la fin de la vie du projet.",
+            "Oublier d'actualiser les FNT avant de soustraire `I_0` dans la VAN."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Flux d'investissement calculés HORS frais financiers : `CAF_t = (EBE - Dotation) × (1 - t_IS) + Dotation`.",
+            "Ne jamais oublier la récupération du BFR (`+ BFR`) et la valeur résiduelle nette d'IS la dernière année (`t = n`).",
+            "Projet rentable si `VAN > 0` <=> `IP > 1` <=> `TRI > taux d'actualisation`.",
+            "Le DRCI privilégie la rapidité de récupération du cash (risque), tandis que la VAN mesure la création de valeur absolue."
+          ],
+          "exam_tips": [
+            "Inclure les intérêts de l'emprunt dans le calcul des FNT d'un projet d'investissement : c'est une double comptabilisation, car le coût du capital figure déjà dans le taux d'actualisation !",
+            "Oublier de récupérer le BFR à la fin du projet (année `n`) : l'investissement en BFR est temporaire et se dénoue intégralement à la fin de la vie du projet.",
+            "Oublier d'actualiser les FNT avant de soustraire `I_0` dans la VAN."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p03-c08",
+          "title": "Quiz de validation — Évaluation et choix des projets d'investissement (flux nets de trésorerie, VAN, TRI, DRCI, IP)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p03-c08-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Condition rentabilité VAN",
+              "prompt": "À quelle condition un projet d'investissement crée-t-il de la valeur selon le critère de la VAN ?",
+              "choices": [
+                "A. VAN < 0",
+                "B. VAN = 0",
+                "C. VAN > 0",
+                "D. VAN > Investissement initial"
+              ],
+              "answer": "C",
+              "explanation_correct": "Une VAN strictement positive signifie que les flux actualisés couvrent l'investissement initial et la rémunération exigée au taux d'actualisation.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "B": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Définition du TRI",
+              "prompt": "Qu'est-ce que le Taux de Rentabilité Interne (TRI) d'un projet d'investissement ?",
+              "choices": [
+                "A. Le taux d'intérêt de l'emprunt bancaire.",
+                "B. Le taux d'actualisation qui annule la VAN.",
+                "C. Le taux d'impôt sur les sociétés.",
+                "D. Le taux de marge nette."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le TRI est le taux d'actualisation pour lequel `Somme des FNT actualisés = I_0`, soit `VAN = 0`.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Récupération du BFR",
+              "prompt": "Comment traite-t-on le BFR additionnel engagé au démarrage d'un projet lors de la dernière année (`t = n`) ?",
+              "choices": [
+                "A. Il est définitivement perdu.",
+                "B. Il est intégralement récupéré (flux positif `+ BFR`).",
+                "C. Il est soumis à l'IS à 25 %.",
+                "D. Il est déduit une seconde fois."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le BFR d'un projet est un besoin cyclique qui se dénoue (encaissement des dernières créances et écoulement des stocks) en fin de projet.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Relation IP et VAN",
+              "prompt": "Un projet d'investissement de 200 000 € dégage une VAN de +50 000 €. Quel est son Indice de Profitabilité (IP) ?",
+              "choices": [
+                "A. 0,25",
+                "B. 0,75",
+                "C. 1,25",
+                "D. 4,00"
+              ],
+              "answer": "C",
+              "explanation_correct": "IP = 1 + (VAN / I_0) = 1 + (50 000 / 200 000) = 1,25.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "B": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-05",
+              "order": 5,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Intérêts d'emprunt dans les FNT",
+              "prompt": "Les charges d'intérêts de l'emprunt finançant le projet doivent être déduites pour calculer les FNT économiques d'un projet d'investissement.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Les FNT d'investissement se calculent hors financement (le coût du capital est déjà intégré via le taux d'actualisation).",
+              "distractor_explanations": {
+                "Vrai": "Les FNT d'investissement se calculent hors financement (le coût du capital est déjà intégré via le taux d'actualisation)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Rôle de l'amortissement dans la CAF",
+              "prompt": "La dotation aux amortissements génère une économie d'impôt sur les sociétés égale à `Dotation × Taux d'IS`.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : `CAF = EBE × (1 - t_IS) + Dotation × t_IS`.",
+              "distractor_explanations": {
+                "Faux": "Oui : `CAF = EBE × (1 - t_IS) + Dotation × t_IS`."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Critère DRCI",
+              "prompt": "Entre deux projets rentables, le critère du DRCI privilégie celui qui récupère le capital investi le plus rapidement.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : plus le DRCI est court, moins le projet est exposé au risque d'obsolescence ou d'incertitude lointaine.",
+              "distractor_explanations": {
+                "Faux": "Oui : plus le DRCI est court, moins le projet est exposé au risque d'obsolescence ou d'incertitude lointaine."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul CAF d'exploitation projet",
+              "prompt": "EBE annuel = 100 000 €, Dotation aux amortissements = 40 000 €, Taux d'IS = 25 %. Calculez la CAF annuelle du projet (en €).",
+              "formula_config": {
+                "formula": "(ebe - dot) * (1 - is) + dot",
+                "variables": {
+                  "ebe": 100000,
+                  "dot": 40000,
+                  "is": 0.25
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 85000.0,
+              "explanation_correct": "RE = 60 000 € ; IS = 15 000 € ; RN = 45 000 € ; CAF = 45 000 + 40 000 = 85 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul VAN et IP",
+              "prompt": "Somme des FNT actualisés = 315 000 €, Investissement initial = 250 000 €. Calculez la VAN (en €).",
+              "formula_config": {
+                "formula": "fnt - i0",
+                "variables": {
+                  "fnt": 315000,
+                  "i0": 250000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 65000.0,
+              "explanation_correct": "VAN = 315 000 - 250 000 = +65 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p03-c08-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "VAN et IP d'un projet",
+              "prompt": "Investissement initial `I_0` = 160 000 € ; Somme des FNT actualisés = 200 000 €. Complétez la VAN (€) et l'Indice de Profitabilité.",
+              "table_config": {
+                "title": "Critères VAN et IP",
+                "columns": [
+                  "Critère",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "VAN (en €)",
+                    "editable": true,
+                    "expected": 40000
+                  },
+                  {
+                    "label": "Indice de Profitabilité (IP)",
+                    "editable": true,
+                    "expected": 1.25
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 40000,
+                "row_1": 1.25
+              },
+              "explanation_correct": "VAN = 200 000 - 160 000 = +40 000 € ; IP = 200 000 / 160 000 = 1,25."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p03-c08-g",
+            "title": "Exercice 8.1 — Calcul des FNT et de la VAN (SAS Atelier Nova)",
+            "enonce": "Projet de 200 000 € HT amorti en linéaire sur 4 ans (50 000 €/an), BFR initial = 20 000 € (récupéré en année 4), EBE = 90 000 €/an, IS = 25 %, taux d'actualisation = 8 %. Calculez les FNT de `t = 0` à `t = 4`, la VAN et l'IP.",
+            "expected_method": "Poser les formules financières et vérifier les arrondis.",
+            "detailed_correction": "- `t = 0` : `I_0 = 200 000 + 20 000` = **220 000 €**.\n- `CAF annuelle` : RE = `90 000 - 50 000 = 40 000 €` ; IS (25 %) = `10 000 €` ; RN = `30 000 €` -> **CAF = `30 000 + 50 000 = 80 000 €/an`**.\n- FNT : `t1 = 80 000`, `t2 = 80 000`, `t3 = 80 000`, `t4 = 80 000 + 20 000 (récup. BFR) = 100 000 €`.\n- Somme FNT actualisés à 8 % : `80 000 × (1 - 1,08^(-4)) / 0,08 + 20 000 × 1,08^(-4)` = `80 000 × 3,312127 + 20 000 × 0,735030` = `264 970,15 + 14 700,60` = **279 670,75 €**.\n- **VAN** = `279 670,75 - 220 000` = **+59 670,75 €** (> 0 : projet rentable !).\n- **IP** = `279 670,75 / 220 000` = **1,27** (> 1)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p03-c08-e",
+            "title": "Exercice 8.2 — Délai de Récupération (DRCI non actualisé)",
+            "enonce": "Un projet nécessite un investissement initial de 180 000 € et dégage des FNT annuels de 60 000 € (A1), 70 000 € (A2), 80 000 € (A3) et 80 000 € (A4). Calculez le DRCI.",
+            "expected_method": "Construire le tableau des flux année par année et conclure.",
+            "detailed_correction": "- Cumul fin A1 = 60 000 € ; Cumul fin A2 = 130 000 € ; Cumul fin A3 = 210 000 €.\n- Récupération en A3 : il manque `180 000 - 130 000 = 50 000 €` sur 80 000 € -> `50 000 / 80 000 = 0,625 an` (7 mois et 15 jours).\n- **DRCI** = **2 ans, 7 mois et 15 jours**."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p03-c08-t",
+            "title": "Exercice 8.3 — Interprétation du TRI",
+            "enonce": "Pour un projet, la VAN à 8 % vaut +12 000 € et la VAN à 12 % vaut -4 000 €. Estimez le TRI par interpolation linéaire et concluez si le coût du capital est de 9 %.",
+            "questions": [
+              "Analyser la rentabilité et l'équilibre financier du projet."
+            ],
+            "detailed_correction": "`TRI ≈ 8 % + (12 % - 8 %) × (12 000 / (12 000 + 4 000))` = `8 % + 4 % × 0,75` = **11,0 %** > 9 % -> projet rentable."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p06-p03-c09",
+        "code": "Chapitre 9",
+        "title": "Les modes de financement (autofinancement, augmentation de capital, emprunt bancaire, crédit-bail) et leur coût",
+        "order": 9,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P6 (Choix du mode de financement et flux nets de trésorerie de financement)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 9 — Pour financer sa ligne numérique de 200 000 € HT, SAS Atelier Nova hésite entre un emprunt bancaire (4 % sur 4 ans) et un contrat de crédit-bail (redevance annuelle 54 000 € HT, option d'achat 10 000 € en fin de 4e année). Vous devez comparer les caractéristiques de chaque mode et déterminer le financement le moins coûteux net d'IS.",
+          "objectives": [
+            "Présenter les avantages, limites et effets juridiques/financiers des 4 grands modes de financement (autofinancement, capital, emprunt, crédit-bail).",
+            "Calculer le coût net d'IS d'un emprunt bancaire (`i × (1 - t_IS)`) et mesurer l'économie d'impôt liée à la déductibilité des intérêts ou des redevances.",
+            "Comparer un financement par emprunt et un financement par crédit-bail par la méthode des décaissements nets actualisés."
+          ],
+          "prerequisites": [
+            "CAF, bilan fonctionnel et tableaux de flux (P6 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "L'évaluation des investissements (VAN/TRI/DRCI), le choix du financement et le plan de financement pluriannuel sont au cœur de l'épreuve E5.",
+          "plan": [
+            "1. Panorama des modes de financement à long terme",
+            "2. Coût net d'IS et comparaison Emprunt vs Crédit-bail"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "cout-net-emprunt-is-p06",
+            "term": "Coût net d'IS de la dette",
+            "simple_definition": "Taux effectif supporté par une société soumise à l'IS après prise en compte de la déductibilité fiscale des intérêts : `i_net = i × (1 - t_IS)`.",
+            "dcg_definition": "Taux effectif supporté par une société soumise à l'IS après prise en compte de la déductibilité fiscale des intérêts : `i_net = i × (1 - t_IS)`.",
+            "example": "3,60 % net d'IS pour un emprunt à 4,80 % (IS 25 %).",
+            "confusion_a_eviter": "Ne s'applique pas si l'entreprise est structurellement déficitaire (pas d'IS payé)."
+          },
+          {
+            "slug": "credit-bail-financement-p06",
+            "term": "Crédit-bail (Leasing)",
+            "simple_definition": "Contrat de location assorti d'une promesse unilatérale de vente (option d'achat en fin de contrat) permettant de financer 100 % d'un bien sans apport initial.",
+            "dcg_definition": "Contrat de location assorti d'une promesse unilatérale de vente (option d'achat en fin de contrat) permettant de financer 100 % d'un bien sans apport initial.",
+            "example": "Redevance annuelle de 54 000 € HT déductible de l'IS.",
+            "confusion_a_eviter": "L'entreprise n'étant pas propriétaire durant le bail, elle ne peut pas amortir comptablement le bien."
+          },
+          {
+            "slug": "dilution-capital-p06",
+            "term": "Dilution du capital",
+            "simple_definition": "Diminution du pourcentage de détention (droits de vote et dividendes) des actionnaires existants lors d'une augmentation de capital réservée à de nouveaux investisseurs.",
+            "dcg_definition": "Diminution du pourcentage de détention (droits de vote et dividendes) des actionnaires existants lors d'une augmentation de capital réservée à de nouveaux investisseurs.",
+            "example": "Passage de 100 % à 75 % après entrée d'un fonds d'investissement.",
+            "confusion_a_eviter": "Le Droit Préférentiel de Souscription (DPS) protège les anciens actionnaires contre la dilution."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Panorama des modes de financement à long terme",
+              "level": "Débutant → Examen",
+              "explanation": "| Mode de financement | Avantages | Limites / Contraintes |\n| :--- | :--- | :--- |\n| **Autofinancement** | Gratuit en trésorerie, préserve l'indépendance financière, pas de garantie. | Montant limité par la CAF ; a un **coût d'opportunité** (exigence de rendement des associés). |\n| **Augmentation de capital** | Renforce les capitaux propres et la capacité d'endettement, pas d'échéance de remboursement. | Risque de **dilution du pouvoir** des associés historiques ; dividendes non déductibles de l'IS. |\n| **Emprunt bancaire** | Effet de levier financier (`Re > i`), **intérêts déductibles de l'IS** (coût net = `i × (1 - t_IS)`), propriété immédiate du bien (amortissable). | Exige des garanties (caution, nantissement), accroît le risque financier et pèse sur le ratio `D/CAF`. |\n| **Crédit-bail (leasing)** | Financement à **100 %** sans apport initial, souplesse, redevances intégralement déductibles de l'IS. | Coût global souvent plus élevé que l'emprunt ; perte des économies d'IS sur l'amortissement du bien (l'entreprise n'est pas propriétaire avant la levée d'option). |",
+              "method_steps": [
+                "Étape 1 : Poser l'échéancier des flux et les formules actuarielles (1. Panorama des modes de financement à long terme).",
+                "Étape 2 : Calculer les critères de choix (VAN, TRI, IP, coût net) et conclure pour la direction."
+              ],
+              "pitfalls": [
+                "Oublier de compter l'économie d'IS sur les amortissements du bien en cas d'achat par emprunt (ou de la compter comme manque à gagner dans le crédit-bail) lors de la comparaison Emprunt vs Crédit-bail !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Coût net d'IS et comparaison Emprunt vs Crédit-bail",
+              "level": "Débutant → Examen",
+              "explanation": "- **Coût net d'impôt d'un emprunt** : les intérêts étant déductibles de l'IS (taux `t_IS` = 25 %), un emprunt au taux nominal de `4 %` ne coûte réellement que **`4 % × (1 - 0,25) = 3,00 %`** après IS !\n- **Comparaison Emprunt vs Crédit-bail (flux nets de trésorerie de financement)** : pour choisir le financement le moins coûteux, on compare la **somme des décaissements nets actualisés** (ou la VAN globale du projet financé) :\n  - **Emprunt** : `- Investissement + Emprunt - Remboursements en capital - Intérêts × (1 - t_IS) + Économies d'IS sur amortissements du bien`.\n  - **Crédit-bail** : `- Dépôt de garantie (récupéré en fin de bail) - Redevances × (1 - t_IS) - Levée d'option d'achat` (attention : **pas d'amortissement du bien** pendant le bail !).\n  - On choisit le mode présentant le **coût actuariel le plus faible** (ou les décaissements nets actualisés les plus faibles).",
+              "method_steps": [
+                "Étape 1 : Poser l'échéancier des flux et les formules actuarielles (2. Coût net d'IS et comparaison Emprunt vs Crédit-bail).",
+                "Étape 2 : Calculer les critères de choix (VAN, TRI, IP, coût net) et conclure pour la direction."
+              ],
+              "pitfalls": [
+                "Oublier de compter l'économie d'IS sur les amortissements du bien en cas d'achat par emprunt (ou de la compter comme manque à gagner dans le crédit-bail) lors de la comparaison Emprunt vs Crédit-bail !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Coût réel après IS d'un emprunt au taux `i` = `i × (1 - t_IS)` (ex. 4 % × 0,75 = 3,00 % avec IS à 25 %).",
+            "Crédit-bail : finance 100 % du bien sans apport, redevances déductibles (`Loyer × (1 - t_IS)`), mais l'entreprise perd l'économie d'IS sur l'amortissement du bien.",
+            "Augmentation de capital : renforce les fonds propres mais expose les fondateurs à une dilution du capital.",
+            "Entre deux financements, on retient celui qui minimise les décaissements nets d'IS actualisés."
+          ],
+          "common_pitfalls": [
+            "Oublier de compter l'économie d'IS sur les amortissements du bien en cas d'achat par emprunt (ou de la compter comme manque à gagner dans le crédit-bail) lors de la comparaison Emprunt vs Crédit-bail !",
+            "Croire que l'autofinancement est gratuit : économiquement, il a le coût des capitaux propres (coût d'opportunité des actionnaires).",
+            "Déduire de l'IS le remboursement du capital de l'emprunt : seuls les INTÉRÊTS génèrent une économie d'IS."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Coût réel après IS d'un emprunt au taux `i` = `i × (1 - t_IS)` (ex. 4 % × 0,75 = 3,00 % avec IS à 25 %).",
+            "Crédit-bail : finance 100 % du bien sans apport, redevances déductibles (`Loyer × (1 - t_IS)`), mais l'entreprise perd l'économie d'IS sur l'amortissement du bien.",
+            "Augmentation de capital : renforce les fonds propres mais expose les fondateurs à une dilution du capital.",
+            "Entre deux financements, on retient celui qui minimise les décaissements nets d'IS actualisés."
+          ],
+          "exam_tips": [
+            "Oublier de compter l'économie d'IS sur les amortissements du bien en cas d'achat par emprunt (ou de la compter comme manque à gagner dans le crédit-bail) lors de la comparaison Emprunt vs Crédit-bail !",
+            "Croire que l'autofinancement est gratuit : économiquement, il a le coût des capitaux propres (coût d'opportunité des actionnaires).",
+            "Déduire de l'IS le remboursement du capital de l'emprunt : seuls les INTÉRÊTS génèrent une économie d'IS."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p03-c09",
+          "title": "Quiz de validation — Les modes de financement (autofinancement, augmentation de capital, emprunt bancaire, crédit-bail) et leur coût",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p03-c09-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Coût net d'IS emprunt",
+              "prompt": "Une société soumise à l'IS au taux de 25 % emprunte au taux nominal de 6 %. Quel est le coût réel net d'IS de cet emprunt ?",
+              "choices": [
+                "A. 1,50 %",
+                "B. 4,50 %",
+                "C. 6,00 %",
+                "D. 7,50 %"
+              ],
+              "answer": "B",
+              "explanation_correct": "Coût net d'IS = 6 % × (1 - 0,25) = 4,50 %.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Avantage du crédit-bail",
+              "prompt": "Quel est l'un des principaux avantages financiers du crédit-bail par rapport à l'emprunt bancaire ?",
+              "choices": [
+                "A. Il permet d'amortir fiscalement le bien dès la première année.",
+                "B. Il permet un financement intégral (100 %) sans apport initial de trésorerie.",
+                "C. Il est toujours moins cher que l'emprunt.",
+                "D. Il augmente immédiatement les capitaux propres."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le crédit-bail finance 100 % du bien sans exiger d'autofinancement initial.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Économie d'IS et dividendes",
+              "prompt": "Les dividendes versés aux actionnaires suite à une augmentation de capital sont-ils déductibles de l'IS ?",
+              "choices": [
+                "A. Oui, comme les intérêts d'emprunt.",
+                "B. Non, les dividendes sont une affectation du bénéfice après impôt.",
+                "C. Oui, à hauteur de 50 %.",
+                "D. Uniquement pour les PME."
+              ],
+              "answer": "B",
+              "explanation_correct": "Contrairement aux intérêts d'emprunt (charges financières), les dividendes ne sont jamais déductibles du résultat fiscal.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Critère de choix financement",
+              "prompt": "Pour arbitrer entre un emprunt bancaire et un crédit-bail, quel financement retient-on ?",
+              "choices": [
+                "A. Celui qui a les décaissements nets d'IS actualisés les plus faibles.",
+                "B. Celui qui a les décaissements les plus élevés.",
+                "C. Toujours le crédit-bail.",
+                "D. Celui qui génère le plus d'impôt sur les sociétés."
+              ],
+              "answer": "A",
+              "explanation_correct": "Le financement optimal minimise la valeur actuelle des décaissements nets d'IS (ou maximise la VAN globale du projet financé).",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Propriété en crédit-bail",
+              "prompt": "Pendant toute la durée du contrat de crédit-bail, le bien appartient juridiquement à la société de crédit-bail (le bailleur).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, l'entreprise locataire ne devient propriétaire que si elle lève l'option d'achat en fin de contrat.",
+              "distractor_explanations": {
+                "Faux": "Oui, l'entreprise locataire ne devient propriétaire que si elle lève l'option d'achat en fin de contrat."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Économie d'IS sur remboursement capital",
+              "prompt": "Le remboursement annuel du capital d'un emprunt génère une économie d'IS de 25 %.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Seuls les intérêts sont déductibles ; le remboursement du capital n'est pas une charge et ne génère aucune économie d'IS.",
+              "distractor_explanations": {
+                "Vrai": "Seuls les intérêts sont déductibles ; le remboursement du capital n'est pas une charge et ne génère aucune économie d'IS."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Augmentation de capital et autonomie",
+              "prompt": "Une augmentation de capital en numéraire améliore le ratio d'autonomie financière (`Dettes financières / CP`).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, elle accroît les capitaux propres (dénominateur), réduisant ainsi le ratio d'endettement.",
+              "distractor_explanations": {
+                "Faux": "Oui, elle accroît les capitaux propres (dénominateur), réduisant ainsi le ratio d'endettement."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Calcul taux net d'IS",
+              "prompt": "Un emprunt est souscrit au taux de 5,20 % par une société imposée à l'IS à 25 %. Calculez le taux net d'IS (en %).",
+              "formula_config": {
+                "formula": "t * (1 - 0.25)",
+                "variables": {
+                  "t": 5.2
+                },
+                "tolerance": 0.01,
+                "unit": "%"
+              },
+              "answer": 3.9,
+              "explanation_correct": "5,20 % × 0,75 = 3,90 %."
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Décaissement net redevance crédit-bail",
+              "prompt": "Redevance annuelle de crédit-bail = 48 000 € HT, taux d'IS = 25 %. Quel est le décaissement net d'IS (en €) ?",
+              "formula_config": {
+                "formula": "red * (1 - 0.25)",
+                "variables": {
+                  "red": 48000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 36000.0,
+              "explanation_correct": "48 000 × 0,75 = 36 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p03-c09-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Coût net d'une annuité d'emprunt",
+              "prompt": "Annuité d'emprunt année 1 : Amortissement capital = 30 000 €, Intérêts = 8 000 €, Taux d'IS = 25 %. Complétez l'économie d'IS et le décaissement net.",
+              "table_config": {
+                "title": "Flux net d'une annuité d'emprunt (en €)",
+                "columns": [
+                  "Poste",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Économie d'IS sur intérêts (25 % × 8 000 €)",
+                    "editable": true,
+                    "expected": 2000
+                  },
+                  {
+                    "label": "Décaissement net total (Capital + Intérêts - Économie d'IS)",
+                    "editable": true,
+                    "expected": 36000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 2000,
+                "row_1": 36000
+              },
+              "explanation_correct": "Économie d'IS = 2 000 € ; Décaissement net = 30 000 + 8 000 - 2 000 = 36 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p03-c09-g",
+            "title": "Exercice 9.1 — Coût net d'IS d'un emprunt bancaire",
+            "enonce": "SAS Atelier Nova emprunte 200 000 € au taux nominal de 4,80 % (taux d'IS = 25 %). Quel est le taux de revient net d'IS de cet emprunt et l'économie d'IS sur 9 600 € d'intérêts la 1re année ?",
+            "expected_method": "Poser les formules financières et vérifier les arrondis.",
+            "detailed_correction": "- **Taux net d'IS** = `4,80 % × (1 - 0,25)` = **3,60 %**.\n- **Économie d'IS année 1** = `9 600 × 25 %` = **2 400 €** (coût net des intérêts = `9 600 - 2 400 = 7 200 €`)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p03-c09-e",
+            "title": "Exercice 9.2 — Décaissement net d'une redevance de crédit-bail",
+            "enonce": "Une redevance annuelle de crédit-bail s'élève à 54 000 € HT (IS = 25 %). Quel est le décaissement net d'IS supporté chaque année par l'entreprise ?",
+            "expected_method": "Construire le tableau des flux année par année et conclure.",
+            "detailed_correction": "Décaissement net = `54 000 × (1 - 0,25)` = **40 500 €** (économie d'IS = 13 500 €)."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p03-c09-t",
+            "title": "Exercice 9.3 — Choix de financement selon la structure financière",
+            "enonce": "Une PME déjà très endettée (`Dettes financières / CP = 1,8` et `Dettes / CAF = 4,2 ans`) veut financer un projet de 300 000 €. Quel mode de financement lui recommandez-vous ?",
+            "questions": [
+              "Analyser la rentabilité et l'équilibre financier du projet."
+            ],
+            "detailed_correction": "Sa capacité d'endettement bancaire est saturée (`D/CP > 1` et `D/CAF > 4 ans`) : il faut privilégier un renforcement des fonds propres (**augmentation de capital** ou quasi-fonds propres / apport en compte courant bloqué) combiné à l'**autofinancement**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p06-p03-c10",
+        "code": "Chapitre 10",
+        "title": "Construction et équilibrage du plan de financement pluriannuel",
+        "order": 10,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P6 (Plan de financement prévisionnel sur 3 à 5 ans)",
+        "introduction": {
+          "position_dans_ue": "Partie 3 / Chapitre 10 — Pour convaincre sa banque de financer son plan de développement 2027–2029 (investissement de 200 000 € en 2027 et 60 000 € en 2028), SAS Atelier Nova doit présenter un plan de financement pluriannuel équilibré vérifiant que la trésorerie finale reste positive chaque année.",
+          "objectives": [
+            "Construire un plan de financement pluriannuel (3 à 5 ans) en classant correctement Ressources et Emplois durables.",
+            "Calculer le solde annuel et la trésorerie cumulée en fin d'exercice à partir de la trésorerie initiale.",
+            "Identifier les déséquilibres de financement et proposer des leviers concrets d'équilibrage (emprunt, capital, réduction dividendes, crédit-bail)."
+          ],
+          "prerequisites": [
+            "CAF, bilan fonctionnel et tableaux de flux (P6 Parties 1 et 2)."
+          ],
+          "utilite_pratique_et_examen": "L'évaluation des investissements (VAN/TRI/DRCI), le choix du financement et le plan de financement pluriannuel sont au cœur de l'épreuve E5.",
+          "plan": [
+            "1. Architecture du plan de financement pluriannuel",
+            "2. Équilibrage du plan de financement"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "plan-de-financement-p06",
+            "term": "Plan de financement pluriannuel",
+            "simple_definition": "Tableau prévisionnel sur 3 à 5 ans confrontant les emplois durables et les ressources durables afin de vérifier et d'assurer l'équilibre financier (trésorerie cumulée >= 0) d'un projet.",
+            "dcg_definition": "Tableau prévisionnel sur 3 à 5 ans confrontant les emplois durables et les ressources durables afin de vérifier et d'assurer l'équilibre financier (trésorerie cumulée >= 0) d'un projet.",
+            "example": "Plan 2027–2029 équilibré grâce à un emprunt de 150 000 €.",
+            "confusion_a_eviter": "Ne pas confondre avec le budget de trésorerie (mensuel, TTC, court terme)."
+          },
+          {
+            "slug": "equilibrage-plan-financement-p06",
+            "term": "Équilibrage du plan de financement",
+            "simple_definition": "Ajustement des financements (emprunt, capital, crédit-bail) ou des emplois (dividendes, calendrier d'investissement) pour éliminer tout solde de trésorerie cumulé négatif.",
+            "dcg_definition": "Ajustement des financements (emprunt, capital, crédit-bail) ou des emplois (dividendes, calendrier d'investissement) pour éliminer tout solde de trésorerie cumulé négatif.",
+            "example": "Souscription d'un emprunt de 150 000 € ramenant la tréso fin 2027 de -115 k€ à +0,5 k€.",
+            "confusion_a_eviter": "Tenir compte de l'impact des nouveaux intérêts sur la CAF prévisionnelle lors de l'équilibrage."
+          },
+          {
+            "slug": "ressources-emplois-durables-p06",
+            "term": "Ressources et emplois durables prévisionnels",
+            "simple_definition": "Composantes du plan de financement : Ressources (CAF, capital, emprunts, cessions, subventions) et Emplois (investissements HT, hausse BFR, remboursements en capital, dividendes).",
+            "dcg_definition": "Composantes du plan de financement : Ressources (CAF, capital, emprunts, cessions, subventions) et Emplois (investissements HT, hausse BFR, remboursements en capital, dividendes).",
+            "example": "Remboursement en capital en Emplois (hors intérêts déjà dans la CAF).",
+            "confusion_a_eviter": "Ne jamais doubler les intérêts d'emprunt."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Architecture du plan de financement pluriannuel",
+              "level": "Débutant → Examen",
+              "explanation": "Le **plan de financement** traduit en flux annuels (horizon 3 à 5 ans) la stratégie d'investissement et de financement de l'entreprise. Il s'établit en **deux étapes** : d'abord **avant financements externes** (pour mesurer le besoin à couvrir), puis **équilibré** (avec les financements retenus).\n\n| Rubrique | Postes inclus |\n| :--- | :--- |\n| **Trésorerie initiale (`T_0`)** | Trésorerie nette de départ (reprise de la fin de l'année précédente). |\n| **Ressources durables (+)** | CAF prévisionnelle, cessions d'immobilisations (nettes d'IS), apports en capital / comptes courants d'associés bloqués, subventions d'investissement, **nouveaux emprunts**, diminution du BFR. |\n| **Emplois durables (-)** | Acquisitions d'immobilisations (HT), **augmentation du BFR** (`Delta BFR > 0`), **remboursements en capital** des emprunts (les intérêts sont déjà déduits dans la CAF !), **dividendes** distribués. |\n| **Solde annuel (`Flux net`)** | `Total Ressources - Total Emplois` |\n| **Trésorerie finale cumulée** | `Trésorerie initiale + Solde annuel` (doit être **>= 0** chaque année !). |",
+              "method_steps": [
+                "Étape 1 : Poser l'échéancier des flux et les formules actuarielles (1. Architecture du plan de financement pluriannuel).",
+                "Étape 2 : Calculer les critères de choix (VAN, TRI, IP, coût net) et conclure pour la direction."
+              ],
+              "pitfalls": [
+                "Inscrire l'annuité complète d'emprunt (capital + intérêts) en Emplois du plan de financement : les intérêts étant déjà déduits pour calculer la CAF, on les compterait deux fois ! Seul le remboursement en CAPITAL va en Emplois."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Équilibrage du plan de financement",
+              "level": "Débutant → Examen",
+              "explanation": "Si la trésorerie finale cumulée est **négative** une ou plusieurs années, le projet n'est pas finançable en l'état. L'entreprise dispose de **cinq leviers d'équilibrage** :\n1. Augmenter les **emprunts bancaires** (dans la limite des ratios `D/CP <= 1` et `D/CAF < 3–4 ans`) ;\n2. Recourir au **crédit-bail** (supprime le décaissement initial d'investissement mais réduit la CAF future) ;\n3. Procéder à une **augmentation de capital** ou un apport en compte courant bloqué ;\n4. Réduire temporairement les **distributions de dividendes** ;\n5. **Échelonner les investissements** ou céder des actifs non stratégiques.",
+              "method_steps": [
+                "Étape 1 : Poser l'échéancier des flux et les formules actuarielles (2. Équilibrage du plan de financement).",
+                "Étape 2 : Calculer les critères de choix (VAN, TRI, IP, coût net) et conclure pour la direction."
+              ],
+              "pitfalls": [
+                "Inscrire l'annuité complète d'emprunt (capital + intérêts) en Emplois du plan de financement : les intérêts étant déjà déduits pour calculer la CAF, on les compterait deux fois ! Seul le remboursement en CAPITAL va en Emplois."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Plan de financement : `Trésorerie finale = Trésorerie initiale + Ressources durables - Emplois durables` (doit être >= 0 chaque année).",
+            "Ne jamais inscrire les intérêts d'emprunt dans les Emplois du plan de financement : ils sont déjà pris en compte dans la CAF prévisionnelle (seul le remboursement du CAPITAL figure en Emplois !).",
+            "La trésorerie finale de l'année N devient automatiquement la trésorerie initiale de l'année N+1.",
+            "Leviers d'équilibrage : emprunt, crédit-bail, augmentation de capital, modération des dividendes, décalage d'investissements."
+          ],
+          "common_pitfalls": [
+            "Inscrire l'annuité complète d'emprunt (capital + intérêts) en Emplois du plan de financement : les intérêts étant déjà déduits pour calculer la CAF, on les compterait deux fois ! Seul le remboursement en CAPITAL va en Emplois.",
+            "Oublier de reporter la trésorerie finale de l'année N en trésorerie initiale de l'année N+1.",
+            "Inscrire la TVA sur les investissements dans le plan de financement (les investissements figurent HT, la TVA étant traitée dans le budget de trésorerie mensuel)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Plan de financement : `Trésorerie finale = Trésorerie initiale + Ressources durables - Emplois durables` (doit être >= 0 chaque année).",
+            "Ne jamais inscrire les intérêts d'emprunt dans les Emplois du plan de financement : ils sont déjà pris en compte dans la CAF prévisionnelle (seul le remboursement du CAPITAL figure en Emplois !).",
+            "La trésorerie finale de l'année N devient automatiquement la trésorerie initiale de l'année N+1.",
+            "Leviers d'équilibrage : emprunt, crédit-bail, augmentation de capital, modération des dividendes, décalage d'investissements."
+          ],
+          "exam_tips": [
+            "Inscrire l'annuité complète d'emprunt (capital + intérêts) en Emplois du plan de financement : les intérêts étant déjà déduits pour calculer la CAF, on les compterait deux fois ! Seul le remboursement en CAPITAL va en Emplois.",
+            "Oublier de reporter la trésorerie finale de l'année N en trésorerie initiale de l'année N+1.",
+            "Inscrire la TVA sur les investissements dans le plan de financement (les investissements figurent HT, la TVA étant traitée dans le budget de trésorerie mensuel)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p06-p03-c10",
+          "title": "Quiz de validation — Construction et équilibrage du plan de financement pluriannuel",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p06-p03-c10-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Remboursement d'emprunt dans le plan de financement",
+              "prompt": "Quel montant lié à un emprunt inscrit-on dans les Emplois du plan de financement ?",
+              "choices": [
+                "A. L'annuité complète (capital + intérêts).",
+                "B. Uniquement le remboursement du capital (les intérêts étant déjà déduits dans la CAF).",
+                "C. Uniquement les intérêts.",
+                "D. Aucun montant."
+              ],
+              "answer": "B",
+              "explanation_correct": "Les intérêts étant déjà déduits pour calculer la CAF prévisionnelle, seul le remboursement du capital figure en Emplois.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Condition d'équilibre du plan",
+              "prompt": "Quelle condition doit vérifier un plan de financement pluriannuel pour être considéré comme équilibré ?",
+              "choices": [
+                "A. Le solde annuel doit être négatif.",
+                "B. La trésorerie finale cumulée doit être positive ou nulle chaque année.",
+                "C. Les dividendes doivent être nuls.",
+                "D. L'entreprise ne doit contracter aucun emprunt."
+              ],
+              "answer": "B",
+              "explanation_correct": "Un plan de financement est équilibré lorsque la trésorerie finale cumulée est >= 0 à l'issue de chaque exercice.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Augmentation du BFR dans le plan",
+              "prompt": "Où inscrit-on une AUGMENTATION du BFR liée à la croissance de l'activité dans le plan de financement ?",
+              "choices": [
+                "A. En Ressources durables.",
+                "B. En Emplois durables.",
+                "C. Elle est exclue du plan de financement.",
+                "D. En trésorerie initiale."
+              ],
+              "answer": "B",
+              "explanation_correct": "Une augmentation du BFR constitue un besoin durable de financement inscrit en Emplois (une diminution va en Ressources).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Différence plan de financement vs budget de trésorerie",
+              "prompt": "Quelle est la principale différence entre le plan de financement et le budget de trésorerie ?",
+              "choices": [
+                "A. Le plan de financement est mensuel et TTC ; le budget de trésorerie est annuel et HT.",
+                "B. Le plan de financement est pluriannuel (3–5 ans, flux durables HT) ; le budget de trésorerie est mensuel (court terme, flux TTC).",
+                "C. Il n'y a aucune différence.",
+                "D. Le plan de financement ne concerne que les associations."
+              ],
+              "answer": "B",
+              "explanation_correct": "Le plan de financement pilote l'équilibre structurel à moyen/long terme ; le budget de trésorerie pilote les encaissements/décaissements mensuels TTC.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "C": "Proposition inexacte au regard des règles de finance d'entreprise.",
+                "D": "Proposition inexacte au regard des règles de finance d'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Report de trésorerie",
+              "prompt": "Dans un plan de financement pluriannuel, la trésorerie finale cumulée de l'année N devient la trésorerie initiale de l'année N+1.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : c'est le principe de cumul pluriannuel de la trésorerie.",
+              "distractor_explanations": {
+                "Faux": "Oui : c'est le principe de cumul pluriannuel de la trésorerie."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Dividendes dans le plan",
+              "prompt": "Les dividendes versés aux actionnaires figurent dans les Emplois du plan de financement.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, les distributions réduisent la trésorerie disponible pour financer les investissements.",
+              "distractor_explanations": {
+                "Faux": "Oui, les distributions réduisent la trésorerie disponible pour financer les investissements."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "TVA sur investissements",
+              "prompt": "Les acquisitions d'immobilisations figurent TTC dans le plan de financement pluriannuel.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Les investissements figurent HT dans le plan de financement (pour une entreprise récupérant la TVA).",
+              "distractor_explanations": {
+                "Vrai": "Les investissements figurent HT dans le plan de financement (pour une entreprise récupérant la TVA)."
+              }
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Trésorerie finale année 1",
+              "prompt": "Trésorerie initiale = 30 000 €, Total Ressources = 250 000 €, Total Emplois = 295 000 €. Calculez la trésorerie finale cumulée (en €).",
+              "formula_config": {
+                "formula": "t0 + r - e",
+                "variables": {
+                  "t0": 30000,
+                  "r": 250000,
+                  "e": 295000
+                },
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": -15000.0,
+              "explanation_correct": "Solde = 250 000 - 295 000 = -45 000 € ; Tréso finale = 30 000 - 45 000 = -15 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-09",
+              "order": 9,
+              "difficulty": "moyen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Emprunt minimal d'équilibrage",
+              "prompt": "Avant nouvel emprunt, le plan de financement présente une trésorerie finale de -85 000 € en année 1. Si l'entreprise souhaite conserver une trésorerie de sécurité de +15 000 € fin année 1 (sans remboursement en année 1), quel emprunt minimal doit-elle souscrire (en €) ?",
+              "formula_config": {
+                "formula": "85000 + 15000",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 100000.0,
+              "explanation_correct": "85 000 € pour combler le déficit + 15 000 € de trésorerie de sécurité = 100 000 €."
+            },
+            {
+              "slug": "q-btscg-p06-p03-c10-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Plan de financement année 1",
+              "prompt": "Trésorerie initiale = 20 000 € ; Ressources : CAF 120 000 € + Emprunt 100 000 € ; Emplois : Investissement 180 000 € + Hausse BFR 15 000 € + Remb. capital 25 000 € + Dividendes 10 000 €. Complétez le plan.",
+              "table_config": {
+                "title": "Plan de financement — Année 1 (en €)",
+                "columns": [
+                  "Rubrique",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Total Ressources durables",
+                    "editable": true,
+                    "expected": 220000
+                  },
+                  {
+                    "label": "Total Emplois durables",
+                    "editable": true,
+                    "expected": 230000
+                  },
+                  {
+                    "label": "Trésorerie finale cumulée (Tréso init. 20 000 + Solde)",
+                    "editable": true,
+                    "expected": 10000
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 220000,
+                "row_1": 230000,
+                "row_2": 10000
+              },
+              "explanation_correct": "Ressources = 220 000 € ; Emplois = 230 000 € ; Solde = -10 000 € ; Tréso finale = 20 000 - 10 000 = +10 000 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p06-p03-c10-g",
+            "title": "Exercice 10.1 — Plan de financement avant emprunt (Atelier Nova, 2027–2028)",
+            "enonce": "Trésorerie début 2027 = +25 000 €. En 2027 : CAF = 140 000 €, Investissement = 200 000 €, hausse BFR = 20 000 €, remboursement anciens emprunts = 40 000 €, dividendes = 20 000 €. En 2028 : CAF = 175 000 €, Investissement = 60 000 €, remboursement anciens emprunts = 40 000 €, dividendes = 25 000 €. Calculez la trésorerie fin 2027 et fin 2028 avant nouvel emprunt.",
+            "expected_method": "Poser les formules financières et vérifier les arrondis.",
+            "detailed_correction": "- **2027** : Ressources = 140 000 € ; Emplois = `200 000 + 20 000 + 40 000 + 20 000 = 280 000 €` -> Solde = `-140 000 €` -> **Tréso fin 2027** = `25 000 - 140 000` = **-115 000 €** (déficit à financer !).\n- **2028** : Ressources = 175 000 € ; Emplois = `60 000 + 40 000 + 25 000 = 125 000 €` -> Solde = `+50 000 €` -> **Tréso fin 2028** = `-115 000 + 50 000` = **-65 000 €**."
+          },
+          "exam_exercise": {
+            "slug": "prac-p06-p03-c10-e",
+            "title": "Exercice 10.2 — Équilibrage par emprunt bancaire",
+            "enonce": "Dans l'exercice 10.1, Atelier Nova contracte un nouvel emprunt de 150 000 € début 2027 (remboursement en capital = 30 000 €/an dès fin 2027 ; impact intérêts nets d'IS = -4 500 € sur la CAF 2027 et -3 600 € sur la CAF 2028). Recalculez la trésorerie fin 2027 et fin 2028.",
+            "expected_method": "Construire le tableau des flux année par année et conclure.",
+            "detailed_correction": "- **Impact 2027** : `+150 000 (emprunt) - 30 000 (remb.) - 4 500 (impact CAF)` = `+115 500 €` -> **Tréso fin 2027** = `-115 000 + 115 500` = **+500 €** (équilibré !).\n- **Impact 2028** : `-30 000 (remb.) - 3 600 (impact CAF)` = `-33 600 €` -> Solde 2028 = `50 000 - 33 600 = +16 400 €` -> **Tréso fin 2028** = `500 + 16 400` = **+16 900 €**."
+          },
+          "transversal_case": {
+            "slug": "prac-p06-p03-c10-t",
+            "title": "Exercice 10.3 — Classement des flux dans le plan de financement",
+            "enonce": "Indiquez si chaque élément va en Ressources, en Emplois ou est Exclu du plan de financement : a) Subvention d'investissement encaissée ; b) Remboursement du capital d'emprunt ; c) Intérêts d'emprunt ; d) Baisse du BFR.",
+            "questions": [
+              "Analyser la rentabilité et l'équilibre financier du projet."
+            ],
+            "detailed_correction": "a) **Ressources** ; b) **Emplois** ; c) **Exclu** (déjà intégré dans la CAF) ; d) **Ressources** (dégagement de cash)."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p06-p03",
+      "title": "Cas de synthèse Partie 3 — Rentabilité et plan de financement d'un investissement industriel (SAS Atelier Nova)",
+      "duree_indicative": "55 min",
+      "contexte": "SAS Atelier Nova envisage un projet de machine numérique sur 3 ans : investissement = **150 000 € HT** (amortissement linéaire 50 000 €/an, valeur résiduelle nulle), hausse initiale de BFR = **15 000 €** (récupérée fin année 3), EBE annuel = **86 000 €**, IS = **25 %**, taux d'actualisation = **8 %**.\nPour le financer, l'entreprise dispose d'une trésorerie initiale de **25 000 €** et envisage un emprunt de **120 000 €** sur 3 ans au taux de **4 %** remboursable par **amortissements constants** (40 000 €/an).",
+      "annexes": [],
+      "questions": [
+        "1. Calculez la CAF d'exploitation annuelle du projet, les FNT de t=0 à t=3, la VAN à 8 % et l'Indice de Profitabilité.",
+        "2. Calculez le taux net d'IS de l'emprunt et les deux premières lignes de son tableau d'amortissement.",
+        "3. Établissez la première année du plan de financement (avec l'emprunt de 120 000 €, CAF ajustée des intérêts nets d'IS, sans dividendes) et vérifiez l'équilibre."
+      ],
+      "detailed_correction": "1. **Évaluation du projet (hors financement)** :\n   - `I_0 = 150 000 + 15 000 = 165 000 €`.\n   - `RE = 86 000 - 50 000 = 36 000 €` ; `IS = 9 000 €` ; `RN = 27 000 €` -> **CAF = `27 000 + 50 000 = 77 000 €/an`**.\n   - FNT : `t1 = 77 000`, `t2 = 77 000`, `t3 = 77 000 + 15 000 = 92 000 €`.\n   - Somme FNT actualisés à 8 % = `77 000 × (1 - 1,08^(-3)) / 0,08 + 15 000 × 1,08^(-3)` = `77 000 × 2,577097 + 15 000 × 0,793832` = `198 436,47 + 11 907,48` = **210 343,95 €**.\n   - **VAN** = `210 343,95 - 165 000` = **+45 343,95 €** (> 0) ; **IP** = `210 343,95 / 165 000` = **1,27** -> projet rentable.\n2. **Emprunt (120 000 €, 3 ans, 4 %, amortissements constants)** :\n   - Taux net d'IS = `4 % × 0,75` = **3,00 %**.\n   - Année 1 : Intérêts = `4 800 €`, Amort. = `40 000 €`, Annuité = `44 800 €` ; Année 2 : Intérêts = `3 200 €`, Amort. = `40 000 €`, Annuité = `43 200 €`.\n3. **Plan de financement Année 1** :\n   - CAF nette d'intérêts A1 = `77 000 - (4 800 × 0,75)` = **73 400 €**.\n   - Ressources A1 = `73 400 + 120 000` = **193 400 €** ; Emplois A1 = `150 000 + 15 000 + 40 000` = **205 000 €**.\n   - Solde A1 = `-11 600 €` -> **Trésorerie finale A1** = `25 000 - 11 600` = **+13 400 €** (plan parfaitement équilibré !)."
+    }
+  }
+}

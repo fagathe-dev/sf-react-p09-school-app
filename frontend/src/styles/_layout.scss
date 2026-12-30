@@ -1,0 +1,341 @@
+@use 'variables' as *;
+
+// ───────────── Coque applicative ─────────────
+.app-shell {
+  display: grid;
+  grid-template-columns: $sidebar-width minmax(0, 1fr);
+  min-height: 100vh;
+
+  @include media-down($breakpoint-lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 1.1rem 0.85rem;
+  background: $night;
+  color: $on-dark-muted;
+  overflow-y: auto;
+
+  @include media-down($breakpoint-lg) {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 60;
+    width: $sidebar-width;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+
+    &.is-open {
+      transform: translateX(0);
+      box-shadow: $shadow-lg;
+    }
+  }
+}
+
+.sidebar-backdrop {
+  display: none;
+
+  @include media-down($breakpoint-lg) {
+    &.is-open {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: alpha($night, 0.45);
+    }
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.25rem 0.5rem 1.1rem;
+  color: $white;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+
+  &:hover {
+    color: $white;
+    text-decoration: none;
+  }
+  .brand-tagline {
+    display: block;
+    @include mono;
+    font-size: 0.66rem;
+    font-weight: 500;
+    color: $on-dark-subtle;
+    letter-spacing: 0;
+  }
+}
+
+.sidebar-section {
+  margin: 1rem 0 0.35rem;
+  padding: 0 0.6rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $on-dark-subtle;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
+  border-radius: $radius-sm;
+  color: $on-dark-muted;
+  font-weight: 500;
+  font-size: 0.92rem;
+
+  &:hover {
+    background: alpha($white, 0.06);
+    color: $white;
+    text-decoration: none;
+  }
+  &.active {
+    background: alpha($emerald, 0.14);
+    color: $white;
+    box-shadow: inset 3px 0 0 $emerald;
+  }
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 1px solid alpha($white, 0.08);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: $topbar-height;
+  padding: 0 1.5rem;
+  border-bottom: 1px solid $border-color;
+  background: alpha($surface, 0.92);
+  backdrop-filter: blur(8px);
+
+  @include media-down($breakpoint-md) {
+    padding: 0 0.75rem;
+  }
+  .topbar-menu {
+    display: none;
+
+    @include media-down($breakpoint-lg) {
+      display: inline-flex;
+    }
+  }
+  .topbar-search {
+    flex: 1;
+    max-width: 420px;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+}
+
+// Pleine largeur : les pages utilisent tout l'écran, seuls les paragraphes gardent une longueur de ligne lisible (.prose).
+.content {
+  width: 100%;
+  padding: 1.75rem 1.75rem 3rem;
+
+  @include media-down($breakpoint-md) {
+    padding: 1.1rem 0.85rem 2.5rem;
+  }
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  .page-eyebrow {
+    @include mono;
+    font-size: 0.75rem;
+    color: $indigo;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+  h1 {
+    margin: 0.15rem 0 0.25rem;
+  }
+  .page-lead {
+    margin: 0;
+    color: $gray-500;
+    max-width: 70ch;
+  }
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.82rem;
+  color: $gray-500;
+
+  .breadcrumb-sep {
+    color: $on-dark-muted;
+  }
+}
+
+// Avatar / initiales
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: $indigo-solid;
+  color: $white;
+  font-weight: 700;
+  font-size: 0.8rem;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Bandeau « mode test »
+.test-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.4rem 1rem;
+  background: $warning-subtle;
+  color: $warning-strong;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+// ───────────── Écrans d'authentification ─────────────
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  min-height: 100vh;
+
+  @include media-down($breakpoint-lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auth-aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2.5rem;
+  background:
+    radial-gradient(circle at 85% 15%, alpha($emerald, 0.22), transparent 45%),
+    radial-gradient(circle at 10% 90%, alpha($indigo-hover, 0.35), transparent 50%),
+    $night;
+  color: $on-dark-muted;
+
+  @include media-down($breakpoint-lg) {
+    display: none;
+  }
+  h2 {
+    color: $white;
+    font-size: 1.9rem;
+    max-width: 18ch;
+  }
+  .auth-tracks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .auth-track {
+    padding: 0.85rem;
+    border: 1px solid alpha($white, 0.12);
+    border-radius: $radius;
+    background: alpha($white, 0.04);
+
+    strong {
+      display: block;
+      color: $white;
+    }
+    span {
+      @include mono;
+      font-size: 0.72rem;
+      color: $on-dark-subtle;
+    }
+  }
+}
+
+.auth-main {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+
+  // Choix du thème, en haut à droite de la zone de formulaire
+  .auth-theme {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+  }
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+
+  h1 {
+    margin-bottom: 0.35rem;
+  }
+  .auth-lead {
+    color: $gray-500;
+    margin-bottom: 1.5rem;
+  }
+  .auth-switch {
+    margin-top: 1.25rem;
+    text-align: center;
+    font-size: 0.9rem;
+  }
+}
+
+.sidebar-user {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sidebar-logout {
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.auth-brand strong {
+  color: $white;
+  font-size: 1.15rem;
+}

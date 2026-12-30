@@ -1,0 +1,2925 @@
+{
+  "schema_version": "2.1",
+  "referentiel": "Arrêté du 4 août 2025 (NOR : MENS2523324A) — Applicable session 2027",
+  "source_officielle": "Arrêté du 4 août 2025 — Programme officiel DCG UE 8 Systèmes d'information de gestion",
+  "updated_at": "2026-12-05",
+  "diplome": "dcg",
+  "ue_slug": "dcg-ue08",
+  "ue_code": "UE 8",
+  "ue_title": "Systèmes d'information de gestion",
+  "statut": "obligatoire",
+  "pole": "Systèmes d'Information",
+  "file_name": "dcg-ue08-partie2-gestion-donnees-si.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "Atelier Nova SAS (PME industrielle lyonnaise, 56 salariés, déployant un PGI SaaS, un entrepôt BI et la facturation électronique 2026-2027)",
+    "context": "Systèmes d'information de gestion 2026 — Programme DCG Session 2027 (Arrêté du 4 août 2025)"
+  },
+  "parties": [
+    {
+      "slug": "dcg-ue08-p02",
+      "order": 2,
+      "title": "Partie 2 — La gestion des données dans le SI",
+      "official_hours": 70,
+      "description": "Modélisation conceptuelle (MCD) et logique relationnelle (MLD, 1FN–3FN), SQL fondamental et avancé (jointures, agrégats, sous-requêtes, LDD/LMD, ACID), tableur avancé et Power Query, algorithmique/RPA, Business Intelligence (ETL, Data Warehouse, schéma en étoile), Big Data et IA.",
+      "chapters": [
+        {
+          "slug": "dcg-ue08-p02-c06",
+          "code": "Chapitre 6",
+          "title": "Modélisation conceptuelle des données : le modèle entité-association (MCD)",
+          "order": 6,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 2, Chapitre 6",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 6 — Entités, identifiants, propriétés, associations, cardinalités, CIF, entités faibles et héritage/spécialisation (méthode Merise / diagramme de classes UML).",
+            "objectives": [
+              "Établir un dictionnaire des données épuré (sans synonymes, polysèmes ni données calculées)",
+              "Identifier les entités, leurs identifiants, les associations et les propriétés portées",
+              "Déterminer les cardinalités minimales et maximales (0,1 ; 1,1 ; 0,n ; 1,n)",
+              "Représenter une contrainte d'intégrité fonctionnelle (CIF), une identification relative et un héritage"
+            ],
+            "prerequisites": [
+              "Logique de base et pratique courante de la bureautique."
+            ],
+            "utilite_pratique_et_examen": "La gestion des données (MCD/MLD, SQL, tableur, algorithmique, BI/IA) représente le cœur technique des dossiers de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Dictionnaire des données, entités, associations et cardinalités",
+              "2. Extensions du MCD : identification relative, CIF et héritage"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "mcd-merise-dcg-ue08",
+              "term": "Modèle Conceptuel de Données (MCD)",
+              "simple_definition": "Représentation graphique abstraite des données et règles de gestion d'un domaine métier (entités, associations, cardinalités), indépendante de tout SGBD.",
+              "dcg_definition": "Représentation graphique abstraite des données et règles de gestion d'un domaine métier (entités, associations, cardinalités), indépendante de tout SGBD.",
+              "example": "MCD de gestion commerciale : CLIENT —(0,n)— PASSER —(1,1)— COMMANDE.",
+              "confusion_a_eviter": "Ne contient aucune clé étrangère (celle-ci apparaît seulement au niveau logique MLD)."
+            },
+            {
+              "slug": "cardinalite-mcd-dcg-ue08",
+              "term": "Cardinalité (MCD)",
+              "simple_definition": "Couple (minimum, maximum) indiquant combien de fois au moins et au plus une occurrence d'une entité participe à une association.",
+              "dcg_definition": "Couple (minimum, maximum) indiquant combien de fois au moins et au plus une occurrence d'une entité participe à une association.",
+              "example": "Une facture concerne exactement un client (1,1) ; un client peut recevoir zéro ou plusieurs factures (0,n).",
+              "confusion_a_eviter": "Ne pas inverser les cardinalités entre les deux extrémités d'une association."
+            },
+            {
+              "slug": "heritage-mcd-dcg-ue08",
+              "term": "Héritage / Spécialisation",
+              "simple_definition": "Mécanisme permettant à des sous-entités d'hériter de l'identifiant et des propriétés d'une sur-entité tout en possédant leurs propres attributs spécifiques.",
+              "dcg_definition": "Mécanisme permettant à des sous-entités d'hériter de l'identifiant et des propriétés d'une sur-entité tout en possédant leurs propres attributs spécifiques.",
+              "example": "Sur-entité COMPTE avec sous-entités COMPTE_CLIENT et COMPTE_FOURNISSEUR.",
+              "confusion_a_eviter": "Vérifier si la spécialisation est exclusive (X) et/ou totale (T)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Dictionnaire des données, entités, associations et cardinalités",
+                "level": "Licence DCG → Examen",
+                "explanation": "Avant de modéliser, on constitue un **dictionnaire des données** épuré en supprimant les **synonymes** (deux noms pour la même donnée), les **polysèmes** (un nom pour deux réalités différentes) et les **données calculées** (ex. Total HT = Quantité × Prix unitaire).\n\nUn **Modèle Conceptuel de Données (MCD Merise)** comprend :\n- Des **entités** (objets de gestion dotés d'une existence propre, ex. `CLIENT`, `FACTURE`, `PRODUIT`) identifiées de manière unique par un **identifiant** souligné (`NumClient`).\n- Des **associations** reliant deux ou plusieurs entités (ex. `CONTENIR` entre `FACTURE` et `PRODUIT`), pouvant porter des propriétés qui dépendent de l'ensemble des entités reliées (ex. `QuantiteFacturee`, `PrixUnitaireFacture`).\n- Des **cardinalités** `(min, max)` placées sur chaque patte : `0,1` (au plus un), `1,1` (exactement un), `0,n` (zéro ou plusieurs), `1,n` (au moins un).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Dictionnaire des données, entités, associations et cardinalités).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Ne pas confondre la lecture des cardinalités Merise (côté de l'entité source) et des multiplicités UML (côté opposé de l'association) !"
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Extensions du MCD : identification relative, CIF et héritage",
+                "level": "Licence DCG → Examen",
+                "explanation": "Pour traduire des règles de gestion fines :\n- **Identification relative (entité faible)** : une ligne de facture n'existe pas sans sa facture ; son identifiant est composé de `NumFacture` + `NumLigne` (cardinalité `1,1` entre parenthèses `(1,1)`).\n- **Association réflexive** : relie une entité à elle-même (ex. `SALARIE` encadre `SALARIE`, ou nomenclature `COMPOSANT` composé de `COMPOSANT`).\n- **Héritage / Spécialisation** : une sur-entité (`TIERS`) regroupe les propriétés communes à des sous-entités (`CLIENT`, `FOURNISSEUR`) avec des contraintes éventuelles de partition (**XT** : exclusif et total), d'exclusion (**X**) ou de totalité (**T**).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Extensions du MCD : identification relative, CIF et héritage).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Toujours relire les règles de gestion de l'énoncé avant de modéliser ou d'écrire une requête."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Établir un dictionnaire des données épuré (sans synonymes, polysèmes ni données calculées)",
+              "Identifier les entités, leurs identifiants, les associations et les propriétés portées",
+              "Déterminer les cardinalités minimales et maximales (0,1 ; 1,1 ; 0,n ; 1,n)",
+              "Représenter une contrainte d'intégrité fonctionnelle (CIF), une identification relative et un héritage"
+            ],
+            "common_pitfalls": [
+              "Ne jamais stocker une donnée calculable (ex. montant TTC ou âge) dans un MCD normalisé.",
+              "En SQL, ne jamais confondre WHERE (filtre avant agrégation) et HAVING (filtre après GROUP BY)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Établir un dictionnaire des données épuré (sans synonymes, polysèmes ni données calculées)",
+              "Identifier les entités, leurs identifiants, les associations et les propriétés portées",
+              "Déterminer les cardinalités minimales et maximales (0,1 ; 1,1 ; 0,n ; 1,n)",
+              "Représenter une contrainte d'intégrité fonctionnelle (CIF), une identification relative et un héritage"
+            ],
+            "exam_tips": [
+              "Vérifier systématiquement la concordance entre les règles de gestion, le schéma relationnel et les requêtes SQL."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p02-c06",
+            "title": "Quiz de validation — Modélisation conceptuelle des données : le modèle entité-association (MCD)",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p02-c06-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Dictionnaire des données",
+                "prompt": "Dans un MCD bien conçu, une donnée calculée comme le montant TTC d'une facture doit être :",
+                "choices": [
+                  "A. Stockée en double dans chaque entité",
+                  "B. Écartée du MCD car elle se déduit des données élémentaires",
+                  "C. Déclarée comme identifiant",
+                  "D. Transformée en entité autonome"
+                ],
+                "answer": "B",
+                "explanation_correct": "Stocker des données calculées crée des risques d'incohérence lors des mises à jour.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Clés étrangères dans un MCD",
+                "prompt": "Un Modèle Conceptuel de Données (MCD) fait apparaître explicitement les clés étrangères.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Les clés étrangères appartiennent au Modèle Logique de Données (MLD / relationnel), pas au MCD.",
+                "distractor_explanations": {
+                  "Vrai": "Les clés étrangères appartiennent au Modèle Logique de Données (MLD / relationnel), pas au MCD."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Cardinalité 1,1",
+                "prompt": "Quelle cardinalité signifie qu'une facture appartient obligatoirement à un et un seul client ?",
+                "choices": [
+                  "A. 0,1",
+                  "B. 1,1",
+                  "C. 0,n",
+                  "D. 1,n"
+                ],
+                "answer": "B",
+                "explanation_correct": "Minimum 1 (obligatoire) et maximum 1 (unique) -> (1,1).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Historisation du prix",
+                "prompt": "Pourquoi place-t-on le prix unitaire facturé dans l'association CONTENIR (entre FACTURE et PRODUIT) en plus du prix catalogue dans PRODUIT ?",
+                "choices": [
+                  "A. Pour alourdir la base",
+                  "B. Pour conserver le prix historique appliqué à la facture même si le tarif catalogue change ensuite",
+                  "C. Parce que le MCD interdit les prix dans PRODUIT",
+                  "D. Pour éviter les clés primaires"
+                ],
+                "answer": "B",
+                "explanation_correct": "Sans historisation sur la ligne de facture, toute hausse de tarif modifierait rétroactivement les anciennes factures !",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Association réflexive",
+                "prompt": "Une association réflexive relie une entité à elle-même (ex. un salarié est le supérieur hiérarchique d'autres salariés).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "On précise les rôles sur chaque patte (ex. supérieur / subordonné).",
+                "distractor_explanations": {
+                  "Faux": "On précise les rôles sur chaque patte (ex. supérieur / subordonné)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Contrainte d'héritage XT",
+                "prompt": "Dans un héritage MCD, que signifie la contrainte de partition (XT) ?",
+                "choices": [
+                  "A. Exclusif et Total : chaque occurrence appartient à une et une seule sous-entité",
+                  "B. Facultatif et multiple",
+                  "C. Clé étrangère obligatoire",
+                  "D. Association ternaire"
+                ],
+                "answer": "A",
+                "explanation_correct": "X = exclusion (au plus une sous-entité), T = totalité (au moins une sous-entité) -> exactement une.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Polysème",
+                "prompt": "Utiliser le même nom « Date » pour désigner à la fois la date de commande et la date de livraison constitue un :",
+                "choices": [
+                  "A. Synonyme",
+                  "B. Polysème",
+                  "C. Identifiant",
+                  "D. Agrégat"
+                ],
+                "answer": "B",
+                "explanation_correct": "Un polysème désigne un même mot recouvrant plusieurs concepts distincts ; il faut renommer en DateCommande et DateLivraison.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Portage de propriété",
+                "prompt": "Une association de type (1,1) — (0,n) peut porter des propriétés spécifiques.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "En modélisation Merise, toute propriété d'une association (1,1)-(0,n) migre dans l'entité côté (1,1).",
+                "distractor_explanations": {
+                  "Vrai": "En modélisation Merise, toute propriété d'une association (1,1)-(0,n) migre dans l'entité côté (1,1)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Identification relative",
+                "prompt": "Dans une identification relative (entité faible), l'identifiant de l'entité faible est formé par :",
+                "choices": [
+                  "A. Un numéro aléatoire indépendant",
+                  "B. L'identifiant de l'entité forte concaténé à un numéro local",
+                  "C. Une propriété calculée",
+                  "D. Aucune clé"
+                ],
+                "answer": "B",
+                "explanation_correct": "Exemple : (NumFacture, NumLigne) identifie de façon unique une ligne de facture.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c06-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Lecture des cardinalités",
+                "prompt": "Indiquer la cardinalité Merise correspondant à chaque règle de gestion.",
+                "table_config": {
+                  "title": "Traduction en cardinalités",
+                  "columns": [
+                    "Règle de gestion",
+                    "Cardinalité"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Une commande émane obligatoirement d'un seul client",
+                      "editable": true,
+                      "expected": "1,1"
+                    },
+                    {
+                      "label": "Un produit peut ne jamais être vendu ou l'être plusieurs fois",
+                      "editable": true,
+                      "expected": "0,n"
+                    },
+                    {
+                      "label": "Une facture comporte au moins une ligne (ou plusieurs)",
+                      "editable": true,
+                      "expected": "1,n"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "1,1",
+                  "row_1": "0,n",
+                  "row_2": "1,n"
+                },
+                "explanation_correct": "La justesse des cardinalités conditionne directement le passage au MLD."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p02-c06-g",
+              "title": "Détermination des cardinalités",
+              "enonce": "Règles de gestion : un salarié est affecté à un et un seul service ; un service peut ne comporter aucun salarié lors de sa création ou plusieurs. Donner les cardinalités de l'association AFFECTER.",
+              "expected_method": "Lire dans les deux sens : Salarié -> Service, puis Service -> Salarié.",
+              "detailed_correction": "Côté SALARIE : (1,1). Côté SERVICE : (0,n)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p02-c06-e",
+              "title": "Propriété portée par une association",
+              "enonce": "Dans l'association FACTURER reliant FACTURE (1,n) et ARTICLE (0,n), où placer `QuantiteFacturee` et `PrixUnitaireFacture` ?",
+              "expected_method": "Vérifier de quels identifiants dépendent ces propriétés.",
+              "detailed_correction": "Dans l'association FACTURER (et non dans ARTICLE), car la quantité et le prix facturé (historisé) dépendent du couple (NumFacture, CodeArticle)."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p02-c06-t",
+              "title": "Épuration du dictionnaire des données",
+              "enonce": "Dans un bon de commande figurent : `RefClient`, `CodeClient`, `MontantHT`, `TauxTVA`, `MontantTTC`. Quels éléments supprimer du MCD ?",
+              "questions": [
+                "Traquer synonymes et données calculées."
+              ],
+              "detailed_correction": "Supprimer le synonyme (`CodeClient` ou `RefClient`) ainsi que les données calculées (`MontantHT` et `MontantTTC`, calculables à partir des lignes et du taux de TVA)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p02-c07",
+          "code": "Chapitre 7",
+          "title": "Le modèle relationnel (MLD) et la normalisation",
+          "order": 7,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 2, Chapitre 7",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 7 — Règles de passage du MCD au MLD relationnel, clés primaires et étrangères, intégrité référentielle, dépendances fonctionnelles et formes normales (1FN, 2FN, 3FN).",
+            "objectives": [
+              "Transformer tout MCD en schéma relationnel (MLD) sans perte d'information",
+              "Définir et appliquer les contraintes d'intégrité (domaine, entité, référentielle)",
+              "Identifier les dépendances fonctionnelles et normaliser une relation jusqu'en 3e forme normale (3FN)"
+            ],
+            "prerequisites": [
+              "Logique de base et pratique courante de la bureautique."
+            ],
+            "utilite_pratique_et_examen": "La gestion des données (MCD/MLD, SQL, tableur, algorithmique, BI/IA) représente le cœur technique des dossiers de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Règles de passage du MCD au MLD relationnel",
+              "2. Dépendances fonctionnelles et normalisation (1FN, 2FN, 3FN)"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "integrite-referentielle-dcg-ue08",
+              "term": "Intégrité référentielle",
+              "simple_definition": "Contrainte garantissant que toute valeur non nulle d'une clé étrangère correspond à une clé primaire existante dans la table parente.",
+              "dcg_definition": "Contrainte garantissant que toute valeur non nulle d'une clé étrangère correspond à une clé primaire existante dans la table parente.",
+              "example": "Impossible d'enregistrer une facture pour le client #999 si le client 999 n'existe pas dans CLIENT.",
+              "confusion_a_eviter": "Ne pas confondre avec l'intégrité d'entité (unicité et non-nullité de la clé primaire)."
+            },
+            {
+              "slug": "troisieme-forme-normale-dcg-ue08",
+              "term": "Troisième Forme Normale (3FN)",
+              "simple_definition": "Relation en 2FN dans laquelle aucun attribut non clé ne dépend transitivement de la clé primaire via un autre attribut non clé.",
+              "dcg_definition": "Relation en 2FN dans laquelle aucun attribut non clé ne dépend transitivement de la clé primaire via un autre attribut non clé.",
+              "example": "Séparer `CodePostal -> Ville` ou `CodeClient -> NomClient` dans une table dédiée.",
+              "confusion_a_eviter": "La 3FN élimine les anomalies de mise à jour dues aux redondances."
+            },
+            {
+              "slug": "cle-etrangere-dcg-ue08",
+              "term": "Clé étrangère (Foreign Key)",
+              "simple_definition": "Attribut (noté #) d'une table qui référence la clé primaire d'une autre table pour matérialiser un lien relationnel.",
+              "dcg_definition": "Attribut (noté #) d'une table qui référence la clé primaire d'une autre table pour matérialiser un lien relationnel.",
+              "example": "`FACTURE(NumFact, DateFact, #NumClient)`.",
+              "confusion_a_eviter": "Une clé étrangère peut apparaître plusieurs fois avec la même valeur (contrairement à une clé primaire)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Règles de passage du MCD au MLD relationnel",
+                "level": "Licence DCG → Examen",
+                "explanation": "Le **Modèle Logique de Données (MLD)** traduit le MCD en **relations (tables)** exploitables par un SGBDR selon 3 règles invariables :\n1. **Chaque entité** devient une table dont la **clé primaire (PK)** est l'identifiant souligné.\n2. **Association 1-N** (cardinalité max `1` d'un côté et `n` de l'autre) : l'association disparaît et la clé primaire du côté `n` migre comme **clé étrangère (FK, notée `#`)** dans la table du côté `1`.\n3. **Association N-M** (cardinalité max `n` de tous les côtés, ou association ternaire) : l'association devient une **table associative** dont la clé primaire est la **concaténation des clés étrangères** issues des entités reliées, complétée par les éventuelles propriétés portées.\n\n**Contrainte d'intégrité référentielle** : toute valeur non nulle d'une clé étrangère doit impérativement exister comme clé primaire dans la table référencée (empêche les factures rattachées à un client inexistant).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Règles de passage du MCD au MLD relationnel).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Toujours relire les règles de gestion de l'énoncé avant de modéliser ou d'écrire une requête."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Dépendances fonctionnelles et normalisation (1FN, 2FN, 3FN)",
+                "level": "Licence DCG → Examen",
+                "explanation": "La **normalisation** (Edgar Codd) élimine les redondances et anomalies de mise à jour (insertion, modification, suppression) en vérifiant trois formes normales emboîtées :\n- **1re Forme Normale (1FN)** : possède une clé primaire et tous les attributs sont **atomiques** (monovalués, pas de liste dans une cellule).\n- **2e Forme Normale (2FN)** : en 1FN et tout attribut non clé dépend de **la totalité de la clé primaire** (pas de dépendance partielle à un seul morceau d'une clé composée).\n- **3e Forme Normale (3FN)** : en 2FN et tout attribut non clé dépend **directement** de la clé primaire (pas de **dépendance transitive** entre deux attributs non clés, ex. `NumFacture -> CodeClient -> NomClient` impose de sortir `CLIENT` dans sa propre table).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Dépendances fonctionnelles et normalisation (1FN, 2FN, 3FN)).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Une table à clé primaire simple (1 seul attribut) en 1FN est automatiquement en 2FN ; la 2FN ne pose problème que pour les clés primaires composées !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Transformer tout MCD en schéma relationnel (MLD) sans perte d'information",
+              "Définir et appliquer les contraintes d'intégrité (domaine, entité, référentielle)",
+              "Identifier les dépendances fonctionnelles et normaliser une relation jusqu'en 3e forme normale (3FN)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais stocker une donnée calculable (ex. montant TTC ou âge) dans un MCD normalisé.",
+              "En SQL, ne jamais confondre WHERE (filtre avant agrégation) et HAVING (filtre après GROUP BY)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Transformer tout MCD en schéma relationnel (MLD) sans perte d'information",
+              "Définir et appliquer les contraintes d'intégrité (domaine, entité, référentielle)",
+              "Identifier les dépendances fonctionnelles et normaliser une relation jusqu'en 3e forme normale (3FN)"
+            ],
+            "exam_tips": [
+              "Vérifier systématiquement la concordance entre les règles de gestion, le schéma relationnel et les requêtes SQL."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p02-c07",
+            "title": "Quiz de validation — Le modèle relationnel (MLD) et la normalisation",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p02-c07-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Règle 1-N MCD -> MLD",
+                "prompt": "Lors du passage d'une association (1,1) — (0,n) au MLD relationnel, où migre la clé étrangère ?",
+                "choices": [
+                  "A. Dans la table côté (0,n)",
+                  "B. Dans la table côté (1,1)",
+                  "C. Dans une nouvelle table associative obligatoire",
+                  "D. Nulle part"
+                ],
+                "answer": "B",
+                "explanation_correct": "La clé primaire du côté (0,n) migre comme clé étrangère dans la table côté (1,1).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Clé primaire NULL",
+                "prompt": "Une clé primaire peut contenir la valeur NULL sur certaines lignes.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "L'intégrité d'entité impose que toute clé primaire soit unique et strictement NOT NULL.",
+                "distractor_explanations": {
+                  "Vrai": "L'intégrité d'entité impose que toute clé primaire soit unique et strictement NOT NULL."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Association N-M",
+                "prompt": "Une association (0,n) — (1,n) portant la propriété `Quantite` devient dans le MLD :",
+                "choices": [
+                  "A. Une clé étrangère simple",
+                  "B. Une table associative dont la clé primaire est composée des clés étrangères des deux entités",
+                  "C. Une vue SQL",
+                  "D. Une colonne calculée"
+                ],
+                "answer": "B",
+                "explanation_correct": "Toute association N-M devient une table dédiée ayant pour PK la concaténation des FK.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Violation de 1FN",
+                "prompt": "Une table `CLIENT(NumCli, Nom, Telephones)` contenant plusieurs numéros séparés par des virgules dans `Telephones` viole :",
+                "choices": [
+                  "A. La 1FN (atomicité)",
+                  "B. Uniquement la 3FN",
+                  "C. L'intégrité référentielle",
+                  "D. Aucune forme normale"
+                ],
+                "answer": "A",
+                "explanation_correct": "La 1FN exige que chaque attribut soit atomique (une seule valeur par cellule).",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Violation de 3FN",
+                "prompt": "Dans `SALARIE(Mat, Nom, CodeService, NomService)`, la dépendance `Mat -> CodeService -> NomService` viole :",
+                "choices": [
+                  "A. La 1FN",
+                  "B. La 2FN",
+                  "C. La 3FN (dépendance transitive)",
+                  "D. La clé primaire"
+                ],
+                "answer": "C",
+                "explanation_correct": "`NomService` dépend transitivement de `Mat` via l'attribut non clé `CodeService`.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Intégrité référentielle",
+                "prompt": "L'intégrité référentielle interdit de supprimer un client tant que des factures le référencent (sauf suppression en cascade explicite).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Sinon les factures deviendraient orphelines avec une clé étrangère pointant vers un client inexistant.",
+                "distractor_explanations": {
+                  "Faux": "Sinon les factures deviendraient orphelines avec une clé étrangère pointant vers un client inexistant."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "2FN et clé simple",
+                "prompt": "Une relation en 1FN dont la clé primaire est composée d'un seul attribut est :",
+                "choices": [
+                  "A. Toujours en 2FN",
+                  "B. Toujours en 3FN",
+                  "C. Jamais en 2FN",
+                  "D. Dépourvue de clé étrangère"
+                ],
+                "answer": "A",
+                "explanation_correct": "Aucune dépendance partielle n'est possible quand la clé primaire ne comporte qu'un seul attribut.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Dénormalisation",
+                "prompt": "La normalisation jusqu'en 3FN permet de réduire la redondance des données et d'éviter les anomalies de mise à jour.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Chaque fait élémentaire n'est stocké qu'à un seul endroit.",
+                "distractor_explanations": {
+                  "Faux": "Chaque fait élémentaire n'est stocké qu'à un seul endroit."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-09",
+                "order": 9,
+                "difficulty": "difficile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Règle 1-1",
+                "prompt": "Dans une association (0,1) — (1,1), où est-il préférable de placer la clé étrangère ?",
+                "choices": [
+                  "A. Dans la table côté (1,1) pour éviter les valeurs NULL",
+                  "B. Dans la table côté (0,1)",
+                  "C. Dans aucune table",
+                  "D. En dupliquant tous les attributs"
+                ],
+                "answer": "A",
+                "explanation_correct": "Placer la FK côté (1,1) garantit qu'elle est toujours renseignée (NOT NULL).",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c07-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Formes normales",
+                "prompt": "Associer chaque anomalie à la forme normale violée (1FN, 2FN ou 3FN).",
+                "table_config": {
+                  "title": "Diagnostic de normalisation",
+                  "columns": [
+                    "Anomalie constatée",
+                    "Forme normale violée"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Plusieurs valeurs stockées dans une même cellule",
+                      "editable": true,
+                      "expected": "1FN"
+                    },
+                    {
+                      "label": "Attribut dépendant d'une seule partie d'une clé composée",
+                      "editable": true,
+                      "expected": "2FN"
+                    },
+                    {
+                      "label": "Dépendance transitive entre deux attributs non clés",
+                      "editable": true,
+                      "expected": "3FN"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "1FN",
+                  "row_1": "2FN",
+                  "row_2": "3FN"
+                },
+                "explanation_correct": "La 3FN garantit : chaque attribut dépend de la clé, de toute la clé, et rien que de la clé."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p02-c07-g",
+              "title": "Passage MCD -> MLD",
+              "enonce": "Traduire en MLD : `CLIENT(NumCli, Nom)` —(0,n)— `COMMANDER` —(1,1)— `COMMANDE(NumCmd, DateCmd)` —(1,n)— `LIGNE(Qte)` —(0,n)— `PRODUIT(RefProd, Libelle)`.",
+              "expected_method": "Appliquer la règle 1-N puis la règle N-M.",
+              "detailed_correction": "`CLIENT(NumCli, Nom)` ; `COMMANDE(NumCmd, DateCmd, #NumCli)` ; `PRODUIT(RefProd, Libelle)` ; `LIGNE(#NumCmd, #RefProd, Qte)`."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p02-c07-e",
+              "title": "Normalisation en 3FN",
+              "enonce": "Soit `FACTURE(NumFact, DateFact, CodeCli, NomCli, VilleCli)`. Pourquoi cette table n'est-elle pas en 3FN ? La normaliser.",
+              "expected_method": "Repérer la dépendance transitive entre attributs non clés.",
+              "detailed_correction": "Dépendance transitive `NumFact -> CodeCli -> NomCli, VilleCli`. Normalisation 3FN : `FACTURE(NumFact, DateFact, #CodeCli)` et `CLIENT(CodeCli, NomCli, VilleCli)`."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p02-c07-t",
+              "title": "Violation de la 2FN",
+              "enonce": "Soit `LIGNE_CMD(NumCmd, RefProd, LibelleProd, Qte)`. Quelle forme normale est violée et comment corriger ?",
+              "questions": [
+                "Tester si chaque attribut non clé dépend de toute la clé composée."
+              ],
+              "detailed_correction": "`LibelleProd` dépend uniquement de `RefProd` (dépendance partielle) : violation de la 2FN. Corriger en sortant `PRODUIT(RefProd, LibelleProd)` et en gardant `LIGNE_CMD(#NumCmd, #RefProd, Qte)`."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p02-c08",
+          "code": "Chapitre 8",
+          "title": "Interrogation SQL fondamentale : projection, sélection et tri",
+          "order": 8,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 2, Chapitre 8",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 8 — Requêtes SQL de base : SELECT, DISTINCT, WHERE, opérateurs de comparaison et logiques (AND, OR, NOT), BETWEEN, IN, LIKE, gestion de NULL et ORDER BY.",
+            "objectives": [
+              "Écrire des requêtes de projection (SELECT, alias AS, DISTINCT) et de tri (ORDER BY ASC/DESC)",
+              "Filtrer les lignes avec WHERE, opérateurs logiques, BETWEEN, IN et LIKE",
+              "Gérer correctement les valeurs manquantes (IS NULL / IS NOT NULL) et les fonctions de dates/chaînes"
+            ],
+            "prerequisites": [
+              "Logique de base et pratique courante de la bureautique."
+            ],
+            "utilite_pratique_et_examen": "La gestion des données (MCD/MLD, SQL, tableur, algorithmique, BI/IA) représente le cœur technique des dossiers de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Structure d'une requête SELECT et filtrage WHERE",
+              "2. Fonctions scalaires courantes et tri ORDER BY"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "sql-select-where-dcg-ue08",
+              "term": "Clauses SELECT et WHERE",
+              "simple_definition": "SELECT réalise la projection (choix des colonnes) et WHERE réalise la sélection/restriction (filtrage des lignes selon un prédicat).",
+              "dcg_definition": "SELECT réalise la projection (choix des colonnes) et WHERE réalise la sélection/restriction (filtrage des lignes selon un prédicat).",
+              "example": "SELECT NomCli FROM CLIENT WHERE Ville = 'Lyon';",
+              "confusion_a_eviter": "Ne pas confondre sélection (lignes = WHERE) et projection (colonnes = SELECT)."
+            },
+            {
+              "slug": "operateur-like-dcg-ue08",
+              "term": "Opérateur SQL LIKE",
+              "simple_definition": "Opérateur de recherche de motif dans une chaîne de caractères utilisant les jokers % (plusieurs caractères) et _ (un seul caractère).",
+              "dcg_definition": "Opérateur de recherche de motif dans une chaîne de caractères utilisant les jokers % (plusieurs caractères) et _ (un seul caractère).",
+              "example": "WHERE NumCompte LIKE '60%' sélectionne tous les comptes d'achats.",
+              "confusion_a_eviter": "Le joker standard SQL est % et non * (utilisé sous Access)."
+            },
+            {
+              "slug": "valeur-null-sql-dcg-ue08",
+              "term": "Valeur NULL en SQL",
+              "simple_definition": "Marqueur indiquant l'absence de valeur connue (différent de zéro et de la chaîne vide), testé exclusivement via IS NULL ou IS NOT NULL.",
+              "dcg_definition": "Marqueur indiquant l'absence de valeur connue (différent de zéro et de la chaîne vide), testé exclusivement via IS NULL ou IS NOT NULL.",
+              "example": "SELECT NumFact FROM FACTURE WHERE DateReglement IS NULL;",
+              "confusion_a_eviter": "Écrire `= NULL` ne retourne jamais aucune ligne."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Structure d'une requête SELECT et filtrage WHERE",
+                "level": "Licence DCG → Examen",
+                "explanation": "En SQL (Structured Query Language), une requête d'interrogation suit un ordre de syntaxe strict :\n`SELECT [DISTINCT] col1, col2 AS alias FROM table WHERE condition ORDER BY col1 ASC/DESC;`\n\n- **Projection** (`SELECT`) : choisit les colonnes ou expressions calculées (ex. `Qte * PrixUnit AS MontantHT`). `DISTINCT` élimine les doublons.\n- **Sélection / Restriction** (`WHERE`) : filtre les lignes avant affichage grâce aux opérateurs `=`, `<>`, `<`, `<=`, `>`, `>=`, `BETWEEN a AND b` (bornes incluses), `IN ('FR', 'BE')`, `LIKE '411%'` (`%` remplace 0 à n caractères, `_` remplace exactement 1 caractère).\n- **Priorité logique** : `AND` est prioritaire sur `OR` ; il faut toujours utiliser des **parenthèses** dès qu'on combine `AND` et `OR`.",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Structure d'une requête SELECT et filtrage WHERE).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Ne jamais écrire `WHERE DatePaiement = NULL` ! En SQL, toute comparaison avec NULL renvoie UNKNOWN : il faut obligatoirement écrire `IS NULL` ou `IS NOT NULL`."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Fonctions scalaires courantes et tri ORDER BY",
+                "level": "Licence DCG → Examen",
+                "explanation": "SQL propose des fonctions scalaires utiles en gestion : `YEAR(DateFact)` / `MONTH(DateFact)` pour filtrer sur un exercice comptable, `ROUND(Montant, 2)` pour les arrondis, `UPPER()` / `LOWER()` pour la casse.\n\nLa clause `ORDER BY` se place en fin de requête (`ASC` par défaut, `DESC` pour décroissant) et peut porter sur plusieurs colonnes (ex. `ORDER BY Ville ASC, CA DESC`).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Fonctions scalaires courantes et tri ORDER BY).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Toujours relire les règles de gestion de l'énoncé avant de modéliser ou d'écrire une requête."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Écrire des requêtes de projection (SELECT, alias AS, DISTINCT) et de tri (ORDER BY ASC/DESC)",
+              "Filtrer les lignes avec WHERE, opérateurs logiques, BETWEEN, IN et LIKE",
+              "Gérer correctement les valeurs manquantes (IS NULL / IS NOT NULL) et les fonctions de dates/chaînes"
+            ],
+            "common_pitfalls": [
+              "Ne jamais stocker une donnée calculable (ex. montant TTC ou âge) dans un MCD normalisé.",
+              "En SQL, ne jamais confondre WHERE (filtre avant agrégation) et HAVING (filtre après GROUP BY)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Écrire des requêtes de projection (SELECT, alias AS, DISTINCT) et de tri (ORDER BY ASC/DESC)",
+              "Filtrer les lignes avec WHERE, opérateurs logiques, BETWEEN, IN et LIKE",
+              "Gérer correctement les valeurs manquantes (IS NULL / IS NOT NULL) et les fonctions de dates/chaînes"
+            ],
+            "exam_tips": [
+              "Vérifier systématiquement la concordance entre les règles de gestion, le schéma relationnel et les requêtes SQL."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p02-c08",
+            "title": "Quiz de validation — Interrogation SQL fondamentale : projection, sélection et tri",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p02-c08-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Test de valeur NULL",
+                "prompt": "Quelle syntaxe SQL est correcte pour trouver les factures sans date de règlement ?",
+                "choices": [
+                  "A. WHERE DateRegl = NULL",
+                  "B. WHERE DateRegl == ''",
+                  "C. WHERE DateRegl IS NULL",
+                  "D. WHERE NOT NULL(DateRegl)"
+                ],
+                "answer": "C",
+                "explanation_correct": "Seul IS NULL (ou IS NOT NULL) permet de tester l'absence de valeur en SQL.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Opérateur DISTINCT",
+                "prompt": "Le mot-clé DISTINCT placé après SELECT supprime les lignes en double dans le résultat affiché.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "DISTINCT dédoublonne les tuples retournés par la requête.",
+                "distractor_explanations": {
+                  "Faux": "DISTINCT dédoublonne les tuples retournés par la requête."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Joker LIKE",
+                "prompt": "Quel prédicat SQL sélectionne tous les numéros de comptes comptables commençant par 411 ?",
+                "choices": [
+                  "A. WHERE NumCpt LIKE '411%'",
+                  "B. WHERE NumCpt = '411*'",
+                  "C. WHERE NumCpt IN '411'",
+                  "D. WHERE NumCpt BETWEEN '411'"
+                ],
+                "answer": "A",
+                "explanation_correct": "Le caractère % remplace zéro, un ou plusieurs caractères en SQL standard.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Priorité AND / OR",
+                "prompt": "Sans parenthèses, dans `WHERE A OR B AND C`, quel opérateur est évalué en premier ?",
+                "choices": [
+                  "A. OR",
+                  "B. AND",
+                  "C. De gauche à droite uniquement",
+                  "D. Erreur de syntaxe"
+                ],
+                "answer": "B",
+                "explanation_correct": "AND a toujours priorité sur OR ; il faut écrire `(A OR B) AND C` pour filtrer A ou B puis C.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "BETWEEN inclusif",
+                "prompt": "En SQL, la condition `Montant BETWEEN 100 AND 500` inclut les bornes 100 et 500.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "BETWEEN est toujours équivalent à `>= 100 AND <= 500`.",
+                "distractor_explanations": {
+                  "Faux": "BETWEEN est toujours équivalent à `>= 100 AND <= 500`."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-06",
+                "order": 6,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Tri décroissant",
+                "prompt": "Quelle clause permet de trier un résultat du plus grand montant au plus petit ?",
+                "choices": [
+                  "A. SORT BY Montant DOWN",
+                  "B. ORDER BY Montant DESC",
+                  "C. GROUP BY Montant DESC",
+                  "D. WHERE Montant DESC"
+                ],
+                "answer": "B",
+                "explanation_correct": "ORDER BY ... DESC effectue un tri décroissant.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Opérateur IN",
+                "prompt": "Quelle expression est strictement équivalente à `Ville = 'Lyon' OR Ville = 'Paris' OR Ville = 'Lille'` ?",
+                "choices": [
+                  "A. Ville IN ('Lyon', 'Paris', 'Lille')",
+                  "B. Ville LIKE ('Lyon', 'Paris', 'Lille')",
+                  "C. Ville BETWEEN 'Lyon' AND 'Lille'",
+                  "D. Ville = ALL ('Lyon', 'Paris', 'Lille')"
+                ],
+                "answer": "A",
+                "explanation_correct": "L'opérateur IN teste l'appartenance à une liste finie de valeurs.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Opérateur _ dans LIKE",
+                "prompt": "Le motif `LIKE '41_'` sélectionne uniquement les chaînes de 3 caractères commençant par '41'.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Le tiret bas `_` correspond exactement à un seul caractère.",
+                "distractor_explanations": {
+                  "Faux": "Le tiret bas `_` correspond exactement à un seul caractère."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Alias de colonne",
+                "prompt": "Quel mot-clé SQL permet de renommer une colonne calculée dans le résultat d'une requête ?",
+                "choices": [
+                  "A. RENAME",
+                  "B. AS",
+                  "C. TO",
+                  "D. CALL"
+                ],
+                "answer": "B",
+                "explanation_correct": "Exemple : `SELECT Qte * PU AS TotalHT`.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c08-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Clauses SQL fondamentales",
+                "prompt": "Associer chaque besoin à la clause ou opérateur SQL adapté.",
+                "table_config": {
+                  "title": "Outils SQL de base",
+                  "columns": [
+                    "Besoin",
+                    "Mot-clé SQL"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Éliminer les doublons du résultat",
+                      "editable": true,
+                      "expected": "DISTINCT"
+                    },
+                    {
+                      "label": "Tester une valeur manquante",
+                      "editable": true,
+                      "expected": "IS NULL"
+                    },
+                    {
+                      "label": "Trier du plus grand au plus petit",
+                      "editable": true,
+                      "expected": "ORDER BY DESC"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "DISTINCT",
+                  "row_1": "IS NULL",
+                  "row_2": "ORDER BY DESC"
+                },
+                "explanation_correct": "Maîtriser ces clauses garantit des requêtes propres et sans bugs."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p02-c08-g",
+              "title": "Factures impayées 2026",
+              "enonce": "Table `FACTURE(NumFact, DateFact, MontantTTC, DateReglement, #NumCli)`. Écrire la requête listant les factures de 2026 non réglées, triées par montant décroissant.",
+              "expected_method": "Utiliser YEAR(), IS NULL et ORDER BY DESC.",
+              "detailed_correction": "SELECT NumFact, DateFact, MontantTTC FROM FACTURE WHERE YEAR(DateFact) = 2026 AND DateReglement IS NULL ORDER BY MontantTTC DESC;"
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p02-c08-e",
+              "title": "Piège AND / OR",
+              "enonce": "Sélectionner les comptes comptables commençant par '60' ou '61' dont le solde est supérieur à 10 000 €.",
+              "expected_method": "Parenthéser le OR pour neutraliser la priorité du AND.",
+              "detailed_correction": "SELECT NumCompte, Solde FROM COMPTE WHERE (NumCompte LIKE '60%' OR NumCompte LIKE '61%') AND Solde > 10000;"
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p02-c08-t",
+              "title": "Liste sans doublon",
+              "enonce": "Afficher la liste alphabétique sans doublon des villes où résident les clients.",
+              "questions": [
+                "Combiner DISTINCT et ORDER BY."
+              ],
+              "detailed_correction": "SELECT DISTINCT Ville FROM CLIENT ORDER BY Ville ASC;"
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p02-c09",
+          "code": "Chapitre 9",
+          "title": "SQL avancé : jointures, agrégats et sous-requêtes",
+          "order": 9,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 2, Chapitre 9",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 9 — Jointures internes (INNER JOIN) et externes (LEFT JOIN), fonctions d'agrégation (COUNT, SUM, AVG, MIN, MAX), GROUP BY, HAVING et sous-requêtes imbriquées.",
+            "objectives": [
+              "Écrire des jointures internes (INNER JOIN) et externes (LEFT JOIN) sur plusieurs tables",
+              "Calculer des agrégats par groupe avec GROUP BY et filtrer les groupes avec HAVING",
+              "Formuler des sous-requêtes imbriquées (IN, NOT IN, comparaison à une moyenne)"
+            ],
+            "prerequisites": [
+              "Logique de base et pratique courante de la bureautique."
+            ],
+            "utilite_pratique_et_examen": "La gestion des données (MCD/MLD, SQL, tableur, algorithmique, BI/IA) représente le cœur technique des dossiers de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Jointures internes et externes",
+              "2. Agrégation (GROUP BY / HAVING) et sous-requêtes"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "left-join-dcg-ue08",
+              "term": "LEFT JOIN (Jointure externe gauche)",
+              "simple_definition": "Jointure conservant toutes les lignes de la table de gauche, même celles qui n'ont aucune correspondance dans la table de droite (complétées par NULL).",
+              "dcg_definition": "Jointure conservant toutes les lignes de la table de gauche, même celles qui n'ont aucune correspondance dans la table de droite (complétées par NULL).",
+              "example": "Lister tous les clients et leur nombre de commandes, y compris ceux à 0 commande.",
+              "confusion_a_eviter": "Un INNER JOIN éliminerait les clients sans commande."
+            },
+            {
+              "slug": "group-by-having-dcg-ue08",
+              "term": "GROUP BY et HAVING",
+              "simple_definition": "GROUP BY regroupe les lignes partageant une même valeur pour calculer des agrégats ; HAVING filtre ensuite les groupes selon une condition sur ces agrégats.",
+              "dcg_definition": "GROUP BY regroupe les lignes partageant une même valeur pour calculer des agrégats ; HAVING filtre ensuite les groupes selon une condition sur ces agrégats.",
+              "example": "GROUP BY NumCli HAVING SUM(MontantHT) >= 10000.",
+              "confusion_a_eviter": "WHERE filtre les lignes avant agrégation ; HAVING filtre les groupes après agrégation."
+            },
+            {
+              "slug": "sous-requete-sql-dcg-ue08",
+              "term": "Sous-requête SQL",
+              "simple_definition": "Requête SELECT imbriquée à l'intérieur d'une autre requête (souvent dans WHERE) pour produire une valeur ou une liste servant de filtre dynamique.",
+              "dcg_definition": "Requête SELECT imbriquée à l'intérieur d'une autre requête (souvent dans WHERE) pour produire une valeur ou une liste servant de filtre dynamique.",
+              "example": "SELECT * FROM PRODUIT WHERE Prix > (SELECT AVG(Prix) FROM PRODUIT);",
+              "confusion_a_eviter": "Penser aux valeurs NULL dans un NOT IN (préférer LEFT JOIN ... IS NULL ou NOT EXISTS)."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Jointures internes et externes",
+                "level": "Licence DCG → Examen",
+                "explanation": "Pour croiser des données réparties dans plusieurs tables normalisées, on utilise la **jointure** sur l'égalité clé étrangère = clé primaire :\n- **INNER JOIN** : ne conserve que les lignes ayant une correspondance dans les deux tables.\n  `SELECT C.NomCli, F.NumFact FROM CLIENT C INNER JOIN FACTURE F ON C.NumCli = F.NumCli;`\n- **LEFT JOIN** (jointure externe gauche) : conserve **toutes** les lignes de la table de gauche même sans correspondance à droite (colonnes de droite à `NULL`). Indispensable pour repérer les **clients sans facture** (`WHERE F.NumFact IS NULL`) ou les produits jamais vendus !",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Jointures internes et externes).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Toujours relire les règles de gestion de l'énoncé avant de modéliser ou d'écrire une requête."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Agrégation (GROUP BY / HAVING) et sous-requêtes",
+                "level": "Licence DCG → Examen",
+                "explanation": "Les **fonctions d'agrégation** (`COUNT(*)`, `COUNT(DISTINCT col)`, `SUM()`, `AVG()`, `MIN()`, `MAX()`) synthétisent des ensembles de lignes. Associées à **`GROUP BY`**, elles produisent un résultat par groupe (ex. CA total par client).\n\n**Règle d'or** : toute colonne figurant dans le `SELECT` hors fonction d'agrégation doit figurer dans le `GROUP BY`.\n- **`WHERE`** filtre les **lignes individuelles AVANT** le regroupement.\n- **`HAVING`** filtre les **groupes APRÈS** le `GROUP BY` (porte sur un agrégat, ex. `HAVING SUM(MontantHT) > 50000`).\n\nLes **sous-requêtes** imbriquées dans le `WHERE` permettent par exemple de comparer chaque ligne à la moyenne globale (`WHERE Montant > (SELECT AVG(Montant) FROM FACTURE)`) ou d'exclure une liste (`WHERE NumCli NOT IN (SELECT NumCli FROM FACTURE)`).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Agrégation (GROUP BY / HAVING) et sous-requêtes).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Ne jamais mettre `SUM(...)` ou `COUNT(...)` dans une clause `WHERE` : c'est une erreur SQL classique, il faut utiliser `HAVING` !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Écrire des jointures internes (INNER JOIN) et externes (LEFT JOIN) sur plusieurs tables",
+              "Calculer des agrégats par groupe avec GROUP BY et filtrer les groupes avec HAVING",
+              "Formuler des sous-requêtes imbriquées (IN, NOT IN, comparaison à une moyenne)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais stocker une donnée calculable (ex. montant TTC ou âge) dans un MCD normalisé.",
+              "En SQL, ne jamais confondre WHERE (filtre avant agrégation) et HAVING (filtre après GROUP BY)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Écrire des jointures internes (INNER JOIN) et externes (LEFT JOIN) sur plusieurs tables",
+              "Calculer des agrégats par groupe avec GROUP BY et filtrer les groupes avec HAVING",
+              "Formuler des sous-requêtes imbriquées (IN, NOT IN, comparaison à une moyenne)"
+            ],
+            "exam_tips": [
+              "Vérifier systématiquement la concordance entre les règles de gestion, le schéma relationnel et les requêtes SQL."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p02-c09",
+            "title": "Quiz de validation — SQL avancé : jointures, agrégats et sous-requêtes",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p02-c09-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "WHERE vs HAVING",
+                "prompt": "Pour filtrer uniquement les clients dont le chiffre d'affaires total (`SUM(MontantHT)`) dépasse 50 000 €, quelle clause utiliser ?",
+                "choices": [
+                  "A. WHERE SUM(MontantHT) > 50000",
+                  "B. HAVING SUM(MontantHT) > 50000",
+                  "C. ORDER BY SUM(MontantHT) > 50000",
+                  "D. DISTINCT SUM(MontantHT) > 50000"
+                ],
+                "answer": "B",
+                "explanation_correct": "Toute condition portant sur une fonction d'agrégation après GROUP BY doit figurer dans HAVING.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "INNER JOIN et lignes sans correspondance",
+                "prompt": "Un INNER JOIN entre CLIENT et FACTURE affiche également les clients qui n'ont aucune facture.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Seul un LEFT JOIN (avec CLIENT à gauche) conserve les clients sans facture.",
+                "distractor_explanations": {
+                  "Vrai": "Seul un LEFT JOIN (avec CLIENT à gauche) conserve les clients sans facture."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "COUNT(*) vs COUNT(col)",
+                "prompt": "Quelle est la différence entre `COUNT(*)` et `COUNT(DateReglement)` ?",
+                "choices": [
+                  "A. Aucune différence",
+                  "B. COUNT(*) compte toutes les lignes, alors que COUNT(DateReglement) ignore les valeurs NULL",
+                  "C. COUNT(*) additionne les montants",
+                  "D. COUNT(DateReglement) compte les doublons uniquement"
+                ],
+                "answer": "B",
+                "explanation_correct": "COUNT(colonne) exclut systématiquement les valeurs NULL.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Ordre des clauses SQL",
+                "prompt": "Quel est l'ordre syntaxique correct des clauses dans une requête SQL d'agrégation ?",
+                "choices": [
+                  "A. SELECT - FROM - GROUP BY - WHERE - HAVING - ORDER BY",
+                  "B. SELECT - FROM - WHERE - GROUP BY - HAVING - ORDER BY",
+                  "C. SELECT - WHERE - FROM - HAVING - GROUP BY - ORDER BY",
+                  "D. FROM - SELECT - WHERE - HAVING - GROUP BY"
+                ],
+                "answer": "B",
+                "explanation_correct": "Toujours : SELECT -> FROM -> WHERE -> GROUP BY -> HAVING -> ORDER BY.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Règle du GROUP BY",
+                "prompt": "Dans une requête avec GROUP BY, toute colonne du SELECT qui n'est pas dans une fonction d'agrégation doit figurer dans la clause GROUP BY.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Sinon le SGBD ne sait pas quelle valeur afficher pour le groupe.",
+                "distractor_explanations": {
+                  "Faux": "Sinon le SGBD ne sait pas quelle valeur afficher pour le groupe."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Détection d'absences par LEFT JOIN",
+                "prompt": "Après `FROM CLIENT C LEFT JOIN FACTURE F ON C.NumCli = F.NumCli`, quelle condition WHERE permet d'isoler les clients sans aucune facture ?",
+                "choices": [
+                  "A. WHERE F.NumFact = 0",
+                  "B. WHERE F.NumFact IS NULL",
+                  "C. WHERE C.NumCli IS NULL",
+                  "D. HAVING COUNT(*) = 1"
+                ],
+                "answer": "B",
+                "explanation_correct": "Pour un client sans facture, les colonnes de F valent NULL.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Produit cartésien accidentel",
+                "prompt": "Si l'on oublie la condition de jointure ON entre une table CLIENT de 200 lignes et une table FACTURE de 1 500 lignes, combien de lignes génère le produit cartésien ?",
+                "formula_config": {
+                  "formula": "200 * 1500",
+                  "variables": {},
+                  "tolerance": 1.0,
+                  "unit": "lignes"
+                },
+                "answer": 300000.0,
+                "explanation_correct": "200 × 1 500 = 300 000 lignes (erreur classique du produit cartésien)."
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Sous-requête scalaire",
+                "prompt": "Quelle fonction utilise-t-on dans une sous-requête pour filtrer les produits plus chers que le prix moyen ?",
+                "choices": [
+                  "A. SUM()",
+                  "B. AVG()",
+                  "C. COUNT()",
+                  "D. MIN()"
+                ],
+                "answer": "B",
+                "explanation_correct": "`WHERE Prix > (SELECT AVG(Prix) FROM PRODUIT)`.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Agrégation sur valeur unique",
+                "prompt": "`COUNT(DISTINCT NumCli)` dans la table FACTURE donne le nombre de clients différents ayant été facturés au moins une fois.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "DISTINCT à l'intérieur de COUNT compte les occurrences uniques.",
+                "distractor_explanations": {
+                  "Faux": "DISTINCT à l'intérieur de COUNT compte les occurrences uniques."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c09-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Clauses avancées SQL",
+                "prompt": "Associer chaque objectif à la clause SQL appropriée.",
+                "table_config": {
+                  "title": "Jointures et agrégats",
+                  "columns": [
+                    "Objectif",
+                    "Clause SQL"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Conserver les lignes sans correspondance à droite",
+                      "editable": true,
+                      "expected": "LEFT JOIN"
+                    },
+                    {
+                      "label": "Filtrer les groupes après agrégation",
+                      "editable": true,
+                      "expected": "HAVING"
+                    },
+                    {
+                      "label": "Filtrer les lignes avant agrégation",
+                      "editable": true,
+                      "expected": "WHERE"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "LEFT JOIN",
+                  "row_1": "HAVING",
+                  "row_2": "WHERE"
+                },
+                "explanation_correct": "La maîtrise des jointures et agrégats est testée presque chaque année au DCG UE 8."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p02-c09-g",
+              "title": "CA par client supérieur à 20 000 €",
+              "enonce": "Tables `CLIENT(NumCli, NomCli)` et `FACTURE(NumFact, DateFact, MontantHT, #NumCli)`. Afficher les clients ayant un CA 2026 > 20 000 €.",
+              "expected_method": "INNER JOIN + WHERE YEAR() + GROUP BY + HAVING SUM().",
+              "detailed_correction": "SELECT C.NumCli, C.NomCli, SUM(F.MontantHT) AS CA FROM CLIENT C INNER JOIN FACTURE F ON C.NumCli = F.NumCli WHERE YEAR(F.DateFact) = 2026 GROUP BY C.NumCli, C.NomCli HAVING SUM(F.MontantHT) > 20000;"
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p02-c09-e",
+              "title": "Produits jamais vendus",
+              "enonce": "Tables `PRODUIT(RefProd, Libelle)` et `LIGNE(#NumFact, #RefProd, Qte)`. Lister les produits n'ayant jamais figuré sur une facture.",
+              "expected_method": "Utiliser LEFT JOIN ... IS NULL (ou NOT IN).",
+              "detailed_correction": "SELECT P.RefProd, P.Libelle FROM PRODUIT P LEFT JOIN LIGNE L ON P.RefProd = L.RefProd WHERE L.RefProd IS NULL;"
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p02-c09-t",
+              "title": "Factures supérieures à la moyenne",
+              "enonce": "Lister les numéros et montants des factures dont le montant HT dépasse la moyenne de toutes les factures.",
+              "questions": [
+                "Utiliser une sous-requête scalaire avec AVG()."
+              ],
+              "detailed_correction": "SELECT NumFact, MontantHT FROM FACTURE WHERE MontantHT > (SELECT AVG(MontantHT) FROM FACTURE);"
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p02-c10",
+          "code": "Chapitre 10",
+          "title": "Définition (LDD), manipulation (LMD) et transactions SQL",
+          "order": 10,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 2, Chapitre 10",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 10 — Langage de définition des données (CREATE TABLE, ALTER, DROP, contraintes), manipulation (INSERT, UPDATE, DELETE), vues et transactions ACID (COMMIT/ROLLBACK).",
+            "objectives": [
+              "Créer et modifier la structure des tables en SQL (LDD : CREATE TABLE, PRIMARY KEY, FOREIGN KEY, CHECK)",
+              "Insérer, mettre à jour et supprimer des données en sécurité (LMD : INSERT, UPDATE, DELETE)",
+              "Expliquer les propriétés ACID des transactions bancaires et comptables (COMMIT, ROLLBACK)"
+            ],
+            "prerequisites": [
+              "Logique de base et pratique courante de la bureautique."
+            ],
+            "utilite_pratique_et_examen": "La gestion des données (MCD/MLD, SQL, tableur, algorithmique, BI/IA) représente le cœur technique des dossiers de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. LDD (structure) et LMD (mise à jour des données)",
+              "2. Transactions et propriétés ACID"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "proprietes-acid-dcg-ue08",
+              "term": "Propriétés ACID",
+              "simple_definition": "Ensemble de quatre garanties d'une transaction SGBDR : Atomicité, Cohérence, Isolation et Durabilité.",
+              "dcg_definition": "Ensemble de quatre garanties d'une transaction SGBDR : Atomicité, Cohérence, Isolation et Durabilité.",
+              "example": "Un virement débite le compte A et crédite le compte B de manière atomique.",
+              "confusion_a_eviter": "Sans atomicité, une panne en plein virement pourrait débiter A sans créditer B."
+            },
+            {
+              "slug": "ldd-lmd-dcg-ue08",
+              "term": "LDD et LMD (SQL)",
+              "simple_definition": "LDD (Langage de Définition des Données : CREATE, ALTER, DROP) gère la structure des tables ; LMD (INSERT, UPDATE, DELETE) manipule les enregistrements.",
+              "dcg_definition": "LDD (Langage de Définition des Données : CREATE, ALTER, DROP) gère la structure des tables ; LMD (INSERT, UPDATE, DELETE) manipule les enregistrements.",
+              "example": "CREATE TABLE relève du LDD ; UPDATE relève du LMD.",
+              "confusion_a_eviter": "DROP TABLE supprime la structure entière ; DELETE supprime uniquement des lignes."
+            },
+            {
+              "slug": "vue-sql-dcg-ue08",
+              "term": "Vue SQL (CREATE VIEW)",
+              "simple_definition": "Table virtuelle définie par une requête SELECT enregistrée, permettant de simplifier les requêtes et de restreindre l'accès à certaines colonnes sensibles.",
+              "dcg_definition": "Table virtuelle définie par une requête SELECT enregistrée, permettant de simplifier les requêtes et de restreindre l'accès à certaines colonnes sensibles.",
+              "example": "Vue SALARIE_PUBLIC masquant la colonne SalaireBrut.",
+              "confusion_a_eviter": "Une vue standard ne duplique pas les données sur le disque."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. LDD (structure) et LMD (mise à jour des données)",
+                "level": "Licence DCG → Examen",
+                "explanation": "Le **Langage de Définition des Données (LDD)** gère le schéma de la base :\n- `CREATE TABLE FACTURE (NumFact INT PRIMARY KEY, DateFact DATE NOT NULL, MontantHT DECIMAL(10,2) CHECK (MontantHT >= 0), NumCli INT REFERENCES CLIENT(NumCli));`\n- `ALTER TABLE` (ajouter/modifier une colonne) et `DROP TABLE` (supprimer la table).\n- `CREATE VIEW` : crée une **table virtuelle** (requête enregistrée) simplifiant l'accès et renforçant la confidentialité (masquer les salaires).\n\nLe **Langage de Manipulation des Données (LMD)** modifie le contenu :\n- `INSERT INTO CLIENT (NumCli, NomCli) VALUES (101, 'Nova SAS');`\n- `UPDATE PRODUIT SET Prix = Prix * 1.05 WHERE Categorie = 'Bois';`\n- `DELETE FROM LIGNE WHERE NumFact = 502;`",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (LDD (structure) et LMD (mise à jour des données)).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Un `UPDATE` ou un `DELETE` sans clause `WHERE` modifie ou supprime TOUTES les lignes de la table !"
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Transactions et propriétés ACID",
+                "level": "Licence DCG → Examen",
+                "explanation": "En comptabilité et en finance (ex. virement d'un compte A vers un compte B, écriture en partie double), un ensemble d'opérations doit s'exécuter comme un tout indivisible : c'est une **transaction** (`BEGIN`, `COMMIT` pour valider définitivement, `ROLLBACK` pour annuler intégralement en cas d'incident).\n\nUn SGBDR garantit les **4 propriétés ACID** :\n- **Atomicité** : tout réussit (`COMMIT`) ou tout est annulé (`ROLLBACK`).\n- **Cohérence** : la transaction fait passer la base d'un état valide à un autre état valide (respect des contraintes).\n- **Isolation** : deux transactions concurrentes n'interfèrent pas entre elles (verrous).\n- **Durabilité** : une fois validée (`COMMIT`), la modification survit même à une panne matérielle (journalisation).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Transactions et propriétés ACID).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Toujours relire les règles de gestion de l'énoncé avant de modéliser ou d'écrire une requête."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Créer et modifier la structure des tables en SQL (LDD : CREATE TABLE, PRIMARY KEY, FOREIGN KEY, CHECK)",
+              "Insérer, mettre à jour et supprimer des données en sécurité (LMD : INSERT, UPDATE, DELETE)",
+              "Expliquer les propriétés ACID des transactions bancaires et comptables (COMMIT, ROLLBACK)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais stocker une donnée calculable (ex. montant TTC ou âge) dans un MCD normalisé.",
+              "En SQL, ne jamais confondre WHERE (filtre avant agrégation) et HAVING (filtre après GROUP BY)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Créer et modifier la structure des tables en SQL (LDD : CREATE TABLE, PRIMARY KEY, FOREIGN KEY, CHECK)",
+              "Insérer, mettre à jour et supprimer des données en sécurité (LMD : INSERT, UPDATE, DELETE)",
+              "Expliquer les propriétés ACID des transactions bancaires et comptables (COMMIT, ROLLBACK)"
+            ],
+            "exam_tips": [
+              "Vérifier systématiquement la concordance entre les règles de gestion, le schéma relationnel et les requêtes SQL."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p02-c10",
+            "title": "Quiz de validation — Définition (LDD), manipulation (LMD) et transactions SQL",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p02-c10-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Danger UPDATE sans WHERE",
+                "prompt": "Que fait l'instruction `UPDATE PRODUIT SET Prix = 0;` sans clause WHERE ?",
+                "choices": [
+                  "A. Elle génère une erreur bloquante",
+                  "B. Elle met le prix de TOUS les produits de la table à 0",
+                  "C. Elle ne modifie que la première ligne",
+                  "D. Elle supprime la table"
+                ],
+                "answer": "B",
+                "explanation_correct": "Sans WHERE, UPDATE s'applique à l'intégralité des enregistrements de la table.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "DROP vs DELETE",
+                "prompt": "L'instruction `DELETE FROM CLIENT` supprime la structure même de la table CLIENT dans le schéma de la base.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "DELETE supprime les lignes ; c'est DROP TABLE qui supprime la structure de la table.",
+                "distractor_explanations": {
+                  "Vrai": "DELETE supprime les lignes ; c'est DROP TABLE qui supprime la structure de la table."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Acronyme ACID",
+                "prompt": "Que signifie le « A » dans les propriétés ACID d'une transaction SGBDR ?",
+                "choices": [
+                  "A. Accessibilité",
+                  "B. Atomicité (tout ou rien)",
+                  "C. Authentification",
+                  "D. Archivage"
+                ],
+                "answer": "B",
+                "explanation_correct": "Atomicité : soit toutes les opérations de la transaction réussissent, soit toutes sont annulées.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Annulation de transaction",
+                "prompt": "Quelle instruction SQL annule toutes les modifications effectuées depuis le début d'une transaction ?",
+                "choices": [
+                  "A. COMMIT",
+                  "B. ROLLBACK",
+                  "C. DROP",
+                  "D. DELETE"
+                ],
+                "answer": "B",
+                "explanation_correct": "ROLLBACK restaure l'état antérieur au début de la transaction.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-05",
+                "order": 5,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Contrainte CHECK",
+                "prompt": "Dans `CREATE TABLE`, quelle clause interdit d'enregistrer une quantité négative ?",
+                "choices": [
+                  "A. UNIQUE (Qte)",
+                  "B. CHECK (Qte >= 0)",
+                  "C. FOREIGN KEY (Qte)",
+                  "D. ORDER BY Qte"
+                ],
+                "answer": "B",
+                "explanation_correct": "La contrainte CHECK valide une règle métier de domaine sur chaque ligne insérée ou modifiée.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Intérêt sécurité des vues",
+                "prompt": "Une vue SQL (CREATE VIEW) permet de donner accès à certaines colonnes d'une table tout en masquant des données confidentielles comme les rémunérations.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Les vues sont un outil classique de contrôle d'accès logique.",
+                "distractor_explanations": {
+                  "Faux": "Les vues sont un outil classique de contrôle d'accès logique."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Insertion de ligne",
+                "prompt": "Quelle instruction LMD ajoute un nouvel enregistrement dans une table ?",
+                "choices": [
+                  "A. ADD INTO",
+                  "B. INSERT INTO",
+                  "C. CREATE ROW",
+                  "D. UPDATE NEW"
+                ],
+                "answer": "B",
+                "explanation_correct": "`INSERT INTO table (col1, col2) VALUES (val1, val2);`.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-08",
+                "order": 8,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Durabilité ACID",
+                "prompt": "Laquelle des propriétés ACID garantit qu'une transaction validée par COMMIT reste enregistrée même en cas de coupure de courant immédiate ?",
+                "choices": [
+                  "A. Atomicité",
+                  "B. Cohérence",
+                  "C. Isolation",
+                  "D. Durabilité"
+                ],
+                "answer": "D",
+                "explanation_correct": "La durabilité repose sur les journaux de transactions (logs) écrits sur stockage persistant.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-09",
+                "order": 9,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "LDD",
+                "prompt": "L'instruction `ALTER TABLE` appartient au Langage de Définition des Données (LDD).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "ALTER TABLE modifie la structure d'une table existante.",
+                "distractor_explanations": {
+                  "Faux": "ALTER TABLE modifie la structure d'une table existante."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c10-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Classification LDD / LMD / Transaction",
+                "prompt": "Classer chaque commande SQL (LDD, LMD ou Transaction).",
+                "table_config": {
+                  "title": "Familles d'instructions SQL",
+                  "columns": [
+                    "Instruction SQL",
+                    "Famille"
+                  ],
+                  "rows": [
+                    {
+                      "label": "CREATE TABLE",
+                      "editable": true,
+                      "expected": "LDD"
+                    },
+                    {
+                      "label": "UPDATE ... SET ...",
+                      "editable": true,
+                      "expected": "LMD"
+                    },
+                    {
+                      "label": "ROLLBACK",
+                      "editable": true,
+                      "expected": "Transaction"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "LDD",
+                  "row_1": "LMD",
+                  "row_2": "Transaction"
+                },
+                "explanation_correct": "Savoir distinguer LDD, LMD et contrôle de transaction clarifie l'administration des bases."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p02-c10-g",
+              "title": "Mise à jour tarifaire ciblée",
+              "enonce": "Augmenter de 4 % le `PrixHT` de tous les produits du fournisseur n° 12 dans la table `PRODUIT(RefProd, PrixHT, #NumFourn)`.",
+              "expected_method": "Utiliser UPDATE ... SET ... WHERE.",
+              "detailed_correction": "UPDATE PRODUIT SET PrixHT = PrixHT * 1.04 WHERE NumFourn = 12;"
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p02-c10-e",
+              "title": "Création de table avec contraintes",
+              "enonce": "Écrire l'instruction CREATE TABLE pour `FACTURE(NumFact, DateFact, MontantHT, #NumCli)` en imposant un montant strictement positif et l'intégrité référentielle vers `CLIENT(NumCli)`.",
+              "expected_method": "Déclarer PRIMARY KEY, CHECK et FOREIGN KEY.",
+              "detailed_correction": "CREATE TABLE FACTURE (NumFact INT PRIMARY KEY, DateFact DATE NOT NULL, MontantHT DECIMAL(10,2) CHECK (MontantHT > 0), NumCli INT NOT NULL, FOREIGN KEY (NumCli) REFERENCES CLIENT(NumCli));"
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p02-c10-t",
+              "title": "Atomicité en partie double",
+              "enonce": "Expliquer pourquoi la propriété d'Atomicité (ACID) est indispensable lors de l'enregistrement d'une écriture comptable équilibrée (Débit = Crédit).",
+              "questions": [
+                "Relier transaction, panne et équilibre Débit/Crédit."
+              ],
+              "detailed_correction": "Si une panne survient après l'insertion de la ligne au débit et avant celle au crédit, le ROLLBACK annule l'ensemble de la transaction et empêche un déséquilibre comptable."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p02-c11",
+          "code": "Chapitre 11",
+          "title": "Tableur avancé et modélisation décisionnelle",
+          "order": 11,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 2, Chapitre 11",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 11 — Références absolues/relatives/mixtes, fonctions logiques, recherche (RECHERCHEV, RECHERCHEX, INDEX/EQUIV), agrégation conditionnelle (SOMME.SI.ENS), fonctions financières, TCD et Power Query.",
+            "objectives": [
+              "Maîtriser les références relatives, absolues et mixtes pour concevoir des feuilles recopiables sans erreur",
+              "Combiner les fonctions logiques (SI, ET, OU, SIERREUR), de recherche (RECHERCHEV, RECHERCHEX, INDEX/EQUIV) et d'agrégation (SOMME.SI.ENS, NB.SI.ENS)",
+              "Exploiter les tableaux croisés dynamiques (TCD), Power Query et les outils de simulation (Valeur cible, Solveur)"
+            ],
+            "prerequisites": [
+              "Logique de base et pratique courante de la bureautique."
+            ],
+            "utilite_pratique_et_examen": "La gestion des données (MCD/MLD, SQL, tableur, algorithmique, BI/IA) représente le cœur technique des dossiers de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Références, fonctions logiques, recherche et agrégation",
+              "2. Tableaux croisés dynamiques (TCD), Power Query et simulation"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "recherchev-index-equiv-dcg-ue08",
+              "term": "RECHERCHEV vs INDEX/EQUIV",
+              "simple_definition": "Fonctions de recherche de données dans une table : RECHERCHEV impose que la clé soit en 1re colonne à gauche, alors qu'INDEX/EQUIV et RECHERCHEX fonctionnent dans n'importe quelle direction.",
+              "dcg_definition": "Fonctions de recherche de données dans une table : RECHERCHEV impose que la clé soit en 1re colonne à gauche, alors qu'INDEX/EQUIV et RECHERCHEX fonctionnent dans n'importe quelle direction.",
+              "example": "=INDEX(B2:B50; EQUIV(E2; A2:A50; 0))",
+              "confusion_a_eviter": "Ne jamais oublier le 0 ou FAUX pour imposer une correspondance exacte."
+            },
+            {
+              "slug": "tcd-tableur-dcg-ue08",
+              "term": "Tableau Croisé Dynamique (TCD)",
+              "simple_definition": "Outil interactif du tableur permettant d'agréger, croiser et filtrer dynamiquement un grand volume de données tabulaires sans écrire de formules.",
+              "dcg_definition": "Outil interactif du tableur permettant d'agréger, croiser et filtrer dynamiquement un grand volume de données tabulaires sans écrire de formules.",
+              "example": "Croiser le CA HT par famille de produits (lignes) et par trimestre (colonnes).",
+              "confusion_a_eviter": "Penser à actualiser le TCD après modification de la source de données."
+            },
+            {
+              "slug": "power-query-dcg-ue08",
+              "term": "Power Query",
+              "simple_definition": "Outil ETL intégré aux tableurs modernes permettant d'importer, nettoyer, transformer et fusionner automatiquement des sources de données hétérogènes.",
+              "dcg_definition": "Outil ETL intégré aux tableurs modernes permettant d'importer, nettoyer, transformer et fusionner automatiquement des sources de données hétérogènes.",
+              "example": "Importer et nettoyer automatiquement 12 fichiers mensuels de ventes CSV.",
+              "confusion_a_eviter": "Contrairement au copier-coller manuel, Power Query mémorise les étapes et les rejoue automatiquement."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Références, fonctions logiques, recherche et agrégation",
+                "level": "Licence DCG → Examen",
+                "explanation": "Un classeur professionnel sépare toujours les **paramètres/hypothèses**, les **données brutes** et les **calculs/restitutions**, et utilise des **références figées** (absolues sur ligne et colonne, ou mixtes sur la seule ligne ou colonne) pour éviter toute erreur lors de la recopie.\n\nFonctions incontournables au DCG UE 8 :\n- **Logiques** : `SI(test; valeur_si_vrai; valeur_si_faux)`, `ET(...)`, `OU(...)`, `SIERREUR(formule; 0)`.\n- **Recherche** : `RECHERCHEV(valeur; plage; num_col; FAUX)` (avec `FAUX` pour correspondance exacte ; limite : la colonne cherchée doit être la 1re à gauche) ; `INDEX(plage_resultat; EQUIV(valeur; plage_recherche; 0))` ou `RECHERCHEX(...)` (plus souples, recherchent dans tous les sens).\n- **Agrégation conditionnelle** : `SOMME.SI.ENS(plage_somme; plage_crit1; crit1; ...)` et `NB.SI.ENS(...)`.\n- **Financières** : `VPM(taux; npm; va)` (annuité d'emprunt), `VAN(taux; flux1:fluxN) - I0`, `TRI(flux0:fluxN)`.",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Références, fonctions logiques, recherche et agrégation).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Dans `RECHERCHEV`, omettre le 4e argument (`FAUX` ou `0`) active une recherche approximative qui renvoie des résultats faux sur une table non triée !"
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Tableaux croisés dynamiques (TCD), Power Query et simulation",
+                "level": "Licence DCG → Examen",
+                "explanation": "Le **Tableau Croisé Dynamique (TCD)** synthétise instantanément des milliers de lignes (ventes par région/trimestre, balance âgée) sans formule manuelle, avec segments (slicers) et champs calculés.\n\n**Power Query** automatise le nettoyage et la consolidation de fichiers externes (ETL intégré au tableur : import CSV/FEC, suppression de doublons, fusion de tables) de façon reproductible en un clic.\n\nEnfin, les outils de simulation éclairent la décision : **Valeur cible** (trouver le volume de ventes pour atteindre un résultat = 0), **Gestionnaire de scénarios** (optimiste/central/pessimiste) et **Solveur** (optimisation sous contraintes multiples, ex. programme de production maximal sous contraintes d'heures machine).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Tableaux croisés dynamiques (TCD), Power Query et simulation).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Toujours relire les règles de gestion de l'énoncé avant de modéliser ou d'écrire une requête."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Maîtriser les références relatives, absolues et mixtes pour concevoir des feuilles recopiables sans erreur",
+              "Combiner les fonctions logiques (SI, ET, OU, SIERREUR), de recherche (RECHERCHEV, RECHERCHEX, INDEX/EQUIV) et d'agrégation (SOMME.SI.ENS, NB.SI.ENS)",
+              "Exploiter les tableaux croisés dynamiques (TCD), Power Query et les outils de simulation (Valeur cible, Solveur)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais stocker une donnée calculable (ex. montant TTC ou âge) dans un MCD normalisé.",
+              "En SQL, ne jamais confondre WHERE (filtre avant agrégation) et HAVING (filtre après GROUP BY)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Maîtriser les références relatives, absolues et mixtes pour concevoir des feuilles recopiables sans erreur",
+              "Combiner les fonctions logiques (SI, ET, OU, SIERREUR), de recherche (RECHERCHEV, RECHERCHEX, INDEX/EQUIV) et d'agrégation (SOMME.SI.ENS, NB.SI.ENS)",
+              "Exploiter les tableaux croisés dynamiques (TCD), Power Query et les outils de simulation (Valeur cible, Solveur)"
+            ],
+            "exam_tips": [
+              "Vérifier systématiquement la concordance entre les règles de gestion, le schéma relationnel et les requêtes SQL."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p02-c11",
+            "title": "Quiz de validation — Tableur avancé et modélisation décisionnelle",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p02-c11-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Argument FAUX de RECHERCHEV",
+                "prompt": "Dans `=RECHERCHEV(A2; Table; 3; FAUX)`, à quoi sert le 4e argument `FAUX` ?",
+                "choices": [
+                  "A. À renvoyer une erreur volontaire",
+                  "B. À exiger une correspondance exacte sur la valeur cherchée",
+                  "C. À trier la table automatiquement",
+                  "D. À inverser le sens de recherche"
+                ],
+                "answer": "B",
+                "explanation_correct": "Sans FAUX (ou 0), RECHERCHEV renvoie une valeur approchée souvent erronée.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Limite de RECHERCHEV",
+                "prompt": "RECHERCHEV permet de rechercher une valeur dans la colonne D pour renvoyer la valeur située à sa gauche en colonne A.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "RECHERCHEV ne cherche que dans la 1re colonne à gauche de la plage ; pour chercher vers la gauche, il faut INDEX/EQUIV ou RECHERCHEX.",
+                "distractor_explanations": {
+                  "Vrai": "RECHERCHEV ne cherche que dans la 1re colonne à gauche de la plage ; pour chercher vers la gauche, il faut INDEX/EQUIV ou RECHERCHEX."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Agrégation multi-critères",
+                "prompt": "Quelle fonction calcule la somme d'une colonne en appliquant simultanément 2 ou 3 critères différents ?",
+                "choices": [
+                  "A. SOMME.SI",
+                  "B. SOMME.SI.ENS",
+                  "C. NB.SI",
+                  "D. MOYENNE"
+                ],
+                "answer": "B",
+                "explanation_correct": "SOMME.SI ne gère qu'un seul critère ; SOMME.SI.ENS gère plusieurs critères.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Fonction VAN du tableur",
+                "prompt": "Dans un tableur, la fonction `=VAN(taux; F1:F5)` calcule :",
+                "choices": [
+                  "A. La VAN complète incluant déjà l'investissement initial F0",
+                  "B. La valeur actuelle des flux F1 à F5 uniquement (il faut encore retrancher I0)",
+                  "C. Le taux de rentabilité interne",
+                  "D. L'annuité d'un emprunt"
+                ],
+                "answer": "B",
+                "explanation_correct": "Piège classique du tableur : VAN(taux; F1:F5) actualise à partir de t=1 ; il faut soustraire I0 en dehors de la fonction !",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Power Query",
+                "prompt": "Power Query permet d'automatiser l'importation et le nettoyage de fichiers CSV sans écrire de macro VBA.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Power Query enregistre un pipeline de transformations réexécutable en un clic.",
+                "distractor_explanations": {
+                  "Faux": "Power Query enregistre un pipeline de transformations réexécutable en un clic."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Optimisation sous contraintes",
+                "prompt": "Quel outil du tableur permet de maximiser une marge globale en faisant varier les quantités de 4 produits sous 3 contraintes de capacité machine ?",
+                "choices": [
+                  "A. Valeur cible",
+                  "B. Le Solveur",
+                  "C. La mise en forme conditionnelle",
+                  "D. La validation des données"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le Solveur résout les problèmes d'optimisation (programmation linéaire) multi-variables sous contraintes.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-07",
+                "order": 7,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Test logique SI",
+                "prompt": "Une formule vaut `=SI(12000 >= 10000; 12000 * 0.05; 0)`. Quelle valeur renvoie-t-elle (en €) ?",
+                "formula_config": {
+                  "formula": "12000 * 0.05",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": "€"
+                },
+                "answer": 600.0,
+                "explanation_correct": "La condition 12 000 >= 10 000 est vraie : 12 000 × 5 % = 600 €."
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Gestion des erreurs #N/A",
+                "prompt": "Quelle fonction permet de remplacer proprement une erreur `#N/A` renvoyée par une recherche par le texte « Inconnu » ?",
+                "choices": [
+                  "A. SIERREUR",
+                  "B. ESTVIDE",
+                  "C. NBVAL",
+                  "D. ARRONDI"
+                ],
+                "answer": "A",
+                "explanation_correct": "`=SIERREUR(formule; \"Inconnu\")` intercepte toute erreur de calcul ou de recherche.",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Séparation paramètres / calculs",
+                "prompt": "Saisir le taux de TVA en dur (0,20) dans 500 formules différentes est une bonne pratique de modélisation tableur.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Il faut isoler le taux dans une cellule de paramètre unique référencée en adresse absolue.",
+                "distractor_explanations": {
+                  "Vrai": "Il faut isoler le taux dans une cellule de paramètre unique référencée en adresse absolue."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c11-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Choix de la fonction tableur",
+                "prompt": "Associer chaque besoin à la fonction ou outil adapté.",
+                "table_config": {
+                  "title": "Outils décisionnels tableur",
+                  "columns": [
+                    "Besoin",
+                    "Fonction / Outil"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Calculer une mensualité constante d'emprunt",
+                      "editable": true,
+                      "expected": "VPM"
+                    },
+                    {
+                      "label": "Optimiser un programme de production sous contraintes",
+                      "editable": true,
+                      "expected": "Solveur"
+                    },
+                    {
+                      "label": "Croiser dynamiquement le CA par client et par mois",
+                      "editable": true,
+                      "expected": "TCD"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "VPM",
+                  "row_1": "Solveur",
+                  "row_2": "TCD"
+                },
+                "explanation_correct": "Choisir l'outil natif adapté fiabilise les modèles financiers et réduit les risques d'erreur."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p02-c11-g",
+              "title": "Formule RECHERCHEV sécurisée",
+              "enonce": "En `A2:C100` figure la table articles (`Code`, `Libellé`, `PrixHT`). En `E5` figure un code saisi par l'utilisateur. Écrire la formule renvoyant le prix HT exact, ou 0 si le code est introuvable.",
+              "expected_method": "Imbriquer RECHERCHEV(..., FAUX) dans SIERREUR(..., 0).",
+              "detailed_correction": "=SIERREUR(RECHERCHEV(E5; A2:C100; 3; FAUX); 0) (en figeant la plage A2:C100 si la formule est recopiée)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p02-c11-e",
+              "title": "SOMME.SI.ENS multi-critères",
+              "enonce": "Calculer le CA HT (colonne D) réalisé en '2026' (colonne A) dans la région 'Auvergne' (colonne B).",
+              "expected_method": "Placer d'abord la plage à sommer, puis chaque couple (plage_critère; critère).",
+              "detailed_correction": "=SOMME.SI.ENS(D2:D500; A2:A500; 2026; B2:B500; \"Auvergne\")."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p02-c11-t",
+              "title": "Valeur cible vs Solveur",
+              "enonce": "Dans quel cas utilise-t-on Valeur cible plutôt que le Solveur ?",
+              "questions": [
+                "Comparer le nombre de variables ajustables et la présence de contraintes."
+              ],
+              "detailed_correction": "Valeur cible suffit pour faire varier UNE seule cellule afin d'atteindre un objectif précis (ex. seuil de rentabilité). Le Solveur est indispensable dès qu'il y a plusieurs variables de décision et/ou des contraintes (ex. capacité machine, stocks limités)."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p02-c12",
+          "code": "Chapitre 12",
+          "title": "Algorithmique, automatisation, macros et RPA",
+          "order": 12,
+          "duration_minutes": 55,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 2, Chapitre 12",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 12 — Variables et types, structures alternatives et itératives (Pour, Tant que), fonctions/procédures, automatisation par macros/scripts et RPA/no-code.",
+            "objectives": [
+              "Lire, tracer et écrire un algorithme en pseudo-code (variables, Si...Sinon, Pour, Tant que)",
+              "Distinguer procédure et fonction (paramètres et valeur de retour)",
+              "Identifier les opportunités et risques de l'automatisation (macros VBA, Python, RPA, low-code/no-code)"
+            ],
+            "prerequisites": [
+              "Logique de base et pratique courante de la bureautique."
+            ],
+            "utilite_pratique_et_examen": "La gestion des données (MCD/MLD, SQL, tableur, algorithmique, BI/IA) représente le cœur technique des dossiers de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. Les briques fondamentales de l'algorithmique",
+              "2. Automatisation des tâches : macros, scripts, RPA et no-code"
+            ],
+            "duree_indicative": "0h55"
+          },
+          "glossary": [
+            {
+              "slug": "boucle-tant-que-dcg-ue08",
+              "term": "Boucle Tant que (While)",
+              "simple_definition": "Structure itérative répétant un bloc d'instructions tant qu'une condition reste vraie, utilisée lorsque le nombre d'itérations n'est pas connu à l'avance.",
+              "dcg_definition": "Structure itérative répétant un bloc d'instructions tant qu'une condition reste vraie, utilisée lorsque le nombre d'itérations n'est pas connu à l'avance.",
+              "example": "Tant que CumulFlux < CapitalInvesti Faire ...",
+              "confusion_a_eviter": "Si la condition ne devient jamais fausse, le programme entre en boucle infinie."
+            },
+            {
+              "slug": "fonction-vs-procedure-dcg-ue08",
+              "term": "Fonction vs Procédure",
+              "simple_definition": "Sous-programmes réutilisables : une fonction renvoie systématiquement une valeur de retour, tandis qu'une procédure exécute une séquence d'actions sans renvoyer de valeur.",
+              "dcg_definition": "Sous-programmes réutilisables : une fonction renvoie systématiquement une valeur de retour, tandis qu'une procédure exécute une séquence d'actions sans renvoyer de valeur.",
+              "example": "Fonction CalculerTVA(ht, taux) retourne un réel ; Procédure ImprimerBalance() lance une impression.",
+              "confusion_a_eviter": "Une fonction peut être appelée directement dans une formule de cellule tableur."
+            },
+            {
+              "slug": "rpa-dcg-ue08",
+              "term": "RPA (Robotic Process Automation)",
+              "simple_definition": "Technologie d'automatisation par robots logiciels reproduisant des tâches répétitives basées sur des règles stables à travers plusieurs interfaces applicatives.",
+              "dcg_definition": "Technologie d'automatisation par robots logiciels reproduisant des tâches répétitives basées sur des règles stables à travers plusieurs interfaces applicatives.",
+              "example": "Robot vérifiant quotidiennement les relevés bancaires et pré-lettrant les règlements clients.",
+              "confusion_a_eviter": "La RPA automatise des règles déterministes ; elle ne remplace pas l'analyse critique ni la refonte d'un processus défaillant."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. Les briques fondamentales de l'algorithmique",
+                "level": "Licence DCG → Examen",
+                "explanation": "Un **algorithme** est une suite finie et ordonnée d'instructions permettant de résoudre un problème. Il manipule des **variables** typées (`Entier`, `Réel`, `Chaîne`, `Booléen`) via l'**affectation** (`<-`) et trois structures de contrôle :\n1. **Séquence** : exécution ligne après ligne.\n2. **Structure alternative (conditionnelle)** : `Si condition Alors ... Sinon ... FinSi` (ex. calcul d'une remise par tranches).\n3. **Structure itérative (boucle)** :\n   - **`Pour i de 1 à N Faire ... FinPour`** : quand le **nombre d'itérations est connu** à l'avance (ex. parcourir les 12 mois ou les N lignes d'une balance).\n   - **`Tant que condition Faire ... FinTantQue`** : quand le nombre d'itérations dépend d'une **condition d'arrêt dynamique** (ex. tant que le cumul des flux < investissement initial pour calculer un DRCI).\n\nPour structurer un programme, on sépare les **procédures** (exécutent une action sans retourner de valeur, ex. mettre en forme un état) et les **fonctions** (calculent et retournent une valeur via `Retourner`, ex. `CalculerRemise(ca)`).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Les briques fondamentales de l'algorithmique).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Dans une boucle `Tant que`, vérifier toujours que la variable testée est modifiée dans le corps de la boucle pour éviter une boucle infinie !"
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Automatisation des tâches : macros, scripts, RPA et no-code",
+                "level": "Licence DCG → Examen",
+                "explanation": "Dans les services comptables et financiers, l'automatisation des tâches répétitives à faible valeur ajoutée s'appuie sur :\n- **Macros / scripts (VBA, Office Scripts, Python)** : automatisent des contrôles de FEC, des rapprochements ou des consolidations.\n- **RPA (Robotic Process Automation)** : robots logiciels simulant les actions humaines à travers plusieurs applications sans modifier leur code (ex. saisie automatique de factures, lettrage, relances).\n- **Outils No-code / Low-code** (ex. Power Automate, Make) : orchestrent des workflows entre applications SaaS par connecteurs visuels.\n\nPoints de vigilance : **documentation** du code/robot, **maintenabilité** (risque de « shadow IT » si le créateur quitte l'entreprise) et **contrôle interne** (tests sur jeux d'essai et journalisation).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Automatisation des tâches : macros, scripts, RPA et no-code).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Toujours relire les règles de gestion de l'énoncé avant de modéliser ou d'écrire une requête."
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Lire, tracer et écrire un algorithme en pseudo-code (variables, Si...Sinon, Pour, Tant que)",
+              "Distinguer procédure et fonction (paramètres et valeur de retour)",
+              "Identifier les opportunités et risques de l'automatisation (macros VBA, Python, RPA, low-code/no-code)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais stocker une donnée calculable (ex. montant TTC ou âge) dans un MCD normalisé.",
+              "En SQL, ne jamais confondre WHERE (filtre avant agrégation) et HAVING (filtre après GROUP BY)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Lire, tracer et écrire un algorithme en pseudo-code (variables, Si...Sinon, Pour, Tant que)",
+              "Distinguer procédure et fonction (paramètres et valeur de retour)",
+              "Identifier les opportunités et risques de l'automatisation (macros VBA, Python, RPA, low-code/no-code)"
+            ],
+            "exam_tips": [
+              "Vérifier systématiquement la concordance entre les règles de gestion, le schéma relationnel et les requêtes SQL."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p02-c12",
+            "title": "Quiz de validation — Algorithmique, automatisation, macros et RPA",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p02-c12-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Choix de boucle",
+                "prompt": "Quelle structure itérative privilégier lorsque le nombre d'itérations est connu à l'avance (ex. parcourir exactement 12 mois) ?",
+                "choices": [
+                  "A. Si ... Sinon",
+                  "B. Pour i de 1 à 12 Faire",
+                  "C. Tant que Vrai",
+                  "D. Switch"
+                ],
+                "answer": "B",
+                "explanation_correct": "La boucle Pour (For) est conçue pour un nombre d'itérations déterminé.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Fonction vs Procédure",
+                "prompt": "En algorithmique, une fonction se distingue d'une procédure par le fait qu'elle renvoie une valeur de retour.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Une fonction retourne un résultat exploitable dans une expression.",
+                "distractor_explanations": {
+                  "Faux": "Une fonction retourne un résultat exploitable dans une expression."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-03",
+                "order": 3,
+                "difficulty": "facile",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Trace d'algorithme",
+                "prompt": "Soit `A <- 10 ; B <- 5 ; A <- A + B ; B <- A * 2`. Quelle est la valeur finale de B ?",
+                "formula_config": {
+                  "formula": "(10 + 5) * 2",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": ""
+                },
+                "answer": 30.0,
+                "explanation_correct": "Après la 3e ligne A = 15 ; puis B = 15 × 2 = 30."
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-04",
+                "order": 4,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Trace d'une boucle Pour",
+                "prompt": "Soit `Total <- 0 ; Pour i de 1 à 5 Faire Total <- Total + i ; FinPour`. Quelle est la valeur finale de Total ?",
+                "formula_config": {
+                  "formula": "1 + 2 + 3 + 4 + 5",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": ""
+                },
+                "answer": 15.0,
+                "explanation_correct": "Total = 1 + 2 + 3 + 4 + 5 = 15."
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Définition de la RPA",
+                "prompt": "Que désigne la RPA (Robotic Process Automation) en gestion ?",
+                "choices": [
+                  "A. Un bras robotisé d'usine",
+                  "B. Un robot logiciel automatisant des tâches informatiques répétitives fondées sur des règles",
+                  "C. Un nouveau plan comptable",
+                  "D. Un type de base de données"
+                ],
+                "answer": "B",
+                "explanation_correct": "La RPA reproduit les clics et saisies répétitives à travers les interfaces existantes.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Boucle infinie",
+                "prompt": "Si la condition d'une boucle `Tant que` ne devient jamais fausse, le programme ne s'arrête jamais (boucle infinie).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Il faut toujours prévoir une instruction faisant évoluer la condition vers l'arrêt.",
+                "distractor_explanations": {
+                  "Faux": "Il faut toujours prévoir une instruction faisant évoluer la condition vers l'arrêt."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Risque Shadow IT",
+                "prompt": "Quel risque majeur présentent des macros développées individuellement hors contrôle de la DSI (Shadow IT) ?",
+                "choices": [
+                  "A. Elles sont trop sécurisées",
+                  "B. Absence de documentation, de tests et dépendance à l'auteur en cas de départ",
+                  "C. Elles suppriment le besoin de comptabilité",
+                  "D. Elles ralentissent Internet"
+                ],
+                "answer": "B",
+                "explanation_correct": "Le Shadow IT fragilise la continuité d'activité et le contrôle interne.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Type Booléen",
+                "prompt": "Quelles valeurs peut prendre une variable de type Booléen ?",
+                "choices": [
+                  "A. Tout nombre entier",
+                  "B. Vrai ou Faux uniquement",
+                  "C. Une date",
+                  "D. Une chaîne de 255 caractères"
+                ],
+                "answer": "B",
+                "explanation_correct": "Un booléen code une valeur logique binaire (Vrai / Faux).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "calcul",
+                "timeout_seconds": 75,
+                "notion_tested": "Conditionnelle imbriquée",
+                "prompt": "Si `X = 80` et l'algorithme est `Si X >= 100 Alors Y <- X * 0.9 Sinon Y <- X * 0.95 FinSi`, quelle est la valeur de Y ?",
+                "formula_config": {
+                  "formula": "80 * 0.95",
+                  "variables": {},
+                  "tolerance": 0.1,
+                  "unit": ""
+                },
+                "answer": 76.0,
+                "explanation_correct": "80 < 100 donc la branche Sinon s'exécute : 80 × 0,95 = 76."
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c12-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Structures algorithmiques",
+                "prompt": "Associer chaque cas à la structure algorithmique la plus adaptée.",
+                "table_config": {
+                  "title": "Choix de structure",
+                  "columns": [
+                    "Problème",
+                    "Structure"
+                  ],
+                  "rows": [
+                    {
+                      "label": "Parcourir exactement 12 mois d'un budget",
+                      "editable": true,
+                      "expected": "Boucle Pour"
+                    },
+                    {
+                      "label": "Cumuler des flux jusqu'à atteindre le capital investi",
+                      "editable": true,
+                      "expected": "Boucle Tant que"
+                    },
+                    {
+                      "label": "Appliquer un taux de remise différent selon le CA",
+                      "editable": true,
+                      "expected": "Si ... Sinon"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "Boucle Pour",
+                  "row_1": "Boucle Tant que",
+                  "row_2": "Si ... Sinon"
+                },
+                "explanation_correct": "Choisir la bonne structure rend l'algorithme lisible et sûr."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p02-c12-g",
+              "title": "Trace d'exécution d'une boucle",
+              "enonce": "Soit : `S <- 0 ; Pour i de 1 à 4 Faire S <- S + i * 10 ; FinPour`. Donner la valeur finale de `S`.",
+              "expected_method": "Construire le tableau de trace (i, S avant, S après).",
+              "detailed_correction": "i=1 : S=10 ; i=2 : S=30 ; i=3 : S=60 ; i=4 : S=100. Valeur finale : S = 100."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p02-c12-e",
+              "title": "Algorithme de calcul de remise par tranches",
+              "enonce": "Écrire un algorithme qui calcule `Remise` selon `CA` : 0 % si CA < 10 000, 3 % si 10 000 <= CA < 50 000, 5 % si CA >= 50 000.",
+              "expected_method": "Utiliser des Si ... Sinon Si imbriqués.",
+              "detailed_correction": "Si CA < 10000 Alors Taux <- 0 Sinon Si CA < 50000 Alors Taux <- 0.03 Sinon Taux <- 0.05 FinSi FinSi ; Remise <- CA * Taux."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p02-c12-t",
+              "title": "Gouvernance du Shadow IT / Macros",
+              "enonce": "Un contrôleur de gestion développe seul 15 macros VBA non documentées utilisées pour la clôture mensuelle. Identifier le risque majeur et deux mesures correctives.",
+              "questions": [
+                "Analyser le risque de dépendance homme-clé et d'erreur silencieuse."
+              ],
+              "detailed_correction": "Risque : dépendance homme-clé et erreurs non détectées en cas de changement de format. Mesures : documenter/versionner le code, réaliser une revue par les pairs sur jeux d'essai et migrer les traitements critiques vers le PGI ou Power Query."
+            }
+          }
+        },
+        {
+          "slug": "dcg-ue08-p02-c13",
+          "code": "Chapitre 13",
+          "title": "Business Intelligence (BI), Big Data et Intelligence Artificielle",
+          "order": 13,
+          "duration_minutes": 60,
+          "updated_at": "2026-12-05",
+          "source_reference": "Programme DCG UE 8 (Arrêté du 4 août 2025) — Partie 2, Chapitre 13",
+          "introduction": {
+            "position_dans_ue": "Partie 2 / Chapitre 13 — Chaîne décisionnelle (ETL, Data Warehouse, Datamart, OLAP, schéma en étoile), Big Data (5V, Data Lake), IA / Machine Learning / IA générative en gestion et Cas de synthèse Partie 2.",
+            "objectives": [
+              "Décrire l'architecture d'un système décisionnel (ETL, Data Warehouse, Datamart, OLAP, schéma en étoile)",
+              "Distinguer bases transactionnelles (OLTP) et bases décisionnelles (OLAP)",
+              "Caractériser le Big Data (5V, Data Lake) et les usages de l'IA / IA générative en comptabilité-finance",
+              "Identifier les risques de l'IA (biais, hallucinations, confidentialité, AI Act européen)"
+            ],
+            "prerequisites": [
+              "Logique de base et pratique courante de la bureautique."
+            ],
+            "utilite_pratique_et_examen": "La gestion des données (MCD/MLD, SQL, tableur, algorithmique, BI/IA) représente le cœur technique des dossiers de l'épreuve DCG UE 8.",
+            "plan": [
+              "1. L'informatique décisionnelle (BI) : ETL, Data Warehouse et OLAP",
+              "2. Big Data, IA générative et Cas de synthèse Partie 2"
+            ],
+            "duree_indicative": "1h00"
+          },
+          "glossary": [
+            {
+              "slug": "data-warehouse-dcg-ue08",
+              "term": "Data Warehouse (Entrepôt de données)",
+              "simple_definition": "Base de données décisionnelle orientée sujet, intégrée, historisée et non volatile, alimentée par un processus ETL pour l'analyse et le pilotage (BI).",
+              "dcg_definition": "Base de données décisionnelle orientée sujet, intégrée, historisée et non volatile, alimentée par un processus ETL pour l'analyse et le pilotage (BI).",
+              "example": "Entrepôt consolidant 5 ans de ventes, achats et stocks d'un groupe.",
+              "confusion_a_eviter": "Contrairement au PGI (OLTP), le Data Warehouse est optimisé pour la lecture analytique et non la saisie quotidienne."
+            },
+            {
+              "slug": "schema-en-etoile-dcg-ue08",
+              "term": "Schéma en étoile",
+              "simple_definition": "Modèle multidimensionnel composé d'une table de faits centrale (mesures chiffrées) reliée à plusieurs tables de dimensions (axes d'analyse : temps, client, produit).",
+              "dcg_definition": "Modèle multidimensionnel composé d'une table de faits centrale (mesures chiffrées) reliée à plusieurs tables de dimensions (axes d'analyse : temps, client, produit).",
+              "example": "Table de faits VENTES reliée aux dimensions TEMPS, PRODUIT et MAGASIN.",
+              "confusion_a_eviter": "Volontairement dénormalisé pour accélérer les requêtes analytiques OLAP."
+            },
+            {
+              "slug": "etl-dcg-ue08",
+              "term": "ETL (Extract, Transform, Load)",
+              "simple_definition": "Processus logiciel extrayant les données de sources hétérogènes, les nettoyant/transformant puis les chargeant dans un entrepôt de données.",
+              "dcg_definition": "Processus logiciel extrayant les données de sources hétérogènes, les nettoyant/transformant puis les chargeant dans un entrepôt de données.",
+              "example": "Job nocturne extrayant les écritures du PGI vers le Data Warehouse Finance.",
+              "confusion_a_eviter": "La phase Transform est cruciale pour garantir la qualité (véracité) des indicateurs BI."
+            }
+          ],
+          "course": {
+            "sections": [
+              {
+                "id": "sec-1",
+                "title": "1. L'informatique décisionnelle (BI) : ETL, Data Warehouse et OLAP",
+                "level": "Licence DCG → Examen",
+                "explanation": "Un PGI est optimisé pour les opérations quotidiennes (**OLTP** : saisie rapide, données actuelles, schéma normalisé 3FN). Pour analyser de grands volumes historiques sans ralentir le PGI, on bâtit une chaîne **Business Intelligence (BI / OLAP)** :\n1. **ETL (Extract, Transform, Load)** : extrait les données des sources internes/externes, les nettoie/harmonise et les charge.\n2. **Data Warehouse (entrepôt de données)** : base centralisée, **orientée sujet, intégrée, historisée et non volatile** (Bill Inmon), souvent déclinée en **Datamarts** (magasins métiers : Finance, Ventes).\n3. **Modélisation multidimensionnelle (schéma en étoile)** : une **table de faits** centrale contenant les mesures quantitatives (CA, marge, quantité) entourée de **tables de dimensions** (Temps, Produit, Client, Géographie), permettant les analyses **OLAP** (forage *drill-down*, agrégation *roll-up*, tranches *slice & dice*) et la **Dataviz** (Power BI, Tableau).",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (L'informatique décisionnelle (BI) : ETL, Data Warehouse et OLAP).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Toujours relire les règles de gestion de l'énoncé avant de modéliser ou d'écrire une requête."
+                ]
+              },
+              {
+                "id": "sec-2",
+                "title": "2. Big Data, IA générative et Cas de synthèse Partie 2",
+                "level": "Licence DCG → Examen",
+                "explanation": "Le **Big Data** se définit par les **5 V** : **Volume**, **Vélocité** (temps réel), **Variété** (données structurées et non structurées : textes, images, logs), **Véracité** (qualité) et **Valeur**. Les données brutes hétérogènes sont stockées dans un **Data Lake** (lac de données).\n\nL'**Intelligence Artificielle (IA)** — **Machine Learning** (détection d'anomalies comptables, scoring crédit, prévision de trésorerie) et **IA générative / LLM** (synthèse de contrats, assistance à l'analyse financière, génération de requêtes SQL) — transforme la fonction finance, mais exige une gouvernance stricte : risque d'**hallucinations** (vérification humaine obligatoire), **biais algorithmiques**, **fuite de données confidentielles** dans des LLM publics, et respect du règlement européen **AI Act** (approche par les risques).\n\n**Cas de synthèse Partie 2 — Atelier Nova SAS** : conception du MCD/MLD du module de suivi des commandes (en 3FN), rédaction des requêtes SQL de contrôle du CA par client (`INNER JOIN` + `GROUP BY` + `HAVING`) et détection des produits invendus (`LEFT JOIN ... IS NULL`), création d'un modèle tableur Power Query + TCD et déploiement d'un Datamart Commercial (schéma en étoile) sous Power BI avec charte d'usage encadrant l'IA générative.",
+                "method_steps": [
+                  "Étape 1 : Appliquer avec rigueur la syntaxe et les règles de conception (Big Data, IA générative et Cas de synthèse Partie 2).",
+                  "Étape 2 : Vérifier les cas limites (valeurs NULL, cardinalités, références absolues, biais IA) sur un jeu d'essai."
+                ],
+                "pitfalls": [
+                  "Ne jamais confier des données clients ou comptables confidentielles à un outil d'IA générative grand public non sécurisé (risque RGPD et secret professionnel) !"
+                ]
+              }
+            ]
+          },
+          "synthesis": {
+            "key_points": [
+              "Décrire l'architecture d'un système décisionnel (ETL, Data Warehouse, Datamart, OLAP, schéma en étoile)",
+              "Distinguer bases transactionnelles (OLTP) et bases décisionnelles (OLAP)",
+              "Caractériser le Big Data (5V, Data Lake) et les usages de l'IA / IA générative en comptabilité-finance",
+              "Identifier les risques de l'IA (biais, hallucinations, confidentialité, AI Act européen)"
+            ],
+            "common_pitfalls": [
+              "Ne jamais stocker une donnée calculable (ex. montant TTC ou âge) dans un MCD normalisé.",
+              "En SQL, ne jamais confondre WHERE (filtre avant agrégation) et HAVING (filtre après GROUP BY)."
+            ]
+          },
+          "memo": {
+            "essential_rules": [
+              "Décrire l'architecture d'un système décisionnel (ETL, Data Warehouse, Datamart, OLAP, schéma en étoile)",
+              "Distinguer bases transactionnelles (OLTP) et bases décisionnelles (OLAP)",
+              "Caractériser le Big Data (5V, Data Lake) et les usages de l'IA / IA générative en comptabilité-finance",
+              "Identifier les risques de l'IA (biais, hallucinations, confidentialité, AI Act européen)"
+            ],
+            "exam_tips": [
+              "Vérifier systématiquement la concordance entre les règles de gestion, le schéma relationnel et les requêtes SQL."
+            ]
+          },
+          "quiz": {
+            "slug": "quiz-dcg-ue08-p02-c13",
+            "title": "Quiz de validation — Business Intelligence (BI), Big Data et Intelligence Artificielle",
+            "question_count": 10,
+            "pass_threshold_percent": 75,
+            "questions": [
+              {
+                "slug": "q-dcg-ue08-p02-c13-01",
+                "order": 1,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Acronyme ETL",
+                "prompt": "Dans une architecture Business Intelligence, que signifie l'acronyme ETL ?",
+                "choices": [
+                  "A. Évaluation, Tri, Livraison",
+                  "B. Extract, Transform, Load (Extraire, Transformer, Charger)",
+                  "C. Entreprise, Technologie, Logiciel",
+                  "D. Écriture, Taxe, Liquidation"
+                ],
+                "answer": "B",
+                "explanation_correct": "L'ETL extrait, nettoie/transforme et charge les données dans le Data Warehouse.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-02",
+                "order": 2,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Schéma en étoile",
+                "prompt": "Dans un schéma en étoile BI, la table centrale contenant les indicateurs chiffrés (CA, quantités, marges) s'appelle la table de faits.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Elle est entourée de tables de dimensions (Temps, Client, Produit, Zone).",
+                "distractor_explanations": {
+                  "Faux": "Elle est entourée de tables de dimensions (Temps, Client, Produit, Zone)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-03",
+                "order": 3,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "OLTP vs OLAP",
+                "prompt": "Un PGI enregistrant en temps réel les commandes et factures quotidiennes relève d'un système :",
+                "choices": [
+                  "A. OLAP",
+                  "B. OLTP (transactionnel)",
+                  "C. Data Lake",
+                  "D. Datamart"
+                ],
+                "answer": "B",
+                "explanation_correct": "OLTP = Online Transaction Processing (opérations courantes) ; OLAP = analyse décisionnelle.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-04",
+                "order": 4,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Data Warehouse vs Data Lake",
+                "prompt": "Quel espace de stockage conserve des données brutes, structurées comme non structurées (textes, images, logs), dans leur format natif ?",
+                "choices": [
+                  "A. Un Data Lake (lac de données)",
+                  "B. Une table normalisée 3FN",
+                  "C. Un bilan comptable",
+                  "D. Un fichier CSV"
+                ],
+                "answer": "A",
+                "explanation_correct": "Le Data Lake stocke des données brutes hétérogènes à grande échelle (Big Data).",
+                "distractor_explanations": {
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-05",
+                "order": 5,
+                "difficulty": "facile",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Hallucinations IA",
+                "prompt": "Les réponses chiffrées produites par une IA générative sont toujours exactes et dispensent de toute vérification humaine.",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Faux",
+                "explanation_correct": "Les modèles génératifs probabilistes peuvent produire des hallucinations ou des erreurs de calcul : la validation humaine reste indispensable.",
+                "distractor_explanations": {
+                  "Vrai": "Les modèles génératifs probabilistes peuvent produire des hallucinations ou des erreurs de calcul : la validation humaine reste indispensable."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-06",
+                "order": 6,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Opération OLAP Drill-down",
+                "prompt": "En analyse OLAP, passer d'un chiffre d'affaires annuel au détail mensuel puis quotidien s'appelle :",
+                "choices": [
+                  "A. Le Roll-up",
+                  "B. Le Drill-down (forage vers le détail)",
+                  "C. Le Netting",
+                  "D. La normalisation 3FN"
+                ],
+                "answer": "B",
+                "explanation_correct": "Drill-down = descendre dans la hiérarchie d'une dimension ; Roll-up = agréger vers le niveau supérieur.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-07",
+                "order": 7,
+                "difficulty": "moyen",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Règlement européen IA",
+                "prompt": "Quel règlement européen encadre les systèmes d'intelligence artificielle selon une approche par niveaux de risque ?",
+                "choices": [
+                  "A. Le PCG 2025",
+                  "B. L'AI Act (règlement européen sur l'IA)",
+                  "C. La loi Dailly",
+                  "D. Le protocole TCP/IP"
+                ],
+                "answer": "B",
+                "explanation_correct": "L'AI Act classe les systèmes d'IA selon leur niveau de risque (inacceptable, élevé, limité, minimal).",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "D": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-08",
+                "order": 8,
+                "difficulty": "facile",
+                "type": "qcm",
+                "timeout_seconds": 50,
+                "notion_tested": "Les 5 V du Big Data",
+                "prompt": "Lequel de ces termes NE fait PAS partie des 5 V classiques du Big Data ?",
+                "choices": [
+                  "A. Volume",
+                  "B. Vélocité",
+                  "C. Variété",
+                  "D. Ventilation fiscale"
+                ],
+                "answer": "D",
+                "explanation_correct": "Les 5 V sont : Volume, Vélocité, Variété, Véracité et Valeur.",
+                "distractor_explanations": {
+                  "A": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "B": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8).",
+                  "C": "Proposition inexacte au regard des règles de modélisation, SQL, tableur ou BI (DCG UE 8)."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-09",
+                "order": 9,
+                "difficulty": "moyen",
+                "type": "vrai_faux",
+                "timeout_seconds": 45,
+                "notion_tested": "Datamart",
+                "prompt": "Un Datamart est un sous-ensemble thématique du Data Warehouse dédié aux besoins analytiques d'un métier précis (ex. Finance ou Commercial).",
+                "choices": [
+                  "Vrai",
+                  "Faux"
+                ],
+                "answer": "Vrai",
+                "explanation_correct": "Il offre des performances rapides et une vue ciblée pour chaque direction métier.",
+                "distractor_explanations": {
+                  "Faux": "Il offre des performances rapides et une vue ciblée pour chaque direction métier."
+                }
+              },
+              {
+                "slug": "q-dcg-ue08-p02-c13-10",
+                "order": 10,
+                "difficulty": "moyen",
+                "type": "tableau_interactif",
+                "timeout_seconds": 240,
+                "notion_tested": "Composants de la chaîne BI",
+                "prompt": "Associer chaque composant BI à son rôle.",
+                "table_config": {
+                  "title": "Architecture décisionnelle",
+                  "columns": [
+                    "Composant",
+                    "Rôle"
+                  ],
+                  "rows": [
+                    {
+                      "label": "ETL",
+                      "editable": true,
+                      "expected": "Extraire, nettoyer et charger les données"
+                    },
+                    {
+                      "label": "Table de faits",
+                      "editable": true,
+                      "expected": "Stocker les mesures chiffrées (CA, marge)"
+                    },
+                    {
+                      "label": "Datamart",
+                      "editable": true,
+                      "expected": "Vue analytique dédiée à un métier"
+                    }
+                  ]
+                },
+                "answer": {
+                  "row_0": "Extraire, nettoyer et charger les données",
+                  "row_1": "Stocker les mesures chiffrées (CA, marge)",
+                  "row_2": "Vue analytique dédiée à un métier"
+                },
+                "explanation_correct": "La chaîne BI transforme les données opérationnelles en tableaux de bord fiables pour le pilotage."
+              }
+            ]
+          },
+          "practice": {
+            "guided_exercise": {
+              "slug": "prac-ue08-p02-c13-g",
+              "title": "OLTP vs OLAP",
+              "enonce": "Comparer une base de données de production PGI (OLTP) et un entrepôt décisionnel (OLAP) sur 3 critères : finalité, historique et normalisation.",
+              "expected_method": "Opposer gestion courante et aide à la décision.",
+              "detailed_correction": "OLTP : saisie quotidienne temps réel, données courantes, normalisée 3FN. OLAP : analyse/pilotage, données historisées sur plusieurs années, dénormalisée (schéma en étoile)."
+            },
+            "exam_exercise": {
+              "slug": "prac-ue08-p02-c13-e",
+              "title": "Conception d'un schéma en étoile",
+              "enonce": "Concevoir le schéma en étoile permettant d'analyser le CA HT et la marge par mois, par famille de produits et par région.",
+              "expected_method": "Identifier la table de faits (mesures) et les 3 tables de dimensions.",
+              "detailed_correction": "Table de faits : `FAIT_VENTES(#IdTemps, #IdProd, #IdRegion, CA_HT, Marge)`. Dimensions : `DIM_TEMPS`, `DIM_PRODUIT`, `DIM_REGION`."
+            },
+            "transversal_case": {
+              "slug": "prac-ue08-p02-c13-t",
+              "title": "Encadrement de l'IA générative en cabinet",
+              "enonce": "Un collaborateur souhaite copier la balance générale d'un client dans une IA générative publique gratuite pour rédiger une note de synthèse. Quels risques identifiez-vous et quelle alternative proposer ?",
+              "questions": [
+                "Citer confidentialité/RGPD, secret professionnel et hallucinations."
+              ],
+              "detailed_correction": "Risques : violation du secret professionnel et du RGPD (fuite de données réutilisées pour l'entraînement), risque d'erreurs de calcul/hallucinations. Alternative : instance d'IA professionnelle privée/cloisonnée sans réentraînement + relecture humaine systématique."
+            }
+          }
+        }
+      ],
+      "cas_de_synthese": {
+        "slug": "synth-dcg-ue08-p02",
+        "title": "Cas de synthèse Partie 2 — Chaîne de données complète d'Atelier Nova SAS",
+        "context": "Atelier Nova SAS souhaite fiabiliser sa base commerciale (anomalies de doublons et tarifs non historisés), automatiser ses reportings mensuels et déployer un tableau de bord Power BI.",
+        "questions": [
+          "Corriger le MCD/MLD pour passer en 3FN et historiser le prix facturé sur les lignes de facture.",
+          "Écrire les requêtes SQL calculant le CA 2026 par client (> 20 k€) et identifiant les articles jamais vendus.",
+          "Concevoir le schéma en étoile du Datamart Commercial et définir les règles de sécurité pour l'usage de l'IA générative."
+        ],
+        "correction": "1. Sortir CLIENT et PRODUIT en 3FN et porter PrixUnitaireFacture dans LIGNE_FACTURE. 2. INNER JOIN + GROUP BY + HAVING SUM() > 20000 et LEFT JOIN ... IS NULL. 3. Table de faits FAIT_VENTES + dimensions TEMPS/CLIENT/PRODUIT + instance IA privée sans données confidentielles publiques."
+      }
+    }
+  ]
+}

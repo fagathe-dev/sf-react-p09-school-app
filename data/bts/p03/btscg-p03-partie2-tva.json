@@ -1,0 +1,2790 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P3 (actualisé LF 2026 & autoliquidation importation)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 3 — Gestion des obligations fiscales), CGI art. 256 à 293 B, CGI ann. II art. 205 à 207",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p03-obligations-fiscales",
+  "ue_code": "P3",
+  "ue_title": "Gestion des obligations fiscales",
+  "statut": "obligatoire",
+  "pole": "Fiscalité",
+  "file_name": "btscg-p03-partie2-tva.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, IS, régime réel normal TVA, capital 100 000 € divisé en 1 000 actions de 100 € entièrement libéré, 28 salariés, CA HT 1 850 000 €, clôture au 31/12)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, IS, capital 50 000 €, détenue à 80 % par SAS Atelier Nova depuis 4 ans)",
+    "entreprise_individuelle": "Maison Lemaire (EI BIC à l'IR, boutique de décoration d'intérieur)"
+  },
+  "partie": {
+    "slug": "btscg-p03-p02",
+    "order": 2,
+    "title": "Partie 2 — La Taxe sur la Valeur Ajoutée (TVA)",
+    "description": "Champ d'application, taux et régimes TVA (franchise 2026, RSI, réel normal), territorialité (LIC, AIC, export, importation autoliquidée, services B2B/B2C), fait générateur et exigibilité (acomptes sur biens, option débits), TVA déductible (exclusions, C_déd, régularisations 1/5e et 1/20e) et établissement/comptabilisation des déclarations CA3 et CA12.",
+    "chapters": [
+      {
+        "slug": "btscg-p03-p02-c03",
+        "code": "Chapitre 3",
+        "title": "Champ d'application, taux et régimes d'imposition à la TVA",
+        "order": 3,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "CGI art. 256, 260, 261 (champ d'application), art. 278 à 281 nonies (taux), art. 293 B (franchise en base 2026), art. 302 septies A (réel simplifié)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 3 — Poser les fondations de la TVA : savoir si une opération est soumise à la TVA, quel taux lui appliquer et de quel régime déclaratif relève l'entreprise.",
+          "objectives": [
+            "Qualifier une opération au regard du champ d'application de la TVA (imposable par nature, par disposition expresse de la loi, par option, exonérée ou hors champ).",
+            "Appliquer les 4 taux de TVA en France métropolitaine (20 %, 10 %, 5,5 %, 2,1 %).",
+            "Déterminer le régime d'imposition d'une entreprise (franchise en base 2026, régime réel simplifié, régime réel normal) et ses seuils."
+          ],
+          "prerequisites": [
+            "P3 Chapitre 1 — Nature de la TVA (impôt indirect)."
+          ],
+          "utilite_pratique_et_examen": "Savoir qualifier une opération (imposable, exonérée avec ou sans droit à déduction) et identifier le régime TVA est le préalable indispensable à toute déclaration CA3/CA12.",
+          "plan": [
+            "1. Champ d'application de la TVA : opérations imposables, exonérées et options",
+            "2. Les quatre taux de TVA applicables en France métropolitaine",
+            "3. Les régimes d'imposition (franchise en base, réel simplifié, réel normal)"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "assujetti-tva-p03",
+            "term": "Assujetti à la TVA (art. 256 A CGI)",
+            "simple_definition": "Toute personne (entreprise, indépendant, société) qui exerce de manière indépendante une activité économique habituelle, qu'elle facture ou non la TVA.",
+            "dcg_definition": "Personne effectuant de manière indépendante une activité économique (producteur, commerçant, prestataire, profession libérale), quel que soit son statut juridique ou sa situation au regard des autres impôts.",
+            "example": "Maison Lemaire (EI), SARL Nova Distribution et SAS Atelier Nova sont toutes des assujettis à la TVA ; un salarié n'est pas assujetti (lien de subordination).",
+            "confusion_a_eviter": "Un assujetti peut être non redevable s'il bénéficie de la franchise en base ou réalise uniquement des opérations exonérées."
+          },
+          {
+            "slug": "franchise-base-tva-p03",
+            "term": "Franchise en base de TVA (art. 293 B CGI)",
+            "simple_definition": "Régime dispensant les très petites entreprises de facturer la TVA à leurs clients (et leur interdisant en contrepartie de récupérer la TVA sur leurs achats).",
+            "dcg_definition": "Régime applicable sous seuils de CA HT (en 2026 : 85 000 € / majoré 93 500 € pour les ventes ; 37 500 € / majoré 41 250 € pour les services) imposant la mention obligatoire « TVA non applicable, art. 293 B du CGI » sur chaque facture.",
+            "example": "Un créateur d'entreprise de conseil facturant 30 000 € HT/an est en franchise en base : il ne collecte pas de TVA mais paie ses achats TTC.",
+            "confusion_a_eviter": "La franchise en base est une option par défaut sous les seuils, mais l'entreprise peut toujours opter pour un régime réel (utile si elle a de gros investissements ou des clients B2B)."
+          },
+          {
+            "slug": "regime-reel-simplifie-normal-p03",
+            "term": "Régime réel simplifié (RSI) vs Régime réel normal (RN)",
+            "simple_definition": "Deux régimes où l'entreprise collecte et déduit la TVA : au RSI elle dépose 1 déclaration annuelle (CA12 + 2 acomptes), au RN elle dépose une déclaration mensuelle (CA3).",
+            "dcg_definition": "Le RSI s'applique jusqu'à 840 000 € HT (ventes) ou 254 000 € HT (services) si la TVA exigible annuelle n'excède pas 15 000 € ; au-delà (ou sur option), le régime réel normal (CA3 mensuelle, ou trimestrielle si TVA < 4 000 €/an) s'applique.",
+            "example": "Avec 1 850 000 € de CA HT, SAS Atelier Nova relève de plein droit du régime réel normal mensuel (CA3).",
+            "confusion_a_eviter": "Même sous les seuils de CA du RSI, si la TVA due de l'année N-1 dépasse 15 000 €, l'entreprise passe obligatoirement au réel normal !"
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Champ d'application : opérations imposables, exonérées et options",
+              "level": "Débutant → Examen",
+              "explanation": "Pour qu'une opération entre dans le champ d'application de la TVA (CGI art. 256), **trois conditions cumulatives** sont requises : (1) une livraison de biens ou prestation de services, (2) réalisée **à titre onéreux** (avec contrepartie), (3) par un {{terme:assujetti-tva-p03}} agissant en tant que tel.\n\nOn distingue 4 catégories :\n1. **Opérations imposables par nature** : ventes de meubles de SAS Atelier Nova, prestations de conseil, locations meublées ;\n2. **Opérations imposables par disposition expresse de la loi** : importations, acquisitions intracommunautaires (AIC), livraisons à soi-même (LASM) d'immobilisations ;\n3. **Opérations exonérées par la loi** : exportations et livraisons intracommunautaires (exonérées **AVEC** droit à déduction) ; soins médicaux, enseignement, assurance, intérêts bancaires, locations nues d'immeubles (exonérées **SANS** droit à déduction) ;\n4. **Opérations imposables par option** (CGI art. 260) : certains bailleurs de locaux professionnels nus peuvent opter pour la TVA afin de récupérer la TVA sur leurs travaux de construction/rénovation.\n\nEnfin, sont **hors champ** les opérations sans contrepartie directe (dividendes perçus, indemnités d'assurance réparant un préjudice, subventions d'équilibre/d'équipement non liées au prix).",
+              "method_steps": [
+                "Étape 1 : Vérifier s'il y a un lien direct entre un service/bien et une contrepartie (sinon : hors champ).",
+                "Étape 2 : Vérifier si une exonération légale s'applique (art. 261 CGI ou export/LIC).",
+                "Étape 3 : En cas d'exonération de location professionnelle nue, vérifier si le bailleur a exercé l'option TVA."
+              ],
+              "examples": {
+                "simple": "Les dividendes reçus par SAS Atelier Nova de sa filiale SARL Nova Distribution sont HORS CHAMP de la TVA.",
+                "examen": "Un propriétaire louant un entrepôt nu à SAS Atelier Nova est exonéré de TVA par défaut, mais peut opter pour la TVA (20 %) afin de déduire la TVA sur la construction du bâtiment."
+              },
+              "visual_table": {
+                "headers": [
+                  "Catégorie d'opération",
+                  "Exemples",
+                  "Droit à déduction TVA amont ?"
+                ],
+                "rows": [
+                  [
+                    "Imposable (nature / loi / option)",
+                    "Ventes mobilier, AIC, location pro avec option",
+                    "OUI"
+                  ],
+                  [
+                    "Exonérée (commerce extérieur)",
+                    "Exportations hors UE, LIC vers assujetti UE",
+                    "OUI (taux zéro économique)"
+                  ],
+                  [
+                    "Exonérée interne (art. 261)",
+                    "Médecins, assurance, intérêts, location nue",
+                    "NON"
+                  ],
+                  [
+                    "Hors champ",
+                    "Dividendes, indemnités sinistre, subventions d'équipement",
+                    "Sans objet (hors périmètre)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Qualification TVA de 4 flux chez SAS Atelier Nova",
+                "enonce": "Qualifiez au regard de la TVA : (1) Vente de tables en France ; (2) Vente de tables à un client au Japon (exportation) ; (3) Encaissement de 8 000 € de dividendes de SARL Nova Distribution ; (4) Encaissement d'une indemnité d'assurance suite à un incendie mineur.",
+                "correction_detaillee": "1) Imposable par nature à 20 %.\n2) Exonérée avec droit à déduction (exportation hors UE).\n3) Hors champ de la TVA (rémunération du capital sans prestation).\n4) Hors champ de la TVA (réparation d'un préjudice sans contrepartie)."
+              },
+              "pitfalls": [
+                "Confondre « exonéré » (dans le champ mais dispensé par la loi) et « hors champ » (ne remplit pas les critères de l'art. 256)."
+              ],
+              "vigilance_exceptions": [
+                "Les subventions directement liées au prix d'une vente (complément de prix) sont soumises à la TVA, contrairement aux subventions d'équipement."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c04",
+                "btscg-p03-p02-c06"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Les quatre taux de TVA en France métropolitaine",
+              "level": "Débutant → Examen",
+              "explanation": "En France métropolitaine, quatre taux coexistent :\n- **Taux normal : {{taux:tva.taux_normal}} %** — taux par défaut applicable à tous les biens et services ne bénéficiant pas expressément d'un taux réduit (mobilier de SAS Atelier Nova, vêtements, électronique, prestations de conseil/comptabilité, transports de marchandises) ;\n- **Taux intermédiaire : {{taux:tva.taux_intermediaire}} %** — restauration sur place et vente à emporter pour consommation immédiate, hôtellerie, transports de voyageurs, travaux d'amélioration dans les logements de plus de 2 ans (hors rénovation énergétique à 5,5 %) ;\n- **Taux réduit : {{taux:tva.taux_reduit}} %** — produits alimentaires de première nécessité (hors alcools, caviar, certains chocolats/confiseries), eau, livres (papier et numériques), abonnements gaz/électricité, travaux de rénovation énergétique des logements de plus de 2 ans ;\n- **Taux particulier (super-réduit) : {{taux:tva.taux_super_reduit}} %** — médicaments remboursables par la Sécurité sociale, presse écrite et en ligne agréée, redevance/billets de spectacles vivants (140 premières représentations).",
+              "method_steps": [
+                "Étape 1 : Appliquer 20 % par défaut, sauf si le bien ou service figure explicitement dans la liste légale des taux réduits.",
+                "Étape 2 : Pour convertir un prix TTC en HT : `HT = TTC / (1 + taux)` (ex. `TTC / 1,20` à 20 %)."
+              ],
+              "examples": {
+                "simple": "Un repas au restaurant d'un commercial de SAS Atelier Nova (hors alcool) supporte la TVA à 10 %, tandis que le vin commandé supporte 20 %.",
+                "examen": "Un meuble vendu 1 440 € TTC (TVA 20 %) correspond à un prix HT de 1 440 / 1,20 = 1 200 € et une TVA de 240 €."
+              },
+              "visual_table": {
+                "headers": [
+                  "Taux métropole",
+                  "Principaux biens et services"
+                ],
+                "rows": [
+                  [
+                    "{{taux:tva.taux_normal}} % (Normal)",
+                    "Droit commun : mobilier, informatique, honoraires, alcools, transport marchandises"
+                  ],
+                  [
+                    "{{taux:tva.taux_intermediaire}} % (Intermédiaire)",
+                    "Restauration, hôtellerie, transport voyageurs, travaux logement > 2 ans"
+                  ],
+                  [
+                    "{{taux:tva.taux_reduit}} % (Réduit)",
+                    "Alimentation de base, livres, rénovation énergétique, abonnements énergie"
+                  ],
+                  [
+                    "{{taux:tva.taux_super_reduit}} % (Particulier)",
+                    "Médicaments remboursables, presse agréée"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Ventilation des taux sur une note de frais chez SAS Atelier Nova",
+                "enonce": "Un commercial remet une facture d'hôtel-restaurant : Nuitée = 110 € TTC (TVA 10 %), Repas = 33 € TTC (TVA 10 %), Vin = 12 € TTC (TVA 20 %). Calculez le HT et la TVA de chaque ligne.",
+                "correction_detaillee": "1) Nuitée : HT = 110 / 1,10 = 100 €, TVA = 10 € (non déductible car logement salarié !).\n2) Repas : HT = 33 / 1,10 = 30 €, TVA = 3 € (déductible).\n3) Vin : HT = 12 / 1,20 = 10 €, TVA = 2 € (déductible)."
+              },
+              "pitfalls": [
+                "Calculer la TVA sur un montant TTC en faisant `TTC × 20 %` : c'est FAUX ! On divise d'abord par 1,20 (`HT = TTC / 1,20`), puis `TVA = TTC - HT`."
+              ],
+              "vigilance_exceptions": [
+                "En Corse et dans les DROM (Guadeloupe, Martinique, La Réunion), des taux réduits spécifiques s'appliquent (ex. taux normal 8,5 % aux Antilles/Réunion ; Guyane et Mayotte hors champ TVA)."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c05",
+                "btscg-p03-p02-c06"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Les trois régimes d'imposition à la TVA (2026)",
+              "level": "Débutant → Examen",
+              "explanation": "Selon son chiffre d'affaires HT annuel, une entreprise relève de l'un des trois régimes :\n1. **{{terme:franchise-base-tva-p03}}** (seuils maintenus en 2026 après abandon du seuil unique à 25 000 €) :\n   - Ventes de marchandises / hébergement : seuil de base **{{taux:tva.franchise_ventes_base}} €** (seuil majoré **{{taux:tva.franchise_ventes_majore}} €**) ;\n   - Prestations de services : seuil de base **{{taux:tva.franchise_services_base}} €** (seuil majoré **{{taux:tva.franchise_services_majore}} €**) ;\n   - Dépassement du seuil majoré → assujettissement à la TVA **dès le jour du dépassement**.\n2. **{{terme:regime-reel-simplifie-normal-p03}} — Réel simplifié (RSI)** :\n   - CA HT ≤ **840 000 €** (ventes) ou **254 000 €** (services) **ET** TVA exigible N-1 ≤ **15 000 €** ;\n   - 2 acomptes semestriels (55 % en juillet, 40 % en décembre) + 1 déclaration annuelle **CA12** début mai N+1.\n3. **Régime réel normal (RN)** :\n   - Au-delà des seuils du RSI (ou sur option) ;\n   - Déclaration **CA3 mensuelle** (ou trimestrielle si la TVA annuelle due est < **4 000 €**).",
+              "method_steps": [
+                "Étape 1 : Identifier l'activité principale (ventes vs prestations de services) et comparer le CA HT aux seuils 2026.",
+                "Étape 2 : Pour le RSI, vérifier la double condition (seuil de CA ET TVA exigible N-1 ≤ 15 000 €).",
+                "Étape 3 : Déterminer la périodicité des déclarations (aucune, CA12 annuelle, CA3 trimestrielle ou mensuelle)."
+              ],
+              "examples": {
+                "simple": "Maison Lemaire (ventes de décoration, CA HT = 220 000 €, TVA annuelle = 9 500 €) relève de plein droit du régime réel simplifié (CA12 + 2 acomptes).",
+                "examen": "SAS Atelier Nova (CA HT = 1 850 000 € > 840 000 €) relève de plein droit du régime réel normal mensuel (CA3)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Régime TVA",
+                  "Seuils CA HT (Ventes / Services)",
+                  "Déclarations"
+                ],
+                "rows": [
+                  [
+                    "Franchise en base (2026)",
+                    "≤ 85 000 € / ≤ 37 500 € (majorés 93 500 / 41 250)",
+                    "Aucune (mention art. 293 B CGI)"
+                  ],
+                  [
+                    "Réel simplifié (RSI)",
+                    "≤ 840 000 € / ≤ 254 000 € (et TVA ≤ 15 000 €)",
+                    "CA12 annuelle + 2 acomptes (55 % / 40 %)"
+                  ],
+                  [
+                    "Réel normal (RN)",
+                    "> seuils RSI ou TVA > 15 000 € (ou option)",
+                    "CA3 mensuelle (trimestrielle si TVA < 4 000 €)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Choix du régime TVA pour Maison Lemaire",
+                "enonce": "Maison Lemaire (boutique de décoration) prévoit un CA HT de 220 000 € et une TVA exigible de 16 200 € en N-1. Peut-elle rester au régime réel simplifié en N ?",
+                "correction_detaillee": "Non ! Même si son CA HT (220 000 €) est inférieur au plafond des ventes du RSI (840 000 €), sa TVA exigible annuelle (16 200 €) dépasse le plafond de 15 000 € : elle bascule donc obligatoirement au régime réel normal (CA3 mensuelle)."
+              },
+              "pitfalls": [
+                "Oublier la condition de TVA ≤ 15 000 € pour le RSI, ou oublier qu'une entreprise en franchise peut opter pour le réel dès sa création."
+              ],
+              "vigilance_exceptions": [
+                "En cas de franchissement du seuil majoré de franchise en base en cours d'année, l'entreprise devient redevable de la TVA dès la date exacte de dépassement (y compris sur la facture qui fait dépasser le seuil)."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c07"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Une opération est imposable par nature si elle est réalisée {{secret:à titre onéreux}} par un {{secret:assujetti}} agissant en tant que tel.",
+            "Les 4 taux en France métropolitaine sont : {{secret:20 %}} (normal), {{secret:10 %}} (intermédiaire), {{secret:5,5 %}} (réduit) et {{secret:2,1 %}} (particulier).",
+            "En {{secret:franchise en base}} (2026 : 85 000 € ventes / 37 500 € services), la facture porte la mention « {{secret:TVA non applicable, art. 293 B du CGI}} ».",
+            "Le {{secret:réel simplifié}} (CA12 + 2 acomptes 55 %/40 %) exige un CA sous les seuils ET une TVA annuelle ≤ {{secret:15 000 €}}."
+          ],
+          "rules_to_remember": [
+            "Exportations et LIC = exonérées {{secret:avec droit à déduction}} ; Dividendes et indemnités de sinistre = {{secret:hors champ}}.",
+            "Conversion TTC → HT : `HT = TTC / (1 + taux)` (jamais `TTC × 0,80`)."
+          ],
+          "method_steps": [
+            "1. Qualifier l'opération (imposable / exonérée / hors champ).",
+            "2. Appliquer le taux légal (20 % par défaut).",
+            "3. Vérifier le régime déclaratif (Franchise / RSI / RN)."
+          ],
+          "summary_table": {
+            "headers": [
+              "Régime",
+              "Seuil Ventes",
+              "Seuil Services",
+              "Obligation"
+            ],
+            "rows": [
+              [
+                "Franchise (2026)",
+                "85 000 € (93 500 €)",
+                "37 500 € (41 250 €)",
+                "Aucune déclaration"
+              ],
+              [
+                "Réel simplifié",
+                "840 000 € (TVA ≤ 15 k€)",
+                "254 000 € (TVA ≤ 15 k€)",
+                "CA12 + 2 acomptes"
+              ],
+              [
+                "Réel normal",
+                "> seuils ou option",
+                "> seuils ou option",
+                "CA3 mensuelle"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Exonéré (dans le champ, dispensé par la loi) ≠ Hors champ (pas de lien direct avec une contrepartie).",
+            "CA3 trimestrielle possible seulement si TVA annuelle < 4 000 €."
+          ],
+          "exam_expectations": "Savoir qualifier sans hésitation des opérations variées (dividendes, export, location nue, ventes), choisir le bon taux et déterminer le régime TVA exact."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Champ, Taux & Régimes TVA",
+          "usage_note": "Seuils 2026 et formules HT/TTC.",
+          "formulas_or_rules": [
+            "HT = TTC / (1 + taux) | TVA = TTC - HT",
+            "Seuil CA3 trimestrielle = TVA due < 4 000 €/an | Plafond TVA RSI = 15 000 €/an"
+          ],
+          "accounts_pcg": [
+            "{{pcg:44571}} TVA collectée",
+            "{{pcg:44566}} TVA déductible sur ABS",
+            "{{pcg:44551}} TVA à décaisser"
+          ],
+          "standard_entries": [
+            "En franchise en base, les achats sont enregistrés TTC en charges (aucun compte 44566)."
+          ],
+          "procedures_checklists": [
+            "Vérifier chaque fin d'année si les seuils de franchise ou de RSI sont franchis."
+          ],
+          "thresholds_deadlines": [
+            "Franchise 2026 : 85 k€/93,5 k€ (ventes) et 37,5 k€/41,25 k€ (services) | RSI : 840 k€/254 k€ et TVA ≤ 15 k€."
+          ],
+          "decision_tables": [
+            {
+              "question": "Quel régime TVA s'applique à une PME de ventes avec 500 000 € de CA HT ?",
+              "branches": [
+                "TVA exigible N-1 ≤ 15 000 € → Réel simplifié (CA12 + 2 acomptes)",
+                "TVA exigible N-1 > 15 000 € → Réel normal obligatoire (CA3 mensuelle)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p03-p02-c03",
+          "title": "Quiz de validation — Champ d'application, taux et régimes d'imposition à la TVA",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p03-p02-c03-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Hors champ TVA",
+              "prompt": "Parmi ces encaissements de SAS Atelier Nova, lequel est HORS CHAMP de la TVA ?",
+              "choices": [
+                "A. Les dividendes reçus de sa filiale SARL Nova Distribution",
+                "B. La vente d'une table en chêne en France",
+                "C. Une prestation de montage facturée à un client",
+                "D. L'achat de matières premières à un fournisseur allemand"
+              ],
+              "answer": "A",
+              "explanation_correct": "Les dividendes ne rémunèrent ni une livraison de bien ni une prestation de service : ils sont hors champ de la TVA.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c03-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Taux intermédiaire",
+              "prompt": "Quel taux de TVA s'applique en France métropolitaine aux prestations d'hôtellerie et de restauration (hors boissons alcoolisées) ?",
+              "choices": [
+                "A. 10 %",
+                "B. 20 %",
+                "C. 5,5 %",
+                "D. 2,1 %"
+              ],
+              "answer": "A",
+              "explanation_correct": "L'hôtellerie, la restauration (hors alcool) et le transport de voyageurs relèvent du taux intermédiaire de 10 %.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c03-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Franchise en base",
+              "prompt": "Vrai ou Faux : Une entreprise en franchise en base de TVA ne facture pas de TVA à ses clients mais peut tout de même récupérer la TVA sur ses achats de marchandises.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "La franchise en base dispense de collecter la TVA mais interdit en contrepartie toute déduction de la TVA sur achats.",
+              "distractor_explanations": {
+                "Vrai": "La franchise en base dispense de collecter la TVA mais interdit en contrepartie toute déduction de la TVA sur achats."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c03-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Plafond TVA du RSI",
+              "prompt": "Une entreprise de négoce réalise 300 000 € de CA HT mais sa TVA exigible annuelle N-1 atteint 17 500 €. De quel régime relève-t-elle en N ?",
+              "choices": [
+                "A. Du régime réel normal (CA3 mensuelle) car la TVA dépasse 15 000 €",
+                "B. Du régime réel simplifié (CA12)",
+                "C. De la franchise en base",
+                "D. De la CA3 trimestrielle"
+              ],
+              "answer": "A",
+              "explanation_correct": "Le RSI exige cumulativement un CA sous le plafond (840 k€) ET une TVA exigible N-1 ≤ 15 000 €.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c03-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Mention obligatoire franchise",
+              "prompt": "Quelle mention doit obligatoirement figurer sur les factures d'une entreprise bénéficiant de la franchise en base ?",
+              "choices": [
+                "A. Exonération TVA, art. 262 ter I du CGI",
+                "B. TVA acquittée sur les débits",
+                "C. TVA non applicable, art. 293 B du CGI",
+                "D. Autoliquidation par le preneur"
+              ],
+              "answer": "C",
+              "explanation_correct": "Article 293 E du CGI : mention obligatoire « TVA non applicable, art. 293 B du CGI ».",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c03-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Conversion TTC vers HT à 20 %",
+              "prompt": "Un meuble est vendu 1 440 € TTC (TVA au taux normal de 20 %). Calculez le prix Hors Taxes (HT, en €).",
+              "formula_config": {
+                "formula": "round(1440 / 1.20, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 1200,
+              "explanation_correct": "HT = 1 440 / 1,20 = 1 200 € (et TVA = 240 €)."
+            },
+            {
+              "slug": "q-p03-p02-c03-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Extraction TVA sur montant TTC à 10 %",
+              "prompt": "Une note de restaurant (sans alcool, TVA 10 %) s'élève à 132 € TTC. Calculez le montant de la TVA incluse (en €).",
+              "formula_config": {
+                "formula": "round(132 - (132 / 1.10), 2)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 12,
+              "explanation_correct": "HT = 132 / 1,10 = 120 € ; TVA = 132 - 120 = 12 €."
+            },
+            {
+              "slug": "q-p03-p02-c03-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Option TVA location nue",
+              "prompt": "Vrai ou Faux : Le bailleur d'un local commercial loué nu (exonéré par défaut) peut opter pour l'assujettissement des loyers à la TVA afin de récupérer la TVA sur ses travaux.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "L'article 260-2° du CGI permet l'option TVA pour les locations de locaux nus à usage professionnel.",
+              "distractor_explanations": {
+                "Faux": "L'article 260-2° du CGI permet l'option TVA pour les locations de locaux nus à usage professionnel."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c03-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "CA3 trimestrielle",
+              "prompt": "À quelle condition une entreprise au régime réel normal peut-elle déposer des déclarations CA3 trimestrielles au lieu de mensuelles ?",
+              "choices": [
+                "A. Si elle a moins de 2 ans d'existence",
+                "B. Si le montant de TVA exigible annuellement est inférieur à 4 000 €",
+                "C. Si son effectif est inférieur à 50 salariés",
+                "D. Si elle réalise uniquement des exportations"
+              ],
+              "answer": "B",
+              "explanation_correct": "Sous 4 000 € de TVA nette annuelle, l'entreprise au réel normal peut déclarer chaque trimestre.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c03-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Ventilation HT / TVA d'une note de frais",
+              "prompt": "Calculez les montants HT et TVA de cette note de frais (Nuitée 110 € TTC à 10 %, Repas 33 € TTC à 10 %, Vin 12 € TTC à 20 %).",
+              "table_config": {
+                "title": "Ventilation HT et TVA",
+                "columns": [
+                  "Poste",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Montant HT de la nuitée (110 € TTC à 10 %)",
+                    "editable": true,
+                    "expected": 100
+                  },
+                  {
+                    "label": "Montant HT du repas (33 € TTC à 10 %)",
+                    "editable": true,
+                    "expected": 30
+                  },
+                  {
+                    "label": "Montant HT du vin (12 € TTC à 20 %)",
+                    "editable": true,
+                    "expected": 10
+                  },
+                  {
+                    "label": "TVA totale sur la facture (10 + 3 + 2)",
+                    "editable": true,
+                    "expected": 15
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 100,
+                "row_1": 30,
+                "row_2": 10,
+                "row_3": 15
+              },
+              "explanation_correct": "110/1,10 = 100 (TVA 10) ; 33/1,10 = 30 (TVA 3) ; 12/1,20 = 10 (TVA 2) ; Total TVA = 15 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p03-p02-c03-g",
+            "title": "Exercice guidé — Déterminer le régime TVA de 3 entreprises",
+            "enonce": "Déterminez le régime TVA de plein droit (en 2026) : (1) Consultant indépendant, CA HT services = 32 000 € ; (2) Maison Lemaire, ventes déco, CA HT = 220 000 €, TVA N-1 = 9 500 € ; (3) SAS Atelier Nova, CA HT = 1 850 000 €.",
+            "hints": [
+              "Indice 1 : Comparez aux seuils de franchise (85 k€/37,5 k€) puis aux seuils du RSI (840 k€/254 k€ et TVA ≤ 15 k€)."
+            ],
+            "expected_method": "Appliquer les seuils 2026 étape par étape.",
+            "detailed_correction": "1) Consultant (32 000 € ≤ 37 500 €) → Franchise en base.\n2) Maison Lemaire (220 000 € ≤ 840 000 € et TVA 9 500 € ≤ 15 000 €) → Réel simplifié (CA12 + 2 acomptes).\n3) SAS Atelier Nova (1 850 000 € > 840 000 €) → Réel normal mensuel (CA3)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p03-p02-c03-a",
+            "title": "Exercice autonome — Intérêt d'opter pour le réel",
+            "enonce": "Un artisan ébéniste réalise 45 000 € de CA HT uniquement avec des architectes assujettis à la TVA et achète une machine de 30 000 € HT (TVA 6 000 €). A-t-il intérêt à rester en franchise en base ou à opter pour le réel ?",
+            "expected_method": "Comparer le coût de la machine (36 000 € TTC vs 30 000 € HT) et la neutralité de la TVA pour les clients B2B.",
+            "detailed_correction": "Il a tout intérêt à opter pour un régime réel : ses clients professionnels récupèrent la TVA qu'il leur facturera (aucune perte de compétitivité) et lui pourra immédiatement récupérer les 6 000 € de TVA sur sa machine !"
+          },
+          "transversal_case": {
+            "slug": "prac-p03-p02-c03-t",
+            "title": "Cas transversal — Indemnité d'assurance vs complément de prix",
+            "enonce": "SAS Atelier Nova perçoit : (A) 5 000 € de son assureur suite au vol d'outillage ; (B) 3 000 € d'une collectivité calculés à raison de 30 € par chaise vendue à des écoles publiques pour abaisser le prix facturé. Indiquez le traitement TVA de A et B.",
+            "questions": [
+              "1. L'indemnité A est-elle soumise à TVA ?",
+              "2. La subvention B est-elle soumise à TVA ?"
+            ],
+            "detailed_correction": "1) A est hors champ de la TVA (simple réparation d'un préjudice sans contrepartie).\n2) B est une subvention directement liée au prix de vente (complément de prix) : elle est imposable à la TVA à 20 % !"
+          }
+        }
+      },
+      {
+        "slug": "btscg-p03-p02-c04",
+        "code": "Chapitre 4",
+        "title": "Territorialité de la TVA : échanges intracommunautaires (LIC/AIC) et hors UE (export/import)",
+        "order": 4,
+        "duration_minutes": 90,
+        "updated_at": "2026-12-05",
+        "source_reference": "CGI art. 258 à 259 D, art. 262 (exportations), art. 262 ter I (LIC), art. 256 bis (AIC), autoliquidation TVA importation (DGFiP depuis 2022)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 4 — Déterminer si la TVA française s'applique aux opérations internationales (UE et hors UE) et maîtriser l'autoliquidation des AIC, des importations et des services B2B.",
+          "objectives": [
+            "Appliquer les règles des livraisons intracommunautaires (LIC exonérées avec n° TVA) et des acquisitions intracommunautaires (AIC autoliquidées : {{pcg:4452}} / {{pcg:44566}}).",
+            "Appliquer les règles des exportations hors UE (exonérées) et des importations (TVA autoliquidée obligatoirement sur la CA3 depuis 2022).",
+            "Distinguer la territorialité des prestations de services B2B (taxation au lieu du preneur + autoliquidation) et B2C (lieu du prestataire) ainsi que les exceptions (immeubles, événements)."
+          ],
+          "prerequisites": [
+            "P3 Chapitre 3 — Champ d'application et taux de TVA."
+          ],
+          "utilite_pratique_et_examen": "La territorialité (LIC, AIC, importations autoliquidées sur CA3, services B2B UE) est présente dans presque tous les sujets de TVA du BTS CG E41.",
+          "plan": [
+            "1. Échanges intracommunautaires de biens : LIC et AIC (autoliquidation)",
+            "2. Échanges hors Union européenne : exportations et autoliquidation des importations",
+            "3. Prestations de services internationales (B2B vs B2C) et obligations déclaratives"
+          ],
+          "duree_indicative": "1h30"
+        },
+        "glossary": [
+          {
+            "slug": "lic-aic-intracom-p03",
+            "term": "LIC (Livraison) et AIC (Acquisition) intracommunautaires",
+            "simple_definition": "Vente de biens (LIC) ou achat de biens (AIC) entre deux entreprises assujetties situées dans deux pays différents de l'Union européenne.",
+            "dcg_definition": "Une LIC est exonérée de TVA en France (CGI art. 262 ter I) si le vendeur dispose du n° de TVA intracommunautaire valide de l'acheteur et de la preuve de transport hors de France ; une AIC est soumise à la TVA française par autoliquidation (4452 / 44566).",
+            "example": "SAS Atelier Nova achète 10 000 € HT de bois à un fournisseur allemand (n° DE...) : elle autoliquide 2 000 € de TVA due intracommunautaire (4452) et déduit simultanément 2 000 € (44566).",
+            "confusion_a_eviter": "Si l'acheteur européen ne fournit pas son numéro de TVA intracommunautaire valide, le vendeur français doit facturer la TVA française (20 %) !"
+          },
+          {
+            "slug": "autoliquidation-tva-p03",
+            "term": "Autoliquidation de la TVA",
+            "simple_definition": "Mécanisme par lequel c'est l'acheteur français (et non le fournisseur étranger) qui déclare à la fois la TVA collectée et la TVA déductible sur sa propre CA3.",
+            "dcg_definition": "Mécanisme applicable aux AIC, aux importations (obligatoire depuis le 01/01/2022) et aux prestations de services B2B achetées à un prestataire étranger : la TVA est collectée (4452) et déduite (44566/44562) simultanément sur la CA3 (opération neutre en trésorerie si droit à déduction de 100 %).",
+            "example": "Lors d'une importation de 15 000 € depuis la Suisse, SAS Atelier Nova ne paie plus la TVA à la douane : elle l'autoliquide sur sa CA3 (3 000 € collectée / 3 000 € déductible).",
+            "confusion_a_eviter": "Une opération autoliquidée doit figurer dans les DEUX colonnes de la CA3 (TVA brute due ET TVA déductible) : l'omettre est passible d'une amende de 5 % !"
+          },
+          {
+            "slug": "services-b2b-b2c-tva-p03",
+            "term": "Territorialité des prestations de services (B2B vs B2C)",
+            "simple_definition": "Pour un client professionnel (B2B), la TVA est due dans le pays du client ; pour un particulier (B2C), la TVA est en principe celle du pays du prestataire.",
+            "dcg_definition": "Règles générales de l'art. 259 CGI : prestations B2B imposables au lieu d'établissement du preneur (autoliquidation si prestataire étranger) ; prestations B2C imposables au lieu du prestataire (sauf exceptions : immeubles, restauration, manifestations, télécoms/électronique).",
+            "example": "Un consultant belge facture 4 000 € HT à SAS Atelier Nova (B2B) : facture HT avec mention « Autoliquidation », SAS Atelier Nova autoliquide 800 € de TVA française sur sa CA3.",
+            "confusion_a_eviter": "Une prestation rattachée à un immeuble (architecte, travaux) est TOUJOURS soumise à la TVA du pays où se situe l'immeuble, même en B2B."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Échanges intracommunautaires de biens : LIC et AIC",
+              "level": "Débutant → Examen",
+              "explanation": "Dans l'Union européenne (27 États membres), le principe entre professionnels assujettis est la **taxation dans le pays de destination** ({{terme:lic-aic-intracom-p03}}) :\n- **Vente vers un assujetti UE (LIC)** : **exonérée de TVA** en France (CGI art. 262 ter I) à **3 conditions cumulatives** : (1) livraison à titre onéreux, (2) acheteur identifié à la TVA dans un autre État UE (numéro vérifié sur la base VIES), (3) preuve du transport effectif hors de France. Mention obligatoire sur facture : *« Exonération TVA, art. 262 ter I du CGI »* ;\n- **Achat auprès d'un assujetti UE (AIC)** : le fournisseur UE facture HT ; l'acheteur français pratique l'{{terme:autoliquidation-tva-p03}} au taux français (20 % en général) :\n  * Comptabilisation : Débit 601/607 (HT) + Débit {{pcg:44566}} (TVA déductible) / Crédit 401 (HT) + Crédit {{pcg:4452}} (TVA due intracommunautaire).\n  * Exigibilité de l'AIC : le **15 du mois suivant** la livraison, ou la **date de facture** si elle est antérieure.",
+              "method_steps": [
+                "Étape 1 : Vérifier que les deux pays appartiennent à l'UE (attention : Royaume-Uni et Suisse sont HORS UE !).",
+                "Étape 2 : Pour une LIC, contrôler le n° TVA intracommunautaire (VIES) et la preuve d'expédition → facture HT exonérée.",
+                "Étape 3 : Pour une AIC, autoliquider la TVA française (Crédit 4452 et Débit 44566/44562)."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova vend 20 000 € de meubles à un distributeur italien (n° IT...) → LIC exonérée (facture 20 000 € HT, aucune TVA collectée).",
+                "examen": "SAS Atelier Nova achète 15 000 € de quincaillerie en Allemagne (n° DE...) → AIC : D 601 (15 000) + D 44566 (3 000) / C 401 (15 000) + C 4452 (3 000)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Opération UE (Biens B2B)",
+                  "Traitement TVA en France",
+                  "Compte TVA"
+                ],
+                "rows": [
+                  [
+                    "Vente UE (LIC avec n° TVA)",
+                    "Exonérée (avec droit à déduction)",
+                    "Aucun (ligne dédiée CA3)"
+                  ],
+                  [
+                    "Achat UE (AIC)",
+                    "Imposable par autoliquidation (taux FR)",
+                    "D {{pcg:44566}} / C {{pcg:4452}}"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "LIC et AIC chez SAS Atelier Nova",
+                "enonce": "En mars N, SAS Atelier Nova : (1) vend 18 000 € HT de tables à un client espagnol (n° ES valide) ; (2) achète une machine de 25 000 € HT à un fabricant italien (n° IT valide). Quel est l'impact sur la CA3 de mars ?",
+                "correction_detaillee": "1) Vente Espagne (LIC) : exonérée de TVA (déclarée en opérations non imposables sur la CA3).\n2) Achat machine Italie (AIC sur immobilisation) : autoliquidation de 25 000 × 20 % = 5 000 € → TVA due intracommunautaire (4452) = +5 000 € et TVA déductible sur immobilisations (44562) = -5 000 € (impact net de trésorerie = 0 €)."
+              },
+              "pitfalls": [
+                "Classer une vente au Royaume-Uni (Brexit) ou en Suisse en LIC : ce sont des EXPORTATIONS hors UE !"
+              ],
+              "vigilance_exceptions": [
+                "Les entreprises réalisant des LIC doivent déposer chaque mois un état récapitulatif TVA (et l'enquête statistique EMEBI sur demande des Douanes)."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c07"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Échanges hors UE : exportations et autoliquidation des importations",
+              "level": "Débutant → Examen",
+              "explanation": "Les échanges de biens avec des pays tiers hors UE (Suisse, Royaume-Uni, États-Unis, Chine…) obéissent aux règles suivantes :\n- **Exportations hors UE** : **exonérées de TVA** en France (CGI art. 262 I) avec maintien intégral du droit à déduction, à condition de conserver le justificatif douanier de sortie de l'UE (DAU / statut ECS) ;\n- **Importations hors UE** : depuis le **1er janvier 2022**, la gestion et le recouvrement de la TVA à l'importation ont été transférés à la DGFiP avec **autoliquidation obligatoire et automatique** sur la déclaration CA3 (montants pré-remplis le 14 du mois M+1 d'après les déclarations en douane) !\n  * La base imposable à l'importation comprend la valeur en douane + les droits de douane + les frais accessoires jusqu'au premier lieu de destination en France.",
+              "method_steps": [
+                "Étape 1 : Vérifier que le pays est hors UE (Suisse, UK, USA, Japon…).",
+                "Étape 2 : Exportation → facture HT exonérée (art. 262 I CGI) + archivage preuve douanière.",
+                "Étape 3 : Importation → vérifier la ligne pré-remplie sur la CA3 et autoliquider la TVA (collectée et déductible simultanément, sans avance de trésorerie !)."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova exporte 30 000 € de mobilier vers Londres (UK, hors UE) : facture HT exonérée (0 € de TVA).",
+                "examen": "SAS Atelier Nova importe du bois certifié du Canada : valeur en douane = 19 000 €, droits de douane = 1 000 €. Base TVA importation = 20 000 € → TVA autoliquidée sur la CA3 = 4 000 € (collectée et déductible)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Opération hors UE (Biens)",
+                  "Traitement TVA en France"
+                ],
+                "rows": [
+                  [
+                    "Exportation",
+                    "Exonérée (art. 262 I CGI) avec droit à déduction"
+                  ],
+                  [
+                    "Importation",
+                    "Autoliquidation obligatoire sur la CA3 (base = valeur douane + droits de douane)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Importation de composants depuis la Suisse",
+                "enonce": "SAS Atelier Nova importe des charnières de Suisse : facture fournisseur = 11 500 €, droits de douane = 500 €. Calculez la TVA à l'importation et expliquez son impact de trésorerie depuis 2022.",
+                "correction_detaillee": "Base TVA = 11 500 + 500 = 12 000 €. TVA (20 %) = 2 400 €. Grâce à l'autoliquidation obligatoire sur la CA3 (DGFiP), SAS Atelier Nova déclare +2 400 € de TVA collectée et -2 400 € de TVA déductible sur la même CA3 : aucune avance de trésorerie !"
+              },
+              "pitfalls": [
+                "Oublier d'inclure les droits de douane dans la base de calcul de la TVA à l'importation."
+              ],
+              "vigilance_exceptions": [
+                "Si l'entreprise n'a pas un droit à déduction de 100 % (coefficient < 1), la fraction non déductible de la TVA autoliquidée à l'importation reste due au Trésor."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c07"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Prestations de services internationales : B2B vs B2C et exceptions",
+              "level": "Intermédiaire → Examen",
+              "explanation": "Pour les {{terme:services-b2b-b2c-tva-p03}} (CGI art. 259), deux règles générales s'opposent :\n- **Prestations B2B (entre assujettis)** : imposables au **lieu d'établissement du preneur (client)** :\n  * Prestataire français → Client pro UE ou hors UE : facture **HT sans TVA française** (mention « Autoliquidation » si client UE, « TVA non applicable, art. 259-1 du CGI » si hors UE) ;\n  * Prestataire étranger (UE ou hors UE) → Client pro français (SAS Atelier Nova) : le prestataire facture HT et SAS Atelier Nova **autoliquide la TVA française (20 %)** sur sa CA3 ;\n- **Prestations B2C (vers un particulier)** : imposables en principe au **lieu d'établissement du prestataire** (donc TVA française à 20 % si SAS Atelier Nova facture un conseil de décoration à un particulier belge).\n\n**Exceptions majeures (valables en B2B comme en B2C)** :\n- Prestations rattachées à un **immeuble** (architecte, travaux) → lieu de situation de l'immeuble ;\n- **Restauration**, **locations de véhicules courte durée** (≤ 30 jours), **accès aux manifestations culturelles/foires/salons** → lieu d'exécution matérielle.",
+              "method_steps": [
+                "Étape 1 : Vérifier si la prestation relève d'une exception (immeuble, salon, restauration, location voiture ≤ 30 j).",
+                "Étape 2 : Sinon, vérifier le statut du client : B2B (lieu du client + autoliquidation si étranger) ou B2C (lieu du prestataire)."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova achète une prestation de référencement SEO à une agence irlandaise (2 000 € HT) : service B2B UE → autoliquidation de 400 € sur la CA3 française.",
+                "examen": "Un architecte allemand conçoit les plans d'un showroom situé à Lyon pour SARL Nova Distribution : prestation liée à un immeuble en France → TVA française obligatoire."
+              },
+              "visual_table": {
+                "headers": [
+                  "Prestation de services",
+                  "Règle territoriale",
+                  "TVA française ?"
+                ],
+                "rows": [
+                  [
+                    "B2B : Client pro étranger (règle générale)",
+                    "Lieu du preneur (étranger)",
+                    "NON (autoliquidation client)"
+                  ],
+                  [
+                    "B2B : Prestataire étranger → Client FR",
+                    "Lieu du preneur (France)",
+                    "OUI par autoliquidation (CA3)"
+                  ],
+                  [
+                    "B2C : Prestataire FR → Particulier UE",
+                    "Lieu du prestataire (France)",
+                    "OUI (TVA française 20 %)"
+                  ],
+                  [
+                    "Exception : Immeuble / Salon / Hôtel en FR",
+                    "Lieu d'exécution / immeuble",
+                    "OUI (toujours en France)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Prestations internationales chez SAS Atelier Nova",
+                "enonce": "Indiquez le traitement TVA en France : (1) Facture d'un avocat belge de 3 000 € HT pour SAS Atelier Nova ; (2) Facture de design facturée par SAS Atelier Nova à une société suisse (5 000 € HT) ; (3) Facture de conseil décoration facturée par SAS Atelier Nova à un particulier espagnol (1 000 € HT).",
+                "correction_detaillee": "1) Service B2B acheté à un prestataire UE → imposable en France par autoliquidation (600 € collectée / 600 € déductible sur CA3).\n2) Service B2B vendu hors UE → imposable chez le preneur (Suisse), pas de TVA française.\n3) Service B2C vendu à un particulier UE → imposable au lieu du prestataire (France), TVA française 20 % = 200 €."
+              },
+              "pitfalls": [
+                "Confondre biens et services : pour les achats de services B2B hors UE (ex. logiciel SaaS américain), il y a AUSSI autoliquidation de la TVA française sur la CA3 !"
+              ],
+              "vigilance_exceptions": [
+                "Les ventes à distance de biens à des particuliers européens (B2C) sont soumises à la TVA du pays du consommateur dès que le chiffre d'affaires B2C UE dépasse 10 000 €/an (guichet unique OSS)."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c07"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Entre professionnels UE : une {{secret:LIC}} (vente) est exonérée (si n° TVA valide + preuve transport) ; une {{secret:AIC}} (achat) est {{secret:autoliquidée}} en France ({{secret:4452 / 44566}}).",
+            "Hors UE : les {{secret:exportations}} sont exonérées ; les {{secret:importations}} sont obligatoirement {{secret:autoliquidées sur la CA3}} depuis 2022 (base = valeur douane + droits de douane).",
+            "Prestations de services : règle générale {{secret:B2B = lieu du preneur}} (autoliquidation si prestataire étranger) ; {{secret:B2C = lieu du prestataire}}.",
+            "Exceptions : les services liés à un {{secret:immeuble}}, la restauration et les salons sont taxés au {{secret:lieu d'exécution / situation}}."
+          ],
+          "rules_to_remember": [
+            "Suisse et Royaume-Uni = {{secret:HORS UE}} (exportations / importations, jamais LIC/AIC).",
+            "Exigibilité d'une AIC = {{secret:15 du mois suivant}} la livraison (ou date de facture si antérieure)."
+          ],
+          "method_steps": [
+            "1. Distinguer Biens vs Services.",
+            "2. Identifier la zone : France, UE (27) ou Hors UE.",
+            "3. Vérifier le statut du client (B2B vs B2C) et appliquer exonération ou autoliquidation."
+          ],
+          "summary_table": {
+            "headers": [
+              "Flux",
+              "Zone",
+              "Traitement TVA FR"
+            ],
+            "rows": [
+              [
+                "Vente biens B2B",
+                "UE (LIC) / Hors UE (Export)",
+                "Exonérée (droit à déduction maintenu)"
+              ],
+              [
+                "Achat biens B2B",
+                "UE (AIC) / Hors UE (Import)",
+                "Autoliquidation sur CA3"
+              ],
+              [
+                "Achat service B2B",
+                "UE ou Hors UE",
+                "Autoliquidation sur CA3"
+              ],
+              [
+                "Vente service B2C",
+                "UE",
+                "TVA française (lieu du prestataire)"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Omettre l'autoliquidation sur la CA3 sous prétexte que l'impact net est nul (sanction : amende de 5 %).",
+            "Royaume-Uni ≠ UE depuis le Brexit."
+          ],
+          "exam_expectations": "Savoir traiter sur une même CA3 des LIC, AIC, importations et prestations B2B étrangères sans erreur d'autoliquidation."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Territorialité TVA",
+          "usage_note": "Grille de décision rapide UE / Hors UE / B2B / B2C.",
+          "formulas_or_rules": [
+            "Base TVA importation = Valeur en douane + Droits de douane + Frais accessoires",
+            "Autoliquidation = TVA collectée (+4452) ET TVA déductible (-44566/44562) sur la même CA3"
+          ],
+          "accounts_pcg": [
+            "{{pcg:4452}} TVA due intracommunautaire",
+            "{{pcg:44566}} TVA déductible sur ABS",
+            "{{pcg:44562}} TVA déductible sur immobilisations"
+          ],
+          "standard_entries": [
+            "AIC marchandises : D 607 + D {{pcg:44566}} / C 401 + C {{pcg:4452}}."
+          ],
+          "procedures_checklists": [
+            "Pour toute LIC : [1] Vérifier n° TVA client sur VIES, [2] Archiver preuve transport, [3] Porter mention art. 262 ter I, [4] Déclarer état récapitulatif TVA."
+          ],
+          "thresholds_deadlines": [
+            "Seuil ventes à distance B2C UE (guichet OSS) : 10 000 € HT/an."
+          ],
+          "decision_tables": [
+            {
+              "question": "Faut-il autoliquider la TVA française sur un achat à l'étranger ?",
+              "branches": [
+                "Achat de bien UE (AIC) ou Hors UE (Importation) → OUI, autoliquidation sur CA3",
+                "Achat de service B2B (règle générale) à un prestataire UE ou Hors UE → OUI, autoliquidation sur CA3"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p03-p02-c04",
+          "title": "Quiz de validation — Territorialité de la TVA : échanges intracommunautaires (LIC/AIC) et hors UE (export/import)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p03-p02-c04-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Exonération LIC",
+              "prompt": "À quelles conditions une livraison intracommunautaire (LIC) de meubles vers un professionnel allemand est-elle exonérée de TVA française ?",
+              "choices": [
+                "A. Simple déclaration orale du client",
+                "B. Paiement en espèces uniquement",
+                "C. Montant supérieur à 50 000 €",
+                "D. Numéro de TVA intracommunautaire valide de l'acheteur (VIES) et preuve du transport hors de France"
+              ],
+              "answer": "D",
+              "explanation_correct": "Art. 262 ter I du CGI : livraison à titre onéreux, n° TVA valide et justificatif d'expédition hors de France.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c04-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "TVA à l'importation",
+              "prompt": "Depuis le 1er janvier 2022, comment la TVA sur une importation hors UE (ex. depuis la Suisse ou le Royaume-Uni) est-elle déclarée par une entreprise assujettie ?",
+              "choices": [
+                "A. Elle est totalement exonérée",
+                "B. Uniquement en fin d'année sur la liasse 2065",
+                "C. Par autoliquidation obligatoire et pré-remplie sur la déclaration CA3 (DGFiP)",
+                "D. En espèces au poste frontière"
+              ],
+              "answer": "C",
+              "explanation_correct": "L'autoliquidation sur la CA3 supprime toute avance de trésorerie pour les entreprises ayant un droit à déduction de 100 %.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c04-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Suisse et Royaume-Uni",
+              "prompt": "Vrai ou Faux : Une vente de mobilier de SAS Atelier Nova à une société basée à Londres (Royaume-Uni) constitue une livraison intracommunautaire (LIC).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Depuis le Brexit, le Royaume-Uni est un pays tiers hors UE : il s'agit d'une exportation (art. 262 I CGI).",
+              "distractor_explanations": {
+                "Vrai": "Depuis le Brexit, le Royaume-Uni est un pays tiers hors UE : il s'agit d'une exportation (art. 262 I CGI)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c04-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Prestation de service B2B étrangère",
+              "prompt": "Un cabinet de conseil belge facture 4 000 € HT à SAS Atelier Nova (B2B). Qui collecte la TVA et dans quel pays ?",
+              "choices": [
+                "A. L'opération est exonérée sans déclaration",
+                "B. Le cabinet belge facture la TVA française",
+                "C. SAS Atelier Nova autoliquide la TVA française (20 %) sur sa CA3",
+                "D. Le cabinet belge facture la TVA belge à 21 %"
+              ],
+              "answer": "C",
+              "explanation_correct": "Règle générale B2B (art. 259-1 CGI) : taxation au lieu du preneur (France) par autoliquidation.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c04-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Exception immeuble",
+              "prompt": "Un architecte suisse réalise les plans de rénovation d'un showroom situé à Bordeaux pour SARL Nova Distribution. Quelle TVA s'applique ?",
+              "choices": [
+                "A. La TVA allemande",
+                "B. La TVA française (prestation rattachée à un immeuble situé en France)",
+                "C. La TVA suisse",
+                "D. Aucune TVA"
+              ],
+              "answer": "B",
+              "explanation_correct": "Les prestations rattachées à un immeuble sont toujours imposables au lieu de situation de l'immeuble.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c04-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Base TVA importation",
+              "prompt": "Importation de bois du Canada : valeur en douane = 19 000 €, droits de douane = 1 000 €. Calculez la TVA à l'importation (20 %) à autoliquider sur la CA3 (en €).",
+              "formula_config": {
+                "formula": "round((19000 + 1000) * 0.20, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 4000,
+              "explanation_correct": "Base = 19 000 + 1 000 = 20 000 € ; TVA 20 % = 4 000 €."
+            },
+            {
+              "slug": "q-p03-p02-c04-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "TVA sur service B2C UE",
+              "prompt": "SAS Atelier Nova facture 1 000 € HT de conseil décoration à un particulier résidant en Espagne (B2C). Calculez la TVA française collectée (20 %, en €).",
+              "formula_config": {
+                "formula": "round(1000 * 0.20, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 200,
+              "explanation_correct": "Prestation B2C : imposable au lieu du prestataire (France) → 1 000 × 20 % = 200 €."
+            },
+            {
+              "slug": "q-p03-p02-c04-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Exigibilité AIC",
+              "prompt": "Vrai ou Faux : La TVA sur une acquisition intracommunautaire (AIC) est exigible le 15 du mois suivant la livraison, ou à la date de la facture si celle-ci est émise avant le 15.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Art. 269-2-d du CGI : exigibilité le 15 du mois suivant le fait générateur, avancée à la date de facture si antérieure.",
+              "distractor_explanations": {
+                "Faux": "Art. 269-2-d du CGI : exigibilité le 15 du mois suivant le fait générateur, avancée à la date de facture si antérieure."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c04-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Sanction défaut d'autoliquidation",
+              "prompt": "Quelle sanction fiscale encourt une entreprise qui omet de porter une AIC ou une importation autoliquidée sur sa CA3 (même si la TVA était 100 % déductible) ?",
+              "choices": [
+                "A. Une majoration de 80 %",
+                "B. La fermeture immédiate de l'entreprise",
+                "C. Une amende égale à 5 % de la TVA non déclarée",
+                "D. Aucune sanction car l'impact est neutre"
+              ],
+              "answer": "C",
+              "explanation_correct": "CGI art. 1788 A : amende fiscale de 5 % de la TVA omise en autoliquidation.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c04-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Impact CA3 des opérations internationales",
+              "prompt": "Indiquez la TVA brute (collectée/autoliquidée) et la TVA déductible à porter sur la CA3 pour : AIC machine Italie 25 000 € HT, Importation Suisse 12 000 € (droits inclus), LIC Espagne 18 000 € HT.",
+              "table_config": {
+                "title": "TVA internationale sur CA3 (taux 20 %)",
+                "columns": [
+                  "Opération",
+                  "Montant TVA (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "AIC machine Italie (25 000 €) → TVA due intracom (4452)",
+                    "editable": true,
+                    "expected": 5000
+                  },
+                  {
+                    "label": "Importation Suisse (12 000 €) → TVA importation autoliquidée",
+                    "editable": true,
+                    "expected": 2400
+                  },
+                  {
+                    "label": "LIC Espagne (18 000 €) → TVA collectée",
+                    "editable": true,
+                    "expected": 0
+                  },
+                  {
+                    "label": "Total TVA déductible correspondante (droit 100 %)",
+                    "editable": true,
+                    "expected": 7400
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 5000,
+                "row_1": 2400,
+                "row_2": 0,
+                "row_3": 7400
+              },
+              "explanation_correct": "AIC = 5 000 € ; Import = 2 400 € ; LIC = 0 € ; TVA déductible = 5 000 + 2 400 = 7 400 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p03-p02-c04-g",
+            "title": "Exercice guidé — Qualifier 4 opérations internationales",
+            "enonce": "SAS Atelier Nova réalise : (1) Achat de bois en Pologne (n° PL) : 10 000 € ; (2) Vente de tables au Canada : 22 000 € ; (3) Achat d'un logiciel SaaS à un éditeur américain : 1 500 € ; (4) Vente d'un fauteuil livré en France à un touriste japonais : 800 € HT. Indiquez le régime TVA de chaque opération.",
+            "hints": [
+              "Indice 1 : Pologne = UE (AIC) ; Canada/USA = hors UE ; livraison physique en France = opération interne française."
+            ],
+            "expected_method": "Qualifier la zone, biens vs services, et B2B vs B2C.",
+            "detailed_correction": "1) AIC UE → autoliquidation 2 000 € (4452 / 44566).\n2) Exportation hors UE → exonérée.\n3) Service B2B hors UE → autoliquidation 300 € sur CA3.\n4) Vente interne en France → TVA française 20 % = 160 € (hors détaxe touristique)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p03-p02-c04-a",
+            "title": "Exercice autonome — Écriture comptable d'une AIC",
+            "enonce": "SARL Nova Distribution achète le 10/04/N un lot de 8 000 € HT de luminaires à un fournisseur néerlandais (facture reçue le 10/04, n° NL valide). Passez l'écriture comptable.",
+            "expected_method": "Débit 607 + 44566 / Crédit 401 + 4452.",
+            "detailed_correction": "TVA 20 % = 1 600 €. Écriture : D 607 = 8 000 + D 44566 = 1 600 / C 401 = 8 000 + C 4452 = 1 600."
+          },
+          "transversal_case": {
+            "slug": "prac-p03-p02-c04-t",
+            "title": "Cas transversal — Oubli de vérification du n° TVA intracommunautaire",
+            "enonce": "Un commercial de SAS Atelier Nova facture en exonération de TVA (12 000 € HT) une livraison vers un client allemand sans avoir vérifié son numéro de TVA sur VIES. Lors d'un contrôle, le numéro s'avère inexistant. Quel risque encourt SAS Atelier Nova ?",
+            "questions": [
+              "1. L'exonération de LIC reste-t-elle valable ?",
+              "2. Quel montant de TVA peut être réclamé par la DGFiP ?"
+            ],
+            "detailed_correction": "1) Non : la détention d'un n° TVA intracommunautaire valide est une condition de fond de l'exonération de LIC.\n2) L'administration peut réclamer la TVA française (2 400 €) assortie d'intérêts de retard et éventuellement d'une majoration."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p03-p02-c05",
+        "code": "Chapitre 5",
+        "title": "Fait générateur, exigibilité (biens, services, acomptes, option débits) et TVA collectée",
+        "order": 5,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "CGI art. 266 (base d'imposition), art. 269 (fait générateur et exigibilité — acomptes sur biens depuis 01/01/2023, option pour les débits)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 5 — Savoir à quelle date exacte déclarer la TVA collectée sur la CA3 (biens, acomptes sur biens, services sur encaissements vs option débits) et calculer la base imposable HT.",
+          "objectives": [
+            "Distinguer fait générateur et exigibilité pour les livraisons de biens (dont la règle d'exigibilité dès l'encaissement d'un acompte sur biens applicable depuis 2023) et pour les prestations de services.",
+            "Maîtriser le mécanisme de l'option pour les débits (prestataires de services) et ses conséquences sur les acomptes reçus.",
+            "Déterminer exactement la base d'imposition à la TVA (éléments inclus : frais accessoires, emballages perdus ; éléments exclus : réductions commerciales/financières, débours, emballages consignés)."
+          ],
+          "prerequisites": [
+            "P3 Chapitre 3 — Champ d'application et taux de TVA.",
+            "P1 Chapitre 5 et 6 — Facturation, réductions, port et acomptes."
+          ],
+          "utilite_pratique_et_examen": "L'exigibilité des acomptes sur biens (depuis 2023) et la distinction encaissement / option débits sur les services sont les pièges n° 1 des déclarations CA3 à l'examen BTS CG !",
+          "plan": [
+            "1. Fait générateur et exigibilité : livraisons de biens et acomptes sur biens",
+            "2. Prestations de services : régime de droit commun (encaissements) et option pour les débits",
+            "3. Base d'imposition à la TVA (éléments inclus et exclus) et TVA collectée (44571)"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "exigibilite-tva-p03",
+            "term": "Fait générateur vs Exigibilité de la TVA",
+            "simple_definition": "Le fait générateur est l'événement qui crée la dette de TVA (livraison ou exécution) ; l'exigibilité est la date précise qui détermine sur quelle déclaration CA3 la TVA doit être déclarée et payée.",
+            "dcg_definition": "Aux termes de l'art. 269 CGI, l'exigibilité détermine simultanément le mois de déclaration de la TVA collectée chez le vendeur et la date d'ouverture du droit à déduction chez l'acheteur.",
+            "example": "Pour un service exécuté en mars et payé en avril (sans option débits), la TVA est exigible en avril (CA3 d'avril).",
+            "confusion_a_eviter": "Chez l'acheteur, on ne peut JAMAIS déduire la TVA avant qu'elle ne soit devenue exigible chez le fournisseur !"
+          },
+          {
+            "slug": "acomptes-biens-tva-p03",
+            "term": "Exigibilité des acomptes sur livraisons de biens (depuis 2023)",
+            "simple_definition": "Depuis le 1er janvier 2023, dès qu'un client verse un acompte sur une commande de biens (meubles, marchandises), la TVA devient exigible sur cet acompte dès son encaissement.",
+            "dcg_definition": "En application de l'art. 269-2-a CGI (LF 2022 applicable dès le 01/01/2023), le versement préalable d'un acompte sur une livraison de biens rend la TVA exigible à concurrence du montant encaissé, comme pour les prestations de services.",
+            "example": "SAS Atelier Nova encaisse le 20/03 un acompte de 2 400 € TTC sur une commande livrée en mai : elle doit déclarer 400 € de TVA collectée dès la CA3 de mars !",
+            "confusion_a_eviter": "Ne plus appliquer l'ancienne règle d'avant 2023 (où les acomptes sur biens ne supportaient pas de TVA) : elle est abrogée !"
+          },
+          {
+            "slug": "option-debits-tva-p03",
+            "term": "Option pour les débits (prestations de services)",
+            "simple_definition": "Option permettant à un prestataire de services de déclarer la TVA dès la facturation (au lieu d'attendre l'encaissement), afin de simplifier sa gestion comptable.",
+            "dcg_definition": "Option exercée auprès du SIE (CGI art. 269-2-c) rendant la TVA sur prestations de services exigible dès l'inscription de la créance au débit du compte client (facturation), sans jamais retarder l'exigibilité sur les acomptes encaissés avant facturation.",
+            "example": "Un transporteur ayant opté pour les débits porte la mention « TVA acquittée sur les débits » sur ses factures : ses clients peuvent déduire la TVA dès réception de la facture.",
+            "confusion_a_eviter": "L'option pour les débits ne retarde JAMAIS l'exigibilité d'un acompte encaissé avant la facturation !"
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Livraisons de biens et exigibilité des acomptes (règle actualisée)",
+              "level": "Débutant → Examen",
+              "explanation": "Pour les **livraisons de biens** (ventes de meubles de SAS Atelier Nova, ventes de marchandises de Maison Lemaire) :\n- **Fait générateur et exigibilité de principe** : la **livraison** (délivrance matérielle du bien, généralement concomitante à la facturation) ;\n- **Exception majeure ({{terme:acomptes-biens-tva-p03}})** : depuis le **1er janvier 2023**, lorsqu'un **acompte** est encaissé avant la livraison d'un bien, la TVA devient exigible **dès l'encaissement de l'acompte** (à hauteur de `Acompte TTC / 1,20 × 20 %`) ! Lors de la livraison finale, la TVA n'est plus exigible que sur le **solde** restant dû.\n\n{{hl:Conséquence pratique}} : en matière d'acomptes, **biens et services obéissent désormais à la même règle** (TVA exigible à l'encaissement de l'acompte, et facture d'acompte obligatoire faisant apparaître la TVA).",
+              "method_steps": [
+                "Étape 1 : À l'encaissement de l'acompte TTC : calculer TVA = Acompte TTC - (Acompte TTC / 1,20) et la déclarer sur la CA3 du mois d'encaissement.",
+                "Étape 2 : À la livraison finale : calculer la TVA totale sur le montant HT, puis retrancher la TVA déjà déclarée sur l'acompte."
+              ],
+              "examples": {
+                "simple": "Commande de 10 000 € HT (12 000 € TTC). Acompte encaissé en mars : 3 600 € TTC → TVA exigible en mars = 3 600 - (3 600 / 1,20) = 600 €. Livraison en mai → TVA exigible en mai = 2 000 - 600 = 1 400 €.",
+                "examen": "Livraison d'un meuble le 28/03/N, facture datée du 02/04/N, paiement le 15/05/N : la livraison ayant eu lieu le 28/03, la TVA est exigible sur la CA3 de MARS !"
+              },
+              "visual_table": {
+                "headers": [
+                  "Événement (Livraison de biens)",
+                  "Date d'exigibilité de la TVA"
+                ],
+                "rows": [
+                  [
+                    "Encaissement d'un acompte",
+                    "Date d'encaissement de l'acompte (règle depuis 2023)"
+                  ],
+                  [
+                    "Livraison du bien (solde)",
+                    "Date de livraison (indépendamment de la date de paiement)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Acompte et solde sur commande de mobilier chez SAS Atelier Nova",
+                "enonce": "Le 15 mars N, SAS Atelier Nova encaisse un acompte de 4 800 € TTC sur une commande sur mesure de 15 000 € HT (TVA 20 %). La livraison intervient le 20 avril N et le règlement du solde le 15 mai N. Indiquez la TVA exigible sur les CA3 de mars, avril et mai.",
+                "correction_detaillee": "1) Mars (encaissement acompte 4 800 € TTC) : HT = 4 000 €, TVA exigible = 800 €.\n2) Avril (livraison) : TVA totale = 15 000 × 20 % = 3 000 € ; solde de TVA exigible en avril = 3 000 - 800 = 2 200 €.\n3) Mai (encaissement du solde) : 0 € (toute la TVA a déjà été collectée en mars et avril)."
+              },
+              "pitfalls": [
+                "Attendre la livraison pour déclarer la TVA d'un acompte sur biens (erreur héritée d'avant 2023 !)."
+              ],
+              "vigilance_exceptions": [
+                "Si la vente porte sur un bien exonéré (exportation ou LIC), l'acompte encaissé ne supporte pas de TVA."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c06",
+                "btscg-p03-p02-c07"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Prestations de services : encaissements vs option pour les débits",
+              "level": "Débutant → Examen",
+              "explanation": "Pour les **prestations de services** (montage, maintenance, honoraires, transport, location) :\n- **Fait générateur** : l'achèvement de la prestation ;\n- **Exigibilité de droit commun** : l'**encaissement** du prix ou des acomptes (date d'encaissement du virement/chèque, ou date d'échéance d'un effet de commerce même s'il est escompté avant !) ;\n- **{{terme:option-debits-tva-p03}}** : si le prestataire a opté pour les débits, la TVA devient exigible dès la **facturation** (débit du compte client) — mais un acompte encaissé AVANT facturation reste exigible dès son encaissement !\n\n{{hl:Symétrie fondamentale}} : la date d'exigibilité chez le fournisseur fixe la date de **déductibilité** chez le client. Si un prestataire n'a PAS opté pour les débits, SAS Atelier Nova ne peut déduire la TVA sur sa facture qu'au mois où elle la paie !",
+              "method_steps": [
+                "Étape 1 : Vérifier si la facture de service porte la mention « TVA acquittée sur les débits ».",
+                "Étape 2 : Sans option → TVA exigible (et déductible chez le client) au mois de l'encaissement/paiement.",
+                "Étape 3 : Avec option débits → TVA exigible (et déductible chez le client) au mois de la facturation (et dès l'encaissement pour les acomptes antérieurs)."
+              ],
+              "examples": {
+                "simple": "Prestation de maintenance facturée 1 200 € TTC en mars, payée en avril (sans option débits) : TVA (200 €) exigible chez le prestataire et déductible chez le client sur la CA3 d'AVRIL.",
+                "examen": "Si le prestataire a opté pour les débits, les 200 € sont exigibles et déductibles dès la CA3 de MARS."
+              },
+              "visual_table": {
+                "headers": [
+                  "Prestation de services",
+                  "Sans option (Encaissements)",
+                  "Avec option pour les débits"
+                ],
+                "rows": [
+                  [
+                    "Acompte avant facturation",
+                    "À l'encaissement",
+                    "À l'encaissement (jamais retardé)"
+                  ],
+                  [
+                    "Facture (sans acompte)",
+                    "À l'encaissement du client",
+                    "À la date de facturation"
+                  ],
+                  [
+                    "Effet de commerce (LCR)",
+                    "À la date d'échéance de l'effet",
+                    "À la date de facturation"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Prestation de pose avec acompte et option débits",
+                "enonce": "Un sous-traitant (ayant opté pour les débits) facture une prestation de pose de 6 000 € HT (7 200 € TTC) à SAS Atelier Nova : acompte de 1 800 € TTC payé le 10 mars, facture émise le 25 avril, solde de 5 400 € TTC payé le 20 mai. Indiquez la TVA déductible pour SAS Atelier Nova en mars, avril et mai.",
+                "correction_detaillee": "1) Mars (acompte 1 800 € TTC) : TVA exigible et déductible = 1 800 - 1 500 = 300 €.\n2) Avril (facturation avec option débits) : TVA totale = 1 200 €, solde déductible dès avril = 1 200 - 300 = 900 €.\n3) Mai (paiement du solde) : 0 €."
+              },
+              "pitfalls": [
+                "Croire qu'en cas d'escompte d'une lettre de change (LCR) par un prestataire sur les encaissements, la TVA devient exigible à la date de l'escompte : NON, elle reste exigible à la date d'ÉCHÉANCE de la traite !"
+              ],
+              "vigilance_exceptions": [
+                "Pour les paiements par chèque, la date d'encaissement retenue est celle de la remise en banque (ou réception du chèque)."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c06",
+                "btscg-p03-p02-c07"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Base d'imposition à la TVA (CGI art. 266 et 267)",
+              "level": "Débutant → Examen",
+              "explanation": "La **base d'imposition HT** sur laquelle s'applique le taux de TVA comprend toutes les sommes reçues par le fournisseur en contrepartie de l'opération :\n- **Éléments INCLUS dans la base TVA** : prix principal HT, frais accessoires facturés au client (port forfaitaire, frais d'emballage perdu, frais d'assurance transport, frais de dossier), impôts et taxes autres que la TVA (ex. éco-participation mobilier) ;\n- **Éléments EXCLUS de la base TVA** : réductions commerciales (rabais, remises, ristournes) et financières (escompte de règlement), **emballages consignés** (tant qu'ils ne sont pas conservés par le client), **débours** (frais engagés au nom et pour le compte du client, refacturés à l'euro près avec justificatif), intérêts moratoires pour retard de paiement.",
+              "method_steps": [
+                "Étape 1 : Partir du prix brut HT, déduire les réductions commerciales (RRR) puis l'escompte éventuel → Net financier.",
+                "Étape 2 : Ajouter les frais accessoires (port forfaitaire, éco-participation, emballages perdus) → Base TVA.",
+                "Étape 3 : Calculer TVA = Base TVA × Taux, puis ajouter en fin de facture les éléments hors TVA (emballages consignés, débours) → Net à payer TTC."
+              ],
+              "examples": {
+                "simple": "Facture SAS Atelier Nova : Brut 5 000 €, remise 10 % (-500) = 4 500 €, port forfaitaire +100 €, éco-participation +40 € → Base TVA = 4 640 € → TVA 20 % = 928 €. Si 200 € de palettes consignées s'ajoutent, Net à payer = 4 640 + 928 + 200 = 5 768 €.",
+                "examen": "L'éco-participation (contribution obligatoire sur le mobilier neuf) fait partie intégrante de la base imposable à la TVA (20 %)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Élément sur facture",
+                  "Inclus dans la base TVA ?"
+                ],
+                "rows": [
+                  [
+                    "Port forfaitaire, éco-participation, emballages perdus",
+                    "OUI (inclus)"
+                  ],
+                  [
+                    "Rabais, remises, ristournes, escomptes",
+                    "NON (viennent en déduction)"
+                  ],
+                  [
+                    "Emballages consignés, débours, intérêts de retard",
+                    "NON (hors base TVA)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Calcul de la base TVA d'une facture complexe chez SAS Atelier Nova",
+                "enonce": "SAS Atelier Nova facture : Meubles brut 10 000 €, remise 5 %, escompte 2 %, port forfaitaire 150 €, éco-participation 50 €, palettes consignées 300 €. Calculez la base TVA, la TVA (20 %) et le Net à payer TTC.",
+                "correction_detaillee": "1) Net commercial = 10 000 × 0,95 = 9 500 €.\n2) Net financier = 9 500 × 0,98 = 9 310 €.\n3) Base TVA = 9 310 + 150 + 50 = 9 510 €.\n4) TVA 20 % = 9 510 × 20 % = 1 902 €.\n5) Net à payer = 9 510 + 1 902 + 300 (consignation hors TVA) = 11 712 €."
+              },
+              "pitfalls": [
+                "Appliquer la TVA sur des emballages consignés : la consignation est un dépôt de garantie hors TVA (la TVA n'apparaît que si le client ne rend pas les emballages et qu'ils sont facturés en vente ferme)."
+              ],
+              "vigilance_exceptions": [
+                "En cas de port débours (transporteur facturant directement au nom du client), le remboursement exact est hors base TVA ; en revanche, un port forfaitaire facturé par le vendeur est toujours inclus dans la base TVA."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p02-c05",
+                "btscg-p03-p02-c07"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Pour les {{secret:livraisons de biens}}, la TVA est exigible à la {{secret:livraison}}, MAIS depuis 2023 elle est exigible dès l'{{secret:encaissement d'un acompte}}.",
+            "Pour les {{secret:prestations de services}}, la TVA est exigible à l'{{secret:encaissement}} (ou à la {{secret:facturation}} en cas d'option pour les débits).",
+            "L'option pour les débits ne retarde {{secret:jamais}} l'exigibilité d'un acompte encaissé avant la facturation.",
+            "Base TVA = Net financier + {{secret:port forfaitaire + éco-participation + emballages perdus}} (hors emballages consignés et débours)."
+          ],
+          "rules_to_remember": [
+            "Date de déductibilité chez le client = {{secret:date d'exigibilité chez le fournisseur}}.",
+            "Effet de commerce sur service (sans option débits) : TVA exigible à l'{{secret:échéance}} (jamais à l'escompte)."
+          ],
+          "method_steps": [
+            "1. Identifier : Bien ou Service ?",
+            "2. Vérifier s'il y a un acompte (toujours exigible à l'encaissement !) ou une option pour les débits.",
+            "3. Calculer la base HT en excluant consignations et débours."
+          ],
+          "summary_table": {
+            "headers": [
+              "Nature",
+              "Acompte",
+              "Solde"
+            ],
+            "rows": [
+              [
+                "Biens",
+                "À l'encaissement (depuis 2023)",
+                "À la livraison"
+              ],
+              [
+                "Services (droit commun)",
+                "À l'encaissement",
+                "À l'encaissement"
+              ],
+              [
+                "Services (option débits)",
+                "À l'encaissement",
+                "À la facturation"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Ancienne règle d'avant 2023 (pas de TVA sur acomptes sur biens) → OBSOLÈTE !",
+            "Port forfaitaire (inclus base TVA) ≠ Débours (exclus base TVA)."
+          ],
+          "exam_expectations": "Placer chaque opération sur le bon mois de CA3 en distinguant biens, acomptes, services sur encaissements et option débits."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Exigibilité & Base TVA",
+          "usage_note": "Règles de rattachement mensuel sur la CA3.",
+          "formulas_or_rules": [
+            "Base TVA = Net financier + Port forfaitaire + Éco-participation + Emballages perdus",
+            "TVA sur acompte TTC à 20 % = Acompte TTC / 6 (= Acompte TTC - Acompte TTC / 1,20)"
+          ],
+          "accounts_pcg": [
+            "{{pcg:44571}} TVA collectée",
+            "{{pcg:44587}} TVA sur factures à établir"
+          ],
+          "standard_entries": [
+            "Encaissement acompte 2 400 € TTC : D 512 (2 400) / C 4191 (2 400) et TVA collectée 400 € (suivie en 44571 / 4458)."
+          ],
+          "procedures_checklists": [
+            "Vérifier la mention « TVA acquittée sur les débits » sur toutes les factures de prestations de services reçues."
+          ],
+          "thresholds_deadlines": [
+            "Exigibilité acomptes sur biens : applicable depuis le 1er janvier 2023."
+          ],
+          "decision_tables": [
+            {
+              "question": "Sur quelle CA3 déclarer une facture de service émise en mars et payée en avril ?",
+              "branches": [
+                "Mention « TVA acquittée sur les débits » présente → CA3 de MARS",
+                "Aucune mention d'option → CA3 d'AVRIL (mois du paiement/encaissement)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p03-p02-c05",
+          "title": "Quiz de validation — Fait générateur, exigibilité (biens, services, acomptes, option débits) et TVA collectée",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p03-p02-c05-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Acompte sur livraison de biens",
+              "prompt": "Depuis le 1er janvier 2023, à quelle date la TVA devient-elle exigible sur un acompte versé pour une commande de meubles (biens) ?",
+              "choices": [
+                "A. Dès l'encaissement de l'acompte",
+                "B. Uniquement lors de la livraison finale",
+                "C. Uniquement lors du paiement du solde",
+                "D. Jamais, les acomptes sont exonérés"
+              ],
+              "answer": "A",
+              "explanation_correct": "L'article 269-2-a du CGI aligne l'exigibilité des acomptes sur biens sur celle des services : TVA due dès l'encaissement.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c05-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Prestations de services — Droit commun",
+              "prompt": "En l'absence d'option pour les débits, quand la TVA sur une prestation de services est-elle exigible ?",
+              "choices": [
+                "A. Lors de l'émission du devis",
+                "B. Lors de la facturation uniquement",
+                "C. Au 31 décembre de l'exercice",
+                "D. Lors de l'encaissement du prix ou des acomptes"
+              ],
+              "answer": "D",
+              "explanation_correct": "Régime de droit commun des services : exigibilité à l'encaissement (et déductibilité chez le client au paiement).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c05-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Emballages consignés",
+              "prompt": "Vrai ou Faux : Les emballages consignés (palettes, caisses consignées) doivent être inclus dans la base de calcul de la TVA sur la facture de vente.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "La consignation est un dépôt de garantie hors base TVA (elle n'est taxée que si le client conserve définitivement l'emballage).",
+              "distractor_explanations": {
+                "Vrai": "La consignation est un dépôt de garantie hors base TVA (elle n'est taxée que si le client conserve définitivement l'emballage)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c05-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Option pour les débits et acompte",
+              "prompt": "Un prestataire ayant opté pour les débits encaisse un acompte le 10 mars et émet la facture le 25 avril. Quand la TVA sur l'acompte est-elle exigible ?",
+              "choices": [
+                "A. En mai (au paiement du solde)",
+                "B. Elle est exonérée",
+                "C. En mars (dès l'encaissement de l'acompte)",
+                "D. En avril (à la facturation)"
+              ],
+              "answer": "C",
+              "explanation_correct": "L'option pour les débits ne peut jamais retarder l'exigibilité sur un acompte encaissé avant facturation.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c05-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Effet de commerce escompté",
+              "prompt": "Un prestataire (sans option débits) remet une traite à l'escompte le 10 mars pour une échéance au 30 avril. À quelle date la TVA est-elle exigible ?",
+              "choices": [
+                "A. À la date de la facture",
+                "B. Le 1er janvier suivant",
+                "C. Le 30 avril (date d'échéance de la traite)",
+                "D. Le 10 mars (date de l'escompte)"
+              ],
+              "answer": "C",
+              "explanation_correct": "En cas de règlement par effet de commerce, l'exigibilité intervient à la date d'échéance, même si l'effet est escompté auparavant.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c05-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "TVA sur acompte TTC",
+              "prompt": "SAS Atelier Nova encaisse le 15 mars un acompte de 4 800 € TTC sur une commande de mobilier (TVA 20 %). Calculez la TVA exigible sur la CA3 de mars (en €).",
+              "formula_config": {
+                "formula": "round(4800 - (4800 / 1.20), 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 800,
+              "explanation_correct": "4 800 / 1,20 = 4 000 € HT ; TVA = 4 800 - 4 000 = 800 €."
+            },
+            {
+              "slug": "q-p03-p02-c05-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Base TVA avec frais et consignation",
+              "prompt": "Facture : Net financier = 9 310 €, port forfaitaire = 150 €, éco-participation = 50 €, palettes consignées = 300 €. Calculez le montant de la TVA à 20 % (en €).",
+              "formula_config": {
+                "formula": "round((9310 + 150 + 50) * 0.20, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 1902,
+              "explanation_correct": "Base TVA = 9 310 + 150 + 50 = 9 510 € (les 300 € de consignation sont hors TVA). TVA 20 % = 1 902 €."
+            },
+            {
+              "slug": "q-p03-p02-c05-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Éco-participation et base TVA",
+              "prompt": "Vrai ou Faux : L'éco-participation facturée sur le mobilier neuf fait partie de la base imposable à la TVA.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Les impôts, taxes et contributions obligatoires (hors TVA elle-même) facturés au client entrent dans la base TVA (CGI art. 267).",
+              "distractor_explanations": {
+                "Faux": "Les impôts, taxes et contributions obligatoires (hors TVA elle-même) facturés au client entrent dans la base TVA (CGI art. 267)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c05-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Solde de TVA après acompte",
+              "prompt": "Commande de mobilier de 15 000 € HT (TVA 20 %). Un acompte de 4 800 € TTC a été encaissé en mars (TVA 800 € déjà déclarée). Calculez le solde de TVA exigible lors de la livraison en avril (en €).",
+              "formula_config": {
+                "formula": "(15000 * 0.20) - 800",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 2200,
+              "explanation_correct": "TVA totale = 3 000 € ; déjà déclarée en mars = 800 € ; solde exigible en avril = 2 200 €."
+            },
+            {
+              "slug": "q-p03-p02-c05-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Échéancier d'exigibilité CA3",
+              "prompt": "Indiquez la TVA exigible pour SAS Atelier Nova sur mars, avril et mai : vente de meubles 15 000 € HT (acompte 4 800 € TTC en mars, livraison en avril, règlement solde en mai) + prestation de conseil 2 000 € HT (sans option débits, facturée en mars, encaissée en mai).",
+              "table_config": {
+                "title": "TVA collectée exigible par mois (20 %)",
+                "columns": [
+                  "Mois CA3",
+                  "TVA exigible (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "CA3 de Mars (acompte meubles uniquement)",
+                    "editable": true,
+                    "expected": 800
+                  },
+                  {
+                    "label": "CA3 d'Avril (solde livraison meubles)",
+                    "editable": true,
+                    "expected": 2200
+                  },
+                  {
+                    "label": "CA3 de Mai (encaissement conseil 2 000 € HT)",
+                    "editable": true,
+                    "expected": 400
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 800,
+                "row_1": 2200,
+                "row_2": 400
+              },
+              "explanation_correct": "Mars : 800 € (acompte meubles) ; Avril : 2 200 € (solde meubles) ; Mai : 400 € (encaissement du conseil)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p03-p02-c05-g",
+            "title": "Exercice guidé — Rattacher 4 opérations au bon mois de CA3",
+            "enonce": "Au titre de mars N chez SAS Atelier Nova (taux 20 %), indiquez si la TVA est exigible en mars : (1) Livraison de meubles le 29/03, facture le 02/04 (5 000 € HT) ; (2) Acompte encaissé le 18/03 sur une commande livrée en juin (3 000 € TTC) ; (3) Prestation de maintenance facturée le 20/03 (sans option débits), payée le 10/04 (1 000 € HT) ; (4) Prestation de design facturée le 25/03 (option débits), payée le 15/04 (2 000 € HT).",
+            "hints": [
+              "Indice 1 : Livraison = 29/03 → mars ; acompte encaissé le 18/03 → mars ; option débits → date de facture."
+            ],
+            "expected_method": "Vérifier la règle d'exigibilité de chaque opération.",
+            "detailed_correction": "1) OUI en mars (livraison le 29/03) : 1 000 €.\n2) OUI en mars (encaissement acompte sur biens) : 500 €.\n3) NON (exigible en avril à l'encaissement).\n4) OUI en mars (option débits → facturation) : 400 €. Total mars = 1 900 €."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p03-p02-c05-a",
+            "title": "Exercice autonome — Débours vs Port forfaitaire",
+            "enonce": "SARL Nova Distribution vend 4 000 € HT de mobilier et refacture : 120 € de port forfaitaire + 80 € de frais de douane payés au nom et pour le compte exact du client (débours justifiés). Calculez la TVA (20 %) et le TTC.",
+            "expected_method": "Inclure le port forfaitaire (120 €) dans la base TVA et exclure les débours (80 €).",
+            "detailed_correction": "Base TVA = 4 000 + 120 = 4 120 € ; TVA 20 % = 824 € ; TTC = 4 120 + 824 + 80 = 5 024 €."
+          },
+          "transversal_case": {
+            "slug": "prac-p03-p02-c05-t",
+            "title": "Cas transversal — Effet de l'option débits sur la trésorerie",
+            "enonce": "Un prestataire de services accorde 60 jours de délai de paiement à ses clients. Quel est l'inconvénient majeur de trésorerie s'il opte pour les débits ?",
+            "questions": [
+              "1. Expliquez l'impact sur le BFR.",
+              "2. Pourquoi certains prestataires choisissent-ils tout de même cette option ?"
+            ],
+            "detailed_correction": "1) Avec l'option débits, le prestataire doit reverser la TVA au Trésor dès le mois de facturation alors qu'il ne sera payé par ses clients que 60 jours plus tard : cela alourdit son BFR (avance de TVA).\n2) L'option simplifie toutefois la comptabilité (plus besoin de suivre les encaissements pour la CA3) et évite d'avoir deux régimes différents pour une entreprise mixte (biens + services)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p03-p02-c06",
+        "code": "Chapitre 6",
+        "title": "TVA déductible : conditions, exclusions légales, coefficient de déduction et régularisations",
+        "order": 6,
+        "duration_minutes": 95,
+        "updated_at": "2026-12-05",
+        "source_reference": "CGI art. 271, CGI ann. II art. 205 à 207 (coefficient de déduction, exclusions, régularisations annuelles et globales par 1/5e et 1/20e)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 6 — Maîtriser les conditions de récupération de la TVA sur achats et immobilisations, les exclusions légales (voitures, logement, cadeaux > 73 € TTC, carburants), le coefficient de déduction et les régularisations.",
+          "objectives": [
+            "Vérifier les 3 conditions de déductibilité (fond, forme, délai) et maîtriser les exclusions légales (véhicules de tourisme, logement des dirigeants/salariés, cadeaux > 73 € TTC, carburants 80 %/100 %).",
+            "Calculer le coefficient de déduction (`C_déd = C_ass × C_tax × C_adm`) avec arrondis réglementaires.",
+            "Calculer les régularisations annuelles (variation > 10 points) et les régularisations globales en cas de cession d'un immeuble (1/20e) ou d'un meuble (1/5e)."
+          ],
+          "prerequisites": [
+            "P3 Chapitre 3 et 5 — Champ d'application et exigibilité de la TVA."
+          ],
+          "utilite_pratique_et_examen": "Les exclusions légales (voiture de tourisme, essence/gazole 80 %, cadeau 73 € TTC, hôtel salarié vs repas) tombent systématiquement dans les dossiers de TVA du BTS CG !",
+          "plan": [
+            "1. Conditions de déductibilité et tableau des exclusions légales (C_adm = 0 ou 0,80)",
+            "2. Le coefficient de déduction (C_ass × C_tax × C_adm) pour les assujettis partiels",
+            "3. Régularisations annuelles (> 10 points) et globales (1/5e et 1/20e)"
+          ],
+          "duree_indicative": "1h35"
+        },
+        "glossary": [
+          {
+            "slug": "exclusions-tva-deductible-p03",
+            "term": "Exclusions légales de TVA déductible (CGI ann. II art. 206)",
+            "simple_definition": "Dépenses professionnelles sur lesquelles la loi interdit (ou limite) la récupération de la TVA : véhicules de tourisme, logement des salariés/dirigeants, cadeaux dépassant 73 € TTC/an/bénéficiaire, transport de personnes.",
+            "dcg_definition": "Dépenses affectées d'un coefficient d'admission (C_adm) nul (0) ou partiel (0,80 pour gazole/essence sur véhicule de tourisme ; 1,00 pour utilitaire ou électricité), entraînant l'enregistrement comptable de la dépense pour son montant TTC (ou net non récupérable).",
+            "example": "SAS Atelier Nova offre un coffret de 90 € TTC à un client (> 73 € TTC) : C_adm = 0, aucune TVA déductible.",
+            "confusion_a_eviter": "La TVA sur les frais de RESTAURATION (repas professionnels des salariés et dirigeants) EST 100 % DÉDUCTIBLE, contrairement aux frais d'HÉBERGEMENT (hôtel des salariés/dirigeants : exclu) !"
+          },
+          {
+            "slug": "coefficient-deduction-tva-p03",
+            "term": "Coefficient de déduction (C_ass × C_tax × C_adm)",
+            "simple_definition": "Pourcentage de TVA qu'une entreprise est autorisée à récupérer sur un achat, produit de 3 coefficients (assujettissement, taxation, admission), arrondi à la 2e décimale supérieure.",
+            "dcg_definition": "Conformément à l'art. 206 ann. II CGI, `C_déd = C_ass × C_tax × C_adm` (chacun arrondi à la 2e décimale supérieure, ainsi que le produit final). Le C_tax d'un bien mixte égale (CA ouvrant droit à déduction / CA total imposable + exonéré).",
+            "example": "Bien mixte utilisé à 100 % pour l'activité (C_ass = 1), CA taxable 75 % (C_tax = 0,75), C_adm = 1 → C_déd = 0,75.",
+            "confusion_a_eviter": "Chaque coefficient ET le produit final s'arrondissent TOUJOURS à la deuxième décimale par EXCÈS (ex. 0,741 → 0,75)."
+          },
+          {
+            "slug": "regularisation-tva-immo-p03",
+            "term": "Régularisations de TVA (annuelle et globale)",
+            "simple_definition": "Ajustement de la TVA initialement déduite sur une immobilisation lorsque son utilisation change au fil des années (période de 5 ans pour un meuble, 20 ans pour un immeuble).",
+            "dcg_definition": "Régularisation annuelle exigée si le produit `C_ass × C_tax` varie de plus de 10 points (1/5e meuble ou 1/20e immeuble de l'écart) ; régularisation globale (reversement ou complément) lors d'une cession non soumise à TVA (ou soumise à TVA pour un bien exclu) dans le délai de 5 ou 20 ans.",
+            "example": "Un immeuble acquis 400 000 € HT (TVA 80 000 € déduite) est revendu sans TVA 6 ans plus tard : il reste 14/20e à reverser (80 000 × 14/20 = 56 000 €).",
+            "confusion_a_eviter": "Toute année civile commencée compte pour une année entière (acquisition en décembre N = année N entière)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Conditions de déductibilité et tableau des exclusions légales",
+              "level": "Débutant → Examen",
+              "explanation": "Pour déduire la TVA sur un achat, **3 conditions** doivent être réunies : (1) **fond** (dépense engagée pour les besoins d'opérations ouvrant droit à déduction), (2) **forme** (détenir une facture régulière mentionnant la TVA), (3) **délai** (la TVA doit être devenue exigible chez le fournisseur).\n\nMême si ces 3 conditions sont remplies, la loi impose des {{terme:exclusions-tva-deductible-p03}} (coefficient d'admission `C_adm`) incontournables en pratique :\n- **Véhicules de tourisme (VP)** (achat, location, entretien, réparation) : **C_adm = 0** (exclu) ; **Véhicules utilitaires (VU)** : **C_adm = 1** (100 % déductible) ;\n- **Carburants** : **Gazole et Essence** sur VP = **80 %** (`C_adm = 0,80`), sur VU = **100 %** ; **Électricité** (recharge véhicules) et **GPL/GNV** = **100 %** même sur VP ;\n- **Hôtellerie / Logement** des dirigeants et salariés : **C_adm = 0** (exclu), **MAIS** hébergement offert à des tiers (clients, fournisseurs) = **100 % déductible** ;\n- **Restauration / Réceptions** (salariés, dirigeants, clients) : **100 % déductible** ;\n- **Transports de personnes** (train, avion, taxi) : **C_adm = 0** (exclu) ;\n- **Cadeaux d'affaires** : déductible uniquement si valeur unitaire **≤ {{taux:tva.plafond_cadeaux_clients_ttc}} € TTC** par an et par bénéficiaire (si > 73 € TTC : **0 %**, tout est exclu !).",
+              "method_steps": [
+                "Étape 1 : Identifier la nature exacte de la dépense (VP vs VU, hôtel salarié vs repas, cadeau ≤ ou > 73 € TTC).",
+                "Étape 2 : Appliquer le C_adm légal (0, 0,80 ou 1).",
+                "Étape 3 : Enregistrer en charge (ou immobilisation) le montant HT + la fraction de TVA non déductible."
+              ],
+              "examples": {
+                "simple": "Plein d'essence de 120 € TTC (TVA 20 €) pour le véhicule de tourisme du directeur de SAS Atelier Nova : TVA déductible = 20 × 80 % = 16 € ; charge en 6061 = 100 + 4 = 104 €.",
+                "examen": "Achat de 20 coffrets cadeaux clients à 84 € TTC l'unité : 84 € > 73 € TTC → C_adm = 0 (0 € de TVA déductible ; on comptabilise 1 680 € en 6234)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Type de dépense professionnelle",
+                  "C_adm (TVA déductible)"
+                ],
+                "rows": [
+                  [
+                    "Véhicule de tourisme (achat, LOA, entretien)",
+                    "0 % (Exclu)"
+                  ],
+                  [
+                    "Véhicule utilitaire (achat, entretien, carburant)",
+                    "100 %"
+                  ],
+                  [
+                    "Essence / Gazole sur véhicule de tourisme",
+                    "80 % (C_adm = 0,80)"
+                  ],
+                  [
+                    "Logement (hôtel) dirigeants & salariés / Transport personnes",
+                    "0 % (Exclu)"
+                  ],
+                  [
+                    "Restauration (salariés, dirigeants, clients)",
+                    "100 %"
+                  ],
+                  [
+                    "Cadeaux d'affaires",
+                    "100 % si ≤ 73 € TTC/an/bénéficiaire ; sinon 0 %"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Tri de 4 factures de frais chez SARL Nova Distribution",
+                "enonce": "Calculez la TVA déductible sur : (1) Révision véhicule utilitaire : 600 € HT (TVA 120 €) ; (2) Révision berline du gérant : 500 € HT (TVA 100 €) ; (3) Plein essence berline du gérant : 100 € HT (TVA 20 €) ; (4) 10 coffrets cadeaux clients à 60 € TTC (TVA 10 €/coffret).",
+                "correction_detaillee": "1) Utilitaire : 100 % → 120 €.\n2) Berline (VP) : 0 % → 0 €.\n3) Essence VP : 80 % → 20 × 80 % = 16 €.\n4) Cadeaux 60 € TTC ≤ 73 € TTC : 100 % → 10 × 10 = 100 €.\nTotal TVA déductible = 120 + 0 + 16 + 100 = 236 €."
+              },
+              "pitfalls": [
+                "Croire qu'on peut déduire la TVA sur les 73 premiers euros d'un cadeau de 90 € TTC : NON ! C'est un seuil couperet : au-dessus de 73 € TTC, la déduction tombe à 0 €."
+              ],
+              "vigilance_exceptions": [
+                "Les billets de train/avion ne donnent aucun droit à déduction de TVA (transport de personnes exclu), alors que le transport de marchandises est déductible à 100 %."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c07"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Coefficient de déduction (C_ass × C_tax × C_adm)",
+              "level": "Intermédiaire → Examen",
+              "explanation": "Lorsqu'une entreprise réalise à la fois des opérations taxables et des opérations exonérées sans droit à déduction (ex. loyers nus sans option) ou hors champ, elle calcule pour chaque bien/service le {{terme:coefficient-deduction-tva-p03}} :\n**`C_déd = C_ass × C_tax × C_adm`** (chaque coefficient ET le produit final sont arrondis à la **2e décimale supérieure**) :\n- **C_ass (Coefficient d'assujettissement)** : proportion d'utilisation du bien pour des opérations dans le champ de la TVA (1 si 100 % dans le champ) ;\n- **C_tax (Coefficient de taxation)** :\n  * Bien affecté exclusivement aux opérations taxables → `C_tax = 1` ;\n  * Bien affecté exclusivement aux opérations exonérées sans droit à déduction → `C_tax = 0` ;\n  * Bien **mixte** (ex. informatique du siège) → `C_tax = CA ouvrant droit à déduction / CA total dans le champ` ;\n- **C_adm (Coefficient d'admission)** : traduit les exclusions légales (0, 0,80 ou 1).",
+              "method_steps": [
+                "Étape 1 : Déterminer C_ass (proportion d'utilisation dans le champ de la TVA).",
+                "Étape 2 : Déterminer C_tax (1, 0, ou ratio CA ouvrant droit / CA total si bien mixte, arrondi par excès au centième).",
+                "Étape 3 : Déterminer C_adm (1, 0,80 ou 0), multiplier les 3 et arrondir le produit à la 2e décimale supérieure."
+              ],
+              "examples": {
+                "simple": "Un ordinateur utilisé à 100 % dans le champ (C_ass = 1), pour une entreprise dont le CA taxable représente 80 % du CA total (C_tax = 0,80), sans exclusion (C_adm = 1) : C_déd = 1 × 0,80 × 1 = 0,80. Sur 1 000 € HT (TVA 200 €), TVA déductible = 160 €.",
+                "examen": "Un véhicule de tourisme acheté par cette même entreprise : C_adm = 0 → C_déd = 1 × 0,80 × 0 = 0 (TVA déductible = 0 €)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Coefficient",
+                  "Rôle",
+                  "Règle d'arrondi"
+                ],
+                "rows": [
+                  [
+                    "C_ass",
+                    "Part d'utilisation dans le champ de la TVA",
+                    "2e décimale par excès"
+                  ],
+                  [
+                    "C_tax",
+                    "Part d'utilisation pour opérations ouvrant droit à déduction",
+                    "2e décimale par excès"
+                  ],
+                  [
+                    "C_adm",
+                    "Exclusions légales (0 ; 0,80 ; 1)",
+                    "Valeur légale"
+                  ],
+                  [
+                    "C_déd",
+                    "Produit C_ass × C_tax × C_adm",
+                    "2e décimale par excès"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Calcul du C_déd sur un achat mixte chez SAS Atelier Nova",
+                "enonce": "SAS Atelier Nova réalise 900 000 € de CA taxable (ventes meubles) et 100 000 € de loyers nus exonérés (sans option). Elle achète un serveur informatique commun (bien mixte) de 10 000 € HT (TVA 2 000 €). Calculez le C_déd, la TVA déductible et le coût d'entrée comptable du serveur.",
+                "correction_detaillee": "1) C_ass = 1 ; C_tax = 900 000 / (900 000 + 100 000) = 0,90 ; C_adm = 1 → C_déd = 0,90.\n2) TVA déductible = 2 000 × 0,90 = 1 800 €.\n3) TVA non déductible = 200 € → Coût d'entrée à l'actif (2183) = 10 000 + 200 = 10 200 €."
+              },
+              "pitfalls": [
+                "Inclure les dividendes (hors champ) au dénominateur du C_tax : le C_tax ne compare que des opérations DANS le champ de la TVA."
+              ],
+              "vigilance_exceptions": [
+                "Si le C_tax définitif de l'année N diffère du C_tax provisoire (basé sur N-1), une régularisation est opérée avant le 25 avril N+1."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c03"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Régularisations annuelles et globales sur immobilisations (1/5e et 1/20e)",
+              "level": "Intermédiaire → Examen",
+              "explanation": "Pour les **immobilisations** (uniquement !), la TVA initialement déduite est susceptible de {{terme:regularisation-tva-immo-p03}} pendant **5 ans** (biens meubles) ou **20 ans** (immeubles) :\n1. **Régularisation annuelle** : si au cours d'une année de la période de régularisation, le produit `(C_ass × C_tax)` varie de **plus de 10 points** (en valeur absolue : > 0,10) par rapport à la référence :\n   - **Meuble** : `(TVA initiale × (C_déd N - C_déd référence)) / 5` ;\n   - **Immeuble** : `(TVA initiale × (C_déd N - C_déd référence)) / 20` ;\n   - Positif = complément de déduction ; Négatif = reversement de TVA.\n2. **Régularisation globale (en cas de cession)** :\n   - **Immeuble revendu sans TVA avant 20 ans** → reversement égal à `TVA initialement déduite × (nb d'années restantes / 20)` ;\n   - **Véhicule de tourisme revendu avec TVA à un négociant en biens d'occasion avant 5 ans** → complément de déduction égal à `TVA initiale × (nb d'années restantes / 5)`.",
+              "method_steps": [
+                "Étape 1 : Vérifier s'il s'agit d'un meuble (dénominateur 5) ou d'un immeuble (dénominateur 20).",
+                "Étape 2 : Pour une régularisation annuelle, vérifier d'abord que `|C_ass×C_tax N - C_ass×C_tax réf| > 0,10` (sinon : 0 € !).",
+                "Étape 3 : Pour une régularisation globale, compter le nombre d'années civiles commencées (y compris l'année d'achat et de cession) et calculer le nombre d'années restantes."
+              ],
+              "examples": {
+                "simple": "Un immeuble acquis en N (TVA 80 000 € déduite à 100 %) est revendu sans TVA en N+5 (6 années écoulées : N, N+1, N+2, N+3, N+4, N+5 → 14 années restantes). Reversement = 80 000 × 14/20 = 56 000 €.",
+                "examen": "Un véhicule de tourisme acheté 25 000 € HT (TVA 5 000 € non déduite) en N est revendu avec TVA à un négociant en N+2 (3 années écoulées : N, N+1, N+2 → 2/5e restants). Complément de déduction = 5 000 × 2/5 = 2 000 €."
+              },
+              "visual_table": {
+                "headers": [
+                  "Type de bien",
+                  "Délai de régularisation",
+                  "Fraction annuelle"
+                ],
+                "rows": [
+                  [
+                    "Immobilisation meuble (machine, véhicule, serveur)",
+                    "5 ans",
+                    "1/5e"
+                  ],
+                  [
+                    "Immobilisation immeuble (bâtiment, atelier)",
+                    "20 ans",
+                    "1/20e"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Régularisation annuelle sur serveur mixte chez SAS Atelier Nova",
+                "enonce": "Le serveur acquis 10 000 € HT (TVA 2 000 €) en N avec C_déd de référence = 0,90 voit son C_déd passer en N+1 à 0,75 (variation = 15 points > 10 points). Calculez la régularisation annuelle en N+1.",
+                "correction_detaillee": "Variation = |0,75 - 0,90| = 0,15 > 0,10 → régularisation obligatoire.\nMontant = 2 000 × (0,75 - 0,90) / 5 = -60 € (reversement de 60 € au Trésor)."
+              },
+              "pitfalls": [
+                "Déclencher une régularisation annuelle lorsque la variation est de 10 points ou moins (ex. 0,90 → 0,80 = 10 points exactement : AUCUNE régularisation, il faut STRICTEMENT plus de 10 points !)."
+              ],
+              "vigilance_exceptions": [
+                "Les stocks et services ne font jamais l'objet de régularisations pluriannuelles (uniquement les immobilisations)."
+              ],
+              "linked_chapters": [
+                "btscg-p02-p03-c09",
+                "btscg-p03-p02-c07"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Exclusions clés : véhicules de tourisme ({{secret:0 %}}), gazole/essence sur VP ({{secret:80 %}}), logement salariés/dirigeants ({{secret:0 %}}), restauration ({{secret:100 %}}), cadeaux > {{secret:73 € TTC}} ({{secret:0 %}}).",
+            "Coefficient de déduction : `C_déd = {{secret:C_ass × C_tax × C_adm}}` (arrondi à la {{secret:2e décimale supérieure}}).",
+            "Période de régularisation des immobilisations : {{secret:5 ans}} (meubles, 1/5e) et {{secret:20 ans}} (immeubles, 1/20e).",
+            "Une régularisation annuelle n'est exigée que si la variation de `C_ass × C_tax` dépasse strictement {{secret:10 points}} (> 0,10)."
+          ],
+          "rules_to_remember": [
+            "Seuil cadeaux d'affaires = {{secret:73 € TTC}} par an et par bénéficiaire (au-delà : 0 % de TVA déductible).",
+            "Toute année civile commencée compte pour une {{secret:année entière}} dans le décompte des 5 ou 20 ans."
+          ],
+          "method_steps": [
+            "1. Contrôler les 3 conditions (fond, forme, exigibilité fournisseur).",
+            "2. Appliquer les exclusions légales (C_adm) et le C_déd.",
+            "3. Pour une cession/variation sur immobilisation, vérifier le délai (5 ou 20 ans) et le seuil de 10 points."
+          ],
+          "summary_table": {
+            "headers": [
+              "Dépense",
+              "TVA déductible"
+            ],
+            "rows": [
+              [
+                "Utilitaire (achat, entretien, carburant)",
+                "100 %"
+              ],
+              [
+                "Tourisme (achat, entretien) / Hôtel salarié / Train",
+                "0 %"
+              ],
+              [
+                "Essence / Gazole sur véhicule de tourisme",
+                "80 %"
+              ],
+              [
+                "Restaurant (repas pro) / Cadeau ≤ 73 € TTC",
+                "100 %"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Hôtel salarié (0 % déductible) ≠ Restaurant salarié (100 % déductible).",
+            "Variation de 10 points exactement → pas de régularisation (il faut > 10 points)."
+          ],
+          "exam_expectations": "Maîtriser sans faute le tableau des exclusions légales et savoir calculer un C_déd et une régularisation par 1/5e ou 1/20e."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — TVA déductible & Régularisations",
+          "usage_note": "Taux d'admission et formules de régularisation.",
+          "formulas_or_rules": [
+            "C_déd = C_ass × C_tax × C_adm (arrondi par excès à 2 décimales)",
+            "Régularisation annuelle (si |écart| > 0,10) = TVA initiale × (C_déd N - C_déd réf) / 5 (ou 20)"
+          ],
+          "accounts_pcg": [
+            "{{pcg:44562}} TVA déductible sur immobilisations",
+            "{{pcg:44566}} TVA déductible sur ABS"
+          ],
+          "standard_entries": [
+            "Achat avec TVA non déductible (ex. voiture tourisme) : D 2182 (TTC) / C 404 (TTC)."
+          ],
+          "procedures_checklists": [
+            "Toujours vérifier : [1] Véhicule VP ou VU ? [2] Hôtel salarié ou client ? [3] Cadeau ≤ 73 € TTC ? [4] Prestation avec option débits ?"
+          ],
+          "thresholds_deadlines": [
+            "Cadeaux : 73 € TTC/an/bénéficiaire | Régularisation annuelle : > 10 points | Délais : 5 ans (meubles) / 20 ans (immeubles)."
+          ],
+          "decision_tables": [
+            {
+              "question": "Quel taux de TVA déductible sur le carburant ?",
+              "branches": [
+                "Véhicule utilitaire (tous carburants) ou Électricité / GPL (même VP) → 100 %",
+                "Essence ou Gazole sur véhicule de tourisme (VP) → 80 %"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p03-p02-c06",
+          "title": "Quiz de validation — TVA déductible : conditions, exclusions légales, coefficient de déduction et régularisations",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p03-p02-c06-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Carburant véhicule de tourisme",
+              "prompt": "Quel est le taux de déductibilité de la TVA sur l'essence et le gazole utilisés par un véhicule de tourisme (VP) ?",
+              "choices": [
+                "A. 0 %",
+                "B. 50 %",
+                "C. 80 %",
+                "D. 100 %"
+              ],
+              "answer": "C",
+              "explanation_correct": "L'essence et le gazole sont alignés à 80 % sur les véhicules de tourisme (et 100 % sur les véhicules utilitaires).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c06-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Plafond cadeaux clients",
+              "prompt": "Quel est le plafond unitaire (par an et par bénéficiaire) permettant de récupérer la TVA sur un cadeau d'affaires ?",
+              "choices": [
+                "A. 73 € TTC",
+                "B. 50 € HT",
+                "C. 100 € TTC",
+                "D. 30 € TTC"
+              ],
+              "answer": "A",
+              "explanation_correct": "Au-delà de 73 € TTC par an et par bénéficiaire, la TVA n'est pas du tout déductible (C_adm = 0).",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c06-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Restauration vs Hôtellerie",
+              "prompt": "Vrai ou Faux : La TVA sur les frais de repas au restaurant des salariés en déplacement professionnel est déductible à 100 %, alors que la TVA sur leurs frais d'hôtel est exclue.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "C'est une distinction classique : restauration = 100 % déductible ; hébergement des salariés/dirigeants = 0 %.",
+              "distractor_explanations": {
+                "Faux": "C'est une distinction classique : restauration = 100 % déductible ; hébergement des salariés/dirigeants = 0 %."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c06-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Billets de train / avion",
+              "prompt": "La TVA figurant sur les billets de train SNCF d'un commercial en déplacement est :",
+              "choices": [
+                "A. Déductible uniquement à l'étranger",
+                "B. Non déductible (transport de personnes exclu, C_adm = 0)",
+                "C. Déductible à 100 %",
+                "D. Déductible à 80 %"
+              ],
+              "answer": "B",
+              "explanation_correct": "Les prestations de transport de personnes sont exclues du droit à déduction (contrairement au transport de marchandises).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c06-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Seuil de régularisation annuelle",
+              "prompt": "À partir de quelle variation du produit (C_ass × C_tax) une régularisation annuelle de TVA sur immobilisation devient-elle obligatoire ?",
+              "choices": [
+                "A. Strictement supérieure à 10 points (> 0,10)",
+                "B. Supérieure à 5 points",
+                "C. Dès 1 point de variation",
+                "D. Uniquement supérieure à 25 points"
+              ],
+              "answer": "A",
+              "explanation_correct": "CGI ann. II art. 207 : la variation doit dépasser strictement 0,10 en valeur absolue.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c06-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "TVA déductible essence VP",
+              "prompt": "Plein d'essence de 120 € TTC (TVA incluse 20 €) pour le véhicule de tourisme du directeur de SAS Atelier Nova. Calculez la TVA déductible (en €).",
+              "formula_config": {
+                "formula": "round(20 * 0.80, 2)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 16,
+              "explanation_correct": "20 × 80 % = 16 € déductibles (les 4 € restants s'ajoutent à la charge en 6061)."
+            },
+            {
+              "slug": "q-p03-p02-c06-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Coût d'entrée avec C_déd = 0,90",
+              "prompt": "Un serveur informatique commun de 10 000 € HT (TVA 2 000 €) est acquis par une entreprise dont le C_déd est de 0,90. Calculez la valeur d'entrée comptabilisée à l'actif (compte 2183, en €).",
+              "formula_config": {
+                "formula": "10000 + (2000 * (1 - 0.90))",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 10200,
+              "explanation_correct": "TVA déductible = 1 800 € ; TVA non déductible = 200 € → Coût d'entrée = 10 000 + 200 = 10 200 €."
+            },
+            {
+              "slug": "q-p03-p02-c06-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Régularisation globale immeuble",
+              "prompt": "Un immeuble acquis en N (TVA 80 000 € déduite à 100 %) est revendu sans TVA en N+5 (6 années civiles écoulées, soit 14/20e restants). Calculez le reversement de TVA dû au Trésor (en €).",
+              "formula_config": {
+                "formula": "round(80000 * (14 / 20), 2)",
+                "unit": "€",
+                "tolerance": 1
+              },
+              "answer": 56000,
+              "explanation_correct": "80 000 × 14/20 = 56 000 € à reverser."
+            },
+            {
+              "slug": "q-p03-p02-c06-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Régularisation annuelle meuble",
+              "prompt": "Un serveur acquis 10 000 € HT (TVA 2 000 €) avec C_déd réf = 0,90 voit son C_déd passer à 0,75 en N+1 (écart 15 points > 10). Calculez le reversement annuel de TVA (en €, valeur positive).",
+              "formula_config": {
+                "formula": "round(2000 * (0.90 - 0.75) / 5, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 60,
+              "explanation_correct": "2 000 × 0,15 / 5 = 60 € à reverser en N+1."
+            },
+            {
+              "slug": "q-p03-p02-c06-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Tri de TVA déductible sur 4 dépenses",
+              "prompt": "Calculez la TVA déductible de SARL Nova Distribution sur ces 4 dépenses.",
+              "table_config": {
+                "title": "TVA déductible par dépense",
+                "columns": [
+                  "Dépense",
+                  "TVA déductible (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Révision véhicule utilitaire (TVA 120 €)",
+                    "editable": true,
+                    "expected": 120
+                  },
+                  {
+                    "label": "Révision berline de tourisme du gérant (TVA 100 €)",
+                    "editable": true,
+                    "expected": 0
+                  },
+                  {
+                    "label": "Plein essence berline de tourisme (TVA 20 €)",
+                    "editable": true,
+                    "expected": 16
+                  },
+                  {
+                    "label": "10 cadeaux clients à 60 € TTC (TVA 10 € pièce)",
+                    "editable": true,
+                    "expected": 100
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 120,
+                "row_1": 0,
+                "row_2": 16,
+                "row_3": 100
+              },
+              "explanation_correct": "Utilitaire 100 % (120 €), VP 0 % (0 €), Essence VP 80 % (16 €), Cadeaux ≤ 73 € TTC 100 % (100 €)."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p03-p02-c06-g",
+            "title": "Exercice guidé — Calcul de TVA déductible sur frais généraux",
+            "enonce": "Calculez la TVA déductible chez SAS Atelier Nova : (1) Nuit d'hôtel du directeur (TVA 12 €) ; (2) Nuit d'hôtel offerte à un client allemand invité à l'usine (TVA 15 €) ; (3) Repas au restaurant du directeur et du client (TVA 18 €) ; (4) Billet de TGV Paris-Lyon (TVA 14 €).",
+            "hints": [
+              "Indice 1 : L'exclusion d'hébergement ne vise que les dirigeants et salariés, PAS les tiers (clients/fournisseurs) !"
+            ],
+            "expected_method": "Appliquer C_adm à chaque dépense.",
+            "detailed_correction": "1) Hôtel directeur : 0 € ; 2) Hôtel client (tiers) : 15 € ; 3) Repas : 18 € ; 4) TGV (transport personnes) : 0 €. Total déductible = 33 €."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p03-p02-c06-a",
+            "title": "Exercice autonome — Complément de déduction sur cession VP à un négociant",
+            "enonce": "Un véhicule de tourisme acquis 25 000 € HT (TVA 5 000 € non déduite) en mars N est revendu avec TVA à un négociant en véhicules d'occasion en octobre N+2. Calculez le complément de déduction.",
+            "expected_method": "Années écoulées : N, N+1, N+2 = 3 ans → 2/5e restants.",
+            "detailed_correction": "Complément de déduction = 5 000 × 2/5 = 2 000 €."
+          },
+          "transversal_case": {
+            "slug": "prac-p03-p02-c06-t",
+            "title": "Cas transversal — Arrondi réglementaire du coefficient de déduction",
+            "enonce": "Une entreprise utilise un logiciel à 100 % dans le champ (C_ass = 1) pour un CA taxable de 741 000 € sur un CA total de 1 000 000 € (C_adm = 1). Calculez le C_tax et le C_déd réglementaires.",
+            "questions": [
+              "1. Quelle est la valeur exacte du rapport ?",
+              "2. Quelle est sa valeur arrondie selon le CGI ?"
+            ],
+            "detailed_correction": "1) Rapport exact = 741 000 / 1 000 000 = 0,741.\n2) L'arrondi se faisant toujours à la deuxième décimale par EXCÈS : C_tax = 0,75 et C_déd = 0,75."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p03-p02-c07",
+        "code": "Chapitre 7",
+        "title": "Établissement, contrôle et comptabilisation des déclarations de TVA (CA3 / CA12)",
+        "order": 7,
+        "duration_minutes": 90,
+        "updated_at": "2026-12-05",
+        "source_reference": "CGI art. 287 (CA3 / CA12), PCG comptes 44551, 44562, 44566, 44567, 44571, 4452, 44583, 658/758 (écarts d'arrondi)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 7 — Synthèse opérationnelle de la TVA : remplir la déclaration CA3 (réel normal) ou CA12 (réel simplifié), gérer un crédit de TVA (report ou remboursement) et passer l'écriture comptable de liquidation.",
+          "objectives": [
+            "Établir une déclaration CA3 mensuelle en intégrant TVA collectée, TVA due intracommunautaire, TVA sur importations, TVA déductible sur immobilisations et ABS, et crédit de TVA antérieur.",
+            "Comptabiliser la liquidation de la CA3 : TVA à décaisser ({{pcg:44551}}) ou crédit de TVA à reporter ({{pcg:44567}}), et gérer les écarts d'arrondi à l'euro (658 / 758).",
+            "Gérer une demande de remboursement de crédit de TVA ({{pcg:44583}}, seuils 760 € / 150 €) et calculer les deux acomptes du régime réel simplifié (CA12)."
+          ],
+          "prerequisites": [
+            "P3 Chapitres 3 à 6 — Ensemble des règles de TVA."
+          ],
+          "utilite_pratique_et_examen": "L'établissement de la CA3 et son écriture comptable de fin de mois constituent l'exercice pratique n° 1 de la fiscalité en BTS CG (épreuve E41).",
+          "plan": [
+            "1. Liquidation de la CA3 et comptabilisation (44551, 44567 et arrondis)",
+            "2. Gestion du crédit de TVA : report (44567) ou remboursement (44583)",
+            "3. Régime réel simplifié : acomptes semestriels (55 % / 40 %) et déclaration annuelle CA12"
+          ],
+          "duree_indicative": "1h30"
+        },
+        "glossary": [
+          {
+            "slug": "liquidation-ca3-44551-p03",
+            "term": "Liquidation de la CA3 et TVA à décaisser (44551)",
+            "simple_definition": "Calcul mensuel de la différence entre la TVA brute collectée (et autoliquidée) et la TVA déductible (y compris le crédit antérieur) : si elle est positive, c'est la TVA à payer à l'État (44551).",
+            "dcg_definition": "Écriture de fin de mois soldant les comptes de TVA collectée (44571, 4452) et déductible (44562, 44566, 44567 antérieur) pour dégager soit une dette envers le Trésor (crédit 44551), soit un crédit de TVA (débit 44567), les montants déclarés sur la CA3 étant arrondis à l'euro le plus proche.",
+            "example": "TVA collectée 32 000 €, TVA déductible 21 500 € → TVA à décaisser (44551) = 10 500 €, payée par télépaiement le mois suivant.",
+            "confusion_a_eviter": "Ne jamais oublier de solder le crédit de TVA antérieur (crédit 44567) dans l'écriture de liquidation du mois suivant !"
+          },
+          {
+            "slug": "credit-tva-remboursement-p03",
+            "term": "Crédit de TVA : report (44567) vs remboursement (44583)",
+            "simple_definition": "Situation où la TVA déductible dépasse la TVA collectée : l'entreprise peut imputer ce crédit sur la CA3 suivante (44567) ou demander un virement de l'État (44583).",
+            "dcg_definition": "Le remboursement d'un crédit de TVA (formulaire 3519) peut être demandé mensuellement/trimestriellement dès lors que le crédit atteint au moins 760 €, ou annuellement (au 31/12) dès 150 €.",
+            "example": "Suite à l'achat d'une machine (TVA 12 000 €), SAS Atelier Nova dégage un crédit de TVA de 4 500 € (> 760 €) : elle demande le remboursement (D 44583 / C 44567).",
+            "confusion_a_eviter": "Une fois le remboursement demandé (44583), le montant correspondant ne doit PLUS être reporté sur la CA3 du mois suivant !"
+          },
+          {
+            "slug": "acomptes-ca12-rsi-p03",
+            "term": "Acomptes semestriels et déclaration CA12 (Réel simplifié)",
+            "simple_definition": "Au régime réel simplifié, l'entreprise verse 2 acomptes (55 % en juillet et 40 % en décembre de la TVA due N-1 hors immobilisations) puis régularise sur la CA12 annuelle en mai.",
+            "dcg_definition": "Les acomptes (dispense si base N-1 < 1 000 €) sont comptabilisés au débit du 44581 (ou 44551) par le crédit du 512 ; la CA12 calcule la TVA nette annuelle réelle et dégage le solde à payer ou le crédit.",
+            "example": "Maison Lemaire (base TVA N-1 = 10 000 €) paie 5 500 € en juillet et 4 000 € en décembre, puis régularise en mai sur sa CA12.",
+            "confusion_a_eviter": "La base des acomptes du RSI exclut la TVA déductible sur immobilisations de N-1."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Établissement et comptabilisation de la CA3 (44551 / 44567)",
+              "level": "Débutant → Examen",
+              "explanation": "Chaque fin de mois, au régime réel normal, la {{terme:liquidation-ca3-44551-p03}} suit une formule invariable :\n**`TVA nette = (TVA collectée 44571 + TVA due intracom 4452 + TVA importation autoliquidée) - (TVA déductible immo 44562 + TVA déductible ABS 44566 + Crédit de TVA antérieur 44567)`**\n\n- **Si TVA nette > 0** : **TVA à décaisser** portée au crédit du **{{pcg:44551}}** (payée entre le 15 et le 24 du mois suivant : Débit {{pcg:44551}} / Crédit {{pcg:512}}) ;\n- **Si TVA nette < 0** : **Crédit de TVA à reporter** porté au débit du **{{pcg:44567}}**.\n\n**Arrondis fiscaux** : la CA3 est déclarée en **euros entiers** (arrondi à l'euro le plus proche : < 0,50 à l'inférieur, ≥ 0,50 au supérieur). Le léger écart de centimes entre les soldes comptables et la CA3 est enregistré en **{{pcg:658}}** (charge diverse, si défavorable) ou **758** (produit divers, si favorable).",
+              "method_steps": [
+                "Étape 1 : Totaliser la TVA brute due (44571 + 4452 + TVA importation + reversements éventuels).",
+                "Étape 2 : Totaliser la TVA déductible (44562 + 44566 + 44567 antérieur + compléments éventuels).",
+                "Étape 3 : Débiter les comptes de TVA collectée (soldés), créditer les comptes de TVA déductible (soldés) et équilibrer par 44551 (à décaisser) ou 44567 (crédit) + 658/758 pour les centimes."
+              ],
+              "examples": {
+                "simple": "Mars N : 44571 = 28 400 €, 4452 = 3 000 €, 44562 = 5 000 €, 44566 = 16 200 €, 44567 antérieur = 1 200 €. TVA due = (28 400 + 3 000) - (5 000 + 16 200 + 1 200) = 31 400 - 22 400 = 9 000 € au crédit du 44551.",
+                "examen": "Si 44571 vaut 28 400,40 € (déclaré 28 400 €) et 44566 vaut 16 200,10 € (déclaré 16 200 €), la TVA à décaisser déclarée est de 12 200 € contre 12 200,30 € en comptabilité → écart favorable de 0,30 € au crédit du 758."
+              },
+              "visual_table": {
+                "headers": [
+                  "Écriture de liquidation CA3 (fin de mois)",
+                  "Débit",
+                  "Crédit"
+                ],
+                "rows": [
+                  [
+                    "Solde TVA collectée & intracom",
+                    "{{pcg:44571}}, {{pcg:4452}}",
+                    "—"
+                  ],
+                  [
+                    "Solde TVA déductible & crédit antérieur",
+                    "—",
+                    "{{pcg:44562}}, {{pcg:44566}}, {{pcg:44567}}"
+                  ],
+                  [
+                    "Résultat : TVA à décaisser (ou Crédit)",
+                    "{{pcg:44567}} (si crédit)",
+                    "{{pcg:44551}} (si à payer)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Liquidation de la CA3 de mars chez SAS Atelier Nova",
+                "enonce": "Au 31/03/N, SAS Atelier Nova relève : 44571 = 34 200 €, 4452 = 2 400 €, 44562 = 6 000 €, 44566 = 19 800 €, crédit de TVA février (44567) = 1 500 €. Calculez la TVA à décaisser et passez l'écriture.",
+                "correction_detaillee": "TVA brute = 34 200 + 2 400 = 36 600 €. TVA déductible = 6 000 + 19 800 + 1 500 = 27 300 €. TVA à décaisser = 36 600 - 27 300 = 9 300 €.\nÉcriture au 31/03/N : D 44571 (34 200) + D 4452 (2 400) / C 44562 (6 000) + C 44566 (19 800) + C 44567 (1 500) + C 44551 (9 300)."
+              },
+              "pitfalls": [
+                "Passer la TVA à décaisser au 44551 sans solder le compte 44567 antérieur : le crédit du mois précédent resterait indéfiniment à l'actif !"
+              ],
+              "vigilance_exceptions": [
+                "En cas de prélèvement automatique SEPA B2B le mois suivant, l'écriture de règlement est simplement : D 44551 / C 512."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c05",
+                "btscg-p03-p02-c06"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Crédit de TVA : report (44567) ou demande de remboursement (44583)",
+              "level": "Débutant → Examen",
+              "explanation": "Lorsqu'une entreprise investit lourdement ou exporte beaucoup (ventes exonérées, achats taxés), sa TVA déductible dépasse sa TVA collectée : elle dégage un {{terme:credit-tva-remboursement-p03}} :\n- **Option 1 — Report (par défaut)** : le crédit reste au débit du **{{pcg:44567}}** et s'imputera sur la déclaration CA3 du mois suivant ;\n- **Option 2 — Remboursement (formulaire n° 3519)** : l'entreprise demande à l'État le virement bancaire de son crédit si les seuils sont atteints :\n  * Demande **mensuelle ou trimestrielle** : crédit ≥ **760 €** ;\n  * Demande **annuelle** (sur la CA3 de décembre) : crédit ≥ **150 €**.\n- **Écritures comptables** : lors de la demande : **Débit {{pcg:44583}} / Crédit {{pcg:44567}}** ; lors du virement de la DGFiP : **Débit {{pcg:512}} / Crédit {{pcg:44583}}**.",
+              "method_steps": [
+                "Étape 1 : Constater le crédit de TVA au débit du 44567 lors de la liquidation de la CA3.",
+                "Étape 2 : Vérifier le seuil de remboursement (760 € en cours d'année, 150 € en décembre).",
+                "Étape 3 : En cas de demande de remboursement, transférer le montant demandé en 44583 (D 44583 / C 44567)."
+              ],
+              "examples": {
+                "simple": "Crédit de TVA en avril = 620 € (< 760 €) : remboursement impossible en avril → report obligatoire au 44567 sur la CA3 de mai.",
+                "examen": "Crédit de TVA en avril = 5 400 € (≥ 760 €) : SAS Atelier Nova demande le remboursement de 5 000 € (D 44583 / C 44567 = 5 000) et laisse 400 € en report au 44567."
+              },
+              "visual_table": {
+                "headers": [
+                  "Périodicité de la demande (n° 3519)",
+                  "Seuil minimal de crédit de TVA"
+                ],
+                "rows": [
+                  [
+                    "Mensuelle ou trimestrielle (en cours d'année)",
+                    "≥ 760 €"
+                  ],
+                  [
+                    "Annuelle (CA3 de décembre ou CA12)",
+                    "≥ 150 €"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Crédit de TVA suite à investissement chez SAS Atelier Nova",
+                "enonce": "En juin N, SAS Atelier Nova achète une ligne d'usinage (TVA déductible 44562 = 24 000 €). TVA collectée 44571 = 21 000 €, TVA ABS 44566 = 7 500 €. Passez la liquidation et la demande de remboursement intégral du crédit.",
+                "correction_detaillee": "1) Crédit de TVA = (24 000 + 7 500) - 21 000 = 10 500 €.\n2) Liquidation : D 44571 (21 000) + D 44567 (10 500) / C 44562 (24 000) + C 44566 (7 500).\n3) Comme 10 500 € ≥ 760 €, demande de remboursement : D 44583 / C 44567 = 10 500 € (puis D 512 / C 44583 à réception du virement)."
+              },
+              "pitfalls": [
+                "Reporter sur la CA3 de juillet un crédit de TVA dont on a déjà demandé le remboursement sur la CA3 de juin !"
+              ],
+              "vigilance_exceptions": [
+                "Les entreprises qui débutent ou investissent peuvent obtenir leur remboursement rapidement (sous 15 à 30 jours en pratique après justificatifs)."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c03"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Régime réel simplifié : acomptes semestriels et déclaration CA12",
+              "level": "Débutant → Examen",
+              "explanation": "Au régime réel simplifié (cas de Maison Lemaire — {{terme:acomptes-ca12-rsi-p03}}), la gestion de la TVA se déroule en deux temps :\n1. **Versement de 2 acomptes semestriels en cours d'année N** calculés sur la **TVA due de N-1 AVANT déduction de la TVA sur immobilisations** (base de référence) :\n   - **Juillet N** : **55 %** de la base N-1 ;\n   - **Décembre N** : **40 %** de la base N-1 ;\n   - **Dispense d'acomptes** si la base N-1 est **< 1 000 €**.\n2. **Déclaration annuelle CA12 (début mai N+1)** : calcule la TVA nette réelle de l'exercice N (toute TVA déductible incluse, y compris sur immobilisations) puis retranche les 2 acomptes déjà versés pour obtenir le **solde à payer** (ou l'excédent à reporter/rembourser).",
+              "method_steps": [
+                "Étape 1 : Relever la base de référence N-1 (TVA collectée N-1 - TVA déductible ABS N-1, SANS déduire la TVA sur immobilisations).",
+                "Étape 2 : Si base ≥ 1 000 €, calculer acompte juillet (55 %) et acompte décembre (40 %).",
+                "Étape 3 : En fin d'année, calculer la TVA réelle N (immo incluses) et soustraire les 2 acomptes pour trouver le solde CA12."
+              ],
+              "examples": {
+                "simple": "Maison Lemaire (base N-1 = 10 000 €) paie 5 500 € en juillet et 4 000 € en décembre (total 9 500 €). Si sa TVA réelle N (après déduction des immo) vaut 10 800 €, son solde CA12 à payer en mai N+1 est de 1 300 €.",
+                "examen": "Si la TVA collectée N-1 était de 15 000 €, la TVA ABS de 5 000 € et la TVA sur immo de 4 000 €, la base des acomptes N vaut 15 000 - 5 000 = 10 000 € (et NON 6 000 € !)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Échéance RSI (clôture 31/12)",
+                  "Calcul"
+                ],
+                "rows": [
+                  [
+                    "Acompte de juillet N",
+                    "55 % × Base TVA N-1 (hors immo)"
+                  ],
+                  [
+                    "Acompte de décembre N",
+                    "40 % × Base TVA N-1 (hors immo)"
+                  ],
+                  [
+                    "Solde CA12 (début mai N+1)",
+                    "TVA nette réelle N - (Acompte juillet + Acompte décembre)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Acomptes et CA12 chez Maison Lemaire",
+                "enonce": "En N-1, Maison Lemaire a eu : TVA collectée = 22 000 €, TVA déductible ABS = 12 000 €, TVA déductible immo = 3 000 €. En N, sa TVA nette réelle totale est de 10 400 €. Calculez la base des acomptes N, les acomptes de juillet et décembre N, et le solde CA12.",
+                "correction_detaillee": "1) Base acomptes N = 22 000 - 12 000 = 10 000 € (on ignore les 3 000 € d'immo !).\n2) Acompte juillet = 10 000 × 55 % = 5 500 € ; Acompte décembre = 10 000 × 40 % = 4 000 € (total = 9 500 €).\n3) Solde CA12 à payer en mai N+1 = 10 400 - 9 500 = 900 €."
+              },
+              "pitfalls": [
+                "Déduire la TVA sur immobilisations de N-1 dans la base de calcul des acomptes semestriels du RSI : c'est le piège classique de l'examen !"
+              ],
+              "vigilance_exceptions": [
+                "L'entreprise au RSI peut moduler (réduire ou suspendre) un acompte si elle estime que la TVA réellement due au titre du semestre est inférieure de plus de 10 % à l'acompte appelé."
+              ],
+              "linked_chapters": [
+                "btscg-p03-p02-c03"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Liquidation CA3 : `TVA nette = (44571 + 4452 + TVA import) - (44562 + 44566 + 44567 antérieur)` → crédit {{secret:44551}} (à décaisser) ou débit {{secret:44567}} (crédit à reporter).",
+            "Le remboursement de crédit de TVA ({{secret:44583}}, formulaire 3519) exige au moins {{secret:760 €}} en cours d'année ou {{secret:150 €}} en fin d'année.",
+            "Au régime réel simplifié (CA12), les deux acomptes valent {{secret:55 % en juillet}} et {{secret:40 % en décembre}} de la base N-1 {{secret:hors TVA sur immobilisations}} (dispense si < 1 000 €).",
+            "Les écarts d'arrondi à l'euro sur la CA3 sont enregistrés en {{secret:658}} (défavorable) ou {{secret:758}} (favorable)."
+          ],
+          "rules_to_remember": [
+            "Un crédit demandé en remboursement ({{secret:44583}}) ne doit {{secret:jamais}} être reporté sur la CA3 suivante.",
+            "Base des acomptes RSI = TVA collectée N-1 - TVA ABS N-1 ({{secret:sans retrancher la TVA immo N-1}})."
+          ],
+          "method_steps": [
+            "1. Calculer TVA brute (collectée + autoliquidée) et TVA déductible (immo + ABS + crédit antérieur).",
+            "2. Arrondir à l'euro sur la CA3 et passer l'écriture de liquidation (44551 ou 44567 + 658/758).",
+            "3. Si crédit ≥ 760 € (ou 150 € en déc.), arbitrer entre report (44567) et remboursement (44583)."
+          ],
+          "summary_table": {
+            "headers": [
+              "Compte PCG",
+              "Intitulé",
+              "Sens après liquidation"
+            ],
+            "rows": [
+              [
+                "44551",
+                "TVA à décaisser",
+                "Créditeur (dette envers le Trésor)"
+              ],
+              [
+                "44567",
+                "Crédit de TVA à reporter",
+                "Débiteur (créance imputable M+1)"
+              ],
+              [
+                "44583",
+                "Remboursement de TVA demandé",
+                "Débiteur (créance virée par l'État)"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "44567 (Crédit à reporter) ≠ 44583 (Remboursement demandé).",
+            "Base acomptes RSI (hors TVA immo) ≠ TVA réellement payée en N-1."
+          ],
+          "exam_expectations": "Savoir établir une CA3 complète, comptabiliser la liquidation sans erreur de sens et calculer les acomptes RSI sans inclure la TVA sur immobilisations."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Déclarations CA3 & CA12",
+          "usage_note": "Formules de liquidation, seuils de remboursement et acomptes RSI.",
+          "formulas_or_rules": [
+            "TVA nette CA3 = (44571 + 4452 + Import) - (44562 + 44566 + 44567 antérieur)",
+            "Acomptes RSI = 55 % (juillet) et 40 % (décembre) de (TVA collectée N-1 - TVA ABS N-1)"
+          ],
+          "accounts_pcg": [
+            "{{pcg:44551}} TVA à décaisser",
+            "{{pcg:44567}} Crédit de TVA à reporter",
+            "{{pcg:44583}} Remboursement de TVA demandé",
+            "{{pcg:658}} Écart arrondi défavorable"
+          ],
+          "standard_entries": [
+            "Liquidation (à payer) : D {{pcg:44571}} + D {{pcg:4452}} / C {{pcg:44562}} + C {{pcg:44566}} + C {{pcg:44567}} + C {{pcg:44551}}",
+            "Demande remboursement : D {{pcg:44583}} / C {{pcg:44567}}"
+          ],
+          "procedures_checklists": [
+            "Contrôler que 44571, 4452, 44562 et 44566 sont bien soldés à 0 € après l'écriture de fin de mois."
+          ],
+          "thresholds_deadlines": [
+            "Remboursement crédit : ≥ 760 € (mensuel/trimestriel) ou ≥ 150 € (annuel) | Dispense acomptes RSI : base < 1 000 €."
+          ],
+          "decision_tables": [
+            {
+              "question": "Que faire d'un crédit de TVA constaté au 31 mars ?",
+              "branches": [
+                "Crédit < 760 € → Report obligatoire sur la CA3 d'avril (44567)",
+                "Crédit ≥ 760 € → Report (44567) OU demande de remboursement (44583, formulaire 3519)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p03-p02-c07",
+          "title": "Quiz de validation — Établissement, contrôle et comptabilisation des déclarations de TVA (CA3 / CA12)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-p03-p02-c07-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Compte TVA à décaisser",
+              "prompt": "Lorsque la TVA collectée dépasse la TVA déductible à la fin du mois, dans quel compte enregistre-t-on la dette envers l'État ?",
+              "choices": [
+                "A. 44551 — TVA à décaisser (au crédit)",
+                "B. 44567 — Crédit de TVA à reporter (au débit)",
+                "C. 44583 — Remboursement demandé",
+                "D. 444 — Impôt sur les sociétés"
+              ],
+              "answer": "A",
+              "explanation_correct": "Le compte 44551 enregistre la TVA nette à payer au Trésor le mois suivant.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c07-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Seuil remboursement mensuel",
+              "prompt": "Quel est le montant minimal d'un crédit de TVA pour pouvoir demander son remboursement sur une CA3 mensuelle en cours d'année ?",
+              "choices": [
+                "A. 5 000 €",
+                "B. 760 €",
+                "C. 150 €",
+                "D. 1 000 €"
+              ],
+              "answer": "B",
+              "explanation_correct": "Seuil mensuel/trimestriel = 760 € ; seuil annuel (en décembre) = 150 €.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c07-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Arrondis sur la CA3",
+              "prompt": "Vrai ou Faux : Les montants portés sur la déclaration CA3 sont arrondis à l'euro le plus proche, et les écarts de centimes sont enregistrés en 658 ou 758.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "L'administration fiscale exige des montants en euros entiers sur la CA3 ; les centimes d'écart sont soldés en 658/758.",
+              "distractor_explanations": {
+                "Faux": "L'administration fiscale exige des montants en euros entiers sur la CA3 ; les centimes d'écart sont soldés en 658/758."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c07-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Base des acomptes RSI",
+              "prompt": "Comment calcule-t-on la base de référence des deux acomptes semestriels (55 % et 40 %) du régime réel simplifié ?",
+              "choices": [
+                "A. TVA collectée N-1 moins TVA déductible sur ABS N-1 (sans déduire la TVA sur immobilisations)",
+                "B. TVA collectée N-1 uniquement",
+                "C. Chiffre d'affaires HT N-1 × 20 %",
+                "D. TVA nette payée en N-1 après déduction des immobilisations"
+              ],
+              "answer": "A",
+              "explanation_correct": "Les investissements étant non récurrents, la TVA sur immobilisations N-1 est exclue du calcul de la base des acomptes.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "D": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c07-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Écriture demande de remboursement",
+              "prompt": "Quelle écriture comptabilise une demande de remboursement d'un crédit de TVA de 5 000 € déjà inscrit au 44567 ?",
+              "choices": [
+                "A. Débit 512 / Crédit 44567 pour 5 000 €",
+                "B. Débit 44567 / Crédit 44551 pour 5 000 €",
+                "C. Débit 44551 / Crédit 44583 pour 5 000 €",
+                "D. Débit 44583 / Crédit 44567 pour 5 000 €"
+              ],
+              "answer": "D",
+              "explanation_correct": "On transfère la créance de 44567 en 44583 (qui sera soldé par 512 lors de l'encaissement du virement de la DGFiP).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "B": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B).",
+                "C": "Proposition inexacte au regard des règles de TVA (CGI art. 256 à 293 B)."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c07-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Liquidation CA3 mensuelle",
+              "prompt": "Mars N : 44571 = 34 200 €, 4452 = 2 400 €, 44562 = 6 000 €, 44566 = 19 800 €, crédit antérieur 44567 = 1 500 €. Calculez la TVA à décaisser (44551, en €).",
+              "formula_config": {
+                "formula": "(34200 + 2400) - (6000 + 19800 + 1500)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 9300,
+              "explanation_correct": "36 600 - 27 300 = 9 300 € à décaisser."
+            },
+            {
+              "slug": "q-p03-p02-c07-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Acompte de juillet RSI",
+              "prompt": "En N-1, Maison Lemaire a eu : TVA collectée = 22 000 €, TVA ABS = 12 000 €, TVA immo = 3 000 €. Calculez le montant de l'acompte de juillet N (55 %, en €).",
+              "formula_config": {
+                "formula": "round((22000 - 12000) * 0.55, 2)",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 5500,
+              "explanation_correct": "Base = 22 000 - 12 000 = 10 000 € (hors immo) ; Acompte juillet (55 %) = 5 500 €."
+            },
+            {
+              "slug": "q-p03-p02-c07-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Dispense d'acomptes RSI",
+              "prompt": "Vrai ou Faux : Une entreprise au régime réel simplifié dont la base de TVA N-1 (hors immobilisations) est de 850 € est dispensée de verser les deux acomptes semestriels.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "La dispense d'acomptes s'applique dès que la base de référence N-1 est inférieure à 1 000 €.",
+              "distractor_explanations": {
+                "Faux": "La dispense d'acomptes s'applique dès que la base de référence N-1 est inférieure à 1 000 €."
+              }
+            },
+            {
+              "slug": "q-p03-p02-c07-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Crédit de TVA suite à investissement",
+              "prompt": "TVA collectée = 21 000 €, TVA déductible immo = 24 000 €, TVA déductible ABS = 7 500 €. Calculez le crédit de TVA (valeur positive, en €).",
+              "formula_config": {
+                "formula": "(24000 + 7500) - 21000",
+                "unit": "€",
+                "tolerance": 0.5
+              },
+              "answer": 10500,
+              "explanation_correct": "31 500 - 21 000 = 10 500 € de crédit de TVA."
+            },
+            {
+              "slug": "q-p03-p02-c07-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Déclaration CA12 et acomptes RSI",
+              "prompt": "Complétez le suivi TVA RSI de Maison Lemaire (N-1 : TVA collectée 22 000 €, TVA ABS 12 000 €, TVA immo 3 000 € ; N : TVA nette réelle = 10 400 €).",
+              "table_config": {
+                "title": "Acomptes et solde CA12 — Maison Lemaire",
+                "columns": [
+                  "Élément",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Base de calcul des acomptes N (hors immo)",
+                    "editable": true,
+                    "expected": 10000
+                  },
+                  {
+                    "label": "Acompte de juillet N (55 %)",
+                    "editable": true,
+                    "expected": 5500
+                  },
+                  {
+                    "label": "Acompte de décembre N (40 %)",
+                    "editable": true,
+                    "expected": 4000
+                  },
+                  {
+                    "label": "Solde CA12 à payer en mai N+1",
+                    "editable": true,
+                    "expected": 900
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 10000,
+                "row_1": 5500,
+                "row_2": 4000,
+                "row_3": 900
+              },
+              "explanation_correct": "Base = 10 000 € ; Juillet = 5 500 € ; Décembre = 4 000 € ; Solde CA12 = 10 400 - 9 500 = 900 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p03-p02-c07-g",
+            "title": "Exercice guidé — Liquidation CA3 avec écart d'arrondi",
+            "enonce": "Au 30/04/N chez SARL Nova Distribution : 44571 = 18 420,35 €, 44566 = 11 210,15 €. Calculez la TVA à décaisser déclarée sur la CA3 (arrondie à l'euro) et passez l'écriture comptable avec le compte d'écart d'arrondi.",
+            "hints": [
+              "Indice 1 : Arrondissez chaque ligne à l'euro (18 420 € et 11 210 €) puis comparez au solde comptable exact."
+            ],
+            "expected_method": "Soldes comptables exacts en 44571/44566, montant arrondi en 44551, écart de 0,20 € en 758.",
+            "detailed_correction": "CA3 : 18 420 - 11 210 = 7 210 € à payer (44551). Solde comptable exact = 18 420,35 - 11 210,15 = 7 210,20 € → gain d'arrondi de 0,20 € au crédit du 758.\nÉcriture : D 44571 (18 420,35) / C 44566 (11 210,15) + C 44551 (7 210,00) + C 758 (0,20)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-p03-p02-c07-a",
+            "title": "Exercice autonome — Report puis imputation d'un crédit de TVA",
+            "enonce": "En mai N, SARL Nova Distribution dégage un crédit de TVA de 680 € (reporté). En juin N, sa TVA collectée est de 14 000 € et sa TVA déductible ABS de 11 500 €. Passez l'écriture de liquidation de juin N.",
+            "expected_method": "TVA due juin = 14 000 - (11 500 + 680) = 1 820 €.",
+            "detailed_correction": "Écriture au 30/06/N : D 44571 (14 000) / C 44566 (11 500) + C 44567 (680) + C 44551 (1 820)."
+          },
+          "transversal_case": {
+            "slug": "prac-p03-p02-c07-t",
+            "title": "Cas transversal — Optimisation de trésorerie par remboursement de crédit",
+            "enonce": "En avril N, SAS Atelier Nova réalise un gros investissement productif et constate un crédit de TVA de 14 200 €. Doit-elle le reporter sur mai ou demander le remboursement immédiat ?",
+            "questions": [
+              "1. Le remboursement est-il légalement possible en avril ?",
+              "2. Quel est l'intérêt financier de la demande de remboursement ?"
+            ],
+            "detailed_correction": "1) Oui : 14 200 € ≥ 760 € (seuil mensuel largement atteint).\n2) Demander le remboursement (D 44583 / C 44567) permet de récupérer rapidement 14 200 € de trésorerie (sous 15 à 30 jours) au lieu d'immobiliser ce cash en attendant qu'il soit absorbé sur plusieurs mois de CA3."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p03-p02",
+      "title": "Cas de synthèse Partie 2 — Déclaration CA3 mensuelle complète et comptabilisation chez SAS Atelier Nova",
+      "duree_indicative": "1h00",
+      "contexte": "Vous établissez la déclaration CA3 du mois de mars N de SAS Atelier Nova (régime réel normal mensuel, droit à déduction 100 %, taux normal 20 %).",
+      "annexes": [
+        "Annexe 1 — Ventes et encaissements de mars N : (a) Livraisons de meubles en France = 150 000 € HT ; (b) Acompte encaissé le 18/03 sur une commande de meubles livrée en mai = 4 800 € TTC ; (c) Vente de meubles à un distributeur italien (n° IT valide) = 20 000 € HT ; (d) Exportation vers Londres (UK) = 15 000 € HT ; (e) Dividendes reçus de SARL Nova Distribution = 8 000 €.",
+        "Annexe 2 — Achats et frais de mars N : (a) Achats de matières premières en France (facturés et livrés) = 60 000 € HT ; (b) Achat de bois en Allemagne (AIC, n° DE valide) = 15 000 € HT ; (c) Importation de quincaillerie de Suisse (valeur douane 11 500 € + droits de douane 500 €) = 12 000 € ; (d) Révision véhicule utilitaire = 600 € HT ; (e) Révision voiture de tourisme du directeur = 500 € HT ; (f) Plein d'essence voiture de tourisme = 100 € HT (TVA 20 €) ; (g) 10 cadeaux clients à 60 € TTC pièce (TVA 10 €/pièce) ; (h) Facture d'un consultant belge (service B2B) = 3 000 € HT ; (i) Facture d'entretien machines (sans option débits, payée en avril) = 2 000 € HT.",
+        "Annexe 3 — Crédit de TVA reporté de février N (44567) = 1 200 €."
+      ],
+      "questions": [
+        "1. Calculez le total de la TVA brute due (collectée + autoliquidée) sur la CA3 de mars N en justifiant chaque ligne.",
+        "2. Calculez le total de la TVA déductible sur la CA3 de mars N en justifiant chaque exclusion ou décalage.",
+        "3. Déterminez la TVA nette à décaisser (44551) et passez l'écriture comptable de liquidation au 31/03/N."
+      ],
+      "detailed_correction": "1. TVA brute due : (a) Ventes FR 150 000 × 20 % = 30 000 € ; (b) Acompte biens 4 800 € TTC → 800 € (exigible à l'encaissement depuis 2023) ; (c) LIC Italie = 0 € (exonérée) ; (d) Export UK = 0 € (exonérée) ; (e) Dividendes = hors champ. Autoliquidations : AIC Allemagne (15 000 × 20 % = 3 000 €) + Import Suisse (12 000 × 20 % = 2 400 €) + Service B2B Belgique (3 000 × 20 % = 600 €). Total TVA brute = 30 000 + 800 + 3 000 + 2 400 + 600 = 36 800 €.\n2. TVA déductible : (a) MP FR = 12 000 € ; (b) AIC Allemagne = 3 000 € ; (c) Import Suisse = 2 400 € ; (d) Utilitaire = 120 € ; (e) Voiture tourisme = 0 € (exclu) ; (f) Essence VP = 20 × 80 % = 16 € ; (g) Cadeaux 60 € TTC ≤ 73 € = 100 € ; (h) Service B2B Belgique = 600 € ; (i) Entretien sans option débits payé en avril = 0 € en mars (déductible en avril !). + Crédit antérieur (44567) = 1 200 €. Total TVA déductible + report = 12 000 + 3 000 + 2 400 + 120 + 16 + 100 + 600 + 1 200 = 19 436 €.\n3. TVA à décaisser = 36 800 - 19 436 = 17 364 € (crédit 44551). Écriture au 31/03/N : D 44571 (30 800) + D 4452 (6 000 : AIC + import + service B2B) / C 44566 (18 236) + C 44567 (1 200) + C 44551 (17 364)."
+    }
+  }
+}

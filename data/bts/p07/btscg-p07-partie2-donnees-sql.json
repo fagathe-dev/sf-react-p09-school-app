@@ -1,0 +1,1102 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (BTS CG) — Référentiel officiel P7 (Fiabilisation de l'information et SIC, actualisé 2026)",
+  "source_officielle": "Bulletin officiel BTS CG (Processus 7 — Fiabilisation de l'information et SIC), LPF art. L. 47 A-I (FEC), Normes BPMN / SQL / Factur-X",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p07-fiabilisation-sic",
+  "ue_code": "P7",
+  "ue_title": "Fiabilisation de l'information et système d'information comptable",
+  "statut": "obligatoire",
+  "pole": "SIC",
+  "file_name": "btscg-p07-partie2-donnees-sql.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et négoce de mobilier éco-conçu, 35 salariés, PGI intégré modules Gestion commerciale / Comptabilité / Paie, migration Factur-X 2026)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, 14 salariés)",
+    "entreprise_individuelle": "Maison Lemaire (boutique de décoration, logiciel SaaS collaboratif)"
+  },
+  "partie": {
+    "slug": "btscg-p07-p02",
+    "order": 2,
+    "title": "Partie 2 — Gestion, structuration et interrogation des données",
+    "description": "Modèle relationnel (tables, clés primaires/étrangères, intégrité référentielle, normalisation), langage SQL (SELECT, WHERE, JOIN, agrégats, GROUP BY, HAVING), formats structurés (CSV, XML, JSON, Factur-X), FEC et facturation électronique 2026–2027.",
+    "chapters": [
+      {
+        "slug": "btscg-p07-p02-c04",
+        "code": "Chapitre 4",
+        "title": "Structuration des données : modèle relationnel (tables, clés primaires/étrangères, intégrité référentielle)",
+        "order": 4,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Modèle relationnel, normalisation 1FN–3FN, intégrité référentielle)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 4 — Pour exploiter directement la base de données du PGI de SAS Atelier Nova (tables CLIENT, FACTURE, LIGNE_FACTURE, PRODUIT), vous devez lire le schéma relationnel, vérifier les clés primaires et étrangères et comprendre les règles d'intégrité référentielle qui garantissent la fiabilité des données comptables.",
+          "objectives": [
+            "Lire et concevoir un schéma relationnel (relations/tables, attributs/colonnes, n-uplets/lignes).",
+            "Identifier les clés primaires (simples ou composées) et les clés étrangères matérialisant les associations 1-N et N-N.",
+            "Appliquer les contraintes d'intégrité (entité, domaine, référentielle) et éliminer les redondances (formes normales)."
+          ],
+          "prerequisites": [
+            "Notions de base sur l'organisation comptable et les flux de l'entreprise (P1)."
+          ],
+          "utilite_pratique_et_examen": "Le Processus 7 est transversal : il est évalué à l'écrit (E41/E5) et en pratique sur poste informatique (E42).",
+          "plan": [
+            "1. Structure du modèle relationnel et clés",
+            "2. Contraintes d'intégrité et normalisation"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "cle-primaire-etrangere-p07",
+            "term": "Clé primaire et Clé étrangère",
+            "simple_definition": "La clé primaire identifie de façon unique et non nulle chaque ligne d'une table ; la clé étrangère (`#`) référence la clé primaire d'une autre table pour relier les tables entre elles.",
+            "dcg_definition": "La clé primaire identifie de façon unique et non nulle chaque ligne d'une table ; la clé étrangère (`#`) référence la clé primaire d'une autre table pour relier les tables entre elles.",
+            "example": "`#id_client` dans `FACTURE` renvoie à `id_client` dans `CLIENT`.",
+            "confusion_a_eviter": "Une table ne possède qu'une seule clé primaire (simple ou composée), mais peut contenir plusieurs clés étrangères."
+          },
+          {
+            "slug": "integrite-referentielle-p07",
+            "term": "Intégrité référentielle",
+            "simple_definition": "Contrainte d'un SGBDR garantissant que toute valeur de clé étrangère correspond à une clé primaire existante dans la table référencée, empêchant les données orphelines.",
+            "dcg_definition": "Contrainte d'un SGBDR garantissant que toute valeur de clé étrangère correspond à une clé primaire existante dans la table référencée, empêchant les données orphelines.",
+            "example": "Impossible de saisir une écriture sur un numéro de compte absent du plan comptable.",
+            "confusion_a_eviter": "Ne pas confondre avec l'intégrité de domaine (type de données)."
+          },
+          {
+            "slug": "table-association-nn-p07",
+            "term": "Table d'association (relation N-N)",
+            "simple_definition": "Table intermédiaire matérialisant une relation plusieurs-à-plusieurs entre deux entités, portant une clé primaire composée des deux clés étrangères et les attributs propres à l'association.",
+            "dcg_definition": "Table intermédiaire matérialisant une relation plusieurs-à-plusieurs entre deux entités, portant une clé primaire composée des deux clés étrangères et les attributs propres à l'association.",
+            "example": "`LIGNE_FACTURE(#num_facture, #ref_produit, qte)`.",
+            "confusion_a_eviter": "Indispensable dès que les cardinalités maximales sont N des deux côtés."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Structure du modèle relationnel et clés",
+              "level": "Débutant → Examen",
+              "explanation": "Dans une base de données relationnelle (SGBDR : PostgreSQL, MySQL, Access, base du PGI), les données sont organisées en **tables (relations)** :\n- **Clé primaire (`PK`, soulignée)** : attribut (ou combinaison d'attributs) qui identifie **de façon unique et non nulle** chaque ligne de la table (ex. `id_client` dans `CLIENT`, `num_facture` dans `FACTURE`).\n- **Clé étrangère (`FK`, précédée de `#`)** : attribut d'une table qui référence la clé primaire d'une autre table pour matérialiser un lien **1 à N** (ex. `#id_client` dans `FACTURE` : un client peut avoir plusieurs factures, mais une facture appartient à un seul client).\n- **Association N à N** (ex. une facture contient plusieurs produits et un produit figure sur plusieurs factures) : impose la création d'une **table d'association** (ex. `LIGNE_FACTURE(#num_facture, #ref_produit, quantite, prix_unitaire)`) dont la **clé primaire est composée** des deux clés étrangères.",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (1. Structure du modèle relationnel et clés).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Placer la clé étrangère du mauvais côté dans une relation 1-N : dans `CLIENT (1) — (N) FACTURE`, c'est `FACTURE` qui porte `#id_client` (et non `CLIENT` qui porterait `#num_facture`) !"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Contraintes d'intégrité et normalisation",
+              "level": "Débutant → Examen",
+              "explanation": "La fiabilité comptable repose sur **trois contraintes d'intégrité** :\n1. **Intégrité d'entité** : toute table a une clé primaire unique et jamais `NULL`.\n2. **Intégrité de domaine** : chaque colonne respecte un type et des bornes (ex. `date_facture` au format Date, `quantite > 0`).\n3. **Intégrité référentielle** : toute valeur de clé étrangère `#id_client` dans `FACTURE` doit obligatoirement exister comme clé primaire dans `CLIENT` (impossible de créer une facture pour un client inexistant, et impossible de supprimer un client qui a déjà des factures comptabilisées !).\n- **Normalisation (1FN, 2FN, 3FN)** : chaque attribut est atomique (1FN) et dépend uniquement de la totalité de la clé primaire (suppression des redondances : on ne répète pas l'adresse du client dans chaque facture, on la stocke une seule fois dans `CLIENT`).",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (2. Contraintes d'intégrité et normalisation).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Placer la clé étrangère du mauvais côté dans une relation 1-N : dans `CLIENT (1) — (N) FACTURE`, c'est `FACTURE` qui porte `#id_client` (et non `CLIENT` qui porterait `#num_facture`) !"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Clé primaire (`PK`) : unique et non nulle ; Clé étrangère (`FK`, `#`) : référence la clé primaire d'une autre table.",
+            "Lien 1-N -> clé étrangère côté « plusieurs » ; Lien N-N -> création d'une table d'association à clé primaire composée.",
+            "Intégrité référentielle : interdit les enregistrements orphelins (facture sans client, écriture sur un compte comptable inexistant).",
+            "Normalisation : éviter toute redondance (l'adresse du client est dans `CLIENT`, jamais dupliquée dans `FACTURE`)."
+          ],
+          "common_pitfalls": [
+            "Placer la clé étrangère du mauvais côté dans une relation 1-N : dans `CLIENT (1) — (N) FACTURE`, c'est `FACTURE` qui porte `#id_client` (et non `CLIENT` qui porterait `#num_facture`) !",
+            "Oublier de créer une table d'association (ex. `LIGNE_FACTURE`) pour une relation N-N entre `FACTURE` et `PRODUIT`.",
+            "Confondre clé primaire composée (une seule clé formée de 2 colonnes) et deux clés primaires distinctes (une table n'a jamais plus d'une clé primaire)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Clé primaire (`PK`) : unique et non nulle ; Clé étrangère (`FK`, `#`) : référence la clé primaire d'une autre table.",
+            "Lien 1-N -> clé étrangère côté « plusieurs » ; Lien N-N -> création d'une table d'association à clé primaire composée.",
+            "Intégrité référentielle : interdit les enregistrements orphelins (facture sans client, écriture sur un compte comptable inexistant).",
+            "Normalisation : éviter toute redondance (l'adresse du client est dans `CLIENT`, jamais dupliquée dans `FACTURE`)."
+          ],
+          "exam_tips": [
+            "Placer la clé étrangère du mauvais côté dans une relation 1-N : dans `CLIENT (1) — (N) FACTURE`, c'est `FACTURE` qui porte `#id_client` (et non `CLIENT` qui porterait `#num_facture`) !",
+            "Oublier de créer une table d'association (ex. `LIGNE_FACTURE`) pour une relation N-N entre `FACTURE` et `PRODUIT`.",
+            "Confondre clé primaire composée (une seule clé formée de 2 colonnes) et deux clés primaires distinctes (une table n'a jamais plus d'une clé primaire)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p02-c04",
+          "title": "Quiz de validation — Structuration des données : modèle relationnel (tables, clés primaires/étrangères, intégrité référentielle)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p02-c04-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Propriété de la clé primaire",
+              "prompt": "Quelles sont les deux propriétés impératives d'une clé primaire dans une table relationnelle ?",
+              "choices": [
+                "A. Elle doit être numérique et croissante.",
+                "B. Elle doit être unique et non nulle (NOT NULL).",
+                "C. Elle peut être dupliquée si la table est grande.",
+                "D. Elle doit contenir un texte de 10 caractères."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'intégrité d'entité impose que chaque valeur de clé primaire soit unique et jamais NULL.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Rôle de l'intégrité référentielle",
+              "prompt": "Que garantit la contrainte d'intégrité référentielle dans un SGBDR ?",
+              "choices": [
+                "A. Que tous les montants sont positifs.",
+                "B. Que toute clé étrangère correspond obligatoirement à une clé primaire existante dans la table référencée.",
+                "C. Que la base est sauvegardée chaque nuit.",
+                "D. Que les mots de passe sont chiffrés."
+              ],
+              "answer": "B",
+              "explanation_correct": "L'intégrité référentielle empêche les enregistrements orphelins (ex. facture sans client existant).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Position clé étrangère 1-N",
+              "prompt": "Un client peut passer plusieurs commandes, mais une commande concerne un seul client. Où place-t-on la clé étrangère ?",
+              "choices": [
+                "A. `#num_commande` dans la table `CLIENT`.",
+                "B. `#id_client` dans la table `COMMANDE`.",
+                "C. Dans une troisième table obligatoire.",
+                "D. Nulle part."
+              ],
+              "answer": "B",
+              "explanation_correct": "Dans une relation 1-N, la clé étrangère migre toujours du côté « plusieurs » (table `COMMANDE`).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Objectif de la normalisation",
+              "prompt": "Quel est l'objectif principal de la normalisation (1FN, 2FN, 3FN) d'une base de données relationnelle ?",
+              "choices": [
+                "A. Supprimer les redondances et éviter les anomalies de mise à jour.",
+                "B. Augmenter la taille des fichiers.",
+                "C. Remplacer le langage SQL par Excel.",
+                "D. Supprimer toutes les clés étrangères."
+              ],
+              "answer": "A",
+              "explanation_correct": "Normaliser élimine les duplications de données (ex. répéter le libellé d'un compte sur chaque écriture) et sécurise les mises à jour.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Plusieurs clés étrangères",
+              "prompt": "Une même table peut contenir plusieurs clés étrangères différentes.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : par exemple `LIGNE_FACTURE` contient `#num_facture` et `#ref_produit`.",
+              "distractor_explanations": {
+                "Faux": "Oui : par exemple `LIGNE_FACTURE` contient `#num_facture` et `#ref_produit`."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Suppression parent référencé",
+              "prompt": "Par défaut, l'intégrité référentielle interdit de supprimer un compte comptable déjà utilisé dans des écritures.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, sinon les écritures deviendraient orphelines et le grand livre serait incohérent.",
+              "distractor_explanations": {
+                "Faux": "Oui, sinon les écritures deviendraient orphelines et le grand livre serait incohérent."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Relation N-N",
+              "prompt": "Une relation plusieurs-à-plusieurs (N-N) entre `FACTURE` et `PRODUIT` nécessite la création d'une table d'association (`LIGNE_FACTURE`).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, dont la clé primaire est composée des deux clés étrangères.",
+              "distractor_explanations": {
+                "Faux": "Oui, dont la clé primaire est composée des deux clés étrangères."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Nombre de lignes table d'association",
+              "prompt": "Une facture comporte 6 produits différents et une seconde facture comporte 4 produits différents. Combien de lignes sont créées dans la table `LIGNE_FACTURE` ?",
+              "formula_config": {
+                "formula": "6 + 4",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "lignes"
+              },
+              "answer": 10.0,
+              "explanation_correct": "Chaque couple (facture, produit) correspond à 1 ligne -> 6 + 4 = 10 lignes."
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Nombre de clés dans un schéma",
+              "prompt": "Un schéma compte 4 tables, chacune ayant 1 clé primaire, et 3 liens 1-N. Combien y a-t-il de clés étrangères au total dans ce schéma ?",
+              "formula_config": {
+                "formula": "3",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "clés"
+              },
+              "answer": 3.0,
+              "explanation_correct": "Chaque association 1-N crée exactement 1 clé étrangère (soit 3 FK)."
+            },
+            {
+              "slug": "q-btscg-p07-p02-c04-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Volumétrie d'un schéma comptable",
+              "prompt": "Une base contient 500 clients, 2 400 factures (moyenne de 3 lignes par facture). Calculez le nombre d'enregistrements dans `FACTURE` et `LIGNE_FACTURE`.",
+              "table_config": {
+                "title": "Volumétrie des tables (en lignes)",
+                "columns": [
+                  "Table",
+                  "Nombre de lignes"
+                ],
+                "rows": [
+                  {
+                    "label": "Table FACTURE",
+                    "editable": true,
+                    "expected": 2400
+                  },
+                  {
+                    "label": "Table LIGNE_FACTURE (2 400 × 3)",
+                    "editable": true,
+                    "expected": 7200
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 2400,
+                "row_1": 7200
+              },
+              "explanation_correct": "FACTURE = 2 400 lignes ; LIGNE_FACTURE = 2 400 × 3 = 7 200 lignes."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p02-c04-g",
+            "title": "Exercice 4.1 — Identifier PK et FK sur le schéma Atelier Nova",
+            "enonce": "Soient les tables : `CLIENT(id_client, raison_sociale, ville)`, `FACTURE(num_facture, date_facture, #id_client)`, `LIGNE_FACTURE(#num_facture, #ref_produit, qte)`, `PRODUIT(ref_produit, libelle, prix_ht)`. Identifiez la clé primaire et les clés étrangères de chaque table.",
+            "expected_method": "Appliquer la méthodologie SIC/SQL/BPMN étape par étape.",
+            "detailed_correction": "- `CLIENT` : PK = `id_client`, aucune FK.\n- `FACTURE` : PK = `num_facture`, FK = `#id_client` (référence `CLIENT`).\n- `PRODUIT` : PK = `ref_produit`, aucune FK.\n- `LIGNE_FACTURE` : PK composée = `(num_facture, ref_produit)`, FK = `#num_facture` et `#ref_produit`."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p02-c04-e",
+            "title": "Exercice 4.2 — Violation d'intégrité référentielle",
+            "enonce": "Un assistant tente : a) de supprimer le client `CL042` qui possède 5 factures dans `FACTURE` ; b) d'insérer une facture avec `#id_client = 'CL999'` alors que `CL999` n'existe pas dans `CLIENT`. Que fait le SGBDR ?",
+            "expected_method": "Vérifier l'exactitude syntaxique et fonctionnelle de la solution.",
+            "detailed_correction": "Le SGBDR **bloque les deux opérations** au titre de la contrainte d'**intégrité référentielle** (empêche la création de factures orphelines et garantit la piste d'audit)."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p02-c04-t",
+            "title": "Exercice 4.3 — Corriger une redondance (normalisation)",
+            "enonce": "Une table `ECRITURE(num_ecriture, date_ecriture, num_compte, libelle_compte, debit, credit)` répète le `libelle_compte` sur des milliers de lignes. Comment normaliser ce schéma ?",
+            "questions": [
+              "Analyser la situation et formuler une solution technique fiable."
+            ],
+            "detailed_correction": "Créer une table `COMPTE(num_compte, libelle_compte)` et ne conserver dans `ECRITURE` que la clé étrangère `#num_compte` (`ECRITURE(num_ecriture, date_ecriture, #num_compte, debit, credit)`)."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p07-p02-c05",
+        "code": "Chapitre 5",
+        "title": "Interrogation d'une base de données en langage SQL (SELECT, WHERE, jointures, agrégats, GROUP BY)",
+        "order": 5,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P7 (Langage SQL d'interrogation — norme ISO)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 5 — La direction financière de SAS Atelier Nova vous demande d'extraire directement depuis la base relationnelle du PGI : la liste des factures clients impayées de plus de 5 000 € triées par date, le chiffre d'affaires HT par client et les clients dont le CA annuel dépasse 50 000 €. Vous devez rédiger les requêtes SQL exactes.",
+          "objectives": [
+            "Écrire des requêtes de projection et sélection (`SELECT`, `DISTINCT`, `FROM`, `WHERE`, `ORDER BY`).",
+            "Combiner plusieurs tables à l'aide de jointures (`INNER JOIN ... ON`, `LEFT JOIN`).",
+            "Calculer des statistiques comptables avec les fonctions d'agrégation (`SUM`, `COUNT`, `AVG`, `MIN`, `MAX`), `GROUP BY` et `HAVING`."
+          ],
+          "prerequisites": [
+            "Notions de base sur l'organisation comptable et les flux de l'entreprise (P1)."
+          ],
+          "utilite_pratique_et_examen": "Le Processus 7 est transversal : il est évalué à l'écrit (E41/E5) et en pratique sur poste informatique (E42).",
+          "plan": [
+            "1. Structure complète d'une requête SQL d'interrogation"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "jointure-sql-inner-left-p07",
+            "term": "Jointure SQL (INNER JOIN / LEFT JOIN)",
+            "simple_definition": "Opération reliant deux tables sur leurs clés (`ON t1.pk = t2.fk`) ; `INNER JOIN` ne garde que les correspondances, `LEFT JOIN` conserve aussi les lignes de gauche sans correspondance.",
+            "dcg_definition": "Opération reliant deux tables sur leurs clés (`ON t1.pk = t2.fk`) ; `INNER JOIN` ne garde que les correspondances, `LEFT JOIN` conserve aussi les lignes de gauche sans correspondance.",
+            "example": "`FROM CLIENT c INNER JOIN FACTURE f ON c.id_client = f.id_client`.",
+            "confusion_a_eviter": "Oublier `ON` provoque un produit cartésien erroné."
+          },
+          {
+            "slug": "where-vs-having-sql-p07",
+            "term": "Clauses WHERE et HAVING (SQL)",
+            "simple_definition": "`WHERE` filtre les lignes individuelles avant regroupement ; `HAVING` filtre les groupes créés par `GROUP BY` à partir de fonctions d'agrégation (`SUM`, `COUNT`, `AVG`).",
+            "dcg_definition": "`WHERE` filtre les lignes individuelles avant regroupement ; `HAVING` filtre les groupes créés par `GROUP BY` à partir de fonctions d'agrégation (`SUM`, `COUNT`, `AVG`).",
+            "example": "`WHERE annee = 2026 GROUP BY id_client HAVING SUM(montant_ht) > 50000`.",
+            "confusion_a_eviter": "Ne jamais mettre `SUM(...)` dans la clause `WHERE`."
+          },
+          {
+            "slug": "fonctions-agregation-sql-p07",
+            "term": "Fonctions d'agrégation SQL",
+            "simple_definition": "Fonctions de calcul statistique sur un ensemble de lignes : `COUNT` (compter), `SUM` (sommer), `AVG` (moyenne), `MIN` et `MAX`, généralement couplées à `GROUP BY`.",
+            "dcg_definition": "Fonctions de calcul statistique sur un ensemble de lignes : `COUNT` (compter), `SUM` (sommer), `AVG` (moyenne), `MIN` et `MAX`, généralement couplées à `GROUP BY`.",
+            "example": "`SUM(debit) - SUM(credit)` pour calculer le solde d'un compte comptable.",
+            "confusion_a_eviter": "`COUNT(*)` compte toutes les lignes, `COUNT(colonne)` ignore les valeurs `NULL`."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Structure complète d'une requête SQL d'interrogation",
+              "level": "Débutant → Examen",
+              "explanation": "En SQL, les clauses s'écrivent impérativement dans un **ordre fixe** :\n\n```sql\nSELECT c.raison_sociale, COUNT(f.num_facture) AS nb_factures, SUM(f.montant_ht) AS ca_ht\nFROM CLIENT c\nINNER JOIN FACTURE f ON c.id_client = f.id_client\nWHERE f.date_facture BETWEEN '2026-01-01' AND '2026-12-31'\nGROUP BY c.id_client, c.raison_sociale\nHAVING SUM(f.montant_ht) > 50000\nORDER BY ca_ht DESC;\n```\n\n- **`SELECT` / `DISTINCT`** : choisit les colonnes affichées (et élimine les doublons avec `DISTINCT`).\n- **`INNER JOIN ... ON`** : associe deux tables en reliant la clé primaire à la clé étrangère (`LEFT JOIN` conserve aussi les lignes de gauche sans correspondance, ex. clients sans facture).\n- **`WHERE` vs `HAVING` (point clé examen)** :\n  - **`WHERE`** filtre les **lignes individuelles AVANT** le regroupement (`GROUP BY`) — on ne peut **jamais** y mettre `SUM()` ou `COUNT()` !\n  - **`HAVING`** filtre les **groupes APRÈS** le `GROUP BY` sur le résultat d'une fonction d'agrégation (`HAVING SUM(montant_ht) > 50000`).\n- **`ORDER BY ... ASC / DESC`** : trie le résultat final.",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (1. Structure complète d'une requête SQL d'interrogation).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Écrire `WHERE SUM(montant_ht) > 50000` : erreur de syntaxe SQL ! Une condition sur un agrégat (`SUM`, `COUNT`, `AVG`) s'écrit toujours dans **`HAVING`**."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Ordre obligatoire des clauses SQL : `SELECT -> FROM -> JOIN -> WHERE -> GROUP BY -> HAVING -> ORDER BY`.",
+            "`WHERE` filtre les lignes individuelles AVANT agrégation ; `HAVING` filtre les groupes APRÈS `GROUP BY` (sur `SUM`, `COUNT`, `AVG`).",
+            "`INNER JOIN` ne retourne que les correspondances des deux tables ; `LEFT JOIN` conserve toutes les lignes de la table de gauche (utile pour trouver les clients sans facture via `WHERE f.num_facture IS NULL`).",
+            "Tout attribut présent dans `SELECT` en dehors d'une fonction d'agrégation doit figurer dans `GROUP BY`."
+          ],
+          "common_pitfalls": [
+            "Écrire `WHERE SUM(montant_ht) > 50000` : erreur de syntaxe SQL ! Une condition sur un agrégat (`SUM`, `COUNT`, `AVG`) s'écrit toujours dans **`HAVING`**.",
+            "Oublier la condition de jointure `ON c.id_client = f.id_client` : cela génère un produit cartésien (toutes les combinaisons possibles, multipliant artificiellement les montants !).",
+            "Écrire `= NULL` au lieu de `IS NULL` (en SQL, tester l'absence de valeur exige `IS NULL` ou `IS NOT NULL`)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "Ordre obligatoire des clauses SQL : `SELECT -> FROM -> JOIN -> WHERE -> GROUP BY -> HAVING -> ORDER BY`.",
+            "`WHERE` filtre les lignes individuelles AVANT agrégation ; `HAVING` filtre les groupes APRÈS `GROUP BY` (sur `SUM`, `COUNT`, `AVG`).",
+            "`INNER JOIN` ne retourne que les correspondances des deux tables ; `LEFT JOIN` conserve toutes les lignes de la table de gauche (utile pour trouver les clients sans facture via `WHERE f.num_facture IS NULL`).",
+            "Tout attribut présent dans `SELECT` en dehors d'une fonction d'agrégation doit figurer dans `GROUP BY`."
+          ],
+          "exam_tips": [
+            "Écrire `WHERE SUM(montant_ht) > 50000` : erreur de syntaxe SQL ! Une condition sur un agrégat (`SUM`, `COUNT`, `AVG`) s'écrit toujours dans **`HAVING`**.",
+            "Oublier la condition de jointure `ON c.id_client = f.id_client` : cela génère un produit cartésien (toutes les combinaisons possibles, multipliant artificiellement les montants !).",
+            "Écrire `= NULL` au lieu de `IS NULL` (en SQL, tester l'absence de valeur exige `IS NULL` ou `IS NOT NULL`)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p02-c05",
+          "title": "Quiz de validation — Interrogation d'une base de données en langage SQL (SELECT, WHERE, jointures, agrégats, GROUP BY)",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p02-c05-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Clause filtrage après GROUP BY",
+              "prompt": "Quelle clause SQL permet de filtrer le résultat d'un regroupement sur une fonction d'agrégation comme `SUM(montant_ht) > 10000` ?",
+              "choices": [
+                "A. WHERE",
+                "B. HAVING",
+                "C. ORDER BY",
+                "D. DISTINCT"
+              ],
+              "answer": "B",
+              "explanation_correct": "La clause `HAVING` s'applique après `GROUP BY` pour filtrer sur les fonctions d'agrégation (`SUM`, `COUNT`, `AVG`).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Ordre des clauses SQL",
+              "prompt": "Quel est l'ordre syntaxique exact des clauses dans une requête SQL ?",
+              "choices": [
+                "A. SELECT -> WHERE -> FROM -> GROUP BY -> ORDER BY",
+                "B. SELECT -> FROM -> WHERE -> GROUP BY -> HAVING -> ORDER BY",
+                "C. FROM -> SELECT -> HAVING -> WHERE -> ORDER BY",
+                "D. SELECT -> FROM -> HAVING -> WHERE -> GROUP BY"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'ordre standard est `SELECT -> FROM -> [JOIN] -> WHERE -> GROUP BY -> HAVING -> ORDER BY`.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Tester une valeur nulle en SQL",
+              "prompt": "Comment sélectionne-t-on les factures dont la colonne `date_reglement` est vide (nulle) ?",
+              "choices": [
+                "A. WHERE date_reglement = NULL",
+                "B. WHERE date_reglement == 0",
+                "C. WHERE date_reglement IS NULL",
+                "D. HAVING date_reglement = ''"
+              ],
+              "answer": "C",
+              "explanation_correct": "En SQL, l'absence de valeur se teste impérativement avec `IS NULL` (ou `IS NOT NULL`).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "B": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Éliminer les doublons",
+              "prompt": "Quel mot-clé placé après `SELECT` permet d'éliminer les lignes en double dans le résultat ?",
+              "choices": [
+                "A. UNIQUE",
+                "B. DISTINCT",
+                "C. SINGLE",
+                "D. GROUP"
+              ],
+              "answer": "B",
+              "explanation_correct": "`SELECT DISTINCT ville FROM CLIENT` affiche chaque ville une seule fois.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Tri décroissant SQL",
+              "prompt": "En SQL, `ORDER BY montant_ht DESC` trie les résultats du plus grand montant au plus petit.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : `ASC` = croissant (par défaut), `DESC` = décroissant.",
+              "distractor_explanations": {
+                "Faux": "Oui : `ASC` = croissant (par défaut), `DESC` = décroissant."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-06",
+              "order": 6,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "LEFT JOIN pour clients sans facture",
+              "prompt": "Une jointure `LEFT JOIN` entre `CLIENT` et `FACTURE` permet d'inclure dans le résultat les clients n'ayant encore aucune facture.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui : `LEFT JOIN` conserve toutes les lignes de la table de gauche (avec `NULL` côté droit s'il n'y a pas de correspondance).",
+              "distractor_explanations": {
+                "Faux": "Oui : `LEFT JOIN` conserve toutes les lignes de la table de gauche (avec `NULL` côté droit s'il n'y a pas de correspondance)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-07",
+              "order": 7,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "SUM dans WHERE",
+              "prompt": "La syntaxe `WHERE SUM(debit) > 1000` est parfaitement valide en SQL standard.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Les fonctions d'agrégation sont interdites dans `WHERE` ; il faut utiliser `HAVING SUM(debit) > 1000`.",
+              "distractor_explanations": {
+                "Vrai": "Les fonctions d'agrégation sont interdites dans `WHERE` ; il faut utiliser `HAVING SUM(debit) > 1000`."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Résultat d'un agrégat SUM",
+              "prompt": "La table `LIGNE_FACTURE` contient pour la facture F101 trois lignes : (2 × 150 €), (4 × 80 €) et (1 × 230 €). Quelle valeur retourne `SELECT SUM(qte * prix_ht) FROM LIGNE_FACTURE WHERE num_facture = 'F101'` (en €) ?",
+              "formula_config": {
+                "formula": "2 * 150 + 4 * 80 + 1 * 230",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 850.0,
+              "explanation_correct": "300 + 320 + 230 = 850 €."
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Résultat d'un agrégat AVG",
+              "prompt": "Quatre factures ont pour montants HT : 1 000 €, 1 500 €, 2 000 € et 3 500 €. Quelle valeur retourne `SELECT AVG(montant_ht)` (en €) ?",
+              "formula_config": {
+                "formula": "(1000 + 1500 + 2000 + 3500) / 4",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 2000.0,
+              "explanation_correct": "8 000 / 4 = 2 000 €."
+            },
+            {
+              "slug": "q-btscg-p07-p02-c05-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Exécution d'un GROUP BY comptable",
+              "prompt": "Écritures du compte 411 : Client A (+1 200 € et +800 €) ; Client B (+1 500 € et +500 €) ; Client C (+900 €). Quelle valeur retourne `SUM(montant)` pour Client A et combien de lignes retourne la requête avec `HAVING SUM(montant) >= 1500` ?",
+              "table_config": {
+                "title": "Simulation de requête GROUP BY / HAVING",
+                "columns": [
+                  "Résultat attendu",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "SUM(montant) pour le Client A (en €)",
+                    "editable": true,
+                    "expected": 2000
+                  },
+                  {
+                    "label": "Nombre de clients retournés par HAVING SUM(montant) >= 1500",
+                    "editable": true,
+                    "expected": 2
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 2000,
+                "row_1": 2
+              },
+              "explanation_correct": "Client A = 2 000 €, Client B = 2 000 €, Client C = 900 € -> 2 clients (A et B) dépassent 1 500 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p02-c05-g",
+            "title": "Exercice 5.1 — Sélection et tri de factures impayées",
+            "enonce": "Table `FACTURE(num_facture, date_facture, montant_ttc, statut_paiement, #id_client)`. Écrivez la requête SQL affichant le numéro, la date et le montant TTC des factures non payées (`statut_paiement = 'IMPAYEE'`) de plus de 5 000 €, triées du plus gros montant au plus petit.",
+            "expected_method": "Appliquer la méthodologie SIC/SQL/BPMN étape par étape.",
+            "detailed_correction": "`SELECT num_facture, date_facture, montant_ttc FROM FACTURE WHERE statut_paiement = 'IMPAYEE' AND montant_ttc > 5000 ORDER BY montant_ttc DESC;`"
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p02-c05-e",
+            "title": "Exercice 5.2 — Jointure et chiffre d'affaires par client avec HAVING",
+            "enonce": "Tables `CLIENT(id_client, nom)` et `FACTURE(num_facture, montant_ht, #id_client)`. Affichez le nom et le CA HT total des clients ayant réalisé plus de 20 000 € de CA HT.",
+            "expected_method": "Vérifier l'exactitude syntaxique et fonctionnelle de la solution.",
+            "detailed_correction": "`SELECT c.nom, SUM(f.montant_ht) AS ca_ht FROM CLIENT c INNER JOIN FACTURE f ON c.id_client = f.id_client GROUP BY c.id_client, c.nom HAVING SUM(f.montant_ht) > 20000 ORDER BY ca_ht DESC;`"
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p02-c05-t",
+            "title": "Exercice 5.3 — Trouver les clients sans aucune facture (LEFT JOIN)",
+            "enonce": "Comment lister les clients présents dans `CLIENT` qui n'ont encore aucune facture dans `FACTURE` ?",
+            "questions": [
+              "Analyser la situation et formuler une solution technique fiable."
+            ],
+            "detailed_correction": "`SELECT c.id_client, c.nom FROM CLIENT c LEFT JOIN FACTURE f ON c.id_client = f.id_client WHERE f.num_facture IS NULL;`"
+          }
+        }
+      },
+      {
+        "slug": "btscg-p07-p02-c06",
+        "code": "Chapitre 6",
+        "title": "Échanges de données structurées, formats normalisés (CSV, XML, FEC) et dématérialisation",
+        "order": 6,
+        "duration_minutes": 80,
+        "updated_at": "2026-12-05",
+        "source_reference": "LPF art. L. 47 A-I (FEC : 18 champs), CGI art. 289 bis (Facturation électronique 01/09/2026–01/09/2027, Factur-X)",
+        "introduction": {
+          "position_dans_ue": "Partie 2 / Chapitre 6 — SAS Atelier Nova prépare deux échéances majeures : 1) la réception obligatoire des factures électroniques structurées (Factur-X / UBL / CII) au 1er septembre 2026 via sa Plateforme Agréée (ex-PDP) ; 2) la génération et la validation annuelle de son Fichier des Écritures Comptables (FEC) avant clôture.",
+          "objectives": [
+            "Distinguer les formats d'échange de données structurées (CSV, XML, JSON, Factur-X) et leurs usages comptables.",
+            "Maîtriser la structure obligatoire du Fichier des Écritures Comptables (FEC : 18 champs, nommage, délai de remise 15 jours, outil Test Compta Demat).",
+            "Expliquer le fonctionnement de la réforme de la facturation électronique 2026–2027 (e-invoicing, e-reporting, formats hybrides Factur-X)."
+          ],
+          "prerequisites": [
+            "Notions de base sur l'organisation comptable et les flux de l'entreprise (P1)."
+          ],
+          "utilite_pratique_et_examen": "Le Processus 7 est transversal : il est évalué à l'écrit (E41/E5) et en pratique sur poste informatique (E42).",
+          "plan": [
+            "1. Les formats normalisés d'échange de données",
+            "2. Le Fichier des Écritures Comptables (FEC — art. L. 47 A-I LPF)",
+            "3. Réforme de la facturation électronique (2026–2027)"
+          ],
+          "duree_indicative": "1h20"
+        },
+        "glossary": [
+          {
+            "slug": "fec-18-champs-p07",
+            "term": "FEC (Fichier des Écritures Comptables)",
+            "simple_definition": "Export normalisé de la comptabilité informatisée (art. L. 47 A-I LPF) comportant 18 champs obligatoires, nommé `SIRENFECAAAAMMJJ`, à remettre sous 15 jours en cas de contrôle fiscal.",
+            "dcg_definition": "Export normalisé de la comptabilité informatisée (art. L. 47 A-I LPF) comportant 18 champs obligatoires, nommé `SIRENFECAAAAMMJJ`, à remettre sous 15 jours en cas de contrôle fiscal.",
+            "example": "Validé chaque année via l'outil gratuit Test Compta Demat de la DGFiP.",
+            "confusion_a_eviter": "Doit contenir uniquement des écritures définitivement validées (`ValidDate` renseignée)."
+          },
+          {
+            "slug": "factur-x-hybride-p07",
+            "term": "Factur-X",
+            "simple_definition": "Format hybride de facture électronique combinant un fichier PDF/A-3 lisible par un humain et un fichier XML structuré intégré directement lisible par les PGI.",
+            "dcg_definition": "Format hybride de facture électronique combinant un fichier PDF/A-3 lisible par un humain et un fichier XML structuré intégré directement lisible par les PGI.",
+            "example": "Standard privilégié par les PME pour la réforme 2026–2027.",
+            "confusion_a_eviter": "Un PDF simple sans XML embarqué n'est PAS une Factur-X."
+          },
+          {
+            "slug": "xml-balises-xsd-p07",
+            "term": "Format XML",
+            "simple_definition": "Langage de balisage structuré (`<Balise>Valeur</Balise>`) normalisé et validable par un schéma XSD, utilisé pour les virements SEPA, la télédéclaration EDI et la facturation électronique.",
+            "dcg_definition": "Langage de balisage structuré (`<Balise>Valeur</Balise>`) normalisé et validable par un schéma XSD, utilisé pour les virements SEPA, la télédéclaration EDI et la facturation électronique.",
+            "example": "Fichier de remise de virements SEPA XML envoyé à la banque.",
+            "confusion_a_eviter": "Plus riche et structuré que le CSV (qui est limité à un tableau plat à deux dimensions)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Les formats normalisés d'échange de données",
+              "level": "Débutant → Examen",
+              "explanation": "| Format | Structure | Usages clés en comptabilité / gestion |\n| :--- | :--- | :--- |\n| **CSV** (*Comma-Separated Values*) | Texte plat en lignes/colonnes séparées par `;`, `,` ou tabulation. | Imports/exports d'écritures, relevés bancaires, **FEC** (séparateur tabulation ou `|`), tableaux Excel. |\n| **XML** (*eXtensible Markup Language*) | Fichier hiérarchique structuré par **balises ouvrantes et fermantes** (`<MontantHT>1000</MontantHT>`), validé par un schéma **XSD**. | **Virements SEPA (ISO 20022)**, télétransmission EDI-TDFC (liasse fiscale), **factures électroniques (UBL, CII, XML embarqué de Factur-X)**. |\n| **Factur-X** (format hybride franco-allemand) | **PDF/A-3 lisible par l'humain + fichier XML structuré embarqué** lisible par le PGI. | Format phare de la réforme de la facturation électronique 2026–2027. |\n| **JSON** | Paires clé/valeur légères (`{\"compte\": \"411\"}`). | Échanges temps réel via **API** entre logiciels SaaS, banques (Open Banking) et plateformes agréées. |",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (1. Les formats normalisés d'échange de données).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Croire qu'un simple PDF scanné envoyé par e-mail constitue une facture électronique conforme à la réforme 2026–2027 : il faut un format structuré ou hybride (Factur-X/UBL/CII) transitant par une Plateforme Agréée."
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Le Fichier des Écritures Comptables (FEC — art. L. 47 A-I LPF)",
+              "level": "Débutant → Examen",
+              "explanation": "Toute entreprise tenant une comptabilité informatisée doit pouvoir remettre son **FEC** à l'administration fiscale en cas de vérification de comptabilité (dans les **15 jours** suivant l'avis, sous peine d'une amende minimale de **5 000 €** par exercice) :\n- **Nommage normé** : `SIRENFECAAAAMMJJ.txt` (ex. `123456789FEC20261231.txt`) ;\n- **18 champs obligatoires** (dans un ordre strict) : `JournalCode`, `JournalLib`, `EcritureNum` (séquence continue sans trou), `EcritureDate`, `CompteNum`, `CompteLib`, `CompAuxNum`, `CompAuxLib`, `PieceRef`, `PieceDate`, `EcritureLib`, `Debit`, `Credit`, `EcritureLet`, `DateLet`, `ValidDate` (date de validation définitive), `Montantdevise`, `Idevise` ;\n- **Contrôle qualité préalable** : passage obligatoire dans l'outil officiel gratuit de la DGFiP **Test Compta Demat** (vérification d'équilibre Débit = Crédit, continuité des numéros, cohérence balance / FEC).",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (2. Le Fichier des Écritures Comptables (FEC — art. L. 47 A-I LPF)).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Croire qu'un simple PDF scanné envoyé par e-mail constitue une facture électronique conforme à la réforme 2026–2027 : il faut un format structuré ou hybride (Factur-X/UBL/CII) transitant par une Plateforme Agréée."
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Réforme de la facturation électronique (2026–2027)",
+              "level": "Débutant → Examen",
+              "explanation": "- **1er septembre 2026** : obligation de **réception** des factures électroniques pour **toutes les entreprises** (y compris TPE/PME), et obligation d'**émission** + e-reporting pour les grandes entreprises et ETI.\n- **1er septembre 2027** : obligation d'**émission** (e-invoicing B2B domestique) et d'**e-reporting** (B2C et international) pour les **PME, TPE et micro-entreprises**.\n- **Un simple PDF envoyé par e-mail n'est plus une facture électronique conforme** : les factures doivent transiter par une **Plateforme Agréée (ex-PDP)** dans un format structuré ou hybride (Factur-X, UBL, CII).",
+              "method_steps": [
+                "Étape 1 : Analyser le besoin informationnel ou le modèle (3. Réforme de la facturation électronique (2026–2027)).",
+                "Étape 2 : Vérifier la cohérence des données, des règles de gestion et la fiabilité du SIC."
+              ],
+              "pitfalls": [
+                "Croire qu'un simple PDF scanné envoyé par e-mail constitue une facture électronique conforme à la réforme 2026–2027 : il faut un format structuré ou hybride (Factur-X/UBL/CII) transitant par une Plateforme Agréée."
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "CSV = texte plat tabulaire (imports/exports, FEC) ; XML = balises hiérarchiques (SEPA, EDI, Factur-X) ; JSON = API SaaS.",
+            "Factur-X = format hybride associant un PDF/A-3 lisible par l'humain et un fichier XML structuré exploitable par le PGI.",
+            "FEC (LPF art. L. 47 A-I) : 18 champs obligatoires, nommage `SIRENFECAAAAMMJJ`, remise sous 15 jours (amende 5 000 €), contrôle via Test Compta Demat.",
+            "Calendrier facturation électronique : 01/09/2026 (réception pour tous, émission GE/ETI) ; 01/09/2027 (émission PME/TPE)."
+          ],
+          "common_pitfalls": [
+            "Croire qu'un simple PDF scanné envoyé par e-mail constitue une facture électronique conforme à la réforme 2026–2027 : il faut un format structuré ou hybride (Factur-X/UBL/CII) transitant par une Plateforme Agréée.",
+            "Oublier de renseigner la date de validation définitive (`ValidDate`) ou laisser des écritures en brouillard dans le FEC : cela entraîne le rejet du FEC par la DGFiP.",
+            "Confondre le délai de remise du FEC (15 jours) et le délai de conservation fiscale (6 ans fiscal / 10 ans commercial)."
+          ]
+        },
+        "memo": {
+          "essential_rules": [
+            "CSV = texte plat tabulaire (imports/exports, FEC) ; XML = balises hiérarchiques (SEPA, EDI, Factur-X) ; JSON = API SaaS.",
+            "Factur-X = format hybride associant un PDF/A-3 lisible par l'humain et un fichier XML structuré exploitable par le PGI.",
+            "FEC (LPF art. L. 47 A-I) : 18 champs obligatoires, nommage `SIRENFECAAAAMMJJ`, remise sous 15 jours (amende 5 000 €), contrôle via Test Compta Demat.",
+            "Calendrier facturation électronique : 01/09/2026 (réception pour tous, émission GE/ETI) ; 01/09/2027 (émission PME/TPE)."
+          ],
+          "exam_tips": [
+            "Croire qu'un simple PDF scanné envoyé par e-mail constitue une facture électronique conforme à la réforme 2026–2027 : il faut un format structuré ou hybride (Factur-X/UBL/CII) transitant par une Plateforme Agréée.",
+            "Oublier de renseigner la date de validation définitive (`ValidDate`) ou laisser des écritures en brouillard dans le FEC : cela entraîne le rejet du FEC par la DGFiP.",
+            "Confondre le délai de remise du FEC (15 jours) et le délai de conservation fiscale (6 ans fiscal / 10 ans commercial)."
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p07-p02-c06",
+          "title": "Quiz de validation — Échanges de données structurées, formats normalisés (CSV, XML, FEC) et dématérialisation",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p07-p02-c06-01",
+              "order": 1,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Nombre de champs du FEC",
+              "prompt": "Combien de champs obligatoires doit comporter un Fichier des Écritures Comptables (FEC) conforme (comptabilité commerciale) ?",
+              "choices": [
+                "A. 10 champs",
+                "B. 14 champs",
+                "C. 18 champs",
+                "D. 25 champs"
+              ],
+              "answer": "C",
+              "explanation_correct": "L'article A. 47 A-1 du LPF impose 18 champs obligatoires dans un ordre strict.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "B": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-02",
+              "order": 2,
+              "difficulty": "facile",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Format hybride Factur-X",
+              "prompt": "De quoi est composé un fichier au format Factur-X ?",
+              "choices": [
+                "A. D'une image JPEG et d'un fichier Word.",
+                "B. D'un PDF/A-3 lisible par l'humain contenant un fichier XML structuré embarqué.",
+                "C. D'un simple fichier CSV.",
+                "D. D'un PDF scanné envoyé par e-mail."
+              ],
+              "answer": "B",
+              "explanation_correct": "Factur-X associe un rendu visuel PDF/A-3 et des données structurées XML directement intégrables au PGI.",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-03",
+              "order": 3,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Calendrier réception facturation électronique",
+              "prompt": "À quelle date TOUTES les entreprises françaises (y compris les TPE et PME) doivent-elles être en mesure de RECEVOIR des factures électroniques ?",
+              "choices": [
+                "A. 1er janvier 2025",
+                "B. 1er septembre 2026",
+                "C. 1er septembre 2027",
+                "D. 1er janvier 2030"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'obligation de réception s'applique à toutes les entreprises dès le 1er septembre 2026 (émission PME/TPE au 01/09/2027).",
+              "distractor_explanations": {
+                "A": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-04",
+              "order": 4,
+              "difficulty": "moyen",
+              "type": "qcm",
+              "timeout_seconds": 50,
+              "notion_tested": "Outil DGFiP de contrôle FEC",
+              "prompt": "Quel outil gratuit mis à disposition par la DGFiP permet de vérifier la conformité technique d'un FEC avant un contrôle fiscal ?",
+              "choices": [
+                "A. Test Compta Demat.",
+                "B. SOLTéA.",
+                "C. Net-Entreprises.",
+                "D. Infogreffe."
+              ],
+              "answer": "A",
+              "explanation_correct": "Test Compta Demat vérifie la structure des 18 champs, l'équilibre des écritures et l'absence d'anomalies techniques du FEC.",
+              "distractor_explanations": {
+                "B": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "C": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7).",
+                "D": "Proposition inexacte au regard des principes des systèmes d'information comptables (P7)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-05",
+              "order": 5,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Amende absence de FEC",
+              "prompt": "Le défaut de présentation d'un FEC conforme dans le délai de 15 jours expose l'entreprise à une amende minimale de 5 000 € par exercice vérifié.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui (art. 1729 D CGI) : amende de 5 000 € par exercice (ou 10 % des droits rappelés si supérieur).",
+              "distractor_explanations": {
+                "Faux": "Oui (art. 1729 D CGI) : amende de 5 000 € par exercice (ou 10 % des droits rappelés si supérieur)."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-06",
+              "order": 6,
+              "difficulty": "facile",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "PDF simple par e-mail",
+              "prompt": "À compter du 1er septembre 2027, une PME pourra continuer à envoyer ses factures B2B françaises au format PDF simple par e-mail.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Les factures B2B domestiques devront obligatoirement être émises en format structuré/hybride (Factur-X, UBL, CII) via une Plateforme Agréée.",
+              "distractor_explanations": {
+                "Vrai": "Les factures B2B domestiques devront obligatoirement être émises en format structuré/hybride (Factur-X, UBL, CII) via une Plateforme Agréée."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-07",
+              "order": 7,
+              "difficulty": "moyen",
+              "type": "vrai_faux",
+              "timeout_seconds": 45,
+              "notion_tested": "Format XML pour SEPA",
+              "prompt": "Les fichiers de virements et prélèvements bancaires SEPA utilisent le format normalisé XML (ISO 20022).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Oui, les remises bancaires SEPA sont normalisées en XML.",
+              "distractor_explanations": {
+                "Faux": "Oui, les remises bancaires SEPA sont normalisées en XML."
+              }
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-08",
+              "order": 8,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Amende FEC sur 3 exercices",
+              "prompt": "Une entreprise ne peut présenter aucun FEC conforme lors d'une vérification portant sur 3 exercices (sans rappel supérieur). Quelle est l'amende fiscale minimale encourue (en €) ?",
+              "formula_config": {
+                "formula": "3 * 5000",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 15000.0,
+              "explanation_correct": "3 exercices × 5 000 € = 15 000 €."
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-09",
+              "order": 9,
+              "difficulty": "facile",
+              "type": "calcul",
+              "timeout_seconds": 75,
+              "notion_tested": "Contrôle équilibre FEC",
+              "prompt": "Un extrait de FEC comporte un total Débit de 1 482 650 € et un total Crédit de 1 482 650 €. Quel est l'écart d'équilibre (en €) ?",
+              "formula_config": {
+                "formula": "1482650 - 1482650",
+                "variables": {},
+                "tolerance": 0.01,
+                "unit": "€"
+              },
+              "answer": 0.0,
+              "explanation_correct": "Débit - Crédit = 0 € : l'équilibre comptable du FEC est respecté."
+            },
+            {
+              "slug": "q-btscg-p07-p02-c06-10",
+              "order": 10,
+              "difficulty": "moyen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 240,
+              "notion_tested": "Paramètres clés du FEC",
+              "prompt": "Indiquez le nombre de champs obligatoires du FEC et le délai maximal (en jours) de remise à la DGFiP après réception de l'avis de vérification.",
+              "table_config": {
+                "title": "Normes légales du FEC (LPF art. L. 47 A-I)",
+                "columns": [
+                  "Exigence réglementaire",
+                  "Valeur"
+                ],
+                "rows": [
+                  {
+                    "label": "Nombre de champs obligatoires du FEC",
+                    "editable": true,
+                    "expected": 18
+                  },
+                  {
+                    "label": "Délai maximal de remise en cas de contrôle (jours)",
+                    "editable": true,
+                    "expected": 15
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 18,
+                "row_1": 15
+              },
+              "explanation_correct": "Le FEC comporte 18 champs obligatoires et doit être remis dans les 15 jours suivant l'avis de vérification."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-p07-p02-c06-g",
+            "title": "Exercice 6.1 — Contrôle de conformité d'un FEC",
+            "enonce": "SAS Atelier Nova (SIREN `812345678`, clôture 31/12/2026) exporte un fichier nommé `compta_2026.csv` comportant 16 colonnes et des écritures non validées (`ValidDate` vide). Identifiez les 3 anomalies bloquantes.",
+            "expected_method": "Appliquer la méthodologie SIC/SQL/BPMN étape par étape.",
+            "detailed_correction": "1) **Nommage non conforme** : doit être `812345678FEC20261231.txt` ; 2) **Nombre de champs insuffisant** : **18 champs obligatoires** (et non 16) ; 3) **Écritures non validées** : `ValidDate` doit impérativement être renseignée (intangibilité des écritures)."
+          },
+          "exam_exercise": {
+            "slug": "prac-p07-p02-c06-e",
+            "title": "Exercice 6.2 — Calendrier facturation électronique (Atelier Nova, 35 salariés)",
+            "enonce": "SAS Atelier Nova (PME de 35 salariés) vend des meubles à des professionnels français (B2B) et à des particuliers en showroom (B2C). Quelles sont ses obligations au 1er septembre 2026 puis au 1er septembre 2027 ?",
+            "expected_method": "Vérifier l'exactitude syntaxique et fonctionnelle de la solution.",
+            "detailed_correction": "- **01/09/2026** : obligation de **recevoir** les factures électroniques de ses fournisseurs via sa Plateforme Agréée (ex-PDP).\n- **01/09/2027** : obligation d'**émettre** ses factures B2B domestiques en format électronique (**e-invoicing**) et de transmettre les données de ses ventes B2C (**e-reporting**)."
+          },
+          "transversal_case": {
+            "slug": "prac-p07-p02-c06-t",
+            "title": "Exercice 6.3 — Choisir le bon format technique",
+            "enonce": "Associez chaque besoin à son format : a) Facture hybride lisible à l'écran ET intégrable automatiquement au PGI ; b) Virement bancaire SEPA ; c) Export rapide d'une balance vers Excel.",
+            "questions": [
+              "Analyser la situation et formuler une solution technique fiable."
+            ],
+            "detailed_correction": "a) **Factur-X** (PDF/A-3 + XML) ; b) **XML** (norme SEPA ISO 20022) ; c) **CSV**."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p07-p02",
+      "title": "Cas de synthèse Partie 2 — Modèle relationnel, requêtes SQL et conformité FEC / Factur-X (SAS Atelier Nova)",
+      "duree_indicative": "50 min",
+      "contexte": "Extrait de la base de données du PGI de **SAS Atelier Nova** :\n- `FOURNISSEUR(id_fourn, raison_sociale, pays)`\n- `FACTURE_ACHAT(num_fact, date_fact, montant_ht, statut, #id_fourn)`\nPar ailleurs, l'entreprise clôture son exercice le 31/12/2026 (SIREN `812345678`) et doit exporter son FEC.",
+      "annexes": [],
+      "questions": [
+        "1. Expliquez ce qui empêche la suppression d'un fournisseur ayant déjà des factures dans `FACTURE_ACHAT`.",
+        "2. Écrivez la requête SQL affichant la raison sociale et le total HT des achats 2026 pour chaque fournisseur français (`pays = 'France'`) dont le total dépasse 30 000 € HT, trié par montant décroissant.",
+        "3. Indiquez le nom réglementaire du FEC 2026 d'Atelier Nova, le nombre de champs requis et l'outil gratuit permettant de le contrôler."
+      ],
+      "detailed_correction": "1. La contrainte d'**intégrité référentielle** sur la clé étrangère `#id_fourn` interdit de supprimer un fournisseur référencé dans `FACTURE_ACHAT`.\n2. Requête SQL :\n```sql\nSELECT f.raison_sociale, SUM(a.montant_ht) AS total_achats_ht\nFROM FOURNISSEUR f\nINNER JOIN FACTURE_ACHAT a ON f.id_fourn = a.id_fourn\nWHERE f.pays = 'France' AND a.date_fact BETWEEN '2026-01-01' AND '2026-12-31'\nGROUP BY f.id_fourn, f.raison_sociale\nHAVING SUM(a.montant_ht) > 30000\nORDER BY total_achats_ht DESC;\n```\n3. Nom réglementaire : `812345678FEC20261231.txt`, **18 champs obligatoires**, à contrôler avec **Test Compta Demat**."
+    }
+  }
+}

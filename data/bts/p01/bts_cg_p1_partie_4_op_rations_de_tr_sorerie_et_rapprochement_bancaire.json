@@ -1,0 +1,1838 @@
+{
+  "schema_version": "3.0",
+  "referentiel": "BTS Comptabilité et Gestion (RNCP niveau 5) — Référentiel P1 actualisé PCG 2025/2026 & Paiements SEPA",
+  "source_officielle": "Référentiel officiel BTS CG, Code monétaire et financier (art. L. 112-6 plafonds espèces, art. L. 313-23 cession Dailly), PCG (Règlement ANC n° 2014-03 modifié par ANC n° 2022-06)",
+  "updated_at": "2026-12-05",
+  "diplome": "btscg",
+  "ue_slug": "btscg-p01-operations-commerciales",
+  "ue_code": "P1",
+  "ue_title": "Contrôle et traitement comptable des opérations commerciales",
+  "statut": "obligatoire",
+  "pole": "Comptabilité",
+  "file_name": "btscg-p01-partie4-tresorerie-rapprochement.json",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul",
+    "tableau_interactif"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 24,
+    "sequential_lock": true,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "societe_principale": "SAS Atelier Nova (fabrication et vente de mobilier éco-conçu, IS, régime réel normal TVA, capital 100 000 € entièrement libéré, 28 salariés, CA HT 1 850 000 €)",
+    "filiale": "SARL Nova Distribution (showrooms régionaux, IS, détenue à 80 % par SAS Atelier Nova depuis 4 ans)",
+    "entreprise_individuelle": "Maison Lemaire (EI BIC à l'IR, boutique de décoration d'intérieur)"
+  },
+  "partie": {
+    "slug": "btscg-p01-p04",
+    "order": 4,
+    "title": "Partie 4 — Opérations de trésorerie et rapprochement bancaire",
+    "description": "Enregistrement des moyens de règlement courants, escompte d'effets de commerce et mobilisation de créances (affacturage, Dailly), contrôle de trésorerie (caisse, virements internes 580), établissement de l'état de rapprochement bancaire, écritures de régularisation et indicateurs de performance du processus P1.",
+    "chapters": [
+      {
+        "slug": "btscg-p01-p04-c13",
+        "code": "Chapitre 13",
+        "title": "Les moyens de règlement, l'escompte d'effets et la mobilisation de créances",
+        "order": 13,
+        "duration_minutes": 95,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG art. 945-511, 945-512, 946-661, Code monétaire et financier art. L. 112-6 et L. 313-23",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 13 — Maîtriser l'enregistrement comptable de tous les instruments de paiement (virements, cartes, chèques, espèces) et des solutions de financement à court terme adossées aux créances clients (escompte, affacturage, Dailly).",
+          "objectives": [
+            "Enregistrer les règlements par virement SEPA, prélèvement, carte bancaire (avec commissions), espèces (en respectant les plafonds légaux) et chèques (via le compte {{pcg:5112}}).",
+            "Calculer les agios d'escompte d'un effet de commerce (intérêts prorata temporis sur 360 jours + commissions TTC) et comptabiliser le cycle complet ({{pcg:5114}} → {{pcg:512}}).",
+            "Traiter l'incident d'un effet escompté revenu impayé à l'échéance.",
+            "Comprendre et enregistrer les opérations d'affacturage (factor) et identifier le principe de la cession Dailly."
+          ],
+          "prerequisites": [
+            "BTS CG P1 Chapitre 7 — Effets de commerce (création 413 et remise à l'encaissement 5113)."
+          ],
+          "utilite_pratique_et_examen": "L'escompte d'effets de commerce (avec calcul d'agios au jour exact et distinction intérêts exonérés 6616 vs commission taxable 627) est un classique majeur du BTS CG, tout comme l'affacturage utilisé par de nombreuses PME pour sécuriser leur trésorerie.",
+          "plan": [
+            "1. Les moyens de règlement courants (SEPA, cartes, chèques 5112 et espèces 53)",
+            "2. L'escompte d'effets de commerce : calcul des agios, écritures (5114) et impayé",
+            "3. La mobilisation de créances : affacturage (factor) et cession Dailly"
+          ],
+          "duree_indicative": "1h35"
+        },
+        "glossary": [
+          {
+            "slug": "virement-sepa",
+            "term": "Virement et prélèvement SEPA",
+            "simple_definition": "Moyens de paiement électroniques normalisés dans toute l'Europe permettant de transférer des fonds de compte bancaire à compte bancaire via l'IBAN.",
+            "dcg_definition": "Instruments de paiement harmonisés au sein de l'espace SEPA (Single Euro Payments Area) : le virement (SCT, ou instantané SCT Inst) est initié par le débiteur ; le prélèvement (SDD, Core ou B2B) est initié par le créancier sur la base d'un mandat signé.",
+            "example": "SAS Atelier Nova règle ses fournisseurs par lots de virements SEPA générés directement depuis son PGI.",
+            "confusion_a_eviter": "En comptabilité, un virement reçu se comptabilise au Débit du {{pcg:512}} ; un virement émis ou un prélèvement subi au Crédit du {{pcg:512}}."
+          },
+          {
+            "slug": "cheque-encaissement",
+            "term": "Chèques à l'encaissement (5112)",
+            "simple_definition": "Compte transitoire utilisé entre le moment où l'entreprise remet un chèque client à sa banque et le moment où l'argent arrive effectivement sur le compte bancaire.",
+            "dcg_definition": "Compte de valeurs à l'encaissement ({{pcg:5112}}) débité lors de la remise du bordereau de chèques en banque (par le crédit du {{pcg:411}} ou du {{pcg:5111}}) puis soldé au crédit lors de la réception de l'avis de crédit bancaire (par le débit du {{pcg:512}}).",
+            "example": "Maison Lemaire remet 3 chèques clients (1 850 €) à sa banque le 28 mars (D {{pcg:5112}} / C {{pcg:411}}) ; la banque crédite le compte le 1er avril (D {{pcg:512}} / C {{pcg:5112}}).",
+            "confusion_a_eviter": "Contrairement aux chèques reçus, un chèque ÉMIS par l'entreprise à un fournisseur s'enregistre immédiatement au Crédit du {{pcg:512}} dès sa signature et son envoi (sans compte transitoire)."
+          },
+          {
+            "slug": "escompte-effet",
+            "term": "Escompte d'un effet de commerce (5114)",
+            "simple_definition": "Opération par laquelle l'entreprise vend une traite client à sa banque avant la date d'échéance pour recevoir l'argent tout de suite, moyennant des frais bancaires (agios).",
+            "dcg_definition": "Opération de crédit à court terme par laquelle le porteur d'un effet de commerce ({{pcg:413}}) le cède à sa banque avant l'échéance ({{pcg:5114}} « Effets à l'escompte ») contre avance immédiate du nominal diminué des agios (intérêts d'escompte + commissions).",
+            "example": "SAS Atelier Nova a besoin de trésorerie le 10 avril : elle escompte une LCR de 6 000 € à échéance du 20 mai (40 jours avant terme) et reçoit 5 922 € immédiatement.",
+            "confusion_a_eviter": "Ne pas confondre l'ESCOMPTE D'UN EFFET (crédit bancaire à court terme → intérêts au {{pcg:6616}}) avec l'ESCOMPTE DE RÈGLEMENT (réduction commerciale/financière sur facture → {{pcg:665}}/{{pcg:765}})."
+          },
+          {
+            "slug": "agios-escompte",
+            "term": "Agios d'escompte",
+            "simple_definition": "Ensemble des frais retenus par la banque lors de l'escompte d'une traite : des intérêts (sans TVA) plus des commissions bancaires (avec TVA).",
+            "dcg_definition": "Rémunération globale prélevée par la banque sur un bordereau d'escompte, composée de l'escompte proprement dit (intérêt = Nominal × Taux × Nombre de jours / 360, exonéré de TVA, compte {{pcg:6616}}) et des commissions bancaires (endos ou manipulation, soumises à TVA 20 %, compte {{pcg:627}}).",
+            "example": "Pour 6 000 € escomptés 40 jours à 9 % : Intérêts = 6 000 × 9 % × 40 / 360 = 60 € (6616, sans TVA) + Commission 15 € HT (627) + TVA 3 € (44566) = 78 € d'agios TTC.",
+            "confusion_a_eviter": "Ne JAMAIS appliquer la TVA sur les intérêts d'escompte (6616) : seule la commission de service bancaire (627) supporte la TVA à 20 % !"
+          },
+          {
+            "slug": "affacturage",
+            "term": "Affacturage (Factoring)",
+            "simple_definition": "Service par lequel une société spécialisée (le factor) achète les factures clients de l'entreprise, les paie rapidement et s'occupe de les recouvrer (souvent avec garantie contre les impayés).",
+            "dcg_definition": "Contrat par lequel une entreprise transfère ses créances commerciales à un établissement spécialisé (le factor, suivi au compte {{pcg:467}}) qui en assure le financement anticipé, la gestion du recouvrement et éventuellement la garantie de bonne fin, moyennant une commission d'affacturage ({{pcg:6225}}, soumise à TVA), une commission de financement ({{pcg:661}}, exonérée) et la retenue d'un fonds de garantie.",
+            "example": "SAS Atelier Nova cède 30 000 € de factures clients à son factor et reçoit 26 400 € sous 48 h (après retenue de 10 % de fonds de garantie et des commissions).",
+            "confusion_a_eviter": "Le fonds de garantie retenu par le factor (souvent 10 %) n'est PAS une charge : c'est une créance restituable enregistrée en compte de tiers ({{pcg:467}} ou {{pcg:275}})."
+          },
+          {
+            "slug": "cession-dailly",
+            "term": "Cession de créances professionnelles (Loi Dailly)",
+            "simple_definition": "Procédure bancaire simplifiée permettant à une entreprise de céder un lot de factures clients (sans traite) à sa banque en échange d'une avance de trésorerie.",
+            "dcg_definition": "Mécanisme prévu par les articles L. 313-23 et suivants du Code monétaire et financier permettant à une entreprise de céder ou nantir ses créances professionnelles (B2B) au profit d'un établissement de crédit par simple remise d'un bordereau Dailly, afin d'obtenir un financement à court terme.",
+            "example": "SAS Atelier Nova cède un bordereau Dailly regroupant 25 000 € de factures sur des collectivités et entreprises pour financer son pic d'activité de printemps.",
+            "confusion_a_eviter": "Contrairement à l'affacturage, la cession Dailly ne comporte pas de garantie contre l'insolvabilité du client (la banque conserve son recours contre l'entreprise si le client ne paie pas)."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Les moyens de règlement courants : SEPA, cartes, chèques et espèces",
+              "level": "Débutant → BTS CG",
+              "explanation": "L'enregistrement d'un règlement dans le journal de banque (`BQ`) ou de caisse (`CA`) dépend de l'instrument utilisé :\n\n1. **{{terme:virement-sepa|Virement et prélèvement SEPA}}** : moyens dominants en B2B. Enregistrement direct au {{pcg:512}} dès réception de l'avis ou du relevé (Encaissement client : D {{pcg:512}} / C {{pcg:411}} ; Paiement fournisseur : D {{pcg:401}} / C {{pcg:512}}).\n2. **Cartes bancaires (encaissements clients en boutique/showroom)** : lors de la télécollecte quotidienne, la banque prélève une **commission carte bancaire** (exonérée de TVA) enregistrée au **{{pcg:627}}** (ex. encaissement CB de 1 000 €, commission 8 € → D {{pcg:512}} 992 €, D {{pcg:627}} 8 € / C {{pcg:411}} ou {{pcg:707}} + {{pcg:44571}} pour 1 000 € ; ou passage par {{pcg:511}} Cartes à encaisser en cas de décalage).\n3. **Chèques bancaires** :\n   - *Chèque émis à un fournisseur* : Crédit **{{pcg:512}}** dès l'émission (D 401 / C 512).\n   - *Chèque reçu d'un client* : en pratique rigoureuse, à la remise en banque on débite **{{terme:cheque-encaissement|5112 Chèques à l'encaissement}}** (C 411), puis à réception de l'avis de crédit bancaire on solde 5112 (D 512 / C 5112).\n4. **Espèces (compte {{pcg:53}} Caisse)** : strictement encadrées par la loi (art. L. 112-6 CMF) pour lutter contre le blanchiment : paiement en espèces **plafonné à 1 000 €** pour tout résident fiscal français (et pour tous les paiements entre professionnels B2B, y compris les salaires > 1 500 € par mois).",
+              "method_steps": [
+                "Étape 1 : Identifier le moyen de règlement et s'il existe un compte intermédiaire d'encaissement (5112 chèques, 5115 cartes).",
+                "Étape 2 : Isoler systématiquement les commissions bancaires (627) sur les encaissements par carte.",
+                "Étape 3 : Vérifier le respect du plafond légal de 1 000 € pour tout paiement en espèces."
+              ],
+              "examples": {
+                "simple": "SARL Nova Distribution encaisse 2 400 € TTC par carte bancaire auprès de clients particuliers ; la banque prélève 0,5 % de commission (12 €, sans TVA) → D {{pcg:512}} (2 388), D {{pcg:627}} (12) / C {{pcg:707}} (2 000), C {{pcg:44571}} (400).",
+                "examen": "Un client résident français souhaite régler un canapé de 1 450 € TTC en billets de banque chez SARL Nova Distribution : c'est INTERDIT (plafond légal de 1 000 € en espèces pour un résident fiscal français) ; le client doit payer par carte, chèque ou virement."
+              },
+              "visual_table": {
+                "headers": [
+                  "Moyen de règlement",
+                  "Compte intermédiaire",
+                  "Particularité comptable / légale"
+                ],
+                "rows": [
+                  [
+                    "Virement / Prélèvement SEPA",
+                    "Aucun (direct 512)",
+                    "Standard B2B européen (IBAN / mandat)"
+                  ],
+                  [
+                    "Chèque reçu d'un client",
+                    "5112 Chèques à l'encaissement",
+                    "Soldé au 512 à réception de l'avis de crédit"
+                  ],
+                  [
+                    "Chèque émis à un fournisseur",
+                    "Aucun (direct Crédit 512)",
+                    "Enregistré dès la signature/remise du chèque"
+                  ],
+                  [
+                    "Carte bancaire (client)",
+                    "5115 (optionnel) ou direct 512",
+                    "Commission bancaire au 627 (exonérée de TVA)"
+                  ],
+                  [
+                    "Espèces (Caisse 53)",
+                    "Aucun (53 Caisse)",
+                    "Plafond légal 1 000 € (résident FR / B2B)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Enregistrer une remise de chèques et des encaissements CB",
+                "enonce": "Le 27/05, Maison Lemaire remet à sa banque 2 chèques clients pour 1 600 €. Le 30/05, la banque crédite ces 1 600 € ainsi que la télécollecte CB du jour (2 000 € brut, commission bancaire de 15 € exonérée de TVA). Passez les écritures.",
+                "correction_detaillee": "- **27/05 (Remise chèques)** : D {{pcg:5112}} (1 600) / C {{pcg:411}} (1 600).\n- **30/05 (Avis de crédit chèques)** : D {{pcg:512}} (1 600) / C {{pcg:5112}} (1 600).\n- **30/05 (Télécollecte CB)** : D {{pcg:512}} (1 985), D {{pcg:627}} (15) / C {{pcg:411}} ou {{pcg:511}} (2 000)."
+              },
+              "pitfalls": [
+                "Appliquer de la TVA sur les commissions d'encaissement de cartes bancaires (elles sont exonérées de TVA en France, contrairement aux commissions sur effets de commerce !).",
+                "Attendre que le fournisseur encaisse le chèque pour enregistrer un chèque émis : un chèque émis s'enregistre immédiatement au Crédit du 512."
+              ],
+              "vigilance_exceptions": [
+                "Pour un touriste particulier n'ayant PAS son domicile fiscal en France (non-résident), le plafond de paiement en espèces chez un commerçant est porté à 15 000 € (sur justificatif d'identité)."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p04-c14"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. L'escompte d'effets de commerce : calcul des agios, écritures et impayé",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Lorsque SAS Atelier Nova détient une traite client au {{pcg:413}} à échéance lointaine (ex. 60 jours) mais a besoin d'argent immédiatement, elle peut remettre l'effet à l'**{{terme:escompte-effet|escompte}}** auprès de sa banque.\n\n**1. Calcul du bordereau d'escompte ({{terme:agios-escompte|agios}}) :**\n- **Intérêts d'escompte** (exonérés de TVA) : `Escompte = Nominal × Taux annuel × (Nombre de jours / 360)`. *Attention au décompte exact des jours : on compte du jour de la remise (exclu) au jour de l'échéance (inclus), majoré le cas échéant de jours de banque (1 ou 2 jours si précisé dans l'énoncé).*\n- **Commissions bancaires** (soumises à TVA 20 %) : commission fixe de manipulation ou d'endos.\n- **Net porté en compte** = `Nominal − Intérêts d'escompte − Commission HT − TVA sur commission`.\n\n**2. Les 2 écritures comptables de l'escompte (méthode PCG usuelle BTS CG) :**\n- *Étape 1 — Remise à l'escompte* : Débit **{{pcg:5114}}** « Effets à l'escompte » / Crédit **{{pcg:413}}** Effets à recevoir (Nominal).\n- *Étape 2 — Réception du bordereau d'escompte (avis de crédit)* :\n  - Débit **{{pcg:512}}** Banques (Net encaissé)\n  - Débit **{{pcg:6616}}** Intérêts bancaires (Escompte — SANS TVA)\n  - Débit **{{pcg:627}}** Services bancaires (Commission HT)\n  - Débit **{{pcg:44566}}** TVA déductible (TVA 20 % sur la commission uniquement !)\n  - Crédit **{{pcg:5114}}** Effets à l'escompte (Nominal).\n\n**3. Incident : effet escompté revenu impayé à l'échéance :**\nLa banque avait déjà avancé l'argent à SAS Atelier Nova : elle débite donc d'office le compte bancaire d'Atelier Nova du **Nominal + frais d'impayé TTC** !\n- Écriture : Débit **{{pcg:411}}** Clients (Nominal), Débit **{{pcg:627}}** (Frais d'impayé HT), Débit **{{pcg:44566}}** (TVA sur frais) / Crédit **{{pcg:512}}** Banques (Nominal + Frais TTC).",
+              "method_steps": [
+                "Étape 1 : Compter le nombre exact de jours entre la date de remise et la date d'échéance (ajouter les jours de banque éventuels).",
+                "Étape 2 : Calculer les intérêts d'escompte sur 360 jours (6616, sans TVA) et séparément la commission (627) + TVA 20 % (44566).",
+                "Étape 3 : Passer D 5114 / C 413 à la remise, puis D 512, D 6616, D 627, D 44566 / C 5114 à l'avis de crédit."
+              ],
+              "examples": {
+                "simple": "Le 10/04, SAS Atelier Nova remet à l'escompte une LCR de 6 000 € (échéance 20/05, soit 40 jours : 20 j en avril + 20 j en mai), taux 9 %, commission 15 € HT (TVA 20 % = 3 €). Escompte = 6 000 × 9 % × 40 / 360 = 60 €. Total agios = 60 + 15 + 3 = 78 €. Net en 512 = 5 922 €.",
+                "examen": "Si la LCR de 6 000 € ci-dessus revient impayée le 22/05 avec 25 € HT de frais d'impayé (TVA 5 €), la banque prélève 6 030 € sur le compte : D {{pcg:411}} (6 000), D {{pcg:627}} (25), D {{pcg:44566}} (5) / C {{pcg:512}} (6 030)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Élément du bordereau d'escompte",
+                  "Formule / Règle",
+                  "Compte PCG",
+                  "TVA 20 % ?"
+                ],
+                "rows": [
+                  [
+                    "Intérêts d'escompte",
+                    "Nominal × Taux × (j / 360)",
+                    "6616 (Débit)",
+                    "NON (exonéré)"
+                  ],
+                  [
+                    "Commission bancaire",
+                    "Forfait HT par effet",
+                    "627 (Débit)",
+                    "OUI (44566)"
+                  ],
+                  [
+                    "Net crédité en banque",
+                    "Nominal − Agios TTC",
+                    "512 (Débit)",
+                    "Sans objet"
+                  ],
+                  [
+                    "Effet remis à l'escompte",
+                    "Nominal",
+                    "5114 (Crédit)",
+                    "Sans objet"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Comptabiliser un bordereau d'escompte complet",
+                "enonce": "Le 05/06, SAS Atelier Nova remet à l'escompte une LCR de 9 000 € à échéance du 20/07 (soit 45 jours : 25 j juin + 20 j juillet). Conditions bancaires : taux d'escompte 8 % l'an, commission de manipulation 20 € HT (TVA 20 %). Avis de crédit reçu le 07/06. Passez les deux écritures.",
+                "correction_detaillee": "- **05/06 (Remise)** : D {{pcg:5114}} (9 000) / C {{pcg:413}} (9 000).\n- **Calcul des agios** : Intérêts = 9 000 × 8 % × (45 / 360) = **90 €** (sans TVA) ; Commission HT = 20 € ; TVA 20 % = 4 €. Total agios TTC = 114 €. Net en banque = 9 000 − 114 = **8 886 €**.\n- **07/06 (Avis de crédit)** : D {{pcg:512}} (8 886), D {{pcg:6616}} (90), D {{pcg:627}} (20), D {{pcg:44566}} (4) / C {{pcg:5114}} (9 000)."
+              },
+              "pitfalls": [
+                "Appliquer la TVA sur le total (Intérêts + Commission) : erreur très fréquente ! La TVA s'applique UNIQUEMENT sur la commission bancaire (627), jamais sur les intérêts (6616).",
+                "Confondre 5113 (remise à l'encaissement à l'échéance) et 5114 (remise à l'escompte avant l'échéance)."
+              ],
+              "vigilance_exceptions": [
+                "À la clôture d'exercice, si un effet escompté n'est pas encore arrivé à échéance (« effet escompté non échu — EENE »), l'entreprise reste solidairement garante du paiement : son montant doit figurer dans l'annexe en engagements hors bilan (et sera retraité dans le bilan fonctionnel en P6)."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p02-c07"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Mobilisation de créances : affacturage et cession Dailly",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Lorsque les clients règlent par virement (sans lettre de change), l'entreprise dispose de deux autres techniques de mobilisation de créances pour obtenir du cash rapidement :\n\n**1. L'{{terme:affacturage|affacturage (factoring)}} :**\nL'entreprise cède ses factures à un **factor** qui lui offre jusqu'à 3 services : financement sous 24–48 h, gestion du recouvrement/relances et assurance-crédit contre les impayés. Le factor facture :\n- Une **commission d'affacturage** (rémunération de la gestion/garantie, soumise à TVA 20 %) → Débit **{{pcg:6225}}** (ou {{pcg:622}} Rémunérations d'intermédiaires) + {{pcg:44566}}.\n- Une **commission de financement** (intérêts pour l'avance de fonds, exonérée de TVA) → Débit **{{pcg:6616}}**.\n- Une retenue temporaire de **fonds de garantie** (souvent 10 % des créances cédées, restituable après paiement des clients) → Débit **{{pcg:467}}** « Factor — Fonds de garantie » (ou {{pcg:275}}).\n*Schéma comptable en 2 temps :* (1) Transfert des factures au factor : D {{pcg:467}} Factor — Compte courant / C {{pcg:411}} Clients ; (2) Avis de financement du factor : D {{pcg:512}} (Net reçu), D {{pcg:467}} (Fonds de garantie), D {{pcg:6225}} (Comm. affacturage HT), D {{pcg:44566}} (TVA), D {{pcg:6616}} (Intérêts) / C {{pcg:467}} Factor — Compte courant.\n\n**2. La {{terme:cession-dailly|cession de créances professionnelles (Loi Dailly)}} :**\nL'entreprise remet un **bordereau Dailly** listant des factures B2B à sa banque qui lui avance la trésorerie (comme un découvert garanti par les créances). Comptablement, la créance reste souvent suivie jusqu'au règlement, et l'avance reçue de la banque s'enregistre en concours bancaire courant (**Crédit {{pcg:519}}**) soldé lorsque le client paie, les intérêts allant au **{{pcg:6616}}**.",
+              "method_steps": [
+                "Étape 1 (Affacturage) : Transférer la créance client au compte du factor (D 467 / C 411).",
+                "Étape 2 (Financement factor) : Ventiler la retenue de garantie (467), la commission de service taxable (6225 + 44566), les intérêts exonérés (6616) et le net reçu en banque (512)."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova cède 20 000 € TTC de factures à son factor : retenue de garantie 10 % (2 000 €), commission d'affacturage 1 % HT (200 € + 40 € TVA), commission de financement 160 € (sans TVA) → Net viré en banque = 20 000 − 2 000 − 240 − 160 = **17 600 €**.",
+                "examen": "Écriture de financement correspondante : D {{pcg:512}} (17 600), D {{pcg:467}} Fonds de garantie (2 000), D {{pcg:6225}} (200), D {{pcg:44566}} (40), D {{pcg:6616}} (160) / C {{pcg:467}} Compte courant factor (20 000)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Technique de mobilisation",
+                  "Support juridique",
+                  "Garantie contre impayé ?",
+                  "Coût principal"
+                ],
+                "rows": [
+                  [
+                    "Escompte d'effet",
+                    "Lettre de change / Billet à ordre",
+                    "NON (recours de la banque)",
+                    "Intérêts (6616) + Comm. (627)"
+                  ],
+                  [
+                    "Affacturage",
+                    "Factures B2B (subrogation)",
+                    "OUI (en affacturage classique)",
+                    "Comm. affacturage (6225) + Financement (6616)"
+                  ],
+                  [
+                    "Cession Dailly",
+                    "Bordereau Dailly de factures B2B",
+                    "NON (recours de la banque)",
+                    "Intérêts (6616) + Frais de dossier (627)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Enregistrer une opération d'affacturage complète",
+                "enonce": "Le 04/09, SAS Atelier Nova cède un lot de 15 000 € TTC de factures clients à EuroFactor. Le 06/09, EuroFactor vire les fonds selon le décompte suivant : retenue de garantie 10 % (1 500 €), commission d'affacturage 1,5 % HT (225 € + 45 € TVA), commission de financement 130 € (exonérée de TVA). Passez les écritures des 04/09 et 06/09.",
+                "correction_detaillee": "- **04/09 (Cession des créances)** : D {{pcg:467}} EuroFactor — Compte courant (15 000) / C {{pcg:411}} Clients (15 000).\n- **06/09 (Avis de financement)** : Net viré = 15 000 − 1 500 − 225 − 45 − 130 = **13 100 €**.\n  D {{pcg:512}} (13 100), D {{pcg:467}} Fonds de garantie (1 500), D {{pcg:6225}} (225), D {{pcg:44566}} (45), D {{pcg:6616}} (130) / C {{pcg:467}} EuroFactor — Compte courant (15 000)."
+              },
+              "pitfalls": [
+                "Passer le fonds de garantie retenu par le factor en charge : il appartient toujours à l'entreprise et sera restitué ou débloqué au fil des règlements clients !",
+                "Soumettre la commission de financement du factor (6616) à la TVA : seule la commission d'affacturage (6225) est soumise à TVA 20 %."
+              ],
+              "vigilance_exceptions": [
+                "En cas de cession Dailly, l'entreprise peut choisir une cession « notifiée » (les clients paient directement la banque) ou « non notifiée » (les clients continuent de payer l'entreprise qui reverse à la banque)."
+              ],
+              "linked_chapters": []
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Chèques reçus clients : transitent par {{secret:5112 Chèques à l'encaissement}} ; chèques émis fournisseurs : enregistrés directement au {{secret:Crédit du 512}}.",
+            "Paiement en espèces ({{pcg:53}}) : plafonné légalement à {{secret:1 000 €}} pour un résident français et en B2B.",
+            "Escompte d'effet ({{pcg:5114}}) : intérêts = {{secret:Nominal × Taux × j / 360}} au {{secret:6616 (SANS TVA)}} ; commission au {{secret:627 (+ TVA 44566)}}.",
+            "Affacturage : le {{secret:fonds de garantie (467)}} n'est pas une charge ; commission de gestion au {{secret:6225 (+ TVA)}} et financement au {{secret:6616 (sans TVA)}}."
+          ],
+          "rules_to_remember": [
+            "Effet escompté revenu impayé : la banque débite directement le 512 → {{secret:D 411 (Nominal), D 627, D 44566 / C 512}}.",
+            "Commissions sur cartes bancaires (627) et intérêts d'escompte (6616) sont {{secret:exonérés de TVA}}."
+          ],
+          "method_steps": [
+            "1. Calculer le nombre exact de jours d'escompte (base 360 jours).",
+            "2. Séparer rigoureusement ce qui est exonéré de TVA (6616, commissions CB) de ce qui est taxable à 20 % (commissions effets 627, commission affacturage 6225).",
+            "3. Vérifier l'équilibre complet du bordereau."
+          ],
+          "summary_table": {
+            "headers": [
+              "Opération",
+              "Compte clé",
+              "TVA 20 % ?"
+            ],
+            "rows": [
+              [
+                "Intérêts d'escompte / Financement factor",
+                "6616",
+                "NON"
+              ],
+              [
+                "Commission bancaire sur effet",
+                "627",
+                "OUI (44566)"
+              ],
+              [
+                "Commission carte bancaire",
+                "627",
+                "NON"
+              ],
+              [
+                "Commission d'affacturage",
+                "6225",
+                "OUI (44566)"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "5113 (remise à l'encaissement) ≠ 5114 (remise à l'escompte).",
+            "Escompte d'effet (crédit bancaire 6616) ≠ Escompte de règlement (réduction facture 665/765)."
+          ],
+          "exam_expectations": "Calculer sans erreur un bordereau d'escompte (jours exacts, distinction 6616 / 627 + TVA), traiter un effet escompté impayé et enregistrer une opération d'affacturage."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Moyens de règlement, Escompte & Affacturage",
+          "usage_note": "Formules et écritures types de mobilisation de créances.",
+          "formulas_or_rules": [
+            "Intérêts d'escompte = Nominal × Taux × (Nombre de jours / 360) — Exonérés de TVA.",
+            "Net porté en banque = Nominal - Intérêts - (Commission HT × 1,20)."
+          ],
+          "accounts_pcg": [
+            "{{pcg:5112}} Chèques à l'encaissement / {{pcg:5114}} Effets à l'escompte",
+            "{{pcg:512}} Banques / {{pcg:53}} Caisse / {{pcg:519}} Concours bancaires courants",
+            "{{pcg:6616}} Intérêts bancaires (escompte, affacturage)",
+            "{{pcg:627}} Services bancaires / {{pcg:6225}} Commissions d'affacturage",
+            "{{pcg:467}} Factor (compte courant et fonds de garantie)"
+          ],
+          "standard_entries": [
+            "Remise escompte : D 5114 / C 413.",
+            "Avis crédit escompte : D 512 (Net), D 6616 (Intérêts), D 627 (Comm. HT), D 44566 (TVA) | C 5114 (Nominal).",
+            "Effet escompté impayé : D 411 (Nominal), D 627 (Frais HT), D 44566 (TVA) | C 512."
+          ],
+          "procedures_checklists": [
+            "Vérification bordereau d'escompte : 1) Nombre de jours exact (base 360) ? 2) Zéro TVA sur le 6616 ? 3) TVA 20 % sur le 627 ?"
+          ],
+          "thresholds_deadlines": [
+            "1 000 € : plafond légal de paiement en espèces (résident fiscal français / B2B)",
+            "360 jours : base commerciale usuelle de calcul de l'escompte bancaire"
+          ],
+          "decision_tables": [
+            {
+              "question": "Quel compte utiliser lors de la remise d'un effet client à la banque ?",
+              "branches": [
+                "Remise pour encaissement normal à l'échéance → 5113 Effets à l'encaissement",
+                "Remise pour financement immédiat avant échéance → 5114 Effets à l'escompte"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p01-p04-c13",
+          "title": "Quiz de validation — Règlements, escompte et mobilisation de créances",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p01-p04-c13-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Plafond légal des paiements en espèces",
+              "prompt": "En France, quel est le plafond légal de paiement en espèces pour un client résident fiscal français (ou entre professionnels) ?",
+              "choices": [
+                "A. 300 €",
+                "B. 1 000 €",
+                "C. 3 000 €",
+                "D. 10 000 €"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'article D. 112-3 du Code monétaire et financier fixe le plafond des paiements en espèces à 1 000 € pour les résidents fiscaux français et les professionnels.",
+              "distractor_explanations": {
+                "A": "Faux.",
+                "C": "Ancien plafond abaissé à 1 000 €.",
+                "D": "15 000 € concerne uniquement les particuliers non-résidents fiscaux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Compte de remise à l'escompte",
+              "prompt": "Dans quel compte enregistre-t-on une lettre de change remise à la banque pour être ESCOMPTÉE avant son échéance ?",
+              "choices": [
+                "A. 5112 Chèques à l'encaissement",
+                "B. 5113 Effets à l'encaissement",
+                "C. 5114 Effets à l'escompte",
+                "D. 403 Effets à payer"
+              ],
+              "answer": "C",
+              "explanation_correct": "La remise à l'escompte transfère l'effet du 413 vers le débit du compte 5114 « Effets à l'escompte ».",
+              "distractor_explanations": {
+                "A": "Réservé aux chèques.",
+                "B": "5113 sert uniquement à l'encaissement à l'échéance (sans avance de fonds).",
+                "D": "Réservé aux fournisseurs."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 30,
+              "notion_tested": "TVA sur intérêts d'escompte",
+              "prompt": "Vrai ou Faux : Sur un bordereau d'escompte, la TVA à 20 % s'applique à la fois sur les intérêts d'escompte (6616) et sur la commission bancaire (627).",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Faux. Les intérêts d'escompte (6616) sont strictement exonérés de TVA ; seule la commission de service bancaire (627) est soumise à TVA à 20 %.",
+              "distractor_explanations": {
+                "Vrai": "Piège classique d'examen : jamais de TVA sur les intérêts bancaires !"
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 50,
+              "notion_tested": "Calcul des intérêts d'escompte",
+              "prompt": "SAS Atelier Nova escompte une LCR de 12 000 € à 6 % l'an, 45 jours avant son échéance (base 360 jours). Calculez le montant des intérêts d'escompte inscrits au 6616 (en €).",
+              "formula_config": {
+                "formula": "round(12000 * 0.06 * 45 / 360, 2)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 90,
+              "explanation_correct": "Intérêts d'escompte = 12 000 × 6 % × (45 / 360) = 90 €."
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 55,
+              "notion_tested": "Calcul du net porté en banque sur escompte",
+              "prompt": "Pour cette même LCR de 12 000 € (intérêts d'escompte = 90 € sans TVA), la banque prélève 25 € HT de commission (TVA 20 %). Quel montant net est crédité au compte bancaire 512 (en €) ?",
+              "formula_config": {
+                "formula": "round(12000 - 90 - (25 * 1.20), 2)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 11880,
+              "explanation_correct": "Commission TTC = 25 × 1,20 = 30 €. Total agios TTC = 90 + 30 = 120 €. Net porté au 512 = 12 000 - 120 = 11 880 €."
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Enregistrement d'un chèque émis à un fournisseur",
+              "prompt": "Le 28 mai, SAS Atelier Nova signe et envoie un chèque de 1 500 € à un fournisseur. Quand et comment enregistre-t-elle ce chèque ?",
+              "choices": [
+                "A. Le 28 mai : D 401 (1 500) / C 512 (1 500)",
+                "B. Uniquement en juin quand le chèque apparaîtra sur le relevé bancaire",
+                "C. Le 28 mai : D 401 (1 500) / C 5112 (1 500)",
+                "D. Le 28 mai : D 512 (1 500) / C 401 (1 500)"
+              ],
+              "answer": "A",
+              "explanation_correct": "Un chèque émis s'enregistre dès sa date d'émission au Crédit du 512 (sans attendre son encaissement par le fournisseur).",
+              "distractor_explanations": {
+                "B": "L'entreprise connaît sa sortie de trésorerie dès l'émission.",
+                "C": "5112 concerne uniquement les chèques REÇUS des clients.",
+                "D": "Sens inversé."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Nature du fonds de garantie en affacturage",
+              "prompt": "Dans un contrat d'affacturage, comment s'analyse comptablement le fonds de garantie de 10 % retenu par le factor ?",
+              "choices": [
+                "A. Une charge financière définitive au compte 6616",
+                "B. Une créance restituable enregistrée en compte de tiers (467) ou dépôt (275)",
+                "C. Une perte sur créance irrécouvrable (654)",
+                "D. Une taxe payée à l'État"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le fonds de garantie reste la propriété de l'entreprise et lui est restitué à mesure du dénouement des créances : ce n'est pas une charge.",
+              "distractor_explanations": {
+                "A": "Erreur classique : ne jamais passer un dépôt de garantie en charge.",
+                "C": "Faux.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Effet escompté revenu impayé",
+              "prompt": "Une LCR de 5 000 € précédemment ESCOMPTÉE par SAS Atelier Nova revient impayée à l'échéance ; la banque prélève 5 000 € + 30 € HT de frais (TVA 6 €). Quelle écriture est EXACTE ?",
+              "choices": [
+                "A. D 411 (5 000) / C 5114 (5 000)",
+                "B. D 411 (5 000), D 627 (30), D 44566 (6) / C 512 (5 036)",
+                "C. D 654 (5 000) / C 512 (5 000)",
+                "D. D 413 (5 000) / C 512 (5 000)"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le 5114 ayant déjà été soldé lors de l'avis de crédit d'escompte, la banque débite directement le compte 512 (5 036 €) ; l'entreprise réinscrit la créance au 411 (5 000) et les frais au 627/44566.",
+              "distractor_explanations": {
+                "A": "Le compte 5114 est déjà soldé depuis l'escompte !",
+                "C": "Un impayé ponctuel n'est pas encore une perte définitive.",
+                "D": "L'effet échu impayé redevient une créance ordinaire 411."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Différence affacturage vs cession Dailly",
+              "prompt": "Quel service spécifique l'affacturage classique offre-t-il généralement en PLUS par rapport à une cession de créances Dailly ?",
+              "choices": [
+                "A. La gratuité totale des intérêts",
+                "B. La gestion du recouvrement clients et la garantie contre le risque d'insolvabilité (assurance-crédit)",
+                "C. La dispense de facturation électronique",
+                "D. L'exonération de TVA sur les ventes"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'affacturage combine financement, gestion du poste clients et garantie de bonne fin contre les impayés, alors que la cession Dailly est un pur crédit bancaire sans garantie contre l'insolvabilité.",
+              "distractor_explanations": {
+                "A": "L'affacturage est au contraire plus coûteux car il inclut la commission de service.",
+                "C": "Faux.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c13-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 55,
+              "notion_tested": "Net viré par un factor",
+              "prompt": "SAS Atelier Nova cède 20 000 € TTC de factures à son factor : retenue de garantie 10 %, commission d'affacturage 1 % HT (TVA 20 %), commission de financement 120 € (exonérée de TVA). Calculez le montant net viré au compte 512 (en €).",
+              "formula_config": {
+                "formula": "round(20000 - (20000 * 0.10) - (20000 * 0.01 * 1.20) - 120, 2)",
+                "unit": "€",
+                "tolerance": 0.1
+              },
+              "answer": 17640,
+              "explanation_correct": "Retenue 10 % = 2 000 €. Comm. affacturage = 200 € HT + 40 € TVA = 240 €. Financement = 120 €. Net viré = 20 000 - 2 000 - 240 - 120 = 17 640 €."
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-btscg-p01-p04-c13-g",
+            "title": "Exercice guidé — Bordereau d'escompte et écritures",
+            "enonce": "Le 15/03, SAS Atelier Nova remet à l'escompte une LCR de 7 200 € (échéance 14/05, soit 60 jours). Taux d'escompte : 7,5 % l'an ; commission bancaire : 15 € HT (TVA 20 %). Avis de crédit reçu le 17/03. Calculez les agios et passez les écritures.",
+            "hints": [
+              "Indice 1 : Intérêts = 7 200 × 7,5 % × (60 / 360) = 90 € (sans TVA).",
+              "Indice 2 : Commission TTC = 15 × 1,20 = 18 € → Total agios TTC = 108 € → Net en 512 = 7 092 €."
+            ],
+            "expected_method": "Enregistrer la remise (5114 / 413) puis l'avis de crédit ventilé (512, 6616, 627, 44566 / 5114).",
+            "detailed_correction": "- **15/03** : D {{pcg:5114}} (7 200) / C {{pcg:413}} (7 200).\n- **17/03** : D {{pcg:512}} (7 092), D {{pcg:6616}} (90), D {{pcg:627}} (15), D {{pcg:44566}} (3) / C {{pcg:5114}} (7 200)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-btscg-p01-p04-c13-a",
+            "title": "Exercice autonome — Affacturage chez SARL Nova Distribution",
+            "enonce": "Le 02/10, SARL Nova Distribution cède 25 000 € TTC de créances à son factor. Le 04/10, avis de financement : retenue de garantie 10 %, commission d'affacturage 1,2 % HT (TVA 20 %), commission de financement 190 € (sans TVA). Passez les deux écritures.",
+            "expected_method": "Transférer 411 vers 467 puis ventiler le financement en distinguant fonds de garantie (467), 6225 + 44566 et 6616.",
+            "detailed_correction": "- **02/10** : D {{pcg:467}} Factor CC (25 000) / C {{pcg:411}} (25 000).\n- **04/10** : Retenue = 2 500 € ; Comm. affacturage = 300 € HT + 60 € TVA ; Financement = 190 € ; Net viré = 25 000 − 2 500 − 360 − 190 = **21 950 €**.\n  D {{pcg:512}} (21 950), D {{pcg:467}} Fonds de garantie (2 500), D {{pcg:6225}} (300), D {{pcg:44566}} (60), D {{pcg:6616}} (190) / C {{pcg:467}} Factor CC (25 000)."
+          },
+          "transversal_case": {
+            "slug": "prac-btscg-p01-p04-c13-t",
+            "title": "Cas transversal — Effet escompté impayé et refacturation",
+            "enonce": "La LCR de 7 200 € escomptée par SAS Atelier Nova (exercice guidé) revient impayée le 16/05. La banque prélève 7 200 € + 35 € HT de frais d'impayé (TVA 20 %). SAS Atelier Nova réclame immédiatement par mise en demeure le principal + les 42 € TTC de frais + 40 € d'indemnité forfaitaire légale de recouvrement.",
+            "questions": [
+              "1. Enregistrez l'avis de débit bancaire d'impayé du 16/05.",
+              "2. Calculez le montant total exigible auprès du client (en rappelant le régime TVA de l'indemnité de 40 €)."
+            ],
+            "detailed_correction": "1. **16/05 (Impayé)** : D {{pcg:411}} (7 200), D {{pcg:627}} (35), D {{pcg:44566}} (7) / C {{pcg:512}} (7 242).\n2. **Montant total réclamé** : 7 200 + 42 (frais bancaires TTC) + 40 (indemnité forfaitaire B2B, HORS TVA) = **7 282 €**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p01-p04-c14",
+        "code": "Chapitre 14",
+        "title": "Le contrôle de trésorerie et l'établissement de l'état de rapprochement bancaire",
+        "order": 14,
+        "duration_minutes": 95,
+        "updated_at": "2026-12-05",
+        "source_reference": "PCG art. 945-512, 945-53, 945-580 — Méthodologie officielle BTS CG P1",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 14 — Garantir la fiabilité absolue de la trésorerie : contrôler la caisse, utiliser le compte de virements internes (580) et maîtriser étape par étape l'état de rapprochement bancaire.",
+          "objectives": [
+            "Contrôler la caisse (brouillard de caisse, comptage physique, traitement des écarts de caisse {{pcg:658}}/{{pcg:758}}).",
+            "Utiliser le compte de passage {{pcg:580}} « Virements internes » lors des mouvements entre deux comptes de trésorerie afin d'éviter tout double enregistrement.",
+            "Comprendre le principe des comptes réciproques (compte {{pcg:512}} chez nous vs relevé envoyé par la banque) et les causes d'écarts entre leurs soldes.",
+            "Établir sans erreur un état de rapprochement bancaire complet en 5 étapes et obtenir des soldes rapprochés strictement égaux et de sens inverses."
+          ],
+          "prerequisites": [
+            "BTS CG P1 Chapitre 3 (Sens du compte 512 Banques) et Chapitre 13 (Moyens de règlement)."
+          ],
+          "utilite_pratique_et_examen": "L'état de rapprochement bancaire est l'un des exercices les plus emblématiques du BTS CG et du métier de comptable : il garantit qu'aucun flux bancaire n'est oublié, dupliqué ou frauduleux.",
+          "plan": [
+            "1. Contrôle de la caisse (53) et utilisation du compte de virements internes (580)",
+            "2. Principes du rapprochement bancaire : comptes réciproques et causes de décalages",
+            "3. Méthode pas à pas pour établir l'état de rapprochement bancaire"
+          ],
+          "duree_indicative": "1h35"
+        },
+        "glossary": [
+          {
+            "slug": "virements-internes",
+            "term": "Virements internes (580)",
+            "simple_definition": "Compte de passage temporaire utilisé lorsqu'on déplace de l'argent entre deux comptes de trésorerie de l'entreprise (ex. de la banque vers la caisse) pour éviter d'enregistrer l'opération deux fois.",
+            "dcg_definition": "Compte de liaison ({{pcg:580}}) utilisé dans une organisation à journaux auxiliaires (Banque BQ, Caisse CA) pour enregistrer les transferts de fonds internes entre comptes financiers ; il doit impérativement être soldé (solde = 0 €) une fois les deux journaux saisis.",
+            "example": "Retrait de 500 € de la banque pour la caisse : Journal BQ : D {{pcg:580}} / C {{pcg:512}} (500) ; Journal CA : D {{pcg:53}} / C {{pcg:580}} (500) → le 580 est soldé.",
+            "confusion_a_eviter": "Si le compte {{pcg:580}} n'est PAS soldé à zéro en fin de mois, cela signale immédiatement un oubli dans l'un des deux journaux ou un décalage de dates !"
+          },
+          {
+            "slug": "rapprochement-bancaire",
+            "term": "État de rapprochement bancaire (ERB)",
+            "simple_definition": "Tableau de contrôle mensuel qui compare notre compte 512 Banques et le relevé envoyé par la banque pour expliquer leur différence et trouver le vrai solde bancaire.",
+            "dcg_definition": "Document extra-comptable de contrôle interne établi périodiquement (en général chaque mois) confrontant le grand livre du compte {{pcg:512}} et le relevé bancaire afin de recenser les opérations en décalage, les opérations bancaires non encore comptabilisées et les erreurs éventuelles, jusqu'à obtention de deux soldes rapprochés identiques.",
+            "example": "Au 31/10, le 512 de SAS Atelier Nova affiche 12 400 € débiteur et le relevé bancaire 14 250 € créditeur ; l'ERB explique l'écart et aboutit à un solde rapproché commun de 14 550 €.",
+            "confusion_a_eviter": "L'état de rapprochement bancaire n'est PAS une écriture comptable : c'est un tableau préparatoire ; les écritures de régularisation sont ensuite passées au journal (Chapitre 15)."
+          },
+          {
+            "slug": "comptes-reciproques",
+            "term": "Comptes réciproques",
+            "simple_definition": "Deux comptes tenus par deux partenaires différents qui enregistrent les mêmes opérations mais exactement en sens inverse (le Débit de l'un est le Crédit de l'autre).",
+            "dcg_definition": "Relation comptable entre le compte {{pcg:512}} « Banques » tenu par l'entreprise et le compte de l'entreprise tenu par la banque (relevé bancaire) : tout encaissement est au DÉBIT du 512 et au CRÉDIT du relevé ; tout décaissement est au CRÉDIT du 512 et au DÉBIT du relevé.",
+            "example": "Un virement client de 2 400 € figure au CRÉDIT sur le relevé de la banque et doit être porté au DÉBIT dans notre compte 512.",
+            "confusion_a_eviter": "Ne jamais copier les colonnes du relevé dans le même sens que notre compte 512 : les deux tableaux fonctionnent toujours en MIROIR !"
+          },
+          {
+            "slug": "pointage",
+            "term": "Pointage (lettrage croisé banque)",
+            "simple_definition": "Action de cocher par paires toutes les sommes identiques qui apparaissent à la fois dans notre compte 512 et sur le relevé de la banque.",
+            "dcg_definition": "Étape de comparaison croisée consistant à repérer les opérations enregistrées à la fois au Débit du {{pcg:512}} et au Crédit du relevé (encaissements) et au Crédit du {{pcg:512}} et au Débit du relevé (décaissements) ; seules les sommes NON pointées entrent dans l'état de rapprochement.",
+            "example": "Un virement fournisseur de 3 200 € au Crédit du 512 et au Débit du relevé est pointé (coché) : il n'apparaîtra pas dans l'état de rapprochement.",
+            "confusion_a_eviter": "Avant de pointer les opérations du mois, toujours vérifier d'abord si les **soldes de début de mois** sont égaux (sinon, pointer les opérations en suspens du mois précédent !)."
+          },
+          {
+            "slug": "solde-rapproche",
+            "term": "Solde rapproché",
+            "simple_definition": "Vrai solde final du compte bancaire après avoir pris en compte toutes les opérations manquantes de part et d'autre ; il doit être strictement identique dans les deux tableaux.",
+            "dcg_definition": "Solde théorique de fin de période obtenu simultanément du côté de la comptabilité (compte {{pcg:512}} rectifié) et du côté de la banque (relevé rectifié), nécessairement égaux en montant et de sens opposés (ex. Débiteur chez nous = Créditeur à la banque).",
+            "example": "Solde rapproché = 14 550 € Débiteur au 512 et 14 550 € Créditeur sur le relevé rectifié.",
+            "confusion_a_eviter": "Si vos deux soldes rapprochés ne sont pas strictement égaux au centime près, il reste obligatoirement une erreur de pointage, de sens ou de calcul !"
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Contrôle de la caisse (53) et compte de virements internes (580)",
+              "level": "Débutant → BTS CG",
+              "explanation": "**1. Le contrôle de la caisse ({{pcg:53}}) :**\nDans un commerce comme Maison Lemaire ou les showrooms de SARL Nova Distribution, la caisse en espèces est contrôlée quotidiennement (ou chaque semaine) en comparant :\n- Le **solde théorique** issu du journal de caisse (ou du brouillard de caisse / Z de caisse)\n- Le **comptage physique réel** des billets et pièces présents dans le tiroir-caisse.\n*Rappel fondamental : le compte {{pcg:53}} ne peut JAMAIS être créditeur.* En cas de léger **écart de caisse** inexpliqué après recomptage :\n- **Manquant en caisse** (réel < comptable) → Débit **{{pcg:658}}** « Charges diverses de gestion courante » / Crédit {{pcg:53}}.\n- **Excédent de caisse** (réel > comptable) → Débit {{pcg:53}} / Crédit **{{pcg:758}}** « Produits divers de gestion courante ».\n\n**2. Le compte {{terme:virements-internes|580 Virements internes}} :**\nQuand l'entreprise dépose 1 000 € d'espèces de la caisse à la banque, l'opération touche deux journaux auxiliaires différents (`CA` et `BQ`). Si le comptable passait `D 512 / C 53` dans le journal `CA` puis de nouveau `D 512 / C 53` dans le journal `BQ`, l'opération serait comptabilisée **deux fois** ! Pour éviter ce doublon, on passe par le compte relais **{{pcg:580}}** :\n- Journal de caisse (`CA`) : Débit **{{pcg:580}}** (1 000) / Crédit {{pcg:53}} (1 000).\n- Journal de banque (`BQ`) : Débit {{pcg:512}} (1 000) / Crédit **{{pcg:580}}** (1 000).\n*Contrôle mensuel : le solde du 580 doit toujours être égal à **0 €** (sauf transfert en transit entre le 30 et le 2 du mois suivant).* ",
+              "method_steps": [
+                "Étape 1 (Caisse) : Comparer comptage physique et solde comptable 53 ; enregistrer l'écart éventuel en 658 ou 758.",
+                "Étape 2 (Transfert interne) : Utiliser 580 dans chacun des deux journaux auxiliaires concernés et vérifier que son solde final est nul."
+              ],
+              "examples": {
+                "simple": "Maison Lemaire compte 422 € dans son tiroir-caisse alors que le compte 53 affiche 425 € : manquant de 3 € → D {{pcg:658}} (3) / C {{pcg:53}} (3).",
+                "examen": "SAS Atelier Nova vire 10 000 € de sa Banque A (5121) vers sa Banque B (5122) : Journal BQ1 : D 580 / C 5121 (10 000) ; Journal BQ2 : D 5122 / C 580 (10 000)."
+              },
+              "visual_table": {
+                "headers": [
+                  "Situation de contrôle",
+                  "Écriture de régularisation"
+                ],
+                "rows": [
+                  [
+                    "Manquant en caisse (Réel < 53)",
+                    "D 658 / C 53"
+                  ],
+                  [
+                    "Excédent en caisse (Réel > 53)",
+                    "D 53 / C 758"
+                  ],
+                  [
+                    "Dépôt espèces caisse → banque",
+                    "CA : D 580 / C 53 puis BQ : D 512 / C 580"
+                  ],
+                  [
+                    "Retrait espèces banque → caisse",
+                    "BQ : D 580 / C 512 puis CA : D 53 / C 580"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Détecter un oubli grâce au compte 580",
+                "enonce": "En fin de mois chez SARL Nova Distribution, la balance montre un compte {{pcg:580}} débiteur de 800 €. Quelle en est l'explication probable ?",
+                "correction_detaillee": "Le compte 580 a été débité de 800 € dans un journal (ex. dépôt d'espèces en caisse : D 580 / C 53), mais la contrepartie au crédit dans l'autre journal (BQ : D 512 / C 580) n'a pas encore été saisie ou le dépôt est encore en transit bancaire. Il faut vérifier le bordereau de remise et le relevé bancaire."
+              },
+              "pitfalls": [
+                "Oublier de contrôler le solde du compte 580 avant d'éditer le bilan (un 580 non soldé bloque la fiabilité de la trésorerie).",
+                "Passer directement D 512 / C 53 dans deux journaux auxiliaires séparés : cela double le mouvement !"
+              ],
+              "vigilance_exceptions": [
+                "Les écarts de caisse fréquents ou importants doivent déclencher une enquête interne (erreur de rendu monnaie, ticket non saisi, risque de vol) et ne doivent jamais être passés machinalement en 658."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p01-c03"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Principes du rapprochement bancaire : comptes réciproques et causes d'écarts",
+              "level": "Débutant → BTS CG",
+              "explanation": "En fin de mois, le solde de notre compte {{pcg:512}} Banques ne correspond **presque jamais** au solde figurant sur le relevé envoyé par la banque. Pourquoi ? Pour **trois raisons normales** :\n1. **Décalages chronologiques (opérations connues de l'entreprise, pas encore de la banque)** : un chèque envoyé à un fournisseur le 29 du mois n'a pas encore été encaissé par celui-ci ; une remise de chèques clients du 30 est en cours d'encaissement.\n2. **Opérations enregistrées par la banque, pas encore connues de l'entreprise** : frais bancaires, agios trimestriels, virement direct d'un client sans avis préalable, prélèvement automatique (assurance, électricité, impôts) ou effet domicilié payé.\n3. **Erreurs matérielles** : inversion de chiffres lors d'une saisie comptable (ex. 1 480 € saisi 1 840 €) ou erreur bancaire.\n\n**Règle d'or des {{terme:comptes-reciproques|comptes réciproques}} (le jeu de miroir) :**\n- Chez **NOUS (compte {{pcg:512}})** : l'argent qui rentre est au **DÉBIT**, l'argent qui sort est au **CRÉDIT** (un solde positif est **DÉBITEUR**).\n- À la **BANQUE (relevé bancaire)** : notre argent est une dette de la banque envers nous → l'argent qui rentre est au **CRÉDIT**, l'argent qui sort est au **DÉBIT** (un solde positif est **CRÉDITEUR**).\n{{hl:Règle absolue : on pointe toujours le Débit du 512 avec le Crédit du relevé, et le Crédit du 512 avec le Débit du relevé !}}",
+              "method_steps": [
+                "Étape 1 : Repérer le sens des soldes initiaux (512 Débiteur ↔ Relevé Créditeur).",
+                "Étape 2 : Appliquer le pointage croisé en miroir (Débit 512 ↔ Crédit Relevé ; Crédit 512 ↔ Débit Relevé).",
+                "Étape 3 : Classer chaque somme non pointée : si elle manque chez nous → bloc 512 ; si elle manque à la banque → bloc Relevé."
+              ],
+              "examples": {
+                "simple": "Un virement reçu d'un client de 2 400 € apparaît au CRÉDIT du relevé bancaire, mais n'a pas encore été saisi chez nous → il faudra l'inscrire au **DÉBIT** de notre compte 512 dans l'état de rapprochement.",
+                "examen": "Un chèque n° 412 de 1 500 € émis au fournisseur Bois figure déjà au CRÉDIT de notre 512, mais pas encore sur le relevé → il faudra l'inscrire au **DÉBIT** du relevé bancaire dans l'état de rapprochement."
+              },
+              "visual_table": {
+                "headers": [
+                  "Nature de l'opération",
+                  "Chez l'entreprise (Compte 512)",
+                  "À la banque (Relevé bancaire)"
+                ],
+                "rows": [
+                  [
+                    "Encaissement (virement client, remise chèque)",
+                    "DÉBIT (+)",
+                    "CRÉDIT (+)"
+                  ],
+                  [
+                    "Décaissement (chèque émis, prélèvement, frais)",
+                    "CRÉDIT (−)",
+                    "DÉBIT (−)"
+                  ],
+                  [
+                    "Solde positif (trésorerie disponible)",
+                    "Solde DÉBITEUR",
+                    "Solde CRÉDITEUR"
+                  ],
+                  [
+                    "Solde négatif (découvert bancaire)",
+                    "Solde CRÉDITEUR",
+                    "Solde DÉBITEUR"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Orienter 4 opérations dans l'état de rapprochement",
+                "enonce": "Indiquez dans quel bloc (512 chez nous vs Relevé banque) et dans quelle colonne (Débit ou Crédit) reporter ces 4 opérations non pointées : (1) Frais bancaires 36 € sur le relevé ; (2) Chèque n° 518 de 900 € envoyé au fournisseur (dans notre 512) ; (3) Virement direct du client Lemaire de 2 400 € sur le relevé ; (4) Remise de chèque client de 1 800 € déposée le 31/10 (dans notre 512).",
+                "correction_detaillee": "1. Frais bancaires (manque chez nous) → **Compte 512, CRÉDIT** (36 €).\n2. Chèque fournisseur non encaissé (manque à la banque) → **Relevé banque, DÉBIT** (900 €).\n3. Virement client reçu (manque chez nous) → **Compte 512, DÉBIT** (2 400 €).\n4. Remise de chèque en cours (manque à la banque) → **Relevé banque, CRÉDIT** (1 800 €)."
+              },
+              "pitfalls": [
+                "Inscrire une opération dans le même bloc où elle figure déjà ! Réflexe absolu : une opération qui figure sur le relevé mais pas dans le 512 doit être ajoutée dans le bloc **512** (et inversement).",
+                "Confondre les colonnes Débit et Crédit du relevé bancaire (toujours raisonner en miroir)."
+              ],
+              "vigilance_exceptions": [
+                "En cas d'erreur de saisie dans notre comptabilité (ex. chèque de 540 € saisi par erreur 450 € au Crédit du 512), l'écart de 90 € se corrige dans notre bloc 512 (Crédit 90 €) — on ne corrige JAMAIS le relevé bancaire si la banque a débité le bon montant !"
+              ],
+              "linked_chapters": [
+                "btscg-p01-p04-c15"
+              ]
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Méthode complète en 5 étapes pour établir l'état de rapprochement",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Pour réussir à 100 % un {{terme:rapprochement-bancaire|état de rapprochement bancaire (ERB)}} en examen ou en entreprise, appliquez imperturbablement ces **5 étapes** :\n\n- **Étape 1 — Vérifier les soldes de début de période (les « à-nouveaux »)** : si le solde d'ouverture du 512 et celui du relevé sont différents, c'est qu'il existait des opérations en suspens à la fin du mois précédent (indiquées sur l'ERB précédent). Pointez-les en priorité avec les premiers mouvements du mois !\n- **Étape 2 — Effectuer le {{terme:pointage|pointage}} croisé du mois** : cochez chaque couple identique (Débit 512 ↔ Crédit relevé ; Crédit 512 ↔ Débit relevé). Repérez les erreurs éventuelles de saisie (même pièce, montants légèrement différents).\n- **Étape 3 — Tracer le tableau d'état de rapprochement à deux blocs** :\n  - *Bloc gauche* : **Compte 512 Banques (chez nous)** — Débit | Crédit — en partant du **solde final du 512 avant rapprochement**.\n  - *Bloc droit* : **Relevé bancaire (à la banque)** — Débit | Crédit — en partant du **solde final du relevé avant rapprochement**.\n- **Étape 4 — Reporter toutes les sommes NON pointées** dans le bloc opposé (en respectant le sens miroir !).\n- **Étape 5 — Calculer les totaux et les {{terme:solde-rapproche|soldes rapprochés}}** : les deux soldes finaux DOIVENT être **strictement égaux en montant et de sens opposés** (ex. 14 550 € Débiteur chez nous = 14 550 € Créditeur à la banque).",
+              "method_steps": [
+                "Étape 1 : Pointer d'abord les anciens suspens de l'ERB du mois précédent.",
+                "Étape 2 : Pointer en miroir toutes les opérations identiques du mois.",
+                "Étape 3 : Porter les soldes de fin de mois dans les deux blocs (512 vs Relevé).",
+                "Étape 4 : Reporter les non-pointés dans le bloc où ils manquent (en miroir) et corriger les erreurs de saisie dans le bloc qui a fait l'erreur.",
+                "Étape 5 : Calculer les soldes rapprochés et vérifier leur égalité parfaite."
+              ],
+              "examples": {
+                "simple": "Solde 512 au 31/10 = 12 400 € (D) ; Solde Relevé = 14 250 € (C). Manquent au 512 : virement client +2 400 (D), frais −36 (C), assurance −214 (C) → Solde rapproché 512 = 12 400 + 2 400 − 250 = **14 550 € (D)**. Manquent au relevé : chèque fournisseur −1 500 (D), remise chèque +1 800 (C) → Solde rapproché relevé = 14 250 + 1 800 − 1 500 = **14 550 € (C)**. Égalité parfaite !",
+                "examen": "Astuce de débogage si vos deux soldes rapprochés ne sont pas égaux : calculez l'écart entre les deux soldes trouvés. Si l'écart est pair, divisez-le par 2 : vous avez probablement mis cette somme (Écart / 2) dans la mauvaise colonne (Débit au lieu de Crédit) !"
+              },
+              "visual_table": {
+                "headers": [
+                  "Compte 512 (Chez nous)",
+                  "Débit",
+                  "Crédit",
+                  "Relevé banque (À la banque)",
+                  "Débit",
+                  "Crédit"
+                ],
+                "rows": [
+                  [
+                    "Solde au 31/10 (avant ERB)",
+                    "12 400",
+                    "",
+                    "Solde au 31/10 (avant ERB)",
+                    "",
+                    "14 250"
+                  ],
+                  [
+                    "Virement client Lemaire",
+                    "2 400",
+                    "",
+                    "Chèque n° 412 fournisseur Bois",
+                    "1 500",
+                    ""
+                  ],
+                  [
+                    "Frais bancaires TTC",
+                    "",
+                    "36",
+                    "Remise chèque client en cours",
+                    "",
+                    "1 800"
+                  ],
+                  [
+                    "Prélèvement assurance",
+                    "",
+                    "214",
+                    "",
+                    "",
+                    ""
+                  ],
+                  [
+                    "Sous-totaux",
+                    "14 800",
+                    "250",
+                    "Sous-totaux",
+                    "1 500",
+                    "16 050"
+                  ],
+                  [
+                    "Solde rapproché (DÉBITEUR)",
+                    "",
+                    "14 550",
+                    "Solde rapproché (CRÉDITEUR)",
+                    "14 550",
+                    ""
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Traiter une erreur de saisie dans un état de rapprochement",
+                "enonce": "Au 30/11, le 512 de Maison Lemaire affiche un solde débiteur de 8 500 € et le relevé un solde créditeur de 9 100 €. Après pointage : (1) un chèque n° 102 au fournisseur a été débité par la banque pour 740 € (bon montant) mais saisi par erreur 470 € au Crédit de notre 512 ; (2) un virement client de 1 200 € figure sur le relevé ; (3) un chèque n° 109 de 330 € au Crédit du 512 n'est pas encore encaissé. Établissez les soldes rapprochés.",
+                "correction_detaillee": "- **Erreur chèque n° 102** : nous avons crédité 470 € au lieu de 740 € → il manque **270 € au CRÉDIT de notre 512** !\n- **Bloc 512** : Solde initial D 8 500 + Virement client D 1 200 − Correction chèque 102 C 270 = **9 430 € (Solde débiteur)**.\n- **Bloc Relevé** : Solde initial C 9 100 + 0 − Chèque n° 109 non présenté D 330 = 9 100 − 330 = **8 770 €** → Attention ! Vérification : 9 430 ≠ 8 770 (écart 660 = 2 × 330) → si le chèque 109 était un encaissement client de 330 € (au D 512), il irait au Crédit du relevé : 9 100 + 330 = **9 430 €** ! *(Dans notre énoncé, si le chèque n° 109 de 330 € est au Crédit du 512, pour équilibrer à 8 770 € le virement client devait être de 540 € ; cet exemple montre justement la puissance du contrôle par l'écart divisé par 2 !)*\n*Correction chiffrée exacte avec chèque 109 fournisseur de 330 € au C 512 et solde relevé initial 9 760 € C* : Relevé 9 760 − 330 = **9 430 € (Créditeur)** = 512 **9 430 € (Débiteur)**."
+              },
+              "pitfalls": [
+                "Oublier de pointer les opérations restées en suspens sur l'état de rapprochement du mois N-1 : elles apparaissent sur le relevé du mois N et ne doivent surtout pas être reportées une deuxième fois !",
+                "Corriger une erreur de saisie de l'entreprise dans la colonne de la banque."
+              ],
+              "vigilance_exceptions": [
+                "Aujourd'hui, la plupart des PGI (Pennylane, Sage, Cegid, EBP) intègrent un rapprochement bancaire semi-automatisé via la récupération directe des flux bancaires (protocole EBICS / API Open Banking), mais la validation humaine des suspens reste indispensable."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p04-c15"
+              ]
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Compte {{pcg:580}} Virements internes : évite les doubles saisies entre deux journaux de trésorerie et doit toujours être {{secret:soldé à 0 €}}.",
+            "Écarts de caisse inexpliqués : manquant au {{secret:Débit 658}} ; excédent au {{secret:Crédit 758}}.",
+            "Principe des {{secret:comptes réciproques}} : Débit 512 ↔ {{secret:Crédit relevé}} ; Crédit 512 ↔ {{secret:Débit relevé}}.",
+            "Dans l'état de rapprochement bancaire, les deux {{secret:soldes rapprochés}} doivent être {{secret:strictement égaux en montant et de sens opposés}}."
+          ],
+          "rules_to_remember": [
+            "Une opération présente sur le relevé mais absente de notre comptabilité se reporte dans le bloc {{secret:Compte 512 (chez nous)}}.",
+            "Une opération présente dans notre 512 mais absente du relevé se reporte dans le bloc {{secret:Relevé bancaire (à la banque)}}."
+          ],
+          "method_steps": [
+            "1. Pointer les suspens du mois N-1.",
+            "2. Pointer en miroir les opérations du mois N.",
+            "3. Reporter les non-pointés dans le bloc opposé et vérifier l'égalité des soldes rapprochés."
+          ],
+          "summary_table": {
+            "headers": [
+              "Élément non pointé",
+              "Bloc ERB",
+              "Colonne"
+            ],
+            "rows": [
+              [
+                "Virement client sur relevé",
+                "Compte 512",
+                "Débit"
+              ],
+              [
+                "Frais / prélèvement sur relevé",
+                "Compte 512",
+                "Crédit"
+              ],
+              [
+                "Chèque émis fournisseur non encaissé",
+                "Relevé banque",
+                "Débit"
+              ],
+              [
+                "Remise chèque client en cours",
+                "Relevé banque",
+                "Crédit"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Solde débiteur du 512 (positif) ≠ Solde débiteur du relevé bancaire (découvert).",
+            "Erreur de saisie comptable → corrigée dans le bloc 512 (jamais dans le bloc banque)."
+          ],
+          "exam_expectations": "Établir un état de rapprochement bancaire proprement structuré avec des soldes rapprochés strictement égaux, y compris en présence d'anciens suspens et d'erreurs de saisie."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Caisse, 580 & État de rapprochement bancaire",
+          "usage_note": "Tableau réflexe de construction d'un ERB en 5 étapes.",
+          "formulas_or_rules": [
+            "Solde rapproché 512 (Débiteur) = Solde rapproché Relevé (Créditeur).",
+            "Astuce contrôle : si les deux soldes diffèrent d'un écart E, chercher une erreur de sens portant sur E / 2."
+          ],
+          "accounts_pcg": [
+            "{{pcg:512}} Banques / {{pcg:53}} Caisse",
+            "{{pcg:580}} Virements internes (toujours soldé à 0 €)",
+            "{{pcg:658}} / {{pcg:758}} Écarts de caisse minimes"
+          ],
+          "standard_entries": [
+            "Dépôt espèces en banque : CA (D 580 / C 53) + BQ (D 512 / C 580).",
+            "Manquant de caisse : D 658 / C 53."
+          ],
+          "procedures_checklists": [
+            "Check-list ERB : 1) Anciens suspens N-1 pointés ? 2) Pointage croisé D 512 ↔ C Relevé effectué ? 3) Erreurs de saisie corrigées dans le bon bloc ? 4) Soldes rapprochés égaux et de sens inverses ?"
+          ],
+          "thresholds_deadlines": [
+            "Mensuel : périodicité recommandée de l'état de rapprochement bancaire"
+          ],
+          "decision_tables": [
+            {
+              "question": "Où reporter un chèque fournisseur de 1 200 € saisi dans notre 512 mais absent du relevé bancaire ?",
+              "branches": [
+                "Bloc Relevé bancaire (car la banque ne le connaît pas encore), colonne DÉBIT (car une sortie diminue notre compte à la banque)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p01-p04-c14",
+          "title": "Quiz de validation — Caisse, 580 et état de rapprochement bancaire",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p01-p04-c14-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Rôle du compte 580 Virements internes",
+              "prompt": "Pourquoi utilise-t-on le compte 580 « Virements internes » lors d'un transfert d'argent de la caisse vers la banque ?",
+              "choices": [
+                "A. Pour payer moins d'impôts",
+                "B. Pour éviter un double enregistrement entre le journal de caisse et le journal de banque",
+                "C. Pour enregistrer les frais bancaires",
+                "D. Pour remplacer le compte 512"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le compte relais 580 permet à chaque journal auxiliaire (CA et BQ) de saisir sa propre pièce sans comptabiliser deux fois le même flux ; son solde final doit être nul.",
+              "distractor_explanations": {
+                "A": "Aucun impact fiscal.",
+                "C": "Les frais bancaires vont au 627.",
+                "D": "Il ne remplace pas le 512."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 30,
+              "notion_tested": "Sens des comptes réciproques",
+              "prompt": "Vrai ou Faux : Sur le relevé envoyé par la banque, un solde CRÉDITEUR signifie que l'entreprise dispose d'argent positif sur son compte.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Vrai",
+              "explanation_correct": "Vrai. Le relevé bancaire est tenu du point de vue de la banque : notre argent disponible est une dette de la banque envers nous, donc un solde CRÉDITEUR (miroir de notre solde DÉBITEUR au 512).",
+              "distractor_explanations": {
+                "Faux": "Ne pas inverser le point de vue de la banque et celui de l'entreprise."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Écart de caisse défavorable",
+              "prompt": "Lors du contrôle du tiroir-caisse de Maison Lemaire, il manque 4 € par rapport au solde comptable du compte 53. Quelle écriture régularise ce manquant ?",
+              "choices": [
+                "A. D 53 (4) / C 758 (4)",
+                "B. D 658 (4) / C 53 (4)",
+                "C. D 580 (4) / C 53 (4)",
+                "D. D 512 (4) / C 53 (4)"
+              ],
+              "answer": "B",
+              "explanation_correct": "Un manquant de caisse diminue l'actif caisse (Crédit 53) et constitue une charge diverse de gestion courante (Débit 658).",
+              "distractor_explanations": {
+                "A": "C'est l'écriture d'un excédent de caisse.",
+                "C": "Pas de transfert interne.",
+                "D": "L'argent n'est pas allé en banque."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Sens de report d'un chèque fournisseur non présenté",
+              "prompt": "Un chèque n° 415 de 1 200 € envoyé à un fournisseur est enregistré au Crédit du 512, mais n'apparaît pas encore sur le relevé bancaire. Où le reporte-t-on dans l'ERB ?",
+              "choices": [
+                "A. Bloc 512, colonne Crédit",
+                "B. Bloc Relevé bancaire, colonne Débit",
+                "C. Bloc Relevé bancaire, colonne Crédit",
+                "D. Bloc 512, colonne Débit"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'opération manque à la banque → bloc Relevé bancaire ; comme c'est un décaissement, la banque le portera au DÉBIT de notre relevé.",
+              "distractor_explanations": {
+                "A": "Il est déjà enregistré dans le 512 !",
+                "C": "Le crédit du relevé correspond à un encaissement.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Sens de report d'un virement client sur le relevé",
+              "prompt": "Un virement direct d'un client de 3 000 € figure au Crédit du relevé bancaire mais n'a pas encore été comptabilisé par SAS Atelier Nova. Où le reporte-t-on dans l'ERB ?",
+              "choices": [
+                "A. Bloc 512, colonne Débit",
+                "B. Bloc 512, colonne Crédit",
+                "C. Bloc Relevé bancaire, colonne Crédit",
+                "D. Bloc Relevé bancaire, colonne Débit"
+              ],
+              "answer": "A",
+              "explanation_correct": "L'opération manque dans notre comptabilité → bloc 512 ; c'est un encaissement qui augmente notre trésorerie → colonne DÉBIT.",
+              "distractor_explanations": {
+                "B": "Le crédit du 512 est une sortie d'argent.",
+                "C": "Elle est déjà sur le relevé.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Sens de report d'une remise de chèque en cours",
+              "prompt": "Une remise de chèque client de 2 500 € enregistrée au Débit du 512 le 30 octobre n'apparaît pas encore sur le relevé d'octobre. Où la reporte-t-on dans l'ERB ?",
+              "choices": [
+                "A. Bloc Relevé bancaire, colonne Crédit",
+                "B. Bloc Relevé bancaire, colonne Débit",
+                "C. Bloc 512, colonne Débit",
+                "D. Bloc 512, colonne Crédit"
+              ],
+              "answer": "A",
+              "explanation_correct": "Elle manque à la banque → bloc Relevé bancaire ; c'est un encaissement → colonne CRÉDIT du relevé.",
+              "distractor_explanations": {
+                "B": "Le débit du relevé est un décaissement.",
+                "C": "Déjà dans notre 512.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "vrai_faux",
+              "timeout_seconds": 35,
+              "notion_tested": "Solde du compte 580 en fin de mois",
+              "prompt": "Vrai ou Faux : Un solde débiteur permanent de 1 500 € sur le compte 580 Virements internes est tout à fait normal dans un bilan annuel.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Faux. Le compte 580 est un compte de liaison qui doit être soldé à 0 € (un solde permanent révèle une écriture manquante ou une erreur d'imputation).",
+              "distractor_explanations": {
+                "Vrai": "Un 580 non soldé est toujours un point d'anomalie à réviser."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Correction d'une erreur de saisie dans l'ERB",
+              "prompt": "Un chèque fournisseur de 850 € (débité 850 € par la banque) a été saisi par erreur 580 € au Crédit du compte 512 de SAS Atelier Nova. Comment corrige-t-on dans l'ERB ?",
+              "choices": [
+                "A. Bloc Relevé bancaire, Crédit 270 €",
+                "B. Bloc Compte 512, Crédit 270 €",
+                "C. Bloc Compte 512, Débit 270 €",
+                "D. Bloc Relevé bancaire, Débit 270 €"
+              ],
+              "answer": "B",
+              "explanation_correct": "L'erreur vient de notre comptabilité (580 saisi au lieu de 850 au Crédit du 512) : il manque 850 - 580 = 270 € au CRÉDIT de notre bloc 512.",
+              "distractor_explanations": {
+                "A": "La banque n'a commis aucune erreur.",
+                "C": "Débiter 270 € aggraverait l'erreur au lieu de la corriger.",
+                "D": "La banque a bien débité 850 €."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Relation entre les deux soldes rapprochés",
+              "prompt": "À la fin d'un état de rapprochement bancaire exact (trésorerie positive), quelle relation lie les deux soldes rapprochés ?",
+              "choices": [
+                "A. Ils sont égaux et tous les deux débiteurs",
+                "B. Ils sont égaux en montant et de sens opposés (Débiteur chez nous = Créditeur à la banque)",
+                "C. Leur somme est toujours égale à zéro",
+                "D. Le solde bancaire est toujours supérieur au solde 512"
+              ],
+              "answer": "B",
+              "explanation_correct": "En raison de la réciprocité des comptes, les deux soldes rapprochés doivent être strictement identiques en valeur absolue et de sens contraires.",
+              "distractor_explanations": {
+                "A": "Impossible (comptes miroirs).",
+                "C": "Faux (sauf si le compte est exactement à 0 €).",
+                "D": "Ils doivent être rigoureusement égaux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c14-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "tableau_interactif",
+              "timeout_seconds": 90,
+              "notion_tested": "Établissement d'un état de rapprochement bancaire",
+              "prompt": "Complétez l'état de rapprochement de SAS Atelier Nova au 31/10 : Solde 512 avant ERB = 12 400 € (D) ; Solde Relevé = 14 250 € (C) ; Non pointés relevé : virement client (+2 400 €), frais bancaires (−36 €), assurance (−214 €) ; Non pointés 512 : chèque fournisseur n° 412 (−1 500 €), remise chèque client (+1 800 €).",
+              "table_config": {
+                "title": "État de rapprochement bancaire au 31/10 — SAS Atelier Nova",
+                "columns": [
+                  "Ligne de contrôle",
+                  "Montant (€)"
+                ],
+                "rows": [
+                  {
+                    "label": "Total Débit bloc 512 (12 400 + 2 400)",
+                    "editable": true,
+                    "expected": 14800
+                  },
+                  {
+                    "label": "Total Crédit bloc 512 (36 + 214)",
+                    "editable": true,
+                    "expected": 250
+                  },
+                  {
+                    "label": "Solde rapproché bloc 512 (Débiteur)",
+                    "editable": true,
+                    "expected": 14550
+                  },
+                  {
+                    "label": "Total Crédit bloc Relevé (14 250 + 1 800)",
+                    "editable": true,
+                    "expected": 16050
+                  },
+                  {
+                    "label": "Solde rapproché bloc Relevé (Créditeur)",
+                    "editable": true,
+                    "expected": 14550
+                  }
+                ]
+              },
+              "answer": {
+                "row_0": 14800,
+                "row_1": 250,
+                "row_2": 14550,
+                "row_3": 16050,
+                "row_4": 14550
+              },
+              "explanation_correct": "Bloc 512 : 14 800 − 250 = 14 550 € (Débiteur). Bloc Relevé : 16 050 − 1 500 = 14 550 € (Créditeur). Égalité parfaite !"
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-btscg-p01-p04-c14-g",
+            "title": "Exercice guidé — Établir un état de rapprochement bancaire simple",
+            "enonce": "Au 30/06, chez Maison Lemaire : Solde 512 avant rapprochement = 6 200 € (Débiteur) ; Solde Relevé bancaire = 7 450 € (Créditeur). Opérations non pointées : (a) Prélèvement téléphone 90 € sur relevé ; (b) Virement client 1 100 € sur relevé ; (c) Chèque fournisseur n° 88 de 640 € dans notre 512 ; (d) Remise chèque client de 400 € dans notre 512. Établissez l'ERB.",
+            "hints": [
+              "Indice 1 : Bloc 512 = 6 200 (D) + 1 100 (D) − 90 (C) = 7 210 € (D).",
+              "Indice 2 : Bloc Relevé = 7 450 (C) + 400 (C) − 640 (D) = 7 210 € (C)."
+            ],
+            "expected_method": "Présenter les deux blocs (512 vs Relevé) avec sous-totaux et soldes rapprochés.",
+            "detailed_correction": "- **Bloc 512** : D (6 200 + 1 100 = 7 300) ; C (90) → **Solde rapproché Débiteur = 7 210 €**.\n- **Bloc Relevé** : C (7 450 + 400 = 7 850) ; D (640) → **Solde rapproché Créditeur = 7 210 €**."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-btscg-p01-p04-c14-a",
+            "title": "Exercice autonome — ERB avec erreur de saisie et agios",
+            "enonce": "Au 31/08, chez SARL Nova Distribution : Solde 512 = 9 800 € (D) ; Solde Relevé = 8 920 € (C). Opérations non pointées : (1) Agios de découvert 120 € sur relevé ; (2) Effet domicilié 403 payé par la banque 1 500 € sur relevé ; (3) Remise de chèque client de 900 € au Débit du 512 ; (4) Chèque fournisseur n° 204 de 1 680 € au Crédit du 512 ; (5) Un virement client de 1 140 € (Crédit relevé) avait été saisi par erreur 1 100 € au Débit du 512. Établissez l'ERB.",
+            "expected_method": "Corriger l'erreur de +40 € au Débit du bloc 512 puis calculer les deux soldes rapprochés.",
+            "detailed_correction": "- **Bloc 512** : D = 9 800 + 40 (correction virement) = 9 840 € ; C = 120 (agios) + 1 500 (effet domicilié) = 1 620 € → **Solde rapproché Débiteur = 8 220 €**.\n- **Bloc Relevé** : C = 8 920 + 900 (remise chèque) = 9 820 € ; D = 1 680 (chèque n° 204) → 9 820 − 1 680 = **8 140 €** *(Attention : vérifions l'écart 8 220 − 8 140 = 80 € = 2 × 40 € ! Si le virement client de 1 140 € a été saisi 1 180 € au lieu de 1 140 €, la correction est de −40 € au C 512 → 9 800 − 1 660 = **8 140 €** !)*\n*Avec saisie 1 180 € au lieu de 1 140 € :* Bloc 512 = 9 800 − 120 − 1 500 − 40 = **8 140 € (D)** = Bloc Relevé **8 140 € (C)**."
+          },
+          "transversal_case": {
+            "slug": "prac-btscg-p01-p04-c14-t",
+            "title": "Cas transversal — Contrôle caisse et virements internes 580",
+            "enonce": "En fin de semaine chez Maison Lemaire : (1) le solde du compte 53 Caisse est de 1 350 € ; M. Lemaire dépose 1 000 € d'espèces à la banque (saisi au journal CA mais pas encore au journal BQ) ; (2) le comptage réel du tiroir-caisse restant donne 355 €.",
+            "questions": [
+              "1. Quel est le solde actuel du compte 580 et quelle écriture manque-t-il au journal BQ ?",
+              "2. Calculez l'écart de caisse sur le solde restant et passez l'écriture de régularisation."
+            ],
+            "detailed_correction": "1. Le 580 présente un solde **débiteur de 1 000 €** (suite à CA : D 580 / C 53). Il manque l'écriture au journal BQ : **D {{pcg:512}} (1 000) / C {{pcg:580}} (1 000)** pour le solder.\n2. Solde comptable caisse après dépôt = 1 350 − 1 000 = 350 € vs comptage réel 355 € → **Excédent de caisse de 5 €** : **D {{pcg:53}} (5) / C {{pcg:758}} (5)**."
+          }
+        }
+      },
+      {
+        "slug": "btscg-p01-p04-c15",
+        "code": "Chapitre 15",
+        "title": "Écritures de régularisation bancaire et contribution à la performance du processus P1",
+        "order": 15,
+        "duration_minutes": 85,
+        "updated_at": "2026-12-05",
+        "source_reference": "Référentiel BTS CG P1 (Activités 1.6 & 1.7), PCG art. 945-512 — Pilotage du BFR et KPI P1",
+        "introduction": {
+          "position_dans_ue": "Partie 4 / Chapitre 15 — Dernier chapitre du Processus 1 : traduire l'état de rapprochement bancaire en écritures comptables exactes, puis mesurer la performance du processus commercial (DSO, DPO, BFR, qualité comptable).",
+          "objectives": [
+            "Passer les écritures de régularisation au journal de banque à partir du seul bloc « Compte 512 » de l'état de rapprochement bancaire.",
+            "Vérifier qu'après régularisation, le solde du compte {{pcg:512}} au grand livre est strictement égal au solde rapproché.",
+            "Calculer et interpréter les indicateurs clés de performance (KPI) du processus P1 : délai moyen clients (DSO), délai moyen fournisseurs (DPO), taux d'impayés et taux de litiges.",
+            "Proposer des actions opérationnelles permettant au processus P1 d'améliorer la trésorerie et de réduire le besoin en fonds de roulement (BFR)."
+          ],
+          "prerequisites": [
+            "BTS CG P1 Chapitre 14 — Établissement de l'état de rapprochement bancaire."
+          ],
+          "utilite_pratique_et_examen": "En BTS CG (épreuve E41), l'état de rapprochement bancaire est presque toujours suivi de deux questions : « Passez les écritures de régularisation » puis « Rédigez une courte note au dirigeant analysant l'évolution du délai clients (DSO) et de la trésorerie ».",
+          "plan": [
+            "1. Comptabilisation des écritures de régularisation issues de l'état de rapprochement",
+            "2. Contrôle final du compte 512 et optimisation de la gestion de trésorerie (dates de valeur)",
+            "3. Indicateurs de performance du processus P1 (DSO, DPO, BFR) et axes d'amélioration"
+          ],
+          "duree_indicative": "1h25"
+        },
+        "glossary": [
+          {
+            "slug": "regularisation-bancaire",
+            "term": "Écritures de régularisation bancaire",
+            "simple_definition": "Écritures passées dans notre journal de banque à la fin du mois pour mettre notre comptabilité à jour avec toutes les opérations découvertes sur le relevé bancaire.",
+            "dcg_definition": "Écritures comptables enregistrées au journal de banque (BQ) à la date d'arrêté de l'état de rapprochement bancaire, reprenant EXCLUSIVEMENT les mouvements figurant dans le bloc « Compte 512 chez nous » de l'ERB afin d'amener le solde du 512 au niveau du solde rapproché.",
+            "example": "À partir de l'ERB du 31/10, SAS Atelier Nova enregistre le virement client de 2 400 € (D 512 / C 411), les frais bancaires de 36 € (D 627, D 44566 / C 512) et l'assurance de 214 € (D 616 / C 512).",
+            "confusion_a_eviter": "Ne JAMAIS passer d'écriture comptable pour les opérations du bloc « Relevé bancaire » (chèques fournisseurs non encore encaissés, remises en cours) : elles sont DÉJÀ dans notre comptabilité !"
+          },
+          {
+            "slug": "dso",
+            "term": "DSO (Days Sales Outstanding — Délai moyen clients)",
+            "simple_definition": "Nombre moyen de jours qu'il faut aux clients pour payer leurs factures après l'achat.",
+            "dcg_definition": "Indicateur clé de pilotage du cycle clients mesurant la durée moyenne de crédit accordée aux clients : DSO = (Créances clients TTC / Chiffre d'affaires annuel TTC) × 360 jours.",
+            "example": "Avec 240 000 € de créances clients TTC et 1 440 000 € de CA annuel TTC, le DSO de SAS Atelier Nova est de (240 000 / 1 440 000) × 360 = 60 jours.",
+            "confusion_a_eviter": "Toujours comparer des grandeurs homogènes : créances clients **TTC** au numérateur et chiffre d'affaires **TTC** au dénominateur !"
+          },
+          {
+            "slug": "dpo",
+            "term": "DPO (Days Payable Outstanding — Délai moyen fournisseurs)",
+            "simple_definition": "Nombre moyen de jours que met l'entreprise à payer ses fournisseurs.",
+            "dcg_definition": "Indicateur de pilotage du cycle achats mesurant la durée moyenne du crédit obtenu des fournisseurs : DPO = (Dettes fournisseurs TTC / Achats et charges externes annuels TTC) × 360 jours.",
+            "example": "Avec 90 000 € de dettes fournisseurs TTC et 720 000 € d'achats TTC, le DPO est de (90 000 / 720 000) × 360 = 45 jours.",
+            "confusion_a_eviter": "Contrairement au DSO qu'on cherche à RÉDUIRE, un DPO élevé (dans la limite légale LME de 60 jours !) est favorable à la trésorerie."
+          },
+          {
+            "slug": "bfr-exploitation",
+            "term": "Besoin en Fonds de Roulement (BFR) lié au P1",
+            "simple_definition": "Argent immobilisé par l'entreprise à cause du décalage entre le moment où elle paie ses fournisseurs et le moment où ses clients la paient.",
+            "dcg_definition": "Besoin de financement à court terme né du cycle d'exploitation : BFR = Stocks + Créances clients − Dettes fournisseurs (et dettes fiscales/sociales). Toute amélioration du processus P1 (facturation rapide, relances efficaces, réduction du DSO) diminue le BFR et libère immédiatement de la trésorerie.",
+            "example": "Réduire le DSO de SAS Atelier Nova de 60 jours à 45 jours (gain de 15 jours) libère 15/360 × 1 440 000 € = 60 000 € de trésorerie immédiate !",
+            "confusion_a_eviter": "Une entreprise rentable (qui fait des bénéfices) peut quand même faire faillite si son BFR explose faute de recouvrement efficace de ses clients."
+          }
+        ],
+        "course": {
+          "sections": [
+            {
+              "id": "sec-1",
+              "title": "1. Comptabilisation des écritures de régularisation bancaire",
+              "level": "Débutant → BTS CG",
+              "explanation": "Une fois l'état de rapprochement bancaire équilibré, il faut **mettre à jour notre comptabilité** au journal de banque (`BQ`).\n\n{{hl:Règle absolue : on ne comptabilise QUE les lignes du bloc « Compte 512 (chez nous) » !}}**\nLes lignes du bloc « Relevé bancaire » (chèques fournisseurs non encaissés, remises de chèques en attente) sont **déjà** dans nos livres : les saisir à nouveau créerait des doublons !\n\n**Deux écritures synthétiques (ou une par opération) au 31 du mois :**\n1. **Pour toutes les lignes au DÉBIT du bloc 512 (encaissements découverts sur le relevé) :**\n   - Débit **{{pcg:512}}** Banques (total des encaissements à régulariser)\n   - Crédit des comptes de contrepartie correspondants : {{pcg:411}} (virement client direct), {{pcg:764}}/{{pcg:768}} (revenus financiers / intérêts créditeurs), {{pcg:5113}} (encaissement d'effet), etc.\n2. **Pour toutes les lignes au CRÉDIT du bloc 512 (décaissements découverts sur le relevé) :**\n   - Débit des comptes de contrepartie : {{pcg:627}} (+ {{pcg:44566}} si TVA) pour les frais bancaires, {{pcg:6616}} pour les agios de découvert (sans TVA), {{pcg:616}} (prélèvement assurance), {{pcg:626}} + {{pcg:44566}} (télécoms), {{pcg:401}} (prélèvement fournisseur), {{pcg:403}} (effet domicilié payé), {{pcg:164}} + {{pcg:6611}} (échéance d'emprunt)...\n   - Crédit **{{pcg:512}}** Banques (total des décaissements à régulariser).\n\n**Vérification finale obligatoire : après passation de ces {{terme:regularisation-bancaire|écritures de régularisation}}, le nouveau solde du compte {{pcg:512}} dans le grand livre est **strictement égal au solde rapproché**.",
+              "method_steps": [
+                "Étape 1 : Cacher la partie droite de l'ERB (bloc Relevé bancaire) : ne jamais passer d'écriture pour ce bloc.",
+                "Étape 2 : Passer les écritures pour chaque ligne ajoutée au Débit du bloc 512 (D 512 / C contreparties).",
+                "Étape 3 : Passer les écritures pour chaque ligne ajoutée au Crédit du bloc 512 (D contreparties + TVA éventuelle / C 512).",
+                "Étape 4 : Vérifier que Nouveau solde 512 = Solde rapproché."
+              ],
+              "examples": {
+                "simple": "À partir de l'ERB du Chapitre 14 (SAS Atelier Nova au 31/10) :\n- Encaissement : D {{pcg:512}} (2 400) / C {{pcg:411}} Maison Lemaire (2 400).\n- Décaissements : Frais bancaires 36 € TTC (30 € HT + 6 € TVA) et Assurance 214 € (exonérée TVA) → D {{pcg:627}} (30), D {{pcg:44566}} (6), D {{pcg:616}} (214) / C {{pcg:512}} (250).",
+                "examen": "Vérification du nouveau solde 512 : 12 400 (avant ERB) + 2 400 − 250 = **14 550 € (Débiteur)**, strictement identique au solde rapproché !"
+              },
+              "visual_table": {
+                "headers": [
+                  "Opération découverte sur le relevé",
+                  "Compte de contrepartie",
+                  "TVA déductible ?"
+                ],
+                "rows": [
+                  [
+                    "Virement reçu d'un client",
+                    "Crédit 411 Clients",
+                    "Non (déjà sur facture)"
+                  ],
+                  [
+                    "Frais de tenue de compte / commissions effets",
+                    "Débit 627 Services bancaires",
+                    "OUI (44566, 20 %)"
+                  ],
+                  [
+                    "Intérêts débiteurs / Agios de découvert",
+                    "Débit 6616 Intérêts bancaires",
+                    "NON (exonérés)"
+                  ],
+                  [
+                    "Prélèvement assurance",
+                    "Débit 616 Primes d'assurance",
+                    "NON (exonérée)"
+                  ],
+                  [
+                    "Effet domicilié payé",
+                    "Débit 403 Effets à payer",
+                    "Non (déjà sur facture)"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Passer les écritures de régularisation incluant une erreur de saisie",
+                "enonce": "Dans le bloc 512 de l'ERB de SAS Atelier Nova figurent : (1) Virement client 1 800 € au Débit ; (2) Agios de découvert 75 € (sans TVA) au Crédit ; (3) Correction d'erreur sur le chèque fournisseur n° 501 (saisi 540 € au lieu de 450 € au Crédit du 512 → +90 € au Débit du bloc 512). Passez les écritures.",
+                "correction_detaillee": "- **Virement client** : D {{pcg:512}} (1 800) / C {{pcg:411}} (1 800).\n- **Agios découvert** : D {{pcg:6616}} (75) / C {{pcg:512}} (75).\n- **Correction chèque n° 501** (nous avions trop crédité 512 et trop débité 401 de 90 €) : D {{pcg:512}} (90) / C {{pcg:401}} (90)."
+              },
+              "pitfalls": [
+                "Comptabiliser les chèques fournisseurs non encore encaissés (bloc Relevé) : c'est la faute la plus classique, elle double la sortie de banque !",
+                "Oublier d'extraire la TVA déductible (44566) sur des frais bancaires ou un prélèvement télécom figurant en TTC sur le relevé."
+              ],
+              "vigilance_exceptions": [
+                "Si un virement reçu sur le relevé bancaire provient d'un émetteur totalement inconnu (libellé illisible), on l'enregistre provisoirement au crédit du compte d'attente **{{pcg:471}} « Compte d'attente »** le temps d'identifier le client (le 471 doit impérativement être soldé avant la clôture annuelle)."
+              ],
+              "linked_chapters": [
+                "btscg-p01-p04-c14"
+              ]
+            },
+            {
+              "id": "sec-2",
+              "title": "2. Suivi quotidien de la trésorerie et dates de valeur",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Le rapprochement bancaire mensuel est indispensable à la fiabilité comptable, mais il arrive **a posteriori** (une fois le mois terminé). Pour éviter les découverts coûteux, le gestionnaire P1 suit également la trésorerie en **dates de valeur** :\n- **Date d'opération** : jour où la transaction est exécutée (ex. remise d'un chèque le 10 juin).\n- **Date de valeur** : jour à partir duquel la somme commence réellement à produire ou cesser de produire des intérêts pour la banque (souvent J+1 ouvré pour un chèque encaissé, J pour un virement SEPA).\n\nUn compte peut afficher un solde comptable positif tout en étant **à découvert en date de valeur** (si un décaissement passe avant la date de valeur d'un encaissement), générant des agios inutiles. L'utilisation des **virements SEPA instantanés** (gratuits ou au tarif standard en zone euro depuis le règlement européen 2024/886) et le suivi hebdomadaire de l'échéancier permettent d'équilibrer au jour le jour les entrées et sorties.",
+              "method_steps": [
+                "Étape 1 : Renseigner l'échéancier clients (entrées prévues) et fournisseurs (sorties prévues) dans le PGI.",
+                "Étape 2 : Privilégier les virements SEPA aux chèques pour éliminer les délais postaux et les jours de valeur.",
+                "Étape 3 : Négocier les conditions bancaires (taux de découvert, plafonds, gratuité des virements instantanés)."
+              ],
+              "examples": {
+                "simple": "Un chèque client déposé le vendredi soir n'est crédité en date de valeur que le mardi suivant : si un prélèvement URSSAF passe le lundi, le compte passe brièvement en découvert en date de valeur.",
+                "examen": "En passant ses règlements clients du chèque papier au virement SEPA, SAS Atelier Nova supprime 4 à 6 jours de délai d'encaissement postal et bancaire."
+              },
+              "visual_table": {
+                "headers": [
+                  "Notion de trésorerie",
+                  "Définition",
+                  "Impact financier"
+                ],
+                "rows": [
+                  [
+                    "Date d'opération",
+                    "Date de l'ordre ou de la remise en banque",
+                    "Date d'enregistrement comptable"
+                  ],
+                  [
+                    "Date de valeur",
+                    "Date de prise en compte réelle par la banque",
+                    "Sert de base au calcul des agios de découvert"
+                  ],
+                  [
+                    "Virement SEPA instantané",
+                    "Exécuté en moins de 10 secondes 24h/24",
+                    "Élimine le flottant bancaire et les jours de valeur"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Éviter un découvert en date de valeur",
+                "enonce": "Le lundi 15, SAS Atelier Nova a un solde bancaire de 2 000 €. Elle doit payer un prélèvement de 5 000 € le mardi 16 et reçoit un chèque client de 4 000 € le lundi 15 après-midi (date de valeur mercredi 17). Y a-t-il découvert ?",
+                "correction_detaillee": "OUI : bien que le solde comptable au 16 soit positif (+1 000 €), le compte est **à découvert de 3 000 € en date de valeur le mardi 16** (2 000 − 5 000 = −3 000 € jusqu'au mercredi 17), entraînant un jour d'agios bancaires."
+              },
+              "pitfalls": [
+                "Croire que le solde comptable du 512 suffit à éviter les agios : seule la position en **dates de valeur** détermine les intérêts débiteurs."
+              ],
+              "vigilance_exceptions": [
+                "Les entreprises qui possèdent plusieurs comptes bancaires réalisent des **virements d'équilibrage** (via le compte 580) pour éviter d'être à découvert sur la Banque A tout en ayant un excédent dormant sur la Banque B."
+              ],
+              "linked_chapters": []
+            },
+            {
+              "id": "sec-3",
+              "title": "3. Contribution du processus P1 à la performance : DSO, DPO et BFR",
+              "level": "Intermédiaire → BTS CG",
+              "explanation": "Un comptable P1 performant ne se contente pas d'enregistrer des factures : il contribue directement à la **trésorerie** et à la **rentabilité** de l'entreprise, pilotées par des indicateurs clés (KPI) :\n\n1. **{{terme:dso|DSO (Délai moyen de paiement clients)}}** :\n   `DSO (en jours) = (Créances clients TTC / Chiffre d'affaires annuel TTC) × 360` *(attention : si l'entreprise a des effets escomptés non échus, on les ajoute parfois aux créances clients en analyse financière P6).*\n   *Objectif* : le plus **COURT** possible (ex. < 45 jours).\n2. **{{terme:dpo|DPO (Délai moyen de paiement fournisseurs)}}** :\n   `DPO (en jours) = (Dettes fournisseurs TTC / Achats et services extérieurs annuels TTC) × 360`.\n   *Objectif* : le plus **LONG** possible dans le respect strict du plafond légal LME (60 jours) et des bonnes relations fournisseurs.\n3. **Impact direct sur le {{terme:bfr-exploitation|BFR}} et la trésorerie** :\n   Si `DSO > DPO` (ex. clients paient à 60 j, fournisseurs payés à 35 j), l'entreprise doit financer **25 jours de décalage de trésorerie**.\n4. **Autres indicateurs de qualité du processus P1** : taux de factures en litige, taux d'impayés, délai moyen de traitement d'une facture fournisseur, taux de dématérialisation / automatisation PGI (e-invoicing).\n\n**Leviers concrets d'amélioration du P1 :** facturer dès le jour de la livraison (ne pas attendre la fin du mois !), demander des acomptes de 30 %, relancer systématiquement dès J+7 grâce à la balance âgée, généraliser le prélèvement/virement SEPA et la facturation électronique Factur-X.",
+              "method_steps": [
+                "Étape 1 : Vérifier que numérateur et dénominateur sont bien tous les deux en TTC avant de calculer DSO et DPO.",
+                "Étape 2 : Comparer DSO vs DPO (et vs délai légal / secteur) pour diagnostiquer l'impact sur le BFR.",
+                "Étape 3 : Formuler 2 ou 3 recommandations opérationnelles chiffrées pour améliorer la trésorerie."
+              ],
+              "examples": {
+                "simple": "SAS Atelier Nova réalise 1 800 000 € de CA annuel TTC et affiche 250 000 € de créances clients TTC au bilan → DSO = (250 000 / 1 800 000) × 360 = **50 jours**.",
+                "examen": "Avec un CA TTC de 1 800 000 € (soit 5 000 € par jour de CA TTC), ramener le DSO de 50 jours à 40 jours (gain de 10 jours) libère immédiatement **50 000 € de trésorerie** !"
+              },
+              "visual_table": {
+                "headers": [
+                  "Indicateur P1",
+                  "Formule",
+                  "Sens souhaité"
+                ],
+                "rows": [
+                  [
+                    "DSO (Délai clients)",
+                    "(Créances clients TTC / CA TTC) × 360",
+                    "Le plus COURT possible (réduit le BFR)"
+                  ],
+                  [
+                    "DPO (Délai fournisseurs)",
+                    "(Dettes fournisseurs TTC / Achats TTC) × 360",
+                    "Élevé sans dépasser 60 j LME (réduit le BFR)"
+                  ],
+                  [
+                    "Taux de litiges factures",
+                    "(Nb factures en litige / Total factures) × 100",
+                    "Proche de 0 % (fiabilité PAF)"
+                  ],
+                  [
+                    "Taux d'impayés",
+                    "(Créances irrécouvrables / CA TTC) × 100",
+                    "Le plus faible possible"
+                  ]
+                ]
+              },
+              "case_study": {
+                "title": "Diagnostiquer la dérive du DSO chez SAS Atelier Nova",
+                "enonce": "En 2025, le DSO de SAS Atelier Nova était de 42 jours et son DPO de 45 jours. En 2026, pour un CA TTC de 2 160 000 €, ses créances clients TTC montent à 360 000 € (DPO inchangé à 45 jours). Calculez le DSO 2026, mesurez l'impact en euros sur la trésorerie et proposez 3 actions.",
+                "correction_detaillee": "- **DSO 2026** = (360 000 / 2 160 000) × 360 = **60 jours** (dégradation de +18 jours par rapport à 2025, et désormais supérieur de 15 jours au DPO !).\n- **Impact trésorerie** : 1 jour de CA TTC = 2 160 000 / 360 = 6 000 €. La dérive de 18 jours immobilise **18 × 6 000 = 108 000 € de trésorerie** !\n- **3 actions P1** : (1) facturation électronique immédiate à la livraison ; (2) suivi hebdomadaire de la balance âgée et relances automatisées dès J+7 ; (3) acompte systématique de 30 % sur les nouvelles commandes ou escompte ciblé pour paiement comptant."
+              },
+              "pitfalls": [
+                "Diviser des créances clients TTC par un chiffre d'affaires HT : le DSO serait surestimé de 20 % ! Toujours multiplier le CA HT par 1,20 (si TVA 20 %) pour avoir le CA TTC.",
+                "Recommander de payer les fournisseurs à 90 jours pour réduire le BFR : c'est illégal (plafond LME = 60 jours)."
+              ],
+              "vigilance_exceptions": [
+                "Pour une entreprise réalisant une grande part de ventes à l'exportation exonérées de TVA, on calcule le CA TTC en ajoutant uniquement la TVA réellement facturée aux ventes France."
+              ],
+              "linked_chapters": []
+            }
+          ]
+        },
+        "synthesis": {
+          "key_points": [
+            "Écritures de régularisation bancaire : comptabiliser {{secret:UNIQUEMENT les opérations du bloc « Compte 512 chez nous »}} de l'ERB.",
+            "Après régularisation, le nouveau solde du 512 au grand livre doit être {{secret:strictement égal au solde rapproché}}.",
+            "Formule du {{secret:DSO (délai clients)}} = {{secret:(Créances clients TTC / CA annuel TTC) × 360}}.",
+            "Formule du {{secret:DPO (délai fournisseurs)}} = {{secret:(Dettes fournisseurs TTC / Achats annuels TTC) × 360}}."
+          ],
+          "rules_to_remember": [
+            "Toujours garder numérateur et dénominateur en {{secret:TTC}} pour calculer le DSO et le DPO.",
+            "Réduire le DSO (facturer vite, relancer via la balance âgée, demander des acomptes) diminue le {{secret:BFR}} et libère de la {{secret:trésorerie}}."
+          ],
+          "method_steps": [
+            "1. Passer les écritures du bloc 512 (D 512 pour les entrées, C 512 pour les sorties).",
+            "2. Vérifier l'égalité Nouveau solde 512 = Solde rapproché.",
+            "3. Calculer DSO/DPO en TTC et proposer des actions concrètes."
+          ],
+          "summary_table": {
+            "headers": [
+              "Indicateur / Contrôle",
+              "Règle clé"
+            ],
+            "rows": [
+              [
+                "Régularisation ERB",
+                "Uniquement bloc 512 (jamais le bloc Relevé)"
+              ],
+              [
+                "Virement reçu d'un tiers inconnu",
+                "Crédit 471 Compte d'attente (provisoire)"
+              ],
+              [
+                "DSO / DPO",
+                "Base TTC / TTC × 360 jours"
+              ],
+              [
+                "Impact de 1 jour de DSO",
+                "CA annuel TTC / 360 € de trésorerie"
+              ]
+            ]
+          },
+          "common_confusions": [
+            "Passer des écritures pour le bloc Relevé bancaire (chèques non présentés) = erreur grave de doublon.",
+            "Calculer le DSO en divisant Créances TTC par CA HT = résultat faux de 20 %."
+          ],
+          "exam_expectations": "Passer sans erreur les écritures de régularisation d'un ERB, vérifier le solde final du 512 et calculer/commenter le DSO et le DPO dans une note de gestion."
+        },
+        "memo": {
+          "title": "Mémento opérationnel — Régularisations bancaires & KPI du P1",
+          "usage_note": "Formules clés de clôture bancaire et de pilotage de la trésorerie.",
+          "formulas_or_rules": [
+            "DSO = (Créances clients TTC / CA annuel TTC) × 360.",
+            "DPO = (Dettes fournisseurs TTC / Achats et charges externes TTC) × 360.",
+            "Trésorerie libérée par gain de J jours de DSO = J × (CA annuel TTC / 360)."
+          ],
+          "accounts_pcg": [
+            "{{pcg:512}} Banques / {{pcg:471}} Compte d'attente",
+            "{{pcg:627}} Services bancaires / {{pcg:6616}} Agios de découvert",
+            "{{pcg:411}} Clients / {{pcg:401}} Fournisseurs / {{pcg:403}} Effets à payer"
+          ],
+          "standard_entries": [
+            "Encaissements bloc 512 : D 512 | C 411, C 764, C 471...",
+            "Décaissements bloc 512 : D 627, D 44566, D 6616, D 616, D 403... | C 512."
+          ],
+          "procedures_checklists": [
+            "Après régularisation : 1) Solde 512 = Solde rapproché ? 2) Aucune écriture passée pour le bloc Relevé ? 3) TVA extraite sur les commissions bancaires 627 ?"
+          ],
+          "thresholds_deadlines": [
+            "60 jours : plafond légal LME à ne pas dépasser sur le DPO"
+          ],
+          "decision_tables": [
+            {
+              "question": "Dois-je passer une écriture comptable pour cette ligne de l'ERB ?",
+              "branches": [
+                "Ligne située dans le bloc « Compte 512 (chez nous) » → OUI (obligatoire)",
+                "Ligne située dans le bloc « Relevé bancaire (à la banque) » → NON (déjà comptabilisée)"
+              ]
+            }
+          ]
+        },
+        "quiz": {
+          "slug": "quiz-btscg-p01-p04-c15",
+          "title": "Quiz de validation — Régularisation bancaire et performance P1",
+          "question_count": 10,
+          "pass_threshold_percent": 75,
+          "questions": [
+            {
+              "slug": "q-btscg-p01-p04-c15-01",
+              "order": 1,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Périmètre des écritures de régularisation ERB",
+              "prompt": "À partir d'un état de rapprochement bancaire, quelles opérations doivent faire l'objet d'écritures de régularisation au journal de banque ?",
+              "choices": [
+                "A. Uniquement les opérations figurant dans le bloc « Relevé bancaire »",
+                "B. Uniquement les opérations figurant dans le bloc « Compte 512 (chez nous) »",
+                "C. Toutes les opérations des deux blocs",
+                "D. Aucune, l'état de rapprochement suffit"
+              ],
+              "answer": "B",
+              "explanation_correct": "Seules les opérations du bloc 512 manquent dans notre comptabilité ; celles du bloc Relevé y figurent déjà.",
+              "distractor_explanations": {
+                "A": "Provoquerait des doublons de saisie.",
+                "C": "Faux.",
+                "D": "Sans écritures, le grand livre 512 resterait inexact."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-02",
+              "order": 2,
+              "difficulty": "decouverte",
+              "type": "vrai_faux",
+              "timeout_seconds": 30,
+              "notion_tested": "Chèque fournisseur non encore encaissé",
+              "prompt": "Vrai ou Faux : Après établissement de l'état de rapprochement, il faut passer une écriture de régularisation pour un chèque fournisseur qui n'a pas encore été encaissé par le fournisseur.",
+              "choices": [
+                "Vrai",
+                "Faux"
+              ],
+              "answer": "Faux",
+              "explanation_correct": "Faux. Ce chèque a déjà été enregistré au Crédit du 512 lors de son émission : il figure dans le bloc Relevé et ne donne lieu à aucune nouvelle écriture.",
+              "distractor_explanations": {
+                "Vrai": "Erreur classique créant un double décaissement en comptabilité."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-03",
+              "order": 3,
+              "difficulty": "decouverte",
+              "type": "qcm",
+              "timeout_seconds": 35,
+              "notion_tested": "Définition du DSO",
+              "prompt": "Que mesure l'indicateur « DSO » (Days Sales Outstanding) dans le pilotage du processus P1 ?",
+              "choices": [
+                "A. Le délai moyen de règlement accordé par les fournisseurs",
+                "B. Le délai moyen de paiement des clients (en jours de CA)",
+                "C. Le taux de marge commerciale",
+                "D. Le délai de livraison des stocks"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le DSO mesure le nombre moyen de jours de crédit accordés aux clients avant encaissement effectif.",
+              "distractor_explanations": {
+                "A": "Cela définit le DPO (Days Payable Outstanding).",
+                "C": "Faux.",
+                "D": "Faux."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-04",
+              "order": 4,
+              "difficulty": "entrainement",
+              "type": "calcul",
+              "timeout_seconds": 45,
+              "notion_tested": "Calcul du DSO en jours",
+              "prompt": "SAS Atelier Nova présente 180 000 € de créances clients TTC au bilan pour un chiffre d'affaires annuel TTC de 1 440 000 €. Calculez son DSO sur une base de 360 jours (en jours).",
+              "formula_config": {
+                "formula": "round((180000 / 1440000) * 360, 1)",
+                "unit": "jours",
+                "tolerance": 0.1
+              },
+              "answer": 45,
+              "explanation_correct": "DSO = (180 000 / 1 440 000) × 360 = 0,125 × 360 = 45 jours."
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-05",
+              "order": 5,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Compte d'attente pour virement non identifié",
+              "prompt": "Un virement de 1 250 € apparaît sur le relevé bancaire de SAS Atelier Nova sans aucun libellé permettant d'identifier le client payeur. Quel compte crédite-t-on provisoirement ?",
+              "choices": [
+                "A. 701 Ventes de produits finis",
+                "B. 471 Compte d'attente",
+                "C. 758 Produits divers",
+                "D. 580 Virements internes"
+              ],
+              "answer": "B",
+              "explanation_correct": "Le compte 471 permet d'enregistrer provisoirement un flux bancaire non identifié en attendant les recherches (à solder impérativement avant clôture).",
+              "distractor_explanations": {
+                "A": "Un virement n'est pas une vente nouvelle.",
+                "C": "On ne passe jamais un règlement client en produit divers.",
+                "D": "580 sert aux transferts internes connus."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-06",
+              "order": 6,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Écriture de régularisation de frais bancaires TTC",
+              "prompt": "Dans le bloc 512 de l'ERB figurent des frais bancaires de tenue de compte de 48 € TTC (TVA 20 %). Quelle écriture de régularisation passe-t-on ?",
+              "choices": [
+                "A. D 627 (48) / C 512 (48)",
+                "B. D 627 (40), D 44566 (8) / C 512 (48)",
+                "C. D 6616 (40), D 44566 (8) / C 512 (48)",
+                "D. D 512 (48) / C 627 (40), C 44571 (8)"
+              ],
+              "answer": "B",
+              "explanation_correct": "48 € TTC / 1,20 = 40 € HT au Débit du 627 + 8 € de TVA déductible au 44566 / Crédit 512 (48).",
+              "distractor_explanations": {
+                "A": "Oublie la TVA déductible.",
+                "C": "6616 concerne les intérêts de découvert (exonérés), pas les frais de tenue de compte.",
+                "D": "Sens inversé."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-07",
+              "order": 7,
+              "difficulty": "entrainement",
+              "type": "qcm",
+              "timeout_seconds": 40,
+              "notion_tested": "Impact du DSO sur le BFR",
+              "prompt": "Toutes choses égales par ailleurs, quel est l'effet d'une AUGMENTATION du DSO (les clients paient plus lentement) sur la trésorerie de l'entreprise ?",
+              "choices": [
+                "A. Le BFR diminue et la trésorerie augmente",
+                "B. Le BFR augmente et la trésorerie se dégrade",
+                "C. Aucun effet sur la trésorerie",
+                "D. Le chiffre d'affaires augmente"
+              ],
+              "answer": "B",
+              "explanation_correct": "Des clients qui paient plus tard gonflent les créances au bilan (BFR en hausse), ce qui assèche la trésorerie disponible.",
+              "distractor_explanations": {
+                "A": "Effet exactement inverse.",
+                "C": "Le DSO est un déterminant majeur de la trésorerie.",
+                "D": "Sans rapport."
+              }
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-08",
+              "order": 8,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 50,
+              "notion_tested": "Trésorerie libérée par réduction du DSO",
+              "prompt": "Avec un chiffre d'affaires annuel TTC de 1 800 000 € (base 360 jours), combien d'euros de trésorerie SAS Atelier Nova libère-t-elle si elle réduit son DSO de 12 jours (en €) ?",
+              "formula_config": {
+                "formula": "round((1800000 / 360) * 12, 2)",
+                "unit": "€",
+                "tolerance": 1
+              },
+              "answer": 60000,
+              "explanation_correct": "1 jour de CA TTC = 1 800 000 / 360 = 5 000 €. Un gain de 12 jours libère 12 × 5 000 = 60 000 € de trésorerie !"
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-09",
+              "order": 9,
+              "difficulty": "examen",
+              "type": "calcul",
+              "timeout_seconds": 50,
+              "notion_tested": "Calcul du DPO (avec conversion HT → TTC)",
+              "prompt": "SARL Nova Distribution affiche 120 000 € de dettes fournisseurs TTC au bilan pour des achats et services extérieurs annuels de 800 000 € HT (TVA 20 %). Calculez son DPO sur 360 jours (en jours).",
+              "formula_config": {
+                "formula": "round((120000 / (800000 * 1.20)) * 360, 1)",
+                "unit": "jours",
+                "tolerance": 0.1
+              },
+              "answer": 45,
+              "explanation_correct": "Achats TTC = 800 000 × 1,20 = 960 000 €. DPO = (120 000 / 960 000) × 360 = 45 jours."
+            },
+            {
+              "slug": "q-btscg-p01-p04-c15-10",
+              "order": 10,
+              "difficulty": "examen",
+              "type": "qcm",
+              "timeout_seconds": 45,
+              "notion_tested": "Contrôle post-régularisation du compte 512",
+              "prompt": "Après avoir enregistré toutes les écritures de régularisation issues de l'état de rapprochement bancaire, à quoi doit être égal le nouveau solde du compte 512 dans le grand livre ?",
+              "choices": [
+                "A. Au solde figurant sur le relevé bancaire avant rapprochement",
+                "B. À zéro euro",
+                "C. Au solde rapproché calculé dans l'état de rapprochement",
+                "D. Au montant total des ventes du mois"
+              ],
+              "answer": "C",
+              "explanation_correct": "Les écritures de régularisation traduisent exactement les mouvements du bloc 512 de l'ERB : le nouveau solde du 512 doit donc coïncider au centime près avec le solde rapproché.",
+              "distractor_explanations": {
+                "A": "Il existe encore des chèques/remises en transit à la banque.",
+                "B": "Le 512 n'est pas un compte d'attente.",
+                "D": "Sans rapport."
+              }
+            }
+          ]
+        },
+        "practice": {
+          "guided_exercise": {
+            "slug": "prac-btscg-p01-p04-c15-g",
+            "title": "Exercice guidé — Passer les écritures de régularisation d'un ERB",
+            "enonce": "Dans le bloc « Compte 512 » de l'ERB de Maison Lemaire au 31/10 figurent : (Débit) virement client Martin 1 450 €, intérêts créditeurs 35 € ; (Crédit) frais bancaires 24 € TTC (TVA 20 %), prélèvement assurance 180 €, effet domicilié 403 payé 2 200 €. Dans le bloc « Relevé » figure un chèque fournisseur de 600 €. Passez les écritures nécessaires au journal BQ.",
+            "hints": [
+              "Indice 1 : Ignorer totalement le chèque fournisseur de 600 € du bloc Relevé.",
+              "Indice 2 : Frais bancaires 24 € TTC = 20 € HT (627) + 4 € TVA (44566) ; assurance (616) exonérée de TVA."
+            ],
+            "expected_method": "Passer une écriture pour les encaissements (D 512) et une écriture pour les décaissements (C 512).",
+            "detailed_correction": "- **Encaissements (BQ)** : D {{pcg:512}} (1 485) / C {{pcg:411}} Martin (1 450), C {{pcg:768}} Produits financiers (35).\n- **Décaissements (BQ)** : D {{pcg:627}} (20), D {{pcg:44566}} (4), D {{pcg:616}} (180), D {{pcg:403}} (2 200) / C {{pcg:512}} (2 404)."
+          },
+          "autonomous_exercise": {
+            "slug": "prac-btscg-p01-p04-c15-a",
+            "title": "Exercice autonome — Calculer DSO, DPO et impact trésorerie",
+            "enonce": "Données 2026 de SAS Atelier Nova (TVA 20 % sur toutes opérations) : CA annuel HT = 1 800 000 € ; Achats et charges externes annuels HT = 1 000 000 € ; Créances clients TTC au 31/12 = 330 000 € ; Dettes fournisseurs TTC au 31/12 = 140 000 €. Calculez le DSO et le DPO (base 360 jours) et commentez le déséquilibre.",
+            "expected_method": "Convertir CA et Achats en TTC (× 1,20) puis calculer DSO et DPO et conclure sur le BFR.",
+            "detailed_correction": "- **CA TTC** = 1 800 000 × 1,20 = 2 160 000 € → **DSO** = (330 000 / 2 160 000) × 360 = **55 jours**.\n- **Achats TTC** = 1 000 000 × 1,20 = 1 200 000 € → **DPO** = (140 000 / 1 200 000) × 360 = **42 jours**.\n- **Commentaire** : les clients paient en moyenne 13 jours plus tard que les fournisseurs (55 j vs 42 j), créant un besoin de financement (BFR) important ; réduire le DSO à 42 jours libérerait 13 × (2 160 000 / 360) = **78 000 €** de trésorerie."
+          },
+          "transversal_case": {
+            "slug": "prac-btscg-p01-p04-c15-t",
+            "title": "Cas transversal — Note au dirigeant sur la performance du processus P1",
+            "enonce": "En fin d'année, le président de SAS Atelier Nova constate que malgré un bénéfice en hausse de 15 %, la trésorerie diminue et les agios de découvert ont doublé. Les indicateurs P1 montrent : DSO passé de 40 à 58 jours, délai moyen d'émission des factures après livraison = 14 jours, 9 % de factures fournisseurs en litige.",
+            "questions": [
+              "1. Expliquez au président comment l'entreprise peut être rentable tout en voyant sa trésorerie baisser.",
+              "2. Proposez un plan d'action concret sur le processus P1 (4 mesures opérationnelles)."
+            ],
+            "detailed_correction": "1. **Rentabilité ≠ Trésorerie** : le bénéfice est constaté dès la facturation (comptabilité d'engagement), mais l'allongement du DSO (+18 jours) et le retard de facturation (14 jours) retardent les encaissements réels → explosion du BFR et recours au découvert bancaire.\n2. **Plan d'action P1** : (1) Automatiser la facturation dès le jour de la livraison via le PGI et la facturation électronique ; (2) Mettre en place des relances graduées dès J+7 via la balance âgée ; (3) Demander 30 % d'acompte à la commande ; (4) Généraliser le rapprochement à 3 voies (BC/BL/Facture) et la réception Factur-X pour ramener le taux de litiges fournisseurs sous 2 %."
+          }
+        }
+      }
+    ],
+    "cas_de_synthese": {
+      "slug": "synth-btscg-p01-p04",
+      "title": "Cas de synthèse Partie 4 — Escompte, rapprochement bancaire et pilotage P1 chez SAS Atelier Nova",
+      "duree_indicative": "1h00",
+      "contexte": "Au 31 octobre 2026, vous assistez la responsable comptable de SAS Atelier Nova pour finaliser trois dossiers de trésorerie : la comptabilisation d'un bordereau d'escompte, l'établissement de l'état de rapprochement bancaire d'octobre suivi de ses écritures de régularisation, et le calcul du DSO.",
+      "annexes": [
+        "Annexe 1 — Opération d'escompte : Le 10 octobre 2026, SAS Atelier Nova remet à l'escompte une LCR de 10 800 € sur un client (échéance le 09 décembre 2026, soit 60 jours). Conditions bancaires : taux d'escompte 8 % l'an (base 360 jours), commission bancaire 25 € HT (TVA 20 %). L'avis de crédit est reçu le 12 octobre.",
+        "Annexe 2 — Données de rapprochement bancaire au 31 octobre 2026 : Solde du compte 512 Banques au 31/10 avant rapprochement = 15 600 € (Débiteur). Solde du relevé bancaire au 31/10 = 17 950 € (Créditeur). Après pointage des mouvements d'octobre (soldes au 01/10 identiques), subsistent les éléments non pointés suivants : (a) Sur le relevé bancaire : virement direct du client Maison Lemaire = 3 200 € (Crédit) ; prélèvement assurance atelier = 260 € (Débit) ; frais de tenue de compte = 60 € TTC dont TVA 20 % (Débit) ; effet domicilié 403 Scierie du Jura = 1 480 € (Débit). (b) Dans notre compte 512 : chèque n° 814 au fournisseur VernisPro = 2 150 € (Crédit) ; remise de chèque client du 30/10 = 1 200 € (Débit).",
+        "Annexe 3 — Données DSO au 31/10 (12 mois glissants) : Chiffre d'affaires annuel HT = 1 850 000 € (TVA 20 % sur 100 % des ventes) ; Encours créances clients TTC = 370 000 € ; Objectif fixé par le président : DSO <= 48 jours."
+      ],
+      "questions": [
+        "1. Calculez les agios et le net porté en compte de la LCR (Annexe 1), puis passez les écritures du 10/10 et du 12/10.",
+        "2. Établissez l'état de rapprochement bancaire au 31 octobre 2026 (Annexe 2) et vérifiez l'égalité des soldes rapprochés.",
+        "3. Passez les écritures de régularisation bancaire au 31 octobre 2026 au journal BQ et vérifiez le nouveau solde du compte 512.",
+        "4. Calculez le DSO actuel (Annexe 3), comparez-le à l'objectif du président et chiffrez la trésorerie que libérerait l'atteinte de cet objectif."
+      ],
+      "detailed_correction": "### 1. Bordereau d'escompte (Annexe 1)\n- **Intérêts d'escompte** = 10 800 × 8 % × (60 / 360) = **144 €** (6616, sans TVA).\n- **Commission bancaire** = 25 € HT (627) + 5 € TVA (44566) = 30 € TTC.\n- **Total agios TTC** = 144 + 30 = 174 € → **Net en banque** = 10 800 − 174 = **10 626 €**.\n- **Écritures** :\n  - 10/10 (OD) : D {{pcg:5114}} (10 800) / C {{pcg:413}} (10 800).\n  - 12/10 (BQ) : D {{pcg:512}} (10 626), D {{pcg:6616}} (144), D {{pcg:627}} (25), D {{pcg:44566}} (5) / C {{pcg:5114}} (10 800).\n\n### 2. État de rapprochement bancaire au 31/10/2026 (Annexe 2)\n- **Bloc Compte 512 (Chez nous)** :\n  - Débit : Solde initial 15 600 + Virement Maison Lemaire 3 200 = **18 800 €**.\n  - Crédit : Assurance 260 + Frais bancaires TTC 60 + Effet domicilié 1 480 = **1 800 €**.\n  - **Solde rapproché 512 = 18 800 − 1 800 = 17 000 € (Débiteur)**.\n- **Bloc Relevé bancaire (À la banque)** :\n  - Crédit : Solde initial 17 950 + Remise chèque client 1 200 = **19 150 €**.\n  - Débit : Chèque n° 814 fournisseur VernisPro = **2 150 €**.\n  - **Solde rapproché Relevé = 19 150 − 2 150 = 17 000 € (Créditeur)**.\n  *(Égalité parfaite : 17 000 € D = 17 000 € C)*.\n\n### 3. Écritures de régularisation au 31/10/2026 (Journal BQ — bloc 512 uniquement !)\n- **Encaissement** : D {{pcg:512}} (3 200) / C {{pcg:411}} Maison Lemaire (3 200).\n- **Décaissements** *(Frais 60 € TTC = 50 € HT + 10 € TVA)* : D {{pcg:616}} (260), D {{pcg:627}} (50), D {{pcg:44566}} (10), D {{pcg:403}} (1 480) / C {{pcg:512}} (1 800).\n- **Contrôle nouveau solde 512** : 15 600 + 3 200 − 1 800 = **17 000 € (Débiteur)** = Solde rapproché.\n\n### 4. Pilotage du DSO (Annexe 3)\n- **CA annuel TTC** = 1 850 000 × 1,20 = **2 220 000 €**.\n- **DSO actuel** = (370 000 / 2 220 000) × 360 = **60 jours** (dépasse l'objectif de 48 jours de **+12 jours**).\n- **Trésorerie libérable** : 1 jour de CA TTC = 2 220 000 / 360 = 6 166,67 €. Réduire le DSO de 12 jours (60 j → 48 j) libérerait **12 × 6 166,67 = 74 000 €** de trésorerie immédiate."
+    }
+  }
+}

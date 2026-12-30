@@ -1,0 +1,2379 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-11",
+  "tracks": [
+    "data-analyst"
+  ],
+  "module_slug": "mod-statistiques-abtest",
+  "module_code": "Module DA7",
+  "module_title": "Statistiques descriptives, probabilités & A/B Testing",
+  "statut": "obligatoire",
+  "pole": "Analyse Statistique & Expérimentation",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, ~300 000 visites/mois sur la page paiement, 12 magasins physiques)",
+    "project_context": "Fiabilisation des indicateurs de distribution (paniers, délais de livraison), détection d'outliers, arbitrage des biais analytiques (corrélation/causalité, paradoxe de Simpson) et conception/analyse rigoureuse d'un A/B test sur le tunnel de paiement.",
+    "stakeholders": [
+      "Claire Moreau (Directrice E-commerce & Acquisition — Sponsor de l'A/B test checkout)",
+      "Karim Benali (Responsable Relation Client — Délais de livraison et retards extrêmes)",
+      "Sophie Laurent (Directrice Administrative et Financière — Fraude, panier moyen et impact CA)",
+      "Thomas Girard (Lead Data Engineer — Randomisation, tracking événements et contrôle SRM)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-statistiques-abtest-c01",
+      "code": "Chapitre 1",
+      "title": "Statistiques descriptives : tendance centrale, dispersion, quantiles et détection d'outliers (IQR / Z-score)",
+      "order": 1,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "Practical Statistics for Data Scientists (Peter Bruce, Andrew Bruce & Peter Gedeck, O'Reilly), Exploratory Data Analysis (John Tukey, 1977), documentation NumPy / Pandas / SciPy.",
+      "introduction": {
+        "position_dans_module": "Module Statistiques & A/B Testing / Chapitre 1 — Avant toute modélisation ou expérimentation, résumer fidèlement une distribution sans tomber dans le piège de la moyenne isolée face aux valeurs extrêmes.",
+        "objectives": [
+          "Choisir l'indicateur de tendance centrale adapté : moyenne, médiane ou mode selon l'asymétrie (*skewness*) de la distribution.",
+          "Mesurer et interpréter la dispersion : étendue, variance, écart-type (population `N` vs échantillon `N−1`), coefficient de variation et écart interquartile (`IQR`).",
+          "Lire les quantiles clés (`P25`, `P50`, `P75`, `P90`, `P95`, `P99`) et interpréter une boîte à moustaches (*boxplot*).",
+          "Détecter méthodiquement les valeurs aberrantes (*outliers*) avec les clôtures de Tukey (`IQR`) et le `Z-score`, puis décider comment les traiter."
+        ],
+        "prerequisites": [
+          "Notions de base en pourcentages et lecture de tableaux (Excel, SQL ou Python Pandas)."
+        ],
+        "utilite_pratique_et_metier": "En e-commerce, en finance et en performance web, les distributions sont rarement symétriques : une seule grosse commande B2B ou quelques livraisons bloquées font bondir la moyenne alors que l'expérience typique du client n'a pas bougé.",
+        "plan": [
+          "1. Tendance centrale : moyenne, médiane, mode et asymétrie (*skewness*)",
+          "2. Dispersion et quantiles : variance, écart-type (`ddof=1`), `IQR` et `P95`",
+          "3. Détection et traitement raisonné des *outliers* (Tukey `1,5 × IQR` vs `Z-score`)"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "moyenne-mediane-mode",
+          "term": "Moyenne, médiane, mode & asymétrie (*skewness*)",
+          "en": "Mean, Median, Mode & Skewness",
+          "simple_definition": "La **moyenne** est le centre de gravité (très sensible aux extrêmes) ; la **médiane** (`P50`) coupe les valeurs triées en deux moitiés égales (robuste) ; le **mode** est la valeur la plus fréquente.",
+          "technical_definition": "Sur une distribution symétrique, moyenne ≈ médiane ≈ mode. Sur une distribution **asymétrique à droite** (*right-skewed*, très courante pour les revenus, paniers e-commerce et délais de livraison), la longue traîne de grandes valeurs tire la **moyenne au-dessus de la médiane**. Pour le pilotage financier global (ex. `CA = Nb × Panier moyen`), on conserve la moyenne ; pour décrire le « client typique », on ajoute la médiane.",
+          "example": "Sur 7 paniers NovaShop `[30, 40, 45, 50, 55, 60, 420] €`, la **médiane** vaut **50 €**, mais la **moyenne** grimpe à **100 €** à cause de l'unique commande B2B de 420 €.",
+          "confusion_a_eviter": "Ne pas remplacer la moyenne par la médiane pour reconstituer un chiffre d'affaires total : `7 × 50 € = 350 €` ≠ `700 €` (seule la moyenne préserve la somme)."
+        },
+        {
+          "slug": "variance-ecart-type-bessel",
+          "term": "Variance, écart-type & correction de Bessel (`N − 1`)",
+          "en": "Variance, Standard Deviation & Bessel's Correction",
+          "simple_definition": "L'**écart-type** mesure à quel point les valeurs s'étalent en moyenne autour de la moyenne, exprimé dans la **même unité** que la donnée (euros, jours, secondes).",
+          "technical_definition": "La variance est la moyenne des écarts au carré par rapport à la moyenne (en unité², ex. `€²`). L'écart-type en est la racine carrée : $\\sigma = \\sqrt{\\frac{1}{N}\\sum (x_i - \\mu)^2}$ sur une **population complète** (`ddof=0` en NumPy), et $s = \\sqrt{\\frac{1}{n-1}\\sum (x_i - \\bar{x})^2}$ sur un **échantillon** (**correction de Bessel**, `ddof=1` par défaut dans Pandas et `ECARTYPE.STANDARD` dans Excel) afin d'éviter de sous-estimer la dispersion réelle. Le **coefficient de variation** (`CV = s / moyenne`) permet de comparer la dispersion de deux grandeurs d'unités différentes.",
+          "example": "Sur `[10, 12, 14, 16, 18]` (moyenne `14`), la variance d'échantillon vaut `40 / 4 = 10` (`s ≈ 3,16`), contre `40 / 5 = 8` (`σ ≈ 2,83`) sur population entière.",
+          "confusion_a_eviter": "Attention au piège Python : `numpy.std(x)` utilise `ddof=0` par défaut alors que `pandas.Series.std()` utilise `ddof=1` !"
+        },
+        {
+          "slug": "quantiles-iqr-boxplot",
+          "term": "Quantiles, `IQR` & boîte à moustaches (*boxplot*)",
+          "en": "Quantiles, Interquartile Range (IQR) & Boxplot",
+          "simple_definition": "Les quantiles découpent les données triées en tranches d'effectif égal : `Q1` (25 %), `Q2` (médiane, 50 %) et `Q3` (75 %). L'`IQR = Q3 − Q1` mesure l'étalement des **50 % centraux**.",
+          "technical_definition": "Indicateur de dispersion **robuste** (insensible aux 25 % les plus bas et aux 25 % les plus hauts). En exploitation web/logistique, les hauts percentiles **`P90`, `P95` et `P99`** quantifient les SLA (ex. *« 95 % des requêtes API répondent en moins de 320 ms »*). Le *boxplot* trace la boîte `[Q1 ; Q3]` barrée par la médiane `Q2`, des moustaches s'étendant jusqu'aux valeurs observées les plus extrêmes dans les clôtures de Tukey, et des points isolés au-delà.",
+          "example": "Si `Q1 = 40 €` et `Q3 = 80 €`, alors `IQR = 40 €` : la moitié centrale des paniers NovaShop tient dans une fourchette de 40 € de large.",
+          "confusion_a_eviter": "Un *boxplot* seul peut masquer une distribution **bimodale** (deux bosses, ex. B2C et B2B mélangés) : le compléter par un histogramme ou un *violin plot*."
+        },
+        {
+          "slug": "outliers-tukey-zscore",
+          "term": "Détection d'*outliers* : méthode `IQR` (Tukey) vs `Z-score`",
+          "en": "Outlier Detection: Tukey IQR vs Z-Score",
+          "simple_definition": "Deux règles chiffrées pour repérer les observations inhabituellement éloignées : `Q3 + 1,5 × IQR` (robuste, idéale en distribution asymétrique) et `|Z| > 3` (nombre d'écarts-types par rapport à la moyenne, adaptée aux distributions proches de la normale).",
+          "technical_definition": "**Clôtures de Tukey (`IQR`) :** borne basse = $Q_1 - 1{,}5 \\times IQR$, borne haute = $Q_3 + 1{,}5 \\times IQR$ (valeurs « extrêmes » à `3 × IQR`). **`Z-score` (centrage-réduction) :** $z = \\frac{x - \\mu}{\\sigma}$. Un seuil courant est `|z| > 3` (environ 0,27 % des cas sur une loi normale parfaite), mais moyenne et écart-type étant eux-mêmes tirés par les outliers (*effet de masquage*), la méthode `IQR` (ou le `Z-score` modifié basé sur la MAD) est préférée sur des données asymétriques.",
+          "example": "Pour `mu = 85 €` et `sigma = 20 €`, un panier de `145 €` a un `Z-score = (145 − 85) / 20 = +3,0`.",
+          "confusion_a_eviter": "Ne jamais **supprimer automatiquement** des *outliers* sans les enquêter : un `999999` de saisie est une erreur à corriger/exclure, mais un panier de `4 500 €` est peut-être votre meilleur client B2B (à segmenter, pas à effacer !)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-statistiques-abtest-c01",
+        "title": "Quiz d'audit — Statistiques descriptives & Outliers",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-st-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Sensibilité de la moyenne vs médiane aux extrêmes",
+            "prompt": "Voici 7 paniers NovaShop (en €) : `30, 40, 45, 50, 55, 60, 420`. Quel est l'écart `Moyenne − Médiane` (en euros) ?",
+            "formula_config": {
+              "formula": "((30 + 40 + 45 + 50 + 55 + 60 + 420) / 7) - 50",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 50.0,
+            "explanation_correct": "Somme = `700 €`, donc **moyenne = `100 €`**. La 4e valeur triée (**médiane**) vaut **`50 €`**. Écart = **50 €** à cause de l'unique commande de 420 €."
+          },
+          {
+            "slug": "q-st-c01-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Clôture supérieure de Tukey (IQR)",
+            "prompt": "Pour la distribution des paniers B2C, `Q1 = 40 €` et `Q3 = 80 €`. Au-dessus de quel montant (en €) un panier est-il signalé comme *outlier* haut selon la règle de **Tukey (`Q3 + 1,5 × IQR`)** ?",
+            "formula_config": {
+              "formula": "q3 + 1.5 * (q3 - q1)",
+              "variables": {
+                "q1": 40,
+                "q3": 80
+              },
+              "unit": "€",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 140.0,
+            "explanation_correct": "`IQR = 80 − 40 = 40 €`. Borne haute = `80 + 1,5 × 40 = 80 + 60 = 140 €`."
+          },
+          {
+            "slug": "q-st-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Calcul d'un Z-score",
+            "prompt": "La distribution des paniers d'un segment a une moyenne `μ = 85 €` et un écart-type `σ = 20 €`. Quel est le **`Z-score`** d'une commande de **`145 €`** ?",
+            "formula_config": {
+              "formula": "(x - mu) / sigma",
+              "variables": {
+                "x": 145,
+                "mu": 85,
+                "sigma": 20
+              },
+              "unit": "",
+              "tolerance": 0.05,
+              "decimals": 1
+            },
+            "answer": 3.0,
+            "explanation_correct": "`z = (145 − 85) / 20 = 60 / 20 = +3,0` (la commande se situe à 3 écarts-types au-dessus de la moyenne)."
+          },
+          {
+            "slug": "q-st-c01-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Variance d'échantillon (correction de Bessel N-1)",
+            "prompt": "Calculez la **variance d'échantillon** (`ddof = 1`, division par `n − 1`) de la série `[10, 12, 14, 16, 18]` (moyenne = `14`).",
+            "formula_config": {
+              "formula": "((10-14)**2 + (12-14)**2 + (14-14)**2 + (16-14)**2 + (18-14)**2) / (5 - 1)",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0.05,
+              "decimals": 1
+            },
+            "answer": 10.0,
+            "explanation_correct": "Somme des carrés = `16 + 4 + 0 + 4 + 16 = 40`. Division par `n − 1 = 4` → **`10,0`** (écart-type `s ≈ 3,16`)."
+          },
+          {
+            "slug": "q-st-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Interprétation d'une distribution asymétrique à droite",
+            "prompt": "Sur les salaires d'une entreprise, la moyenne est de `52 k€` et la médiane est de `38 k€`. Que pouvez-vous en déduire immédiatement ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La distribution est **asymétrique à droite** (*right-skewed*) : quelques salaires très élevés tirent la moyenne vers le haut"
+              },
+              {
+                "key": "B",
+                "label": "Plus de la moitié des salariés gagnent plus de `52 k€`"
+              },
+              {
+                "key": "C",
+                "label": "La distribution est parfaitement symétrique"
+              },
+              {
+                "key": "D",
+                "label": "Il y a forcément une erreur de calcul"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Quand `moyenne > médiane`, la traîne s'étire vers les hautes valeurs (cas typique des salaires, loyers et montants d'achat).",
+            "distractor_explanations": {
+              "B": "Non : 50 % des salariés gagnent *moins* de `38 k€` (donc encore plus gagnent moins de `52 k€`).",
+              "C": "Une distribution symétrique aurait `moyenne ≈ médiane`.",
+              "D": "C'est au contraire un profil économique tout à fait classique."
+            }
+          },
+          {
+            "slug": "q-st-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Traitement correct des outliers",
+            "prompt": "Dans l'historique des commandes NovaShop, la règle `Q3 + 1,5 × IQR` isole 18 commandes comprises entre `1 800 €` et `4 500 €`. Quelle est la bonne pratique d'analyste ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Inspecter leur origine métier** (erreur technique/doublon vs vraies commandes B2B) : corriger les erreurs, segmenter ou winsoriser les extrêmes légitimes, et documenter le choix"
+              },
+              {
+                "key": "B",
+                "label": "Les supprimer immédiatement sans regarder pour embellir le graphique"
+              },
+              {
+                "key": "C",
+                "label": "Les remplacer toutes par `0 €`"
+              },
+              {
+                "key": "D",
+                "label": "Cacher la médiane dans le rapport"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un *outlier* statistique n'est pas synonymement une donnée fausse : supprimer des gros comptes B2B légitimes fausserait gravement le CA et la stratégie commerciale.",
+            "distractor_explanations": {
+              "B": "Supprime potentiellement des données très rentables ou des fraudes à détecter.",
+              "C": "Fausse artificiellement la moyenne vers le bas.",
+              "D": "La transparence (moyenne + médiane) est la norme."
+            }
+          },
+          {
+            "slug": "q-st-c01-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Piège ddof entre NumPy et Pandas",
+            "prompt": "Vous calculez l'écart-type d'un petit échantillon de 10 mesures avec `np.std(s)` et `pd.Series(s).std()` et obtenez deux valeurs légèrement différentes. Pourquoi ?",
+            "code_snippet": {
+              "language": "python",
+              "code": "import numpy as np, pandas as pd\ns = [10, 12, 14, 16, 18]\nprint(np.std(s), pd.Series(s).std())  # 2.828 vs 3.162"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "`np.std` utilise **`ddof=0`** (population `N`) par défaut, tandis que `Series.std()` utilise **`ddof=1`** (échantillon `N − 1`)"
+              },
+              {
+                "key": "B",
+                "label": "Pandas arrondit toujours à l'entier supérieur"
+              },
+              {
+                "key": "C",
+                "label": "NumPy ignore le premier élément de la liste"
+              },
+              {
+                "key": "D",
+                "label": "Pandas calcule la variance au lieu de l'écart-type"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Passer explicitement `np.std(s, ddof=1)` aligne NumPy sur Pandas, SQL `STDDEV_SAMP()` et Excel `ECARTYPE.STANDARD()`.",
+            "distractor_explanations": {
+              "B": "Tous deux calculent en flottant 64 bits.",
+              "C": "Tous les éléments sont inclus.",
+              "D": "La variance s'obtient via `.var()` (`10.0`)."
+            }
+          },
+          {
+            "slug": "q-st-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Interprétation d'un SLA P95",
+            "prompt": "Vrai ou Faux : Dire que le délai de livraison `P95` de NovaShop est de **4 jours** signifie que **95 % des colis** sont livrés en **4 jours ou moins** (et 5 % mettent plus de 4 jours).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Le 95e percentile capte la qualité perçue jusque dans les cas difficiles sans être détruit par un unique colis perdu 90 jours en douane.",
+            "distractor_explanations": {
+              "faux": "C'est la définition exacte du 95e percentile."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Tendance centrale : ne plus jamais livrer une moyenne seule",
+            "level": "Fondamentaux — Description",
+            "explanation": "Résumer une série entière par **un seul chiffre** est commode mais trompeur. Choisissez toujours la paire *(tendance centrale + dispersion)* adaptée via **{{terme:moyenne-mediane-mode|moyenne, médiane et mode}}** :\n- **Distribution symétrique (ex. taille, erreur de mesure) :** moyenne + écart-type.\n- **Distribution asymétrique (ex. paniers, revenus, délais SAV, latence API) :** **médiane (`P50`) + `IQR` (et `P95`)** — en conservant la moyenne dès qu'on doit relier au total (`CA = Nb commandes × Panier moyen`).\n- **Variable catégorielle (ex. moyen de paiement favori) :** mode + fréquences (`%`).\n\n*Repère rapide :* si l'écart entre moyenne et médiane dépasse ~15–20 %, suspectez une forte asymétrie, un mélange de populations (ex. B2C + B2B) ou des valeurs aberrantes.",
+            "linked_chapters": [
+              "mod-statistiques-abtest-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Mesurer l'étalement : variance, écart-type (`ddof=1`) et quantiles",
+            "level": "Fondamentaux — Dispersion",
+            "explanation": "Deux transporteurs peuvent afficher le même délai moyen de **3,0 jours** : l'un livre presque toujours entre `2,8` et `3,2 j`, l'autre livre moitié en `1 j` et moitié en `5 j` (source de tickets SAV !). On mesure cet étalement avec :\n- **{{terme:variance-ecart-type-bessel|Variance & écart-type}} :** sensible aux extrêmes car les écarts sont élevés au carré. Utilisez la correction de Bessel (`N − 1`, `ddof=1`) dès que vous travaillez sur un échantillon. Pour comparer deux séries d'unités différentes (ex. dispersion des prix vs dispersion des poids), calculez le **coefficient de variation** `CV = s / moyenne` (ex. `15 / 60 = 25 %`).\n- **{{terme:quantiles-iqr-boxplot|Quantiles & `IQR`}} :** `IQR = Q3 − Q1` couvre les 50 % centraux de la distribution. En tech et opérations, complétez toujours par `P90 / P95 / P99`.",
+            "linked_chapters": [
+              "mod-statistiques-abtest-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Détecter et traiter les *outliers* (`IQR` vs `Z-score`)",
+            "level": "Pratique — Qualité analytique",
+            "explanation": "Comparez **{{terme:outliers-tukey-zscore|Tukey `IQR` et `Z-score`}}** directement en Python (l'`IQR` est généralement préférable dès que la distribution est asymétrique) :",
+            "code_block": {
+              "language": "python",
+              "caption": "Profil rapide d'une distribution + détection d'outliers (Pandas)",
+              "code": "import pandas as pd\n\ns = pd.Series([12, 15, 18, 20, 22, 24, 28, 30, 95], name='delai_heures')\n\nq1, med, q3 = s.quantile([0.25, 0.50, 0.75])\niqr = q3 - q1\nborne_basse, borne_haute = q1 - 1.5 * iqr, q3 + 1.5 * iqr\n\noutliers_iqr = s[(s < borne_basse) | (s > borne_haute)]\nz_scores = (s - s.mean()) / s.std(ddof=1)\n\nprint('Moyenne:', round(s.mean(), 2), '| Médiane:', med, '| IQR:', iqr)\nprint('Borne haute Tukey:', borne_haute, '| Outliers:', outliers_iqr.tolist())\n# Moyenne: 29.33 | Médiane: 22.0 | IQR: 10.0 | Borne haute: 43.0 | Outliers: [95]"
+            },
+            "pitfalls": [
+              "Quatre décisions possibles face à un *outlier* avéré (toujours **documentées**) : (1) **Corriger / exclure** si c'est une erreur technique (`prix = -50 €`, bot), (2) **Segmenter** si c'est une sous-population légitime (séparer B2B et B2C), (3) **Winsoriser / caper** (plafonner au `P99` pour stabiliser un A/B test sur le panier), (4) **Conserver** si c'est l'objet même de l'étude (fraude, risques majeurs)."
+            ],
+            "linked_chapters": [
+              "mod-statistiques-abtest-c04",
+              "mod-statistiques-abtest-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Toujours associer une {{secret:tendance centrale}} à une {{secret:mesure de dispersion}} : jamais une moyenne isolée.",
+          "Sur une distribution {{secret:asymétrique à droite}} (paniers, salaires, délais), la {{secret:moyenne > médiane}} : présenter la médiane (`P50`) + `IQR` (et la moyenne pour le lien au total).",
+          "Sur un échantillon, diviser la somme des carrés par {{secret:`n − 1` (correction de Bessel, `ddof=1`)}} ; attention, `np.std()` utilise `ddof=0` par défaut.",
+          "Clôtures de Tukey : {{secret:`[Q1 − 1,5 × IQR ; Q3 + 1,5 × IQR]`}} (robuste aux asymétries) ; {{secret:`Z-score = (x − μ) / σ`}} (distribution proche de la normale, seuil courant `|z| > 3`).",
+          "Ne jamais supprimer un *outlier* sans enquête métier : {{secret:corriger, segmenter, winsoriser (`P99`) ou conserver}}."
+        ],
+        "rules_to_remember": [
+          "Le {{secret:`P95`}} mesure la limite respectée par 95 % des observations (indicateur SLA standard).",
+          "Compléter un *boxplot* par un {{secret:histogramme}} pour repérer une éventuelle distribution bimodale (ex. B2B + B2C)."
+        ],
+        "method_steps": [
+          "1. Tracer un histogramme et comparer `moyenne` vs `médiane`.",
+          "2. Calculer `std(ddof=1)`, `Q1`, `Q3`, `IQR` et `P95`.",
+          "3. Isoler les points hors `[Q1 − 1,5×IQR ; Q3 + 1,5×IQR]`, qualifier leur origine métier et documenter le traitement."
+        ],
+        "summary_table": {
+          "headers": [
+            "Type de série",
+            "Centre recommandé",
+            "Dispersion recommandée"
+          ],
+          "rows": [
+            [
+              "Symétrique sans extrême",
+              "{{secret:Moyenne}}",
+              "{{secret:Écart-type (`ddof=1`)}}"
+            ],
+            [
+              "Asymétrique / avec extrêmes",
+              "{{secret:Médiane (`P50`)}}",
+              "{{secret:`IQR` + `P90 / P95`}}"
+            ],
+            [
+              "Catégorielle",
+              "{{secret:Mode}}",
+              "{{secret:Répartition en `%`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Outlier statistique (point loin du gros du peloton) ≠ erreur de donnée (peut être un client VIP ou une fraude réelle).",
+          "Variance (en `€²`) ≠ écart-type (racine carrée, dans l'unité d'origine `€`)."
+        ],
+        "professional_expectations": "Décrire n'importe quelle table métier avec des indicateurs robustes (`P50`, `IQR`, `P95`) et justifier par écrit chaque décision sur les valeurs extrêmes."
+      },
+      "memo": {
+        "title": "Mémento Stats — Descriptives & Outliers",
+        "usage_note": "Formules clés et correspondances SQL / Excel / Python.",
+        "formulas_or_rules": [
+          "IQR = Q3 − Q1  |  Clôtures Tukey : [Q1 − 1,5×IQR ; Q3 + 1,5×IQR]",
+          "Z-score = (x − μ) / σ  (seuil usuel : |z| > 3)",
+          "Coefficient de variation : CV = (s / moyenne) × 100"
+        ],
+        "procedures_checklists": [
+          "Parité `ddof=1` (échantillon) : Python Pandas `.std()` | NumPy `np.std(x, ddof=1)` | Excel `ECARTYPE.STANDARD()` | PostgreSQL `STDDEV_SAMP()`."
+        ],
+        "thresholds_deadlines": [
+          "Astuce Pandas express : `df.describe(percentiles=[0.05, 0.25, 0.5, 0.75, 0.95, 0.99])`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Cause de l'outlier identifiée",
+            "Action recommandée"
+          ],
+          "rows": [
+            [
+              "Bug de saisie / bot / montant négatif",
+              "Corriger ou exclure (tracer le nombre exclu)"
+            ],
+            [
+              "Mélange B2C (50 €) et B2B (3 000 €)",
+              "Segmenter l'analyse en 2 groupes distincts"
+            ],
+            [
+              "A/B test sur le panier tiré par 3 baleines",
+              "Winsoriser (ex. caper au `P99`) ou utiliser Mann-Whitney"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-st-c01-guided",
+          "title": "Exercice guidé — Appliquer la règle de Tukey sur 9 délais de livraison",
+          "enonce": "Délais (heures, triés) : `12, 15, 18, 20, 22, 24, 28, 30, 95` (`Q1 = 18`, `Q2 = 22`, `Q3 = 28`). Calculez `IQR`, la borne haute de Tukey (`Q3 + 1,5 × IQR`) et concluez sur la valeur `95 h`.",
+          "hints": [
+            "Indice 1 : `IQR = 28 − 18`."
+          ],
+          "expected_method": "`IQR` → borne haute → comparaison avec `95`.",
+          "detailed_correction": "`IQR = 28 − 18 = 10 h`. Borne haute = `28 + 1,5 × 10 =` **43,0 h**. Comme `95 > 43`, **`95 h` est un outlier haut** à signaler à Karim (ex. colis bloqué en dépôt ou week-end prolongé)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-st-c01-auto",
+          "title": "Exercice autonome — Calculer un `Z-score` et un coefficient de variation",
+          "enonce": "1. Un temps de traitement de ticket vaut `115 min` sur un service où `μ = 80 min` et `σ = 14 min` : calculez son `Z-score`. 2. Le produit A a `μ = 60 €, s = 15 €` ; calculez son coefficient de variation `CV` (%).",
+          "detailed_correction": "1. `z = (115 − 80) / 14 = 35 / 14 =` **+2,5** (élevé, mais sous le seuil courant de `3,0`). 2. `CV = (15 / 60) × 100 =` **25,0 %**."
+        },
+        "off_app_tp": {
+          "slug": "tp-st-c01-profil-outliers",
+          "title": "TP Hors-Appli — Profiler la distribution des paniers NovaShop (B2C vs B2B)",
+          "tools_required": [
+            "Python (Pandas + Matplotlib/Seaborn) ou Excel"
+          ],
+          "dataset_filename": "novashop_paniers_bruts.csv",
+          "business_brief": "Calculez moyenne, médiane, `std(ddof=1)`, `IQR` et `P95` des paniers au global puis par segment (`B2C` / `B2B`). Listez les outliers détectés par la méthode de Tukey, tracez histogramme + *boxplot*, et justifiez votre règle de traitement.",
+          "deliverables": [
+            "1. Tableau comparatif Global vs B2C vs B2B.",
+            "2. Note de 5 lignes distinguant erreurs techniques et grosses commandes B2B légitimes."
+          ],
+          "audit_checklist": [
+            "La séparation B2C/B2B fait apparaître une distribution nettement moins dispersée dans chaque segment."
+          ],
+          "solution_code": "df.groupby('segment')['montant_ht'].agg(\n    n='count', moyenne='mean', mediane='median', std='std',\n    p95=lambda x: x.quantile(0.95)\n)",
+          "storytelling_restitution": "Afficher un panier global « moyen » de 100 € quand le B2C médian est à 50 € et le B2B à 420 € masque deux réalités commerciales distinctes."
+        }
+      }
+    },
+    {
+      "slug": "mod-statistiques-abtest-c02",
+      "code": "Chapitre 2",
+      "title": "Probabilités essentielles, loi normale, théorème de Bayes et intervalles de confiance",
+      "order": 2,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "OpenIntro Statistics (4e éd., Diez, Çetinkaya-Rundel & Barr), Think Bayes (Allen B. Downey, O'Reilly), documentation `scipy.stats`.",
+      "introduction": {
+        "position_dans_module": "Module Statistiques & A/B Testing / Chapitre 2 — Passer de la description d'un fichier fixe à l'estimation sous incertitude : comprendre les probabilités conditionnelles (Bayes), la loi normale, le théorème central limite et la lecture rigoureuse d'un intervalle de confiance.",
+        "objectives": [
+          "Manipuler les probabilités conditionnelles et appliquer le **théorème de Bayes** (y compris le piège du taux de base en détection de fraude).",
+          "Reconnaître les lois courantes (Bernoulli, Binomiale, Poisson, Normale) et utiliser la règle empirique **68 – 95 – 99,7 %**.",
+          "Expliquer le **théorème central limite (TCL)** et le rôle de l'erreur standard (`SE = σ / √n`).",
+          "Calculer et interpréter correctement un **intervalle de confiance à 95 %** pour une proportion ou une moyenne."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Moyenne, variance, écart-type et `Z-score`."
+        ],
+        "utilite_pratique_et_metier": "Sans intervalle de confiance, on sur-réagit au bruit quotidien (« le taux de conversion est passé de 4,0 % à 4,3 % hier ! »). Sans Bayes, on juge à tort qu'une alerte anti-fraude « précise à 90 % » signifie 90 % de chances que la commande soit frauduleuse.",
+        "plan": [
+          "1. Probabilités conditionnelles et théorème de Bayes (piège du taux de base)",
+          "2. Lois usuelles en entreprise (Bernoulli/Binomiale, Poisson, Normale)",
+          "3. Théorème central limite (TCL), erreur standard et intervalles de confiance"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "theoreme-de-bayes",
+          "term": "Probabilité conditionnelle & théorème de Bayes",
+          "en": "Conditional Probability & Bayes' Theorem",
+          "simple_definition": "Formule qui met à jour la probabilité d'une hypothèse après avoir observé un indice — en tenant impérativement compte de la **rareté initiale** de l'événement (*taux de base*).",
+          "technical_definition": "$P(A \\mid B) = \\frac{P(B \\mid A) \\cdot P(A)}{P(B)}$, où $P(A)$ est la probabilité *a priori* (*prior*), $P(B \\mid A)$ la vraisemblance (*likelihood*), et $P(A \\mid B)$ la probabilité *a posteriori* (*posterior*). **Méthode intuitive des fréquences naturelles :** projeter sur `10 000` cas évite la quasi-totalité des erreurs de formule.",
+          "example": "Détection de fraude NovaShop : **1 %** des commandes sont frauduleuses (`100` sur `10 000`). Le modèle détecte **90 %** des fraudes (`90` vrais positifs) mais génère **5 %** de faux positifs sur les `9 900` commandes légitimes (`495` fausses alertes). Quand une alerte sonne, la probabilité réelle de fraude n'est que `90 / (90 + 495) =` **15,4 %** !",
+          "confusion_a_eviter": "Ne jamais confondre **$P(\\text{Alerte} \\mid \\text{Fraude}) = 90\\%$** et **$P(\\text{Fraude} \\mid \\text{Alerte}) = 15,4\\%$** (*sophisme du procureur* / négligence du taux de base)."
+        },
+        {
+          "slug": "lois-probabilite-usuelles",
+          "term": "Lois usuelles : Binomiale, Poisson et Normale",
+          "en": "Binomial, Poisson & Normal Distributions",
+          "simple_definition": "Trois formes mathématiques qui modélisent la majorité des phénomènes business : un taux de conversion (oui/non → **Binomiale**), un comptage d'événements par heure (**Poisson**), ou une somme/moyenne en cloche (**Normale**).",
+          "technical_definition": "**Bernoulli / Binomiale $B(n, p)$ :** nombre de succès sur $n$ essais indépendants de probabilité $p$ (ex. conversions sur $n$ visiteurs ; espérance $np$, écart-type $\\sqrt{np(1-p)}$). **Poisson $\\mathcal{P}(\\lambda)$ :** nombre d'événements rares sur un intervalle fixe (tickets SAV/heure, pannes/mois). **Normale $\\mathcal{N}(\\mu, \\sigma)$ :** courbe en cloche symétrique vérifiant la **règle empirique 68 – 95 – 99,7 %** (environ 68 % dans $\\mu \\pm 1\\sigma$, **95 % dans $\\mu \\pm 2\\sigma$** [exactement $1{,}96\\sigma$], 99,7 % dans $\\mu \\pm 3\\sigma$).",
+          "example": "Si un temps de préparation suit $\\mathcal{N}(60\\text{ min}, 10\\text{ min})$, environ **95 %** des commandes sont préparées entre `40` et `80 min`.",
+          "confusion_a_eviter": "Ne pas supposer qu'une variable métier individuelle (ex. CA par client) suit une loi normale sans le vérifier visuellement (histogramme / QQ-plot) : ce sont les *moyennes* d'échantillons qui tendent vers la normale."
+        },
+        {
+          "slug": "theoreme-central-limite",
+          "term": "Théorème central limite (TCL) & erreur standard (`SE`)",
+          "en": "Central Limit Theorem (CLT) & Standard Error",
+          "simple_definition": "Même si les données individuelles sont asymétriques, la **moyenne** calculée sur un échantillon suffisamment grand suit une loi proche de la **loi normale**, d'autant plus précise que `n` est grand (mais il faut **4× plus** de données pour diviser l'incertitude par **2** !).",
+          "technical_definition": "Pour $n$ observations i.i.d. de moyenne $\\mu$ et d'écart-type $\\sigma$, la moyenne empirique $\\bar{X}$ converge en loi vers $\\mathcal{N}(\\mu, \\frac{\\sigma}{\\sqrt{n} })$ quand $n$ est grand (repère courant $n \\ge 30$ si asymétrie modérée ; davantage si la traîne est très lourde). L'**erreur standard** vaut $SE = \\frac{\\sigma}{\\sqrt{n} }$ (pour une proportion : $SE = \\sqrt{\\frac{p(1-p)}{n} }$).",
+          "example": "Si `σ = 40 €` et `n = 100`, `SE = 40 / 10 = 4 €`. Pour ramener `SE` à `2 €` (marge d'erreur divisée par 2), il faut `n = 400` (`40 / 20 = 2 €`).",
+          "confusion_a_eviter": "Confondre **écart-type `s`** (dispersion des *individus*, ne tend pas vers 0 quand `n` augmente) et **erreur standard `SE`** (incertitude sur la *moyenne*, diminue en $1/\\sqrt{n}$)."
+        },
+        {
+          "slug": "intervalle-de-confiance",
+          "term": "Intervalle de confiance (IC à 95 %)",
+          "en": "95% Confidence Interval (CI)",
+          "simple_definition": "Fourchette autour d'une mesure échantillonnée qui quantifie la marge d'erreur due au hasard : plutôt que « 20,0 % », on dit « 20,0 % ± 3,9 points (entre 16,1 % et 23,9 %) ».",
+          "technical_definition": "En approche asymptotique (Wald) pour une proportion : $\\hat{p} \\pm 1{,}96 \\sqrt{\\frac{\\hat{p}(1-\\hat{p})}{n} }$ (sur très petit `n` ou `p` proche de 0/1, préférer l'intervalle de **Wilson**). **Interprétation fréquentiste exacte :** si l'on répétait 100 fois l'échantillonnage et le calcul de l'IC, environ **95 des 100 intervalles** construits contiendraient la vraie valeur inconnue de la population.",
+          "example": "Sur `n = 400` répondants, `20 %` (`80`) se déclarent promoteurs : `SE = √(0,20 × 0,80 / 400) = 0,02`, soit `IC 95 % = 20,0 % ± 3,92 pts = [16,1 % ; 23,9 %]`.",
+          "confusion_a_eviter": "Deux intervalles de confiance à 95 % qui se **chevauchent très légèrement** peuvent quand même correspondre à une différence statistiquement significative à `α = 5 %` : il faut toujours tester la *différence* directement."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-statistiques-abtest-c02",
+        "title": "Quiz d'audit — Probabilités, Bayes, TCL & IC",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-st-c02-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 75,
+            "notion_tested": "Théorème de Bayes (détection de fraude)",
+            "prompt": "Chez NovaShop, **1 %** des commandes sont frauduleuses (`100 / 10 000`). Le filtre détecte **90 %** des fraudes (`90` alertes vraies) et déclenche **5 %** de fausses alertes sur les `9 900` commandes légitimes (`495` fausses alertes). Lorsqu'une alerte sonne, quelle est la probabilité réelle de fraude `90 / (90 + 495) × 100` (en %, arrondie à 0,1 % près) ?",
+            "formula_config": {
+              "formula": "90 / (90 + 495) * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 15.4,
+            "explanation_correct": "`90 / 585 × 100 ≈ 15,4 %` ! Même avec un modèle détectant 90 % des fraudes, plus de 8 alertes sur 10 sont de fausses alertes à cause de la rareté initiale de la fraude (1 %)."
+          },
+          {
+            "slug": "q-st-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Erreur standard et loi racine de n",
+            "prompt": "Une enquête de panier moyen (`σ = 40 €`) porte sur `n = 100` clients (`SE = 40 / √100 = 4 €`). Quelle taille d'échantillon `n` faut-il pour **diviser l'erreur standard par 2** (`SE = 2 €`) ?",
+            "formula_config": {
+              "formula": "100 * 4",
+              "variables": {},
+              "unit": "clients",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 400,
+            "explanation_correct": "L'erreur standard décroît en $1 / \\sqrt{n}$ : pour diviser la marge d'erreur par `2`, il faut multiplier la taille d'échantillon par **`2² = 4`** (`100 × 4 = 400`)."
+          },
+          {
+            "slug": "q-st-c02-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Marge d'erreur d'un IC 95 % de proportion",
+            "prompt": "Sur `n = 400` visiteurs, `20 %` (`p = 0,20`) cliquent sur le nouveau bandeau. Calculez la **demi-largeur (marge d'erreur)** de l'IC à 95 % en points de pourcentage : `1,96 × √(0,20 × 0,80 / 400) × 100` (arrondie à 0,01 près).",
+            "formula_config": {
+              "formula": "1.96 * sqrt(0.20 * 0.80 / 400) * 100",
+              "variables": {},
+              "unit": "pts",
+              "tolerance": 0.05,
+              "decimals": 2
+            },
+            "answer": 3.92,
+            "explanation_correct": "`SE = √(0,16 / 400) = √0,0004 = 0,02`. Marge d'erreur = `1,96 × 0,02 = 0,0392`, soit **± 3,92 points** (`IC 95 % = [16,1 % ; 23,9 %]`)."
+          },
+          {
+            "slug": "q-st-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Règle empirique de la loi normale",
+            "prompt": "Sur une loi normale de moyenne `μ = 60` et d'écart-type `σ = 10`, quelle part approximative des observations se trouve entre **`40` et `80`** (`μ ± 2σ`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Environ **95 %**"
+              },
+              {
+                "key": "B",
+                "label": "Environ 68 %"
+              },
+              {
+                "key": "C",
+                "label": "Environ 50 %"
+              },
+              {
+                "key": "D",
+                "label": "Exactement 100 %"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Règle empirique : `±1σ ≈ 68 %`, **`±2σ ≈ 95 %`** (`[40 ; 80]`), `±3σ ≈ 99,7 %` (`[30 ; 90]`).",
+            "distractor_explanations": {
+              "B": "Correspond à `±1σ` (`[50 ; 70]`).",
+              "C": "Correspond à l'intervalle interquartile `Q1–Q3` (`±0,67σ`).",
+              "D": "Les queues de la loi normale s'étendent théoriquement à l'infini."
+            }
+          },
+          {
+            "slug": "q-st-c02-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choix de la loi de probabilité",
+            "prompt": "Quelle loi modélise le plus naturellement le **nombre d'appels entrants au SAV NovaShop entre 10h et 11h** (événements indépendants arrivant à un taux moyen `λ = 18 appels/heure`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "La **loi de Poisson** $\\mathcal{P}(\\lambda)$"
+              },
+              {
+                "key": "B",
+                "label": "La loi de Bernoulli (0 ou 1 uniquement)"
+              },
+              {
+                "key": "C",
+                "label": "Une loi uniforme discrète à 2 faces"
+              },
+              {
+                "key": "D",
+                "label": "Le théorème de Pythagore"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La loi de Poisson décrit les comptages d'événements indépendants sur une fenêtre de temps, de surface ou de volume fixe.",
+            "distractor_explanations": {
+              "B": "Bernoulli ne prend que deux valeurs (`0` ou `1`).",
+              "C": "Faux.",
+              "D": "Hors sujet."
+            }
+          },
+          {
+            "slug": "q-st-c02-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Écart-type vs Erreur standard",
+            "prompt": "Vous passez d'un échantillon de `100` commandes à `10 000` commandes tirées de la même population. Comment évoluent respectivement l'**écart-type `s`** des paniers et l'**erreur standard `SE`** du panier moyen ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`s` se **stabilise** autour du vrai écart-type `σ` des clients ; `SE` est **divisée par 10** (`√100 = 10`)"
+              },
+              {
+                "key": "B",
+                "label": "`s` et `SE` tendent tous deux vers `0`"
+              },
+              {
+                "key": "C",
+                "label": "`s` est multiplié par 100"
+              },
+              {
+                "key": "D",
+                "label": "Ni l'un ni l'autre ne change"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Avoir plus de clients ne rend pas les paniers des clients plus homogènes (`s ≈ σ`), mais rend notre **estimation de leur moyenne** beaucoup plus précise (`SE = s / √n`).",
+            "distractor_explanations": {
+              "B": "Seule `SE` tend vers 0 quand `n` grandit.",
+              "C": "Faux.",
+              "D": "`SE` diminue nettement."
+            }
+          },
+          {
+            "slug": "q-st-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Sophisme de transposition conditionnelle",
+            "prompt": "Vrai ou Faux : De façon générale, $P(A \\mid B)$ est toujours égal à $P(B \\mid A)$ (par exemple, la probabilité d'être un client VIP sachant qu'on a dépensé > 500 € égale toujours la probabilité d'avoir dépensé > 500 € sachant qu'on est VIP).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Les deux probabilités ne sont égales que lorsque $P(A) = P(B)$. En pratique, les confondre mène directement à l'erreur du taux de base.",
+            "distractor_explanations": {
+              "vrai": "Contre-exemple simple : $P(\\text{nuages} \\mid \\text{pluie}) \\approx 100\\%$, mais $P(\\text{pluie} \\mid \\text{nuages}) < 100\\%$ !"
+            }
+          },
+          {
+            "slug": "q-st-c02-008",
+            "order": 8,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Effet du niveau de confiance sur la largeur de l'IC",
+            "prompt": "À taille d'échantillon `n` identique, si vous passez d'un **intervalle de confiance à 95 %** (`z ≈ 1,96`) à un **IC à 99 %** (`z ≈ 2,58`), que devient la largeur de la fourchette ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Elle **s'élargit** (pour être plus sûr de capturer la vraie valeur sans collecter plus de données, il faut accepter un filet plus large)"
+              },
+              {
+                "key": "B",
+                "label": "Elle rétrécit"
+              },
+              {
+                "key": "C",
+                "label": "Elle reste strictement identique"
+              },
+              {
+                "key": "D",
+                "label": "Elle devient négative"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Compromis confiance vs précision : `2,58 / 1,96 ≈ 1,32` (l'intervalle à 99 % est environ 32 % plus large que celui à 95 %).",
+            "distractor_explanations": {
+              "B": "Inversé : un IC à 80 % serait plus étroit.",
+              "C": "Le coefficient `z` change.",
+              "D": "Une largeur est toujours positive."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Probabilités conditionnelles & théorème de Bayes (par fréquences naturelles)",
+            "level": "Fondamentaux — Raisonnement bayésien",
+            "explanation": "Deux événements $A$ et $B$ sont **indépendants** si $P(A \\cap B) = P(A) \\times P(B)$. Lorsqu'ils ne le sont pas, le **{{terme:theoreme-de-bayes|théorème de Bayes}}** évite l'erreur intuitive la plus fréquente en Data Science : ignorer le **taux de base** (*base rate*).\n\n*Astuce :* transformez toujours les pourcentages en un tableau de **10 000 commandes** :",
+            "table": {
+              "title": "Détection de fraude sur 10 000 commandes (fraude = 1 %, sensibilité = 90 %, faux positifs = 5 %)",
+              "headers": [
+                "",
+                "Alerte déclenchée",
+                "Aucune alerte",
+                "Total"
+              ],
+              "rows": [
+                [
+                  "**Commande frauduleuse (1 %)**",
+                  "**90** *(vrais positifs)*",
+                  "10 *(faux négatifs)*",
+                  "100"
+                ],
+                [
+                  "**Commande légitime (99 %)**",
+                  "**495** *(faux positifs)*",
+                  "9 405 *(vrais négatifs)*",
+                  "9 900"
+                ],
+                [
+                  "**Total**",
+                  "**585**",
+                  "9 415",
+                  "10 000"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-statistiques-abtest-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Lois de probabilité utiles au Data Analyst",
+            "level": "Fondamentaux — Modèles",
+            "explanation": "Nul besoin de mémoriser vingt lois théoriques ; **{{terme:lois-probabilite-usuelles|trois familles}}** suffisent dans la majorité des missions analytics :\n- **Bernoulli / Binomiale $B(n, p)$ :** clic/pas clic, achat/pas achat, churn/actif. C'est la base des A/B tests de taux de conversion.\n- **Poisson $\\mathcal{P}(\\lambda)$ :** nombre d'appels SAV/heure, de bugs/semaine ou de visites/minute.\n- **Normale $\\mathcal{N}(\\mu, \\sigma)$ :** loi en cloche continue (`68 %` dans $\\mu \\pm 1\\sigma$, `95 %` dans $\\mu \\pm 1{,}96\\sigma$, `99,7 %` dans $\\mu \\pm 3\\sigma$).",
+            "linked_chapters": [
+              "mod-statistiques-abtest-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Théorème central limite (TCL) et intervalles de confiance à 95 %",
+            "level": "Essentiel — Inférence",
+            "explanation": "Le **{{terme:theoreme-central-limite|théorème central limite}}** justifie pourquoi l'on peut calculer un **{{terme:intervalle-de-confiance|intervalle de confiance}}** et un test Z/t même sur des métriques non normales dès que `n` est assez grand (l'erreur standard rétrécit en $1/\\sqrt{n}$ : **×4 d'échantillon pour ÷2 de marge d'erreur**).",
+            "code_block": {
+              "language": "python",
+              "caption": "Intervalle de confiance à 95 % d'une proportion et d'une moyenne (Python)",
+              "code": "import math\nfrom scipy import stats\n\n# 1. Proportion (ex. 80 clics sur 400 visiteurs -> 20,0 %)\nn, k = 400, 80\np_hat = k / n\nse_p = math.sqrt(p_hat * (1 - p_hat) / n)\nic_bas, ic_haut = p_hat - 1.96 * se_p, p_hat + 1.96 * se_p\nprint('Proportion IC 95%:', round(ic_bas*100, 1), '% à', round(ic_haut*100, 1), '%')\n# -> 16.1 % à 23.9 %\n\n# 2. Moyenne (ex. panier moyen 68 €, s = 25 €, n = 200)\nmean, s, n_m = 68.0, 25.0, 200\nse_m = s / math.sqrt(n_m)\nic_m = stats.t.interval(0.95, df=n_m - 1, loc=mean, scale=se_m)\nprint('Moyenne IC 95%:', round(ic_m[0], 2), '€ à', round(ic_m[1], 2), '€')"
+            },
+            "pitfalls": [
+              "Les intervalles de confiance ne mesurent que l'**erreur d'échantillonnage aléatoire** — pas les biais de collecte (sondage biaisé, tracking cassé, bot) !"
+            ],
+            "linked_chapters": [
+              "mod-statistiques-abtest-c04",
+              "mod-statistiques-abtest-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:théorème de Bayes}} ($P(A|B) = P(B|A)P(A)/P(B)$) impose d'intégrer le {{secret:taux de base}} : utiliser un tableau sur **10 000 cas** pour éviter les pièges.",
+          "$P(A|B)$ n'est pas égal à {{secret:$P(B|A)$}}.",
+          "Lois clés : {{secret:Binomiale}} (conversions), {{secret:Poisson}} (comptages/heure), {{secret:Normale}} (règle **68 – 95 – 99,7 %**).",
+          "Selon le {{secret:théorème central limite (TCL)}}, l'erreur standard vaut {{secret:`SE = σ / √n`}} : il faut **4× plus** de données pour diviser la marge d'erreur par **2**.",
+          "Un {{secret:IC à 95 %}} ($\\hat{p} \\pm 1{,}96 \\cdot SE$) quantifie uniquement l'incertitude aléatoire, pas les biais de mesure."
+        ],
+        "rules_to_remember": [
+          "Pour un même `n`, un IC à {{secret:99 % (`z = 2,58`)}} est plus large qu'un IC à {{secret:95 % (`z = 1,96`)}}.",
+          "Sur très petit échantillon ou proportion extrême (proche de 0 % ou 100 %), préférer l'intervalle de {{secret:Wilson}} à Wald."
+        ],
+        "method_steps": [
+          "1. Pour toute probabilité inversée (fraude, test médical, churn), dresser le tableau 2×2 sur `10 000` observations.",
+          "2. Pour tout KPI mesuré sur un échantillon, calculer `SE` et accompagner la valeur ponctuelle de son `IC 95 %`.",
+          "3. Vérifier si la taille `n` suffit à obtenir une marge d'erreur exploitable métier."
+        ],
+        "summary_table": {
+          "headers": [
+            "Quantité",
+            "Formule",
+            "Rôle"
+          ],
+          "rows": [
+            [
+              "`SE` (moyenne)",
+              "{{secret:`s / √n`}}",
+              "Précision de la moyenne estimée"
+            ],
+            [
+              "`SE` (proportion)",
+              "{{secret:`√(p(1 − p) / n)`}}",
+              "Précision d'un taux de conversion"
+            ],
+            [
+              "IC 95 % (approx.)",
+              "{{secret:`estimation ± 1,96 × SE`}}",
+              "Fourchette de confiance usuelle"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Écart-type `s` (variabilité entre clients) ≠ erreur standard `SE` (incertitude sur la moyenne).",
+          "Taux de détection $P(\\text{Alerte}|\\text{Fraude})$ ≠ précision $P(\\text{Fraude}|\\text{Alerte})$."
+        ],
+        "professional_expectations": "Raisonner en ordres de grandeur probabilistes (fréquences naturelles de Bayes, fourchettes IC 95 %) au lieu de sur-interpréter le bruit aléatoire."
+      },
+      "memo": {
+        "title": "Mémento Probabilités — Bayes, Normale & IC",
+        "usage_note": "Valeurs critiques `z` usuelles (bilatérales).",
+        "formulas_or_rules": [
+          "IC 90 % : z = 1,645  |  IC 95 % : z = 1,960  |  IC 99 % : z = 2,576",
+          "Bayes : P(A|B) = P(B|A) × P(A) / [P(B|A)×P(A) + P(B|non A)×P(non A)]",
+          "Loi √n : pour réduire la marge d'erreur d'un facteur k, multiplier n par k²"
+        ],
+        "procedures_checklists": [
+          "Avant de publier un résultat de sondage ou d'enquête CSAT : [1] Indiquer la taille `n` → [2] Donner la marge d'erreur `± X pts` (IC 95 %) → [3] Mentionner le taux de réponse (biais de non-réponse potentiel)."
+        ],
+        "thresholds_deadlines": [
+          "Repère sondage rapide (pire cas `p = 50 %`) : `n = 100 → ±9,8 pts` | `n = 400 → ±4,9 pts` | `n = 1 000 → ±3,1 pts` | `n = 10 000 → ±1,0 pt`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Type d'indicateur",
+            "Loi de référence"
+          ],
+          "rows": [
+            [
+              "Taux de conversion / clic",
+              "Binomiale $B(n, p)$"
+            ],
+            [
+              "Arrivée de tickets / pannes par heure",
+              "Poisson $\\mathcal{P}(\\lambda)$"
+            ],
+            [
+              "Moyenne d'un grand échantillon",
+              "Normale (grâce au TCL)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-st-c02-guided",
+          "title": "Exercice guidé — Dimensionner une enquête CSAT client",
+          "enonce": "Karim souhaite estimer le taux de satisfaction (`p ≈ 50 %` par prudence) avec une marge d'erreur d'au plus **± 5 points** à 95 % (`1,96 × √(0,25 / n) ≤ 0,05`). Arrondissez `1,96` à `2` pour trouver de tête le nombre minimal `n` de réponses à collecter.",
+          "hints": [
+            "Indice 1 : `n ≥ (2² × 0,25) / 0,05² = 1 / 0,0025`."
+          ],
+          "expected_method": "Isoler `n` dans la formule de marge d'erreur.",
+          "detailed_correction": "`n ≈ 1 / 0,0025 =` **400 réponses** (exact avec `1,96` : `385` réponses). *Indépendant de la taille totale de la base clients (10 000 ou 10 millions) tant que l'échantillon est tiré au hasard !*"
+        },
+        "autonomous_exercise": {
+          "slug": "prac-st-c02-auto",
+          "title": "Exercice autonome — Appliquer Bayes sur un score de churn",
+          "enonce": "Sur `1 000` clients, **10 %** (`100`) vont vraiment résilier. Un modèle détecte **80 %** des vrais churners, mais marque aussi **20 %** des clients fidèles par erreur. Sur tous les clients marqués « à risque », quel pourcentage va **réellement** résilier ?",
+          "detailed_correction": "Vrais positifs = `80 % × 100 = 80`. Faux positifs = `20 % × 900 = 180`. Total marqués = `80 + 180 = 260`. **Précision = `80 / 260 × 100 ≈ 30,8 %`**."
+        },
+        "off_app_tp": {
+          "slug": "tp-st-c02-simulation-tcl-bayes",
+          "title": "TP Hors-Appli — Simuler le Théorème Central Limite en Python",
+          "tools_required": [
+            "Python (NumPy + Matplotlib)"
+          ],
+          "dataset_filename": "simulation_tcl.py",
+          "business_brief": "Tirez `2 000` échantillons de taille `n = 5`, puis `n = 50`, depuis une loi exponentielle très asymétrique (ex. délais SAV moyens `24 h`). Tracez l'histogramme des 2 000 moyennes pour chaque `n` et vérifiez que l'écart-type empirique des moyennes correspond à `24 / √n`.",
+          "deliverables": [
+            "1. Un script Python court + 2 histogrammes côte à côte illustrant la convergence vers la cloche."
+          ],
+          "audit_checklist": [
+            "Pour `n = 50`, l'écart-type des moyennes est proche de `24 / √50 ≈ 3,39 h`."
+          ],
+          "solution_code": "import numpy as np\nrng = np.random.default_rng(42)\nfor n in (5, 50):\n    means = rng.exponential(scale=24, size=(2000, n)).mean(axis=1)\n    print('n=', n, '| std empirique:', round(means.std(ddof=1), 2), '| théorique:', round(24/np.sqrt(n), 2))",
+          "storytelling_restitution": "Cette simulation de 5 lignes rend le TCL concret : même à partir d'une loi très asymétrique, la moyenne de 50 observations se comporte quasiment comme une normale."
+        }
+      }
+    },
+    {
+      "slug": "mod-statistiques-abtest-c03",
+      "code": "Chapitre 3",
+      "title": "Corrélation, régression linéaire simple et biais statistiques (causalité, paradoxe de Simpson, survivant)",
+      "order": 3,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-11",
+      "source_reference": "OpenIntro Statistics (Linear Regression), The Book of Why (Judea Pearl & Dana Mackenzie), Quartet d'Anscombe (1973), Datasaurus Dozen.",
+      "introduction": {
+        "position_dans_module": "Module Statistiques & A/B Testing / Chapitre 3 — Mesurer le lien entre deux variables (`Pearson`, `Spearman`, régression linéaire simple), et surtout développer l'esprit critique qui distingue un vrai analyste d'un simple producteur de graphiques : éviter les corrélations fallacieuses, le paradoxe de Simpson et le biais du survivant.",
+        "objectives": [
+          "Calculer et interpréter une corrélation linéaire (**Pearson `r`**) vs monotone (**Spearman `ρ`**) et justifier pourquoi il faut toujours tracer le *scatter plot* (quartet d'Anscombe).",
+          "Lire une équation de régression linéaire simple ($\\hat{y} = a x + b$), un résidu et le coefficient de détermination $R^2$.",
+          "Distinguer **corrélation et causalité** en identifiant une variable de confusion (*confounder*).",
+          "Détecter et déjouer les biais classiques : **paradoxe de Simpson**, biais de sélection / du survivant, biais de confirmation et retour à la moyenne."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Variance, écart-type et *outliers*."
+        ],
+        "utilite_pratique_et_metier": "Une variante B peut sembler *gagnante* au global (+3,75 pts !) alors qu'elle *perd* à la fois sur Mobile ET sur Desktop à cause d'un paradoxe de Simpson. Connaître ces biais protège vos recommandations stratégiques.",
+        "plan": [
+          "1. Corrélation (Pearson vs Spearman) et leçon du quartet d'Anscombe",
+          "2. Régression linéaire simple ($\\hat{y} = ax + b$), résidus et $R^2$",
+          "3. Corrélation ≠ causalité, paradoxe de Simpson et grands biais analytiques"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "correlation-pearson-spearman",
+          "term": "Corrélation de Pearson (`r`) vs Spearman (`ρ`)",
+          "en": "Pearson vs Spearman Correlation",
+          "simple_definition": "Score compris entre `−1` et `+1` mesurant la force et le sens du lien entre deux variables numériques : `+1` montent ensemble, `−1` varient en sens opposé, `0` pas de lien linéaire (pour Pearson).",
+          "technical_definition": "**Pearson (`r`)** mesure la force d'une relation strictement **linéaire** ; il est sensible aux *outliers* et peut valoir `0` sur une relation parfaite en U ($y = x^2$). **Spearman (`ρ`)** calcule Pearson sur les **rangs** des observations : il capture toute relation **monotone** (même courbée, ex. exponentielle/logarithmique) et résiste beaucoup mieux aux valeurs aberrantes.",
+          "example": "Le **quartet d'Anscombe** (1973) présente 4 nuages de points totalement différents (droite, parabole, droite + 1 outlier, colonne verticale + 1 outlier) ayant pourtant tous quasi les mêmes moyenne, écart-type et `r ≈ 0,82` ! **Morale :** toujours *visualiser* les données avant de lire `r`.",
+          "confusion_a_eviter": "Penser que `r = 0` signifie « les deux variables sont indépendantes » : elles peuvent être fortement liées de façon *non linéaire*."
+        },
+        {
+          "slug": "regression-lineaire-r2",
+          "term": "Régression linéaire simple ($\\hat{y} = ax + b$) & $R^2$",
+          "en": "Simple Linear Regression & R-Squared",
+          "simple_definition": "Droite qui résume le mieux un nuage de points en minimisant l'erreur quadratique (distance verticale entre les points réels et la droite) ; $R^2$ indique la part de variation expliquée par la droite.",
+          "technical_definition": "Méthode des **moindres carrés ordinaires (MCO / OLS)** : estime la pente $a$ (*« quand $x$ augmente de 1 unité, $\\hat{y}$ varie en moyenne de $a$ unités »*) et l'ordonnée à l'origine $b$. Le **résidu** vaut $e_i = y_i - \\hat{y}_i$. En régression linéaire **simple** (1 seule variable explicative), le coefficient de détermination vaut exactement **$R^2 = r^2$** (compris entre `0` et `1`).",
+          "example": "Si $\\widehat{CA} = 3{,}5 \\times \\text{budget\\_pub} + 12\\,000$ avec `r = 0,80`, alors $R^2 = 0{,}64$ (64 % de la variance du CA est associée au budget pub dans l'échantillon). Pour `budget = 4 000 €`, $\\widehat{CA} = 26\\,000\\text{ €}$.",
+          "confusion_a_eviter": "**Ne pas extrapoler** loin hors de la plage observée : ce n'est pas parce que le CA suit une droite entre `1 k€` et `10 k€` de pub qu'investir `500 k€` rapportera linéairement `1,76 M€` (saturation publicitaire !)."
+        },
+        {
+          "slug": "paradoxe-de-simpson",
+          "term": "Paradoxe de Simpson",
+          "en": "Simpson's Paradox",
+          "simple_definition": "Phénomène contre-intuitif où une tendance observée dans **chaque sous-groupe** pris séparément **s'inverse complètement** quand on agrège tous les groupes ensemble.",
+          "technical_definition": "Provoqué par une **variable de confusion** fortement déséquilibrée dans les effectifs (*mix effect*). Par exemple, si une variante moins performante reçoit majoritairement du trafic Desktop (qui convertit naturellement 5× mieux que le Mobile), sa moyenne globale pondérée dépasse artificiellement celle de la meilleure variante.",
+          "example": "Chez NovaShop, **A bat B sur Desktop** (`9,0 %` vs `8,0 %`) **ET A bat B sur Mobile** (`2,0 %` vs `1,5 %`). Mais au total, **B affiche `6,92 %` contre `3,17 %` pour A** car B a reçu 1 000 visites Desktop (contre 200 pour A) !",
+          "confusion_a_eviter": "Faut-il toujours segmenter ou agréger ? Il faut comprendre la **structure causale** (ici l'appareil est une variable de confusion du trafic mal équilibré → il faut segmenter par appareil et corriger la randomisation)."
+        },
+        {
+          "slug": "biais-survivant-confusion",
+          "term": "Variable de confusion, biais du survivant & retour à la moyenne",
+          "en": "Confounding, Survivorship Bias & Regression to the Mean",
+          "simple_definition": "Trois illusions statistiques majeures : un 3e facteur caché crée une fausse cause (**confusion**), on oublie d'analyser ceux qui ont disparu (**survivant**), et un pic extrême retombe naturellement tout seul le mois suivant (**retour à la moyenne**).",
+          "technical_definition": "**Variable de confusion (*confounder*) :** cause commune à `X` et `Y` (ex. la chaleur fait monter à la fois les ventes de glaces et les noyades). **Biais du survivant :** n'analyser que les éléments encore présents (ex. sonder uniquement les clients actifs depuis 2 ans pour comprendre pourquoi les clients sont fidèles, en oubliant les churners !). **Retour à la moyenne :** après une semaine exceptionnellement mauvaise due au hasard, la semaine suivante remonte souvent même si l'action corrective lancée entre-temps n'a eu aucun effet.",
+          "example": "Lors de la Seconde Guerre mondiale, le statisticien Abraham Wald a démontré qu'il fallait blinder les zones *sans* impacts de balles sur les avions revenus de mission — car ceux touchés à ces endroits (moteurs, cockpit) n'étaient pas revenus.",
+          "confusion_a_eviter": "Affirmer qu'une relance marketing a « sauvé » les 10 magasins les moins performants du mois sans groupe témoin : une partie du rebond vient typiquement du simple retour à la moyenne."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-statistiques-abtest-c03",
+        "title": "Quiz d'audit — Corrélation, Régression & Biais",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-st-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Relation r et R² en régression simple",
+            "prompt": "Dans une régression linéaire simple, le coefficient de corrélation de Pearson vaut **`r = −0,80`**. Quelle est la valeur du coefficient de détermination **`R²`** (en %, `r² × 100`) ?",
+            "formula_config": {
+              "formula": "((-0.80) ** 2) * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 64.0,
+            "explanation_correct": "`R² = (−0,80)² = 0,64 = 64,0 %` (un `R²` en régression simple est toujours positif, même si la corrélation `r` est négative)."
+          },
+          {
+            "slug": "q-st-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Prédiction d'une régression linéaire simple",
+            "prompt": "Une droite de régression (calibrée entre `1 000 €` et `8 000 €`) modélise : `CA = 3,5 × budget_pub + 12 000`. Quel CA (en €) prédit-elle pour `budget_pub = 4 000 €` ?",
+            "formula_config": {
+              "formula": "3.5 * 4000 + 12000",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 26000,
+            "explanation_correct": "`3,5 × 4 000 + 12 000 = 14 000 + 12 000 = 26 000 €`."
+          },
+          {
+            "slug": "q-st-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Calcul d'un résidu",
+            "prompt": "Avec la même prédiction `CA_predit = 26 000 €`, le CA réellement observé ce mois-là est de **`28 500 €`**. Que vaut le **résidu** (`y_observe − y_predit`, en €) ?",
+            "formula_config": {
+              "formula": "28500 - 26000",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 2500,
+            "explanation_correct": "`e = 28 500 − 26 000 = +2 500 €` (le mois réel a surperformé le modèle de 2 500 €)."
+          },
+          {
+            "slug": "q-st-c03-004",
+            "order": 4,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Reconnaître un paradoxe de Simpson",
+            "prompt": "Sur Desktop, `A = 9,0 %` > `B = 8,0 %`. Sur Mobile, `A = 2,0 %` > `B = 1,5 %`. Pourtant, tous appareils confondus, `B = 6,92 %` > `A = 3,17 %` car B a reçu 5× plus de trafic Desktop. Quelle est la bonne interprétation ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "C'est un **paradoxe de Simpson** dû à un effet de mix (Desktop/Mobile mal réparti) : **`A` est réellement meilleure** dans les deux segments et le test doit être corrigé"
+              },
+              {
+                "key": "B",
+                "label": "Il faut déployer `B` car seul le total agrégé compte"
+              },
+              {
+                "key": "C",
+                "label": "Les pourcentages comportent forcément une erreur d'addition"
+              },
+              {
+                "key": "D",
+                "label": "Il faut supprimer les utilisateurs Mobile de la base"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'arithmétique est exacte, mais comparer deux moyennes pondérées aux poids inversés (`83 %` Desktop pour B vs `17 %` pour A) inverse la conclusion.",
+            "distractor_explanations": {
+              "B": "Déployer `B` ferait *baisser* la conversion réelle sur Desktop ET sur Mobile !",
+              "C": "Aucun bug arithmétique : `(18+20)/1200 = 3,17 %` et `(80+3)/1200 = 6,92 %`.",
+              "D": "Il faut équilibrer la randomisation (50/50) sur chaque segment."
+            }
+          },
+          {
+            "slug": "q-st-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Identifier un biais du survivant",
+            "prompt": "Pour identifier les défauts de son application mobile, NovaShop interroge uniquement les clients ayant passé **au moins 5 commandes sur l'app**. Quel biais majeur invalide l'étude ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **biais du survivant** (on exclut précisément tous les utilisateurs qui ont désinstallé l'app à cause d'un bug dès la 1re visite)"
+              },
+              {
+                "key": "B",
+                "label": "La division entière SQL"
+              },
+              {
+                "key": "C",
+                "label": "La correction de Bessel"
+              },
+              {
+                "key": "D",
+                "label": "L'overfitting d'un arbre de décision"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les clients ayant déjà passé 5 commandes sont ceux qui ont *survécu* aux frictions : l'étude surestimerait massivement la satisfaction réelle.",
+            "distractor_explanations": {
+              "B": "Sans rapport.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-st-c03-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Leçon du quartet d'Anscombe",
+            "prompt": "Quelle est la leçon principale du célèbre **quartet d'Anscombe** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Toujours **visualiser** un nuage de points avant d'interpréter `r`, la moyenne ou la régression, car des distributions radicalement différentes peuvent partager les mêmes statistiques résumées"
+              },
+              {
+                "key": "B",
+                "label": "Il ne faut jamais utiliser plus de 4 variables"
+              },
+              {
+                "key": "C",
+                "label": "Pearson est toujours supérieur à Spearman"
+              },
+              {
+                "key": "D",
+                "label": "Un `r = 0,82` prouve la causalité"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un simple `plt.scatter(x, y)` révèle instantanément courbures, sous-groupes et points leviers aberrants invisibles dans un tableau de corrélation.",
+            "distractor_explanations": {
+              "B": "Les 4 jeux servent d'exemples comparatifs.",
+              "C": "Faux (Spearman est plus robuste sur relations monotones non linéaires et outliers).",
+              "D": "Aucune corrélation seule ne prouve la causalité."
+            }
+          },
+          {
+            "slug": "q-st-c03-007",
+            "order": 7,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Quand choisir Spearman plutôt que Pearson",
+            "prompt": "Vous mesurez le lien entre l'ancienneté client (1 mois à 10 ans) et le CA cumulé : la courbe monte régulièrement mais de manière **exponentielle** et contient 3 très gros clients extrêmes. Quelle corrélation est la plus adaptée ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Spearman (`ρ`)** (fondée sur les rangs : robuste aux outliers et adaptée aux relations monotones non linéaires)"
+              },
+              {
+                "key": "B",
+                "label": "Pearson (`r`) brut sans transformation"
+              },
+              {
+                "key": "C",
+                "label": "Uniquement le mode"
+              },
+              {
+                "key": "D",
+                "label": "La borne inférieure de Tukey"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En remplaçant les valeurs brutes par leurs rangs, Spearman neutralise l'effet levier des 3 très gros clients et capte fidèlement la croissance monotone.",
+            "distractor_explanations": {
+              "B": "Pearson sous-estime ou déforme les liens fortement courbés et est très tiré par les extrêmes.",
+              "C": "Ne mesure pas un lien entre deux variables.",
+              "D": "Sert à détecter les outliers d'une seule variable."
+            }
+          },
+          {
+            "slug": "q-st-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Corrélation nulle vs indépendance",
+            "prompt": "Vrai ou Faux : Si le coefficient de corrélation de Pearson entre `X` et `Y` vaut `0`, alors il n'existe **aucune** relation mathématique entre `X` et `Y`.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "Pearson `r = 0` indique seulement l'absence de relation **linéaire** : par exemple `Y = X²` sur `[−5 ; +5]` est une relation exacte mais donne `r = 0`.",
+            "distractor_explanations": {
+              "vrai": "Toujours vérifier sur un nuage de points."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Corrélation de Pearson vs Spearman (et quartet d'Anscombe)",
+            "level": "Fondamentaux — Relations bivariées",
+            "explanation": "Pour mesurer l'association entre deux variables quantitatives, utilisez **{{terme:correlation-pearson-spearman|Pearson (`r`) ou Spearman (`ρ`)}}** — mais **tracez toujours le *scatter plot* d'abord** (leçon du *quartet d'Anscombe*). En Pandas : `df.corr(method='pearson')` vs `df.corr(method='spearman')`.\n\n*Ordres de grandeur usuels en données business (à nuancer selon le domaine) :* `|r| < 0,2` très faible, `0,2 – 0,4` faible, `0,4 – 0,7` modéré, `> 0,7` fort (en physique de laboratoire on attend plutôt `> 0,95`).",
+            "linked_chapters": [
+              "mod-statistiques-abtest-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Régression linéaire simple ($\\hat{y} = ax + b$), résidus et $R^2$",
+            "level": "Pratique — Modélisation simple",
+            "explanation": "La **{{terme:regression-lineaire-r2|régression linéaire simple}}** ajuste la droite $\\hat{y} = a x + b$ minimisant $\\sum (y_i - \\hat{y}_i)^2$. Avant de communiquer la pente $a$ ou $R^2$, vérifiez 4 points : (1) allure réellement linéaire sur le *scatter plot*, (2) absence d'outlier levier isolé qui fait basculer toute la droite, (3) résidus répartis sans motif évident autour de 0 (*homoscédasticité*), (4) **aucune extrapolation** loin au-delà des valeurs observées.",
+            "linked_chapters": [
+              "mod-statistiques-abtest-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Paradoxe de Simpson & grands biais statistiques",
+            "level": "Esprit critique — Anti-pièges",
+            "explanation": "La corrélation ne prouve pas la causalité : cherchez toujours une **{{terme:biais-survivant-confusion|variable de confusion, un biais du survivant ou un retour à la moyenne}}**. Voici la démonstration chiffrée du **{{terme:paradoxe-de-simpson|paradoxe de Simpson}}** sur NovaShop :",
+            "table": {
+              "title": "Paradoxe de Simpson — A gagne partout mais semble perdre au total !",
+              "headers": [
+                "Segment",
+                "Variante A (conv / visites)",
+                "Variante B (conv / visites)",
+                "Gagnant"
+              ],
+              "rows": [
+                [
+                  "**Desktop** *(forte conversion)*",
+                  "18 / 200 = **9,00 %**",
+                  "80 / 1 000 = **8,00 %**",
+                  "**Variante A** (+1,0 pt)"
+                ],
+                [
+                  "**Mobile** *(faible conversion)*",
+                  "20 / 1 000 = **2,00 %**",
+                  "3 / 200 = **1,50 %**",
+                  "**Variante A** (+0,5 pt)"
+                ],
+                [
+                  "**Total agrégé (piège !)**",
+                  "38 / 1 200 = **3,17 %**",
+                  "83 / 1 200 = **6,92 %**",
+                  "**Variante B** *(illusion !)*"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Seule une **expérience randomisée contrôlée** (A/B test bien équilibré, chapitre 5) — ou des méthodes quasi-expérimentales dédiées (Diff-in-Diff, variables instrumentales) — permet de démontrer solidement un lien causal."
+            ],
+            "linked_chapters": [
+              "mod-statistiques-abtest-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:Pearson (`r`)}} mesure un lien **linéaire** (sensible aux outliers) ; {{secret:Spearman (`ρ`)}} mesure un lien **monotone** via les rangs (robuste).",
+          "Le {{secret:quartet d'Anscombe}} prouve qu'il faut **toujours tracer le *scatter plot*** avant d'interpréter `r`.",
+          "En régression linéaire simple ($\\hat{y} = ax + b$), {{secret:`R² = r²`}} (part de variance expliquée) et résidu = {{secret:`y − ŷ`}} ; ne jamais extrapoler hors plage observée.",
+          "Le {{secret:paradoxe de Simpson}} survient quand une tendance vraie dans chaque sous-groupe **s'inverse à l'agrégation** à cause d'un effet de mix.",
+          "Vérifier systématiquement : {{secret:variable de confusion}}, {{secret:biais du survivant}} et {{secret:retour à la moyenne}}."
+        ],
+        "rules_to_remember": [
+          "`r = 0` signifie absence de lien **linéaire**, pas absence totale de relation.",
+          "Corrélation ≠ causalité : privilégier l'{{secret:A/B test randomisé}} pour isoler un effet causal."
+        ],
+        "method_steps": [
+          "1. Tracer le nuage de points (`scatter`) et contrôler courbure / outliers.",
+          "2. Choisir Pearson ou Spearman et, si linéaire, ajuster la droite + inspecter les résidus.",
+          "3. Segmenter par variables de confusion clés (appareil, pays, B2B/B2C) pour écarter tout paradoxe de Simpson."
+        ],
+        "summary_table": {
+          "headers": [
+            "Biais",
+            "Question réflexe pour le déjouer"
+          ],
+          "rows": [
+            [
+              "Variable de confusion",
+              "{{secret:« Quel 3e facteur pourrait causer X et Y ensemble ? »}}"
+            ],
+            [
+              "Paradoxe de Simpson",
+              "{{secret:« La tendance tient-elle dans chaque segment (Desktop/Mobile) ? »}}"
+            ],
+            [
+              "Biais du survivant",
+              "{{secret:« Qui manque dans mon jeu de données (churners, abandons) ? »}}"
+            ],
+            [
+              "Retour à la moyenne",
+              "{{secret:« Ce rebond est-il comparé à un groupe témoin non traité ? »}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Corrélation forte (`r = 0,85`) ≠ lien de cause à effet.",
+          "Biais de confirmation (chercher les chiffres qui appuient son intuition) ≠ démarche scientifique (chercher ce qui pourrait l'*invalider*)."
+        ],
+        "professional_expectations": "Nuancer rigoureusement ses interprétations causales en réunion et vérifier systématiquement les effets de mix avant de conclure."
+      },
+      "memo": {
+        "title": "Mémento Corrélation, Régression & Biais",
+        "usage_note": "Réflexes rapides d'analyse bivariée et d'esprit critique.",
+        "formulas_or_rules": [
+          "Pearson r ∈ [−1 ; +1] (linéaire)  |  Spearman ρ ∈ [−1 ; +1] (monotone / rangs)",
+          "Régression simple : ŷ = a·x + b  |  Résidu : e = y − ŷ  |  R² = r²",
+          "Pandas : df['x'].corr(df['y'], method='spearman')"
+        ],
+        "procedures_checklists": [
+          "Avant de présenter une corrélation à un dirigeant : [1] Nuage de points tracé ? → [2] `r` stable si on retire 1–2 outliers ? → [3] Vérifiée par segment (Simpson) ? → [4] Formulation non causale (« associée à », pas « provoque ») ?"
+        ],
+        "thresholds_deadlines": [
+          "L'indice de corrélation **sans `n`** peut tromper : sur seulement `3` points, on obtient très facilement `r = 0,95` par pur hasard."
+        ],
+        "decision_table": {
+          "headers": [
+            "Forme du nuage de points",
+            "Outil adapté"
+          ],
+          "rows": [
+            [
+              "Nuage rectiligne sans outlier",
+              "Pearson `r` + régression linéaire"
+            ],
+            [
+              "Courbe croissante ou outliers",
+              "Spearman `ρ` (ou transformation log)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-st-c03-guided",
+          "title": "Exercice guidé — Identifier la variable de confusion",
+          "enonce": "Un analyste observe une corrélation positive forte (`r = +0,78`) entre le **nombre d'appels au SAV** d'un client et son **chiffre d'affaires annuel**, et propose d'inciter les clients à appeler le SAV pour augmenter les ventes. Quelle est la variable de confusion probable ?",
+          "hints": [
+            "Indice 1 : Qu'est-ce qui fait mécaniquement monter à la fois le CA *et* le nombre d'occasions de contacter le SAV ?"
+          ],
+          "expected_method": "Confirmer le fait → nommer le *confounder* → proposer une normalisation.",
+          "detailed_correction": "La variable de confusion est le **nombre de commandes passées** (ou la taille du compte B2B) : plus un client commande, plus son CA est élevé *et* plus il a statistiquement d'occasions de contacter le SAV. Il faut normaliser : `tickets SAV pour 100 commandes`."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-st-c03-auto",
+          "title": "Exercice autonome — Déjouer un risque d'extrapolation",
+          "enonce": "Sur un site, la régression calibrée pour des remises de `0 % à 20 %` donne `Ventes = 500 + 40 × remise_pct`. Pourquoi serait-il dangereux de prédire les ventes à `remise_pct = 80 %` avec cette droite ?",
+          "detailed_correction": "1. **Extrapolation** 4× hors du domaine observé (la relation devient non linéaire : rupture de stock, plafond de demande). 2. Effet dévastateur sur la **marge brute** et l'image de marque (non présent dans l'équation des ventes)."
+        },
+        "off_app_tp": {
+          "slug": "tp-st-c03-simpson-regression",
+          "title": "TP Hors-Appli — Démasquer un paradoxe de Simpson en SQL / Python",
+          "tools_required": [
+            "Python (Pandas + SciPy) ou SQLite"
+          ],
+          "dataset_filename": "novashop_campagne_ab_biais.csv",
+          "business_brief": "Calculez le taux de conversion global de A vs B, puis ventilez par `device` (`Desktop` / `Mobile`). Ajustez ensuite une régression linéaire `stats.linregress(budget, ca)` sur le suivi publicitaire et vérifiez les résidus.",
+          "deliverables": [
+            "1. Un script Python produisant la vue globale, la vue segmentée et le graphique *scatter* + droite."
+          ],
+          "audit_checklist": [
+            "Le script signale le déséquilibre de répartition `Desktop/Mobile` (`crosstab(..., normalize='index')`)."
+          ],
+          "solution_code": "from scipy.stats import linregress\nprint(pd.crosstab(df['variante'], df['device'], normalize='index').round(3))\nres = linregress(pub['budget'], pub['ca'])\nprint('Pente:', round(res.slope, 2), '| R2:', round(res.rvalue**2, 3))",
+          "storytelling_restitution": "Montrer côte à côte la barre globale trompeuse et les deux barres segmentées (Desktop/Mobile) est le moyen le plus pédagogique de faire comprendre le paradoxe de Simpson en réunion."
+        }
+      }
+    },
+    {
+      "slug": "mod-statistiques-abtest-c04",
+      "code": "Chapitre 4",
+      "title": "Tests d'hypothèses : `H0`/`H1`, `p-value`, erreurs `α`/`β`, choix du test (Z, t, Chi², Mann-Whitney) et tests multiples",
+      "order": 4,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-11",
+      "source_reference": "ASA Statement on Statistical Significance and P-Values (Wasserstein & Lazar, 2016), OpenIntro Statistics, documentation `scipy.stats`.",
+      "introduction": {
+        "position_dans_module": "Module Statistiques & A/B Testing / Chapitre 4 — Avant de décider si un écart observé reflète un *vrai* effet ou un simple coup de chance, maîtriser la mécanique d'un test d'hypothèses, la vraie définition de la `p-value` et le choix du bon test statistique.",
+        "objectives": [
+          "Formuler proprement hypothèse nulle (`H0`) et hypothèse alternative (`H1`, bilatérale vs unilatérale).",
+          "Définir rigoureusement la **`p-value`** et éviter ses 3 fausses interprétations les plus répandues.",
+          "Equilibrer **risque de 1re espèce (`α`)**, **risque de 2e espèce (`β`)** et **puissance statistique (`1 − β`)**.",
+          "Choisir le test adapté (Z-test de proportions, t-test de Welch, Chi² d'indépendance, Mann-Whitney U) et corriger les comparaisons multiples (Bonferroni / FDR)."
+        ],
+        "prerequisites": [
+          "Chapitre 2 : Probabilités conditionnelles, loi normale et erreur standard."
+        ],
+        "utilite_pratique_et_metier": "La `p-value` est l'un des concepts les plus cités et les plus mal interprétés en entreprise. Savoir la lire exactement — et distinguer *significativité statistique* et *pertinence business* — évite de lancer des chantiers inutiles.",
+        "plan": [
+          "1. Mécanique `H0`/`H1`, erreurs `α`/`β`, puissance et vraie définition de la `p-value`",
+          "2. Quel test statistique choisir ? (Z, Welch, Chi², Mann-Whitney)",
+          "3. Problème des tests multiples (Bonferroni) & significativité statistique vs pratique"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "pvalue-hypotheses-h0-h1",
+          "term": "Hypothèses `H0` / `H1` & `p-value`",
+          "en": "Null/Alternative Hypotheses & P-Value",
+          "simple_definition": "On part du principe qu'il n'y a **aucun effet** (`H0`, présomption d'innocence). La **`p-value`** est la probabilité d'observer un écart *au moins aussi grand* que le nôtre **si `H0` était vraie** (par pur hasard).",
+          "technical_definition": "`H0` : absence de différence ($p_B = p_A$). `H1` : différence présente (**bilatérale** $p_B \\neq p_A$ par défaut, pour détecter aussi une dégradation !). $p\\text{-value} = P(\\text{données au moins aussi extrêmes} \\mid H_0\\text{ vraie})$. Si `p-value < α` (seuil conventionnel `0,05`), on **rejette `H0`** (résultat « statistiquement significatif »). Sinon, on **ne rejette pas `H0`** (on n'a pas « prouvé » que `H0` est vraie — manque possible de puissance).",
+          "example": "Une `p-value = 0,0056` signifie : *« S'il n'existait aucune vraie différence entre A et B, il n'y aurait que 0,56 % de chance d'observer un écart au moins aussi important par pur hasard. »*",
+          "confusion_a_eviter": "**Faux :** « `p = 0,03` signifie qu'il y a 97 % de chances que B soit meilleure que A » (confusion $P(\\text{Data}|H_0)$ vs $P(H_0|\\text{Data})$ !)."
+        },
+        {
+          "slug": "erreurs-alpha-beta-puissance",
+          "term": "Erreurs `α` (Type I), `β` (Type II) & puissance (`1 − β`)",
+          "en": "Type I/II Errors & Statistical Power",
+          "simple_definition": "**`α` (faux positif)** = crier à la victoire alors qu'il n'y a aucun effet ; **`β` (faux négatif)** = passer à côté d'une vraie amélioration ; **puissance (`1 − β`)** = capacité du test à détecter un vrai effet s'il existe.",
+          "technical_definition": "Analogie du tribunal : `α` = condamner un innocent (convention courante **`α = 5 %`** ; `1 %` si risque financier/médical critique). `β` = acquitter un coupable (convention courante **`β = 20 %`**). La **puissance = `1 − β`** (convention **`80 %`**) augmente quand : la taille d'échantillon `n` augmente, l'effet réel attendu est plus grand, la variance est plus faible ou `α` est plus élevé.",
+          "example": "Avec `α = 5 %` et `puissance = 80 %`, si une nouvelle page paiement améliore réellement la conversion du MDE visé, le test a **80 % de chance** de la détecter comme significative.",
+          "confusion_a_eviter": "Réduire `α` à `0,001` sans augmenter `n` fait exploser `β` (on ne détecte presque plus aucune vraie amélioration)."
+        },
+        {
+          "slug": "choix-test-statistique",
+          "term": "Tests essentiels : Z-test, Welch (t), Chi² et Mann-Whitney",
+          "en": "Core Hypothesis Tests",
+          "simple_definition": "Le test dépend du **type de métrique** (taux/proportion, moyenne continue, tableau de catégories) et de sa **forme** (asymétrique avec gros outliers → test non paramétrique sur les rangs).",
+          "technical_definition": "**Z-test de proportions** (ou **Chi² d'indépendance $\\chi^2$**) : comparer des taux/catégories (`Converti Oui/Non × Variante A/B`). **t-test de Welch** : comparer les *moyennes* de 2 groupes indépendants sans supposer l'égalité des variances (recommandé par défaut plutôt que Student classique). **Mann-Whitney U** : test non paramétrique basé sur les rangs, adapté aux petits échantillons très asymétriques. **ANOVA** : comparer les moyennes de **3 groupes ou plus**.",
+          "example": "Comparer le taux de retour (`Oui/Non`) entre `B2B` (`20/200`) et `B2C` (`40/200`) → test du **Chi² d'indépendance** (`χ² = 7,84`, `p = 0,0051` → rejet de `H0`).",
+          "confusion_a_eviter": "Faire 10 t-tests par paires entre 5 variantes au lieu d'une ANOVA ou d'une correction pour tests multiples."
+        },
+        {
+          "slug": "tests-multiples-bonferroni",
+          "term": "Tests multiples, *p-hacking* & correction de Bonferroni",
+          "en": "Multiple Testing, P-Hacking & Bonferroni Correction",
+          "simple_definition": "Si vous lancez 20 tests au hasard avec `α = 5 %` sur des données sans aucun effet réel, vous avez **64 % de chance** d'en voir au moins un « significatif » par pure coïncidence !",
+          "technical_definition": "Le taux d'erreur global (*Family-Wise Error Rate*) sur $m$ tests indépendants sous $H_0$ vaut **$FWER = 1 - (1 - \\alpha)^m$**. Chercher *a posteriori* quel segment (hommes Android le mardi…) passe sous `p < 0,05` s'appelle le ***p-hacking*** (ou *HARKing*). La **correction de Bonferroni** divise le seuil par le nombre de tests : **$\\alpha_{\\text{corr} } = \\alpha / m$** (conservatrice ; en exploration large, on utilise souvent **Benjamini-Hochberg / FDR**).",
+          "example": "Tester `m = 10` segments au risque global `5 %` → avec Bonferroni, exiger **`p < 0,005`** (`0,05 / 10`) pour conclure à un effet significatif.",
+          "confusion_a_eviter": "Distinguer **significativité statistique** (`p < 0,05`, facile à obtenir sur 10 millions de visites pour un gain minuscule de `+0,01 pt`) et **pertinence pratique / business** (le gain couvre-t-il le coût de développement et maintenance ?)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-statistiques-abtest-c04",
+        "title": "Quiz d'audit — Tests d'hypothèses & p-value",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-st-c04-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 55,
+            "notion_tested": "Vraie définition de la p-value",
+            "prompt": "Un test bilatéral comparant A et B renvoie **`p-value = 0,02`**. Quelle affirmation est **rigoureusement exacte** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Si `H0` était vraie** (aucune différence réelle), on aurait **2 % de chance** d'observer un écart au moins aussi grand par pur hasard"
+              },
+              {
+                "key": "B",
+                "label": "Il y a 98 % de probabilité que la variante B soit meilleure que A"
+              },
+              {
+                "key": "C",
+                "label": "Il y a exactement 2 % de probabilité que `H0` soit vraie"
+              },
+              {
+                "key": "D",
+                "label": "La variante B améliore la conversion de +2 %"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La `p-value` est conditionnelle à `H0` : $P(\\text{écart } \\ge \\text{ observé} \\mid H_0)$, jamais la probabilité que l'hypothèse soit vraie.",
+            "distractor_explanations": {
+              "B": "Erreur classique d'inversion conditionnelle (pour ça, il faut un cadre bayésien avec *prior*).",
+              "C": "Même erreur : confond $P(D|H_0)$ et $P(H_0|D)$.",
+              "D": "La `p-value` ne mesure pas la *taille* de l'effet."
+            }
+          },
+          {
+            "slug": "q-st-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Correction de Bonferroni",
+            "prompt": "Vous réalisez **`m = 10` tests simultanés** et voulez appliquer la correction de **Bonferroni** pour un seuil global `α = 0,05`. Quel est le nouveau seuil `α_corr = 0,05 / 10` ?",
+            "formula_config": {
+              "formula": "0.05 / 10",
+              "variables": {},
+              "unit": "",
+              "tolerance": 0.0001,
+              "decimals": 3
+            },
+            "answer": 0.005,
+            "explanation_correct": "`0,05 / 10 = 0,005` (soit `0,5 %` par test individuel)."
+          },
+          {
+            "slug": "q-st-c04-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Inflation du faux positif (FWER)",
+            "prompt": "Vous lancez **20 tests indépendants** au seuil `α = 0,05` sur des données sans aucun effet réel. Calculez la probabilité d'obtenir **au moins 1 faux positif** : `(1 − 0,95^20) × 100` (en %, arrondie à 0,1 % près).",
+            "formula_config": {
+              "formula": "(1 - (1 - 0.05) ** 20) * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.2,
+              "decimals": 1
+            },
+            "answer": 64.2,
+            "explanation_correct": "`1 − 0,95^20 ≈ 1 − 0,3585 = 0,6415`, soit **64,2 %** de chance d'une fausse découverte !"
+          },
+          {
+            "slug": "q-st-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 40,
+            "notion_tested": "Puissance statistique (1 - beta)",
+            "prompt": "Un test est calibré avec un risque de 2e espèce **`β = 0,20`**. Quelle est sa **puissance statistique** (en %) ?",
+            "formula_config": {
+              "formula": "(1 - 0.20) * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 80,
+            "explanation_correct": "Puissance = `1 − β = 1 − 0,20 = 80 %` (standard courant en expérimentation)."
+          },
+          {
+            "slug": "q-st-c04-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choix du test (Chi² d'indépendance)",
+            "prompt": "Vous croisez deux variables **catégorielles** : `Segment` (`B2B`, `B2C`) et `Retour_Produit` (`Oui`, `Non`) dans un tableau de contingence `2 × 2` (`n = 400`). Quel test est directement indiqué ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le **test du Chi² d'indépendance** (ou Z-test de deux proportions)"
+              },
+              {
+                "key": "B",
+                "label": "La régression linéaire simple"
+              },
+              {
+                "key": "C",
+                "label": "La corrélation de Pearson"
+              },
+              {
+                "key": "D",
+                "label": "Le *boxplot* de Tukey"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le Chi² compare les effectifs observés aux effectifs théoriques attendus sous hypothèse d'indépendance (en vérifiant que les effectifs attendus sont suffisants, repère `≥ 5` ; sinon test exact de Fisher).",
+            "distractor_explanations": {
+              "B": "Pour variables numériques continues.",
+              "C": "Pour variables numériques continues.",
+              "D": "C'est une visualisation univariée, pas un test d'indépendance."
+            }
+          },
+          {
+            "slug": "q-st-c04-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "t-test de Welch vs Student classique",
+            "prompt": "Pour comparer la **moyenne** d'une variable continue entre deux groupes indépendants (A et B), pourquoi recommande-t-on généralement le **t-test de Welch** (`equal_var=False`) plutôt que le t-test de Student classique (`equal_var=True`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Parce que Welch ne suppose **pas** que les deux groupes ont exactement la même variance, tout en restant quasi aussi puissant quand elles sont égales"
+              },
+              {
+                "key": "B",
+                "label": "Parce que Welch ne nécessite aucun échantillon"
+              },
+              {
+                "key": "C",
+                "label": "Parce que Student est réservé aux variables texte"
+              },
+              {
+                "key": "D",
+                "label": "Parce que Welch renvoie toujours `p < 0,05`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "En SciPy, passer `stats.ttest_ind(a, b, equal_var=False)` est le choix robuste par défaut.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Les deux comparent des moyennes numériques.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-st-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Significativité statistique vs pertinence business",
+            "prompt": "Sur **5 millions de visites**, une refonte coûteuse (120 k€ de dev) fait passer le taux de clic de `3,00 %` à `3,01 %` (`+0,01 pt`, `p = 0,002`, gain annuel estimé : `4 k€`). Quelle conclusion donnez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le résultat est **statistiquement significatif** (très grand `n`), mais **non pertinent économiquement** (ROI fortement négatif : ne pas déployer)"
+              },
+              {
+                "key": "B",
+                "label": "Comme `p = 0,002 < 0,05`, il faut obligatoirement investir les 120 k€"
+              },
+              {
+                "key": "C",
+                "label": "Le calcul de `p-value` est forcément faux"
+              },
+              {
+                "key": "D",
+                "label": "L'effet est forcément de grande ampleur car `p` est minuscule"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Avec un échantillon géant, même un écart microscopique devient statistiquement significatif. Toujours juger **taille d'effet + IC 95 % + coût/ROI**.",
+            "distractor_explanations": {
+              "B": "La décision business ne se réduit jamais à un seuil `0,05`.",
+              "C": "Sur 5 M de lignes, `0,01 pt` dépasse facilement le bruit standard.",
+              "D": "La `p-value` mélange *taille d'effet* et *taille d'échantillon*."
+            }
+          },
+          {
+            "slug": "q-st-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Non-rejet de H0 ≠ preuve d'égalité",
+            "prompt": "Vrai ou Faux : Obtenir `p-value = 0,24` (supérieure à `0,05`) **prouve** que la variante B n'a strictement aucun effet.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "faux",
+            "explanation_correct": "*« L'absence de preuve n'est pas la preuve de l'absence. »* `p = 0,24` signifie seulement que les données ne suffisent pas à rejeter `H0` (soit l'effet est nul, soit l'échantillon est trop petit pour le détecter).",
+            "distractor_explanations": {
+              "vrai": "Toujours vérifier l'IC 95 % de la différence et la puissance du test."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. `H0`/`H1`, matrice des erreurs `α`/`β` et lecture exacte de la `p-value`",
+            "level": "Fondamentaux — Inférence",
+            "explanation": "Un test d'hypothèses fonctionne comme un procès (**{{terme:pvalue-hypotheses-h0-h1|`H0`/`H1` et `p-value`}}**) : **`H0`** est la présomption d'innocence (*« aucun effet »*). On utilise par défaut un test **bilatéral** ($H_1 : B \\neq A$) afin de détecter autant une victoire qu'une chute inattendue. Comparez les 4 issues (**{{terme:erreurs-alpha-beta-puissance|α, β et puissance}}**) :",
+            "table": {
+              "title": "Matrice de décision d'un test d'hypothèses",
+              "headers": [
+                "",
+                "Réalité : `H0` vraie *(pas d'effet)*",
+                "Réalité : `H1` vraie *(vrai effet)*"
+              ],
+              "rows": [
+                [
+                  "**On rejette `H0`** (`p < α`)",
+                  "**Erreur Type I (`α`)** — *Faux positif* (typ. 5 %)",
+                  "**Bonne décision : Puissance (`1 − β`)** (typ. 80 %)"
+                ],
+                [
+                  "**On ne rejette pas `H0`** (`p ≥ α`)",
+                  "**Bonne décision** (`1 − α`, typ. 95 %)",
+                  "**Erreur Type II (`β`)** — *Faux négatif* (typ. 20 %)"
+                ]
+              ]
+            },
+            "pitfalls": [
+              "Rappel `p-value` : `p < 0,05` n'est pas un interrupteur magique de vérité absolue (déclaration officielle de l'American Statistical Association, 2016). Accompagnez-la toujours de la **taille d'effet** et de son **intervalle de confiance à 95 %**."
+            ],
+            "linked_chapters": [
+              "mod-statistiques-abtest-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Arbre de choix du test statistique (avec SciPy)",
+            "level": "Pratique — Sélection",
+            "explanation": "Choisissez directement parmi les **{{terme:choix-test-statistique|4 tests essentiels}}** :",
+            "table": {
+              "title": "Quel test exécuter selon la métrique et le nombre de groupes ?",
+              "headers": [
+                "Objectif",
+                "Type de variable",
+                "Test recommandé",
+                "Fonction Python (`scipy.stats`)"
+              ],
+              "rows": [
+                [
+                  "Comparer 2 taux / proportions",
+                  "Binaire (`0/1`)",
+                  "Z-test proportions / Chi²",
+                  "`chi2_contingency(obs, correction=False)`"
+                ],
+                [
+                  "Comparer 2 tableaux de catégories",
+                  "Catégorielle (effectifs ≥ 5)",
+                  "Chi² d'indépendance *(sinon Fisher)*",
+                  "`chi2_contingency` / `fisher_exact`"
+                ],
+                [
+                  "Comparer 2 moyennes (indép.)",
+                  "Continue (grand `n` ou normale)",
+                  "**t-test de Welch**",
+                  "`ttest_ind(a, b, equal_var=False)`"
+                ],
+                [
+                  "Comparer 2 distributions très biaisées",
+                  "Continue / ordinale (petit `n`)",
+                  "Mann-Whitney U (rangs)",
+                  "`mannwhitneyu(a, b, alternative='two-sided')`"
+                ],
+                [
+                  "Comparer ≥ 3 moyennes",
+                  "Continue",
+                  "ANOVA *(ou Kruskal-Wallis)*",
+                  "`f_oneway(a, b, c)`"
+                ]
+              ]
+            },
+            "code_block": {
+              "language": "python",
+              "caption": "Test du Chi² d'indépendance — Retours B2B (20/200) vs B2C (40/200)",
+              "code": "import numpy as np\nfrom scipy import stats\n\nobs = np.array([[20, 180],   # B2B : 20 retours, 180 sans retour (10 %)\n                [40, 160]])  # B2C : 40 retours, 160 sans retour (20 %)\nchi2, p_val, dof, expected = stats.chi2_contingency(obs, correction=False)\nprint('Chi2:', round(chi2, 2), '| p-value:', round(p_val, 4))\n# -> Chi2: 7.84 | p-value: 0.0051 (rejet de H0 au seuil 5 %)"
+            },
+            "linked_chapters": [
+              "mod-statistiques-abtest-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Comparaisons multiples (Bonferroni) et pertinence business",
+            "level": "Rigueur — Anti p-hacking",
+            "explanation": "L'erreur la plus subtile en entreprise consiste à découper un A/B test non concluant (`p = 0,41`) en 15 ou 20 sous-segments (iOS, Android, Paris, Lyon, matin, soir, VIP…) jusqu'à tomber sur un segment à `p = 0,03` (**{{terme:tests-multiples-bonferroni|*p-hacking*}}**). Or sur `20` tests indépendants sous `H0`, le risque d'au moins 1 faux positif atteint **`1 − 0,95^20 = 64,2 %`** !\n\n**Parades :** (1) déclarer **1 métrique primaire unique** *avant* le lancement, (2) traiter toute découverte par sous-segment non prévue comme une *nouvelle hypothèse à re-tester*, (3) appliquer **Bonferroni** (`α / m`) ou **Benjamini-Hochberg (FDR)** dès qu'on compare plusieurs variantes ou segments simultanément.",
+            "linked_chapters": [
+              "mod-statistiques-abtest-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "{{secret:`p-value`}} = probabilité d'observer un écart au moins aussi extrême **si `H0` est vraie** (jamais la probabilité que B soit meilleure).",
+          "Ne pas rejeter `H0` (`p ≥ 0,05`) ne {{secret:prouve pas que l'effet est nul}}.",
+          "{{secret:`α`}} = faux positif (Type I, typ. 5 %) ; {{secret:`β`}} = faux négatif (Type II, typ. 20 %) ; {{secret:Puissance = `1 − β`}} (typ. 80 %).",
+          "Choix rapide : {{secret:Chi² / Z-test}} (proportions/catégories), {{secret:t-test de Welch}} (2 moyennes, `equal_var=False`), {{secret:Mann-Whitney U}} (petit `n` asymétrique).",
+          "Sur `m` tests simultanés, le risque de faux positif explose (`1 − (1 − α)^m`, ex. `64,2 %` pour 20 tests) : appliquer {{secret:Bonferroni (`α / m`)}}."
+        ],
+        "rules_to_remember": [
+          "Toujours privilégier un test {{secret:bilatéral}} par défaut pour détecter aussi une dégradation.",
+          "Distinguer {{secret:significativité statistique}} (`p < 0,05`) et {{secret:pertinence business}} (taille d'effet + IC 95 % + ROI)."
+        ],
+        "method_steps": [
+          "1. Poser `H0`, `H1` (bilatérale) et le seuil `α` *avant* de regarder les résultats.",
+          "2. Choisir le test adapté au type de métrique (Chi²/Z, Welch, Mann-Whitney) et corriger si `m > 1`.",
+          "3. Conclure avec `p-value` + taille d'effet + `IC 95 %` + impact économique."
+        ],
+        "summary_table": {
+          "headers": [
+            "Nombre de tests `m` (`α = 0,05`)",
+            "Risque ≥ 1 faux positif (`FWER`)",
+            "Seuil Bonferroni (`0,05 / m`)"
+          ],
+          "rows": [
+            [
+              "`m = 1`",
+              "5,0 %",
+              "`0,050`"
+            ],
+            [
+              "`m = 10`",
+              "{{secret:40,1 %}}",
+              "{{secret:`0,005`}}"
+            ],
+            [
+              "`m = 20`",
+              "{{secret:64,2 %}}",
+              "{{secret:`0,0025`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Type I `α` (faux positif : lancer une variante inutile) ≠ Type II `β` (faux négatif : rater une variante rentable).",
+          "`p = 0,001` (forte incompatibilité avec `H0`) ≠ « effet énorme » (peut être minuscule sur un très grand `n`)."
+        ],
+        "professional_expectations": "Sélectionner le bon test sous SciPy, formuler une conclusion statistique sans jamais déformer le sens de la `p-value` et bloquer le *p-hacking*."
+      },
+      "memo": {
+        "title": "Mémento Tests d'hypothèses — Choix & Pièges",
+        "usage_note": "Référence rapide avant toute analyse comparative.",
+        "formulas_or_rules": [
+          "Puissance = 1 − β  |  FWER = 1 − (1 − α)^m  |  Bonferroni : α_corr = α / m",
+          "Welch (par défaut sur 2 moyennes) : scipy.stats.ttest_ind(a, b, equal_var=False)",
+          "Fisher exact si effectif théorique < 5 dans une case du tableau 2×2"
+        ],
+        "procedures_checklists": [
+          "Contrôle avant de conclure `p < 0,05` : [1] Test bilatéral ? → [2] `m` corrections appliquées si plusieurs variantes/segments ? → [3] L'effet est-il économiquement rentable ?"
+        ],
+        "thresholds_deadlines": [
+          "Conventions standards en analytics produit : `α = 0,05` (bilatéral), `β = 0,20` (puissance `80 %`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Verdict `p-value`",
+            "Taille d'effet / ROI",
+            "Décision"
+          ],
+          "rows": [
+            [
+              "`p < 0,05`",
+              "Positif et rentable",
+              "Déployer"
+            ],
+            [
+              "`p < 0,05`",
+              "Minuscule / ROI négatif",
+              "Ne pas déployer"
+            ],
+            [
+              "`p ≥ 0,05`",
+              "Inconcluant",
+              "Ne pas conclure à l'égalité ; garder A ou redimensionner"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-st-c04-guided",
+          "title": "Exercice guidé — Choisir le test exact pour 3 scénarios NovaShop",
+          "enonce": "Choisissez le test adapté : (1) Comparer le taux d'ouverture d'e-mail (Ouvert Oui/Non) entre 2 objets (`n = 5 000` chacun). (2) Comparer le montant moyen de panier entre `B2B` (`n = 400`, variance forte) et `B2C` (`n = 4 000`, variance faible). (3) Comparer la note de satisfaction (1 à 5) sur 2 petits groupes de `n = 14` clients très asymétriques.",
+          "hints": [
+            "Indice 1 : Sur (2), les variances sont inégales ; sur (3), `n` est très petit et ordinal."
+          ],
+          "expected_method": "Type de variable + taille/distribution → test exact.",
+          "detailed_correction": "(1) **Z-test de 2 proportions** (ou **Chi²** `2×2`). (2) **t-test de Welch** (`equal_var=False`, car `n` est grand et les variances diffèrent nettement). (3) **Test de Mann-Whitney U** (non paramétrique, ordinal / petit échantillon asymétrique)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-st-c04-auto",
+          "title": "Exercice autonome — Reformuler une mauvaise conclusion sur la `p-value`",
+          "enonce": "Corrigez ces deux phrases entendues en réunion : (a) *« `p = 0,04`, donc on est sûrs à 96 % que le bouton vert augmente les ventes ! »* ; (b) *« `p = 0,31`, ça prouve que les deux pages ont exactement la même performance. »*",
+          "detailed_correction": "(a) *« Si les deux boutons avaient exactement la même efficacité, il n'y aurait que **4 % de chance** d'observer un écart au moins aussi grand par hasard ; l'écart est donc statistiquement significatif au seuil 5 %. »* (b) *« Les données disponibles ne permettent pas de mettre en évidence une différence statistiquement significative au seuil 5 % (l'effet peut être nul, ou trop faible pour la taille de cet échantillon). »*"
+        },
+        "off_app_tp": {
+          "slug": "tp-st-c04-tests-scipy",
+          "title": "TP Hors-Appli — Comparer 3 tests statistiques avec `scipy.stats`",
+          "tools_required": [
+            "Python (NumPy, Pandas, SciPy)"
+          ],
+          "dataset_filename": "novashop_tests_comparatifs.csv",
+          "business_brief": "Exécutez (1) un Chi² sur le taux de retour B2B vs B2C, (2) un t-test de Welch sur les délais de 2 transporteurs, et (3) une correction de Bonferroni sur les résultats simulés de 10 segments.",
+          "deliverables": [
+            "1. Un script Python imprimant statistique, `p-value`, `p-value` ajustée et verdict métier."
+          ],
+          "audit_checklist": [
+            "Vérification que `expected.min() >= 5` avant d'interpréter le Chi²."
+          ],
+          "solution_code": "from scipy import stats\nt_stat, p_val = stats.ttest_ind(transp_a, transp_b, equal_var=False)\nprint('Welch t:', round(t_stat, 2), '| p:', round(p_val, 4))",
+          "storytelling_restitution": "Systématiser ce mini-script évite de commenter comme des « tendances majeures » de simples fluctuations hebdomadaires non significatives."
+        }
+      }
+    },
+    {
+      "slug": "mod-statistiques-abtest-c05",
+      "code": "Chapitre 5",
+      "title": "A/B Testing en pratique : MDE, taille d'échantillon, *peeking*, SRM, *guardrails* & TP synthèse",
+      "order": 5,
+      "duration_minutes": 120,
+      "updated_at": "2026-12-11",
+      "source_reference": "Trustworthy Online Controlled Experiments (Ron Kohavi, Diane Tang & Ya Xu, Cambridge University Press, 2020 — « A Practical Guide to A/B Testing »), Evan Miller (How Not To Run an A/B Test).",
+      "introduction": {
+        "position_dans_module": "Module Statistiques & A/B Testing / Chapitre 5 — Passer de la théorie des tests au métier réel d'expérimentation produit : concevoir un protocole A/B blindé (hypothèse, OEC, MDE, taille `n`, durée, *guardrails*), dépister les biais fatals (*peeking*, *SRM*, effet de nouveauté) et livrer le TP synthèse complet NovaShop.",
+        "objectives": [
+          "Rédiger un protocole A/B test complet avant lancement (hypothèse, unité de randomisation, métrique primaire / OEC, **métriques *guardrails***).",
+          "Dimensionner la taille d'échantillon par variante selon `p0`, `MDE`, `α` et `1 − β` (formule exacte + règle de poche `16 × p(1 − p) / Δ²`) et fixer la durée minimale en semaines complètes.",
+          "Détecter les pièges opérationnels majeurs : ***peeking*** (arrêt anticipé), ***SRM* (*Sample Ratio Mismatch*)**, effet de nouveauté / primauté et interférences.",
+          "Dépouiller de bout en bout un A/B test réaliste (SRM, Z-test, IC 95 %, *guardrails*, impact CA mensuel) et formuler une recommandation Ship / Iterate / Kill."
+        ],
+        "prerequisites": [
+          "Chapitre 3 : Paradoxe de Simpson.",
+          "Chapitre 4 : `H0`/`H1`, `p-value`, erreurs `α`/`β` et tests multiples."
+        ],
+        "utilite_pratique_et_metier": "Dans les équipes produit, e-commerce et growth, un A/B test arrêté dès le 3e jour « parce que `p = 0,04` » ou lancé avec un *SRM* non détecté mène à déployer des variantes inefficaces voire nuisibles. Ce chapitre résume les standards de référence de Ron Kohavi.",
+        "plan": [
+          "1. Protocole d'expérimentation : hypothèse, randomisation, OEC et *guardrails*",
+          "2. Dimensionnement : `MDE`, taille d'échantillon `n` (règle du 16) et durée",
+          "3. Les 4 pièges mortels (*peeking*, *SRM*, nouveauté, *carryover*) & TP synthèse complet"
+        ],
+        "duree_indicative": "2h00"
+      },
+      "glossary": [
+        {
+          "slug": "mde-taille-echantillon",
+          "term": "`MDE` (*Minimum Detectable Effect*) & règle du 16",
+          "en": "Minimum Detectable Effect & Sample Size",
+          "simple_definition": "Le **`MDE`** est la **plus petite amélioration** jugée assez intéressante pour être détectée par l'A/B test : plus on veut repérer un *petit* gain, plus il faut un *énorme* échantillon.",
+          "technical_definition": "Formule bilatérale pour deux proportions ($\\alpha = 5\\%, \\text{puissance } = 80\\%$, donc $(Z_{0{,}975} + Z_{0{,}80})^2 \\approx (1{,}96 + 0{,}84)^2 \\approx 7{,}85$) : $n_{\\text{par variante} } = \\frac{(Z_{\\alpha/2} + Z_\\beta)^2 \\cdot [p_0(1-p_0) + p_1(1-p_1)]}{(p_1 - p_0)^2}$. **Règle de poche mentale (règle du 16) :** $n \\approx \\frac{16 \\cdot p_0 (1 - p_0)}{\\Delta^2}$, où $\\Delta = p_1 - p_0$ est le MDE **absolu** (et $2n$ au total pour A + B). Diviser le MDE par 2 multiplie `n` par **4** !",
+          "example": "Pour `p0 = 4,0 %` (`0,04`) et `p1 = 4,5 %` (**MDE absolu `Δ = 0,005`**, soit **`+12,5 %` relatif**) : `n ≈ 16 × 0,04 × 0,96 / 0,005² =` **24 576** par variante (formule exacte : **25 548**, soit ~51 000 visites au total).",
+          "confusion_a_eviter": "Confondre **MDE relatif** (`+12,5 %` de `4,0 %` → `4,5 %`) et **MDE absolu** (`+0,5 pt` → `0,005`) dans le dénominateur $\\Delta^2$ : saisir `0,125` au lieu de `0,005` sous-estimerait la taille d'échantillon d'un facteur `625` !"
+        },
+        {
+          "slug": "peeking-optional-stopping",
+          "term": "*Peeking* (arrêt anticipé / *optional stopping*)",
+          "en": "Peeking Problem (Optional Stopping)",
+          "simple_definition": "Regarder la `p-value` chaque matin et **stopper le test dès qu'elle passe sous `0,05`** : cette mauvaise habitude peut multiplier par 5 ou 6 le vrai taux de faux positifs (jusqu'à ~25–30 % au lieu de 5 % !).",
+          "technical_definition": "Un test fréquentiste à horizon fixe (Z-test / t-test classique) suppose que la `p-value` n'est lue **qu'une seule fois**, lorsque la taille d'échantillon `n` pré-calculée est atteinte. Répéter la lecture quotidiennement revient à faire des tests multiples corrélés (le hasard fait naturellement fluctuer `p` sous `0,05` puis remonter). **Solutions :** (1) verrouiller la taille `n` et la durée **à l'avance**, ou (2) utiliser des méthodes **séquentielles** (*Always Valid P-values*, *Alpha Spending* / O'Brien-Fleming) ou bayésiennes adaptées.",
+          "example": "Lancer un test prévu pour 14 jours et déclarer victoire au jour 3 parce que `p = 0,038` : très fort risque de déployer du bruit pur.",
+          "confusion_a_eviter": "On *a le droit* (et le devoir) de surveiller dès le jour 1 les **alertes techniques / bugs critiques** (crash `5xx`, chute catastrophique `−50 %`, SRM) pour *tuer* un test cassé — ce qu'on interdit, c'est d'arrêter tôt pour *déclarer victoire*."
+        },
+        {
+          "slug": "srm-sample-ratio-mismatch",
+          "term": "*SRM* (*Sample Ratio Mismatch*)",
+          "en": "Sample Ratio Mismatch (SRM)",
+          "simple_definition": "Alerte rouge montrant que la répartition réelle des utilisateurs entre A et B (ex. `5 200` vs `4 800`) s'écarte trop fortement du split configuré (`50 / 50`) pour être due au hasard.",
+          "technical_definition": "Vérifié par un **test du Chi² d'adéquation** (`scipy.stats.chisquare`) au seuil strict **`p < 0,001`** (recommandation Kohavi / Microsoft). Un SRM révèle presque toujours un **bug d'instrumentation ou de randomisation** (ex. variante B plus lente qui fait abandonner avant le déclenchement du tag analytics, redirection qui perd le cookie, robots filtrés différemment, problème d'un navigateur spécifique). **Règle d'or :** en présence d'un SRM, **ne pas interpréter les résultats** — investiguer et relancer !",
+          "example": "Split `50/50` attendu sur `10 000` visites (`5 000 / 5 000`), observé **`5 200` vs `4 800`** → `χ² = 16,0`, **`p = 0,000063 < 0,001`** → **SRM avéré**, test invalidé !",
+          "confusion_a_eviter": "Penser « bof, 52 % contre 48 %, c'est presque 50/50, je compare quand même les taux » : les 200 utilisateurs manquants dans B ne sont *pas* absents au hasard (souvent les mobiles lents → biais massif garanti !)."
+        },
+        {
+          "slug": "metriques-oec-guardrails",
+          "term": "Métrique primaire (`OEC`) & métriques garde-fous (*guardrails*)",
+          "en": "Overall Evaluation Criterion (OEC) & Guardrail Metrics",
+          "simple_definition": "Un bon A/B test a **1 seule métrique juge de paix** (celle qui décide si on déploie) + quelques **garde-fous** qui vérifient qu'on n'a pas cassé autre chose pour gagner (latence, marge, taux de retour, désabonnements).",
+          "technical_definition": "Définir l'**OEC** (*Overall Evaluation Criterion*) à l'avance évite le choix opportuniste du gagnant. Les ***guardrails*** couvrent deux axes : (1) **qualité du test** (SRM, couverture tracking), (2) **santé produit/business** (temps de chargement page `p95`, taux d'erreur HTTP `5xx`, panier moyen, marge nette, taux de remboursement/tickets SAV). L'**unité de randomisation** (généralement l'`user_id` ou cookie persistant, jamais le simple *pageview*) garantit qu'un même client voit toujours la même variante.",
+          "example": "Une pop-up agressive « −20 % immédiat » fait monter la conversion (`+1,2 pt`), mais fait chuter le garde-fou **marge nette par visite** de `−15 %` → verdict **Kill**.",
+          "confusion_a_eviter": "Exécuter le test sur **5 jours ouvrés seulement** (lundi–vendredi) même si `n` est déjà atteint : toujours couvrir **1 à 2 semaines calendaires complètes** (7 ou 14 jours) pour lisser l'effet jour de semaine (week-end vs bureau) et atténuer l'**effet de nouveauté**."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-statistiques-abtest-c05",
+        "title": "Quiz d'audit — A/B Testing & Pièges terrain",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-st-c05-001",
+            "order": 1,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 65,
+            "notion_tested": "Taille d'échantillon (règle du 16)",
+            "prompt": "Une page a un taux de conversion actuel **`p0 = 0,04` (4,0 %)**. Vous voulez détecter un passage à **`p1 = 0,045` (4,5 %)**, soit un MDE absolu **`Δ = 0,005`**. Calculez la taille d'échantillon **par variante** avec la règle de poche `16 × p0 × (1 − p0) / Δ²`.",
+            "formula_config": {
+              "formula": "16 * 0.04 * (1 - 0.04) / (0.005 ** 2)",
+              "variables": {},
+              "unit": "visites/variante",
+              "tolerance": 100,
+              "decimals": 0
+            },
+            "answer": 24576,
+            "explanation_correct": "`16 × 0,0384 / 0,000025 = 0,6144 / 0,000025 = 24 576` visites par variante (~`25 548` avec la formule bilatérale exacte, soit ~50–51 k visites au total)."
+          },
+          {
+            "slug": "q-st-c05-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Lift relatif vs absolu",
+            "prompt": "Dans le TP synthèse NovaShop, la conversion passe de **`4,00 %` (A)** à **`4,50 %` (B)** (`+0,50 pt` absolu). Quel est le **lift relatif** `(4,50 − 4,00) / 4,00 × 100` (en %) ?",
+            "formula_config": {
+              "formula": "(4.50 - 4.00) / 4.00 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 12.5,
+            "explanation_correct": "`+0,50 / 4,00 × 100 = +12,5 %` en relatif."
+          },
+          {
+            "slug": "q-st-c05-003",
+            "order": 3,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 50,
+            "notion_tested": "Diagnostic d'un Sample Ratio Mismatch (SRM)",
+            "prompt": "Sur un A/B test configuré en **50 / 50**, vous observez à la fin **`5 200` utilisateurs dans A** et **`4 800` dans B** (`χ² = 16,0`, **`p = 0,000063`**). Quelle est la réaction professionnelle attendue ?",
+            "code_snippet": {
+              "language": "python",
+              "code": "from scipy.stats import chisquare\nprint(chisquare([5200, 4800], f_exp=[5000, 5000]))\n# Power_divergenceResult(statistic=16.0, pvalue=6.33e-05)"
+            },
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Invalider l'analyse** (`SRM` avéré car `p < 0,001`) et enquêter avec l'équipe tech sur un bug de randomisation ou de tracking avant de relancer"
+              },
+              {
+                "key": "B",
+                "label": "Ignorer car 52/48 est proche de 50/50 et les taux divisent déjà par `n`"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer manuellement les 400 derniers utilisateurs de A pour équilibrer"
+              },
+              {
+                "key": "D",
+                "label": "Déployer B immédiatement"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Un `SRM` (`p < 0,001`) indique une perte non aléatoire d'utilisateurs dans une variante : même en comparant des taux ou en tronquant A, le biais de sélection persiste.",
+            "distractor_explanations": {
+              "B": "Le problème n'est pas le dénominateur mais le fait que les 400 manquants forment un sous-groupe biaisé (ex. connexions lentes).",
+              "C": "Ne corrige aucunement le biais de sélection interne.",
+              "D": "Décision aveugle sur donnée corrompue."
+            }
+          },
+          {
+            "slug": "q-st-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Problème du peeking (arrêt anticipé)",
+            "prompt": "Un test est dimensionné pour **14 jours**. Au **jour 3**, un stakeholder enthousiaste voit `p = 0,039` dans le dashboard et vous demande de couper le test tout de suite pour déployer B. Que répondez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Attendre la fin des **14 jours** planifiés : arrêter dès qu'un seuil `0,05` est franchi (***peeking***) gonfle fortement le taux de faux positifs et ignore la saisonnalité hebdomadaire"
+              },
+              {
+                "key": "B",
+                "label": "Couper tout de suite, car `0,039` est définitivement acquis"
+              },
+              {
+                "key": "C",
+                "label": "Prolonger le test indéfiniment jusqu'à atteindre `p = 0,0001`"
+              },
+              {
+                "key": "D",
+                "label": "Désactiver les métriques garde-fous"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Avec un test fréquentiste classique, le critère d'arrêt est le volume/la durée pré-fixés (sauf incident technique grave ou méthode séquentielle dédiée).",
+            "distractor_explanations": {
+              "B": "Très souvent, une `p-value` de `0,039` au jour 3 remonte au-dessus de `0,20` au jour 14.",
+              "C": "C'est une autre forme de *peeking*.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-st-c05-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Unité de randomisation",
+            "prompt": "Pour tester un nouveau parcours de paiement sur NovaShop, quelle est la meilleure **unité de randomisation** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "L'**utilisateur (`user_id` / cookie persistant)** afin qu'une même personne voie toujours la même variante d'une visite à l'autre"
+              },
+              {
+                "key": "B",
+                "label": "Chaque rechargement de page (*pageview*)"
+              },
+              {
+                "key": "C",
+                "label": "L'ordre alphabétique du prénom"
+              },
+              {
+                "key": "D",
+                "label": "Les jours pairs en A et les jours impairs en B (sans stratification)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Randomiser par utilisateur préserve la cohérence UX et l'hypothèse d'indépendance des observations.",
+            "distractor_explanations": {
+              "B": "Le client verrait l'écran changer à chaque `F5` (UX cassée + contamination).",
+              "C": "Pas de vraie randomisation (biais démographiques/culturels possibles).",
+              "D": "Forte exposition à la saisonnalité (ex. samedi vs dimanche, campagnes mail)."
+            }
+          },
+          {
+            "slug": "q-st-c05-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Effet de nouveauté",
+            "prompt": "La variante B (nouvelle couleur flashy d'un onglet) affiche **`+25 %` de clics les 2 premiers jours**, puis retombe à **`+1 %`** dès la semaine 2 chez les clients récurrents (tout en restant plate chez les nouveaux visiteurs). Quel phénomène observez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **effet de nouveauté** (curiosité passagère des habitués qui s'estompe vite — comparer *nouveaux* vs *récurrents* permet de le démasquer)"
+              },
+              {
+                "key": "B",
+                "label": "Un paradoxe de Simpson"
+              },
+              {
+                "key": "C",
+                "label": "Un bug de division entière"
+              },
+              {
+                "key": "D",
+                "label": "Une amélioration durable garantie"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Les nouveaux visiteurs n'ayant pas l'habitude de l'ancienne interface ne subissent ni l'effet de nouveauté ni l'effet de primauté (rejet temporaire du changement).",
+            "distractor_explanations": {
+              "B": "Pas d'inversion entre segments par effet de mix.",
+              "C": "Sans rapport.",
+              "D": "Justement temporaire : le gain réel long terme est proche de `+1 %`."
+            }
+          },
+          {
+            "slug": "q-st-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Durée minimale et règle des semaines complètes",
+            "prompt": "Un test nécessite **25 000 visites par variante** (soit **50 000 au total**). La page checkout reçoit **10 000 visites/jour**. Combien de jours faut-il *purement en volume* (`50 000 / 10 000`) *(avant d'arrondir à 14 jours pour couvrir 2 cycles hebdomadaires complets)* ?",
+            "formula_config": {
+              "formula": "(25000 * 2) / 10000",
+              "variables": {},
+              "unit": "jours",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 5,
+            "explanation_correct": "En volume pur, `50 000 / 10 000 = 5 jours`. En pratique, on maintient **au moins 7 à 14 jours** (semaines complètes) pour neutraliser les écarts lundi–vendredi vs week-end."
+          },
+          {
+            "slug": "q-st-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 60,
+            "notion_tested": "Impact CA mensuel incrémental (TP synthèse)",
+            "prompt": "Sous l'hypothèse que le lift observé de **`+0,50 pt`** (`+0,005`) se maintienne sur les **`300 000` visites mensuelles** du checkout avec un panier moyen stable de **`80 €`**, quel est le **CA incrémental mensuel estimé** (`300 000 × 0,005 × 80`, en €) ?",
+            "formula_config": {
+              "formula": "300000 * 0.005 * 80",
+              "variables": {},
+              "unit": "€",
+              "tolerance": 100,
+              "decimals": 0
+            },
+            "answer": 120000,
+            "explanation_correct": "`300 000 × 0,005 = 1 500` commandes supplémentaires/mois × `80 €` = **120 000 €/mois** *(à accompagner en comité de la fourchette basée sur l'IC 95 % `[+0,15 pt ; +0,85 pt]`, soit `36 k€` à `204 k€/mois`)*."
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Rédiger la fiche protocole avant de lancer (A/A, OEC & *guardrails*)",
+            "level": "Conception — Avant lancement",
+            "explanation": "Tout A/B test fiable commence par un document d'une page signé **avant** la première visite :\n1. **Hypothèse testable :** *« En passant le checkout de 3 étapes à 1 étape (One-Page), nous pensons augmenter le taux de conversion paiement d'au moins +0,5 pt, car 32 % des abandons surviennent aujourd'hui au clic vers l'étape 3. »*\n2. **Unité de randomisation & population :** `user_id` (ou cookie persistant), trafic éligible (`ex. Web + Mobile hors bots`), split `50 / 50`.\n3. **{{terme:metriques-oec-guardrails|Métrique primaire (`OEC`) + *guardrails*}} :** **1 seule OEC** (`taux de conversion commande payée`), plus `guardrails` (`SRM`, latence `p95`, taux d'erreur `5xx`, panier moyen `AOV`, taux de remboursement/marge).\n4. **Test A/A (recommandé à la mise en place de l'outil) :** comparer deux variantes strictement *identiques* permet de vérifier que la randomisation est neutre (pas de SRM, `p-value` uniforme).\n5. **Règle de décision pré-écrite :** *Ship* (lancer), *Iterate* (ajuster) ou *Kill* (abandonner).",
+            "linked_chapters": [
+              "mod-statistiques-abtest-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Dimensionner : `MDE`, taille `n` et durée en semaines complètes",
+            "level": "Calcul — Power Analysis",
+            "explanation": "La **{{terme:mde-taille-echantillon|taille d'échantillon}}** se fixe *avant* le lancement selon 4 paramètres : taux de base `p0`, **MDE absolu** `Δ = p1 − p0`, `α` (`5 %`) et puissance `1 − β` (`80 %`).\n\n*Règle de poche :* **`n_par_variante ≈ 16 × p0 × (1 − p0) / Δ²`**. Notez l'effet quadratique de `Δ` :\n- Détecter `+1,0 pt` (`4 % → 5 %`) : `~6 144` visites/variante.\n- Détecter `+0,5 pt` (`4 % → 4,5 %`) : `~24 576` visites/variante (**×4 !**).\n- Détecter `+0,25 pt` (`4 % → 4,25 %`) : `~98 304` visites/variante (**×16 !**).\n\n**Durée :** `max(2n / trafic_quotidien, 7 ou 14 jours)`, toujours en **multiple entier de 7 jours** (pour couvrir chaque jour de la semaine autant de fois) et en évitant si possible les périodes atypiques (soldes exceptionnelles, panne majeure).",
+            "linked_chapters": [
+              "mod-statistiques-abtest-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Les 4 pièges opérationnels à contrôler au dépouillement",
+            "level": "Audit — Fiabilité terrain",
+            "explanation": "1. **{{terme:srm-sample-ratio-mismatch|*SRM* (*Sample Ratio Mismatch*)}} :** *toujours* vérifier `chisquare([nA, nB])` en premier (`p < 0,001` = test invalidé !).\n2. **{{terme:peeking-optional-stopping|*Peeking* (arrêt anticipé)}} :** ne jamais stopper tôt pour célébrer une `p-value < 0,05` (utiliser horizon fixe ou test séquentiel dédié).\n3. **Effet de nouveauté / primauté :** comparer séparément *nouveaux visiteurs* et *visiteurs récurrents* en semaine 1 vs semaine 2.\n4. **Interférences / effets réseau (*SUTVA*) & pollution :** sur une marketplace (prix/stock partagé), un utilisateur en A peut affecter un utilisateur en B (on randomise alors par ville, semaine ou *cluster*).",
+            "code_block": {
+              "language": "python",
+              "caption": "Script complet de dépouillement A/B Test (SRM + Z-test + IC 95 %)",
+              "code": "import math\nfrom scipy import stats\n\nnA, cA = 25000, 1000  # Contrôle A : 4,00 %\nnB, cB = 25000, 1125  # Variante B : 4,50 %\n\n# 1. Contrôle SRM (seuil strict p < 0,001)\nsrm_chi2, srm_p = stats.chisquare([nA, nB], f_exp=[(nA + nB) / 2] * 2)\nprint('SRM p-value:', round(srm_p, 4), '-> OK' if srm_p >= 0.001 else '-> ALERTE SRM!')\n\n# 2. Z-test bilatéral sur 2 proportions\npA, pB = cA / nA, cB / nB\np_pool = (cA + cB) / (nA + nB)\nse_pool = math.sqrt(p_pool * (1 - p_pool) * (1 / nA + 1 / nB))\nz = (pB - pA) / se_pool\np_val = 2 * (1 - stats.norm.cdf(abs(z)))\n\n# 3. Intervalle de confiance 95 % sur la différence absolue (pB - pA)\nse_diff = math.sqrt(pA * (1 - pA) / nA + pB * (1 - pB) / nB)\nci_lo = (pB - pA) - 1.96 * se_diff\nci_hi = (pB - pA) + 1.96 * se_diff\n\nprint('Lift abs:', round((pB - pA) * 100, 2), 'pts | Relatif: +', round((pB - pA) / pA * 100, 1), '%')\nprint('z =', round(z, 2), '| p-value =', round(p_val, 4))\nprint('IC 95% diff: [', round(ci_lo * 100, 2), 'pts ;', round(ci_hi * 100, 2), 'pts ]')"
+            },
+            "linked_chapters": [
+              "mod-statistiques-abtest-c03",
+              "mod-statistiques-abtest-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Fixer **avant** lancement : hypothèse testable, randomisation par {{secret:`user_id`}}, {{secret:1 seule métrique primaire (`OEC`)}} et des {{secret:*guardrails*}} (marge, latence, erreurs).",
+          "Règle de poche (`α = 5 %, puissance = 80 %`) : {{secret:`n ≈ 16 × p0 × (1 − p0) / Δ²`}} par variante (diviser le `MDE` par 2 multiplie `n` par **4**).",
+          "Toujours laisser tourner au moins {{secret:7 ou 14 jours complets}} (cycle hebdomadaire).",
+          "Premier contrôle au dépouillement : le {{secret:*SRM* (`chisquare`, seuil `p < 0,001`)}} — si SRM détecté, invalider et déboguer.",
+          "Interdire le {{secret:*peeking*}} (arrêt anticipé à `p < 0,05`) et traduire le verdict en **{{secret:fourchette d'impact € (via l'IC 95 %)}}**."
+        ],
+        "rules_to_remember": [
+          "Ne jamais confondre `MDE` {{secret:absolu (`+0,5 pt = 0,005`)}} et `MDE` {{secret:relatif (`+12,5 %`)}} dans la formule de taille.",
+          "En présence d'un SRM, {{secret:tronquer manuellement}} la variante majoritaire ne répare pas le biais."
+        ],
+        "method_steps": [
+          "1. Rédiger la fiche protocole (`Hypothèse`, `OEC`, `guardrails`, `MDE`, `n`, `durée 14 j`).",
+          "2. Pendant le test : surveiller uniquement bugs `5xx`, latence et `SRM` (zéro arrêt victoire anticipé).",
+          "3. À J+14 : vérifier `SRM` → Z-test/Welch + `IC 95 %` → `guardrails` → segments nouveauté → décision *Ship / Iterate / Kill*."
+        ],
+        "summary_table": {
+          "headers": [
+            "Piège A/B Test",
+            "Conséquence",
+            "Parade"
+          ],
+          "rows": [
+            [
+              "*Peeking*",
+              "{{secret:Explosion des faux positifs (~25–30 %)}}",
+              "Horizon fixe pré-défini (ou test séquentiel)"
+            ],
+            [
+              "*SRM* (`p < 0,001`)",
+              "{{secret:Biais de sélection / tracking cassé}}",
+              "Invalider, investiguer tech, relancer"
+            ],
+            [
+              "Effet de nouveauté",
+              "{{secret:Gain temporaire qui s'effondre ensuite}}",
+              "Comparer nouveaux vs récurrents sur 14+ j"
+            ],
+            [
+              "Oubli de *guardrails*",
+              "{{secret:Conversion ↑ mais marge ou latence ↓}}",
+              "Suivre marge, `AOV`, `p95` et `5xx`"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Surveiller les bugs/crashs dès le jour 1 (obligatoire) ≠ faire du *peeking* pour déclarer victoire tôt (interdit).",
+          "MDE absolu `+0,5 pt` (`0,04 → 0,045`) ≠ MDE relatif `+12,5 %` (désignent le même saut, mais `Δ = 0,005` dans la formule)."
+        ],
+        "professional_expectations": "Mener un A/B test de bout en bout comme un Data Analyst autonome (protocole, dimensionnement, contrôle SRM, analyse SciPy et restitution COMEX nuancée par l'IC 95 %)."
+      },
+      "memo": {
+        "title": "Mémento A/B Testing — Protocole & Contrôles",
+        "usage_note": "Checklist prête à l'emploi pour chaque expérimentation produit.",
+        "formulas_or_rules": [
+          "Taille / variante (α=5%, 1−β=80%) : n ≈ 16 × p0 × (1 − p0) / (p1 − p0)²",
+          "SRM (50/50) : scipy.stats.chisquare([nA, nB]) — alerte si p < 0,001",
+          "CA incrémental / mois = Trafic_mensuel × (pB − pA) × AOV  (calculer aussi aux bornes de l'IC 95 %)"
+        ],
+        "procedures_checklists": [
+          "Checklist Go/No-Go A/B test : [1] Hypothèse écrite ? → [2] 1 OEC unique + *guardrails* ? → [3] `MDE` et `n` calculés ? → [4] Durée multiple de 7 j (≥ 14 j idéalement) ? → [5] Randomisation par `user_id` ? → [6] Événements tracking vérifiés en staging ?"
+        ],
+        "thresholds_deadlines": [
+          "Si le trafic est trop faible (ex. il faudrait 6 mois pour détecter `+0,5 pt`), ne pas lancer un A/B test sous-puissant : faire de la recherche UX qualitative ou tester un changement plus ambitieux."
+        ],
+        "decision_table": {
+          "headers": [
+            "OEC (`p < 0,05`)",
+            "*Guardrails*",
+            "Verdict"
+          ],
+          "rows": [
+            [
+              "Positif & rentable",
+              "Stables / verts",
+              "**Ship** (déployer à 100 %)"
+            ],
+            [
+              "Positif",
+              "Dégradés (ex. marge ou latence)",
+              "**Iterate** (optimiser puis retester)"
+            ],
+            [
+              "Négatif ou non significatif",
+              "—",
+              "**Kill** (garder A et documenter l'apprentissage)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-st-c05-guided",
+          "title": "Exercice guidé — Dimensionner rapidement un test de tête",
+          "enonce": "Une page produit a un taux d'ajout au panier de **`p0 = 10 %`**. On veut détecter un passage à **`12 %`** (`Δ = 0,02`, soit `+20 %` relatif). Utilisez la règle du 16 pour estimer `n` par variante, puis la durée pour `1 200` visites/jour au total.",
+          "hints": [
+            "Indice 1 : `16 × 0,10 × 0,90 / 0,02² = 1,44 / 0,0004`."
+          ],
+          "expected_method": "Règle du 16 → `2n / trafic_jour` → arrondi en semaine complète.",
+          "detailed_correction": "`n ≈ 1,44 / 0,0004 =` **3 600 visites/variante** (`7 200` au total). Volume pur : `7 200 / 1 200 =` **6 jours** → on planifie **7 jours** (ou **14 jours** pour atténuer la nouveauté)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-st-c05-auto",
+          "title": "Exercice autonome — Arbitrer un test à `guardrail` dégradé",
+          "enonce": "Sur un A/B test de fiche produit, la variante B ajoute une vidéo 4K en autoplay : le taux d'ajout au panier gagne **`+0,6 pt` (`p = 0,01`)**, mais le temps de chargement mobile `P95` passe de `1,9 s` à `5,4 s` et la **conversion finale payée** est plate (`+0,02 pt, p = 0,81`). Verdict : *Ship*, *Iterate* ou *Kill* ?",
+          "detailed_correction": "**`Iterate` (ne pas déployer tel quel)** : la vidéo semble stimuler l'intérêt (ajout au panier), mais son poids excessif dégrade la latence mobile `P95` et annule le gain au paiement. Compresser/charger la vidéo en *lazy-loading* (ou déclenchement au clic) puis relancer un A/B test."
+        },
+        "off_app_tp": {
+          "slug": "tp-st-c05-synthese-abtest-novashop",
+          "title": "TP Hors-Appli (Synthèse Module Stats) — Dépouiller et restituer l'A/B test One-Page Checkout NovaShop",
+          "tools_required": [
+            "Python (NumPy, SciPy) + éditeur texte (note COMEX)"
+          ],
+          "dataset_filename": "tp_abtest_checkout_novashop.py",
+          "business_brief": "Claire Moreau a lancé pendant **14 jours** un A/B test `50/50` (randomisation par `user_id`) comparant l'ancien checkout 3 étapes (**A — Contrôle**) au nouveau One-Page Checkout (**B — Variante**). Paramètres pré-fixés : `p0 = 4,00 %`, MDE absolu `+0,50 pt` (`+12,5 %` relatif), `α = 5 %` bilatéral, puissance `80 %` (`n_exact ≈ 25 548` / variante). Trafic checkout mensuel habituel : **`300 000` visites/mois**.\n\n**Résultats collectés à J+14 :**\n- **Contrôle A :** `nA = 25 000`, `1 000` commandes payées (`4,00 %`), panier moyen `AOV = 80,0 €`, latence `P95 = 420 ms`, taux d'erreur `5xx = 0,08 %`.\n- **Variante B :** `nB = 25 000`, `1 125` commandes payées (`4,50 %`), panier moyen `AOV = 79,8 €` (`p = 0,74`, non significatif), latence `P95 = 435 ms`, taux d'erreur `5xx = 0,09 %`.\n- **Note technique annexe :** un second test parallèle sur mobile seul a retourné `nA = 25 600` vs `nB = 24 400`.\n\nConduisez le dépouillement complet en Python et rédigez la recommandation exécutive pour Claire Moreau et Sophie Laurent.",
+          "deliverables": [
+            "1. Contrôle `SRM` sur le test principal (`25 000` vs `25 000`) **et** sur le test parallèle (`25 600` vs `24 400`).",
+            "2. Z-test bilatéral de proportions (`z`, `p-value`), lift absolu (pts), lift relatif (%) et **intervalle de confiance à 95 %** de la différence.",
+            "3. Vérification des 3 *guardrails* (`AOV`, latence `P95`, erreurs `5xx`).",
+            "4. Estimation du **CA incrémental mensuel** (point central + fourchette prudente/optimiste issue de l'IC 95 %, sous hypothèse de maintien de l'AOV à `80 €`) et note décisionnelle (pyramide de Minto, ~100 mots)."
+          ],
+          "audit_checklist": [
+            "SRM test principal : `p = 1,00` (OK) ; SRM test parallèle : `χ² = 28,8`, `p < 0,0001` (**ALERTE SRM → à invalider**).",
+            "Z-test exact : `z = 2,77`, `p = 0,0056 < 0,05` ; lift = **`+0,50 pt` (`+12,5 %` relatif)** ; `IC 95 % = [+0,15 pt ; +0,85 pt]`.",
+            "Fourchette CA incrémental mensuel : central **`+120 k€/mois`** (`+1 500` commandes), fourchette IC 95 % = **`+36 k€` à `+204 k€/mois`**."
+          ],
+          "solution_code": "# === RÉSULTATS VÉRIFIÉS (PYTHON / SCIPY) ===\n# 1. SRM principal   : 25 000 vs 25 000 -> chi2 = 0.00, p = 1.0000 (OK)\n#    SRM parallèle   : 25 600 vs 24 400 -> chi2 = 28.80, p < 0.0001 (INVALIDER & INVESTIGUER !)\n# 2. OEC Conversion  : A = 4.00 % | B = 4.50 % | Lift = +0.50 pt (+12.5 % relatif)\n#    Z-test bilat.   : z = 2.77 | p-value = 0.0056 (< 0.05 -> rejet de H0)\n#    IC 95 % diff    : [+0.15 pt ; +0.85 pt]\n# 3. Guardrails      : AOV stable (79.8 vs 80.0 €, p = 0.74) | P95 (+15 ms, OK) | 5xx (0.09 %, OK)\n# 4. Impact mensuel  : 300 000 visites × [+0.0015 ; +0.0050 ; +0.0085] × 80 €\n#                      = [+36 k€ ; +120 k€ ; +204 k€] / mois (hypothèse : effet & AOV stables)\n# 5. Verdict         : SHIP (déployer B à 100 % avec suivi post-lancement sur nouveaux vs récurrents).",
+          "storytelling_restitution": "Recommandation (Ship) : nous recommandons de déployer le One-Page Checkout (B) à 100 %. Sur 50 000 visites et 14 jours complets (SRM OK), la conversion progresse de 4,00 % à 4,50 % (+0,50 pt / +12,5 % relatif, p = 0,0056, IC 95 % : [+0,15 ; +0,85 pt]), sans dégradation du panier moyen ni de la stabilité technique. Sous réserve de stabilité de l'effet post-lancement, l'impact CA estimé se situe entre +36 k€ et +204 k€/mois (estimation centrale : +120 k€/mois). En parallèle, nous invalidons le second test mobile en raison d'un déséquilibre SRM (25 600 vs 24 400, p < 0,0001) transmis à l'équipe engineering."
+        }
+      }
+    }
+  ]
+}

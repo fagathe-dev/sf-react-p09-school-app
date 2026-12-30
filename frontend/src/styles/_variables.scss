@@ -1,0 +1,95 @@
+// Charte Digital School : Bleu Nuit (structure), Indigo (actions), Émeraude (réussite, accent).
+// Conventions : classes modificatrices à la Bootstrap (.card .card-accent, .is-active…) — jamais de BEM.
+//
+// Deux familles de couleurs :
+// - FIXES (valeurs Sass) : identiques en clair et en sombre. Fonds « bleu nuit » de la marque (barre latérale,
+//   en-têtes sombres, blocs de code) et le texte posé dessus, blanc des textes sur aplat coloré, émeraude.
+// - THÉMABLES (variables CSS déclarées dans _theme.scss) : surfaces, textes, gris, bordures, teintes d'accent.
+//   Elles suivent l'attribut data-theme que le store de thème du kit pose sur <html> (clair / sombre).
+// Une teinte transparente s'écrit alpha($couleur, 0.2) : la fonction marche aussi avec une variable CSS.
+
+// ── Fixes ──
+$night: #0f172a;
+$night-soft: #1e293b;
+$white: #ffffff; // texte sur aplat coloré ou sur fond bleu nuit
+$on-dark-muted: #cbd5e1; // texte secondaire sur fond bleu nuit
+$on-dark-subtle: #94a3b8; // icônes et texte discret sur fond bleu nuit
+$on-dark-faint: #64748b; // numéros de ligne, commentaires de code
+$on-dark-code: #e2e8f0; // texte des blocs de code
+$emerald: #10b981;
+
+// ── Thémables ──
+$body-bg: var(--c-body-bg);
+$surface: var(--c-surface); // cartes, champs, panneaux (blanc en clair)
+$ink: var(--c-ink); // titres et texte fort (bleu nuit en clair)
+
+$gray-50: var(--c-gray-50);
+$gray-100: var(--c-gray-100);
+$gray-200: var(--c-gray-200);
+$gray-300: var(--c-gray-300);
+$gray-400: var(--c-gray-400);
+$gray-500: var(--c-gray-500);
+$gray-600: var(--c-gray-600);
+$gray-700: var(--c-gray-700);
+$gray-900: var(--c-gray-900);
+
+$indigo: var(--c-indigo); // texte, liens, bordures et icônes d'action
+$indigo-solid: var(--c-indigo-solid); // aplat sous un texte blanc
+$indigo-hover: var(--c-indigo-hover);
+$indigo-light: var(--c-indigo-light);
+$indigo-subtle: var(--c-indigo-subtle);
+$emerald-dark: var(--c-emerald-dark); // texte « réussite »
+$emerald-subtle: var(--c-emerald-subtle);
+
+$danger: var(--c-danger);
+$danger-subtle: var(--c-danger-subtle);
+$warning: var(--c-warning);
+$warning-strong: var(--c-warning-strong); // texte sur fond warning-subtle
+$warning-subtle: var(--c-warning-subtle);
+$info: var(--c-info);
+$info-subtle: var(--c-info-subtle);
+
+$body-color: var(--c-body);
+$heading-color: $ink;
+$border-color: var(--c-border);
+
+$shadow-sm: var(--c-shadow-sm);
+$shadow: var(--c-shadow);
+$shadow-lg: var(--c-shadow-lg);
+
+$font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+$radius-sm: 6px;
+$radius: 10px;
+$radius-lg: 14px;
+$radius-pill: 999px;
+
+$sidebar-width: 256px;
+$topbar-height: 60px;
+
+$breakpoint-md: 768px;
+$breakpoint-lg: 1024px;
+
+/// Couleur rendue transparente. Passe par color-mix() pour accepter une variable CSS (couleur thémable).
+@function alpha($color, $amount) {
+  @return color-mix(in srgb, #{$color} #{$amount * 100%}, transparent);
+}
+
+@mixin media-down($bp) {
+  @media (max-width: ($bp - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin focus-ring {
+  outline: 3px solid alpha($indigo-hover, 0.35);
+  outline-offset: 2px;
+}
+
+// Données chiffrées, code, formules : chasse fixe et chiffres tabulaires
+@mixin mono {
+  font-family: $font-mono;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1, 'zero' 1;
+}

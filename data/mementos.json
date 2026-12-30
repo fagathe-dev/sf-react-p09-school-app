@@ -1,0 +1,345 @@
+{
+  "schema_version": "1.0",
+  "boards": [
+    {
+      "slug": "memento-sql-essentiel",
+      "title": "SQL : l'essentiel",
+      "description": "Squelettes de requêtes, jointures et pièges du NULL.",
+      "tags": [
+        "SQL"
+      ],
+      "linked_tracks": [
+        "data-analyst",
+        "data-engineer",
+        "business-analyst"
+      ],
+      "linked_modules": [
+        "mod-sql-analytique",
+        "mod-modelisation-data",
+        "mod-de-dwh-sql-prod"
+      ],
+      "blocks": [
+        {
+          "type": "code",
+          "title": "Agrégation",
+          "language": "sql",
+          "code": "SELECT dim, COUNT(*) AS n, SUM(x) AS total\nFROM fact\nWHERE ...\nGROUP BY dim\nHAVING SUM(x) > 0\nORDER BY total DESC;",
+          "caption": null
+        },
+        {
+          "type": "code",
+          "title": "Anti-jointure",
+          "language": "sql",
+          "code": "SELECT a.*\nFROM a\nLEFT JOIN b ON b.a_id = a.id\nWHERE b.id IS NULL;",
+          "caption": null
+        },
+        {
+          "type": "code",
+          "title": "Fenêtre : rang par groupe",
+          "language": "sql",
+          "code": "SELECT *, ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY ordered_at DESC) AS rn\nFROM orders;",
+          "caption": null
+        },
+        {
+          "type": "list",
+          "title": "Pièges",
+          "items": [
+            "`= NULL` ne renvoie rien : utilisez IS NULL",
+            "Agréger chaque fait à son grain avant de joindre",
+            "Un filtre sur la table de droite dans le WHERE annule le LEFT JOIN"
+          ]
+        }
+      ],
+      "comparison_table": {
+        "title": "Types de jointures",
+        "headers": [
+          "Jointure",
+          "Lignes conservées"
+        ],
+        "rows": [
+          [
+            "INNER",
+            "Correspondances seulement"
+          ],
+          [
+            "LEFT",
+            "Toute la table de gauche"
+          ],
+          [
+            "FULL",
+            "Les deux tables (non supporté par MySQL)"
+          ]
+        ]
+      }
+    },
+    {
+      "slug": "memento-pandas",
+      "title": "Pandas : antisèche",
+      "description": "Chargement, nettoyage, agrégation et dates.",
+      "tags": [
+        "Pandas",
+        "Python"
+      ],
+      "linked_tracks": [
+        "data-analyst",
+        "data-engineer"
+      ],
+      "linked_modules": [
+        "mod-python-exploration-ia",
+        "mod-projet-fil-rouge-da",
+        "mod-de-pipelines-etl-dbt"
+      ],
+      "blocks": [
+        {
+          "type": "code",
+          "title": "Chargement typé",
+          "language": "python",
+          "code": "df = pd.read_csv(\"f.csv\", parse_dates=[\"d\"], dtype={\"c\": \"category\"})",
+          "caption": null
+        },
+        {
+          "type": "code",
+          "title": "Agrégation nommée",
+          "language": "python",
+          "code": "df.groupby(\"k\").agg(n=(\"id\", \"count\"), total=(\"x\", \"sum\"))",
+          "caption": null
+        },
+        {
+          "type": "code",
+          "title": "Série temporelle mensuelle",
+          "language": "python",
+          "code": "df.set_index(\"d\").resample(\"MS\")[\"x\"].sum()",
+          "caption": null
+        },
+        {
+          "type": "list",
+          "title": "Diagnostic",
+          "items": [
+            "df.info()",
+            "df.isna().sum()",
+            "df.duplicated(subset=\"id\").sum()"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "memento-dax",
+      "title": "DAX : mesures incontournables",
+      "description": "CALCULATE, intelligence temporelle et division sûre.",
+      "tags": [
+        "DAX"
+      ],
+      "linked_tracks": [
+        "data-analyst"
+      ],
+      "linked_modules": [
+        "mod-bi-storytelling"
+      ],
+      "blocks": [
+        {
+          "type": "code",
+          "title": "Filtre",
+          "language": "dax",
+          "code": "Sales FR = CALCULATE ( [Total Sales], DimCustomer[Country] = \"France\" )",
+          "caption": null
+        },
+        {
+          "type": "code",
+          "title": "Cumul annuel",
+          "language": "dax",
+          "code": "Sales YTD = TOTALYTD ( [Total Sales], DimDate[Date] )",
+          "caption": null
+        },
+        {
+          "type": "code",
+          "title": "Évolution N-1",
+          "language": "dax",
+          "code": "YoY % = DIVIDE ( [Total Sales] - [Sales LY], [Sales LY] )",
+          "caption": null
+        },
+        {
+          "type": "text",
+          "title": "Règle d'or",
+          "content": "Une **mesure** réagit aux filtres du rapport ; une **colonne calculée** est figée au rafraîchissement."
+        }
+      ]
+    },
+    {
+      "slug": "memento-vba",
+      "title": "VBA : bonnes pratiques",
+      "description": "Squelette de macro sûre et références sans sélection.",
+      "tags": [
+        "VBA",
+        "Excel"
+      ],
+      "linked_tracks": [
+        "business-analyst",
+        "data-analyst"
+      ],
+      "linked_modules": [
+        "mod-vba-excel",
+        "mod-excel-powerquery"
+      ],
+      "blocks": [
+        {
+          "type": "code",
+          "title": "Squelette",
+          "language": "vba",
+          "code": "Option Explicit\n\nSub MaMacro()\n    Application.ScreenUpdating = False\n    ' ...\n    Application.ScreenUpdating = True\nEnd Sub",
+          "caption": null
+        },
+        {
+          "type": "code",
+          "title": "Boucle sur un tableau structuré",
+          "language": "vba",
+          "code": "Dim r As ListRow\nFor Each r In ws.ListObjects(\"tblOrders\").ListRows\n    ' r.Range.Cells(1, 2).Value\nNext r",
+          "caption": null
+        },
+        {
+          "type": "list",
+          "title": "À éviter",
+          "items": [
+            "Select / Activate",
+            "Chemins de fichiers en dur",
+            "Variables non déclarées"
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "memento-agile-scrum",
+      "title": "Agile & Scrum en une page",
+      "description": "Rôles, événements, artefacts et calculs de prévision.",
+      "tags": [
+        "Agile"
+      ],
+      "linked_tracks": [
+        "chef-de-projet",
+        "business-analyst"
+      ],
+      "linked_modules": [
+        "mod-pilotage-agile",
+        "mod-backlog-specifications"
+      ],
+      "blocks": [
+        {
+          "type": "list",
+          "title": "Responsabilités",
+          "items": [
+            "Product Owner : valeur et ordre du backlog",
+            "Scrum Master : efficacité de l'équipe",
+            "Developers : incrément « Done »"
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Prévision",
+          "content": "Sprints restants = ⌈ points restants / vélocité ⌉ — la vélocité se calcule sur les 3 derniers sprints."
+        },
+        {
+          "type": "code",
+          "title": "User story testable",
+          "language": "gherkin",
+          "code": "Scénario: ...\n  Étant donné <contexte>\n  Quand <action>\n  Alors <résultat mesurable>",
+          "caption": null
+        }
+      ],
+      "comparison_table": {
+        "title": "Priorisation MoSCoW",
+        "headers": [
+          "Catégorie",
+          "Sens"
+        ],
+        "rows": [
+          [
+            "Must",
+            "Indispensable à la release"
+          ],
+          [
+            "Should",
+            "Important, contournable"
+          ],
+          [
+            "Could",
+            "Souhaitable si le temps le permet"
+          ],
+          [
+            "Won't",
+            "Hors périmètre pour cette release"
+          ]
+        ]
+      }
+    },
+    {
+      "slug": "memento-bpmn",
+      "title": "BPMN 2.0 : symboles clés",
+      "description": "Événements, activités, passerelles et couloirs.",
+      "tags": [
+        "BPMN"
+      ],
+      "linked_tracks": [
+        "business-analyst",
+        "chef-de-projet"
+      ],
+      "linked_modules": [
+        "mod-processus-bpmn-si",
+        "mod-backlog-specifications"
+      ],
+      "blocks": [
+        {
+          "type": "list",
+          "title": "Passerelles",
+          "items": [
+            "XOR (×) : un seul chemin",
+            "AND (+) : tous les chemins en parallèle",
+            "OR (○) : un ou plusieurs chemins"
+          ]
+        },
+        {
+          "type": "text",
+          "title": "Lisibilité",
+          "content": "Un diagramme lisible tient sur une page, a **un** événement de début et libelle chaque condition de sortie d'une passerelle."
+        }
+      ]
+    },
+    {
+      "slug": "memento-stats",
+      "title": "Statistiques décisionnelles",
+      "description": "Indicateurs de tendance, dispersion et tests A/B.",
+      "tags": [
+        "Stats"
+      ],
+      "linked_tracks": [
+        "data-analyst",
+        "chef-de-projet"
+      ],
+      "linked_modules": [
+        "mod-statistiques-abtest",
+        "mod-cadrage-kpi-qualite"
+      ],
+      "blocks": [
+        {
+          "type": "text",
+          "title": "Formules",
+          "content": "Taux de conversion = conversions / visiteurs ; uplift = (B − A) / A ; σ = √(Σ(xᵢ − x̄)² / n)."
+        },
+        {
+          "type": "code",
+          "title": "z-test de proportions",
+          "language": "python",
+          "code": "from statsmodels.stats.proportion import proportions_ztest\nstat, p = proportions_ztest([conv_a, conv_b], [n_a, n_b])",
+          "caption": null
+        },
+        {
+          "type": "list",
+          "title": "Pièges",
+          "items": [
+            "Arrêter le test trop tôt (peeking)",
+            "Confondre significatif et important",
+            "Moyenne tirée par les valeurs extrêmes"
+          ]
+        }
+      ]
+    }
+  ]
+}

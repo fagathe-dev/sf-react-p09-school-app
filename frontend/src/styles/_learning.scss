@@ -1,0 +1,409 @@
+@use 'variables' as *;
+
+// ───────────── Parcours ─────────────
+.track-card {
+  .track-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: $radius;
+    background: $indigo-subtle;
+    color: $indigo;
+  }
+  &.is-active .track-icon {
+    background: $night;
+    color: $emerald;
+  }
+}
+
+// ───────────── Modules et chapitres ─────────────
+.module-card {
+  .module-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+  }
+  .module-position {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: $radius-sm;
+    // Pastille inversée : bleu nuit en clair, presque blanche en sombre
+    background: $ink;
+    color: $surface;
+    font-weight: 700;
+    @include mono;
+  }
+  &.is-validated .module-position {
+    background: $emerald;
+  }
+  &.is-optional .module-position {
+    background: $gray-400;
+    color: $white;
+  }
+}
+
+.chapter-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid $border-color;
+}
+
+.chapter-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.15rem;
+  border-bottom: 1px solid $border-color;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+  .chapter-status {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: $gray-100;
+    color: $gray-500;
+  }
+  .chapter-title {
+    flex: 1;
+    min-width: 0;
+    color: $ink;
+    font-weight: 500;
+  }
+  .chapter-code {
+    @include mono;
+    font-size: 0.72rem;
+    color: $gray-500;
+  }
+  &.is-validated .chapter-status {
+    background: $emerald-subtle;
+    color: $emerald-dark;
+  }
+  &.is-available .chapter-status,
+  &.is-in-progress .chapter-status {
+    background: $indigo-light;
+    color: $indigo;
+  }
+  &.is-blocked .chapter-status {
+    background: $warning-subtle;
+    color: $warning;
+  }
+  &.is-locked {
+    .chapter-title {
+      color: $gray-400;
+    }
+  }
+  a.chapter-title:hover {
+    color: $indigo;
+  }
+}
+
+// ───────────── Page cours ─────────────
+.course-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 1.5rem;
+  align-items: start;
+  padding-top: 1.25rem;
+
+  // Le TabContent du kit ajoute sa propre marge haute : la grille la porte déjà (alignement avec la colonne latérale)
+  .course-tab {
+    padding-top: 0;
+  }
+  // Liens « chapitre précédent / suivant » : titres longs sur plusieurs lignes
+  .chapter-nav {
+    max-width: 48%;
+    white-space: normal;
+    text-align: left;
+  }
+
+  @include media-down($breakpoint-lg) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.course-aside {
+  position: sticky;
+  top: calc(#{$topbar-height} + 1rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  @include media-down($breakpoint-lg) {
+    position: static;
+  }
+}
+
+.toc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  a {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    border-left: 2px solid $border-color;
+    color: $gray-600;
+    font-size: 0.85rem;
+
+    &:hover {
+      border-left-color: $indigo;
+      color: $indigo;
+      text-decoration: none;
+    }
+  }
+}
+
+.autotest-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid $indigo-light;
+  border-radius: $radius;
+  background: $indigo-subtle;
+  color: $gray-700;
+
+  strong {
+    color: $indigo;
+  }
+  .autotest-toggle {
+    margin-left: auto;
+    background: $surface;
+  }
+}
+
+// ───────────── TP hors application ─────────────
+.tp-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.15rem;
+  border-radius: $radius;
+  border: 1px solid $night-soft;
+  background: $night;
+  color: $on-dark-muted;
+
+  @include media-down($breakpoint-md) {
+    grid-template-columns: 1fr;
+  }
+  h2 {
+    color: $white;
+    margin-bottom: 0.25rem;
+  }
+  .tp-dataset {
+    @include mono;
+    font-size: 0.8rem;
+    color: $emerald;
+  }
+}
+
+.tp-solution-note {
+  padding: 1rem;
+  border: 1px solid $border-color;
+  border-radius: $radius-sm;
+  background: $gray-50;
+}
+
+// ───────────── Quiz ─────────────
+.quiz-shell {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.quiz-timer {
+  position: sticky;
+  top: $topbar-height;
+  z-index: 5;
+  padding: 0.5rem 0;
+  background: $body-bg;
+
+  .timer-value {
+    @include mono;
+    font-weight: 700;
+  }
+  &.is-warning .timer-value,
+  &.is-warning .timer-label {
+    color: $danger;
+  }
+}
+
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+
+  // Vrai / Faux : deux cartes côte à côte (empilées sur petit écran)
+  &.is-binary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  min-height: 54px;
+  padding: 0.75rem 0.9rem;
+  border: 2px solid $border-color;
+  border-radius: $radius;
+  background: $surface;
+  color: $gray-700;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: $gray-300;
+  }
+  // Le libellé (RichText) ne garde pas la marge basse de son dernier paragraphe : il reste centré sur la pastille
+  .prose > :last-child {
+    margin-bottom: 0;
+  }
+  .choice-key {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: $gray-100;
+    color: $ink;
+    font-weight: 700;
+    @include mono;
+  }
+  &.is-selected {
+    border-color: $indigo;
+    background: $indigo-subtle;
+
+    .choice-key {
+      background: $indigo-solid;
+      color: $white;
+    }
+  }
+  &.is-correct {
+    border-color: $emerald;
+    background: $emerald-subtle;
+  }
+  &.is-wrong {
+    border-color: $danger;
+    background: $danger-subtle;
+  }
+}
+
+.result-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border-radius: $radius;
+  border: 1px solid $night-soft;
+  background: $night;
+  color: $on-dark-muted;
+
+  .result-score {
+    @include mono;
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1;
+    color: $white;
+  }
+  &.is-passed .result-score {
+    color: $emerald;
+  }
+  h2 {
+    color: $white;
+    margin: 0;
+  }
+}
+
+.result-question {
+  &.is-correct {
+    border-left: 4px solid $emerald;
+  }
+  &.is-wrong {
+    border-left: 4px solid $danger;
+  }
+}
+
+// ───────────── Planning ─────────────
+.session {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid $border-color;
+  border-left: 4px solid $indigo;
+  border-radius: $radius-sm;
+  background: $surface;
+
+  .session-time {
+    @include mono;
+    flex-shrink: 0;
+    width: 6.5rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: $ink;
+  }
+  &.kind-quiz {
+    border-left-color: $emerald;
+  }
+  &.kind-retake {
+    border-left-color: $warning;
+  }
+  &.is-done {
+    opacity: 0.6;
+  }
+}
+
+
+// ───────────── Recherche ─────────────
+.search-box {
+  position: relative;
+
+  // Input du kit (core-react) : place pour la loupe
+  input {
+    padding-left: 2.2rem;
+    min-height: 38px;
+  }
+  > svg {
+    z-index: 1;
+    position: absolute;
+    left: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: $gray-400;
+  }
+}
+
+// Résultats de recherche : une carte pleine largeur par type, résultats répartis en colonnes.
+.search-group {
+  .search-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    align-items: start;
+    gap: 0.6rem 1.5rem;
+  }
+  .search-item {
+    min-width: 0;
+  }
+  button.search-item {
+    justify-content: flex-start;
+    white-space: normal;
+    text-align: left;
+  }
+}

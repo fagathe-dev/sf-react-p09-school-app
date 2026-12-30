@@ -1,0 +1,2375 @@
+{
+  "schema_version": "2.1-data",
+  "updated_at": "2026-12-12",
+  "tracks": [
+    "data-engineer"
+  ],
+  "module_slug": "mod-de-lakehouse-streaming",
+  "module_code": "Module DE8",
+  "module_title": "Lakehouse, Big Data (Spark / DuckDB / Polars) & Streaming (Apache Kafka)",
+  "statut": "obligatoire",
+  "pole": "Data Engineering & Industrialisation",
+  "quiz_types_autorises": [
+    "qcm",
+    "vrai_faux",
+    "calcul"
+  ],
+  "validation_rules": {
+    "pass_threshold_percent": 75,
+    "max_attempts": 3,
+    "lockout_hours": 0,
+    "sequential_lock": false,
+    "manual_validation_allowed": false
+  },
+  "fil_rouge_entreprise": {
+    "company": "NovaShop — Plateforme e-commerce et réseau omnicanal B2C/B2B (180 000 clients actifs, 45 000 commandes/mois, ~200 événements de navigation et panier par seconde en pointe, stockage objet S3/MinIO)",
+    "project_context": "Extension de la plateforme ELT vers un **Lakehouse** ouvert (stockage objet + Parquet + Apache Iceberg / Delta Lake en architecture Médaillon) et une brique de **streaming temps réel** (Apache Kafka) pour suivre les clics, stocks magasins et alertes fraude sous la minute.",
+    "stakeholders": [
+      "Thomas Girard (Lead Data Engineer — Arbitrage DuckDB/Polars vs Spark, choix Iceberg/Delta)",
+      "Nadia Cherif (Ingénieure DevOps / SRE — Supervision Kafka, consumer lag et compaction stockage)",
+      "Claire Moreau (Directrice E-commerce — Suivi quasi temps réel des ruptures stock et pics promo)",
+      "Sophie Laurent (Directrice Administrative et Financière — Maîtrise des coûts stockage/compute et purges RGPD)"
+    ]
+  },
+  "chapters": [
+    {
+      "slug": "mod-de-lakehouse-streaming-c01",
+      "code": "Chapitre 1",
+      "title": "Stockage objet (`S3`/`GCS`/`MinIO`), formats analytiques (`Parquet`, `Avro`, `ORC`) & architecture Médaillon",
+      "order": 1,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentations officielles Apache Parquet, Apache Avro, Apache ORC et MinIO / Amazon S3, Fundamentals of Data Engineering (Reis & Housley, O'Reilly).",
+      "introduction": {
+        "position_dans_module": "Module Lakehouse & Streaming / Chapitre 1 — Avant d'ajouter Spark ou Kafka, comprendre où reposent physiquement les données à grande échelle : le **stockage objet** (peu cher, découplé du calcul), les **formats binaires** (`Parquet` vs `Avro`) et l'organisation en zones **Bronze / Silver / Gold**.",
+        "objectives": [
+          "Expliquer le **découplage stockage / calcul** et les propriétés du stockage objet (`bucket`, clé, objets immuables, classes de stockage chaud/froid).",
+          "Choisir le bon format binaire selon l'usage : **`Parquet`** / **`ORC`** (colonnes, analytique) vs **`Avro`** (lignes, streaming & évolution de schéma).",
+          "Structurer un lac de données avec l'**architecture Médaillon** (**Bronze**, **Silver**, **Gold**) et des conventions de partitionnement.",
+          "Diagnostiquer et corriger le **problème des petits fichiers (*small files problem*)** via la compaction."
+        ],
+        "prerequisites": [
+          "Module Data Warehouse (`DE5`) : Stockage ligne vs colonne et partitionnement."
+        ],
+        "utilite_pratique_et_metier": "Choisir CSV ou JSON au lieu de Parquet — ou écrire 10 000 minuscules fichiers de 2 Mo au lieu de ~157 fichiers de 128 Mo — dégrade fortement les temps de lecture et gonfle inutilement les coûts de requêtes API objet.",
+        "plan": [
+          "1. Stockage objet (`S3`, `GCS`, `ADLS`, `MinIO`) & découplage stockage/calcul",
+          "2. Choisir son format : `CSV`/`JSON` vs `Parquet` vs `ORC` vs `Avro`",
+          "3. Architecture Médaillon (`Bronze` / `Silver` / `Gold`) & compaction des petits fichiers"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "stockage-objet-s3-gcs",
+          "term": "Stockage objet (`S3`, `GCS`, `ADLS`, `MinIO`)",
+          "en": "Object Storage & Storage/Compute Separation",
+          "simple_definition": "Système de stockage cloud à très grande capacité où chaque fichier (**objet**) est identifié par une clé unique (`s3://bucket/bronze/orders/dt=2026-12-12/part-000.parquet`). Les objets sont **immuables** : on les remplace en entier, on n'édite pas une ligne au milieu.",
+          "technical_definition": "Les « dossiers » affichés dans la console S3 sont en réalité des **préfixes virtuels** dans une clé plate. Le stockage objet permet le **découplage complet stockage / calcul** (on peut éteindre les clusters Spark/DuckDB la nuit tout en conservant des téraoctets pour un tarif indicatif d'environ `20–25 $/To/mois` en classe standard — à vérifier selon région et fournisseur). **Classes de stockage (*lifecycle policies*) :** bascule automatique des vieux logs vers des classes froides/archives beaucoup moins chères. En local/Docker, **MinIO** (ou RustFS/LocalStack) émule l'API S3.",
+          "example": "À titre illustratif (`23 $/To/mois`), stocker **`10 To`** de données en classe standard coûte environ **`230 $/mois`** hors requêtes API et frais de sortie réseau (*egress*).",
+          "confusion_a_eviter": "Penser qu'un `rename` de dossier de 50 000 fichiers sur S3 est instantané comme sous Linux : sur du stockage objet pur, déplacer un préfixe revient généralement à **copier puis supprimer** les 50 000 objets."
+        },
+        {
+          "slug": "formats-parquet-avro-orc",
+          "term": "Formats binaires : `Parquet`, `ORC` & `Avro`",
+          "en": "Analytical & Streaming File Formats (Parquet, ORC, Avro)",
+          "simple_definition": "**`Parquet`** (et **`ORC`**) rangent les données par **colonne** (compressés, rapides en lecture analytique BI/SQL) ; **`Avro`** les range par **ligne** avec schéma intégré (rapide en écriture unitaire, très utilisé avec **Kafka**).",
+          "technical_definition": "Un fichier **Apache Parquet** est découpé en **Row Groups** (souvent `128 Mo`), eux-mêmes divisés en *Column Chunks* et *Pages*, terminés par un **Footer** contenant le schéma et les statistiques **`min` / `max` / `null_count`** permettant de sauter des blocs entiers (*predicate pushdown* + *column pruning*). Compression usuelle : **`Snappy`** (rapide CPU, bon compromis par défaut) ou **`Zstd`** (meilleur taux de compression). **Avro** embarque son schéma JSON en tête (ou via un *Schema Registry*) et gère très bien l'évolution de schéma en flux.",
+          "example": "Convertir `800 Go` de CSV texte en `120 Go` de Parquet compressé réduit le stockage de **`85,0 %`** (facteur **`6,67×`** — ordre de grandeur courant dépendant de la répétitivité des données).",
+          "confusion_a_eviter": "Utiliser `Gzip` sur d'énormes fichiers CSV (non *splittable* en lecture parallèle Spark) alors que `Parquet` + `Snappy`/`Zstd` est à la fois compressé, typé **et** découpable en parallèle."
+        },
+        {
+          "slug": "architecture-medaillon",
+          "term": "Architecture Médaillon (`Bronze` / `Silver` / `Gold`)",
+          "en": "Medallion Architecture",
+          "simple_definition": "Organisation progressive des données d'un lac en 3 niveaux de qualité croissante : **Bronze** (brut historique exact), **Silver** (nettoyé, dédoublonné, typé), **Gold** (modèles métier agrégés ou étoiles Kimball prêts pour BI/ML).",
+          "technical_definition": "Popularisée par Databricks : **Bronze** = copie fidèle *append-only* des sources (`_ingested_at`, `_source_file`) permettant de tout rejouer en cas de bug aval. **Silver** = filtrage des invalides, normalisation schémas/fuseaux horaires, dédoublonnage, jointures de référence et historisation (`SCD2`). **Gold** = tables orientées produit data (`fct_orders`, `dim_clients`, `mart_ca_mensuel`, *feature tables* ML) à latence faible et contrat strict.",
+          "example": "La couche **Bronze / Silver / Gold** correspond étroitement au découpage **`raw / staging+intermediate / marts`** utilisé dans `dbt`.",
+          "confusion_a_eviter": "Donner aux outils BI ou à tous les métiers un accès direct à la zone **Bronze** (contient doublons, schémas bruts et parfois PII non masquées)."
+        },
+        {
+          "slug": "probleme-petits-fichiers",
+          "term": "Problème des petits fichiers (*Small Files Problem*)",
+          "en": "Small Files Problem & Compaction",
+          "simple_definition": "Écrire 10 000 minuscules fichiers Parquet de 2 Mo (ex. 1 fichier par minute en streaming) ralentit énormément la lecture : le moteur passe plus de temps à lister, ouvrir les fichiers et lire leurs footers qu'à calculer.",
+          "technical_definition": "Pour la plupart des moteurs distribués/Lakehouse (Spark, Trino, BigLake, Iceberg), la taille cible recommandée d'un fichier Parquet se situe typiquement entre **`64 Mo` et `512 Mo`** (repère courant : **`128 Mo` à `256 Mo`**). La **compaction** (*bin-packing*) est un job périodique qui fusionne les petits fichiers en fichiers de taille optimale sans changer le contenu logique.",
+          "example": "Compacter `10 000` fichiers de `2 Mo` (`20 000 Mo`) en fichiers de `128 Mo` réduit leur nombre à **`ceil(20 000 / 128) = 157` fichiers** (plus de 60× moins d'appels `GET` sur S3).",
+          "confusion_a_eviter": "Partitionner une table de 500 Mo par `(annee, mois, jour, heure, pays)` : cela crée des milliers de fichiers quasi vides de quelques kilo-octets."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-lakehouse-streaming-c01",
+        "title": "Quiz technique — Stockage objet, Parquet & Médaillon",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de8-c01-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de réduction de taille CSV -> Parquet",
+            "prompt": "Un jeu de données brut occupe **`800 Go`** en CSV. Converti en Apache Parquet (Zstd), il n'occupe plus que **`120 Go`**. Quel **pourcentage** d'espace disque est économisé (`(800 − 120) / 800 × 100`) ?",
+            "formula_config": {
+              "formula": "(800 - 120) / 800 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 85.0,
+            "explanation_correct": "`680 / 800 × 100 = 85,0 %` d'espace économisé (ratio ~`6,67×`)."
+          },
+          {
+            "slug": "q-de8-c01-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 55,
+            "notion_tested": "Compaction de petits fichiers Parquet",
+            "prompt": "Un flux écrit **`10 000` petits fichiers Parquet de `2 Mo`** (`20 000 Mo` au total). Après **compaction** vers une taille cible de **`128 Mo`** par fichier, combien de fichiers obtient-on (arrondi à l'entier supérieur `ceil(20 000 / 128)`) ?",
+            "formula_config": {
+              "formula": "ceil((10000 * 2) / 128)",
+              "variables": {},
+              "unit": "fichiers",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 157,
+            "explanation_correct": "`20 000 / 128 = 156,25` → **`157` fichiers** (`156` pleins + `1` partiel de `32 Mo`)."
+          },
+          {
+            "slug": "q-de8-c01-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Estimation coût stockage objet mensuel (illustratif)",
+            "prompt": "Sur la base d'un tarif indicatif illustratif de **`23 $/To/mois`** (classe standard, hors requêtes et *egress*), combien coûte le stockage de **`10 To`** pendant 1 mois (en $) ?",
+            "formula_config": {
+              "formula": "10 * 23",
+              "variables": {},
+              "unit": "$/mois",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 230,
+            "explanation_correct": "`10 × 23 = 230 $/mois` (à comparer sur la grille officielle de la région cloud choisie)."
+          },
+          {
+            "slug": "q-de8-c01-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Choisir Parquet vs Avro",
+            "prompt": "Pour **sérialiser des messages événementiels ligne par ligne dans Kafka** (écriture rapide, schéma strict évolutif) puis les **stocker pour des requêtes BI/SQL**, quelle combinaison de formats est la plus courante ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`Avro`** (orienté lignes) dans **Kafka**, puis **`Parquet`** (orienté colonnes) dans le Data Lake / Lakehouse"
+              },
+              {
+                "key": "B",
+                "label": "Parquet dans Kafka et Excel `.xlsx` dans le Data Lake"
+              },
+              {
+                "key": "C",
+                "label": "PDF dans Kafka et XML dans le Data Lake"
+              },
+              {
+                "key": "D",
+                "label": "Images PNG compressées pour les deux"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Avro optimise l'écriture unitaire et l'évolution de schéma (souvent avec Protobuf en alternative) ; Parquet maximise la compression et la vitesse de lecture colonnaire.",
+            "distractor_explanations": {
+              "B": "Parquet nécessite d'accumuler un lot (Row Group) : il n'est pas adapté aux messages unitaires.",
+              "C": "Formats inadaptés aux pipelines analytiques.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de8-c01-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle des statistiques min/max dans le footer Parquet",
+            "prompt": "Un fichier Parquet stocke les valeurs **`min` et `max`** de chaque colonne dans son *footer* par *Row Group*. Quel mécanisme d'optimisation cela active-t-il ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le ***predicate pushdown* / data skipping** : ignorer la lecture des *Row Groups* qui ne peuvent pas satisfaire la clause `WHERE`"
+              },
+              {
+                "key": "B",
+                "label": "La suppression des doublons de clés primaires"
+              },
+              {
+                "key": "C",
+                "label": "Le chiffrement TLS du réseau"
+              },
+              {
+                "key": "D",
+                "label": "La traduction automatique en anglais"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Si `WHERE montant > 500` et qu'un *Row Group* a `max(montant) = 180`, le moteur saute tout le bloc sans le décompresser.",
+            "distractor_explanations": {
+              "B": "Les statistiques min/max ne détectent pas les doublons.",
+              "C": "Sans rapport.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de8-c01-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Couches de l'architecture Médaillon",
+            "prompt": "Dans l'**architecture Médaillon**, quelle couche conserve la **copie brute fidèle et rejouable** des sources avec métadonnées d'ingestion (`_ingested_at`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Bronze**"
+              },
+              {
+                "key": "B",
+                "label": "Silver"
+              },
+              {
+                "key": "C",
+                "label": "Gold"
+              },
+              {
+                "key": "D",
+                "label": "Platine"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Bronze = brut rejouable · Silver = nettoyé, dédoublonné, typé · Gold = modèles métier/étoiles prêts BI & ML.",
+            "distractor_explanations": {
+              "B": "Déjà nettoyée et conformée.",
+              "C": "Tables métier finales agrégées/étoiles.",
+              "D": "Hors nomenclature standard."
+            }
+          },
+          {
+            "slug": "q-de8-c01-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Cause classique du small files problem",
+            "prompt": "Une table quotidienne de **`50 Mo`** est sauvegardée sur S3 en partitionnement `annee/mois/jour/heure/pays/device` (~1 000 combinaisons). Quel problème majeur provoque ce choix ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un **sur-partitionnement** générant des milliers de minuscules fichiers (~50 Ko chacun), ce qui effondre les performances de lecture (*small files problem*)"
+              },
+              {
+                "key": "B",
+                "label": "Des fichiers trop gros dépassant 1 To"
+              },
+              {
+                "key": "C",
+                "label": "La suppression des colonnes numériques"
+              },
+              {
+                "key": "D",
+                "label": "Une incompatibilité avec `Snappy`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sur 50 Mo/jour, un **seul fichier Parquet par jour** (ou partition par **mois**) suffit largement.",
+            "distractor_explanations": {
+              "B": "C'est exactement le problème inverse.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de8-c01-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Immutabilité des objets S3",
+            "prompt": "Vrai ou Faux : Sur un stockage objet de type Amazon S3, les objets sont **immuables** : pour modifier une seule ligne d'un fichier Parquet, il faut réécrire un nouvel objet (les formats *Lakehouse* comme Iceberg ou Delta orchestrent cette réécriture proprement).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "C'est précisément cette limitation du stockage objet brut qui motive l'adoption des formats de tables ouverts (chapitre 2).",
+            "distractor_explanations": {
+              "faux": "On ne peut pas exécuter un `fseek()` + écriture en place sur un objet S3 standard."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Stockage objet (`S3`/`GCS`/`MinIO`) & découplage stockage/calcul",
+            "level": "Fondamentaux — Infrastructure",
+            "explanation": "Contrairement au vieux modèle Hadoop HDFS (où disque et CPU vivaient sur les mêmes machines, obligeant à payer du calcul même pour archiver), le **{{terme:stockage-objet-s3-gcs|stockage objet}}** découple totalement stockage et moteurs de calcul. Un même bucket `s3://novashop-lake/` peut être lu simultanément par DuckDB, Polars, Spark, Trino ou Snowflake — et émulé localement avec **MinIO** sous Docker.",
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c02"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Choisir le bon format de fichier (`Parquet`, `ORC`, `Avro`)",
+            "level": "Essentiel — Stockage analytique",
+            "explanation": "Comparez les **{{terme:formats-parquet-avro-orc|formats standards du Data Engineering}}** avant de figer vos contrats de fichiers :",
+            "table": {
+              "title": "Comparatif des formats de fichiers Data (repères généraux)",
+              "headers": [
+                "Format",
+                "Orientation",
+                "Schéma inclus",
+                "Compression",
+                "Cas d'usage privilégié"
+              ],
+              "rows": [
+                [
+                  "`CSV` / `JSON`",
+                  "Lignes (texte)",
+                  "Non / implicite",
+                  "Faible (verbeux)",
+                  "Échange externe humain / debug"
+                ],
+                [
+                  "**`Avro`**",
+                  "Lignes (binaire)",
+                  "**Oui** (JSON)",
+                  "Bonne",
+                  "Streaming **Kafka**, écriture rapide, *schema evolution*"
+                ],
+                [
+                  "**`Parquet`**",
+                  "**Colonnes** (binaire)",
+                  "**Oui** (Footer)",
+                  "**Très forte** (`Snappy`/`Zstd`)",
+                  "Data Lake, Lakehouse, Spark, DuckDB, Polars"
+                ],
+                [
+                  "`ORC`",
+                  "Colonnes (binaire)",
+                  "Oui",
+                  "Très forte",
+                  "Écosystèmes Hadoop / Hive / Trino historiques"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c02",
+              "mod-de-lakehouse-streaming-c04"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Architecture Médaillon & prévention des petits fichiers",
+            "level": "Organisation — Bonnes pratiques",
+            "explanation": "Organisez votre bucket selon l'**{{terme:architecture-medaillon|architecture Médaillon (`bronze/` → `silver/` → `gold/`)}}** en surveillant la taille physique des fichiers Parquet pour éviter le **{{terme:probleme-petits-fichiers|*small files problem*}}** (cible courante : `128–256 Mo` par fichier, via compaction périodique) :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Convention de nommage d'un Data Lake Médaillon sur stockage objet (S3 / MinIO)",
+              "code": "s3://novashop-lake/\n├── bronze/                          # Brut append-only, rejouable, accès restreint\n│   ├── orders/dt=2026-12-12/part-000.parquet\n│   └── clickstream/dt=2026-12-12/events-000.avro\n├── silver/                          # Nettoyé, typé, dédoublonné, PII masquées\n│   ├── orders_clean/dt=2026-12-12/part-000.parquet\n│   └── clients_scd2/\n└── gold/                            # Modèles métier / étoiles Kimball prêts BI & ML\n    ├── fct_orders/\n    ├── dim_clients/\n    └── mart_ca_mensuel/"
+            },
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c02"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Le {{secret:stockage objet (`S3`/`GCS`/`MinIO`)}} découple stockage et calcul ; les objets sont **immuables** et les dossiers sont des préfixes virtuels.",
+          "{{secret:`Parquet`}} (colonnes, *footer* `min`/`max`, `Snappy`/`Zstd`) domine en analytique ; {{secret:`Avro`}} (lignes, schéma évolutif) excelle en streaming **Kafka**.",
+          "L'{{secret:architecture Médaillon}} sépare {{secret:`Bronze`}} (brut fidèle), {{secret:`Silver`}} (nettoyé/typé/dédoublonné) et {{secret:`Gold`}} (modèles métier BI/ML).",
+          "Éviter le {{secret:*small files problem*}} (sur-partitionnement) en visant typiquement **`128–256 Mo`** par fichier Parquet via **compaction**."
+        ],
+        "rules_to_remember": [
+          "Dans le cloud, intégrer aussi dans les budgets les frais de requêtes API (`LIST`/`GET`) et de transfert sortant (*egress*), pas seulement les `$/To`.",
+          "En local, **MinIO** permet de développer et tester contre une API compatible S3 sans facture cloud."
+        ],
+        "method_steps": [
+          "1. Créer les 3 zones `bronze/`, `silver/`, `gold/` avec politiques de cycle de vie (chaud → froid).",
+          "2. Convertir les exports texte vers `Parquet` (`Snappy` ou `Zstd`).",
+          "3. Choisir une clé de partition grossière (mois/jour selon volume) et planifier une compaction si les fichiers descendent sous quelques Mo."
+        ],
+        "summary_table": {
+          "headers": [
+            "Zone Médaillon",
+            "Qualité / État",
+            "Consommateurs autorisés"
+          ],
+          "rows": [
+            [
+              "**Bronze**",
+              "{{secret:Brut exact, *append-only*}}",
+              "Pipelines d'ingestion / Data Engineers"
+            ],
+            [
+              "**Silver**",
+              "{{secret:Nettoyé, typé, dédoublonné}}",
+              "Data Engineers / Data Scientists"
+            ],
+            [
+              "**Gold**",
+              "{{secret:Étoiles Kimball & agrégats métier}}",
+              "BI (Power BI), analystes, applications"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Parquet (colonnaire, analytique) ≠ Avro (ligne, transport d'événements).",
+          "Gzip sur CSV (non *splittable* en parallèle) ≠ Parquet + Snappy/Zstd (*splittable* par *Row Group*)."
+        ],
+        "professional_expectations": "Organiser un bucket S3/MinIO en couches Médaillon, choisir le bon format de sérialisation et prévenir le sur-partitionnement."
+      },
+      "memo": {
+        "title": "Mémento Stockage objet & Formats",
+        "usage_note": "Repères généraux (tailles et tarifs à ajuster selon moteur et fournisseur).",
+        "formulas_or_rules": [
+          "Réduction compression (%) = (Taille_brut − Taille_parquet) / Taille_brut × 100",
+          "Nb fichiers après compaction = ceil(Volume_total_Mo / Taille_cible_Mo)",
+          "Taille cible Parquet usuelle : 128 Mo à 256 Mo"
+        ],
+        "procedures_checklists": [
+          "Audit bucket : [1] Séparation `bronze`/`silver`/`gold` ? → [2] `Parquet` (pas CSV) en `silver`/`gold` ? → [3] Taille moyenne fichier ≥ 32–64 Mo ? → [4] Règles d'archivage/purge (*lifecycle*) actives ?"
+        ],
+        "thresholds_deadlines": [
+          "Sous Parquet, `Zstd` offre habituellement une compression sensiblement supérieure à `Snappy` pour un coût CPU modéré."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin",
+            "Format"
+          ],
+          "rows": [
+            [
+              "Topic Kafka / capture CDC",
+              "`Avro` (ou `Protobuf`)"
+            ],
+            [
+              "Table analytique S3 / DuckDB / Spark",
+              "`Parquet` (`Snappy` / `Zstd`)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de8-c01-guided",
+          "title": "Exercice guidé — Choisir la granularité de partitionnement sur S3",
+          "enonce": "Une table `events` génère `300 Mo/jour` (en Parquet). Quelle clé de partition choisissez-vous parmi : (a) `annee`, (b) `mois`, (c) `jour`, (d) `heure` ? Justifiez avec la taille cible `128–256 Mo`.",
+          "hints": [
+            "Indice 1 : Divisez `300 Mo` par `24 h` pour tester l'option (d)."
+          ],
+          "expected_method": "Estimer la taille d'une partition pour chaque granularité.",
+          "detailed_correction": "- (a) Année : `~109 Go/partition` (trop gros pour des requêtes quotidiennes). - (b) Mois : `~9 Go` (~36–70 fichiers de 128–256 Mo, correct). - **(c) Jour : `300 Mo` (~1 à 2 fichiers Parquet optimaux par jour → idéal !)**. - (d) Heure : `12,5 Mo/fichier` (trop petit, risque de *small files*)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de8-c01-auto",
+          "title": "Exercice autonome — Calculer la taille après compaction",
+          "enonce": "Un job Kafka dépose 1 fichier Parquet de `1,5 Mo` chaque minute sur 24 heures (`1 440` fichiers). Quel volume total cela représente-t-il (en Mo) et combien de fichiers de `128 Mo` obtient-on après compaction ?",
+          "detailed_correction": "Volume = `1 440 × 1,5 =` **`2 160 Mo`** (`~2,1 Go`). Après compaction : `ceil(2 160 / 128) =` **`17` fichiers** (au lieu de `1 440` !)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de8-c01-minio-medallion",
+          "title": "TP Hors-Appli — Déployer MinIO local et écrire des fichiers Parquet Médaillon",
+          "tools_required": [
+            "Docker + Python (`pyarrow` / `duckdb`)"
+          ],
+          "dataset_filename": "minio_medallion.py",
+          "business_brief": "Lancez un conteneur MinIO (`9000` API S3, `9001` console web), créez le bucket `novashop-lake`, écrivez un export CSV en `bronze/` puis sa version typée Parquet compressée `zstd` en `silver/orders/dt=2026-12-12/part-000.parquet` et comparez les tailles.",
+          "deliverables": [
+            "1. Script reproductible + capture de la console MinIO montrant `bronze/` et `silver/`."
+          ],
+          "audit_checklist": [
+            "Les clés `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD` viennent d'un `.env` ignoré de Git."
+          ],
+          "solution_code": "docker run -d --name minio -p 127.0.0.1:9000:9000 -p 127.0.0.1:9001:9001 \\\n  --env-file .env minio/minio server /data --console-address \":9001\"",
+          "storytelling_restitution": "MinIO offre une expérience S3 fidèle sur votre poste sans carte bancaire ni latence réseau."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-lakehouse-streaming-c02",
+      "code": "Chapitre 2",
+      "title": "Architecture Lakehouse & formats de tables ouverts (`Apache Iceberg`, `Delta Lake`, `Apache Hudi`)",
+      "order": 2,
+      "duration_minutes": 95,
+      "updated_at": "2026-12-12",
+      "source_reference": "Armbrust et al. (CIDR 2021 — Lakehouse: A New Generation of Open Platforms), Apache Iceberg Specification v2, Delta Lake Transaction Log Protocol.",
+      "introduction": {
+        "position_dans_module": "Module Lakehouse & Streaming / Chapitre 2 — Un simple Data Lake de fichiers Parquet sur S3 manque de fiabilité : pas de transactions **ACID**, `UPDATE`/`DELETE` RGPD pénibles, risques de lectures partielles pendant un job (*data swamp*). Les **formats de tables ouverts** (`Iceberg`, `Delta Lake`, `Hudi`) transforment S3 en véritable **Lakehouse**.",
+        "objectives": [
+          "Retracer l'évolution **Data Warehouse → Data Lake → Data Lakehouse** et ses bénéfices.",
+          "Expliquer comment un **journal de transactions / métadonnées** (ex. `_delta_log`, `metadata.json` + manifests Iceberg) apporte les propriétés **ACID** sur des fichiers Parquet immuables.",
+          "Utiliser les concepts de ***Time Travel***, **évolution de schéma/partition cachée** et entretien (**compaction** + **`VACUUM` / `expire_snapshots`**).",
+          "Comparer **Copy-on-Write (`CoW`)** et **Merge-on-Read (`MoR`)** selon le ratio lectures/écritures."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Stockage objet S3 immuable et format Parquet."
+        ],
+        "utilite_pratique_et_metier": "**Apache Iceberg** et **Delta Lake** sont devenus les standards d'interopérabilité du marché (supportés à divers degrés par Spark, DuckDB, Trino, Snowflake, BigQuery et Databricks) : maîtriser leur mécanique de métadonnées évite l'enfermement propriétaire (*vendor lock-in*).",
+        "plan": [
+          "1. Du *Data Swamp* au Lakehouse : apport d'une couche de métadonnées ACID",
+          "2. `Delta Lake` vs `Apache Iceberg` vs `Apache Hudi` (et *hidden partitioning*)",
+          "3. *Time Travel*, maintenance (`VACUUM` / `expire_snapshots`) & `CoW` vs `MoR`"
+        ],
+        "duree_indicative": "1h35"
+      },
+      "glossary": [
+        {
+          "slug": "lakehouse-vs-datalake-dwh",
+          "term": "Architecture **Data Lakehouse**",
+          "en": "Data Lakehouse Architecture",
+          "simple_definition": "Fusion du meilleur des deux mondes : le **stockage objet peu cher et ouvert** du Data Lake (Parquet, données structurées ou non, ML) **plus** la **fiabilité ACID, le SQL et la gouvernance** du Data Warehouse.",
+          "technical_definition": "Sur un Data Lake « nu » (fichiers Parquet seuls), si un job Spark plante à 60 % d'écriture, la table contient un mélange corrompu d'anciens et de nouveaux fichiers. Un **Lakehouse** ajoute une **couche transactionnelle de métadonnées** au-dessus de S3/GCS/ADLS : un lecteur voit *soit* l'ancien snapshot complet, *soit* le nouveau snapshot complet (*snapshot isolation*).",
+          "example": "NovaShop évite de payer deux copies des données (une sur S3 pour Python/ML, une importée dans un DWH propriétaire) : tous les moteurs lisent la même table Lakehouse.",
+          "confusion_a_eviter": "Penser qu'Iceberg ou Delta Lake est un nouveau format de compression remplaçant Parquet : ce sont des **couches de métadonnées (Open Table Formats)** posées *au-dessus* de fichiers Parquet (ou ORC/Avro)."
+        },
+        {
+          "slug": "formats-tables-iceberg-delta",
+          "term": "`Apache Iceberg`, `Delta Lake` & `Apache Hudi`",
+          "en": "Open Table Formats (Iceberg, Delta Lake, Hudi)",
+          "simple_definition": "Les 3 grands formats ouverts de tables Lakehouse : **Delta Lake** (très lié à l'écosystème Databricks/Spark, journal JSON `_delta_log`), **Apache Iceberg** (très large adoption multi-moteurs : Snowflake, BigQuery, AWS, Trino, Spark, DuckDB) et **Apache Hudi** (historiquement fort sur les upserts fréquents/CDC).",
+          "technical_definition": "**Delta Lake** consigne chaque commit dans `_delta_log/000000.json` (plus des checkpoints Parquet périodiques). **Apache Iceberg** maintient un arbre à 3 niveaux : *Catalog* (pointeur atomique vers le `metadata.json` courant) → *Manifest List* (1 par snapshot) → *Manifest Files* (listent les fichiers Parquet + leurs bornes `min`/`max` par colonne pour un *data skipping* massif sans `S3 LIST` !). Iceberg se distingue aussi par l'***evolution de schéma par ID de colonne*** et le ***hidden partitioning*** (les requêtes filtrent simplement sur `order_ts`, sans avoir à ajouter une colonne technique redondante `order_date`).",
+          "example": "Grâce aux statistiques `min`/`max` stockées dans les *manifest files* Iceberg, filtrer un client précis saute **`92` fichiers sur `100`** (`92,0 %`) avant même de les ouvrir sur S3.",
+          "confusion_a_eviter": "Choisir un format sans vérifier le **catalogue de métadonnées** associé (ex. Unity Catalog, Apache Polaris, AWS Glue, Nessie, REST Catalog) : c'est le catalogue qui garantit les commits atomiques concurrents."
+        },
+        {
+          "slug": "time-travel-acid-compaction",
+          "term": "*Time Travel* & expiration des snapshots (`VACUUM`)",
+          "en": "Time Travel & Snapshot Expiration (`VACUUM`)",
+          "simple_definition": "Parce que chaque `UPDATE`/`DELETE` crée de **nouveaux** fichiers Parquet sans effacer immédiatement les anciens, on peut **interroger la table telle qu'elle était hier à 14h** (*Time Travel*) — mais il faut ensuite **purger les vieux snapshots** (`VACUUM`) pour maîtriser la facture et respecter le RGPD.",
+          "technical_definition": "En Delta Lake : `SELECT * FROM orders VERSION AS OF 12` (ou `TIMESTAMP AS OF '2026-12-11'`), rollback instantané `RESTORE TABLE orders TO VERSION AS OF 12`. **Entretien indispensable :** (1) `OPTIMIZE` / `rewrite_data_files` (compaction des petits fichiers + tri multidimensionnel *Z-Ordering* / *Liquid Clustering*), (2) `VACUUM` (Delta, défaut rétention 7 jours) / `expire_snapshots` + `remove_orphan_files` (Iceberg) pour supprimer physiquement les fichiers obsolètes.",
+          "example": "Table active `500 Go` + `7` jours de snapshots quotidiens à `40 Go`/jour = **`500 + 280 = 780 Go`** réellement facturés sur S3.",
+          "confusion_a_eviter": "**Piège RGPD critique :** exécuter `DELETE FROM clients WHERE client_id = 42` masque immédiatement le client dans le snapshot courant, mais ses données restent **physiquement présentes** dans les anciens fichiers Parquet tant que `expire_snapshots` / `VACUUM` n'est pas passé !"
+        },
+        {
+          "slug": "cow-vs-mor-lakehouse",
+          "term": "`Copy-on-Write` (`CoW`) vs `Merge-on-Read` (`MoR`)",
+          "en": "Copy-on-Write vs Merge-on-Read",
+          "simple_definition": "Pour modifier 1 ligne dans un fichier Parquet de 128 Mo : **`CoW`** réécrit tout le fichier proprement tout de suite (lecture rapide, écriture lente) ; **`MoR`** écrit un minuscule fichier de *diff* (delete file) fusionné à la lecture (écriture rapide, lecture plus lente).",
+          "technical_definition": "**`Copy-on-Write` (`CoW`, défaut classique batch) :** amplifie les écritures si de nombreux fichiers sont touchés par quelques `UPDATE`, mais garantit des lectures analytiques maximales sans coût de fusion. **`Merge-on-Read` (`MoR`, recommandé pour streaming/CDC à fort taux d'upsert) :** écrit vite des *positional* ou *equality delete files* (Iceberg) / *deletion vectors* (Delta Lake), puis une **compaction asynchrone** en arrière-plan réconcilie périodiquement les fichiers de base.",
+          "example": "Table `dim_clients` rechargée 1 fois/nuit → **`CoW`**. Table `commandes_live` recevant des `UPDATE` CDC Debezium toutes les 30 secondes → **`MoR`** + compaction horaire.",
+          "confusion_a_eviter": "Activer `MoR` *sans* planifier de compaction périodique : l'accumulation de milliers de *delete files* dégrade progressivement les lectures BI."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-lakehouse-streaming-c02",
+        "title": "Quiz technique — Lakehouse, Iceberg, Delta & CoW/MoR",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de8-c02-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 50,
+            "notion_tested": "Stockage total incluant la rétention Time Travel",
+            "prompt": "Une table Iceberg contient **`500 Go`** de données actives. Pour garder **`7` jours** de *Time Travel*, elle accumule en moyenne **`40 Go`** de fichiers historiques delta par jour. Quel volume total (en Go) est stocké sur S3 ?",
+            "formula_config": {
+              "formula": "500 + 7 * 40",
+              "variables": {},
+              "unit": "Go",
+              "tolerance": 1,
+              "decimals": 0
+            },
+            "answer": 780,
+            "explanation_correct": "`500 + 280 = 780 Go` (d'où la nécessité de planifier `expire_snapshots` / `VACUUM`)."
+          },
+          {
+            "slug": "q-de8-c02-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Taux de data skipping via manifests",
+            "prompt": "Une table Iceberg comporte **`100` fichiers Parquet**. Grâce aux bornes `min`/`max` des *manifest files*, le moteur n'a besoin d'ouvrir que **`8` fichiers** pour répondre à la requête. Quel **pourcentage** de fichiers est écarté (*data skipping*) ?",
+            "formula_config": {
+              "formula": "(100 - 8) / 100 * 100",
+              "variables": {},
+              "unit": "%",
+              "tolerance": 0.1,
+              "decimals": 1
+            },
+            "answer": 92.0,
+            "explanation_correct": "`92 / 100 × 100 = 92,0 %` de fichiers sautés sans appel `GET` inutile sur S3."
+          },
+          {
+            "slug": "q-de8-c02-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Droit à l'effacement RGPD et Time Travel",
+            "prompt": "Un client exerce son droit à l'effacement RGPD. Vous lancez `DELETE FROM lake.clients WHERE client_id = 42` sur une table Delta/Iceberg. Pourquoi l'effacement physique n'est-il **pas encore terminé** immédiatement après le `DELETE` ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les anciens fichiers Parquet contenant le client `42` restent sur S3 pour le ***Time Travel*** tant qu'on n'a pas expiré les snapshots (`VACUUM` / `expire_snapshots`)"
+              },
+              {
+                "key": "B",
+                "label": "Parce que `DELETE` est un alias de `SELECT`"
+              },
+              {
+                "key": "C",
+                "label": "Parce que Parquet ignore la clause `WHERE`"
+              },
+              {
+                "key": "D",
+                "label": "Parce que S3 restaure toujours les fichiers supprimés"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "L'effacement logique est immédiat dans la version courante ; la purge physique effective intervient après expiration des snapshots + compaction si `MoR`.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Sauf si le versioning S3 du bucket n'a pas non plus de règle d'expiration (à vérifier aussi !)."
+            }
+          },
+          {
+            "slug": "q-de8-c02-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Arbitrage Copy-on-Write vs Merge-on-Read",
+            "prompt": "Un flux CDC met à jour quelques milliers de commandes **toutes les 30 secondes** dans une table Lakehouse de 2 To. Quelle stratégie limite l'amplification d'écriture ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**`Merge-on-Read` (`MoR`)** (écrit de petits fichiers de delta/*delete*, réconciliés par une compaction asynchrone périodique)"
+              },
+              {
+                "key": "B",
+                "label": "`Copy-on-Write` (`CoW`) réécrivant des dizaines de fichiers de 256 Mo toutes les 30 s"
+              },
+              {
+                "key": "C",
+                "label": "Exporter toute la table en CSV toutes les 30 s"
+              },
+              {
+                "key": "D",
+                "label": "Désactiver les transactions ACID"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`MoR` optimise les écritures fréquentes ; `CoW` optimise les tables majoritairement lues (*read-heavy*) et mises à jour en gros lots peu fréquents.",
+            "distractor_explanations": {
+              "B": "Provoque une forte amplification d'écriture et une latence élevée.",
+              "C": "Impraticable sur 2 To.",
+              "D": "Perd l'intérêt principal du Lakehouse."
+            }
+          },
+          {
+            "slug": "q-de8-c02-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Hidden partitioning dans Apache Iceberg",
+            "prompt": "Quel bénéfice concret apporte le ***hidden partitioning*** (*partitionnement caché*) d'**Apache Iceberg** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Les analystes filtrent directement sur la colonne naturelle `order_ts` sans avoir à connaître ni dupliquer une colonne technique `order_date`, et l'on peut **changer le partitionnement sans réécrire les anciennes données**"
+              },
+              {
+                "key": "B",
+                "label": "Les données sont cachées par un mot de passe aléatoire"
+              },
+              {
+                "key": "C",
+                "label": "Il supprime totalement le besoin de stockage objet"
+              },
+              {
+                "key": "D",
+                "label": "Il force à utiliser `SELECT *`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Iceberg enregistre la transformation (ex. `days(order_ts)`) dans ses métadonnées et applique automatiquement le *pruning*.",
+            "distractor_explanations": {
+              "B": "Ce n'est pas un mécanisme de sécurité.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de8-c02-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Nature réelle d'Iceberg / Delta Lake",
+            "prompt": "Sur disque (dans votre bucket S3), que contient concrètement une table **Delta Lake** ou **Apache Iceberg** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Des **fichiers de données ouverts** (généralement **Parquet**) accompagnés d'un **journal / arbre de métadonnées** (JSON/Avro/Parquet)"
+              },
+              {
+                "key": "B",
+                "label": "Un unique fichier binaire Oracle propriétaire"
+              },
+              {
+                "key": "C",
+                "label": "Des feuilles Excel compressées"
+              },
+              {
+                "key": "D",
+                "label": "Uniquement des liens hypertextes HTML"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Ce sont des couches *metadata* ouvertes posées sur Parquet, ce qui permet à plusieurs moteurs indépendants de lire la même table.",
+            "distractor_explanations": {
+              "B": "Justement conçu pour éviter les formats propriétaires fermés.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de8-c02-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle du rollback via Time Travel",
+            "prompt": "Un bug SQL a corrompu `gold.fct_orders` lors du chargement de `03h00` (snapshot `v48`). Quelle est la méthode la plus rapide pour rétablir la table propre de la veille (`v47`) sur un Lakehouse ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Restaurer atomiquement le pointeur de métadonnées vers **`v47`** (`RESTORE TABLE ... TO VERSION AS OF 47` / `rollback_to_snapshot`), puis corriger le bug et rejouer"
+              },
+              {
+                "key": "B",
+                "label": "Supprimer le bucket S3 et tout re-extraire depuis 3 ans d'APIs"
+              },
+              {
+                "key": "C",
+                "label": "Éditer chaque fichier Parquet à la main"
+              },
+              {
+                "key": "D",
+                "label": "Attendre le lendemain sans rien faire"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Le rollback de snapshot est quasi instantané (une simple mise à jour de métadonnées).",
+            "distractor_explanations": {
+              "B": "Lourd, lent et inutile tant que `v47` n'a pas expiré.",
+              "C": "Impossible.",
+              "D": "Laisse Power BI faux toute la journée."
+            }
+          },
+          {
+            "slug": "q-de8-c02-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Isolation de lecture pendant un chargement (Snapshot Isolation)",
+            "prompt": "Vrai ou Faux : Grâce au *snapshot isolation* d'Iceberg / Delta Lake, un analyste lançant un `SUM(ca_ht)` pendant qu'un job réécrit la table voit toujours une **version cohérente complète** (jamais une table à moitié écrite).",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Le nouveau snapshot ne devient visible aux lecteurs qu'au moment exact du commit atomique du fichier de métadonnées.",
+            "distractor_explanations": {
+              "faux": "C'est l'un des apports ACID majeurs par rapport à un Data Lake Parquet brut."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Du Data Lake nu au **Lakehouse** (`ACID` sur S3)",
+            "level": "Architecture — Paradigme",
+            "explanation": "L'**{{terme:lakehouse-vs-datalake-dwh|architecture Lakehouse}}** résout la fragilité des fichiers Parquet bruts sur S3 (pas d'`ACID`, lectures partielles, `UPDATE`/`DELETE` complexes) en ajoutant une **couche transactionnelle ouverte** (**{{terme:formats-tables-iceberg-delta|`Apache Iceberg`, `Delta Lake` ou `Apache Hudi`}}**) :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Mécanisme simplifié d'un commit atomique Apache Iceberg",
+              "code": "  [ Catalog (Polaris / Glue / REST) ]\n         |  pointeur atomique (v1 -> v2)\n         v\n  metadata_v2.json ---> snap-42-manifest-list.avro\n                              |\n                              +--> manifest-A.avro  (stats min/max par colonne)\n                                     |-- data/00001.parquet  (inchangé, réutilisé)\n                                     |-- data/00002.parquet  (nouveau fichier du commit v2)"
+            },
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. *Time Travel*, compaction & hygiène RGPD (`VACUUM`)",
+            "level": "Exploitation — Maintenance obligatoire",
+            "explanation": "Grâce aux snapshots immuables (**{{terme:time-travel-acid-compaction|*Time Travel* et `VACUUM` / `expire_snapshots`}}**), vous bénéficiez d'audits rétroactifs et de rollbacks instantanés. Planifiez systématiquement **3 tâches de maintenance hebdomadaires/quotidiennes** sur vos tables Lakehouse :\n1. **Compaction** (`OPTIMIZE` / `rewrite_data_files`) : fusionne les petits fichiers vers `128–256 Mo` + clustering (`Z-Order` / *Liquid Clustering*).\n2. **Expiration des snapshots** (`VACUUM RETAIN 168 HOURS` / `expire_snapshots`) : purge les anciennes versions au-delà de la fenêtre de rétention (ex. 7 ou 30 jours) pour maîtriser le coût **et finaliser les suppressions RGPD**.\n3. **Nettoyage des fichiers orphelins** (`remove_orphan_files`) : efface les fichiers Parquet laissés sur S3 par des jobs plantés avant commit.",
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c01"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. `Copy-on-Write` (`CoW`) vs `Merge-on-Read` (`MoR`)",
+            "level": "Performance — Lecture vs Écriture",
+            "explanation": "Choisissez le mode d'écriture **{{terme:cow-vs-mor-lakehouse|`CoW` vs `MoR`}}** selon la cadence des mises à jour de chaque table :",
+            "table": {
+              "title": "Arbitrage Copy-on-Write vs Merge-on-Read",
+              "headers": [
+                "Critère",
+                "`Copy-on-Write` (`CoW`)",
+                "`Merge-on-Read` (`MoR`)"
+              ],
+              "rows": [
+                [
+                  "Écriture (`UPDATE`/`DELETE`)",
+                  "Plus lente (réécrit les fichiers touchés)",
+                  "**Très rapide** (petits *delete files* / vecteurs)"
+                ],
+                [
+                  "Lecture analytique (BI)",
+                  "**Optimale** (fichiers propres prêts à lire)",
+                  "Légère surcharge (fusion à la volée)"
+                ],
+                [
+                  "Compaction requise ?",
+                  "Modérée (petits fichiers)",
+                  "**Indispensable** (fréquente)"
+                ],
+                [
+                  "Cas type",
+                  "Batch quotidien/horaire, couche `Gold`",
+                  "Streaming / CDC Debezium, couche `Silver`"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c03",
+              "mod-de-lakehouse-streaming-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Un {{secret:Lakehouse}} combine le stockage objet peu cher (`Parquet`) et une **couche de métadonnées `ACID`** (*Open Table Format*).",
+          "Principaux formats : {{secret:`Apache Iceberg`}} (très large interopérabilité, *hidden partitioning*, *manifests* `min`/`max`), {{secret:`Delta Lake`}} (`_delta_log`, fort sur Databricks) et {{secret:`Apache Hudi`}}.",
+          "Les snapshots immuables offrent {{secret:*snapshot isolation*, *Time Travel* et rollback instantané}}.",
+          "Maintenance obligatoire : {{secret:compaction}}, {{secret:`VACUUM` / `expire_snapshots`}} (indispensable pour coût **et** effacement physique **RGPD**) et suppression des fichiers orphelins.",
+          "{{secret:`CoW`}} favorise les **lectures** (batch / `Gold`) ; {{secret:`MoR`}} favorise les **écritures fréquentes** (streaming / CDC + compaction)."
+        ],
+        "rules_to_remember": [
+          "Un `DELETE` SQL sur Iceberg/Delta n'efface physiquement les données qu'après {{secret:expiration des snapshots (`VACUUM`)}}.",
+          "Ne jamais descendre la rétention `VACUUM` à `0 heure` pendant que des lecteurs interrogent la table (risque de supprimer un fichier encore en cours de lecture)."
+        ],
+        "method_steps": [
+          "1. Choisir un catalogue transactionnel ouvert (ex. Polaris, Glue, Unity, REST Catalog).",
+          "2. Définir `CoW` (batch/`Gold`) ou `MoR` (CDC/`Silver`) selon le profil d'écriture.",
+          "3. Automatiser compaction, expiration des snapshots et nettoyage des orphelins dans Airflow."
+        ],
+        "summary_table": {
+          "headers": [
+            "Opération maintenance",
+            "Delta Lake",
+            "Apache Iceberg"
+          ],
+          "rows": [
+            [
+              "Compaction",
+              "`OPTIMIZE tbl`",
+              "{{secret:`rewrite_data_files`}}"
+            ],
+            [
+              "Purge vieux snapshots",
+              "`VACUUM tbl RETAIN 168 HOURS`",
+              "{{secret:`expire_snapshots`}}"
+            ],
+            [
+              "Rollback rapide",
+              "`RESTORE TABLE tbl TO VERSION AS OF n`",
+              "{{secret:`rollback_to_snapshot`}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Iceberg/Delta (couche de métadonnées) ≠ Parquet (format physique des fichiers de données).",
+          "Effacement logique (`DELETE` dans le snapshot courant) ≠ effacement physique RGPD (après `VACUUM`)."
+        ],
+        "professional_expectations": "Expliquer clairement le fonctionnement ACID d'Iceberg/Delta, arbitrer `CoW` vs `MoR` et intégrer la maintenance/RGPD dès la conception."
+      },
+      "memo": {
+        "title": "Mémento Lakehouse — Iceberg, Delta & Maintenance",
+        "usage_note": "Syntaxe indicative Spark SQL.",
+        "formulas_or_rules": [
+          "Stockage estimé ≈ Données_actives + (Rétention_jours × Volume_delta_jour)",
+          "Delta Time Travel : SELECT * FROM t VERSION AS OF 12;",
+          "Iceberg Time Travel : SELECT * FROM t FOR VERSION AS OF 987654321;"
+        ],
+        "procedures_checklists": [
+          "Maintenance Lakehouse : [1] Compaction `128–256 Mo` → [2] Expiration snapshots (ex. 7 j) → [3] Suppression fichiers orphelins → [4] Règle *lifecycle* cohérente si S3 Versioning est activé."
+        ],
+        "thresholds_deadlines": [
+          "Rétention `VACUUM` par défaut dans Delta Lake : **7 jours** (`168 heures`)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Profil de la table",
+            "Mode écriture"
+          ],
+          "rows": [
+            [
+              "Mises à jour 1×/jour, lue 1 000×/jour par Power BI",
+              "`Copy-on-Write` (`CoW`)"
+            ],
+            [
+              "Upserts CDC toutes les 30 s",
+              "`Merge-on-Read` (`MoR`) + compaction"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de8-c02-guided",
+          "title": "Exercice guidé — Estimer le coût d'une rétention *Time Travel* de 90 jours",
+          "enonce": "Une table `silver.orders` fait `200 Go` actifs et génère `30 Go/jour` de fichiers delta. Comparez le volume stocké sur S3 avec une rétention *Time Travel* de `7 jours` vs `90 jours`.",
+          "hints": [
+            "Indice 1 : `200 + 7 × 30` vs `200 + 90 × 30`."
+          ],
+          "expected_method": "Actif + delta journalier × jours.",
+          "detailed_correction": "- **7 jours :** `200 + 210 =` **`410 Go`**.\n- **90 jours :** `200 + 2 700 =` **`2 900 Go`** (**7× plus cher** ! La table historique dépasse de loin la table active → calibrer la rétention au vrai besoin d'audit/rollback)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de8-c02-auto",
+          "title": "Exercice autonome — Pourquoi un `ALTER TABLE RENAME COLUMN` est-il instantané dans Iceberg ?",
+          "enonce": "Sur un milliard de lignes réparties dans 5 000 fichiers Parquet, pourquoi renommer une colonne dans Iceberg ne réécrit-il **aucun** des 5 000 fichiers ?",
+          "detailed_correction": "Iceberg identifie chaque colonne par un **ID numérique interne unique** (pas par son nom texte). Renommer une colonne modifie uniquement le mapping `id → nom` dans le nouveau fichier léger `metadata.json`."
+        },
+        "off_app_tp": {
+          "slug": "tp-de8-c02-deltalake-python",
+          "title": "TP Hors-Appli — Tester ACID, *Time Travel* et `VACUUM` en local sans Spark (`deltalake`)",
+          "tools_required": [
+            "Python 3.12 + `pip install deltalake pandas pyarrow`"
+          ],
+          "dataset_filename": "demo_delta_timetravel.py",
+          "business_brief": "Écrivez une mini table Delta locale (v0), appliquez une mise à jour (v1), relisez v0 via `DeltaTable(path, version=0).to_pandas()`, inspectez le dossier `_delta_log/` (`000000.json`, `000001.json`), puis compactez via `dt.optimize.compact()`.",
+          "deliverables": [
+            "1. Script `demo_delta_timetravel.py` + lecture commentée du JSON `_delta_log/000001.json` (`add` / `remove`)."
+          ],
+          "audit_checklist": [
+            "Les deux versions `v0` et `v1` coexistent bien dans le même dossier tant que `vacuum` n'est pas appelé."
+          ],
+          "solution_code": "from deltalake import DeltaTable, write_deltalake\nimport pandas as pd\nwrite_deltalake('tmp_delta', pd.DataFrame({'id': [1, 2], 'ca': [10, 20]}))\nwrite_deltalake('tmp_delta', pd.DataFrame({'id': [1, 2], 'ca': [10, 99]}), mode='overwrite')\nprint(DeltaTable('tmp_delta', version=0).to_pandas())",
+          "storytelling_restitution": "La bibliothèque `delta-rs` (`deltalake`, écrite en Rust) permet de manipuler le format Delta Lake en pur Python sans installer de JVM ni Spark."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-lakehouse-streaming-c03",
+      "code": "Chapitre 3",
+      "title": "Traitement distribué (`Apache Spark` / `PySpark`) vs moteurs modernes mono-nœud (`DuckDB` & `Polars`)",
+      "order": 3,
+      "duration_minutes": 105,
+      "updated_at": "2026-12-12",
+      "source_reference": "Spark: The Definitive Guide (Bill Chambers & Matei Zaharia, O'Reilly), documentation Apache Spark 3.5+ (AQE, Broadcast Join), documentations DuckDB & Polars.",
+      "introduction": {
+        "position_dans_module": "Module Lakehouse & Streaming / Chapitre 3 — Quand faut-il vraiment déployer un cluster **Apache Spark**, et quand un moteur vectorisé mono-nœud comme **DuckDB** ou **Polars** fait-il le même travail plus vite et à une fraction du coût ? Savoir architecturer Spark (*lazy evaluation*, *shuffle*, *broadcast*, *skew*) tout en gardant le bon sens pragmatique.",
+        "objectives": [
+          "Décrire l'architecture **Apache Spark** (*Driver*, *Executors*, *DAG*, *Jobs / Stages / Tasks*) et le principe de ***lazy evaluation***.",
+          "Distinguer transformations ***narrow*** (sans transfert réseau) et ***wide*** (déclenchant un ***shuffle*** coûteux).",
+          "Optimiser un job PySpark : ***broadcast join***, réduction du *data skew*, `repartition` vs `coalesce`, et **AQE** (*Adaptive Query Execution*).",
+          "Arbitrer pragmatiquement entre **Pandas**, **DuckDB**, **Polars** et **Spark** selon la volumétrie réelle."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Format Parquet et partitionnement.",
+          "Module Python Pandas (`DA6`) : Opérations tabulaires."
+        ],
+        "utilite_pratique_et_metier": "Beaucoup de datasets d'entreprise tiennent sous `100 Go` en Parquet compressé — et une seule VM moderne avec 64 Go de RAM exécutant **DuckDB** ou **Polars** les traite souvent en quelques secondes sans la complexité ni le coût de démarrage d'un cluster Spark. Au-delà de plusieurs centaines de Go / plusieurs To (ou sur des pipelines distribués existants), **Spark** reste incontournable.",
+        "plan": [
+          "1. Architecture Spark (*Driver* / *Executors*), *lazy evaluation* et *shuffle*",
+          "2. Optimiser PySpark : *broadcast join*, *skew*, `repartition` vs `coalesce` & AQE",
+          "3. *Right-sizing* : quand préférer **DuckDB** ou **Polars** à Spark"
+        ],
+        "duree_indicative": "1h45"
+      },
+      "glossary": [
+        {
+          "slug": "spark-architecture-lazy-eval",
+          "term": "Architecture Spark (*Driver* / *Executors*) & *lazy evaluation*",
+          "en": "Spark Architecture & Lazy Evaluation",
+          "simple_definition": "Le **Driver** est le cerveau qui planifie le travail ; les **Executors** sont les ouvriers qui calculent chacun sur une partition des données. En ***lazy evaluation***, Spark n'exécute **rien** lors d'un `filter()` ou `select()` : il attend une **action** (`write`, `count`, `show`) pour optimiser tout le plan d'un coup.",
+          "technical_definition": "L'optimiseur **Catalyst** réorganise le plan logique (repousse les filtres `WHERE` au plus tôt dans Parquet : *predicate pushdown*, ne lit que les colonnes utiles : *projection pruning*, fusionne les opérations). Hiérarchie d'exécution : 1 **Action** → 1 **Job** → `N` **Stages** (coupés à chaque *shuffle*) → `M` **Tasks** (`1 task = 1 partition sur 1 cœur`). Capacité parallèle = `Nb_executors × cores_per_executor`.",
+          "example": "`4` exécuteurs × `4` cœurs = **`16` tâches Spark simultanées**. Un dataset de `4 Gio` (`4 096 Mio`) découpé en partitions de `128 Mio` produit **`32` partitions** (traitées en 2 vagues de 16).",
+          "confusion_a_eviter": "Appeler **`.collect()`** sur un gros `DataFrame` Spark de 50 Go : cela rapatriera les 50 Go dans la RAM unique du **Driver** → crash `OutOfMemoryError` immédiat ! Utiliser `.show(20)` ou `.write.parquet(...)`."
+        },
+        {
+          "slug": "transformations-narrow-wide-shuffle",
+          "term": "Transformations *narrow* vs *wide* & ***shuffle***",
+          "en": "Narrow vs Wide Transformations & Shuffle",
+          "simple_definition": "Une transformation ***narrow*** (`filter`, `select`, `withColumn`) se fait localement sur chaque machine sans parler aux voisines (**rapide**). Une transformation ***wide*** (`groupBy`, `join`, `orderBy`, `distinct`) oblige les machines à **s'échanger les données sur le réseau** (***shuffle*** = coût principal de Spark).",
+          "technical_definition": "Chaque *shuffle* écrit des fichiers intermédiaires sur disque local, sérialise les données, les transfère via le réseau et crée une frontière de **Stage**. **Optimisation :** filtrer (`filter`) et réduire les colonnes (`select`) **avant** tout `join` ou `groupBy` ; éviter les **UDF Python** classiques (`@udf`), qui sortent de la JVM et désactivent Catalyst/Tungsten (préférer les fonctions natives `pyspark.sql.functions`, ou à défaut une *Pandas UDF* vectorisée via Apache Arrow).",
+          "example": "`repartition(n)` effectue un **shuffle complet** (augmente ou équilibre les partitions) ; `coalesce(n)` **évite le shuffle** en fusionnant des partitions locales (pour *réduire* le nombre de fichiers juste avant `.write`).",
+          "confusion_a_eviter": "Remplacer une expression native `F.when(...)` par une UDF Python `lambda` : la perte de vitesse est fréquemment d'un facteur 5× à 20×."
+        },
+        {
+          "slug": "optimisation-spark-skew-aqe",
+          "term": "*Broadcast join*, *data skew* & **AQE**",
+          "en": "Broadcast Join, Data Skew & Adaptive Query Execution",
+          "simple_definition": "Si vous joignez `1 To` de ventes avec une petite dimension `produits` de `5 Mo`, le ***broadcast join*** envoie simplement une copie des `5 Mo` à chaque ouvrier → **zéro *shuffle*** sur le `1 To` !",
+          "technical_definition": "**Broadcast Hash Join :** `ventes.join(F.broadcast(produits), 'sku')` (automatique sous le seuil `spark.sql.autoBroadcastJoinThreshold`, défaut 10 Mo). ***Data skew* (déséquilibre) :** 199 tâches finissent en 10 s et **la 200e dure 45 min** parce qu'une seule clé (ex. `client_id = NULL` ou `'UNKNOWN'`) concentre 40 % des lignes. **AQE (*Adaptive Query Execution*, activé par défaut depuis Spark 3.2) :** ré-optimise dynamiquement le plan *en cours d'exécution* en fusionnant les trop petites partitions post-shuffle, en basculant vers un *broadcast join* et en découpant automatiquement les partitions *skewed*.",
+          "example": "Passer d'un *Sort-Merge Join* avec shuffle massif (`420 s`) à un *Broadcast Join* (`28 s`) accélère la jointure d'un facteur **`15×`**.",
+          "confusion_a_eviter": "Forcer `F.broadcast()` sur une grosse table de `15 Go` : provoque un `OutOfMemoryError` sur le Driver et tous les Executors."
+        },
+        {
+          "slug": "duckdb-polars-vs-spark",
+          "term": "Moteurs modernes mono-nœud : **DuckDB** & **Polars**",
+          "en": "Modern Single-Node Engines (DuckDB & Polars)",
+          "simple_definition": "**DuckDB** est « le SQLite de l'analytics » (SQL OLAP colonnaire ultra-rapide embarqué dans Python/CLI, lit directement Parquet/S3/Iceberg) ; **Polars** est un remplaçant moderne de Pandas écrit en **Rust**, multi-cœurs et à évaluation *lazy*.",
+          "technical_definition": "Les deux exploitent le **traitement vectorisé SIMD**, tous les cœurs CPU de la machine et l'exécution **streaming *out-of-core*** (peuvent souvent traiter des fichiers *plus grands que la RAM*). **Règle empirique de *right-sizing* :** `< ~1 Go` → Pandas / DuckDB / Polars (tout marche vite) ; `~1 Go à ~100–200 Go` → **DuckDB ou Polars** (souvent plus rapides, sans JVM ni cluster) ; `> quelques centaines de Go / To+` ou besoin de gouvernance/streaming distribué → **Apache Spark** (ou DWH cloud BigQuery / Snowflake).",
+          "example": "`duckdb.sql(\"SELECT segment, SUM(ca_ht) FROM 'silver/orders/*.parquet' GROUP BY 1\")` agrège des dizaines de millions de lignes sur un PC portable sans même démarrer de serveur.",
+          "confusion_a_eviter": "Déployer systématiquement un cluster Spark de 8 nœuds pour transformer un export quotidien de `200 Mo` : le temps de démarrage du cluster (2–4 min) dépasse le temps de calcul total de DuckDB (< 0,5 s)."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-lakehouse-streaming-c03",
+        "title": "Quiz technique — Spark, Shuffle, Broadcast & DuckDB",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de8-c03-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Parallélisme maximal d'un job Spark",
+            "prompt": "Votre job Spark dispose de **`4` exécuteurs** dotés chacun de **`4` cœurs CPU**. Combien de **tâches (*tasks*)** s'exécutent simultanément au maximum ?",
+            "formula_config": {
+              "formula": "4 * 4",
+              "variables": {},
+              "unit": "tâches",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 16,
+            "explanation_correct": "`4 × 4 = 16` tâches simultanées (1 tâche par cœur et par partition)."
+          },
+          {
+            "slug": "q-de8-c03-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre de partitions Spark cible (128 Mio)",
+            "prompt": "Un jeu de données en mémoire/lecture représente **`4 Gio` (`4 096 Mio`)**. En ciblant **`128 Mio` par partition**, combien de **partitions** vise-t-on (`4 096 / 128`) ?",
+            "formula_config": {
+              "formula": "4096 / 128",
+              "variables": {},
+              "unit": "partitions",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 32,
+            "explanation_correct": "`4 096 / 128 = 32` partitions (aligné avec un multiple des 16 cœurs → 2 vagues équilibrées)."
+          },
+          {
+            "slug": "q-de8-c03-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Accélération d'un Broadcast Hash Join",
+            "prompt": "En diffusant la petite table `dim_produit` (`4 Mo`) via `F.broadcast()`, la durée d'une jointure PySpark passe de **`420 secondes`** à **`28 secondes`**. Par quel facteur est-elle accélérée (`420 / 28`) ?",
+            "formula_config": {
+              "formula": "420 / 28",
+              "variables": {},
+              "unit": "x",
+              "tolerance": 0.1,
+              "decimals": 0
+            },
+            "answer": 15,
+            "explanation_correct": "`420 / 28 = 15×` plus rapide en supprimant le *shuffle* de la grande table de faits."
+          },
+          {
+            "slug": "q-de8-c03-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Identifier une transformation wide (shuffle)",
+            "prompt": "Parmi ces opérations PySpark, laquelle est une transformation ***wide*** déclenchant généralement un ***shuffle*** réseau entre exécuteurs ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`.groupBy('client_id').agg(F.sum('ca_ht'))`"
+              },
+              {
+                "key": "B",
+                "label": "`.filter(F.col('ca_ht') > 0)`"
+              },
+              {
+                "key": "C",
+                "label": "`.select('order_id', 'ca_ht')`"
+              },
+              {
+                "key": "D",
+                "label": "`.withColumn('ca_ttc', F.col('ca_ht') * 1.2)`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Toutes les lignes d'un même `client_id` dispersées sur différents nœuds doivent être regroupées sur le même exécuteur.",
+            "distractor_explanations": {
+              "B": "Transformation *narrow* (locale à chaque partition).",
+              "C": "Transformation *narrow*.",
+              "D": "Transformation *narrow*."
+            }
+          },
+          {
+            "slug": "q-de8-c03-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Danger de .collect() sur le Driver",
+            "prompt": "Votre job PySpark lit `80 Go` de données et un collègue écrit `rows = df.collect()`. Que risque-t-il de se produire ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Un crash **`OutOfMemoryError` sur le *Driver***, car `.collect()` rapatrie les `80 Go` dans sa seule mémoire locale"
+              },
+              {
+                "key": "B",
+                "label": "Spark compresse automatiquement les `80 Go` en 1 Ko"
+              },
+              {
+                "key": "C",
+                "label": "Spark écrit proprement sur S3"
+              },
+              {
+                "key": "D",
+                "label": "Rien, `.collect()` est *lazy*"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`.collect()` est une **action** : ne l'utiliser que sur de minuscules résultats déjà agrégés (ou préférer `.take(10)` / `.show(10)` / `.write`).",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Pour écrire sur S3, utiliser `df.write.parquet(...)`.",
+              "D": "`.collect()` déclenche immédiatement l'exécution."
+            }
+          },
+          {
+            "slug": "q-de8-c03-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Diagnostiquer le data skew dans Spark UI",
+            "prompt": "Dans la Spark UI, un *Stage* de 200 tâches termine **199 tâches en 8 secondes**, mais **la 200e tâche reste bloquée 35 minutes** en lisant 18 Go. Comment nomme-t-on ce phénomène ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Le ***data skew*** (déséquilibre fort de distribution : une clé comme `NULL` ou un très gros client tombe dans une seule partition)"
+              },
+              {
+                "key": "B",
+                "label": "Le *lazy evaluation*"
+              },
+              {
+                "key": "C",
+                "label": "Le *column pruning*"
+              },
+              {
+                "key": "D",
+                "label": "Un *deadlock* Git"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Remèdes : activer **AQE** (`skewJoin`), filtrer les `NULL` avant jointure, utiliser un *broadcast join* ou saler la clé (*salting*) si nécessaire.",
+            "distractor_explanations": {
+              "B": "Planification différée, sans rapport avec une tâche traînarde.",
+              "C": "Élagage des colonnes inutiles.",
+              "D": "Hors sujet."
+            }
+          },
+          {
+            "slug": "q-de8-c03-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "coalesce() vs repartition() pour réduire les partitions",
+            "prompt": "Juste avant d'écrire sur S3, votre `DataFrame` Spark a 200 partitions quasi vides que vous voulez **réduire à 8 fichiers** en minimisant le trafic réseau. Quelle méthode choisir ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`.coalesce(8)` (fusionne localement **sans *shuffle* complet**)"
+              },
+              {
+                "key": "B",
+                "label": "`.repartition(800)`"
+              },
+              {
+                "key": "C",
+                "label": "`.collect()`"
+              },
+              {
+                "key": "D",
+                "label": "`.crossJoin(df)`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "`.coalesce(n)` est idéal pour *diminuer* le nombre de partitions sans shuffle (utiliser `.repartition(n)` si vous voulez *augmenter* ou rééquilibrer des partitions très inégales).",
+            "distractor_explanations": {
+              "B": "Aggraverait le problème des petits fichiers.",
+              "C": "Rapatrie tout sur le Driver.",
+              "D": "Produit cartésien explosif."
+            }
+          },
+          {
+            "slug": "q-de8-c03-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Right-sizing : DuckDB/Polars vs Spark sur 5 Go",
+            "prompt": "Vrai ou Faux : Pour transformer un export quotidien de `5 Go` en Parquet, un moteur vectorisé mono-nœud comme **DuckDB** ou **Polars** sur une seule machine est généralement plus simple, plus rapide à démarrer et moins coûteux qu'un cluster Apache Spark dédié.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Le principe du *right-sizing* réserve Spark aux volumétries ou écosystèmes qui justifient réellement la complexité du calcul distribué.",
+            "distractor_explanations": {
+              "faux": "« Big Data » commence bien au-delà de quelques gigaoctets sur le matériel moderne."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Architecture Apache Spark, *lazy evaluation* & *shuffle*",
+            "level": "Distribué — Mécanique interne",
+            "explanation": "Comprendre **{{terme:spark-architecture-lazy-eval|*Driver*, *Executors*, Catalyst et *lazy evaluation*}}** puis distinguer **{{terme:transformations-narrow-wide-shuffle|*narrow* vs *wide* (*shuffle*)}}** permet d'écrire du PySpark propre dès le premier jet. **Règle d'or :** en PySpark, filtrez tôt, ne gardez que les colonnes utiles, utilisez les fonctions natives `pyspark.sql.functions` (évitez les UDF Python) et n'appelez jamais `.collect()` sur une table non agrégée.",
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c01"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Optimiser PySpark (*broadcast join*, *skew*, AQE)",
+            "level": "Pratique — PySpark",
+            "explanation": "L'extrait ci-dessous combine filtrage précoce (*narrow*), **{{terme:optimisation-spark-skew-aqe|*broadcast join* et AQE}}**, agrégation et `coalesce()` avant écriture Parquet :",
+            "code_block": {
+              "language": "python",
+              "caption": "Patron PySpark optimisé (AQE + filter précoce + broadcast join + coalesce)",
+              "code": "from pyspark.sql import SparkSession, functions as F\n\nspark = (\n    SparkSession.builder\n    .appName(\"novashop_daily_mart\")\n    .config(\"spark.sql.adaptive.enabled\", \"true\")           # AQE\n    .config(\"spark.sql.adaptive.skewJoin.enabled\", \"true\")  # Gestion auto du skew\n    .getOrCreate()\n)\n\norders = (\n    spark.read.parquet(\"s3a://novashop-lake/silver/orders/\")\n    .filter(F.col(\"status\") == \"validee\")                   # Narrow avant join\n    .select(\"order_id\", \"sku\", \"order_date\", \"ca_ht\")       # Projection pruning\n)\nproducts = spark.read.parquet(\"s3a://novashop-lake/silver/products/\").select(\"sku\", \"categorie\")\n\nmart = (\n    orders.join(F.broadcast(products), on=\"sku\", how=\"left\")  # Zéro shuffle sur orders\n    .groupBy(\"order_date\", \"categorie\")\n    .agg(F.countDistinct(\"order_id\").alias(\"nb_cmd\"), F.sum(\"ca_ht\").alias(\"ca_ht\"))\n)\n\nmart.coalesce(4).write.mode(\"overwrite\").parquet(\"s3a://novashop-lake/gold/ca_daily/\")"
+            },
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c02"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. *Right-sizing* : Pandas vs Polars vs DuckDB vs Spark",
+            "level": "Arbitrage — Choisir le bon moteur",
+            "explanation": "N'allumez pas un cluster Spark par réflexe ! Comparez avec **{{terme:duckdb-polars-vs-spark|DuckDB et Polars}}** selon le volume et la culture de l'équipe *(seuils indicatifs variables selon la RAM et la complexité des jointures)* :",
+            "table": {
+              "title": "Guide indicatif de choix du moteur de traitement",
+              "headers": [
+                "Moteur",
+                "Langage",
+                "Exécution",
+                "Zone de confort typique"
+              ],
+              "rows": [
+                [
+                  "**Pandas**",
+                  "Python",
+                  "Mono-nœud, surtout 1 cœur",
+                  "< ~1–2 Go en mémoire"
+                ],
+                [
+                  "**Polars**",
+                  "Python (Rust)",
+                  "Multi-cœurs, *lazy*, streaming",
+                  "~100 Mo à ~100+ Go"
+                ],
+                [
+                  "**DuckDB**",
+                  "**SQL** (+ Python/CLI)",
+                  "Multi-cœurs, colonnaire, *out-of-core*",
+                  "~100 Mo à ~200+ Go"
+                ],
+                [
+                  "**Apache Spark**",
+                  "PySpark / SQL / Scala",
+                  "**Cluster distribué** multi-nœuds",
+                  "Centaines de Go à plusieurs Po"
+                ]
+              ]
+            },
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Spark sépare {{secret:`Driver`}} (planificateur Catalyst) et {{secret:`Executors`}} (calcul parallèle : `exécuteurs × cœurs`) en {{secret:*lazy evaluation*}} (exécution déclenchée par une **action**).",
+          "Transformations {{secret:*narrow*}} (`filter`, `select` — locales) vs {{secret:*wide*}} (`groupBy`, `join`, `orderBy` — déclenchent un {{secret:*shuffle*}} réseau coûteux).",
+          "Optimisations clés : filtrer tôt, fonctions natives `pyspark.sql.functions` (pas d'UDF Python lentes), {{secret:`F.broadcast()`}} sur petites dimensions, {{secret:`AQE`}} contre le *data skew*, et `coalesce()` pour réduire les partitions.",
+          "Ne jamais appeler {{secret:`.collect()`}} sur un gros dataset (OOM du Driver).",
+          "*Right-sizing* : préférer {{secret:`DuckDB`}} (SQL) ou {{secret:`Polars`}} (Rust/Python) à Spark tant que les volumes tiennent confortablement sur une machine (~< 100–200 Go)."
+        ],
+        "rules_to_remember": [
+          "199 tâches rapides + 1 tâche interminable dans Spark UI = signature typique du {{secret:*data skew*}}.",
+          "Réserver `F.broadcast()` aux petites tables (sinon OOM sur les exécuteurs)."
+        ],
+        "method_steps": [
+          "1. Évaluer le volume réel : DuckDB/Polars suffisent-ils avant de sortir Spark ?",
+          "2. En PySpark, pousser `filter()` et `select()` au plus près de `read.parquet()`.",
+          "3. Vérifier dans Spark UI le temps de *shuffle*, le *skew* et le nombre de fichiers écrits."
+        ],
+        "summary_table": {
+          "headers": [
+            "Méthode PySpark",
+            "Déclenche exécution ?",
+            "Provoque un *shuffle* ?"
+          ],
+          "rows": [
+            [
+              "`filter()` / `select()`",
+              "Non (*lazy*)",
+              "{{secret:Non (*narrow*)}}"
+            ],
+            [
+              "`groupBy()` / `repartition()`",
+              "Non (*lazy*)",
+              "{{secret:Oui (*wide*)}}"
+            ],
+            [
+              "`coalesce()` (réduction)",
+              "Non (*lazy*)",
+              "{{secret:Non}}"
+            ],
+            [
+              "`write` / `count()` / `show()`",
+              "{{secret:Oui (Action)}}",
+              "Selon le DAG amont"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "`repartition(n)` (shuffle complet, augmente ou équilibre) ≠ `coalesce(n)` (sans shuffle, réduit uniquement).",
+          "`UDF Python` (lente, hors JVM) ≠ `pyspark.sql.functions` (rapide, optimisée Catalyst/Tungsten)."
+        ],
+        "professional_expectations": "Expliquer le plan d'exécution et le *shuffle* Spark, diagnostiquer un *skew*, et choisir lucidement entre DuckDB, Polars et Spark."
+      },
+      "memo": {
+        "title": "Mémento Spark, DuckDB & Polars",
+        "usage_note": "Réflexes de performance et syntaxe express.",
+        "formulas_or_rules": [
+          "Tâches parallèles Spark = Nb_executors × cores_per_executor",
+          "Partitions cibles ≈ Volume_Mio / 128",
+          "DuckDB direct sur Parquet : SELECT cat, SUM(ca_ht) FROM 'gold/*.parquet' GROUP BY 1;"
+        ],
+        "procedures_checklists": [
+          "Audit job PySpark lent : [1] Aucune UDF Python remplaçable par `F.*` ? → [2] `filter` & `select` avant `join` ? → [3] Petite dim broadcastée ? → [4] `AQE` activé (skew) ? → [5] Pas de `.collect()` ?"
+        ],
+        "thresholds_deadlines": [
+          "`spark.sql.autoBroadcastJoinThreshold` vaut `10 Mo` par défaut (souvent ajusté selon la RAM disponible)."
+        ],
+        "decision_table": {
+          "headers": [
+            "Symptôme Spark",
+            "Première piste"
+          ],
+          "rows": [
+            [
+              "Driver `OutOfMemoryError`",
+              "Supprimer `.collect()` ou réduire taille `broadcast()`"
+            ],
+            [
+              "1 tâche 100× plus longue que les autres",
+              "*Data skew* (`NULL` massifs ou clé chaude + AQE)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de8-c03-guided",
+          "title": "Exercice guidé — Écrire l'équivalent *lazy* Polars d'une agrégation Parquet",
+          "enonce": "En Polars, quelle fonction remplace `pl.read_parquet()` pour activer la *lazy evaluation* (équivalent Spark Catalyst : *predicate & projection pushdown*) et quelle méthode déclenche le calcul à la fin ?",
+          "hints": [
+            "Indice 1 : `scan_...` puis `.collect()` (ou `.sink_parquet()` en streaming)."
+          ],
+          "expected_method": "`scan_parquet` → transformations → `collect` / `sink_parquet`.",
+          "detailed_correction": "`pl.scan_parquet('orders/*.parquet').filter(pl.col('status') == 'validee').group_by('segment').agg(pl.col('ca_ht').sum()).collect()` (ou `.sink_parquet('out.parquet')` pour écrire sans charger le résultat en RAM)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de8-c03-auto",
+          "title": "Exercice autonome — Remplacer une UDF Python Spark lente",
+          "enonce": "Remplacez cette UDF Python lente par une expression native `pyspark.sql.functions` (`F`) :\n`clean = F.udf(lambda s: s.strip().upper() if s else 'INCONNU')`",
+          "detailed_correction": "`F.coalesce(F.upper(F.trim(F.col('col_name'))), F.lit('INCONNU'))` (exécuté nativement dans Tungsten sans sérialisation Python)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de8-c03-benchmark-duckdb",
+          "title": "TP Hors-Appli — Comparer Pandas vs DuckDB (ou Polars) sur 5 millions de lignes Parquet",
+          "tools_required": [
+            "Python 3.12 + `duckdb` + `pandas` + `pyarrow`"
+          ],
+          "dataset_filename": "bench_duckdb_vs_pandas.py",
+          "business_brief": "Générez `5 000 000` de lignes en Parquet, chronométrez un filtre + `GROUP BY` multi-colonnes avec Pandas vs DuckDB (`duckdb.sql(...)`), et observez temps d'exécution et pic mémoire.",
+          "deliverables": [
+            "1. Script de benchmark + tableau comparatif des durées mesurées sur votre machine."
+          ],
+          "audit_checklist": [
+            "Les deux moteurs retournent strictement les mêmes totaux agrégés."
+          ],
+          "solution_code": "import duckdb, time\nt0 = time.perf_counter()\nres = duckdb.sql(\"SELECT segment, COUNT(*), SUM(ca_ht) FROM 'orders_5m.parquet' WHERE status='validee' GROUP BY 1\").df()\nprint(f'DuckDB: {time.perf_counter()-t0:.2f}s')",
+          "storytelling_restitution": "Ce benchmark local illustre concrètement pourquoi DuckDB est devenu un incontournable du *Modern Data Stack* sur les volumes PME/ETI."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-lakehouse-streaming-c04",
+      "code": "Chapitre 4",
+      "title": "Fondamentaux du streaming événementiel : **Apache Kafka**, *topics*, *partitions*, *offsets* & *Consumer Groups*",
+      "order": 4,
+      "duration_minutes": 100,
+      "updated_at": "2026-12-12",
+      "source_reference": "Documentation officielle Apache Kafka (Introduction, Design, Replication, Consumer Groups), Kafka: The Definitive Guide (2e éd., Shapira et al., O'Reilly).",
+      "introduction": {
+        "position_dans_module": "Module Lakehouse & Streaming / Chapitre 4 — Lorsqu'un site e-commerce doit détecter une fraude au paiement ou synchroniser un stock magasin en **quelques secondes** (et découpler 10 microservices sans appels REST en chaîne fragiles), **Apache Kafka** sert de colonne vertébrale événementielle.",
+        "objectives": [
+          "Comprendre la mécanique interne de Kafka : **broker**, **topic**, **partition** (journal immuable *append-only*), **clé de message** et **offset**.",
+          "Expliquer la scalabilité et la tolérance aux pannes : **réplication** (*leader / followers*), **`acks=all`** et ***Consumer Groups*** (1 partition → max 1 consumer par groupe).",
+          "Distinguer les 3 garanties de livraison : ***at-most-once***, ***at-least-once*** (la plus courante + consommateur idempotent) et ***exactly-once***.",
+          "Surveiller le ***consumer lag*** et sécuriser les flux avec un ***Schema Registry*** (Avro/Protobuf) et une ***Dead Letter Queue*** (`DLQ`)."
+        ],
+        "prerequisites": [
+          "Chapitre 1 : Format `Avro`.",
+          "Module `DE6` : Notion d'idempotence et de `DLQ`."
+        ],
+        "utilite_pratique_et_metier": "Contrairement à une file classique (ex. RabbitMQ) où le message disparaît dès qu'il est consommé, Kafka est un **journal distribué persistant** : la comptabilité, le moteur de fraude et le Lakehouse peuvent **tous lire le même flux indépendamment**, chacun à son rythme — et même rejouer la veille en cas de bug.",
+        "plan": [
+          "1. Brokers, topics, partitions, ordre garanti & réplication",
+          "2. *Consumer Groups*, parallélisme max & suivi du *consumer lag*",
+          "3. Garanties de livraison (*at-least-once*), *Schema Registry* & *DLQ*"
+        ],
+        "duree_indicative": "1h40"
+      },
+      "glossary": [
+        {
+          "slug": "kafka-topics-partitions-offsets",
+          "term": "Kafka : *Topic*, *Partition*, clé & *Offset*",
+          "en": "Kafka Topics, Partitions, Keys & Offsets",
+          "simple_definition": "Un **topic** (ex. `orders.events`) est un flux logique découpé en **partitions** (journaux *append-only* parallèles). Chaque message reçoit un numéro séquentiel croissant dans sa partition : son **`offset`**.",
+          "technical_definition": "**Ordre garanti :** Kafka garantit l'ordre strict des messages **à l'intérieur d'une même partition uniquement**, *pas* globalement sur tout le topic. En fournissant une **clé** (ex. `key = order_id`), le partitionneur hache la clé (`hash(key) % nb_partitions`), envoyant `order.created`, `order.paid` et `order.shipped` d'une même commande dans la **même partition** et donc dans le bon ordre ! Les messages sont conservés selon une **rétention** configurable (ex. 7 jours ou par taille, voire compaction par clé). Réplication : facteur typique `RF = 3` (1 *leader*, 2 *followers* `ISR` — *In-Sync Replicas*) ; côté producteur, **`acks=all`** confirme l'écriture seulement une fois répliquée sur les `ISR`.",
+          "example": "À `200 messages/seconde` constants sur une journée (`86 400 s`), le topic reçoit **`17 280 000` messages/jour**.",
+          "confusion_a_eviter": "Choisir une clé trop concentrée (ex. `key = 'FR'` = 90 % du trafic) crée une **partition chaude (*hot partition*)** qui sature un seul broker et un seul consumer."
+        },
+        {
+          "slug": "consumer-groups-rebalancing",
+          "term": "*Consumer Group* & *consumer lag*",
+          "en": "Consumer Groups, Parallelism & Consumer Lag",
+          "simple_definition": "Plusieurs instances portant le **même `group.id`** se partagent le travail : **chaque partition est lue par au maximum 1 consumer du groupe**. Le ***consumer lag*** est le nombre de messages non encore traités (retard de lecture).",
+          "technical_definition": "Si un topic a **`P = 12` partitions** et un groupe a **`C = 15` consumers**, `12` lisent 1 partition chacun et **`3` restent totalement inactifs (*idle*)** → le parallélisme maximal d'un groupe est toujours borné par `P`. En revanche, deux groupes *distincts* (`cg-fraud` et `cg-lakehouse`) reçoivent **chacun 100 % des messages** indépendamment (modèle *pub/sub*). **`Consumer lag = Log-End Offset − Committed Offset`** : un lag qui monte continuellement signale un consommateur trop lent ou bloqué (alerte SRE majeure).",
+          "example": "`Log-End Offset = 150 400`, `Committed Offset = 148 000` → **`lag = 2 400` messages**.",
+          "confusion_a_eviter": "Ajouter 20 pods consumers pour absorber un pic de lag sur un topic qui n'a que **4 partitions** : 16 pods ne feront strictement rien."
+        },
+        {
+          "slug": "garanties-livraison-kafka",
+          "term": "Garanties : *At-most-once*, *At-least-once* & *Exactly-once*",
+          "en": "Delivery Semantics (At-most / At-least / Exactly-once)",
+          "simple_definition": "***At-most-once*** = jamais de doublon mais perte possible ; ***At-least-once*** = aucune perte mais doublon possible (standard pro, couplé à un consommateur **idempotent**) ; ***Exactly-once*** = 1 seule fois exactement (plus coûteux, limité aux flux Kafka↔Kafka ou puits transactionnels).",
+          "technical_definition": "Dépend du moment où le consumer **commite son `offset`** : commit *avant* traitement → **`at-most-once`** (si crash pendant le traitement, le message est perdu). Commit *après* traitement → **`at-least-once`** (si crash juste avant le commit, le message est relu au redémarrage → doublon). Dans presque tous les pipelines vers une base externe, on combine **`at-least-once` + écriture idempotente** (`MERGE` / `ON CONFLICT (event_id) DO NOTHING`), donnant un résultat métier équivalent à *exactly-once* à moindre complexité.",
+          "example": "Désactiver `enable.auto.commit=True` pour ne commiter manuellement l'offset qu'**après** le `COMMIT` PostgreSQL.",
+          "confusion_a_eviter": "Laisser `enable.auto.commit=True` (toutes les 5 s) sans précaution : un offset peut être commité alors que l'écriture en base a échoué, perdant silencieusement les messages."
+        },
+        {
+          "slug": "schema-registry-dlq-streaming",
+          "term": "*Schema Registry* & *DLQ* (*poison pill*)",
+          "en": "Schema Registry & Dead Letter Topic",
+          "simple_definition": "Le ***Schema Registry*** contrôle que chaque message publié respecte un contrat **Avro/Protobuf** compatible (bloque un développeur qui casse un champ). Si un message illisible (***poison pill***) passe quand même, on l'envoie dans un **topic `DLQ`** au lieu de bloquer toute la partition.",
+          "technical_definition": "Le producteur stocke un simple **ID de schéma (4 octets)** en tête de chaque message binaire (très économe en bande passante). Modes de compatibilité principaux : **`BACKWARD`** (les nouveaux consumers lisent les anciens messages — idéal pour rejouer !), **`FORWARD`** (les anciens consumers lisent les nouveaux messages), **`FULL`** (les deux). Un message corrompu non géré dans une boucle de retry infinie paralyse l'offset de toute sa partition (*head-of-line blocking*) → routage vers `orders.events.dlq` + alerte.",
+          "example": "Avec la compatibilité **`BACKWARD`**, ajouter un champ optionnel muni d'une valeur par défaut est autorisé ; changer `amount` de `double` en `string` est rejeté dès le producteur.",
+          "confusion_a_eviter": "Ne jamais ignorer silencieusement une *poison pill* avec `catch {}` : la publier sur le topic `.dlq` avec l'exception, la partition et l'offset d'origine."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-lakehouse-streaming-c04",
+        "title": "Quiz technique — Apache Kafka & Streaming",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de8-c04-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Consumers inactifs (idle) dans un Consumer Group",
+            "prompt": "Un topic Kafka possède **`12` partitions**. Un même *Consumer Group* déploie **`15` instances de consumers**. Combien de consumers restent **inactifs (*idle*)** ?",
+            "formula_config": {
+              "formula": "15 - 12",
+              "variables": {},
+              "unit": "consumers",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 3,
+            "explanation_correct": "Chaque partition ne peut être assignée qu'à **1 seul** consumer au sein d'un même groupe → `12` actifs et **`3` inactifs**."
+          },
+          {
+            "slug": "q-de8-c04-002",
+            "order": 2,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Volume quotidien de messages Kafka",
+            "prompt": "Un topic reçoit en moyenne **`200` messages par seconde** pendant 24 heures (`86 400` secondes). Combien de **messages** transitent en une journée ?",
+            "formula_config": {
+              "formula": "200 * 86400",
+              "variables": {},
+              "unit": "messages",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 17280000,
+            "explanation_correct": "`200 × 86 400 = 17 280 000` messages/jour."
+          },
+          {
+            "slug": "q-de8-c04-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Calcul du consumer lag",
+            "prompt": "Sur la partition `0`, le dernier offset écrit (*Log-End Offset*) est **`150 400`** et le dernier offset commité par `cg-lakehouse` est **`148 000`**. Quel est le ***consumer lag*** (en messages) ?",
+            "formula_config": {
+              "formula": "150400 - 148000",
+              "variables": {},
+              "unit": "messages",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 2400,
+            "explanation_correct": "`150 400 − 148 000 = 2 400` messages en attente de traitement."
+          },
+          {
+            "slug": "q-de8-c04-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Garantir l'ordre des événements d'une même commande",
+            "prompt": "Comment garantir dans Kafka que les 3 événements `created → paid → shipped` d'une **même commande** soient lus dans l'ordre exact par un consumer ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Passer **`order_id` comme clé de message (`key`)** afin que les 3 événements soient routés vers la **même partition**"
+              },
+              {
+                "key": "B",
+                "label": "Envoyer `key=None` (répartition aléatoire/round-robin)"
+              },
+              {
+                "key": "C",
+                "label": "Augmenter le nombre de consumers à 100"
+              },
+              {
+                "key": "D",
+                "label": "Passer le message en CSV"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Kafka garantit l'ordre strict **par partition** (et `max.in.flight.requests` / producteur idempotent `enable.idempotence=True` préserve l'ordre lors des retries).",
+            "distractor_explanations": {
+              "B": "Les 3 événements partent dans des partitions différentes et peuvent être lus dans le désordre (`shipped` avant `created`).",
+              "C": "Ne garantit pas l'ordre.",
+              "D": "Sans rapport."
+            }
+          },
+          {
+            "slug": "q-de8-c04-005",
+            "order": 5,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Garantie de livraison standard vers PostgreSQL",
+            "prompt": "Un consumer Kafka écrit des commandes dans PostgreSQL. Il désactive `enable.auto.commit`, insère via `INSERT ... ON CONFLICT (event_id) DO NOTHING`, puis commite l'offset Kafka **après** le `COMMIT` SQL. Quel résultat obtient-on ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une livraison **`at-least-once`** combinée à une **écriture idempotente** (zéro perte et zéro doublon en base !)"
+              },
+              {
+                "key": "B",
+                "label": "Une livraison `at-most-once` avec pertes fréquentes"
+              },
+              {
+                "key": "C",
+                "label": "Un doublon garanti sur chaque commande"
+              },
+              {
+                "key": "D",
+                "label": "La suppression du topic Kafka"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "C'est le patron industriel de référence vers les bases/puits externes (souvent appelé *effectively-once*).",
+            "distractor_explanations": {
+              "B": "`at-most-once` commiterait l'offset *avant* le `COMMIT` SQL.",
+              "C": "`ON CONFLICT DO NOTHING` (sur `event_id` unique) neutralise toute relecture.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de8-c04-006",
+            "order": 6,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Multi-consommateurs indépendants sur un même topic",
+            "prompt": "Deux équipes distinctes (`cg-fraud` et `cg-lakehouse`) doivent recevoir **toutes les deux 100 % des événements** du topic `orders.events`. Comment les configurer ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Leur donner deux **`group.id` différents** (`cg-fraud` et `cg-lakehouse`) : chaque groupe maintient ses propres offsets indépendamment"
+              },
+              {
+                "key": "B",
+                "label": "Leur donner le *même* `group.id`"
+              },
+              {
+                "key": "C",
+                "label": "Dupliquer physiquement l'application web"
+              },
+              {
+                "key": "D",
+                "label": "Impossible dans Kafka (un message est détruit dès sa 1re lecture)"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Même `group.id` = partage de charge (*queue*) · `group.id` différents = diffusion indépendante (*pub/sub*).",
+            "distractor_explanations": {
+              "B": "Chaque équipe ne recevrait qu'une *moitié* des commandes !",
+              "C": "Inutile.",
+              "D": "Kafka conserve les messages pendant toute la durée de rétention configurée."
+            }
+          },
+          {
+            "slug": "q-de8-c04-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Gestion d'une poison pill (message mal formé)",
+            "prompt": "Un seul message JSON corrompu (*poison pill*) arrive à l'offset `500` de la partition `2` et fait lever `JSONDecodeError` en boucle à votre consumer. Quelle est la bonne pratique ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Router ce message (avec métadonnées + erreur) vers un **topic `DLQ`** (`orders.events.dlq`), commiter l'offset `500`, alerter et continuer la lecture de `501+`"
+              },
+              {
+                "key": "B",
+                "label": "Réessayer `json.loads()` à l'infini pour bloquer toutes les commandes suivantes"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer toute la partition `2`"
+              },
+              {
+                "key": "D",
+                "label": "L'ignorer sans aucun log ni alerte"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Évite le *head-of-line blocking* tout en préservant le message fautif pour analyse et rejeu ultérieur.",
+            "distractor_explanations": {
+              "B": "Un JSON cassé ne deviendra jamais valide par simple retry.",
+              "C": "Fait perdre des milliers de commandes saines.",
+              "D": "Perte silencieuse inacceptable."
+            }
+          },
+          {
+            "slug": "q-de8-c04-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Durabilité côté producteur (acks=all)",
+            "prompt": "Vrai ou Faux : Sur un topic répliqué (`replication.factor = 3`), configurer `acks=all` côté producteur réduit fortement le risque de perte de message en cas de panne soudaine du broker *leader*.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "Couplé à `min.insync.replicas=2` côté broker, `acks=all` garantit qu'au moins 2 copies synchronisées ont persisté le message avant d'envoyer l'accusé au producteur.",
+            "distractor_explanations": {
+              "faux": "`acks=0` (fire-and-forget) ou `acks=1` (leader seul) peuvent perdre un message si le leader tombe avant réplication."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. Brokers, *topics*, *partitions*, clés & réplication",
+            "level": "Architecture — Journal distribué",
+            "explanation": "Un cluster Kafka (fonctionnant aujourd'hui en mode **KRaft**, qui a remplacé l'ancienne dépendance ZooKeeper) repose sur des **{{terme:kafka-topics-partitions-offsets|topics découpés en partitions *append-only* identifiées par *offsets*}}** :",
+            "code_block": {
+              "language": "bash",
+              "caption": "Topic orders.events (3 partitions) lu indépendamment par 2 Consumer Groups",
+              "code": "  Producer (key=order_id) ---> Partition 0 : [0] [1] [2] [3] [4] <--- cg-fraud (C1, offset=4, lag=0)\n                          ---> Partition 1 : [0] [1] [2] [3]     <--- cg-fraud (C2, offset=3, lag=0)\n                          ---> Partition 2 : [0] [1] [2]         <--- cg-fraud (C1, offset=2, lag=0)\n                                                                  \\\n                                                                   +- cg-lakehouse (L1, lag=120 -> batch S3)"
+            },
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c05"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. *Consumer Groups*, scalabilité & *consumer lag*",
+            "level": "Exploitation — Parallélisme",
+            "explanation": "Retenez les deux règles d'or des **{{terme:consumer-groups-rebalancing|*Consumer Groups*}}** : (1) au sein d'un *même* groupe, le nombre maximal de consumers actifs égale le **nombre de partitions** (au-delà, ils restent *idle*), (2) deux groupes distincts consomment chacun **100 % du topic** indépendamment. *(Note : en dev léger/Docker, **Redpanda** implémente le même protocole Kafka dans un unique binaire C++ très peu gourmand en RAM.)* Surveillez en continu le ***consumer lag***.",
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c05"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Garanties de livraison, *Schema Registry* & *DLQ*",
+            "level": "Production — Fiabilité flux",
+            "explanation": "En production, mariez **{{terme:garanties-livraison-kafka|`acks=all` + `at-least-once` + consommateur idempotent}}** (commit d'offset manuel *après* persistance cible) avec un **{{terme:schema-registry-dlq-streaming|*Schema Registry* (Avro/Protobuf, compatibilité `BACKWARD`) + topic `DLQ`}}** pour isoler toute *poison pill* sans jamais bloquer la partition.",
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c05"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Kafka est un **journal distribué persistant** (*append-only*, rétention configurable) organisé en {{secret:*topics* → *partitions* → *offsets*}} (mode **KRaft** sans ZooKeeper).",
+          "L'ordre strict est garanti **uniquement à l'intérieur d'une même partition** (utiliser `key = order_id`).",
+          "Au sein d'un même {{secret:*Consumer Group*}}, 1 partition → max **1 consumer** (parallélisme borné par `Nb_partitions`) ; 2 groupes distincts lisent chacun 100 % du flux.",
+          "Surveiller le {{secret:*consumer lag*}} (`Log-End Offset − Committed Offset`) et configurer `acks=all` + `min.insync.replicas=2` pour la durabilité.",
+          "Patron cible : {{secret:`at-least-once` + commit manuel après `COMMIT` cible + écriture idempotente}}, encadré par {{secret:*Schema Registry*}} et topic {{secret:`DLQ`}}."
+        ],
+        "rules_to_remember": [
+          "Ne jamais envoyer 90 % du trafic sur une seule clé (*hot partition*).",
+          "Éviter `enable.auto.commit=True` si aucune perte de message n'est tolérée."
+        ],
+        "method_steps": [
+          "1. Dimensionner `Nb_partitions` selon le débit cible et le parallélisme consumer futur.",
+          "2. Choisir une clé de partitionnement offrant ordre métier **et** bonne dispersion (`order_id`, `customer_id`).",
+          "3. Mettre en place *Schema Registry* (`BACKWARD`), topic `.dlq`, `acks=all` et alerte *consumer lag*."
+        ],
+        "summary_table": {
+          "headers": [
+            "Sémantique",
+            "Commit offset",
+            "Perte possible ?",
+            "Doublon possible ?"
+          ],
+          "rows": [
+            [
+              "`at-most-once`",
+              "{{secret:Avant traitement}}",
+              "Oui",
+              "Non"
+            ],
+            [
+              "`at-least-once`",
+              "{{secret:Après traitement}}",
+              "Non",
+              "Oui *(neutralisé par idempotence)*"
+            ],
+            [
+              "`exactly-once`",
+              "{{secret:Transactionnel}}",
+              "Non",
+              "Non *(sur périmètre compatible)*"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "Même `group.id` (partage de charge) ≠ `group.id` différents (diffusion complète indépendante).",
+          "Kafka (journal persistant rejouable) ≠ file de tâches classique détruisant le message dès l'accusé."
+        ],
+        "professional_expectations": "Modéliser un topic Kafka (partitions, clé, rétention, `acks`), expliquer les *Consumer Groups* et mettre en œuvre `at-least-once` idempotent + `DLQ`."
+      },
+      "memo": {
+        "title": "Mémento Apache Kafka",
+        "usage_note": "Réglages essentiels producteur & consommateur.",
+        "formulas_or_rules": [
+          "Consumer lag = Log_End_Offset − Committed_Offset",
+          "Consumers actifs max (1 groupe) = min(Nb_consumers, Nb_partitions)",
+          "Producteur fiable : acks=all | enable.idempotence=true | compression.type=zstd (ou lz4)"
+        ],
+        "procedures_checklists": [
+          "Checklist topic prod : [1] `RF >= 3` & `min.insync.replicas >= 2` ? → [2] Rétention cohérente (ex. 7 j) ? → [3] Clé bien distribuée ? → [4] Schéma Avro/Protobuf enregistré ? → [5] Topic `.dlq` + alerte *lag* ?"
+        ],
+        "thresholds_deadlines": [
+          "Augmenter le nombre de partitions d'un topic existant modifie `hash(key) % P` : peut rompre temporairement le routage par clé des entités en cours."
+        ],
+        "decision_table": {
+          "headers": [
+            "Besoin",
+            "Outil"
+          ],
+          "rows": [
+            [
+              "Bus d'événements persistant / multi-abonnés / replay",
+              "**Apache Kafka** (ou **Redpanda**)"
+            ],
+            [
+              "Simple file de tâches applicatives (ex. envoi d'e-mails)",
+              "RabbitMQ / Redis Queue / SQS"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de8-c04-guided",
+          "title": "Exercice guidé — Temps de résorption d'un *consumer lag*",
+          "enonce": "Suite à une maintenance de 10 min, un consumer accumule un lag de `60 000` messages. Le flux entrant est de `200 msg/s`, et le consumer redémarré peut traiter `500 msg/s`. En combien de **secondes** le lag retombe-t-il à `0` ?",
+          "hints": [
+            "Indice 1 : Vitesse **nette** de rattrapage = `500 − 200 = 300 msg/s`."
+          ],
+          "expected_method": "`Lag / (débit_traitement − débit_entrant)`.",
+          "detailed_correction": "Vitesse nette = `500 − 200 = 300 msg/s` → `60 000 / 300 =` **`200 secondes`** (`3 min 20 s`)."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de8-c04-auto",
+          "title": "Exercice autonome — Choisir la clé de partitionnement",
+          "enonce": "Sur un topic `payments.events`, comparez les 3 clés candidates : (a) `currency` (`98 %` `'EUR'`), (b) `event_uuid` (aléatoire unique), (c) `order_id`. Laquelle choisir ?",
+          "detailed_correction": "(a) `currency` → catastrophique (*hot partition* 98 % sur 1 partition). (b) `event_uuid` → parfaitement équilibrée mais **perd l'ordre** entre `authorized`, `captured` et `refunded`. **(c) `order_id` → optimal** (bonne dispersion **et** ordre garanti par commande)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de8-c04-redpanda-local",
+          "title": "TP Hors-Appli — Produire et consommer un topic sur Redpanda (compatible Kafka) + `DLQ`",
+          "tools_required": [
+            "Docker + Redpanda (ou Apache Kafka KRaft) + Python (`confluent-kafka`)"
+          ],
+          "dataset_filename": "kafka_producer_consumer.py",
+          "business_brief": "Démarrez Redpanda en local (1 conteneur, zéro ZooKeeper), créez `orders.events` (3 partitions) et `orders.events.dlq`, envoyez 20 événements avec `key=order_id` (dont 1 JSON cassé), et lancez un consumer avec `enable.auto.commit=False` qui route le JSON cassé vers la `DLQ`.",
+          "deliverables": [
+            "1. `producer.py` + `consumer.py` vérifiés sur `orders.events` et `orders.events.dlq`."
+          ],
+          "audit_checklist": [
+            "Les événements d'un même `order_id` arrivent bien tous sur la même partition."
+          ],
+          "solution_code": "docker run -d --name redpanda -p 127.0.0.1:9092:9092 \\\n  redpandadata/redpanda:latest redpanda start --overprovisioned --smp 1 --memory 512M --kafka-addr 0.0.0.0:9092 --advertise-kafka-addr 127.0.0.1:9092",
+          "storytelling_restitution": "Noter pour la prod : épingler une version précise de l'image au lieu de `:latest`."
+        }
+      }
+    },
+    {
+      "slug": "mod-de-lakehouse-streaming-c05",
+      "code": "Chapitre 5",
+      "title": "*Stream processing* (*event time*, fenêtres, *watermarks*), architectures Lambda/Kappa & TP synthèse",
+      "order": 5,
+      "duration_minutes": 115,
+      "updated_at": "2026-12-12",
+      "source_reference": "Streaming Systems (Tyler Akidau et al., O'Reilly), documentation Spark Structured Streaming, documentation Apache Flink.",
+      "introduction": {
+        "position_dans_module": "Module Lakehouse & Streaming / Chapitre 5 — Transporter des événements avec Kafka ne suffit pas : il faut les **agréger au fil de l'eau** (ex. CA ou tentatives de paiement par fenêtre de 5 minutes) alors même que certains événements mobiles arrivent **en retard** (perte de 4G dans le métro). Clôture du module avec le TP synthèse Lakehouse + Streaming.",
+        "objectives": [
+          "Distinguer ***event time*** (heure réelle du clic/achat) et ***processing time*** (heure d'arrivée sur le serveur).",
+          "Choisir le bon type de **fenêtre temporelle** : ***tumbling*** (fixe disjointe), ***sliding / hopping*** (chevauchante) et ***session*** (inactivité).",
+          "Comprendre le rôle d'un ***watermark*** streaming pour borner la mémoire d'état face aux événements tardifs.",
+          "Comparer **Spark Structured Streaming** (micro-batch) vs **Apache Flink** (vrai streaming), et **Lambda** vs **Kappa**, puis livrer le TP synthèse."
+        ],
+        "prerequisites": [
+          "Chapitres 1 à 4 : Parquet, Iceberg/Delta, Spark/DuckDB et Apache Kafka."
+        ],
+        "utilite_pratique_et_metier": "Agréger un panier moyen ou une détection de fraude par *processing time* fausse complètement les résultats dès qu'un consumer redémarre après 15 min d'arrêt (tous les événements en retard s'empilent dans la même minute et déclenchent de fausses alertes !).",
+        "plan": [
+          "1. *Event time* vs *processing time*, fenêtres temporelles & *watermarks*",
+          "2. Spark Structured Streaming vs Apache Flink · Architectures Lambda vs Kappa",
+          "3. **TP synthèse Module DE8** — Pipeline Streaming → Lakehouse Médaillon NovaShop"
+        ],
+        "duree_indicative": "1h55"
+      },
+      "glossary": [
+        {
+          "slug": "event-time-vs-processing-time",
+          "term": "*Event time* vs *Processing time* & *watermark* streaming",
+          "en": "Event Time, Processing Time & Streaming Watermark",
+          "simple_definition": "***Event time*** = heure où l'utilisateur a **vraiment** cliqué (dans le payload) ; ***processing time*** = heure où le serveur lit le message. Le ***watermark*** fixe la patience maximale (ex. `10 min`) avant de fermer définitivement une fenêtre et libérer la RAM.",
+          "technical_definition": "Une fenêtre d'agrégation (`SUM(ca_ht)` par tranches de 5 min) doit conserver son compteur en mémoire (**état / *state***). Sans *watermark*, le moteur devrait garder les fenêtres de 2024 ouvertes éternellement en RAM ! Avec `watermark = max_event_time_vu − 10 min`, tout événement arrivant avec ≤ 10 min de retard met à jour sa vraie fenêtre ; au-delà, il est rejeté (ou envoyé en *side output* / `DLQ` tardive pour rattrapage).",
+          "example": "Un client valide une commande à `10:02` dans le métro ; le message arrive à `10:09` (7 min de retard). En *event time* avec `watermark = 10 min`, il est correctement compté dans la fenêtre **`[10:00 ; 10:05[`**, pas `[10:05 ; 10:10[`.",
+          "confusion_a_eviter": "Agréger des KPI financiers ou de fraude par *processing time* : un simple pic de *consumer lag* crée un faux spike massif sur le graphique."
+        },
+        {
+          "slug": "fenetres-streaming-windowing",
+          "term": "Fenêtres : *Tumbling*, *Sliding* & *Session*",
+          "en": "Tumbling, Sliding (Hopping) & Session Windows",
+          "simple_definition": "***Tumbling*** = tranches fixes côte à côte sans chevauchement (`10:00–10:05`, `10:05–10:10`) ; ***Sliding*** = fenêtre glissante qui se chevauche (ex. `10 min` calculée toutes les `2 min`) ; ***Session*** = regroupe les clics d'un utilisateur jusqu'à `X` minutes d'inactivité.",
+          "technical_definition": "1. **`Tumbling` (fixe) :** taille `W` ; chaque événement appartient à **exactement 1 fenêtre** (`60 / 5 = 12` fenêtres/h pour `W = 5 min`). 2. **`Sliding / Hopping` (glissante) :** taille `W`, pas `S` (`S < W`) ; chaque événement appartient à **`W / S` fenêtres** (ex. `W = 10 min, S = 2 min` → **`5` fenêtres**). 3. **`Session` :** taille **dynamique par clé (`user_id`)**, fermée après un *gap* d'inactivité (ex. `30 min`), idéale pour le *clickstream* e-commerce.",
+          "example": "Détection de fraude carte bancaire : « plus de 5 paiements refusés sur une fenêtre **glissante (*sliding*) de 10 min** avancée toutes les 2 min ».",
+          "confusion_a_eviter": "Ne pas oublier l'explosion mémoire/volume d'une fenêtre *sliding* à pas trop fin (ex. `W = 24 h, S = 1 min` duplique chaque événement dans `1 440` fenêtres !)."
+        },
+        {
+          "slug": "architectures-lambda-kappa",
+          "term": "Architectures **Lambda** vs **Kappa**",
+          "en": "Lambda vs Kappa Architectures",
+          "simple_definition": "**Lambda** maintient **2 pipelines en parallèle** (un *batch* exact la nuit + un *speed* approximatif temps réel, fusionnés à la lecture) ; **Kappa** simplifie en un **unique pipeline streaming** (le rattrapage se fait en rejouant le log Kafka/Iceberg).",
+          "technical_definition": "**Lambda** (Nathan Marz) a résolu les limites des anciens moteurs streaming, mais souffre d'un défaut majeur : **maintenir deux bases de code distinctes** (ex. dbt SQL + Flink Java) pour les mêmes KPI, source quasi certaine de divergences. **Kappa** (Jay Kreps, co-créateur de Kafka) unifie tout dans une seule logique de flux rejouable. *En pratique actuelle :* le **Lakehouse unifié** (tables Iceberg/Delta lues indifféremment en batch ou micro-batch via le même moteur) offre une « Kappa pragmatique » très répandue.",
+          "example": "Pour NovaShop : éviter de recoder le calcul de `CA Net HT` deux fois ; utiliser **batch ELT** (Airflow + dbt) pour la finance officielle et **streaming** ciblé uniquement pour les alertes fraude / ruptures stock.",
+          "confusion_a_eviter": "Passer toute une entreprise en streaming « par effet de mode » : si la décision métier n'est prise qu'une fois par jour en réunion de 09h00, le **batch** est bien plus simple, robuste et économique."
+        },
+        {
+          "slug": "structured-streaming-flink",
+          "term": "Spark Structured Streaming vs **Apache Flink**",
+          "en": "Spark Structured Streaming vs Apache Flink",
+          "simple_definition": "**Spark Structured Streaming** traite le flux en **petits lots rapprochés (*micro-batch*)** (latence typique de quelques centaines de ms à quelques secondes) avec la même API DataFrame que le batch ; **Apache Flink** traite **chaque événement un par un** (*true streaming*, latence quelques ms).",
+          "technical_definition": "**Spark Structured Streaming :** réutilise exactement vos compétences PySpark + le mode très économique **`trigger(availableNow=True)`** (traite tous les nouveaux messages accumulés depuis le dernier run comme un batch incrémental avec *checkpointing*, puis **s'éteint** → coût divisé !). **Apache Flink :** référence pour le *stateful streaming* complexe, les fenêtres fines, les jointures flux-à-flux et les latences très basses (< 100 ms), avec *checkpointing* distribué (Chandy-Lamport).",
+          "example": "Chez NovaShop, `trigger(availableNow=True)` lancé toutes les 15 min par Airflow charge Kafka → `bronze.events` (Iceberg/Delta) sans laisser un cluster allumé 24h/24.",
+          "confusion_a_eviter": "Oublier de configurer `checkpointLocation` (sur stockage persistant S3, jamais `/tmp` !) dans Spark Structured Streaming : en cas de redémarrage, le job perd ses offsets et son état."
+        }
+      ],
+      "quiz": {
+        "slug": "quiz-mod-de-lakehouse-streaming-c05",
+        "title": "Quiz final — Fenêtres, Watermarks & Lambda/Kappa",
+        "question_count": 8,
+        "pass_threshold_percent": 75,
+        "questions": [
+          {
+            "slug": "q-de8-c05-001",
+            "order": 1,
+            "difficulty": "decouverte",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Nombre de fenêtres tumbling par heure",
+            "prompt": "Une agrégation calcule le chiffre d'affaires sur des fenêtres fixes disjointes (**`tumbling`**) de **`5 minutes`**. Combien de fenêtres distinctes couvrent exactement **1 heure (`60 minutes`)** ?",
+            "formula_config": {
+              "formula": "60 / 5",
+              "variables": {},
+              "unit": "fenêtres",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 12,
+            "explanation_correct": "`60 / 5 = 12` fenêtres disjointes par heure."
+          },
+          {
+            "slug": "q-de8-c05-002",
+            "order": 2,
+            "difficulty": "entrainement",
+            "type": "calcul",
+            "timeout_seconds": 45,
+            "notion_tested": "Appartenance multiple en fenêtre sliding",
+            "prompt": "Une règle anti-fraude utilise une fenêtre glissante (**`sliding`**) de taille **`10 minutes`** avancée toutes les **`2 minutes`** (*slide*). À combien de fenêtres appartient **chaque événement** (`10 / 2`) ?",
+            "formula_config": {
+              "formula": "10 / 2",
+              "variables": {},
+              "unit": "fenêtres",
+              "tolerance": 0,
+              "decimals": 0
+            },
+            "answer": 5,
+            "explanation_correct": "`10 / 2 = 5` fenêtres chevauchantes par événement."
+          },
+          {
+            "slug": "q-de8-c05-003",
+            "order": 3,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Rôle du watermark dans le stream processing",
+            "prompt": "Dans une agrégation par ***event time*** (Spark Structured Streaming / Flink), à quoi sert le ***watermark*** (ex. `withWatermark('event_ts', '10 minutes')`) ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Fixer le **retard maximal accepté** pour intégrer les événements tardifs afin de pouvoir **fermer les vieilles fenêtres et libérer la mémoire d'état**"
+              },
+              {
+                "key": "B",
+                "label": "Ajouter un logo transparent sur les graphiques"
+              },
+              {
+                "key": "C",
+                "label": "Trier le topic Kafka par ordre alphabétique"
+              },
+              {
+                "key": "D",
+                "label": "Désactiver la réplication"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Sans *watermark*, le *state store* croîtrait indéfiniment jusqu'à l'`OutOfMemoryError`.",
+            "distractor_explanations": {
+              "B": "Sens graphique hors sujet.",
+              "C": "Faux.",
+              "D": "Faux."
+            }
+          },
+          {
+            "slug": "q-de8-c05-004",
+            "order": 4,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Fenêtre adaptée aux visites web (clickstream)",
+            "prompt": "Vous voulez regrouper tous les clics consécutifs d'un visiteur mobile en une « visite », clôturée dès qu'il reste **inactif pendant 30 minutes**. Quelle fenêtre utilisez-vous ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Une fenêtre **`session`** (*session window*, gap = 30 min, groupée par `user_id`)"
+              },
+              {
+                "key": "B",
+                "label": "Une fenêtre `tumbling` de 5 min"
+              },
+              {
+                "key": "C",
+                "label": "Un `FULL OUTER JOIN`"
+              },
+              {
+                "key": "D",
+                "label": "Une fenêtre annuelle fixe"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "La durée d'une fenêtre *session* s'adapte dynamiquement à l'activité réelle de chaque utilisateur.",
+            "distractor_explanations": {
+              "B": "Couperait artificiellement une visite active toutes les 5 min.",
+              "C": "Pas une fenêtre temporelle.",
+              "D": "Bien trop grossière."
+            }
+          },
+          {
+            "slug": "q-de8-c05-005",
+            "order": 5,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Principal inconvénient de l'architecture Lambda",
+            "prompt": "Quel est le principal inconvénient opérationnel de l'**architecture Lambda** par rapport à **Kappa** ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "Devoir **développer, tester et synchroniser deux bases de code distinctes** (couche *batch* et couche *speed*) pour calculer les mêmes métriques"
+              },
+              {
+                "key": "B",
+                "label": "Elle interdit le stockage objet S3"
+              },
+              {
+                "key": "C",
+                "label": "Elle ne fonctionne qu'en Python 2"
+              },
+              {
+                "key": "D",
+                "label": "Elle ne supporte aucune latence inférieure à 1 mois"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Double maintenance et divergences fréquentes entre le chiffre temps réel affiché à midi et le chiffre batch consolidé le lendemain.",
+            "distractor_explanations": {
+              "B": "Faux.",
+              "C": "Faux.",
+              "D": "Justement, Lambda a une couche *speed* basse latence."
+            }
+          },
+          {
+            "slug": "q-de8-c05-006",
+            "order": 6,
+            "difficulty": "entrainement",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Mode trigger(availableNow=True) en Spark Structured Streaming",
+            "prompt": "Vous voulez profiter du *checkpointing* automatique et du traitement incrémental de Spark Structured Streaming pour charger Kafka → Iceberg **toutes les 15 minutes**, sans payer un cluster allumé 24h/24. Quel mode choisir ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "`.trigger(availableNow=True)` (consomme tout le backlog disponible en micro-batches bornés puis arrête proprement le job)"
+              },
+              {
+                "key": "B",
+                "label": "Laisser `processingTime='100 milliseconds'` sur 20 nœuds 24h/24"
+              },
+              {
+                "key": "C",
+                "label": "Supprimer `checkpointLocation`"
+              },
+              {
+                "key": "D",
+                "label": "Utiliser `pandas.read_csv()`"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Patron FinOps très apprécié (*incremental batch* avec les garanties de Structured Streaming).",
+            "distractor_explanations": {
+              "B": "Très coûteux si le métier n'a besoin que d'une fraîcheur de 15 minutes.",
+              "C": "Fait perdre le suivi des offsets.",
+              "D": "Ne lit pas un topic Kafka."
+            }
+          },
+          {
+            "slug": "q-de8-c05-007",
+            "order": 7,
+            "difficulty": "decouverte",
+            "type": "qcm",
+            "timeout_seconds": 45,
+            "notion_tested": "Flink vs Spark pour latence milliseconde",
+            "prompt": "Pour détecter une fraude carte bancaire nécessitant une agrégation *stateful* complexe avec une **latence de quelques dizaines de millisecondes** événement par événement, quel moteur est traditionnellement la référence ?",
+            "choices": [
+              {
+                "key": "A",
+                "label": "**Apache Flink** (vrai streaming événement par événement)"
+              },
+              {
+                "key": "B",
+                "label": "Apache Airflow (`@daily`)"
+              },
+              {
+                "key": "C",
+                "label": "`dbt seed`"
+              },
+              {
+                "key": "D",
+                "label": "Power Query Excel"
+              }
+            ],
+            "answer": "A",
+            "explanation_correct": "Spark Structured Streaming reste excellent en micro-batch (secondes/minutes) ; Flink domine les exigences temps réel strictes (millisecondes) et le *state* complexe.",
+            "distractor_explanations": {
+              "B": "Orchestrateur batch.",
+              "C": "Chargement statique de CSV.",
+              "D": "Outil bureautique."
+            }
+          },
+          {
+            "slug": "q-de8-c05-008",
+            "order": 8,
+            "difficulty": "decouverte",
+            "type": "vrai_faux",
+            "timeout_seconds": 40,
+            "notion_tested": "Ne pas mettre le streaming partout sans besoin métier",
+            "prompt": "Vrai ou Faux : Si un KPI financier n'est consulté qu'une seule fois par jour à 09h00, un pipeline **batch** (ex. Airflow + dbt) est généralement préférable au streaming temps réel en termes de simplicité, de coût et de facilité de débogage.",
+            "choices": [
+              {
+                "key": "vrai",
+                "label": "Vrai"
+              },
+              {
+                "key": "faux",
+                "label": "Faux"
+              }
+            ],
+            "answer": "vrai",
+            "explanation_correct": "La latence a un coût exponentiel en complexité opérationnelle : toujours aligner la fraîcheur technique sur la **cadence réelle de décision métier**.",
+            "distractor_explanations": {
+              "faux": "Le temps réel est justifié pour fraude, stock live, alerting ops, personnalisation instantanée — pas pour une clôture mensuelle."
+            }
+          }
+        ]
+      },
+      "course": {
+        "sections": [
+          {
+            "id": "s1",
+            "title": "1. *Event time*, fenêtres temporelles & *watermarks*",
+            "level": "Streaming — Sémantique temporelle",
+            "explanation": "En temps réel, le réseau désordonne les messages : appuyez toujours vos agrégations sur l'**{{terme:event-time-vs-processing-time|*event time* borné par un *watermark*}}**, et choisissez la **{{terme:fenetres-streaming-windowing|fenêtre temporelle}}** adaptée (*tumbling* fixe disjointe, *sliding* glissante chevauchante, ou *session* dynamique par inactivité) :",
+            "code_block": {
+              "language": "python",
+              "caption": "PySpark Structured Streaming — Agrégation 5 min en event time + watermark 10 min",
+              "code": "from pyspark.sql import functions as F\n\n# Lecture typée d'un topic Kafka (suppose spark & schema déjà définis)\nagg_5m = (\n    events_stream\n    .withWatermark(\"event_ts\", \"10 minutes\")\n    .groupBy(\n        F.window(F.col(\"event_ts\"), \"5 minutes\"),  # Tumbling 5 min (ajouter ', \"1 minute\"' pour sliding)\n        F.col(\"categorie\"),\n    )\n    .agg(F.count(\"*\").alias(\"nb_events\"), F.sum(\"ca_ht\").alias(\"ca_ht\"))\n)\n\nquery = (\n    agg_5m.writeStream\n    .outputMode(\"append\")\n    .format(\"parquet\")\n    .option(\"path\", \"s3a://novashop-lake/gold/ca_5m/\")\n    .option(\"checkpointLocation\", \"s3a://novashop-lake/_checkpoints/ca_5m/\")\n    .trigger(availableNow=True)                    # Mode micro-batch économique\n    .start()\n)"
+            },
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c04"
+            ]
+          },
+          {
+            "id": "s2",
+            "title": "2. Spark Structured Streaming vs Flink · Lambda vs Kappa",
+            "level": "Architecture — Arbitrages",
+            "explanation": "Combinez la lucidité sur **{{terme:structured-streaming-flink|Spark Structured Streaming vs Apache Flink}}** (micro-batch + `availableNow=True` vs vrai streaming sub-seconde) et sur **{{terme:architectures-lambda-kappa|Lambda (2 pipelines) vs Kappa (1 flux rejouable) vs Lakehouse unifié}}**. Retenez le réflexe FinOps/architecture : *batch par défaut, micro-batch (`5–15 min`) si fraîcheur opérationnelle requise, vrai streaming Flink uniquement si latence `< 1 s` justifiée par un ROI clair.*",
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c02",
+              "mod-de-lakehouse-streaming-c03"
+            ]
+          },
+          {
+            "id": "s3",
+            "title": "3. Synthèse : architecture hybride cible NovaShop",
+            "level": "Vue globale — Lakehouse + Streaming",
+            "explanation": "Voici comment s'emboîtent proprement toutes les briques du module sans sur-ingénierie :\n- **OLTP PostgreSQL** → CDC (Debezium) ou batch incrémental → **Bronze** (`s3://novashop-lake/bronze/`, Parquet/Avro immuable).\n- **Clickstream / Stocks magasins** → **Kafka** (`Avro` + *Schema Registry* + `.dlq`) → consommateur micro-batch vers **Bronze** + alerte fraude/rupture temps réel.\n- **Silver → Gold (Iceberg / Delta)** → transformations **dbt** (ou **DuckDB / Spark** selon volume) → maintenance planifiée (compaction + `VACUUM` RGPD) → **Power BI / ML**.",
+            "linked_chapters": [
+              "mod-de-lakehouse-streaming-c01",
+              "mod-de-lakehouse-streaming-c02",
+              "mod-de-lakehouse-streaming-c04"
+            ]
+          }
+        ]
+      },
+      "synthesis": {
+        "key_points": [
+          "Agréger en {{secret:*event time*}} (heure réelle de l'événement), pas en *processing time* (faux pics lors d'un lag).",
+          "Le {{secret:*watermark*}} fixe la tolérance aux événements tardifs pour fermer les fenêtres et **borner la mémoire d'état**.",
+          "3 fenêtres : {{secret:`tumbling`}} (fixe disjointe), {{secret:`sliding`}} (glissante chevauchante, `W/S` fenêtres/événement), {{secret:`session`}} (inactivité).",
+          "{{secret:Lambda}} maintient 2 pipelines (batch + speed = double code) ; {{secret:Kappa}} unifie sur 1 flux rejouable ; le {{secret:Lakehouse}} permet batch & micro-batch sur les mêmes tables.",
+          "{{secret:`Spark Structured Streaming`}} (micro-batch, `trigger(availableNow=True)`) vs {{secret:`Apache Flink`}} (vrai streaming ms) — toujours aligner la latence sur le **besoin métier**."
+        ],
+        "rules_to_remember": [
+          "Toujours stocker `checkpointLocation` sur un stockage **persistant** (S3/GCS), jamais `/tmp`.",
+          "Ne pas construire du temps réel strict pour un dashboard consulté une fois par jour."
+        ],
+        "method_steps": [
+          "1. Qualifier la latence vraiment nécessaire (jour / 15 min / < 1 s).",
+          "2. Choisir la fenêtre (*tumbling* / *sliding* / *session*) et la durée de *watermark* (ex. `P99` du retard mobile).",
+          "3. Persister le `checkpoint`, monitorer lag + mémoire d'état + compaction des fichiers écrits."
+        ],
+        "summary_table": {
+          "headers": [
+            "Latence métier requise",
+            "Architecture typique"
+          ],
+          "rows": [
+            [
+              "Quotidienne / horaire",
+              "{{secret:Batch ELT (Airflow + dbt / DuckDB)}}"
+            ],
+            [
+              "5 à 15 minutes",
+              "{{secret:Kafka + micro-batch (`availableNow=True`) → Lakehouse}}"
+            ],
+            [
+              "< 1 seconde (fraude, alerte live)",
+              "{{secret:Kafka + Apache Flink (vrai streaming)}}"
+            ]
+          ]
+        },
+        "common_confusions": [
+          "*Event time* (quand le client a agi) ≠ *processing time* (quand le serveur a lu).",
+          "*Watermark* batch (`DE6` : `MAX(updated_at)` pour incrémental) ≠ *watermark* streaming (`max_event_time − retard_max` pour fermer une fenêtre)."
+        ],
+        "professional_expectations": "Concevoir une architecture Lakehouse + Streaming sobre, justifier le choix de fenêtre/watermark et éviter la sur-ingénierie temps réel."
+      },
+      "memo": {
+        "title": "Mémento Stream Processing & Lambda/Kappa",
+        "usage_note": "Repères de conception temps réel.",
+        "formulas_or_rules": [
+          "Nb fenêtres tumbling / période = Période / Taille_fenêtre",
+          "Nb fenêtres sliding contenant 1 événement = Taille_W / Pas_S",
+          "Watermark = max_event_time_observé − tolérance_retard"
+        ],
+        "procedures_checklists": [
+          "Checklist job streaming : [1] Basé sur `event_time` ? → [2] `watermark` défini ? → [3] `checkpointLocation` persistant ? → [4] `DLQ` pour événements cassés/très tardifs ? → [5] Compaction aval planifiée ?"
+        ],
+        "thresholds_deadlines": [
+          "Mesurer d'abord le retard `P95` / `P99` (`processing_ts − event_ts`) sur 7 jours avant de figer la durée de `watermark`."
+        ],
+        "decision_table": {
+          "headers": [
+            "Cas d'usage",
+            "Fenêtre"
+          ],
+          "rows": [
+            [
+              "CA officiel par tranche de 5 min",
+              "`Tumbling` (5 min)"
+            ],
+            [
+              "Score fraude sur les 10 dernières min glissantes",
+              "`Sliding` (W=10 min, S=2 min)"
+            ],
+            [
+              "Durée d'une visite e-commerce",
+              "`Session` (gap=30 min)"
+            ]
+          ]
+        }
+      },
+      "practice": {
+        "guided_exercise": {
+          "slug": "prac-de8-c05-guided",
+          "title": "Exercice guidé — Nombre de fenêtres *tumbling* sur 24 h",
+          "enonce": "Vous agrégez les stocks magasins sur des fenêtres `tumbling` de **`15 minutes`**. Combien de fenêtres distinctes obtient-on par magasin sur **24 heures** (`1 440 min`) ?",
+          "hints": [
+            "Indice 1 : `1 440 / 15` (ou `4 × 24`)."
+          ],
+          "expected_method": "Division `24 × 60 / 15`.",
+          "detailed_correction": "`1 440 / 15 =` **`96` fenêtres/jour** par magasin."
+        },
+        "autonomous_exercise": {
+          "slug": "prac-de8-c05-auto",
+          "title": "Exercice autonome — Choisir batch, micro-batch ou Flink pour 3 besoins",
+          "enonce": "Arbitrez : (a) Bilan TVA mensuel envoyé à la DAF le 5 du mois ; (b) Tableau de bord des ventes pendant le Black Friday rafraîchi toutes les 5 min ; (c) Blocage automatique d'une carte bancaire en < 200 ms après 4 tentatives suspectes.",
+          "detailed_correction": "(a) **Batch** (Airflow + dbt mensuel/quotidien). (b) **Micro-batch** (Kafka + micro-batch 5 min vers Lakehouse). (c) **Vrai streaming** (Kafka + **Apache Flink**, latence ms)."
+        },
+        "off_app_tp": {
+          "slug": "tp-de8-c05-synthese-lakehouse-streaming",
+          "title": "TP Hors-Appli (Synthèse Module DE8) — Prototype local Streaming → Lakehouse Médaillon (NovaShop)",
+          "tools_required": [
+            "Docker Compose (Redpanda + MinIO) + Python 3.12 (`confluent-kafka`, `deltalake`, `duckdb`)"
+          ],
+          "dataset_filename": "tp_de8_lakehouse_streaming.md",
+          "business_brief": "Montez en local un mini-Lakehouse streaming sans JVM lourde : (1) un `producer.py` émettant 100 événements `orders.events` (`key=order_id`, champ `event_ts`, dont 2 JSON cassés et 3 doublons) sur **Redpanda** (3 partitions), (2) un `consumer_to_bronze.py` (`enable.auto.commit=False`, routage des 2 JSON cassés vers `orders.events.dlq`) écrivant des lots Parquet en **Bronze** (Delta Lake local ou MinIO), (3) un script **DuckDB** dédoublonnant vers **Silver** et calculant les agrégats **Gold** par fenêtre de 5 min en `event_ts` (`time_bucket`), (4) une compaction `dt.optimize.compact()` et une lecture *Time Travel* `version=0` vs `version=1`.",
+          "deliverables": [
+            "1. Un dépôt `novashop-lakehouse-mini/` avec `compose.yaml`, `producer.py`, `consumer_to_bronze.py` et `transform_duckdb.py`.",
+            "2. Capture prouvant : `2` messages dans `orders.events.dlq`, `0` doublon en `Silver` et lecture réussie de `version=0`."
+          ],
+          "audit_checklist": [
+            "Conservation exacte : `100` émis = `2` `DLQ` + `3` doublons neutralisés + `95` événements uniques en `Silver`.",
+            "L'agrégation **Gold** groupe bien sur `event_ts` (*event time*), pas sur l'heure d'insertion."
+          ],
+          "solution_code": "-- Fenêtre tumbling 5 min en DuckDB SQL :\nSELECT time_bucket(INTERVAL '5 minutes', event_ts) AS window_start, COUNT(*) AS nb_cmd, SUM(ca_ht) AS ca_ht\nFROM silver_orders GROUP BY 1 ORDER BY 1;",
+          "storytelling_restitution": "Ce prototype léger (Redpanda + Delta-rs + DuckDB) reproduit fidèlement sur un PC portable tous les mécanismes d'un Lakehouse streaming de production (Kafka + Iceberg/Delta + Spark)."
+        }
+      }
+    }
+  ]
+}
